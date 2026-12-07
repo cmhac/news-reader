@@ -12,7 +12,7 @@ Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/
 
 ## Supabase MCP
 
-`.mcp.json` defines `supabase-news-reader`, the hosted Supabase MCP server authenticated with a personal access token read from the `SUPABASE_NEWS_READER_PAT` environment variable. This keeps the news reader's Supabase org separate from the account-wide Supabase connector. Never put the token in the repo. Once the dev project exists, add `?project_ref=<ref>` to the URL (and `read_only=true` where writes are not needed).
+`.mcp.json` defines `supabase-news-reader`, the hosted Supabase MCP server. It has no auth header on purpose: a network secret on the "News Reader App" cloud environment (host `mcp.supabase.com`, `Authorization: Bearer`, a Supabase personal access token) is attached by the agent proxy, so the token never enters the session or the repo. This keeps the news reader's Supabase org separate from the account-wide Supabase connector. Once the dev project exists, add `?project_ref=<ref>` to the URL (and `read_only=true` where writes are not needed).
 
 ## Deferred setup
 
