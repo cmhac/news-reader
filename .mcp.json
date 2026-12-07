@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "supabase-news-reader": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SUPABASE_NEWS_READER_PAT}"
+      }
+    }
+  }
+}
