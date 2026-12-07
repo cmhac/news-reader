@@ -10,6 +10,10 @@ This is the bootstrap version. The agent-skills-and-hooks feature in phase 0 exp
 
 Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`). Spec Kit 1.4.8 was set up with `specify init --here --integration claude`.
 
+## Supabase MCP
+
+`.mcp.json` defines `supabase-news-reader`, the hosted Supabase MCP server. It has no auth header on purpose: a network secret on the "News Reader App" cloud environment (host `mcp.supabase.com`, `Authorization: Bearer`, a Supabase personal access token) is attached by the agent proxy, so the token never enters the session or the repo. This keeps the news reader's Supabase org separate from the account-wide Supabase connector. Once the dev project exists, add `?project_ref=<ref>` to the URL (and `read_only=true` where writes are not needed).
+
 ## Deferred setup
 
 - Branch protection and CODEOWNERS are not enabled yet because the GitHub account is on the free plan. Until then, the "agents never merge" rule is enforced by this file and the constitution alone.
