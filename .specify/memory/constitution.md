@@ -1,0 +1,63 @@
+# News Reader Constitution
+
+This is the rulebook for the news reader app. Every spec, plan, task list and pull request is checked against it. The implementation plan (Claude Doc, "News reader: implementation plan") holds the detail behind each rule; where the two disagree, this file wins until it is amended.
+
+## Core Principles
+
+### I. Spec-driven, always
+Every piece of work is a Spec Kit feature: specify, clarify, plan, tasks, analyze, implement, converge. No code lands without a spec in `specs/NNN-slug/`. The one exception is the phase 0 bootstrap (repo creation, `specify init`, this constitution), which happens before Spec Kit can run. The spec is the main human checkpoint: Chris approves each `spec.md`, and any mockups, before planning starts.
+
+### II. Humans merge, agents never do
+Chris merges every pull request. Agents open pull requests, watch their checks and fix failures, and never merge, approve or enable auto-merge on any pull request. Agents never edit branch protection, CODEOWNERS or repository secrets.
+
+### III. One agent file: CLAUDE.md
+Agent instructions live in `CLAUDE.md` only. The repo never contains `AGENTS.md`. Skills and hooks live under `.claude/`.
+
+### IV. Phases run in strict sequence
+The build runs in phases, one after another. A phase starts only when every feature in the previous phase has merged and that phase's gate has passed. Features inside a phase may run in parallel, each in its own thread, branch and git worktree. Features are named by slug; the coordinator assigns the next free spec number when a feature's thread starts, and no numbers are reserved in advance.
+
+### V. The shared contract is the single source of truth (NON-NEGOTIABLE)
+The JSON Schema contract in `packages/contracts`, the database migrations in `supabase/migrations`, and the worker-core interfaces define every table and item shape. Generated types derive from the contract and never the other way round. Only the data-contract feature, or a later explicit contract-change feature, edits these. Other features request a change through the coordinator instead of making it, and code against saved fixtures and seed data meanwhile.
+
+### VI. Tests and coverage are hard requirements (NON-NEGOTIABLE)
+Normal tests are required for every change. Tests are written before the code they cover, and tasks are ordered that way. Coverage has a floor of 90% per package that only ever goes up (it is ratcheted automatically as coverage improves, never lowered), and 100% on new and changed lines. Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor to get green. Every fixed bug adds a regression test. Every fetcher is tested against saved fixtures, never live sites.
+
+### VII. UI changes need visual QA and recordings
+Any change to what a screen shows passes the deterministic layout check (Snug), accessibility checks (axe) and the Playwright UI suites, and is reviewed by the visual-qa skill in every mode (light, dark, e-ink), run early and after each fix rather than once at the end. Each UI pull request carries a recording of the change for the reviewer. Significant UI changes get mockups (Design artifacts, exported to the spec's `design/` folder) approved before any UI code is written.
+
+### VIII. Content and product rules
+- No paywall bypass of any kind. Publisher sign-ins happen in the reader's own session.
+- No stored article text: the app stores metadata and links, and opens articles at the publisher.
+- Newest-first ordering with no ranking, scoring or personalization of the feed.
+- Respect each publisher's access rules; polling stays polite (backoff, conditional requests, identifiable user agent).
+
+### IX. Secrets stay out of the repo
+Secrets are set by hand in each service's own settings. They never appear in the repo, in `render.yaml`, in logs, in fixtures or in pull request text. Only names of required variables are documented.
+
+### X. Gates run the same everywhere
+Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same pinned versions, scoped by `tooling/scopes.yaml` to what changed. Failures are fixed, never bypassed: no `--no-verify`. When a check looks wrong, stop and ask Chris.
+
+## Technology Constraints
+
+- One monorepo: pnpm workspaces and Turborepo, with Python packages managed by uv inside it.
+- Client: one Ionic (React) app with Capacitor for web, iOS and Android; a thin hand-written Electron shell for desktop.
+- Backend: Python workers in Docker on Render, writing to Supabase Postgres with row-level security.
+- Hosting: Vercel (separate dev and prod projects), Render and Supabase deployed from subfolders; infrastructure defined as code where the service allows.
+- Python 3.11 or newer.
+
+## Development Workflow
+
+1. The coordinator opens an issue per feature and starts its thread when dependencies have merged.
+2. The thread runs specify and clarify, and opens a draft pull request with only `spec.md` (plus mockups for significant UI). Chris approves before anything else starts.
+3. Plan, tasks and analyze follow in the same pull request.
+4. Tests first, then code, with hooks on every commit and push.
+5. The thread watches CI until green, then runs converge and implements every convergence task itself until converged.
+6. The thread marks the pull request ready. Chris reviews and merges.
+
+Pushing directly to `main` happens only for the phase 0 bootstrap into the empty repo. After that, every change goes through a pull request.
+
+## Governance
+
+This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
