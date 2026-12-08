@@ -68,8 +68,8 @@ description: "Task list for recordings-as-artifacts"
 ## Phase 6: Polish
 
 - [x] T022 Run the quickstart end to end against `apps/client` (`pnpm record:ui` works there), publish the real bundle with `publish_files`, and record results in `specs/006-recordings-as-artifacts/quickstart.md`.
-- [ ] T023 Run `pnpm check:tooling`, then push and watch checks with the `watch-ci` skill until `CI summary` is green.
-- [ ] T024 Run `/speckit-converge` and implement every convergence task; then mark the PR ready for Chris. Never merge.
+- [x] T023 Run `pnpm check:tooling`, then push and watch checks with the `watch-ci` skill until `CI summary` is green.
+- [x] T024 Run `/speckit-converge` and implement every convergence task; then mark the PR ready for Chris. Never merge.
 
 ## Dependencies and order
 

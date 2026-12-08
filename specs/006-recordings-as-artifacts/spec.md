@@ -20,7 +20,7 @@ This feature makes that route the only documented one and makes every check agre
 
 ### Session 2026-12-08
 
-- Q: Should the pre-push check demand the artifact link, or only a current recording? → A: Current recording only (recommended default, pending Chris's confirmation on the decision card). A pull request comment cannot exist before the first push, so pre-push requires a recording of the latest frontend commit, and CI and the "mark ready" step require the link.
+- Q: Should the pre-push check demand the artifact link, or only a current recording? → A: Current recording only (confirmed by Chris on the decision card). A pull request comment cannot exist before the first push, so pre-push requires a recording of the latest frontend commit, and CI and the "mark ready" step require the link.
 
 ## User Scenarios & Testing *(mandatory)*
 
