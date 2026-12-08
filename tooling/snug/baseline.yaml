@@ -1,0 +1,3 @@
+# Known Snug errors that are tolerated. Starts empty.
+# Do not edit to make a check pass: fix the layout. Changes need Chris's review.
+errors: []

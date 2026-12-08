@@ -1,0 +1,37 @@
+[project]
+name = "news-reader"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = ["py-smoke"]
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "diff-cover==12.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+py-smoke = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/py-smoke"]
+
+[tool.ruff]
+extend-exclude = [".specify", ".claude", "node_modules"]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+
+[tool.coverage.run]
+branch = true

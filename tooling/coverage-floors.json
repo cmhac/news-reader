@@ -1,0 +1,17 @@
+{
+  "tooling": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
+  },
+  "client": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
+  },
+  "py-smoke": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  }
+}

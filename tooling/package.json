@@ -1,0 +1,23 @@
+{
+  "name": "@news-reader/tooling",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . && prettier --ignore-path ../.prettierignore --check .",
+    "typecheck": "tsc -p .",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "picomatch": "4.0.7",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/picomatch": "4.0.3",
+    "@vitest/coverage-v8": "5.1.2",
+    "snug-cli": "0.3.0",
+    "vitest": "5.1.2"
+  }
+}

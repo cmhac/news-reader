@@ -1,0 +1,82 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { changedAgainstBase, mergeBase, pushedFiles, stagedFiles } from '../src/changed-files.js';
+
+let dir: string;
+const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+const write = (p: string, c = 'x') => {
+  mkdirSync(join(dir, p, '..'), { recursive: true });
+  writeFileSync(join(dir, p), c);
+};
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'cf-'));
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@example.com');
+  git('config', 'user.name', 't');
+  write('a.txt');
+  git('add', '.');
+  git('commit', '-qm', 'init');
+});
+
+describe('changed files', () => {
+  it('lists staged files', () => {
+    write('apps/client/x.ts');
+    git('add', '.');
+    write('unstaged.ts');
+    expect(stagedFiles(dir)).toEqual(['apps/client/x.ts']);
+  });
+
+  it('finds the merge base with main', () => {
+    git('checkout', '-q', '-b', 'feature');
+    expect(mergeBase(dir)).toBe(git('rev-parse', 'main'));
+  });
+
+  it('falls back to HEAD~ root when there is no main', () => {
+    git('branch', '-m', 'trunk');
+    expect(mergeBase(dir)).toBe(git('rev-list', '--max-parents=0', 'HEAD'));
+  });
+
+  it('lists committed, uncommitted and untracked changes against the base', () => {
+    git('checkout', '-q', '-b', 'feature');
+    write('committed.ts');
+    git('add', '.');
+    git('commit', '-qm', 'c');
+    write('a.txt', 'changed');
+    write('untracked.ts');
+    expect(changedAgainstBase(dir).sort()).toEqual(['a.txt', 'committed.ts', 'untracked.ts']);
+  });
+
+  it('lists pushed files for a branch with no upstream using the merge base', () => {
+    git('checkout', '-q', '-b', 'feature');
+    write('p.ts');
+    git('add', '.');
+    git('commit', '-qm', 'p');
+    expect(pushedFiles(dir)).toEqual(['p.ts']);
+  });
+
+  it('lists pushed files since the upstream when one exists', () => {
+    const remote = mkdtempSync(join(tmpdir(), 'remote-'));
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'main'], { cwd: remote });
+    git('remote', 'add', 'origin', remote);
+    git('push', '-q', '-u', 'origin', 'main');
+    git('checkout', '-q', '-b', 'feature');
+    write('one.ts');
+    git('add', '.');
+    git('commit', '-qm', 'one');
+    git('push', '-q', '-u', 'origin', 'feature');
+    write('two.ts');
+    git('add', '.');
+    git('commit', '-qm', 'two');
+    expect(pushedFiles(dir)).toEqual(['two.ts']);
+  });
+});
+
+describe('outside a git repository', () => {
+  it('throws instead of returning an empty list', () => {
+    expect(() => stagedFiles(mkdtempSync(join(tmpdir(), 'nogit-')))).toThrow();
+  });
+});

@@ -1,0 +1,90 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import picomatch from 'picomatch';
+import { changedAgainstBase, mergeBase } from './changed-files.js';
+import { formatFailure } from './message.js';
+import { loadScopes, SCOPES_FILE, type ScopeConfig } from './scopes.js';
+
+export interface Report {
+  hash: string;
+  commit?: string;
+  modes?: string[];
+  findings?: string[];
+}
+
+export const reportPathFor = (featureDir: string) => `${featureDir}/visual-qa/report.json`;
+
+export function frontendFiles(files: string[], cfg: ScopeConfig): string[] {
+  const isFrontend = picomatch(cfg.scopes.frontend?.paths ?? [], { dot: true });
+  return files.filter((f) => isFrontend(f)).sort();
+}
+
+export function hashFiles(files: string[], root = '.'): string {
+  const h = createHash('sha256');
+  for (const f of [...files].sort()) {
+    const p = join(root, f);
+    const content = existsSync(p)
+      ? createHash('sha256').update(readFileSync(p)).digest('hex')
+      : 'deleted';
+    h.update(`${f}:${content}\n`);
+  }
+  return h.digest('hex');
+}
+
+export function checkReport(
+  files: string[],
+  hash: string,
+  report: Report | null,
+): { ok: boolean; reason: string } {
+  if (files.length === 0) return { ok: true, reason: 'no frontend files changed' };
+  if (!report) return { ok: false, reason: 'the visual QA report is missing' };
+  if (report.hash !== hash)
+    return {
+      ok: false,
+      reason: 'the visual QA report is stale: frontend files changed after it was written',
+    };
+  return { ok: true, reason: 'report matches' };
+}
+
+export function featureDir(root = '.'): string {
+  const f = join(root, '.specify/feature.json');
+  if (!existsSync(f))
+    throw new Error('.specify/feature.json not found: cannot locate the feature folder');
+  return JSON.parse(readFileSync(f, 'utf8')).feature_directory;
+}
+
+export async function main(args: string[], root = '.'): Promise<number> {
+  const cfg = loadScopes(SCOPES_FILE);
+  const files = frontendFiles(changedAgainstBase(root), cfg);
+  const hash = hashFiles(files, root);
+  const path = join(root, reportPathFor(featureDir(root)));
+  if (args[0] === '--write') {
+    const modes = args[1] === '--modes' && args[2] ? args[2].split(',') : ['light', 'dark', 'eink'];
+    mkdirSync(dirname(path), { recursive: true });
+    const report: Report = { hash, commit: mergeBase(root), modes, findings: [] };
+    writeFileSync(path, JSON.stringify(report, null, 2) + '\n');
+    console.log(`Wrote ${path} covering ${files.length} frontend file(s).`);
+    return 0;
+  }
+  if (args[0] !== '--check') {
+    console.error('Usage: pnpm gate qa-report --check | --write [--modes light,dark,eink]');
+    return 2;
+  }
+  const report: Report | null = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+  const result = checkReport(files, hash, report);
+  if (result.ok) return 0;
+  console.error(
+    formatFailure({
+      check: `Visual QA report: ${result.reason}`,
+      reproduce: 'pnpm gate qa-report --check',
+      fix: [
+        'Run the visual-qa review of every changed screen in light, dark and e-ink modes and fix what it finds.',
+        'Add a Playwright regression test in apps/client/tests/ui/ for each layout bug fixed.',
+        'Then write the report: pnpm gate qa-report --write, and commit it.',
+      ],
+      doNot: ['write the report without actually reviewing the screens'],
+    }),
+  );
+  return 1;
+}

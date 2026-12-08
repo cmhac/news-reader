@@ -1,0 +1,137 @@
+viewport:
+  width: 390
+  height: 844
+element_count: 25
+summary:
+  errors: 0
+  warnings: 3
+issues:
+  - type: containment
+    severity: warning
+    element: ion-app.md.ion-page
+    element2: '#root'
+    detail: Exceeds parent bounds on left(8px), top(8px), right(8px), bottom(836px)
+    computed: &a2
+      position: absolute
+      display: flex
+      overflow: visible
+      overflowX: visible
+      overflowY: visible
+      zIndex: '0'
+      width: 390px
+      height: 844px
+      flexDirection: column
+      flexWrap: nowrap
+      justifyContent: space-between
+      textOverflow: clip
+      isolation: auto
+      contain: size layout style
+    data: &a1
+      overflowRight: 8
+      overflowBottom: 836
+      overflowLeft: 8
+      overflowTop: 8
+    context:
+      semanticTier: decorative
+      originalSeverity: error
+      severityReason: Generic element — spatial issue may be intentional.
+  - type: stacking
+    severity: warning
+    element: ion-app.md.ion-page
+    detail: 'z-index: 0 creates a stacking context (unlike auto). Descendants with z-index are trapped inside and cannot interleave with outside elements. Use z-index: auto if isolation is not intended.'
+    computed:
+      ion-app.md.ion-page:
+        zIndex: '0'
+        position: absolute
+    context:
+      check: auto-vs-zero
+      semanticTier: decorative
+  - type: stacking
+    severity: warning
+    element: '#routerOutlet-1'
+    detail: 'z-index: 0 creates a stacking context (unlike auto). Descendants with z-index are trapped inside and cannot interleave with outside elements. Use z-index: auto if isolation is not intended.'
+    computed:
+      '#routerOutlet-1':
+        zIndex: '0'
+        position: absolute
+    context:
+      check: auto-vs-zero
+      semanticTier: decorative
+tree:
+  label: body [8,8 374x0]
+  children:
+    - label: '#root [8,8 374x0]'
+      children:
+        - label: ion-app.md.ion-page [0,0 390x844]
+          issues:
+            - type: containment
+              severity: warning
+              detail: Exceeds parent bounds on left(8px), top(8px), right(8px), bottom(836px)
+              data: *a1
+            - type: stacking
+              severity: warning
+              detail: 'z-index: 0 creates a stacking context (unlike auto). Descendants with z-index are trapped inside and cannot interleave with outside elements. Use z-index: auto if isolation is not intended.'
+          computed: *a2
+          children:
+            - label: '#routerOutlet-1 [0,0 390x844]'
+              issues:
+                - type: stacking
+                  severity: warning
+                  detail: 'z-index: 0 creates a stacking context (unlike auto). Descendants with z-index are trapped inside and cannot interleave with outside elements. Use z-index: auto if isolation is not intended.'
+              computed:
+                position: absolute
+                display: block
+                overflow: visible
+                overflowX: visible
+                overflowY: visible
+                zIndex: '0'
+                width: 390px
+                height: 844px
+                flexDirection: row
+                flexWrap: nowrap
+                textOverflow: clip
+                isolation: auto
+                contain: size layout style
+              children:
+                - label: div.ion-page [0,0 390x844]
+                  children:
+                    - label: ion-header.md.header-md [0,0 390x56]
+                      children:
+                        - label: ion-toolbar.toolbar-title-default.md [0,0 390x56]
+                          children:
+                            - label: ion-title.md.title-default [0,16 390x24]
+                              text: Feed
+                    - label: ion-content.ion-padding.md [0,56 390x788]
+                      children:
+                        - label: ion-list.md.list-md [0,56 390x217]
+                          children:
+                            - label: ion-item.item.md:nth-of-type(1) [0,64 390x67]
+                              children:
+                                - label: ion-label.sc-ion-label-md-h.md [16,74 358x46]
+                                  children:
+                                    - label: h2 [16,76 358x20]
+                                      children:
+                                        - label: a [16,76 165x20]
+                                          text: Placeholder story one
+                                    - label: p [16,98 358x20]
+                                      text: Example Times
+                            - label: ion-item.item.md:nth-of-type(2) [0,131 390x67]
+                              children:
+                                - label: ion-label.sc-ion-label-md-h.md [16,141 358x46]
+                                  children:
+                                    - label: h2 [16,143 358x20]
+                                      children:
+                                        - label: a [16,143 165x20]
+                                          text: Placeholder story two
+                                    - label: p [16,165 358x20]
+                                      text: Example Post
+                            - label: ion-item.item.md:nth-of-type(3) [0,198 390x67]
+                              children:
+                                - label: ion-label.sc-ion-label-md-h.md [16,208 358x46]
+                                  children:
+                                    - label: h2 [16,210 358x20]
+                                      children:
+                                        - label: a [16,210 176x20]
+                                          text: Placeholder story three
+                                    - label: p [16,232 358x20]
+                                      text: Example Wire
