@@ -12,6 +12,15 @@ const files = [
   join(ROOT, '.github', 'actions', 'browsers', 'action.yml'),
 ];
 const text = (f: string) => readFileSync(f, 'utf8');
+/**
+ * The workflows this feature owns. The deploy workflows (deploy-dev.yml, release.yml, spec 004)
+ * deliberately use secrets set by hand in GitHub, so only the pinning and safety rules below
+ * apply to them; the no-secrets and permission rules apply to the CI workflows.
+ */
+const CI_WORKFLOWS = ['ci.yml', 'main-integrity.yml', 'merge-audit.yml'];
+const ciFiles = files.filter(
+  (f) => CI_WORKFLOWS.includes(f.split('/').pop() as string) || f.includes('/actions/'),
+);
 const workflows = readdirSync(WORKFLOWS).map((f) => ({
   name: f,
   raw: text(join(WORKFLOWS, f)),
@@ -41,15 +50,15 @@ describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
       expect(t, f).not.toMatch(/retry/i);
     }
   });
-  it('uses no secret except the built-in token', () => {
-    for (const f of files) {
+  it('uses no secret in CI except the built-in token', () => {
+    for (const f of ciFiles) {
       for (const m of text(f).matchAll(/secrets\.(\w+)/g)) {
         expect(m[1], f).toBe('GITHUB_TOKEN');
       }
     }
   });
-  it('defaults every workflow to read-only contents and limits write permissions', () => {
-    for (const w of workflows) {
+  it('defaults every CI workflow to read-only contents and limits write permissions', () => {
+    for (const w of workflows.filter((w) => CI_WORKFLOWS.includes(w.name))) {
       expect(w.doc.permissions, w.name).toEqual({ contents: 'read' });
       for (const [job, def] of Object.entries(w.doc.jobs)) {
         const writes = Object.values(def.permissions ?? {}).includes('write');

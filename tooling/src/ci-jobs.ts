@@ -53,8 +53,7 @@ export function parseJobs(template: string): GateJob[] {
       const glob = j.glob ?? '';
       const m = SCOPE_GLOB.exec(glob);
       if (m) out.push({ name, phase, scope: m[1] as string, fileGlob: null, command: run });
-      else if (glob) out.push({ name, phase, scope: 'files', fileGlob: glob, command: run });
-      else throw new Error(`pre-commit job "${name}" has no glob`);
+      else out.push({ name, phase, scope: 'files', fileGlob: glob || null, command: run });
     }
   }
   if (out.length === 0) throw new Error('the hook template has no jobs');
@@ -68,9 +67,11 @@ export function jobsForScope(jobs: GateJob[], scope: string): GateJob[] {
 /**
  * The shell command for a job given the changed files. Jobs with a file glob get only the
  * matching files, quoted, in place of {staged_files}; null means nothing matched, so skip.
+ * A job with no glob runs every time. In CI nothing is staged, so a `--staged` flag becomes
+ * `--all` and the check covers every tracked file instead of silently covering none.
  */
 export function withFiles(job: GateJob, changed: string[]): string | null {
-  if (!job.fileGlob) return job.command;
+  if (!job.fileGlob) return job.command.replaceAll(' --staged', ' --all');
   const isMatch = picomatch(job.fileGlob, { dot: true, basename: true });
   const files = changed.filter((f) => isMatch(f));
   if (files.length === 0) return null;

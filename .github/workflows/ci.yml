@@ -34,6 +34,7 @@ jobs:
       database: ${{ steps.filter.outputs.database }}
       specs: ${{ steps.filter.outputs.specs }}
       tooling: ${{ steps.filter.outputs.tooling }}
+      deploy: ${{ steps.filter.outputs.deploy }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,9 +160,24 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      # The Supabase CLI is installed here by the data-contract feature when supabase/ appears.
-      # Until then, with a supabase/ folder and no CLI the gate fails loudly, which is intended.
+      # supabase/ exists (spec 004), so the CLI is needed; same pinned action and version as deploy-dev.yml.
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      - run: supabase start
       - run: pnpm gate ci-run --scope database --base "$BASE"
+
+  run-deploy:
+    name: Deploy config gates
+    needs: scopes
+    if: needs.scopes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope deploy --base "$BASE"
 
   # Phase 3 (native-shells feature) adds Android and Electron jobs here, and iOS on labeled PRs.
 
@@ -177,6 +193,7 @@ jobs:
         run-workers,
         run-contracts,
         run-database,
+        run-deploy,
       ]
     if: always()
     runs-on: ubuntu-latest
@@ -193,8 +210,9 @@ jobs:
           DATABASE: ${{ needs.scopes.outputs.database }}
           SPECS: ${{ needs.scopes.outputs.specs }}
           TOOLING: ${{ needs.scopes.outputs.tooling }}
+          DEPLOY: ${{ needs.scopes.outputs.deploy }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s"}' \
-            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING")
+          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s"}' \
+            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY")
           pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY"

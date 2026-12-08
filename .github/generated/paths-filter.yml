@@ -34,6 +34,19 @@ database:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+deploy:
+  - render.yaml
+  - supabase/**
+  - deploy/**
+  - docs/setup/**
+  - '**/*.env.example'
+  - .github/workflows/deploy-dev.yml
+  - .github/workflows/release.yml
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
 specs:
   - specs/**
   - .specify/**

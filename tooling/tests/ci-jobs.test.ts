@@ -68,10 +68,12 @@ describe('parseJobs', () => {
 });
 
 describe('parseJobs on odd templates', () => {
-  it('fails loudly on a pre-commit job without a glob', () => {
-    expect(() => parseJobs('pre-commit:\n  jobs:\n    - name: x\n      run: echo hi\n')).toThrow(
-      /no glob/,
+  it('runs a pre-commit job without a glob every time, and scans everything instead of staged files', () => {
+    const [job] = parseJobs(
+      'pre-commit:\n  jobs:\n    - name: secrets\n      run: pnpm gate secrets --staged\n',
     );
+    expect(job).toMatchObject({ scope: 'files', fileGlob: null });
+    expect(withFiles(job!, [])).toBe('pnpm gate secrets --all');
   });
   it('names a nameless pre-push job in the error and handles a template with only one phase', () => {
     expect(() => parseJobs('pre-push:\n  jobs:\n    - run: pnpm gate x\n')).toThrow(/""/);
@@ -120,7 +122,16 @@ describe('the real template', () => {
   it('puts every non-local hook job into a CI scope (a new hook job becomes a CI job)', () => {
     const scopes = new Set(jobs.map((j) => j.scope));
     expect(scopes).toEqual(
-      new Set(['files', 'tooling', 'specs', 'frontend', 'workers', 'contracts', 'database']),
+      new Set([
+        'files',
+        'tooling',
+        'specs',
+        'frontend',
+        'workers',
+        'contracts',
+        'database',
+        'deploy',
+      ]),
     );
   });
   it('includes the pre-push browser, recording and visual QA checks in the frontend scope', () => {

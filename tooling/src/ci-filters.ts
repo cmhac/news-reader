@@ -24,7 +24,7 @@ export function renderFilters(cfg: ScopeConfig): string {
     if (globs.length === 0) throw new Error(`scope "${name}" has no paths, so it can never match`);
     doc[name] = globs;
   }
-  return HEADER + stringify(doc);
+  return HEADER + stringify(doc, { singleQuote: true });
 }
 
 export function checkFilters(current: string, cfg: ScopeConfig): boolean {
