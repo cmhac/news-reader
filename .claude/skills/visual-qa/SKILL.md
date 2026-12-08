@@ -27,7 +27,7 @@ Run it **early** (as soon as one screen renders), **after each fix**, and **once
 8. **Critique each screenshot against the criteria.** Look for: broken spacing, missing background or styles, overlapping or clipped elements, content spilling off the phone screen, weak hierarchy, inconsistency with other screens, text that is hard to read in e-ink (black on white, no color-only meaning), a page that looks like a default template. Write findings as a list: screen, mode, width, what is wrong, how bad.
 9. **Fix, then add a regression test.** Fix the real cause. Every fixed layout bug gets a Playwright regression test in `apps/client/tests/ui/` that fails without the fix. Then go back to step 4 for the changed screens.
 10. **Write the report.** When there are no open errors: `pnpm gate qa-report --write`, then open `specs/NNN-slug/visual-qa/report.json` for the current feature and fill in `findings` (what you reviewed, what you fixed, what stays open and why, what you could not verify). The report stores a hash of the changed frontend files, so any later edit makes it stale and you review again. Commit the report.
-11. **Record the changed flows.** `pnpm record:ui` writes clips under `.recordings/`. Threads cannot post them (GitHub blocks the route threads would use to attach videos). Chris uploads them. Tell him where the clips are and which commit they cover.
+11. **Record the changed flows.** After the last frontend commit: run `pnpm record:ui` (writes `index.html`, MP4 clips and `manifest.json` under `.recordings/`). Publish `.recordings/` as one artifact with `publish_files` (every file except `manifest.json`). Comment the artifact link and commit on the pull request with `gh api repos/{owner}/{repo}/issues/{number}/comments -f body=...` (REST, never GraphQL). Run `pnpm record:link <artifact link>`. Give Chris the link and the commit. If publishing or commenting fails, say so, keep the pull request in draft and never mark it ready without a link.
 
 ## Output
 
@@ -45,4 +45,4 @@ Run it **early** (as soon as one screen renders), **after each fix**, and **once
 - Never fix code silently. Say what you found and what you changed, in the findings.
 - Never lower a coverage floor, skip or weaken a test, or use `--no-verify`.
 - If Snug or axe looks wrong (a false positive), stop and ask Chris. Do not work around it.
-- Never try to post recordings from a thread. Chris uploads them.
+- Never mark a UI pull request ready without a recording artifact link in a pull request comment, and never use a call that needs GraphQL.

@@ -23,7 +23,7 @@ The JSON Schema contract in `packages/contracts`, the database migrations in `su
 Normal tests are required for every change. Tests are written before the code they cover, and tasks are ordered that way. Coverage has a floor of 90% per package that only ever goes up (it is ratcheted automatically as coverage improves, never lowered), and 100% on new and changed lines. Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor to get green. Every fixed bug adds a regression test. Every fetcher is tested against saved fixtures, never live sites.
 
 ### VII. UI changes need visual QA and recordings
-Any change to what a screen shows passes the deterministic layout check (Snug), accessibility checks (axe) and the Playwright UI suites, and is reviewed by the visual-qa skill in every mode (light, dark, e-ink), run early and after each fix rather than once at the end. Each UI pull request carries a recording of the change for the reviewer. Significant UI changes get mockups (Design artifacts, exported to the spec's `design/` folder) approved before any UI code is written.
+Any change to what a screen shows passes the deterministic layout check (Snug), accessibility checks (axe) and the Playwright UI suites, and is reviewed by the visual-qa skill in every mode (light, dark, e-ink), run early and after each fix rather than once at the end. Each UI pull request carries a recording of the change for the reviewer: the clips are published as a Claude artifact and the artifact link is posted in a pull request comment through the GitHub REST API. A pull request is never marked ready without that link. Significant UI changes get mockups (Design artifacts, exported to the spec's `design/` folder) approved before any UI code is written.
 
 ### VIII. Content and product rules
 - No paywall bypass of any kind. Publisher sign-ins happen in the reader's own session.
@@ -60,4 +60,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08

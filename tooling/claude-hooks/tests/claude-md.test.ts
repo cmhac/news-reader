@@ -78,11 +78,17 @@ describe('CLAUDE.md', () => {
     }
   });
 
-  it('says Chris uploads recordings and threads must not retry', () => {
+  it('describes the artifact route for recordings', () => {
     const rec = md.slice(md.indexOf('## Recordings'), md.indexOf('## Skills'));
-    expect(rec).toMatch(/Chris uploads/);
-    expect(rec).toContain('pnpm record:ui');
-    expect(rec).toMatch(/do not retry/i);
+    for (const needle of [
+      'pnpm record:ui',
+      'publish_files',
+      'gh api repos/',
+      'pnpm record:link',
+      'keep the pull request in draft',
+    ])
+      expect(rec, needle).toContain(needle);
+    expect(rec).not.toMatch(/Chris uploads/);
     expect(rec).not.toMatch(/Run `gh pr comment/);
   });
 

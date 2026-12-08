@@ -2,10 +2,16 @@ import { changedSince } from './changed-files.js';
 import { createGitHub, getPaged, type GitHub } from './github.js';
 import { formatFailure } from './message.js';
 import { frontendFiles } from './qa-report.js';
+import { RECORDING_STEPS } from './recording-steps.js';
 import { loadScopes, SCOPES_FILE, type ScopeConfig } from './scopes.js';
 
 /** A claude.ai artifact link, the only accepted form of UI recording evidence in CI. */
 export const ARTIFACT_LINK = /https:\/\/claude\.ai\/(?:public\/)?artifacts?\/[A-Za-z0-9_-]+/;
+
+const WHOLE_LINK = new RegExp(`^${ARTIFACT_LINK.source}$`);
+
+/** True when the whole text is one artifact link (used by `pnpm record:link`). */
+export const isArtifactLink = (text: string): boolean => WHOLE_LINK.test(text);
 
 export interface PrComment {
   body?: string | null;
@@ -77,11 +83,8 @@ export async function main(argv: string[], deps: Deps = real()): Promise<number>
     formatFailure({
       check: 'UI recording: no claude.ai artifact link in a pull request comment',
       reproduce: 'pnpm gate recording-link --base origin/main (needs PR_NUMBER and a token)',
-      fix: [
-        'Record the change: pnpm record:ui, then publish the clips as a Claude artifact.',
-        'Post the artifact link as a comment on the pull request, then re-run the failed check.',
-      ],
-      doNot: ['paste a link to anything but the recording artifact', 'attach video files instead'],
+      fix: [...RECORDING_STEPS, 'Then re-run the failed check.'],
+      doNot: ['paste a link to anything but the recording artifact', 'upload video files instead'],
     }),
   );
   return 1;

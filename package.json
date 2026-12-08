@@ -15,7 +15,8 @@
     "build": "turbo run build",
     "dev:web": "pnpm --filter client dev",
     "record:ui": "tsx tooling/src/record-ui.ts",
-    "check:tooling": "pnpm --filter @news-reader/tooling test && pnpm gate coverage --package tooling --kind ts --report tooling/coverage/coverage-summary.json && pnpm gate diff-coverage --ts tooling"
+    "check:tooling": "pnpm --filter @news-reader/tooling test && pnpm gate coverage --package tooling --kind ts --report tooling/coverage/coverage-summary.json && pnpm gate diff-coverage --ts tooling",
+    "record:link": "tsx tooling/src/record-link.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

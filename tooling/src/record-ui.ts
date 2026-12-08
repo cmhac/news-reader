@@ -1,11 +1,26 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { KEY_ROUTES, MODES, WIDTHS } from './routes.js';
-import type { Clip, Manifest } from './recording-check.js';
+import type { Manifest } from './recording-check.js';
+import { RECORDING_STEPS } from './recording-steps.js';
 
-/** GitHub caps uploaded videos at 10 MB on free plans; keep a margin. Confirmed by the phase 0 experiments. */
-export const UPLOAD_CAP_BYTES = 9.5 * 1024 * 1024;
+const MIB = 1024 * 1024;
+/** One artifact publish accepts 64 MiB and 32 MiB a file (phase 0 experiments); stay under with a margin. */
+export const BUNDLE_BUDGET_BYTES = 48 * MIB;
+export const CLIP_BUDGET_BYTES = 24 * MIB;
+
+export interface EncodeStep {
+  crf: number;
+  fps?: number;
+}
+/** Tried in order on the largest clip until the bundle fits. The first encode is CRF 32. */
+export const ENCODE_STEPS: readonly EncodeStep[] = [
+  { crf: 36 },
+  { crf: 40 },
+  { crf: 44 },
+  { crf: 44, fps: 15 },
+];
 
 export interface ClipPlan {
   route: string;
@@ -30,31 +45,113 @@ export function planClips(routes: readonly string[] = KEY_ROUTES): ClipPlan[] {
 export const clipName = (c: ClipPlan): string =>
   `${c.route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')}-${c.width}-${c.mode}`;
 
-export const partsNeeded = (bytes: number): number =>
-  Math.max(1, Math.ceil(bytes / UPLOAD_CAP_BYTES));
+export interface BudgetResult {
+  ok: boolean;
+  sizes: Record<string, number>;
+  actions: string[];
+  /** Clips that could not be made small enough (the largest ones when only the total is too big). */
+  tooBig: string[];
+}
 
-export const segmentSeconds = (durationSec: number, parts: number): number =>
-  Math.ceil((durationSec / parts) * 1.05);
+const sum = (sizes: Record<string, number>): number =>
+  Object.values(sizes).reduce((a, b) => a + b, 0);
+
+/**
+ * Keeps the bundle inside the artifact limits by re-encoding the largest clips harder, one step at
+ * a time. Never splits a clip. `encode` re-encodes one clip and returns its new size in bytes.
+ */
+export function fitBudget(
+  start: Record<string, number>,
+  encode: (file: string, step: EncodeStep) => number,
+): BudgetResult {
+  const sizes = { ...start };
+  const next: Record<string, number> = {};
+  const actions: string[] = [];
+  for (;;) {
+    const totalOver = sum(sizes) > BUNDLE_BUDGET_BYTES;
+    const names = Object.keys(sizes).sort((a, b) => sizes[b]! - sizes[a]!);
+    const over = names.filter((n) => totalOver || sizes[n]! > CLIP_BUDGET_BYTES);
+    if (over.length === 0) return { ok: true, sizes, actions, tooBig: [] };
+    const target = (totalOver ? names : over).find(
+      (n) => (next[n] ?? 0) < ENCODE_STEPS.length && (totalOver || over.includes(n)),
+    );
+    if (!target) {
+      const tooBig = totalOver ? names.slice(0, 3) : over;
+      return { ok: false, sizes, actions, tooBig };
+    }
+    const step = ENCODE_STEPS[next[target] ?? 0]!;
+    next[target] = (next[target] ?? 0) + 1;
+    const before = sizes[target]!;
+    sizes[target] = encode(target, step);
+    actions.push(
+      `${target}: re-encoded at CRF ${step.crf}${step.fps ? ` and ${step.fps} fps` : ''}, ${(before / MIB).toFixed(1)} to ${(sizes[target]! / MIB).toFixed(1)} MiB`,
+    );
+  }
+}
 
 export function buildManifest(
   commit: string,
-  recorded: { name: string; route: string; width: number; mode: string; files: string[] }[],
+  recorded: { name: string; route: string; width: number; mode: string; file: string }[],
 ): Manifest {
-  const clips: Clip[] = recorded.flatMap((r) =>
-    r.files.map((file, i) => ({ file, route: r.route, width: r.width, mode: r.mode, part: i + 1 })),
-  );
-  return { commit, clips };
+  return {
+    commit,
+    clips: recorded.map((r) => ({ file: r.file, route: r.route, width: r.width, mode: r.mode })),
+  };
+}
+
+const esc = (t: string): string =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** The page the artifact serves: every clip, labelled, with the commit it shows. No scripts, no network. */
+export function renderIndexHtml(m: Manifest, date: string): string {
+  const routes = [...new Set(m.clips.map((c) => c.route))];
+  const sections = routes
+    .map((route) => {
+      const clips = m.clips
+        .filter((c) => c.route === route)
+        .map(
+          (c) =>
+            `<figure><video controls muted loop playsinline preload="metadata" src="${esc(c.file)}"></video><figcaption>${esc(c.mode)}, ${c.width}px wide</figcaption></figure>`,
+        )
+        .join('\n');
+      return `<section><h2>${esc(route)}</h2><div class="clips">\n${clips}\n</div></section>`;
+    })
+    .join('\n');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI recording ${esc(m.commit.slice(0, 8))}</title>
+<style>body{font:16px system-ui,sans-serif;margin:1.5rem;max-width:80rem}.clips{display:flex;flex-wrap:wrap;gap:1rem}figure{margin:0}video{max-width:100%;max-height:70vh;border:1px solid #888}figcaption{font-size:.9rem}</style>
+</head><body>
+<h1>UI recording</h1>
+<p>Commit <code>${esc(m.commit)}</code>, recorded ${esc(date)}.</p>
+${sections}
+</body></html>
+`;
 }
 
 /* v8 ignore start */
-const duration = (file: string): number =>
-  Number(
-    execFileSync(
-      'ffprobe',
-      ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file],
-      { encoding: 'utf8' },
-    ).trim(),
+const encode = (webm: string, mp4: string, step: EncodeStep): number => {
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-i',
+      webm,
+      ...(step.fps ? ['-r', String(step.fps)] : []),
+      '-c:v',
+      'libx264',
+      '-crf',
+      String(step.crf),
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      mp4,
+    ],
+    { stdio: 'ignore' },
   );
+  return statSync(mp4).size;
+};
 
 export async function main(args: string[]): Promise<number> {
   if (spawnSync('ffmpeg', ['-version']).status !== 0) {
@@ -110,61 +207,40 @@ export async function main(args: string[]): Promise<number> {
     const webm = join(out, 'raw', `${name}.webm`);
     renameSync((await video?.path()) as string, webm);
     const mp4 = join(out, `${name}.mp4`);
-    execFileSync(
-      'ffmpeg',
-      [
-        '-y',
-        '-i',
-        webm,
-        '-c:v',
-        'libx264',
-        '-crf',
-        '32',
-        '-pix_fmt',
-        'yuv420p',
-        '-movflags',
-        '+faststart',
-        mp4,
-      ],
-      { stdio: 'ignore' },
-    );
-    let files = [`${name}.mp4`];
-    const parts = partsNeeded(statSync(mp4).size);
-    if (parts > 1) {
-      execFileSync(
-        'ffmpeg',
-        [
-          '-y',
-          '-i',
-          mp4,
-          '-c',
-          'copy',
-          '-f',
-          'segment',
-          '-segment_time',
-          String(segmentSeconds(duration(mp4), parts)),
-          '-reset_timestamps',
-          '1',
-          join(out, `${name}-part%d.mp4`),
-        ],
-        { stdio: 'ignore' },
-      );
-      rmSync(mp4);
-      files = readdirSync(out)
-        .filter((f) => f.startsWith(`${name}-part`))
-        .sort();
-    }
-    recorded.push({ name, route: plan.route, width: plan.width, mode: plan.mode, files });
+    encode(webm, mp4, { crf: 32 });
+    recorded.push({
+      name,
+      route: plan.route,
+      width: plan.width,
+      mode: plan.mode,
+      file: `${name}.mp4`,
+    });
   }
   await browser.close();
   if (server?.pid) process.kill(-server.pid);
+  const sizes = Object.fromEntries(recorded.map((r) => [r.file, statSync(join(out, r.file)).size]));
+  const fit = fitBudget(sizes, (file, step) =>
+    encode(join(out, 'raw', file.replace(/\.mp4$/, '.webm')), join(out, file), step),
+  );
   rmSync(join(out, 'raw'), { recursive: true, force: true });
+  for (const a of fit.actions) console.log(a);
+  if (!fit.ok) {
+    console.error(
+      `The recording does not fit one artifact (48 MiB total, 24 MiB a clip). Too big: ${fit.tooBig.join(', ')}. Record fewer routes: pnpm record:ui /feed`,
+    );
+    return 1;
+  }
+  const manifest = buildManifest(commit, recorded);
+  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   writeFileSync(
-    join(out, 'manifest.json'),
-    JSON.stringify(buildManifest(commit, recorded), null, 2) + '\n',
+    join(out, 'index.html'),
+    renderIndexHtml(manifest, new Date().toISOString().slice(0, 10)),
   );
   console.log(
-    `Recorded ${recorded.length} clip(s) for ${commit.slice(0, 8)} in .recordings/. Post them: gh pr comment <PR> --attach .recordings/*.mp4`,
+    `Recorded ${recorded.length} clip(s) for ${commit.slice(0, 8)} in .recordings/. Next:\n` +
+      RECORDING_STEPS.slice(1)
+        .map((t, i) => `  ${i + 1}. ${t}`)
+        .join('\n'),
   );
   return 0;
 }

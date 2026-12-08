@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUNDLE_BUDGET_BYTES,
+  CLIP_BUDGET_BYTES,
+  ENCODE_STEPS,
   buildManifest,
   clipName,
-  partsNeeded,
+  fitBudget,
   planClips,
-  segmentSeconds,
-  UPLOAD_CAP_BYTES,
+  renderIndexHtml,
 } from '../src/record-ui.js';
+
+const MIB = 1024 * 1024;
 
 describe('planClips', () => {
   it('records each route at desktop and phone, and e-ink variants', () => {
@@ -25,40 +29,85 @@ describe('clipName', () => {
   });
 });
 
-describe('partsNeeded', () => {
-  it('is 1 under the cap and splits above it', () => {
-    expect(partsNeeded(1000)).toBe(1);
-    expect(partsNeeded(UPLOAD_CAP_BYTES)).toBe(1);
-    expect(partsNeeded(UPLOAD_CAP_BYTES + 1)).toBe(2);
-    expect(partsNeeded(UPLOAD_CAP_BYTES * 2.5)).toBe(3);
-  });
-});
-
-describe('segmentSeconds', () => {
-  it('divides the duration with a little slack', () => {
-    expect(segmentSeconds(60, 3)).toBeGreaterThanOrEqual(20);
-    expect(segmentSeconds(60, 1)).toBeGreaterThanOrEqual(60);
-  });
-});
-
 describe('buildManifest', () => {
-  it('names the commit and numbers the parts', () => {
+  it('names the commit and holds one file per clip, with no parts', () => {
     const m = buildManifest('abc', [
-      {
-        name: 'feed-390-default',
-        route: '/feed',
-        width: 390,
-        mode: 'default',
-        files: ['a.mp4', 'a-2.mp4'],
-      },
+      { name: 'feed-390-default', route: '/feed', width: 390, mode: 'default', file: 'a.mp4' },
     ]);
-    expect(m.commit).toBe('abc');
-    expect(m.clips.map((c) => c.part)).toEqual([1, 2]);
-    expect(m.clips[0]).toMatchObject({
-      file: 'a.mp4',
-      route: '/feed',
-      width: 390,
-      mode: 'default',
+    expect(m).toEqual({
+      commit: 'abc',
+      clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'default' }],
     });
+    expect(m.artifactLink).toBeUndefined();
+  });
+});
+
+describe('renderIndexHtml', () => {
+  const m = buildManifest('0123456789abcdef0123456789abcdef01234567', [
+    { name: 'a', route: '/feed', width: 390, mode: 'default', file: 'feed-390-default.mp4' },
+    { name: 'b', route: '/feed', width: 1280, mode: 'eink', file: 'feed-1280-eink.mp4' },
+    { name: 'c', route: '/a<b>', width: 390, mode: 'default', file: 'a-b-390-default.mp4' },
+  ]);
+  const html = renderIndexHtml(m, '2026-12-08');
+  it('has one video per clip with relative paths and a caption', () => {
+    expect(html.match(/<video /g)).toHaveLength(3);
+    expect(html).toContain('src="feed-390-default.mp4"');
+    expect(html).toContain('/feed');
+    expect(html).toContain('eink');
+    expect(html).toContain('1280');
+  });
+  it('names the full commit and the date', () => {
+    expect(html).toContain('0123456789abcdef0123456789abcdef01234567');
+    expect(html).toContain('2026-12-08');
+  });
+  it('escapes routes and loads nothing from the network', () => {
+    expect(html).toContain('/a&lt;b&gt;');
+    expect(html).not.toContain('/a<b>');
+    expect(html).not.toMatch(/<script|https?:\/\//);
+  });
+});
+
+describe('fitBudget', () => {
+  const noEncode = () => {
+    throw new Error('should not re-encode');
+  };
+  it('leaves clips alone when under budget', () => {
+    const r = fitBudget({ 'a.mp4': 5 * MIB, 'b.mp4': 6 * MIB }, noEncode);
+    expect(r).toMatchObject({ ok: true, actions: [], tooBig: [] });
+  });
+  it('re-encodes the largest clip first, one step at a time, and reports each step', () => {
+    const sizes = { 'a.mp4': 30 * MIB, 'b.mp4': 10 * MIB };
+    const calls: string[] = [];
+    const r = fitBudget(sizes, (file, step) => {
+      calls.push(`${file}:${step.crf}`);
+      return step.crf === ENCODE_STEPS[0]!.crf ? 20 * MIB : 8 * MIB;
+    });
+    expect(calls[0]).toBe(`a.mp4:${ENCODE_STEPS[0]!.crf}`);
+    expect(r.ok).toBe(true);
+    expect(r.actions.length).toBeGreaterThan(0);
+    expect(r.actions[0]).toContain('a.mp4');
+    expect(r.sizes['a.mp4']!).toBeLessThanOrEqual(CLIP_BUDGET_BYTES);
+  });
+  it('trims the total, not only single clips', () => {
+    const sizes: Record<string, number> = {};
+    for (let i = 0; i < 6; i++) sizes[`c${i}.mp4`] = 12 * MIB;
+    const r = fitBudget(sizes, () => 5 * MIB);
+    expect(r.ok).toBe(true);
+    const total = Object.values(r.sizes).reduce((a, b) => a + b, 0);
+    expect(total).toBeLessThanOrEqual(BUNDLE_BUDGET_BYTES);
+  });
+  it('fails naming the clips when no step is left, and never splits', () => {
+    const r = fitBudget({ 'a.mp4': 40 * MIB, 'b.mp4': 1 * MIB }, () => 40 * MIB);
+    expect(r.ok).toBe(false);
+    expect(r.tooBig).toEqual(['a.mp4']);
+    expect(r.actions).toHaveLength(ENCODE_STEPS.length);
+    expect(Object.keys(r.sizes)).toEqual(['a.mp4', 'b.mp4']);
+  });
+  it('names the largest clips when only the total is too big', () => {
+    const sizes: Record<string, number> = {};
+    for (let i = 0; i < 4; i++) sizes[`c${i}.mp4`] = 20 * MIB;
+    const r = fitBudget(sizes, (_f, _s) => 20 * MIB);
+    expect(r.ok).toBe(false);
+    expect(r.tooBig.length).toBeGreaterThan(0);
   });
 });

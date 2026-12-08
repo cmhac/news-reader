@@ -77,11 +77,15 @@ If Snug or axe looks wrong, stop and ask Chris. Do not edit the baseline, relax 
 
 ## Recordings
 
-Every UI pull request needs a recording of the change so Chris can see it without running the code.
+Every UI pull request needs a recording of the change so Chris can see it without running the code. Recordings are published as Claude artifacts and linked in a pull request comment.
 
-- Run `pnpm record:ui` after your last frontend commit. It writes clips and a manifest under `.recordings/` (gitignored), naming the commit it covers.
-- **Chris uploads the clips himself.** Threads cannot post them: `gh pr comment --attach` uses GitHub's GraphQL API, which the cloud sandbox blocks. Do not retry the upload and do not look for a workaround. Tell Chris the clip folder and the commit they cover in your reply.
-- The pre-push recording check reads the local manifest, so running `pnpm record:ui` is what satisfies it. If its failure text tells you to run `gh pr comment --attach`, that part does not apply in threads; hand the clips to Chris.
+1. Run `pnpm record:ui` after your last frontend commit. It writes `index.html` (a page that plays every clip), the MP4 clips and `manifest.json` under `.recordings/` (gitignored), naming the commit they show. It keeps the folder under 48 MiB by re-encoding and never splits a clip.
+2. Publish `.recordings/` as one artifact with `publish_files`: every file except `manifest.json`, each `as` its path inside the folder, `index.html` included.
+3. Comment the artifact link and the commit on the pull request through the REST API: `gh api repos/{owner}/{repo}/issues/{number}/comments -f body=...`. Never use a call that needs GraphQL, such as attaching video with the `gh` CLI.
+4. Run `pnpm record:link <artifact link>` to store the link in the manifest.
+5. Tell Chris the link and the commit it covers in your reply.
+
+The pre-push recording check needs a manifest for the latest frontend commit (steps 2 to 4 can follow the first push, since a comment needs a pull request). CI (`recording-link`) needs the artifact link comment. If publishing or commenting is not possible, say so in your reply, keep the pull request in draft and never mark it ready without a link. After any later frontend commit, record and publish again.
 
 ## Skills
 
