@@ -1,27 +1,40 @@
 # News reader
 
-A custom news reader app (web, iOS, Android, desktop) with a Python feed pipeline. This file is the only agent instruction file in the repo; there is no AGENTS.md.
+A custom news reader app (web, iOS, Android, desktop) with a Python feed pipeline. This file is the only agent instruction file in the repo; there is no AGENTS.md and there must never be one.
 
-Read `.specify/memory/constitution.md` before doing any work. It sets the rules: Spec Kit for every feature, Chris merges every pull request (agents never merge), strict sequential phases, tests and coverage as hard requirements, visual QA and recordings for UI changes, and the shared JSON Schema contract as the single source of truth.
+## Start here
 
-This is the bootstrap version. The agent-skills-and-hooks feature in phase 0 expands this file with the full workflow, hook behavior and visual QA instructions.
+Do these at the start of every thread, because project threads do not run the hooks in `.claude/settings.json`:
+
+1. Read `.specify/memory/constitution.md`. It sets the rules: Spec Kit for every feature, Chris merges every pull request (agents never merge), strict sequential phases, tests and coverage as hard requirements, visual QA and recordings for UI changes, and the shared JSON Schema contract as the single source of truth. Where this file and the constitution disagree, the constitution wins.
+2. Install once: `corepack enable && pnpm install`. This installs JavaScript and Python dependencies (uv) and the Lefthook git hooks. If the hooks fail to install, stop and fix that; never commit without them.
+3. Run `pnpm gate feature-context`. It prints the current feature, its folder, spec link, contract version and the pull request's checks. It reads `.specify/feature.json` (gitignored, written by `/speckit-specify`; write it by hand with `{"feature_directory": "specs/NNN-slug"}` if you join a feature already started).
+4. In cloud threads, set `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` before pushing or running Playwright. `PUPPETEER_EXECUTABLE_PATH` is found automatically for Snug. Without it the Playwright gate fails on a missing browser.
+
+## Workflow
+
+Every piece of work is a Spec Kit feature in `specs/NNN-slug/`. The coordinator (project chat) assigns the next spec number and starts the thread; Chris shapes each spec through the specify and clarify questions, approves each `spec.md` (and any mockups), and merges every pull request.
+
+1. `/speckit-specify` and `/speckit-clarify`, then a draft pull request with only `spec.md` (plus mockups for significant UI). Stop and wait for Chris's approval before planning.
+2. `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` in the same pull request.
+3. `/speckit-implement`: tests first, then code, with the hooks on every commit and push.
+4. Push, then watch the pull request's checks until they finish and fix every failure (see the `watch-ci` skill).
+5. `/speckit-converge` and implement every convergence task until converged.
+6. Mark the pull request ready. Chris reviews and merges. You never do.
+
+Stay in your own feature's folders. If you need a change to the data contract, migrations or another feature's files, ask the coordinator (see the `contract-change` skill) instead of making it.
 
 ## Spec Kit
 
-Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`). Spec Kit 1.4.8 was set up with `specify init --here --integration claude`.
-
-## Supabase MCP
-
-`.mcp.json` defines `supabase-news-reader`, the hosted Supabase MCP server. It has no auth header on purpose: a network secret on the "News Reader App" cloud environment (host `mcp.supabase.com`, `Authorization: Bearer`, a Supabase personal access token) is attached by the agent proxy, so the token never enters the session or the repo. This keeps the news reader's Supabase org separate from the account-wide Supabase connector. The server is scoped with `?project_ref=` to the dev project `news-reader-dev`. Add `read_only=true` where writes are not needed.
+Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`). Spec Kit 1.4.8 was set up with `specify init --here --integration claude`. Commands are hyphenated.
 
 ## Commands
 
-Install once with `corepack enable && pnpm install`. This installs JavaScript and Python dependencies (uv) and the Lefthook git hooks. If the hooks fail to install, stop and fix that; never commit without them.
-
 - `pnpm dev:web` starts the client on port 5173 (fixed; it fails if the port is taken).
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` run for every package, JavaScript and Python.
-- `pnpm gate <name>` runs one gate by hand (see `tooling/README.md`). `pnpm gate feature-context` prints the current feature, its folder, spec link, contract version and the pull request's checks. Run it at the start of every thread, because project threads do not run `.claude/settings.json` hooks.
+- `pnpm check:tooling` runs the tooling tests, coverage floor and changed-line coverage (this includes the Claude Code hook scripts).
 - `pnpm record:ui` records the changed screens for the pull request (needs ffmpeg and the dev server).
+- `pnpm gate <name>` runs one gate by hand; see `tooling/README.md`. The names are `scopes`, `lefthook`, `coverage`, `diff-coverage`, `snug`, `recording-check`, `qa-report`, `push-guard`, `spec-check`, `feature-context` and `selftest`.
 
 ## Gates (Lefthook)
 
@@ -29,20 +42,70 @@ Install once with `corepack enable && pnpm install`. This installs JavaScript an
 
 - **Pre-commit** (staged files, only the scopes that changed): Prettier, ESLint, ruff, tsc, mypy, unit tests, the coverage floor (90% per package, only ever raised) and 100% coverage on new and changed lines, the spec check, and the lefthook drift check.
 - **Pre-push**: rejects any non-fast-forward push to `main`; for frontend changes runs the Snug layout gate, the Playwright integration and UI suites with axe, the UI recording check and the visual QA report check. It ends by telling you to watch the pull request's checks.
+- **CI** (the `ci-checks` feature) runs the same checks as required checks with the same pinned versions, so a skipped hook shows up as a red check.
 - Every failure prints how to reproduce it, how to fix it (including adding a regression test), what not to do, and to stop and ask Chris if the check looks wrong. Follow it.
 - Snug errors and axe violations block; Snug warnings are printed and must be fixed or explained. Never edit `tooling/snug/baseline.yaml`, lower a coverage floor, skip or weaken a test, or hide a layout problem with `overflow: hidden` or by deleting elements.
-- Browser checks need a Chromium. In cloud threads set `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` for Playwright and `PUPPETEER_EXECUTABLE_PATH` is found automatically for Snug.
 
 ## Rules no git hook can enforce
 
-These are rules for you. Nothing here stops you, so follow them without exception:
+These are rules for you. Nothing here stops you except the Claude Code hooks (which project threads do not run), so follow them without exception:
 
-- Never use `--no-verify` and never turn Lefthook off. CI will detect a skipped hook (`ci-checks` feature).
-- Never run `gh pr merge`, approve, or enable auto-merge. Chris merges every pull request.
+- Never use `--no-verify` and never turn Lefthook off (no `LEFTHOOK=0`, no `lefthook uninstall`, no changing `core.hooksPath`). CI detects a skipped hook.
+- Never run `gh pr merge`, approve a pull request, or enable auto-merge. Chris merges every pull request.
 - Never force-push to `main`. The pre-push hook catches a non-fast-forward push, but GitHub Free has no branch protection.
 - Watch your pull request's checks until they finish and fix failures before saying the work is done.
-- For frontend changes, run the visual QA review of every changed screen in light, dark and e-ink modes early and after each fix, add a Playwright regression test for each layout bug, then write the report with `pnpm gate qa-report --write` and post the `pnpm record:ui` clips on the pull request.
+- Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor.
+- Never put secrets in the repo, in logs, in fixtures or in pull request text.
+- For frontend changes, follow the Visual QA section below.
+
+## Visual QA
+
+Every change to what a screen shows (anything under `apps/client`, `apps/desktop` or `packages/ui`) is reviewed with the `visual-qa` skill. Run it **proactively**: as soon as one screen renders, after each change that alters what a screen shows, after each fix, and once more before the pull request. Do not wait to be asked and do not leave it to the end.
+
+The skill pairs a deterministic check with a visual review. `pnpm gate snug` measures overflow, overlap and clipping (it catches what a vision model misses), the Playwright suites run axe, then you review screenshots of every changed screen in light, dark and e-ink mode for hierarchy, consistency and missing styles. Every layout bug you fix gets a Playwright regression test in `apps/client/tests/ui/`. Then write the report with `pnpm gate qa-report --write`, fill in its findings, and commit it.
+
+The report is `specs/NNN-slug/visual-qa/report.json` and stores a hash of the changed frontend files, so any later edit makes it stale and you review again. The Stop hook, the pre-push check and CI all read this same file, so there is one rule everywhere.
+
+If Snug or axe looks wrong, stop and ask Chris. Do not edit the baseline, relax a rule, or hide the problem.
+
+## Recordings
+
+Every UI pull request needs a recording of the change so Chris can see it without running the code.
+
+- Run `pnpm record:ui` after your last frontend commit. It writes clips and a manifest under `.recordings/` (gitignored), naming the commit it covers.
+- **Chris uploads the clips himself.** Threads cannot post them: `gh pr comment --attach` uses GitHub's GraphQL API, which the cloud sandbox blocks. Do not retry the upload and do not look for a workaround. Tell Chris the clip folder and the commit they cover in your reply.
+- The pre-push recording check reads the local manifest, so running `pnpm record:ui` is what satisfies it. If its failure text tells you to run `gh pr comment --attach`, that part does not apply in threads; hand the clips to Chris.
+
+## Skills
+
+Project skills in `.claude/skills/` (besides the Spec Kit ones). Use them instead of improvising:
+
+| Skill             | Use when                                                                  |
+| ----------------- | ------------------------------------------------------------------------- |
+| `visual-qa`       | During every frontend change, after each fix, and before the pull request |
+| `design-mockups`  | A spec's UI impact is significant: mockups before any UI code             |
+| `watch-ci`        | After every push, and before saying work is done                          |
+| `contract-change` | A feature needs a new or changed contract field or table                  |
+| `db-migration`    | Any schema change: migration, RLS policies and database tests             |
+
+## Claude Code hooks
+
+`.claude/settings.json` configures hooks; their scripts and unit tests are in `tooling/claude-hooks/`. In plain local sessions they run automatically. **Project threads do not run them**, so every rule they enforce is also enforced by a Lefthook job or CI check. The full table, with what no mechanism can close, is in `specs/003-agent-skills-and-hooks/contracts/mapping.md` (machine copy: `tooling/claude-hooks/mapping.json`, checked by a test).
+
+| Hook                         | Event                     | Does                                                                                                      | Also enforced by                           |
+| ---------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `visual-qa-before-finishing` | Stop                      | Blocks finishing when frontend files changed and the visual QA report is missing or stale                 | Pre-push `visual QA report`, CI            |
+| `no-bypassing-gates`         | PreToolUse (Bash)         | Denies `--no-verify`, turning Lefthook off, force-pushing `main`, `gh pr merge`, approvals and auto-merge | Pre-push `push guard`; CI detects the rest |
+| `fast-feedback`              | PostToolUse (Edit, Write) | Formats and lints only the edited file                                                                    | Pre-commit Prettier, ESLint, ruff          |
+| `feature-context`            | SessionStart              | Loads the feature context                                                                                 | Run `pnpm gate feature-context` yourself   |
+| `watch-ci-before-finishing`  | Stop                      | Blocks finishing while the branch's checks are running or failing                                         | Pre-push reminder, CI aggregate check      |
+
+Hooks fail open on their own errors (a missing tool or no network never blocks a session), and a Stop hook blocks once, then lets you finish if nothing changed. The git hooks and CI stay strict.
+
+## Supabase MCP
+
+`.mcp.json` defines `supabase-news-reader`, the hosted Supabase MCP server. It has no auth header on purpose: a network secret on the "News Reader App" cloud environment (host `mcp.supabase.com`, `Authorization: Bearer`, a Supabase personal access token) is attached by the agent proxy, so the token never enters the session or the repo. This keeps the news reader's Supabase org separate from the account-wide Supabase connector. The server is scoped with `?project_ref=` to the dev project `news-reader-dev`. Add `read_only=true` where writes are not needed. Never apply migrations or SQL to a hosted project from a thread; see the `db-migration` skill.
 
 ## Deferred setup
 
-- Branch protection and CODEOWNERS are not enabled yet because the GitHub account is on the free plan. Until then, the "agents never merge" rule is enforced by this file and the constitution alone.
+- Branch protection and CODEOWNERS are not enabled yet because the GitHub account is on the free plan. Until then, the "agents never merge" rule is enforced by this file, the constitution and the `no-bypassing-gates` hook alone, and CI can only detect a violation, not prevent it.

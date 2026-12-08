@@ -1,0 +1,95 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const repo = resolve(import.meta.dirname, '../../..');
+const md = readFileSync(resolve(repo, 'CLAUDE.md'), 'utf8');
+const gate = readFileSync(resolve(repo, 'tooling/src/gate.ts'), 'utf8');
+const mapping = JSON.parse(
+  readFileSync(resolve(repo, 'tooling/claude-hooks/mapping.json'), 'utf8'),
+) as {
+  hook: string;
+}[];
+
+describe('CLAUDE.md', () => {
+  it('is the only agent instruction file', () => {
+    expect(existsSync(resolve(repo, 'AGENTS.md'))).toBe(false);
+  });
+
+  it('has every section a thread needs', () => {
+    for (const h of [
+      '## Start here',
+      '## Workflow',
+      '## Spec Kit',
+      '## Commands',
+      '## Gates (Lefthook)',
+      '## Rules no git hook can enforce',
+      '## Visual QA',
+      '## Recordings',
+      '## Skills',
+      '## Claude Code hooks',
+      '## Supabase MCP',
+      '## Deferred setup',
+    ]) {
+      expect(md, h).toContain(h);
+    }
+  });
+
+  it('tells a thread what to run first', () => {
+    const start = md.slice(md.indexOf('## Start here'), md.indexOf('## Workflow'));
+    expect(start).toContain('pnpm gate feature-context');
+    expect(start).toContain('.specify/memory/constitution.md');
+    expect(start).toContain('PW_CHROMIUM_PATH=/opt/pw-browsers/chromium');
+  });
+
+  it('names every project skill', () => {
+    for (const s of [
+      'visual-qa',
+      'design-mockups',
+      'watch-ci',
+      'contract-change',
+      'db-migration',
+    ]) {
+      expect(md, s).toContain(`\`${s}\``);
+    }
+  });
+
+  it('names every gate command that exists, and only those', () => {
+    const real = [...gate.matchAll(/^\s+'?([a-z-]+)'?: lazy/gm)].map((m) => m[1] as string);
+    expect(real.length).toBeGreaterThan(5);
+    for (const g of real.filter((g) => g !== 'run' && g !== 'packages')) {
+      expect(md.includes(`\`${g}\``) || md.includes(`pnpm gate ${g}`), `gate ${g}`).toBe(true);
+    }
+    for (const m of md.matchAll(/pnpm gate ([a-z][a-z-]*)/g)) {
+      expect(real, `pnpm gate ${m[1]}`).toContain(m[1]);
+    }
+  });
+
+  it('lists the never-do rules', () => {
+    for (const r of [
+      '--no-verify',
+      'gh pr merge',
+      'force-push',
+      'tooling/snug/baseline.yaml',
+      'overflow: hidden',
+      'coverage floor',
+    ]) {
+      expect(md, r).toContain(r);
+    }
+  });
+
+  it('says Chris uploads recordings and threads must not retry', () => {
+    const rec = md.slice(md.indexOf('## Recordings'), md.indexOf('## Skills'));
+    expect(rec).toMatch(/Chris uploads/);
+    expect(rec).toContain('pnpm record:ui');
+    expect(rec).toMatch(/do not retry/i);
+    expect(rec).not.toMatch(/Run `gh pr comment/);
+  });
+
+  it('says project threads do not run hooks and points at the mapping', () => {
+    const hooks = md.slice(md.indexOf('## Claude Code hooks'), md.indexOf('## Supabase MCP'));
+    expect(hooks).toMatch(/project threads do not run/i);
+    expect(hooks).toContain('specs/003-agent-skills-and-hooks/contracts/mapping.md');
+    for (const m of mapping) expect(hooks, m.hook).toContain(m.hook);
+  });
+});
