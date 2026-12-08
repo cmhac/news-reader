@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { KEY_ROUTES, MODES, WIDTHS } from './routes.js';
@@ -77,6 +77,16 @@ export async function main(args: string[]): Promise<number> {
   const out = resolve('.recordings');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'raw'), { recursive: true });
+  const up = () =>
+    fetch('http://localhost:5173').then(
+      (r) => r.ok,
+      () => false,
+    );
+  const server = (await up())
+    ? undefined
+    : spawn('pnpm', ['dev:web'], { stdio: 'ignore', detached: true });
+  for (let i = 0; server && i < 60 && !(await up()); i++)
+    await new Promise((r) => setTimeout(r, 500));
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM_PATH || undefined,
@@ -147,6 +157,7 @@ export async function main(args: string[]): Promise<number> {
     recorded.push({ name, route: plan.route, width: plan.width, mode: plan.mode, files });
   }
   await browser.close();
+  if (server?.pid) process.kill(-server.pid);
   rmSync(join(out, 'raw'), { recursive: true, force: true });
   writeFileSync(
     join(out, 'manifest.json'),
