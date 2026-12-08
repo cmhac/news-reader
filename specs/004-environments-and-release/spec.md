@@ -114,6 +114,12 @@ A `render.yaml` skeleton defines the Render project with a dev and a prod enviro
 - Someone pastes a secret into `.env.example` as a "sample": the secrets check flags it like any other value.
 - The dev deploy and the release both touch workflow files owned by `ci-checks`: they do not; each feature owns its own workflow files and none edits `ci.yml`.
 
+## Clarifications
+
+### Session 2026-12-08 (planning)
+
+- Prod Vercel "Git deployments off" cannot be set in `apps/client/vercel.json`, because the dev and prod projects share that file and the setting would also stop dev deploys. Instead the prod project is created in phase 4 without a Git connection, its settings are checked in as `deploy/vercel-prod.project.json`, and the release workflow builds and deploys prod with the Vercel CLI. "Promote the prod web build" (FR-008) therefore means "build with prod values and publish to prod", because promoting a dev build would carry dev values. FR-014's intent (prod changes only through the release) is unchanged. See plan, Research R3.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
