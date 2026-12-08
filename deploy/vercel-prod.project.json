@@ -1,0 +1,7 @@
+{
+  "name": "news-reader-prod",
+  "rootDirectory": "apps/client",
+  "framework": "vite",
+  "gitRepository": null,
+  "note": "Settings to apply when the prod Vercel project is created in phase 4. The project is created WITHOUT a Git connection so only the release workflow deploys it. Do not set git.deploymentEnabled in apps/client/vercel.json: news-reader-dev shares that file."
+}

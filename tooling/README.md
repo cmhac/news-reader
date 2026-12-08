@@ -16,6 +16,9 @@ Gate scripts for the monorepo. Run any of them with `pnpm gate <name>` from the 
 | `spec-check`                                    | Every spec needs a UI impact field; significant needs `design/README.md`                   |
 | `feature-context`                               | Prints the current feature, folder, spec, contract version and PR checks                   |
 | `selftest`                                      | Proves each broken change is rejected                                                      |
+| `secrets --staged\|--all\|--paths P...`         | Fails on committed secret values, key blocks and token shapes; never prints the value      |
+| `deploy-config [--write-docs]`                  | Env names, manual-setup page, render.yaml, Vercel and workflow rules                       |
+| `deploy-plan --workflow W --present N,N`        | Decides which deploy jobs run from the secret names present (used by the workflows)        |
 
 Files: `scopes.yaml` (what changed), `coverage-floors.json` (only ever raised), `snug/baseline.yaml` (known Snug errors; changes need Chris's review).
 

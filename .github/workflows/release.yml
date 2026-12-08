@@ -1,0 +1,135 @@
+# Runs when Chris pushes a v* tag. Every prod step skips with a notice until its prod secrets exist,
+# so tagging before phase 4 changes nothing. Order: dev deploy passed, prod migrations, Render hooks, prod web.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Decide which prod steps can run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      migrate: ${{ steps.plan.outputs.migrate }}
+      migrations: ${{ steps.plan.outputs.migrations }}
+      hooks: ${{ steps.plan.outputs.hooks }}
+      web: ${{ steps.plan.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Decide what to do
+        id: plan
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD_PROD: ${{ secrets.SUPABASE_DB_PASSWORD_PROD }}
+          SUPABASE_PROJECT_REF_PROD: ${{ secrets.SUPABASE_PROJECT_REF_PROD }}
+          RENDER_DEPLOY_HOOKS_PROD: ${{ secrets.RENDER_DEPLOY_HOOKS_PROD }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID_PROD: ${{ secrets.VERCEL_PROJECT_ID_PROD }}
+        run: |
+          present=""
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD_PROD SUPABASE_PROJECT_REF_PROD RENDER_DEPLOY_HOOKS_PROD VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID_PROD; do
+            if [ -n "${!name}" ]; then present="$present,$name"; fi
+          done
+          pnpm gate deploy-plan --workflow release --present "$present" --github-output
+      - name: Skip notices
+        run: |
+          {
+            echo "migrate=${{ steps.plan.outputs.migrate }} (${{ steps.plan.outputs.migrate_reason }})"
+            echo "hooks=${{ steps.plan.outputs.hooks }} (${{ steps.plan.outputs.hooks_reason }})"
+            echo "web=${{ steps.plan.outputs.web }} (${{ steps.plan.outputs.web_reason }})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dev-check:
+    name: Dev deploy passed for this commit
+    needs: preflight
+    if: needs.preflight.outputs.migrate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Look for a successful dev deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-dev.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')
+          if [ "$count" -lt 1 ]; then
+            echo "The dev deploy has not passed for $GITHUB_SHA. Merge to main and wait for it before tagging." >&2
+            exit 1
+          fi
+
+  migrate-prod:
+    name: Apply migrations to prod
+    needs: [preflight, dev-check]
+    if: needs.preflight.outputs.migrate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: supabase/setup-cli@v3.2.0
+        if: needs.preflight.outputs.migrations == 'true'
+        with:
+          version: 3.5.0
+      - name: Apply migrations
+        if: needs.preflight.outputs.migrations == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PROD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF_PROD }}
+        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+      - name: No migrations
+        if: needs.preflight.outputs.migrations != 'true'
+        run: echo "no migrations to apply" >> "$GITHUB_STEP_SUMMARY"
+
+  render-hooks:
+    name: Deploy prod workers on Render
+    needs: [preflight, migrate-prod]
+    if: needs.preflight.outputs.hooks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call each prod deploy hook
+        env:
+          RENDER_DEPLOY_HOOKS: ${{ secrets.RENDER_DEPLOY_HOOKS_PROD }}
+        run: |
+          while IFS= read -r url; do
+            if [ -n "$url" ]; then
+              curl --fail --silent --show-error --output /dev/null -X POST "$url"
+            fi
+          done <<< "$RENDER_DEPLOY_HOOKS"
+
+  web-prod:
+    name: Publish the prod web app on Vercel
+    needs: [preflight, render-hooks]
+    if: needs.preflight.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build with prod settings and deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_PROD }}
+        run: |
+          npx --yes vercel@68.7.0 pull --yes --environment=production
+          npx --yes vercel@68.7.0 build --prod
+          npx --yes vercel@68.7.0 deploy --prebuilt --prod
