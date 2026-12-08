@@ -62,3 +62,11 @@ describe('reportPathFor', () => {
     );
   });
 });
+
+describe('frontendFiles without a frontend scope', () => {
+  it('returns nothing', () => {
+    expect(frontendFiles(['a'], parseScopes('scopes: { specs: { paths: ["specs/**"] } }'))).toEqual(
+      [],
+    );
+  });
+});

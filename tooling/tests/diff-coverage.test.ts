@@ -85,3 +85,10 @@ describe('fail', () => {
     expect(errs[0]).toContain('stop and ask Chris');
   });
 });
+
+describe('parseDiff edge cases', () => {
+  it('skips a malformed hunk header and a pure deletion hunk', () => {
+    const text = '+++ b/src/a.ts\n@@ weird @@\n@@ -3,2 +2,0 @@\n';
+    expect(parseDiff(text).size).toBe(0);
+  });
+});

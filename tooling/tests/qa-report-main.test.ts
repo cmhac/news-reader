@@ -70,3 +70,10 @@ describe('featureDir', () => {
     expect(() => featureDir(mkdtempSync(join(tmpdir(), 'nofd-')))).toThrow(/feature\.json/);
   });
 });
+
+describe('qa-report main --modes without a value', () => {
+  it('falls back to the default modes', async () => {
+    write('apps/client/src/a.ts', 'one');
+    expect((await quiet(() => main(['--write', '--modes'], root))).result).toBe(0);
+  });
+});

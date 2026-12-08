@@ -140,3 +140,20 @@ describe('main without a floors file', () => {
     expect(JSON.parse(readFileSync(floorFile, 'utf8')).p.lines).toBe(95);
   });
 });
+
+describe('main usage errors', () => {
+  const d = mkdtempSync(join(tmpdir(), 'covu-'));
+  const f = join(d, 'floors.json');
+  it.each([
+    [['--kind', 'ts', '--report', 'r']],
+    [['--package', 'p', '--kind', 'ts']],
+    [['--package', 'p', '--report', 'r']],
+    [['--package', 'p', '--report', 'r', '--kind', 'java']],
+  ])('returns 2 for %j', async (args) => {
+    const e = console.error;
+    console.error = () => undefined;
+    const code = await main(args, f);
+    console.error = e;
+    expect(code).toBe(2);
+  });
+});

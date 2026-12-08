@@ -40,3 +40,11 @@ describe('checkSpecs and main', () => {
     expect(await main([], mkdtempSync(join(tmpdir(), 'none-')))).toBe(0);
   });
 });
+
+describe('checkSpecs with a folder that has no spec.md', () => {
+  it('ignores it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sp2-'));
+    mkdirSync(join(root, 'specs/003-empty'), { recursive: true });
+    expect(checkSpecs(root)).toEqual([]);
+  });
+});

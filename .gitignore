@@ -16,3 +16,4 @@ __pycache__/
 coverage.json
 coverage.xml
 .coverage
+.selftest-tmp/

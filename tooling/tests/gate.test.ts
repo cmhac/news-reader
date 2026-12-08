@@ -37,3 +37,17 @@ describe('dispatch without a command', () => {
     expect(errs[0]).toContain('Known: a');
   });
 });
+
+describe('dispatch with a non-Error throw', () => {
+  it('still returns 2', async () => {
+    const e = console.error;
+    console.error = () => undefined;
+    const code = await dispatch(['x'], {
+      x: async () => {
+        throw 'plain string';
+      },
+    });
+    console.error = e;
+    expect(code).toBe(2);
+  });
+});

@@ -85,3 +85,9 @@ describe('allTargets', () => {
     expect(t[1]).toEqual({ route: '/feed', width: 390, height: 844 });
   });
 });
+
+describe('parseBaseline with an empty file', () => {
+  it('has no known errors', () => {
+    expect(parseBaseline('')).toEqual([]);
+  });
+});

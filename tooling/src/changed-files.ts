@@ -24,7 +24,7 @@ export function mergeBase(cwd = '.'): string {
     const base = git(cwd, ['merge-base', 'HEAD', ref], true);
     if (base) return base;
   }
-  return git(cwd, ['rev-list', '--max-parents=0', 'HEAD']).split('\n')[0] ?? '';
+  return lines(git(cwd, ['rev-list', '--max-parents=0', 'HEAD']))[0] as string;
 }
 
 /** Committed, uncommitted and untracked files relative to the merge base with main. */

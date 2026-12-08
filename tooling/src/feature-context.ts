@@ -71,7 +71,7 @@ export async function main(
     console.log(formatContext(await gatherContext(root, fetchChecks)));
     return 0;
   } catch (e) {
-    console.error(`Feature context unavailable: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`Feature context unavailable: ${(e as Error).message}`);
     return 2;
   }
 }

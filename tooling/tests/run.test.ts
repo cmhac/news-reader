@@ -94,3 +94,14 @@ describe('parseArgs ignores unknown options', () => {
     expect(parseArgs(['--name', 'n', '--reproduce', '--', 'echo'])?.reproduce).toBe('');
   });
 });
+
+describe('main without --reproduce', () => {
+  it('falls back to the command line in the message', async () => {
+    const errs: string[] = [];
+    const e = console.error;
+    console.error = (m: string) => errs.push(m);
+    await main(['--name', 'n', '--', 'node', '-e', 'process.exit(1)']);
+    console.error = e;
+    expect(errs.join('\n')).toContain('node -e process.exit(1)');
+  });
+});

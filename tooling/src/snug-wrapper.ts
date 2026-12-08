@@ -87,7 +87,7 @@ export const allTargets = (): Target[] =>
   );
 
 /* v8 ignore start */
-function chromePath(): string | undefined {
+export function chromePath(): string | undefined {
   if (process.env.PUPPETEER_EXECUTABLE_PATH) return process.env.PUPPETEER_EXECUTABLE_PATH;
   const base = process.env.PLAYWRIGHT_BROWSERS_PATH ?? '/opt/pw-browsers';
   if (!existsSync(base)) return undefined;

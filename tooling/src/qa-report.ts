@@ -60,7 +60,7 @@ export async function main(args: string[], root = '.'): Promise<number> {
   const hash = hashFiles(files, root);
   const path = join(root, reportPathFor(featureDir(root)));
   if (args[0] === '--write') {
-    const modes = (args[1] === '--modes' ? args[2] : 'light,dark,eink')?.split(',') ?? [];
+    const modes = args[1] === '--modes' && args[2] ? args[2].split(',') : ['light', 'dark', 'eink'];
     mkdirSync(dirname(path), { recursive: true });
     const report: Report = { hash, commit: mergeBase(root), modes, findings: [] };
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n');

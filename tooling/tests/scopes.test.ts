@@ -69,3 +69,9 @@ describe('the real scopes.yaml', () => {
     ).toEqual(['workers']);
   });
 });
+
+describe('parseScopes with an empty scope', () => {
+  it('rejects a scope with no body', () => {
+    expect(() => parseScopes('scopes:\n  a:\n')).toThrow(/paths/);
+  });
+});
