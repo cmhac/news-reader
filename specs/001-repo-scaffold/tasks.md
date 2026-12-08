@@ -17,7 +17,7 @@ Format: `- [ ] T### [P?] [US#?] description with file path`. Entity fields from 
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T007 [P] Write failing tests for scope loading and glob matching in `tooling/tests/scopes.test.ts` (data-model.md Scope.name, Scope.paths, Scope.all; the `also` rule for contracts)
+- [ ] T007 [P] Write failing tests for scope loading and glob matching in `tooling/tests/scopes.test.ts` (data-model.md Scope.name, Scope.paths, Scope.all, Scope.also; the `also` rule for contracts and `packages/py-smoke/**` in workers)
 - [ ] T008 Implement `tooling/src/scopes.ts` and write `tooling/scopes.yaml` per contracts/file-formats.md
 - [ ] T009 [P] Write failing tests for the failure message formatter in `tooling/tests/message.test.ts` (data-model.md GateFailure.reproduce, GateFailure.fix, GateFailure.doNot, GateFailure.askChris all present and non-empty)
 - [ ] T010 Implement `tooling/src/message.ts`
@@ -34,6 +34,7 @@ Format: `- [ ] T### [P?] [US#?] description with file path`. Entity fields from 
 - [ ] T015 [US1] Create `apps/client` Ionic React app on Vite: `package.json`, `vite.config.ts` (fixed port with `strictPort`), `index.html`, `src/main.tsx`, `src/App.tsx`, `src/pages/{Feed,Article,Settings,SignIn}.tsx` on fixture data in `src/fixtures/items.ts`, `?mode=eink` class toggle
 - [ ] T016 [US1] Add `apps/client/vitest.config.ts` and per-package scripts; wire root `dev:web`, `build`, `lint`, `typecheck`, `test` through Turborepo
 - [ ] T017 [P] [US1] Write a test in `tooling/tests/workspace.test.ts` asserting no `AGENTS.md`, `packageManager` pinned, `apps/client` builds config present, no token patterns in tracked files (FR-017, FR-019)
+- [ ] T017b [P] [US1] Write a test in `tooling/tests/install.test.ts` that the `prepare` script fails loudly when lefthook cannot install (spec edge case: no unprotected commits)
 - [ ] T018 [US1] Verify `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm --filter client build`, a second `pnpm dev:web` failing on the busy port
 
 ## Phase 4: User Story 2 - One definition of what changed (P1)
@@ -99,6 +100,7 @@ Format: `- [ ] T### [P?] [US#?] description with file path`. Entity fields from 
 
 - [ ] T048 Write `tooling/README.md` (commands, how to reproduce each gate, what is not enforceable)
 - [ ] T049 Run every command in quickstart.md and record results in `specs/001-repo-scaffold/quickstart.md` notes
+- [ ] T049b Bootstrap this PR through its own gates: after a manual visual review of screenshots of the placeholder routes in light, dark and e-ink (the visual-qa skill ships later), write the report with `pnpm gate qa-report --write`; commit it under `specs/001-repo-scaffold/visual-qa/report.json`
 - [ ] T050 Run the full gate suite on this branch's own commits; confirm coverage floors and 100% on changed lines
 - [ ] T051 Run `pnpm record:ui` and post the clips to the PR if `gh` supports attach; otherwise state the gap in the PR
 - [ ] T052 Update project memory with findings (use_stdin, Snug format, identity, versions)

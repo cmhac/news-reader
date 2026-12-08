@@ -76,9 +76,8 @@ eslint.config.js  prettier.config.js  tsconfig.base.json
 .node-version  .python-version
 CLAUDE.md                    # updated
 apps/client/                 # Ionic React + Vite placeholder, tests in tests/{ui,e2e}
-packages/                    # empty except .gitkeep (later features)
-services/                    # empty except .gitkeep
-services/_placeholder/       # NOT created; Python gate fixtures live in tooling/tests/fixtures
+packages/                    # .gitkeep only, plus py-smoke (later features add real packages)
+services/                    # .gitkeep only
 packages/py-smoke/           # tiny uv package so ruff, mypy, pytest and coverage have a target
 tooling/
 ├── package.json  tsconfig.json  vitest.config.ts
