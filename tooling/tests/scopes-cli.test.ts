@@ -30,8 +30,8 @@ describe('scopes cli against the real repository', () => {
   it('runs with the default sources', async () => {
     const orig = console.log;
     console.log = () => undefined;
-    const code = await main(['--base']);
+    const codes = [await main(['--base']), await main(['--staged']), await main(['--pushed'])];
     console.log = orig;
-    expect(code).toBe(0);
+    expect(codes).toEqual([0, 0, 0]);
   });
 });

@@ -2,20 +2,20 @@
 
 Gate scripts for the monorepo. Run any of them with `pnpm gate <name>` from the repo root. Exit codes: 0 pass, 1 check failed, 2 tool or setup error (never a pass).
 
-| Command | What it does |
-| --- | --- |
-| `scopes --staged\|--pushed\|--base` | Prints the changed scopes as JSON |
-| `lefthook --write\|--check` | Generates `lefthook.yml` from `lefthook.template.yml` and `scopes.yaml`, or fails on drift |
-| `run --name N --reproduce C --fix S -- cmd` | Runs a check and prints the four-part failure message |
-| `coverage --package P --kind ts\|py --report F` | Checks the coverage floor and ratchets it up |
-| `diff-coverage --ts DIR \| --py XML` | Requires 100% coverage on new and changed lines |
-| `snug` | Layout gate over every key route at desktop and phone widths, normal and e-ink |
-| `recording-check` | Requires a UI recording that is current for the latest frontend commit |
-| `qa-report --check\|--write` | Visual QA report must match a hash of the changed frontend files |
-| `push-guard` | Rejects non-fast-forward pushes to `main` (reads pushed refs on stdin) |
-| `spec-check` | Every spec needs a UI impact field; significant needs `design/README.md` |
-| `feature-context` | Prints the current feature, folder, spec, contract version and PR checks |
-| `selftest` | Proves each broken change is rejected |
+| Command                                         | What it does                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `scopes --staged\|--pushed\|--base`             | Prints the changed scopes as JSON                                                          |
+| `lefthook --write\|--check`                     | Generates `lefthook.yml` from `lefthook.template.yml` and `scopes.yaml`, or fails on drift |
+| `run --name N --reproduce C --fix S -- cmd`     | Runs a check and prints the four-part failure message                                      |
+| `coverage --package P --kind ts\|py --report F` | Checks the coverage floor and ratchets it up                                               |
+| `diff-coverage --ts DIR \| --py XML`            | Requires 100% coverage on new and changed lines                                            |
+| `snug`                                          | Layout gate over every key route at desktop and phone widths, normal and e-ink             |
+| `recording-check`                               | Requires a UI recording that is current for the latest frontend commit                     |
+| `qa-report --check\|--write`                    | Visual QA report must match a hash of the changed frontend files                           |
+| `push-guard`                                    | Rejects non-fast-forward pushes to `main` (reads pushed refs on stdin)                     |
+| `spec-check`                                    | Every spec needs a UI impact field; significant needs `design/README.md`                   |
+| `feature-context`                               | Prints the current feature, folder, spec, contract version and PR checks                   |
+| `selftest`                                      | Proves each broken change is rejected                                                      |
 
 Files: `scopes.yaml` (what changed), `coverage-floors.json` (only ever raised), `snug/baseline.yaml` (known Snug errors; changes need Chris's review).
 

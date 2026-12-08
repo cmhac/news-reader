@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft
+**Status**: Approved
+
+**UI impact**: minor
 
 **Input**: User description: "Phase 0 monorepo scaffold for the news reader: workspaces, task runner, Python tooling, apps/client, Lefthook gates, scopes.yaml, Snug wrapper and baseline, Playwright setup, coverage floors, spec template changes, and enforcement of every Claude Code hook rule through git hooks because project threads do not run .claude/settings.json."
 

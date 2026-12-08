@@ -26,13 +26,14 @@ export function parseDiff(text: string): Changed {
   return out;
 }
 
-export function parseLcov(text: string, root: string): Lcov {
+/** SF paths may be absolute or relative to the package dir; results are relative to the repo root. */
+export function parseLcov(text: string, root: string, baseDir: string = root): Lcov {
   const out: Lcov = new Map();
   let cur: Map<number, number> | null = null;
   for (const line of text.split('\n')) {
     if (line.startsWith('SF:')) {
       cur = new Map();
-      out.set(relative(root, line.slice(3)), cur);
+      out.set(relative(root, resolve(baseDir, line.slice(3))), cur);
     } else if (line.startsWith('DA:') && cur) {
       const [n, hits] = line.slice(3).split(',').map(Number);
       cur.set(n as number, hits as number);
@@ -43,6 +44,7 @@ export function parseLcov(text: string, root: string): Lcov {
 
 export function isSourceFile(file: string): boolean {
   if (!/\.(ts|tsx)$/.test(file)) return false;
+  if (/(^|\/)test-setup\.ts$/.test(file)) return false;
   if (/\.(test|spec)\.tsx?$/.test(file) || /\.config\.ts$/.test(file) || /\.d\.ts$/.test(file))
     return false;
   if (/(^|\/)(tests?|generated)\//.test(file)) return false;
@@ -62,7 +64,7 @@ export function evaluateDiff(changed: Changed, cov: Lcov): { file: string; lines
   return bad;
 }
 
-const fail = (check: string, reproduce: string, detail: string[]) =>
+export const fail = (check: string, reproduce: string, detail: string[]) =>
   console.error(
     formatFailure({
       check: `${check}\n  ${detail.join('\n  ')}`,
@@ -85,6 +87,7 @@ export async function main(args: string[]): Promise<number> {
     const lcov = parseLcov(
       readFileSync(resolve(pkgDir, 'coverage/lcov.info'), 'utf8'),
       process.cwd(),
+      pkgDir,
     );
     const diffText = execFileSync(
       'git',

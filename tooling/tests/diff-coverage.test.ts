@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateDiff, isSourceFile, parseDiff, parseLcov } from '../src/diff-coverage.js';
+import { evaluateDiff, fail, isSourceFile, parseDiff, parseLcov } from '../src/diff-coverage.js';
 
 const diff = `diff --git a/src/a.ts b/src/a.ts
 --- a/src/a.ts
@@ -36,12 +36,20 @@ describe('parseLcov', () => {
   });
 });
 
+describe('parseLcov relative paths', () => {
+  it('resolves package-relative SF paths against the package dir', () => {
+    const m = parseLcov('SF:src/a.ts\nDA:1,1\nend_of_record\n', '/r', '/r/pkg');
+    expect(m.has('pkg/src/a.ts')).toBe(true);
+  });
+});
+
 describe('isSourceFile', () => {
   it('counts src files and excludes tests, config and generated code', () => {
     expect(isSourceFile('src/a.ts')).toBe(true);
     expect(isSourceFile('src/a.test.ts')).toBe(false);
     expect(isSourceFile('tests/a.ts')).toBe(false);
     expect(isSourceFile('vite.config.ts')).toBe(false);
+    expect(isSourceFile('apps/client/src/test-setup.ts')).toBe(false);
     expect(isSourceFile('src/generated/types.ts')).toBe(false);
     expect(isSourceFile('src/a.md')).toBe(false);
   });
@@ -63,5 +71,17 @@ describe('evaluateDiff', () => {
   it('ignores changed files that are not source files', () => {
     const m = new Map([['README.md', new Set([1])]]);
     expect(evaluateDiff(m, cov)).toEqual([]);
+  });
+});
+
+describe('fail', () => {
+  it('prints the four-part message with the uncovered lines', () => {
+    const errs: string[] = [];
+    const orig = console.error;
+    console.error = (m: string) => errs.push(m);
+    fail('Lines not covered', 'pnpm gate diff-coverage --ts x', ['src/a.ts: lines 3']);
+    console.error = orig;
+    expect(errs[0]).toContain('src/a.ts: lines 3');
+    expect(errs[0]).toContain('stop and ask Chris');
   });
 });
