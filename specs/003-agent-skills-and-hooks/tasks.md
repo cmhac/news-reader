@@ -36,7 +36,7 @@ Recordings: no task posts one. Threads hand clips to Chris.
 **Independent test**: quickstart step 3.
 
 - [ ] T009 [P] [US2] Write failing tests in `tooling/claude-hooks/tests/stop-visual-qa.test.ts` using temp git repos: no frontend change allows; frontend change with no report blocks; matching report allows; edit after report blocks as stale; committed-then-changed counts via merge base; `stop_hook_active` true allows with stderr note; missing `.specify/feature.json` allows; thrown error allows
-- [ ] T010 [US2] Implement `tooling/claude-hooks/src/stop-visual-qa.ts` importing `changedAgainstBase`, `frontendFiles`, `hashFiles`, `checkReport`, `featureDir`, `reportPathFor` from `tooling/src/qa-report.ts` and `tooling/src/changed-files.ts`; the block reason uses `formatFailure` from `tooling/src/message.ts` and says hiding layout problems is not a fix
+- [ ] T010 [US2] Implement `tooling/claude-hooks/src/stop-visual-qa.ts` importing `changedAgainstBase`, `frontendFiles`, `hashFiles`, `checkReport`, `featureDir`, `reportPathFor` from `tooling/src/qa-report.ts` and `tooling/src/changed-files.ts`; the block reason uses `formatFailure` from `tooling/src/message.ts` and says hiding layout problems is not a fix and that threads cannot post recordings, so clips go to Chris
 
 ## Phase 5: User Story 5 - Session start, fast feedback and CI watching (P2)
 
@@ -57,8 +57,8 @@ Recordings: no task posts one. Threads hand clips to Chris.
 
 **Independent test**: quickstart step 4.
 
-- [ ] T017 [P] [US6] Write failing tests in `tooling/claude-hooks/tests/mapping.test.ts`: every hook command in `.claude/settings.json` has a row (data-model.md Mapping row.hook, Mapping row.script); each named `lefthook` job exists in `lefthook.yml` (data-model.md Mapping row.lefthook); `ci` is a check name or `pending: spec-002` (data-model.md Mapping row.ci); every row has a non-empty `gap` (data-model.md Mapping row.gap); every hook has a `timeout`; `contracts/mapping.md` lists each hook name
-- [ ] T018 [US6] Write `.claude/settings.json` with the five hooks from plan.md (SessionStart, PreToolUse on Bash with `if` filters, PostToolUse on `Edit|Write`, two Stop hooks), each with `timeout`
+- [ ] T017 [P] [US6] Write failing tests in `tooling/claude-hooks/tests/mapping.test.ts`: every hook command in `.claude/settings.json` has a row (data-model.md Mapping row.hook, Mapping row.script); each named `lefthook` job exists in `lefthook.yml` (data-model.md Mapping row.lefthook); `ci` is a check name or `pending: spec-002` (data-model.md Mapping row.ci); every row has a non-empty `gap` (data-model.md Mapping row.gap); every hook has a `timeout` (data-model.md Hook entry.timeout); `contracts/mapping.md` lists each hook name
+- [ ] T018 [US6] Write `.claude/settings.json` with the five hooks from plan.md (SessionStart, PreToolUse on Bash with `if` filters, PostToolUse on `Edit|Write`, two Stop hooks), each with `timeout` and no `if` filter on the Bash guard (plan.md Design notes)
 - [ ] T019 [US6] Write `tooling/claude-hooks/mapping.json` with five rows matching `contracts/mapping.md`; make T017 pass
 - [ ] T020 [US6] Run the quickstart step 4 by hand (delete a row, see the failure, restore) and record the result in `specs/003-agent-skills-and-hooks/quickstart-results.md`
 
@@ -68,7 +68,7 @@ Recordings: no task posts one. Threads hand clips to Chris.
 
 **Independent test**: `skills.test.ts` green; one dry run per skill (T031).
 
-- [ ] T021 [P] [US4] Write failing tests in `tooling/claude-hooks/tests/skills.test.ts`: five skills exist; front matter `name` equals folder and `description` is non-empty and says when to use it; sections When to use, Steps, Output, Never present; every `pnpm gate <name>` mentioned exists in `tooling/src/gate.ts`; every repo path mentioned exists or is marked as created by the skill; `visual-qa` names Snug, axe, light, dark, e-ink, `qa-report`, never editing `snug/baseline.yaml` and never `overflow: hidden`; `watch-ci` forbids skipping tests; `contract-change` forbids editing `packages/contracts`; `db-migration` forbids hosted projects
+- [ ] T021 [P] [US4] Write failing tests in `tooling/claude-hooks/tests/skills.test.ts`: five skills exist; front matter `name` equals folder (data-model.md Skill.name) and `description` is non-empty (data-model.md Skill.description) and says when to use it; sections When to use, Steps, Output, Never present; every `pnpm gate <name>` mentioned exists in `tooling/src/gate.ts`; every repo path mentioned exists or is marked as created by the skill; `visual-qa` names Snug, axe, light, dark, e-ink, `qa-report`, never editing `snug/baseline.yaml` and never `overflow: hidden`; `watch-ci` forbids skipping tests; `contract-change` forbids editing `packages/contracts`; `db-migration` forbids hosted projects
 - [ ] T022 [US4] Re-read the upstream sources listed in `research.md` R3 (anthropics/skills `webapp-testing`, `playwright-visual-verification`, `ui-visual-review`, phrazzld `visual-qa`) and note anything to add or drop at the end of `research.md`
 - [ ] T023 [US4] Write `.claude/skills/visual-qa/SKILL.md` per plan.md design notes and R3; Chris reviews the text in the pull request
 - [ ] T024 [P] [US4] Write `.claude/skills/design-mockups/SKILL.md` (design system source, export to `specs/NNN/design/` with `README.md`, both Design-artifact outcomes, wait for Chris's approval before UI code, `pnpm gate spec-check`)

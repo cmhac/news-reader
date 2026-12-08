@@ -147,7 +147,7 @@ A single table in the repo maps each Claude Code hook to the Lefthook job and CI
 - **FR-009**: Every hook script MUST have unit tests, written before the script, meeting the repo's coverage floor and 100% coverage on new and changed lines, and tests MUST include harmless near-miss inputs as well as forbidden ones.
 - **FR-010**: A single mapping table MUST list each hook's Lefthook job, CI check and residual gap, and a test MUST fail when `.claude/settings.json` has a hook without a row.
 - **FR-011**: Where a rule needs a CI check this feature does not own, the table MUST name the check and the spec (002 `ci-checks`) that builds it; this feature MUST NOT edit CI workflows.
-- **FR-012**: The feature MUST edit only `.claude/`, `CLAUDE.md`, `tooling/claude-hooks/` and its own `specs/003-agent-skills-and-hooks/` folder, plus the minimal root script entry and the Lefthook template needed to run the new tests and mapping check; any other change MUST be requested through the coordinator.
+- **FR-012**: The feature MUST edit only `.claude/`, `CLAUDE.md`, `tooling/claude-hooks/` and its own `specs/003-agent-skills-and-hooks/` folder, plus the minimal edits needed to run the new tests under the existing `tooling` coverage floor (the include lists in `tooling/vitest.config.ts` and `tooling/tsconfig.json`); any other change MUST be requested through the coordinator.
 - **FR-013**: The skills and hooks MUST work with the existing gate commands without changing their behavior; where a gap in a gate is found, it is reported rather than silently patched.
 
 ### Key Entities
