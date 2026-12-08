@@ -1,0 +1,379 @@
+/* eslint-disable */
+/**
+ * Generated from packages/contracts/schemas. DO NOT EDIT BY HAND.
+ * Run `pnpm gate contracts --write` to regenerate.
+ */
+
+export type EmbedKind = ("external" | "images" | "record" | "video")
+export type EnrichmentKind = "open_graph"
+export type EnrichmentStatus = ("pending" | "processing" | "done" | "failed")
+export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
+/**
+ * Any item, discriminated by platform.
+ */
+export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
+export type FeedKind = ("rss" | "atom" | "sitemap" | "api")
+export type FeedRunStatus = ("success" | "not_modified" | "error" | "timeout")
+export type SenderDetectedAs = ("substack" | "beehiiv" | "keyword" | "other")
+export type SenderStatus = ("pending" | "approved" | "rejected")
+export type Service = ("news" | "gmail" | "bluesky" | "admin")
+export type Platform = ("news" | "newsletter" | "bluesky")
+export type PostKind = ("original" | "quote" | "repost")
+/**
+ * What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.
+ */
+export type RawItem = (RawItemNews | RawItemNewsletter | RawItemBluesky)
+export type Theme = ("system" | "light" | "dark" | "eink")
+export type WorkerRunStatus = ("running" | "success" | "error")
+
+export interface ContractBundle {
+"bluesky-account"?: BlueskyAccount
+"bluesky-embed"?: BlueskyEmbed
+"bluesky-follow"?: BlueskyFollow
+"embed-kind"?: EmbedKind
+"enrichment-kind"?: EnrichmentKind
+"enrichment-queue-entry"?: EnrichmentQueueEntry
+"enrichment-status"?: EnrichmentStatus
+"error-triage-status"?: ErrorTriageStatus
+"feed-entry"?: FeedEntry
+"feed-kind"?: FeedKind
+"feed-run-status"?: FeedRunStatus
+"feed-run"?: FeedRun
+feed?: Feed
+"gmail-account"?: GmailAccount
+"google-token"?: GoogleToken
+"item-bluesky-repost"?: ItemBlueskyRepost
+"item-bluesky"?: ItemBluesky
+"item-news"?: ItemNews
+"item-newsletter"?: ItemNewsletter
+item?: Item
+"newsletter-body"?: NewsletterBody
+"newsletter-image"?: NewsletterImage
+"newsletter-sender"?: NewsletterSender
+"pipeline-error"?: PipelineError
+platform?: Platform
+"post-kind"?: PostKind
+"raw-item-bluesky"?: RawItemBluesky
+"raw-item-news"?: RawItemNews
+"raw-item-newsletter"?: RawItemNewsletter
+"raw-item"?: RawItem
+"reader-item-state"?: ReaderItemState
+"reader-settings"?: ReaderSettings
+"reader-source"?: ReaderSource
+"run-summary"?: RunSummary
+"sender-detected-as"?: SenderDetectedAs
+"sender-status"?: SenderStatus
+service?: Service
+source?: Source
+"storage-cleanup-entry"?: StorageCleanupEntry
+theme?: Theme
+"worker-run-status"?: WorkerRunStatus
+"worker-run"?: WorkerRun
+}
+export interface BlueskyAccount {
+owner_id: string
+handle: string
+did: string
+last_follow_sync_at?: (string | null)
+}
+export interface BlueskyEmbed {
+kind: EmbedKind
+uri: string
+title?: string
+thumb_url?: string
+}
+export interface BlueskyFollow {
+id?: string
+owner_id: string
+did: string
+handle: string
+display_name?: (string | null)
+avatar_url?: (string | null)
+selected?: boolean
+next_poll_at?: (string | null)
+last_post_at?: (string | null)
+last_polled_at?: (string | null)
+consecutive_failures?: number
+}
+export interface EnrichmentQueueEntry {
+id?: string
+item_id: string
+kind: EnrichmentKind
+domain: string
+status?: EnrichmentStatus
+attempts?: number
+next_attempt_at?: string
+last_error?: (string | null)
+created_at?: string
+}
+/**
+ * One row of the per-reader feed view: the sort key, the item and the reader's read state.
+ */
+export interface FeedEntry {
+id: string
+feed_time: string
+item: Item
+is_read: boolean
+read_at: (string | null)
+}
+/**
+ * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
+ */
+export interface ItemNews {
+id?: string
+platform: "news"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+first_seen_at: string
+feed_time: string
+created_at?: string
+source_id: string
+feed_id?: (string | null)
+}
+/**
+ * A newsletter item. Belongs to one reader (owner_id) and one approved sender.
+ */
+export interface ItemNewsletter {
+id?: string
+platform: "newsletter"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+first_seen_at: string
+feed_time: string
+created_at?: string
+owner_id: string
+sender_id: string
+}
+/**
+ * An original or quote Bluesky post. title holds the post text. via_did is derived by the database: the author.
+ */
+export interface ItemBluesky {
+id?: string
+platform: "bluesky"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+first_seen_at: string
+feed_time: string
+created_at?: string
+author_did: string
+author_handle: string
+embed?: (BlueskyEmbed | null)
+via_did?: string
+post_kind: ("original" | "quote")
+reposter_did?: null
+reposter_handle?: null
+}
+/**
+ * A repost shown with a label. author_* is the original author; reposter_* is the followed account that reposted. via_did is derived by the database: the reposter.
+ */
+export interface ItemBlueskyRepost {
+id?: string
+platform: "bluesky"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+first_seen_at: string
+feed_time: string
+created_at?: string
+author_did: string
+author_handle: string
+embed?: (BlueskyEmbed | null)
+via_did?: string
+post_kind: "repost"
+reposter_did: string
+reposter_handle: string
+}
+export interface FeedRun {
+id?: string
+feed_id: string
+worker_run_id?: (string | null)
+started_at: string
+finished_at: string
+status: FeedRunStatus
+http_status?: (number | null)
+item_count: number
+new_item_count: number
+latency_ms: number
+error_message?: (string | null)
+}
+export interface Feed {
+id?: string
+source_id: string
+kind: FeedKind
+url: string
+active?: boolean
+poll_interval_seconds?: number
+next_poll_at?: (string | null)
+etag?: (string | null)
+last_modified?: (string | null)
+last_success_at?: (string | null)
+last_item_at?: (string | null)
+consecutive_failures?: number
+created_at?: string
+}
+export interface GmailAccount {
+owner_id: string
+email: string
+history_id?: (string | null)
+watch_expires_at?: (string | null)
+connected_at?: string
+last_sync_at?: (string | null)
+}
+/**
+ * Metadata only. The refresh token lives in Vault and is never part of any schema.
+ */
+export interface GoogleToken {
+owner_id: string
+vault_secret_id: string
+/**
+ * @minItems 1
+ */
+scopes: [string, ...(string)[]]
+created_at?: string
+updated_at?: string
+}
+export interface NewsletterBody {
+item_id: string
+owner_id: string
+html: string
+size_bytes: number
+created_at?: string
+}
+export interface NewsletterImage {
+id?: string
+item_id: string
+owner_id: string
+storage_path: string
+content_id?: (string | null)
+content_type: string
+size_bytes: number
+}
+export interface NewsletterSender {
+id?: string
+owner_id: string
+address: string
+display_name?: (string | null)
+detected_as: SenderDetectedAs
+status?: SenderStatus
+first_seen_at?: string
+decided_at?: (string | null)
+}
+/**
+ * fingerprint is the lowercase hex SHA-256 of service|error_type|top_frame, where top_frame is the first frame of our own code in the traceback without line numbers or values.
+ */
+export interface PipelineError {
+id?: string
+fingerprint: string
+service: Service
+error_type: string
+top_frame: string
+message: string
+traceback: string
+occurrences?: number
+first_seen_at?: string
+last_seen_at?: string
+last_fired_at?: (string | null)
+triage_status?: ErrorTriageStatus
+pr_url?: (string | null)
+}
+export interface RawItemBluesky {
+platform: "bluesky"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+author_did: string
+author_handle: string
+embed?: (BlueskyEmbed | null)
+post_kind: PostKind
+reposter_did?: (string | null)
+reposter_handle?: (string | null)
+}
+export interface RawItemNews {
+platform: "news"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+}
+export interface RawItemNewsletter {
+platform: "newsletter"
+external_id: string
+url: string
+title: string
+description?: (string | null)
+image_url?: (string | null)
+published_at?: (string | null)
+sender_address: string
+html: string
+}
+export interface ReaderItemState {
+owner_id: string
+item_id: string
+read_at?: string
+}
+export interface ReaderSettings {
+owner_id: string
+theme: Theme
+updated_at?: string
+}
+export interface ReaderSource {
+owner_id: string
+source_id: string
+created_at?: string
+}
+/**
+ * What a worker reports when a run finishes.
+ */
+export interface RunSummary {
+items_seen: number
+items_written: number
+error_summary: (string | null)
+}
+export interface Source {
+id?: string
+slug: string
+name: string
+homepage_url: string
+domain: string
+paywalled: boolean
+active?: boolean
+created_at?: string
+}
+export interface StorageCleanupEntry {
+id?: string
+bucket: string
+path: string
+created_at?: string
+done_at?: (string | null)
+}
+export interface WorkerRun {
+id?: string
+service: Service
+instance: string
+started_at?: string
+finished_at?: (string | null)
+status?: WorkerRunStatus
+items_seen?: number
+items_written?: number
+error_summary?: (string | null)
+}

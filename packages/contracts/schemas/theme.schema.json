@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/theme.schema.json",
+  "title": "Theme",
+  "x-version": "1.0.0",
+  "type": "string",
+  "enum": ["system", "light", "dark", "eink"]
+}

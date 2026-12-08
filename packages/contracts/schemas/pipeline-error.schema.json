@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/pipeline-error.schema.json",
+  "title": "PipelineError",
+  "x-version": "1.0.0",
+  "description": "fingerprint is the lowercase hex SHA-256 of service|error_type|top_frame, where top_frame is the first frame of our own code in the traceback without line numbers or values.",
+  "x-db": {
+    "table": "pipeline_errors"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fingerprint", "service", "error_type", "top_frame", "message", "traceback"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "fingerprint": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "service": {
+      "$ref": "service.schema.json"
+    },
+    "error_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "top_frame": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "message": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "traceback": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 60000
+    },
+    "occurrences": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "first_seen_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    },
+    "last_seen_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    },
+    "last_fired_at": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "triage_status": {
+      "$ref": "error-triage-status.schema.json"
+    },
+    "pr_url": {
+      "type": ["string", "null"],
+      "maxLength": 2000,
+      "pattern": "^https?://\\S+$"
+    }
+  }
+}

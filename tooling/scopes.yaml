@@ -6,7 +6,7 @@ scopes:
   workers:
     paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
   contracts:
-    paths: ['packages/contracts/**']
+    paths: ['packages/contracts/**', 'packages/contracts-py/**']
     also: [frontend, workers]
   database:
     paths: ['supabase/**']

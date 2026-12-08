@@ -1,0 +1,6 @@
+{
+  "name": "Example News",
+  "homepage_url": "https://news.example.test/",
+  "domain": "news.example.test",
+  "paywalled": true
+}

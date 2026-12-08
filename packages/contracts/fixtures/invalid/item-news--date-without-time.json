@@ -1,0 +1,10 @@
+{
+  "external_id": "guid-1",
+  "url": "https://news.example.test/a",
+  "title": "Headline",
+  "first_seen_at": "2026-12-08T14:00:00Z",
+  "feed_time": "2026-12-08",
+  "platform": "news",
+  "source_id": "11111111-1111-4111-8111-111111111111",
+  "feed_id": null
+}

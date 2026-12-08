@@ -5,6 +5,7 @@ frontend:
   - apps/desktop/**
   - packages/ui/**
   - packages/contracts/**
+  - packages/contracts-py/**
   - tooling/**
   - lefthook.yml
   - .github/**
@@ -15,6 +16,7 @@ workers:
   - packages/worker-core/**
   - packages/py-smoke/**
   - packages/contracts/**
+  - packages/contracts-py/**
   - tooling/**
   - lefthook.yml
   - .github/**
@@ -22,6 +24,7 @@ workers:
   - uv.lock
 contracts:
   - packages/contracts/**
+  - packages/contracts-py/**
   - tooling/**
   - lefthook.yml
   - .github/**

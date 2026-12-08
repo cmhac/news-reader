@@ -27,7 +27,8 @@ Any change to what a screen shows passes the deterministic layout check (Snug), 
 
 ### VIII. Content and product rules
 - No paywall bypass of any kind. Publisher sign-ins happen in the reader's own session.
-- No stored article text: the app stores metadata and links, and opens articles at the publisher.
+- No stored publisher article text: for news and Bluesky the app stores metadata and links, and opens articles at the publisher. The one exception is a reader's own newsletter mail: its HTML and email images may be stored, only for that reader, and are deleted when the reader disconnects Gmail, rejects the sender, or is deleted. Mail from senders the reader has not approved, and email that is not a newsletter, is never stored.
+- No retention period in v0: everything ingested is kept. Retention may be added later, only to save cost.
 - Newest-first ordering with no ranking, scoring or personalization of the feed.
 - Respect each publisher's access rules; polling stays polite (backoff, conditional requests, identifiable user agent).
 
@@ -60,4 +61,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08
+**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08

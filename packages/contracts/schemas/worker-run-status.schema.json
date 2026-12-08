@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/worker-run-status.schema.json",
+  "title": "WorkerRunStatus",
+  "x-version": "1.0.0",
+  "type": "string",
+  "enum": ["running", "success", "error"]
+}

@@ -81,13 +81,13 @@ pre-commit:
         -- pnpm check:tooling
       stage_fixed: true
     - name: javascript types
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "tsc (every JavaScript package)" --reproduce "pnpm gate packages --kind ts --step types"
         --fix "Fix the type errors; do not use any or ts-ignore to silence them."
         -- pnpm gate packages --kind ts --step types
     - name: javascript tests and coverage
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "JavaScript tests, coverage floor and changed-line coverage"
         --reproduce "pnpm gate packages --kind ts --step test"
@@ -96,13 +96,13 @@ pre-commit:
         -- pnpm gate packages --kind ts --step test
       stage_fixed: true
     - name: python types
-      glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "mypy (every Python package)" --reproduce "pnpm gate packages --kind py --step types"
         --fix "Fix the type errors; do not use Any or type: ignore to silence them."
         -- pnpm gate packages --kind py --step types
     - name: python tests and coverage
-      glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "pytest, coverage floor and changed-line coverage"
         --reproduce "pnpm gate packages --kind py --step test"
@@ -110,13 +110,24 @@ pre-commit:
         --fix "New and changed lines need 100% coverage; the floor only rises."
         -- pnpm gate packages --kind py --step test
       stage_fixed: true
-    - name: contracts drift
-      glob: '{packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+    - name: contracts (drift, fixtures, versions)
+      glob: '{packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
-        pnpm gate run --name "Contracts type drift"
-        --reproduce "sh -c 'test ! -d packages/contracts'"
-        --fix "The data-contract feature must replace this job with a real regenerate-and-diff check."
-        -- sh -c 'test ! -d packages/contracts'
+        pnpm gate run --name "Data contract: generated types, redefinitions, fixtures, versions"
+        --reproduce "pnpm gate contracts --check"
+        --fix "Run pnpm gate contracts --write after a schema change and commit the generated files."
+        --fix "Raise x-version and packages/contracts/VERSION when a schema changes."
+        --do-not "edit a generated file by hand or redefine a contract type"
+        -- sh -c 'pnpm --filter @news-reader/contracts exec vitest run tests/fixtures.test.ts
+        && uv run pytest packages/contracts-py/tests/test_fixtures.py -q
+        && pnpm gate contracts --check'
+    - name: contract guard (only contract features edit the contract)
+      run: >-
+        pnpm gate run --name "Contract guard"
+        --reproduce "pnpm gate contract-guard --staged"
+        --fix "Revert the contract files and request the change with the contract-change skill."
+        --do-not "rename the branch to get past the guard"
+        -- pnpm gate contract-guard --staged
 
 pre-push:
   parallel: false
@@ -124,6 +135,14 @@ pre-push:
     - name: push guard (no non-fast-forward push to main)
       use_stdin: true
       run: pnpm gate push-guard
+    - name: contract versions
+      run: >-
+        pnpm gate if-scope contracts --
+        pnpm gate run --name "Schema versions against main"
+        --reproduce "pnpm gate contracts --check --base origin/main"
+        --fix "Raise x-version in each changed schema (major for a breaking change) and packages/contracts/VERSION."
+        --fix "If origin/main is missing, run git fetch origin main."
+        -- pnpm gate contracts --check --base origin/main
     - name: layout (Snug)
       run: pnpm gate if-scope frontend -- pnpm gate snug
     - name: playwright ui, e2e and axe
@@ -142,7 +161,7 @@ pre-push:
     - name: database
       run: >-
         pnpm gate if-scope database --
-        sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db;
+        sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db && pnpm --filter @news-reader/contracts test:db;
         elif [ -d supabase ]; then echo "supabase CLI missing: install it"; exit 1;
         else echo "database checks skipped: no supabase/ folder yet"; fi'
     - name: watch the pull request

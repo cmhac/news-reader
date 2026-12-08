@@ -41,7 +41,7 @@ Rules, no exceptions:
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` run for every package, JavaScript and Python.
 - `pnpm check:tooling` runs the tooling tests, coverage floor and changed-line coverage (this includes the Claude Code hook scripts).
 - `pnpm record:ui` records the changed screens for the pull request (needs ffmpeg and the dev server).
-- `pnpm gate <name>` runs one gate by hand; see `tooling/README.md`. The names are `scopes`, `lefthook`, `coverage`, `diff-coverage`, `snug`, `recording-check`, `qa-report`, `push-guard`, `spec-check`, `feature-context`, `selftest`, `if-scope`, `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `recording-link`, `main-integrity`, `merge-audit`, `deploy-plan`, `secrets` and `deploy-config`. CI runs the same gates; the one check to read on a pull request is `CI summary`, and `pnpm gate ci-run --scope <scope> --base origin/main` reproduces a scope's CI job locally.
+- `pnpm gate <name>` runs one gate by hand; see `tooling/README.md`. The names are `scopes`, `lefthook`, `coverage`, `diff-coverage`, `snug`, `recording-check`, `qa-report`, `push-guard`, `spec-check`, `feature-context`, `selftest`, `contracts`, `contract-guard`, `if-scope`, `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `recording-link`, `main-integrity`, `merge-audit`, `deploy-plan`, `secrets` and `deploy-config`. CI runs the same gates; the one check to read on a pull request is `CI summary`, and `pnpm gate ci-run --scope <scope> --base origin/main` reproduces a scope's CI job locally.
 
 ## Gates (Lefthook)
 
@@ -86,6 +86,10 @@ Every UI pull request needs a recording of the change so Chris can see it withou
 5. Tell Chris the link and the commit it covers in your reply.
 
 The pre-push recording check needs a manifest for the latest frontend commit (steps 2 to 4 can follow the first push, since a comment needs a pull request). CI (`recording-link`) needs the artifact link comment. If publishing or commenting is not possible, say so in your reply, keep the pull request in draft and never mark it ready without a link. After any later frontend commit, record and publish again.
+
+## Contract
+
+The shared data contract lives in `packages/contracts/schemas` (JSON Schema, the single source of truth), with generated types in `packages/contracts/src/generated` and `packages/contracts-py/src/news_reader_contracts/generated`, the tables in `supabase/migrations`, and the worker interfaces in `packages/worker-core`. Never edit a generated file or write a copy of a contract type. After a schema change run `pnpm gate contracts --write`, raise the schema's `x-version` and `packages/contracts/VERSION`, and add fixtures. `pnpm gate contracts --check` is the check. Other features use the `contract-change` skill.
 
 ## Skills
 

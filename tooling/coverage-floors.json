@@ -13,5 +13,20 @@
     "lines": 100,
     "branches": 100,
     "functions": 90
+  },
+  "contracts": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
+  },
+  "contracts-py": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
+  "worker-core": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
   }
 }
