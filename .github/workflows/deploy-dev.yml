@@ -1,0 +1,57 @@
+# Applies database migrations to the dev Supabase project after every merge to main.
+# Vercel and Render dev deploys use their own Git integrations; nothing here touches them.
+# Secrets are set by hand (see docs/setup/manual-setup.md). Without them, or without migrations, this does nothing.
+name: Deploy dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply migrations to dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # An identifier, not a secret: the dev project news-reader-dev.
+      SUPABASE_PROJECT_REF: qsbqhqliqrcvonscupyd
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Decide what to do
+        id: plan
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD_DEV: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
+        run: |
+          present=""
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then present="$present,SUPABASE_ACCESS_TOKEN"; fi
+          if [ -n "$SUPABASE_DB_PASSWORD_DEV" ]; then present="$present,SUPABASE_DB_PASSWORD_DEV"; fi
+          pnpm gate deploy-plan --workflow deploy-dev --present "$present" --github-output
+      - name: Skip notice
+        if: steps.plan.outputs.migrate != 'true'
+        run: |
+          echo "skipped: migrate (${{ steps.plan.outputs.migrate_reason }})" >> "$GITHUB_STEP_SUMMARY"
+      - uses: supabase/setup-cli@v3.2.0
+        if: steps.plan.outputs.migrate == 'true'
+        with:
+          version: 3.5.0
+      - name: Apply migrations
+        if: steps.plan.outputs.migrate == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
+        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes

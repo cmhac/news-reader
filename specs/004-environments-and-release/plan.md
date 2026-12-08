@@ -10,9 +10,9 @@ Describe the three environments in the repo and carry a merge or a tag to them, 
 
 ## Technical Context
 
-**Language/Version**: TypeScript (Node 22, run with `tsx`) in `tooling/`, like the scaffold's gates; YAML for workflows, `render.yaml`; TOML for Supabase config; SQL placeholder seed.
+**Language/Version**: TypeScript (Node 22, run with `tsx`) in `tooling/`, like the scaffold's gates; YAML for workflows, `render.yaml`; JSONC for Supabase config (the current Supabase CLI, 3.5.0, creates `config.jsonc`, not `config.toml`); SQL placeholder seed.
 
-**Primary Dependencies**: existing `yaml` and `picomatch` in `tooling`; add `ajv` (pinned) to validate `render.yaml` against Render's published JSON schema, vendored under `tooling/tests/fixtures/`. Supabase CLI (`supabase/setup-cli`, pinned version) and Vercel CLI (pinned) run only inside workflows. No new runtime dependency in apps.
+**Primary Dependencies**: existing `yaml` and `picomatch` in `tooling`; add `ajv` (pinned) to validate `render.yaml` against Render's published JSON schema, vendored under `tooling/tests/fixtures/`. Supabase CLI 3.5.0 (`supabase/setup-cli` v3.2.0, pinned) and Vercel CLI 68.7.0 (pinned, run with npx) run only inside workflows. No new runtime dependency in apps.
 
 **Storage**: Files only: `deploy/required-env.yaml` (names), `.env.example` files, `render.yaml`, `supabase/`.
 
@@ -65,7 +65,7 @@ specs/004-environments-and-release/
 
 ```text
 supabase/
-├── config.toml              # local stack; project_id; linked dev ref is in docs, not secret
+├── config.jsonc             # local stack (the format the current CLI creates); project_id news-reader
 ├── migrations/.gitkeep      # empty until data-contract
 └── seed/seed.sql            # placeholder (comment only)
 deploy/

@@ -1,0 +1,2 @@
+-- Placeholder. Seed data arrives with the features that own the tables (data-contract, source-admin).
+-- This file must not create or alter schema objects.

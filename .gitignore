@@ -17,3 +17,8 @@ coverage.json
 coverage.xml
 .coverage
 .selftest-tmp/
+
+# Local environment files hold real values and are never committed
+.env
+.env.*
+!.env.example

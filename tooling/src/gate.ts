@@ -38,6 +38,9 @@ export const registry: Registry = {
   run: lazy('./run.js'),
   packages: lazy('./packages.js'),
   selftest: lazy('./selftest.js'),
+  'deploy-plan': lazy('./deploy/plan.js'),
+  secrets: lazy('./deploy/secrets-scan.js'),
+  'deploy-config': lazy('./deploy/deploy-config.js'),
 };
 if (process.argv[1]?.endsWith('gate.ts')) {
   process.exit(await dispatch(process.argv.slice(2), registry));

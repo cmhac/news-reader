@@ -1,0 +1,211 @@
+# Every variable the deploy flow and the apps need, by name only. Values live in the provider named in `store`.
+# `pnpm gate deploy-config` checks this list against every .env.example and docs/setup/manual-setup.md.
+# After editing, run: pnpm gate deploy-config --write-docs
+variables:
+  - name: SUPABASE_ACCESS_TOKEN
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev, prod]
+    phase: 0
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens.'
+    failure_if_missing: Dev and prod migrations skip with a notice.
+  - name: SUPABASE_DB_PASSWORD_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 0
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database).'
+    failure_if_missing: Dev migrations skip with a notice.
+  - name: VITE_SUPABASE_URL
+    kind: config
+    consumers: [client]
+    store: vercel
+    environments: [dev, prod]
+    phase: 0
+    example_in: [apps/client/.env.example]
+    where: 'Vercel project, Settings, Environment Variables. Public project URL from Supabase, Project Settings, API.'
+    failure_if_missing: The client cannot reach its database.
+  - name: VITE_SUPABASE_PUBLISHABLE_KEY
+    kind: config
+    consumers: [client]
+    store: vercel
+    environments: [dev, prod]
+    phase: 0
+    example_in: [apps/client/.env.example]
+    where: 'Vercel project, Settings, Environment Variables. Publishable key from Supabase, Project Settings, API Keys.'
+    failure_if_missing: The client cannot reach its database.
+  - name: DATABASE_URL
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env).'
+    failure_if_missing: Workers cannot connect to the database.
+  - name: SUPABASE_SECRET_KEY
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys.'
+    failure_if_missing: Workers cannot write to the database.
+  - name: POLLER_USER_AGENT
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment.'
+    failure_if_missing: The news worker cannot identify itself politely to publishers.
+  - name: POLLER_CONTACT
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. A contact address for publishers.'
+    failure_if_missing: The news worker cannot identify itself politely to publishers.
+  - name: CLAUDE_ROUTINE_URL
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. Create the routine in Claude Code first.'
+    failure_if_missing: Worker errors are not reported to the routine.
+  - name: CLAUDE_ROUTINE_TOKEN
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment.'
+    failure_if_missing: Worker errors are not reported to the routine.
+  - name: RESEND_API_KEY
+    kind: secret
+    consumers: [supabase-auth]
+    store: supabase-auth
+    environments: [dev, prod]
+    phase: 1
+    example_in: []
+    where: "Supabase, Authentication, SMTP settings of that environment's project (Resend API key as the SMTP password)."
+    failure_if_missing: Sign-in emails are not sent.
+  - name: GOOGLE_OAUTH_CLIENT_ID
+    kind: secret
+    consumers: [supabase-auth, edge-functions, workers]
+    store: supabase-auth
+    environments: [dev, prod]
+    phase: 1
+    example_in: []
+    where: 'Supabase, Authentication, Providers, Google; also Edge Function secrets and the Render environment group.'
+    failure_if_missing: Google sign-in and Gmail connect fail.
+  - name: GOOGLE_OAUTH_CLIENT_SECRET
+    kind: secret
+    consumers: [supabase-auth, edge-functions, workers]
+    store: supabase-auth
+    environments: [dev, prod]
+    phase: 1
+    example_in: []
+    where: 'Supabase, Authentication, Providers, Google; also Edge Function secrets and the Render environment group.'
+    failure_if_missing: Google sign-in and Gmail connect fail.
+  - name: GOOGLE_TOKEN_ENCRYPTION_KEY
+    kind: secret
+    consumers: [edge-functions, workers]
+    store: supabase-vault
+    environments: [dev, prod]
+    phase: 1
+    example_in: []
+    where: 'Supabase, Vault, one secret per environment.'
+    failure_if_missing: Reader Google tokens cannot be stored or read.
+  - name: GOOGLE_PUBSUB_SERVICE_ACCOUNT
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 2
+    example_in: []
+    where: 'Render, the environment group of that environment. A Google service account key for Pub/Sub.'
+    failure_if_missing: The Gmail worker cannot receive push notifications.
+  - name: RENDER_DEPLOY_HOOKS_PROD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: "GitHub repository, Settings, Secrets and variables, Actions. One prod deploy hook URL per line, from each prod worker's Render settings."
+    failure_if_missing: The release skips the prod worker deploys.
+  - name: SUPABASE_DB_PASSWORD_PROD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-prod.'
+    failure_if_missing: The release skips prod migrations and every later prod step.
+  - name: SUPABASE_PROJECT_REF_PROD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The prod project reference from Supabase, Project Settings, General.'
+    failure_if_missing: The release skips prod migrations and every later prod step.
+  - name: VERCEL_TOKEN
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the token in Vercel, Account Settings, Tokens.'
+    failure_if_missing: The release skips the prod web app.
+  - name: VERCEL_ORG_ID
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The team ID from Vercel, Team Settings.'
+    failure_if_missing: The release skips the prod web app.
+  - name: VERCEL_PROJECT_ID_PROD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The project ID of news-reader-prod from Vercel, Project Settings.'
+    failure_if_missing: The release skips the prod web app.
+  - name: APPLE_SIGNING_CREDENTIALS
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. From the Apple Developer account, set up in phase 4.'
+    failure_if_missing: Mobile and desktop release jobs cannot sign.
+  - name: WINDOWS_SIGNING_CREDENTIALS
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Chosen in phase 4.'
+    failure_if_missing: Desktop release jobs cannot sign Windows builds.

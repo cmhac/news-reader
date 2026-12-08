@@ -18,6 +18,7 @@ variables:
 ```text
 migrate=true|false
 migrate_reason=<text, names only>
+migrations=true|false   # release only: any .sql file under supabase/migrations
 hooks=true|false
 hooks_reason=<text>
 web=true|false
