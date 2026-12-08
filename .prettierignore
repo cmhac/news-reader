@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+uv.lock
+.specify
+.claude
+specs
+playwright-report
+test-results
+.recordings
+lefthook.yml
+tooling/lefthook.template.yml

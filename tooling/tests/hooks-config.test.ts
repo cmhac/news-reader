@@ -1,0 +1,89 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { checkDrift, TEMPLATE_FILE, OUT_FILE } from '../src/lefthook-gen.js';
+import { loadScopes, SCOPES_FILE } from '../src/scopes.js';
+
+interface Job {
+  name: string;
+  glob?: string;
+  run: string;
+  use_stdin?: boolean;
+}
+const cfg = parse(readFileSync(OUT_FILE, 'utf8')) as Record<string, { jobs: Job[] }>;
+const commit = cfg['pre-commit']?.jobs ?? [];
+const push = cfg['pre-push']?.jobs ?? [];
+const names = (jobs: Job[]) => jobs.map((j) => j.name);
+
+describe('lefthook.yml', () => {
+  it('is in sync with scopes.yaml and the template', () => {
+    const current = readFileSync(OUT_FILE, 'utf8');
+    expect(checkDrift(readFileSync(TEMPLATE_FILE, 'utf8'), current, loadScopes(SCOPES_FILE))).toBe(
+      true,
+    );
+  });
+
+  it('has every pre-commit check of the plan', () => {
+    expect(names(commit)).toEqual(
+      expect.arrayContaining([
+        'lefthook drift',
+        'prettier',
+        'eslint',
+        'ruff format',
+        'ruff check',
+        'spec check',
+        'client types',
+        'client tests and coverage',
+        'python types',
+        'python tests and coverage',
+        'tooling tests and coverage',
+        'contracts drift',
+      ]),
+    );
+  });
+
+  it('has every pre-push check of the plan', () => {
+    expect(names(push)).toEqual([
+      'push guard (no non-fast-forward push to main)',
+      'layout (Snug)',
+      'playwright ui, e2e and axe',
+      'ui recording',
+      'visual QA report',
+      'database',
+      'watch the pull request',
+    ]);
+  });
+
+  it('gives the push guard the pushed refs on stdin', () => {
+    expect(push.find((j) => j.name.startsWith('push guard'))?.use_stdin).toBe(true);
+  });
+
+  it('routes every check that can fail through the failure formatter or a gate command', () => {
+    for (const j of [...commit, ...push]) {
+      if (j.name === 'watch the pull request' || j.name === 'database') continue;
+      expect(j.run, j.name).toMatch(
+        /pnpm gate (run|lefthook|spec-check|snug|recording-check|qa-report|push-guard)/,
+      );
+    }
+  });
+
+  it('scopes the slow browser checks to the frontend and never runs them on commit', () => {
+    const slow = [
+      'layout (Snug)',
+      'playwright ui, e2e and axe',
+      'ui recording',
+      'visual QA report',
+    ];
+    for (const n of slow) {
+      expect(names(commit)).not.toContain(n);
+      expect(push.find((j) => j.name === n)?.glob).toContain('apps/client/**');
+    }
+  });
+
+  it('never mentions --no-verify as something to do', () => {
+    expect(readFileSync(resolve(OUT_FILE), 'utf8')).not.toMatch(
+      /git (commit|push)[^\n]*--no-verify/,
+    );
+  });
+});

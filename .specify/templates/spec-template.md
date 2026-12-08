@@ -6,6 +6,15 @@
 
 **Status**: Draft
 
+**UI impact**: [none | minor | significant]
+
+<!--
+  UI impact: does this feature change what any screen shows?
+  none: no. minor: yes, small (no new screen). significant: new screens or a visible redesign;
+  mockups (Design artifacts) must be exported to specs/NNN-slug/design/ with a README.md and approved
+  by Chris before any UI code is written. `pnpm gate spec-check` enforces this.
+-->
+
 **Input**: User description: "$ARGUMENTS"
 
 ## User Scenarios & Testing *(mandatory)*

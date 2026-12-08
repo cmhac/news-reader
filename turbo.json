@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "lint": { "inputs": ["$TURBO_DEFAULT$", "!coverage/**"] },
+    "typecheck": { "inputs": ["$TURBO_DEFAULT$"] },
+    "test": { "inputs": ["$TURBO_DEFAULT$"], "outputs": ["coverage/**"] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] }
+  }
+}

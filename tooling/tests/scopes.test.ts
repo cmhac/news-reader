@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { loadScopes, parseScopes, scopesFor, SCOPES_FILE } from '../src/scopes.js';
+
+const cfg = parseScopes(`
+scopes:
+  frontend: { paths: ["apps/client/**"] }
+  workers: { paths: ["services/**"] }
+  contracts: { paths: ["packages/contracts/**"], also: [frontend, workers] }
+  tooling: { paths: ["tooling/**"], all: true }
+`);
+
+describe('scopesFor', () => {
+  it('selects only the scope a file belongs to', () => {
+    expect(scopesFor(['apps/client/src/App.tsx'], cfg)).toEqual(['frontend']);
+  });
+  it('selects several scopes for several files', () => {
+    expect(scopesFor(['apps/client/a.ts', 'services/x/y.py'], cfg)).toEqual([
+      'frontend',
+      'workers',
+    ]);
+  });
+  it('expands also', () => {
+    expect(scopesFor(['packages/contracts/a.json'], cfg)).toEqual([
+      'contracts',
+      'frontend',
+      'workers',
+    ]);
+  });
+  it('selects everything for an all scope', () => {
+    expect(scopesFor(['tooling/x.ts'], cfg)).toEqual([
+      'contracts',
+      'frontend',
+      'tooling',
+      'workers',
+    ]);
+  });
+  it('returns nothing when no scope matches', () => {
+    expect(scopesFor(['README.md'], cfg)).toEqual([]);
+  });
+});
+
+describe('parseScopes', () => {
+  it('rejects an unknown also target', () => {
+    expect(() => parseScopes('scopes: { a: { paths: ["x/**"], also: [nope] } }')).toThrow(/nope/);
+  });
+  it('rejects a scope without paths', () => {
+    expect(() => parseScopes('scopes: { a: {} }')).toThrow(/paths/);
+  });
+  it('rejects a file with no scopes key', () => {
+    expect(() => parseScopes('foo: 1')).toThrow(/scopes/);
+  });
+});
+
+describe('the real scopes.yaml', () => {
+  it('defines the six scopes of the plan', () => {
+    const real = loadScopes(SCOPES_FILE);
+    expect(Object.keys(real.scopes).sort()).toEqual([
+      'contracts',
+      'database',
+      'frontend',
+      'specs',
+      'tooling',
+      'workers',
+    ]);
+  });
+  it('puts the Python smoke package in workers', () => {
+    expect(
+      scopesFor(['packages/py-smoke/src/py_smoke/__init__.py'], loadScopes(SCOPES_FILE)),
+    ).toEqual(['workers']);
+  });
+});

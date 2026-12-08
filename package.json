@@ -1,0 +1,33 @@
+{
+  "name": "news-reader",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "tsx tooling/src/install-hooks.ts",
+    "gate": "tsx tooling/src/gate.ts",
+    "lint": "turbo run lint && uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "turbo run typecheck && uv run mypy packages/py-smoke/src",
+    "test": "turbo run test && uv run pytest",
+    "build": "turbo run build",
+    "dev:web": "pnpm --filter client dev",
+    "record:ui": "tsx tooling/src/record-ui.ts",
+    "check:tooling": "pnpm --filter @news-reader/tooling test && pnpm gate coverage --package tooling --kind ts --report tooling/coverage/coverage-summary.json && pnpm gate diff-coverage --ts tooling",
+    "check:client": "pnpm --filter client test && pnpm gate coverage --package client --kind ts --report apps/client/coverage/coverage-summary.json && pnpm gate diff-coverage --ts apps/client",
+    "check:py": "uv run pytest --cov=packages/py-smoke/src --cov-branch --cov-report=json --cov-report=xml -q && pnpm gate coverage --package py-smoke --kind py --report coverage.json && pnpm gate diff-coverage --py coverage.xml"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "lefthook": "2.3.2",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

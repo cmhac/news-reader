@@ -1,0 +1,172 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import { formatFailure } from './message.js';
+import { routeVariants, WIDTHS } from './routes.js';
+
+export interface Issue {
+  type: string;
+  severity: string;
+  element: string;
+  detail: string;
+}
+export interface BaselineEntry {
+  route: string;
+  width: number;
+  rule: string;
+  selector: string;
+}
+export interface Finding extends Issue {
+  route: string;
+  width: number;
+}
+export interface Target {
+  route: string;
+  width: number;
+  height: number;
+}
+export type Runner = (t: Target) => Promise<string>;
+
+export const SNUG_VERSION = '0.3.0';
+const here = dirname(fileURLToPath(import.meta.url));
+export const BASELINE_FILE = resolve(here, '..', 'snug', 'baseline.yaml');
+export const BASE_URL = 'http://localhost:5173';
+
+export function parseSnug(text: string): Issue[] {
+  const doc = parse(text) as { viewport?: unknown; issues?: Issue[] } | string | null;
+  if (!doc || typeof doc !== 'object' || !('viewport' in doc)) {
+    throw new Error('Output is not a Snug report (no "viewport" key)');
+  }
+  return (doc.issues ?? []).map((i) => ({
+    type: i.type,
+    severity: i.severity,
+    element: i.element,
+    detail: i.detail,
+  }));
+}
+
+export function parseBaseline(text: string): BaselineEntry[] {
+  return ((parse(text) as { errors?: BaselineEntry[] } | null)?.errors ?? []) as BaselineEntry[];
+}
+
+export function evaluateRun(
+  issues: Issue[],
+  key: { route: string; width: number },
+  baseline: BaselineEntry[],
+) {
+  const known = (i: Issue) =>
+    baseline.some(
+      (b) =>
+        b.route === key.route &&
+        b.width === key.width &&
+        b.rule === i.type &&
+        b.selector === i.element,
+    );
+  return {
+    errors: issues.filter((i) => i.severity === 'error' && !known(i)),
+    warnings: issues.filter((i) => i.severity !== 'error'),
+  };
+}
+
+export async function runAll(targets: Target[], baseline: BaselineEntry[], run: Runner) {
+  const errors: Finding[] = [];
+  const warnings: Finding[] = [];
+  for (const t of targets) {
+    const r = evaluateRun(parseSnug(await run(t)), t, baseline);
+    errors.push(...r.errors.map((i) => ({ ...i, route: t.route, width: t.width })));
+    warnings.push(...r.warnings.map((i) => ({ ...i, route: t.route, width: t.width })));
+  }
+  return { errors, warnings };
+}
+
+export const allTargets = (): Target[] =>
+  routeVariants().flatMap((route) =>
+    WIDTHS.map((w) => ({ route, width: w.width, height: w.height })),
+  );
+
+/* v8 ignore start */
+function chromePath(): string | undefined {
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) return process.env.PUPPETEER_EXECUTABLE_PATH;
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH ?? '/opt/pw-browsers';
+  if (!existsSync(base)) return undefined;
+  const dir = readdirSync(base).find((d) => /^chromium-\d+$/.test(d));
+  const exe = dir && join(base, dir, 'chrome-linux64', 'chrome');
+  return exe && existsSync(exe) ? exe : undefined;
+}
+
+export const liveRunner: Runner = async (t) => {
+  const env = {
+    ...process.env,
+    ...(chromePath() ? { PUPPETEER_EXECUTABLE_PATH: chromePath() } : {}),
+  };
+  const r = spawnSync(
+    'pnpm',
+    [
+      'exec',
+      'snug',
+      'check',
+      '--url',
+      `${BASE_URL}${t.route}`,
+      '--width',
+      String(t.width),
+      '--height',
+      String(t.height),
+      '--keep-alive',
+      '0',
+    ],
+    { cwd: resolve(here, '..'), env, encoding: 'utf8' },
+  );
+  // Snug exits 1 whenever it reports issues, so the exit code says nothing; judge by the output.
+  if (/Could not find Chrome/.test(r.stderr) || !r.stdout.includes('viewport')) {
+    throw new Error(
+      `Snug could not run (${r.stderr.split('\n')[0] || 'no report on stdout'}). Install a browser: pnpm exec playwright install chromium`,
+    );
+  }
+  return r.stdout;
+};
+
+async function serverUp(): Promise<boolean> {
+  try {
+    return (await fetch(BASE_URL)).ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function main(_args: string[]): Promise<number> {
+  let child: ReturnType<typeof spawn> | undefined;
+  if (!(await serverUp())) {
+    child = spawn('pnpm', ['dev:web'], {
+      cwd: resolve(here, '..', '..'),
+      stdio: 'ignore',
+      detached: true,
+    });
+    for (let i = 0; i < 60 && !(await serverUp()); i++)
+      await new Promise((r) => setTimeout(r, 500));
+  }
+  try {
+    const baseline = parseBaseline(readFileSync(BASELINE_FILE, 'utf8'));
+    const { errors, warnings } = await runAll(allTargets(), baseline, liveRunner);
+    for (const w of warnings)
+      console.warn(`snug warning ${w.route} @${w.width}: ${w.type} ${w.element}: ${w.detail}`);
+    if (!errors.length) return 0;
+    console.error(
+      formatFailure({
+        check: `Snug layout errors:\n  ${errors.map((e) => `${e.route} @${e.width}px: ${e.type} on ${e.element}: ${e.detail}`).join('\n  ')}`,
+        reproduce: 'pnpm gate snug',
+        fix: [
+          'Open the route at the listed width and fix the layout (spacing, wrapping, sizing).',
+          'Add a Playwright regression test in apps/client/tests/ui/ for the bug.',
+          'Run the visual-qa review again after the fix.',
+        ],
+        doNot: ['add the error to tooling/snug/baseline.yaml'],
+      }),
+    );
+    return 1;
+  } finally {
+    if (child?.pid) process.kill(-child.pid);
+  }
+}
+/* v8 ignore stop */

@@ -1,0 +1,13 @@
+:root.eink {
+  --ion-background-color: #fff;
+  --ion-text-color: #000;
+  --ion-toolbar-background: #fff;
+  --ion-toolbar-color: #000;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}

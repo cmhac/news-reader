@@ -1,0 +1,131 @@
+# Source for lefthook.yml. Globs come from tooling/scopes.yaml via double-brace scope placeholders.
+# Every job goes through `pnpm gate run`, so a failure prints: reproduce, fix, do not, ask Chris.
+# `--no-verify` is not enforceable here; CLAUDE.md forbids it and CI (ci-checks feature) detects it.
+min_version: 2.0.0
+output:
+  - failure
+  - summary
+
+pre-commit:
+  parallel: false
+  jobs:
+    - name: lefthook drift
+      glob: {{scope:tooling}}
+      run: pnpm gate lefthook --check
+    - name: prettier
+      glob: '*.{ts,tsx,js,jsx,json,md,yml,yaml,css,html}'
+      run: >-
+        pnpm gate run --name "Prettier formatting"
+        --reproduce "pnpm exec prettier --check {staged_files}"
+        --fix "Run: pnpm exec prettier --write {staged_files}" --fix "Stage the formatted files."
+        -- pnpm exec prettier --ignore-unknown --check {staged_files}
+    - name: eslint
+      glob: '*.{ts,tsx,js,jsx}'
+      run: >-
+        pnpm gate run --name "ESLint"
+        --reproduce "pnpm exec eslint {staged_files}"
+        --fix "Fix each reported problem; do not add eslint-disable comments to silence a real problem."
+        -- pnpm exec eslint --no-warn-ignored {staged_files}
+    - name: ruff format
+      glob: '*.py'
+      run: >-
+        pnpm gate run --name "ruff format"
+        --reproduce "uv run ruff format --check {staged_files}"
+        --fix "Run: uv run ruff format {staged_files}" --fix "Stage the formatted files."
+        -- uv run ruff format --check {staged_files}
+    - name: ruff check
+      glob: '*.py'
+      run: >-
+        pnpm gate run --name "ruff check"
+        --reproduce "uv run ruff check {staged_files}"
+        --fix "Fix each reported problem."
+        -- uv run ruff check {staged_files}
+    - name: spec check
+      glob: {{scope:specs}}
+      run: pnpm gate spec-check
+    - name: tooling types
+      glob: {{scope:tooling}}
+      run: >-
+        pnpm gate run --name "tsc (tooling)" --reproduce "pnpm --filter @news-reader/tooling typecheck"
+        --fix "Fix the type errors; do not use any or ts-ignore to silence them."
+        -- pnpm --filter @news-reader/tooling typecheck
+    - name: tooling tests and coverage
+      glob: {{scope:tooling}}
+      run: >-
+        pnpm gate run --name "Tooling tests, coverage floor and changed-line coverage"
+        --reproduce "pnpm check:tooling"
+        --fix "Write or fix the failing tests first, then the code."
+        --fix "New and changed lines need 100% coverage; the floor only rises."
+        -- pnpm check:tooling
+      stage_fixed: true
+    - name: client types
+      glob: {{scope:frontend}}
+      run: >-
+        pnpm gate run --name "tsc (client)" --reproduce "pnpm --filter client typecheck"
+        --fix "Fix the type errors; do not use any or ts-ignore to silence them."
+        -- pnpm --filter client typecheck
+    - name: client tests and coverage
+      glob: {{scope:frontend}}
+      run: >-
+        pnpm gate run --name "Client tests, coverage floor and changed-line coverage"
+        --reproduce "pnpm check:client"
+        --fix "Write or fix the failing tests first, then the code."
+        --fix "New and changed lines need 100% coverage; the floor only rises."
+        -- pnpm check:client
+      stage_fixed: true
+    - name: python types
+      glob: {{scope:workers}}
+      run: >-
+        pnpm gate run --name "mypy" --reproduce "uv run mypy packages/py-smoke/src"
+        --fix "Fix the type errors; do not use Any or type: ignore to silence them."
+        -- uv run mypy packages/py-smoke/src
+    - name: python tests and coverage
+      glob: {{scope:workers}}
+      run: >-
+        pnpm gate run --name "pytest, coverage floor and changed-line coverage"
+        --reproduce "pnpm check:py"
+        --fix "Write or fix the failing tests first, then the code."
+        --fix "New and changed lines need 100% coverage; the floor only rises."
+        -- pnpm check:py
+      stage_fixed: true
+    - name: contracts drift
+      glob: {{scope:contracts}}
+      run: >-
+        pnpm gate run --name "Contracts type drift"
+        --reproduce "sh -c 'test ! -d packages/contracts'"
+        --fix "The data-contract feature must replace this job with a real regenerate-and-diff check."
+        -- sh -c 'test ! -d packages/contracts'
+
+pre-push:
+  parallel: false
+  jobs:
+    - name: push guard (no non-fast-forward push to main)
+      use_stdin: true
+      run: pnpm gate push-guard
+    - name: layout (Snug)
+      glob: {{scope:frontend}}
+      run: pnpm gate snug
+    - name: playwright ui, e2e and axe
+      glob: {{scope:frontend}}
+      run: >-
+        pnpm gate run --name "Playwright UI, integration and axe accessibility suites"
+        --reproduce "pnpm --filter client e2e"
+        --fix "Open apps/client/playwright-report and fix the failing screen or test."
+        --fix "Add a regression test in apps/client/tests/ui/ for each layout or accessibility bug."
+        --do-not "relax an axe rule or delete a test"
+        -- pnpm --filter client e2e
+    - name: ui recording
+      glob: {{scope:frontend}}
+      run: pnpm gate recording-check
+    - name: visual QA report
+      glob: {{scope:frontend}}
+      run: pnpm gate qa-report --check
+    - name: database
+      glob: {{scope:database}}
+      run: >-
+        sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db;
+        elif [ -d supabase ]; then echo "supabase CLI missing: install it"; exit 1;
+        else echo "database checks skipped: no supabase/ folder yet"; fi'
+    - name: watch the pull request
+      run: >-
+        echo "Pushed. Now watch this pull request's checks until they finish and fix any failure before you report the work done."

@@ -1,0 +1,17 @@
+# Single source of "what changed". Hooks read this; CI will read it too.
+# After editing, run: pnpm gate lefthook --write
+scopes:
+  frontend:
+    paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**']
+  workers:
+    paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
+  contracts:
+    paths: ['packages/contracts/**']
+    also: [frontend, workers]
+  database:
+    paths: ['supabase/**']
+  specs:
+    paths: ['specs/**', '.specify/**']
+  tooling:
+    paths: ['tooling/**', 'lefthook.yml', '.github/**', 'pnpm-lock.yaml', 'uv.lock']
+    all: true
