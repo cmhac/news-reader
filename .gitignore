@@ -22,3 +22,9 @@ coverage.xml
 .env
 .env.*
 !.env.example
+
+# Local Supabase CLI state (holds generated local keys)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*

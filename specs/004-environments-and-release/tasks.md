@@ -52,8 +52,8 @@
 
 - [x] T020 [P] [US4] Write tests in `tooling/tests/deploy/supabase-config.test.ts`: `supabase/config.jsonc` has, has `project_id`, seed path `./seed/*.sql`, `supabase/migrations` contains no `.sql` file, seed has no statements that create objects
 - [x] T021 [US4] Create `supabase/config.jsonc` (from `supabase init` defaults, trimmed), `supabase/migrations/.gitkeep`, `supabase/seed/seed.sql` (comment only); document `supabase start` and `supabase db push --remote=qsbqhqliqrcvonscupyd` (CLI 3.5.0; no link step) in `docs/setup/local-database.md` (ref is an identifier, not a secret); if Docker exists in the thread, run `supabase start` once and record the result
-- [x] T022 [P] [US4] Write tests in `tooling/tests/deploy/env-example.test.ts`: `apps/client/.env.example` and `services/.env.example` list only names (no `=value`), every name is in `deploy/required-env.yaml`, every `example_in` is satisfied
-- [x] T023 [US4] Create `apps/client/.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) and `services/.env.example` (`DATABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_USER_AGENT`, `POLLER_CONTACT`); implement the env-example part of `deploy-config`
+- [x] T022 [P] [US4] Write tests in `tooling/tests/deploy/env-example.test.ts`: `deploy/env/client.env.example` and `services/.env.example` list only names (no `=value`), every name is in `deploy/required-env.yaml`, every `example_in` is satisfied
+- [x] T023 [US4] Create `deploy/env/client.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) and `services/.env.example` (`DATABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_USER_AGENT`, `POLLER_CONTACT`); implement the env-example part of `deploy-config`
 - [x] T024 [US4] Run `pnpm gate secrets --all` over the repo and fix or justify every finding (no allowlist without Chris's review)
 
 ## Phase 7: User Story 5 - Render and Vercel config ready (P2)

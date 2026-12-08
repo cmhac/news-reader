@@ -26,7 +26,7 @@ variables:
     store: vercel
     environments: [dev, prod]
     phase: 0
-    example_in: [apps/client/.env.example]
+    example_in: [deploy/env/client.env.example]
     where: 'Vercel project, Settings, Environment Variables. Public project URL from Supabase, Project Settings, API.'
     failure_if_missing: The client cannot reach its database.
   - name: VITE_SUPABASE_PUBLISHABLE_KEY
@@ -35,7 +35,7 @@ variables:
     store: vercel
     environments: [dev, prod]
     phase: 0
-    example_in: [apps/client/.env.example]
+    example_in: [deploy/env/client.env.example]
     where: 'Vercel project, Settings, Environment Variables. Publishable key from Supabase, Project Settings, API Keys.'
     failure_if_missing: The client cannot reach its database.
   - name: DATABASE_URL

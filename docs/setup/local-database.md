@@ -7,3 +7,14 @@ The repo holds Supabase CLI config in `supabase/config.jsonc` (the format the cu
 3. `supabase stop` shuts it down.
 
 The dev project is `news-reader-dev` (project reference `qsbqhqliqrcvonscupyd`, an identifier, not a secret). Deploys to it happen in CI after a merge to `main`; threads do not push to it by hand.
+
+## Pre-push check and cloud threads
+
+Any push that changes `supabase/` runs `supabase db reset --local` and `supabase test db`, so the local stack must be running and the CLI installed. In a cloud thread (checked Dec 8, 2026):
+
+1. Start the Docker daemon: `dockerd` in the background (the Docker client is installed but no daemon runs by default).
+2. `npm install -g supabase@3.5.0`
+3. `supabase start` (first start pulls the images, about a minute)
+4. Push as usual.
+
+`supabase test db` fails when there are no tests, so `supabase/tests/database/baseline.test.sql` keeps one. Later features add their own tests beside it.

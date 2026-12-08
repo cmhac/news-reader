@@ -17,7 +17,7 @@ scopes:
         'supabase/**',
         'deploy/**',
         'docs/setup/**',
-        '**/.env.example',
+        '**/*.env.example',
         '.github/workflows/deploy-dev.yml',
         '.github/workflows/release.yml',
       ]

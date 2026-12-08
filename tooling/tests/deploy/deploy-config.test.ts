@@ -60,7 +60,10 @@ describe('the real repo', () => {
       execFileSync('git', ['check-ignore', '--quiet', p], { cwd: REPO, stdio: 'ignore' });
     expect(() => ignored('apps/client/.env')).not.toThrow();
     expect(() => ignored('services/.env.local')).not.toThrow();
-    expect(() => ignored('apps/client/.env.example')).toThrow();
+    expect(() => ignored('supabase/.temp/start-secrets/x/env/docker.env')).not.toThrow();
+    expect(() => ignored('supabase/.branches/_current_branch')).not.toThrow();
+    expect(() => ignored('services/.env.example')).toThrow();
+    expect(() => ignored('deploy/env/client.env.example')).toThrow();
   });
   it('holds only a placeholder database', () => {
     expect(readdirSync(join(REPO, 'supabase/migrations'))).toEqual(['.gitkeep']);
@@ -319,7 +322,7 @@ describe('checkAll on a broken repo and main', () => {
     for (const p of [
       'deploy',
       'docs/setup',
-      'apps/client/.env.example',
+      'deploy/env/client.env.example',
       'apps/client/vercel.json',
       'services/.env.example',
       'render.yaml',

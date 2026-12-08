@@ -60,7 +60,7 @@ export function findEnvExamples(root = '.'): string[] {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       if (e.isDirectory()) {
         if (!SKIP_DIRS.has(e.name)) walk(join(dir, e.name));
-      } else if (e.name === '.env.example') {
+      } else if (e.name.endsWith('.env.example')) {
         out.push(relative(root, join(dir, e.name)));
       }
     }

@@ -76,7 +76,7 @@ render.yaml                  # project news-reader; environments dev and prod; g
 ├── deploy-dev.yml           # push to main: migrations to dev
 └── release.yml              # v* tag: gated prod steps
 docs/setup/manual-setup.md   # what Chris sets by hand, by phase
-apps/client/.env.example     # names only (VITE_ prefixed client variables)
+deploy/env/client.env.example     # names only (VITE_ prefixed client variables)
 services/.env.example        # shared worker variable names; each worker adds its own
 tooling/
 ├── src/deploy/{plan.ts,secrets-scan.ts,deploy-config.ts,required-env.ts}

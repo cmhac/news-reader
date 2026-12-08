@@ -100,20 +100,25 @@ describe('findEnvExamples and validateEnvExamples', () => {
     const root = repo({
       'services/.env.example': 'DATABASE_URL=\n',
       'node_modules/x/.env.example': 'A=\n',
-      'apps/client/.env.example': 'X=\n',
+      'deploy/env/client.env.example': 'X=\n',
       'services/README.md': 'not an env file',
     });
-    expect(findEnvExamples(root)).toEqual(['apps/client/.env.example', 'services/.env.example']);
+    expect(findEnvExamples(root)).toEqual([
+      'deploy/env/client.env.example',
+      'services/.env.example',
+    ]);
   });
   it('flags values, unknown names and names owned by another file', () => {
     const root = repo({
       'services/.env.example': 'DATABASE_URL=secret\nUNKNOWN=\n',
-      'apps/client/.env.example': 'DATABASE_URL=\n',
+      'deploy/env/client.env.example': 'DATABASE_URL=\n',
     });
     const problems = validateEnvExamples([base], root).join('\n');
     expect(problems).toMatch(/DATABASE_URL has a value/);
     expect(problems).toMatch(/UNKNOWN is not in deploy\/required-env\.yaml/);
-    expect(problems).toMatch(/apps\/client\/\.env\.example: DATABASE_URL is not marked example_in/);
+    expect(problems).toMatch(
+      /deploy\/env\/client\.env\.example: DATABASE_URL is not marked example_in/,
+    );
   });
   it('passes clean files', () => {
     const root = repo({ 'services/.env.example': 'DATABASE_URL=\n' });
