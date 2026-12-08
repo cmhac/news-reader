@@ -107,9 +107,11 @@ last_error?: (string | null)
 created_at?: string
 }
 /**
- * One row of the per-reader feed view: an item plus the reader's read state.
+ * One row of the per-reader feed view: the sort key, the item and the reader's read state.
  */
 export interface FeedEntry {
+id: string
+feed_time: string
 item: Item
 is_read: boolean
 read_at: (string | null)

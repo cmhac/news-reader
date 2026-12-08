@@ -277,15 +277,27 @@ export const schemas = {
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
     "x-version": "1.0.0",
-    "description": "One row of the per-reader feed view: an item plus the reader's read state.",
+    "description": "One row of the per-reader feed view: the sort key, the item and the reader's read state.",
     "type": "object",
     "required": [
+      "id",
+      "feed_time",
       "item",
       "is_read",
       "read_at"
     ],
     "additionalProperties": false,
     "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 36,
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "feed_time": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
       "item": {
         "$ref": "item.schema.json"
       },

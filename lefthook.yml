@@ -144,7 +144,7 @@ pre-push:
     - name: database
       run: >-
         pnpm gate if-scope database --
-        sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db;
+        sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db && pnpm --filter @news-reader/contracts test:db;
         elif [ -d supabase ]; then echo "supabase CLI missing: install it"; exit 1;
         else echo "database checks skipped: no supabase/ folder yet"; fi'
     - name: watch the pull request

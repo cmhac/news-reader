@@ -65,8 +65,12 @@ describe('the real repo', () => {
     expect(() => ignored('services/.env.example')).toThrow();
     expect(() => ignored('deploy/env/client.env.example')).toThrow();
   });
-  it('holds only a placeholder database', () => {
-    expect(readdirSync(join(REPO, 'supabase/migrations'))).toEqual(['.gitkeep']);
+  it('holds timestamped migrations and a seed that changes no schema', () => {
+    const files = readdirSync(join(REPO, 'supabase/migrations'));
+    expect(files).toContain('.gitkeep');
+    for (const f of files.filter((n) => n !== '.gitkeep')) {
+      expect(f).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);
+    }
     expect(read('supabase/seed/seed.sql')).not.toMatch(/^\s*(create|alter|drop|insert)\b/im);
     const config = read('supabase/config.jsonc');
     expect(config).toMatch(/"project_id": "news-reader"/);
