@@ -83,6 +83,12 @@ The run counts per policy are my assumptions, not measurements. The decided poli
 
 **Known finding, not retested:** threads can't post video to pull requests. `gh pr comment --attach` (gh 2.99 or newer) uses GraphQL, and the Claude Code sandbox blocks GraphQL with HTTP 403. Videos also reject alt text (`#alt`). Remaining routes: Chris runs `gh pr comment N --attach ./clip.mp4` from his own machine, or CI uploads the clips as a workflow artifact and a comment links it (artifacts download as a zip and do not play inline).
 
+**Chris's decision (2026-12-08): recordings become artifacts.** Agents publish each recording as an artifact and put the link in a pull request comment for Chris to review. This replaces `gh pr comment --attach`, so the GraphQL block and the 10 MB cap no longer matter for recordings.
+
+Tested from a cloud thread: a plain page artifact with a 3-second MP4 beside it, published with `publish_files` (the artifact server accepts MP4 and WebM; files up to 32 MiB each, 64 MiB per publish). In a local copy of the viewer the video loaded (3.0 s, 640 px wide, no error). The test page is https://claude.ai/artifact/844AdYFoCWfsnJpgXGdcwR. A thread can also post the link as a PR comment through the REST API, which is not blocked. Two limits to design for: a new artifact is visible only to its owner (the thread cannot share it, which suits a private repo with Chris as the only reviewer), and a page is reviewed for sharing outside the organization after publish, so MP4 or WebM only.
+
+The 10 MB cap test below is now optional, only needed if someone wants to keep `gh --attach` as a second route.
+
 **Test for Chris** (about two minutes): create two clips, then drag each into a PR comment box without submitting, and see which one GitHub accepts.
 
 ```
