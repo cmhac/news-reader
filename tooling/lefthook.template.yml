@@ -40,6 +40,19 @@ pre-commit:
         --reproduce "uv run ruff check {staged_files}"
         --fix "Fix each reported problem."
         -- uv run ruff check {staged_files}
+    - name: secrets scan
+      run: >-
+        pnpm gate run --name "Secrets scan" --reproduce "pnpm gate secrets --staged"
+        --fix "Remove the value and keep only the variable name; set the real value by hand in the service."
+        --fix "If a value was ever committed or pushed, tell Chris so it can be rotated."
+        -- pnpm gate secrets --staged
+    - name: deploy config
+      glob: {{scope:deploy}}
+      run: >-
+        pnpm gate run --name "Deploy config (env names, manual-setup page, render.yaml, Vercel, workflows)"
+        --reproduce "pnpm gate deploy-config"
+        --fix "Fix each problem the check names; after editing deploy/required-env.yaml run: pnpm gate deploy-config --write-docs"
+        -- pnpm gate deploy-config
     - name: spec check
       glob: {{scope:specs}}
       run: pnpm gate spec-check

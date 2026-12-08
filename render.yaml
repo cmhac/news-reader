@@ -1,0 +1,14 @@
+# Render blueprint for the news reader: one project, a dev and a prod environment.
+# Each worker feature adds its own service block under the matching environment, named <worker>-dev or <worker>-prod.
+# Secrets are never written here. Environment group values are set by hand in the Render dashboard.
+projects:
+  - name: news-reader
+    environments:
+      - name: dev
+        envVarGroups:
+          - name: news-reader-dev-env
+            envVars: []
+      - name: prod
+        envVarGroups:
+          - name: news-reader-prod-env
+            envVars: []

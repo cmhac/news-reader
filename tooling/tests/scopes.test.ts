@@ -52,16 +52,25 @@ describe('parseScopes', () => {
 });
 
 describe('the real scopes.yaml', () => {
-  it('defines the six scopes of the plan', () => {
+  it('defines the six scopes of the plan plus deploy (spec 004)', () => {
     const real = loadScopes(SCOPES_FILE);
     expect(Object.keys(real.scopes).sort()).toEqual([
       'contracts',
       'database',
+      'deploy',
       'frontend',
       'specs',
       'tooling',
       'workers',
     ]);
+  });
+  it('routes deploy files to the deploy scope', () => {
+    expect(
+      scopesFor(
+        ['render.yaml', 'docs/setup/manual-setup.md', 'deploy/required-env.yaml'],
+        loadScopes(SCOPES_FILE),
+      ),
+    ).toEqual(['deploy']);
   });
   it('puts the Python smoke package in workers', () => {
     expect(
