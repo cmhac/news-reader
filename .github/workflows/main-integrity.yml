@@ -1,0 +1,30 @@
+# Detect-only: GitHub Free cannot block a force-push to main or a commit that skipped a pull
+# request, so this reports them by opening an issue for Chris. Issues are never closed here.
+name: Main integrity
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: main was not rewritten and has no commit outside a pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Check the pushed range
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLD_TIP: ${{ github.event.before }}
+          NEW_TIP: ${{ github.sha }}
+        run: pnpm gate main-integrity --old "$OLD_TIP" --new "$NEW_TIP"

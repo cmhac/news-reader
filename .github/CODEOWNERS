@@ -1,0 +1,11 @@
+# Files that define how strict the gates are, or who may bypass them, need Chris's review.
+# GitHub Free cannot make this review required; CI (ci-guards) and the merge audit check the rest.
+/.github/                         @cmhac
+/tooling/coverage-floors.json     @cmhac
+/tooling/snug/baseline.yaml       @cmhac
+/tooling/scopes.yaml              @cmhac
+/tooling/lefthook.template.yml    @cmhac
+/tooling/ci/bootstrap-commits.json @cmhac
+/lefthook.yml                     @cmhac
+/.specify/memory/constitution.md  @cmhac
+/CLAUDE.md                        @cmhac

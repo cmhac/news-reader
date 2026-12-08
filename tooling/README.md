@@ -19,9 +19,17 @@ Gate scripts for the monorepo. Run any of them with `pnpm gate <name>` from the 
 | `secrets --staged\|--all\|--paths P...`         | Fails on committed secret values, key blocks and token shapes; never prints the value      |
 | `deploy-config [--write-docs]`                  | Env names, manual-setup page, render.yaml, Vercel and workflow rules                       |
 | `deploy-plan --workflow W --present N,N`        | Decides which deploy jobs run from the secret names present (used by the workflows)        |
+| `if-scope S -- cmd...`                          | Runs cmd only when scope S changed in what is being pushed (merge-base based)              |
+| `ci-filters --write\|--check`                   | Generates `.github/generated/paths-filter.yml` from `scopes.yaml`                          |
+| `ci-run --scope S --base REF`                   | Runs every hook job of scope S as CI does; reproduces a red CI job locally                 |
+| `ci-summary --needs J --scopes J`               | The one "CI summary" check; a skipped job passes only if its scope did not change          |
+| `ci-guards --base REF --pr-body F`              | Coverage floors only rise; Snug baseline change needs `Snug-baseline-approved-by: cmhac`   |
+| `recording-link --base REF`                     | CI recording check: needs a PR comment linking a claude.ai artifact (frontend changes)     |
+| `main-integrity`                                | On pushes to main: opens an issue for a rewrite or a commit without a merged PR            |
+| `merge-audit --pr N`                            | On merge: comments facts and asks "Did you merge this yourself?"; issue for violations     |
 
 Files: `scopes.yaml` (what changed), `coverage-floors.json` (only ever raised), `snug/baseline.yaml` (known Snug errors; changes need Chris's review).
 
-Not enforceable by git hooks, and so not enforced here: `--no-verify`, turning Lefthook off, `gh pr merge`. CLAUDE.md states them as rules; CI will detect them.
+Not enforceable by git hooks, and so not enforced here: `--no-verify`, turning Lefthook off, `gh pr merge`. CLAUDE.md states them as rules. CI detects them after the fact only: GitHub Free has no branch protection, so a force-push to `main` or an agent merge cannot be blocked, and agent merges look identical to yours because both run as `cmhac`. A separate agent GitHub account is the real fix (open decision).
 
 Python coverage reports lines and branches only (coverage.py has no function metric).

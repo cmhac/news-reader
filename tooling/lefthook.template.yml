@@ -11,7 +11,7 @@ pre-commit:
   jobs:
     - name: lefthook drift
       glob: {{scope:tooling}}
-      run: pnpm gate lefthook --check
+      run: pnpm gate lefthook --check && pnpm gate ci-filters --check
     - name: prettier
       glob: '*.{ts,tsx,js,jsx,json,md,yml,yaml,css,html}'
       run: >-
@@ -56,6 +56,13 @@ pre-commit:
     - name: spec check
       glob: {{scope:specs}}
       run: pnpm gate spec-check
+    - name: actionlint
+      glob: '.github/workflows/*.yml'
+      run: >-
+        pnpm gate run --name "actionlint (GitHub workflows)"
+        --reproduce "uvx --from actionlint-py==1.7.7.23 actionlint {staged_files}"
+        --fix "Fix each reported workflow problem."
+        -- uvx --from actionlint-py==1.7.7.23 actionlint {staged_files}
     - name: tooling types
       glob: {{scope:tooling}}
       run: >-
@@ -116,11 +123,10 @@ pre-push:
       use_stdin: true
       run: pnpm gate push-guard
     - name: layout (Snug)
-      glob: {{scope:frontend}}
-      run: pnpm gate snug
+      run: pnpm gate if-scope frontend -- pnpm gate snug
     - name: playwright ui, e2e and axe
-      glob: {{scope:frontend}}
       run: >-
+        pnpm gate if-scope frontend --
         pnpm gate run --name "Playwright UI, integration and axe accessibility suites"
         --reproduce "pnpm --filter client e2e"
         --fix "Open apps/client/playwright-report and fix the failing screen or test."
@@ -128,14 +134,12 @@ pre-push:
         --do-not "relax an axe rule or delete a test"
         -- pnpm --filter client e2e
     - name: ui recording
-      glob: {{scope:frontend}}
-      run: pnpm gate recording-check
+      run: pnpm gate if-scope frontend -- pnpm gate recording-check
     - name: visual QA report
-      glob: {{scope:frontend}}
-      run: pnpm gate qa-report --check
+      run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
     - name: database
-      glob: {{scope:database}}
       run: >-
+        pnpm gate if-scope database --
         sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db;
         elif [ -d supabase ]; then echo "supabase CLI missing: install it"; exit 1;
         else echo "database checks skipped: no supabase/ folder yet"; fi'

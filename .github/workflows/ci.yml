@@ -1,0 +1,224 @@
+# Runs the same gates as the git hooks, so a skipped hook (--no-verify) shows up as a red check.
+# What runs is decided by tooling/scopes.yaml through .github/generated/paths-filter.yml
+# (regenerate with: pnpm gate ci-filters --write). The only check to read is "CI summary".
+# Native (Android, Electron, iOS) jobs are added by the phase 3 native-shells feature, below.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+
+jobs:
+  scopes:
+    name: Which scopes changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists a pull request's files through the API
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      workers: ${{ steps.filter.outputs.workers }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      database: ${{ steps.filter.outputs.database }}
+      specs: ${{ steps.filter.outputs.specs }}
+      tooling: ${{ steps.filter.outputs.tooling }}
+      deploy: ${{ steps.filter.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: .github/generated/paths-filter.yml
+
+  run-files:
+    name: Formatting and linting (changed files)
+    needs: scopes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope files --base "$BASE"
+
+  run-tooling:
+    name: Tooling gates
+    needs: scopes
+    if: needs.scopes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # The tooling tests include the selftest, which drives Snug and axe in a real browser.
+      - uses: ./.github/actions/browsers
+      - run: pnpm gate ci-run --scope tooling --base "$BASE"
+      - name: Protected quality files (coverage floors, Snug baseline)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          pnpm gate ci-guards --base "$BASE" --pr-body "$RUNNER_TEMP/pr-body.md"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tooling-coverage
+          path: tooling/coverage/coverage-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  run-specs:
+    name: Spec checks
+    needs: scopes
+    if: needs.scopes.outputs.specs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope specs --base "$BASE"
+
+  run-frontend:
+    name: Frontend gates
+    needs: scopes
+    if: needs.scopes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read # the recording check reads pull request comments
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Frontend gates (Snug, Playwright and axe, recording, visual QA report, types, tests)
+        shell: bash
+        run: pnpm gate ci-run --scope frontend --base "$BASE" 2>&1 | tee ci-run-frontend.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-evidence
+          path: |
+            ci-run-frontend.log
+            apps/client/playwright-report
+            apps/client/test-results
+            apps/client/coverage/coverage-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  run-workers:
+    name: Worker gates
+    needs: scopes
+    if: needs.scopes.outputs.workers == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope workers --base "$BASE"
+
+  run-contracts:
+    name: Contract gates
+    needs: scopes
+    if: needs.scopes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope contracts --base "$BASE"
+
+  run-database:
+    name: Database gates
+    needs: scopes
+    if: needs.scopes.outputs.database == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # supabase/ exists (spec 004), so the CLI is needed; same pinned action and version as deploy-dev.yml.
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      - run: supabase start
+      - run: pnpm gate ci-run --scope database --base "$BASE"
+
+  run-deploy:
+    name: Deploy config gates
+    needs: scopes
+    if: needs.scopes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope deploy --base "$BASE"
+
+  # Phase 3 (native-shells feature) adds Android and Electron jobs here, and iOS on labeled PRs.
+
+  ci-summary:
+    name: CI summary
+    needs:
+      [
+        scopes,
+        run-files,
+        run-tooling,
+        run-specs,
+        run-frontend,
+        run-workers,
+        run-contracts,
+        run-database,
+        run-deploy,
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Summarize
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          FRONTEND: ${{ needs.scopes.outputs.frontend }}
+          WORKERS: ${{ needs.scopes.outputs.workers }}
+          CONTRACTS: ${{ needs.scopes.outputs.contracts }}
+          DATABASE: ${{ needs.scopes.outputs.database }}
+          SPECS: ${{ needs.scopes.outputs.specs }}
+          TOOLING: ${{ needs.scopes.outputs.tooling }}
+          DEPLOY: ${{ needs.scopes.outputs.deploy }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s"}' \
+            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY")
+          pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY"

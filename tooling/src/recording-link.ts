@@ -1,0 +1,88 @@
+import { changedSince } from './changed-files.js';
+import { createGitHub, getPaged, type GitHub } from './github.js';
+import { formatFailure } from './message.js';
+import { frontendFiles } from './qa-report.js';
+import { loadScopes, SCOPES_FILE, type ScopeConfig } from './scopes.js';
+
+/** A claude.ai artifact link, the only accepted form of UI recording evidence in CI. */
+export const ARTIFACT_LINK = /https:\/\/claude\.ai\/(?:public\/)?artifacts?\/[A-Za-z0-9_-]+/;
+
+export interface PrComment {
+  body?: string | null;
+}
+
+export function findRecordingLink(comments: PrComment[]): string | null {
+  for (const c of comments) {
+    const m = ARTIFACT_LINK.exec(c.body ?? '');
+    if (m) return m[0];
+  }
+  return null;
+}
+
+export interface Deps {
+  cfg: ScopeConfig;
+  env: Record<string, string | undefined>;
+  changed: (base: string) => string[];
+  github: (token: string, repo: string) => GitHub;
+  log: (m: string) => void;
+}
+
+/* v8 ignore start */
+const real = (): Deps => ({
+  cfg: loadScopes(SCOPES_FILE),
+  env: process.env,
+  changed: (base) => changedSince(base),
+  github: (token, repo) => createGitHub({ token, repo }),
+  log: (m) => console.log(m),
+});
+/* v8 ignore stop */
+
+/**
+ * CI version of the recording check. Recordings are Claude artifacts, so the evidence is a
+ * pull request comment that links to one. Needs PR_NUMBER, GITHUB_REPOSITORY, GITHUB_TOKEN and
+ * --base. Passes when no frontend file changed or when the run is not for a pull request.
+ * Exit 0 pass, 1 no link, 2 could not check.
+ */
+export async function main(argv: string[], deps: Deps = real()): Promise<number> {
+  const i = argv.indexOf('--base');
+  const base = i >= 0 ? argv[i + 1] : undefined;
+  if (!base) {
+    console.error('Usage: pnpm gate recording-link --base <ref>');
+    return 2;
+  }
+  if (frontendFiles(deps.changed(base), deps.cfg).length === 0) {
+    deps.log('recording link: no frontend change');
+    return 0;
+  }
+  const pr = deps.env.PR_NUMBER;
+  if (!pr) {
+    deps.log('recording link: not a pull request run, nothing to check');
+    return 0;
+  }
+  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo } = deps.env;
+  if (!token || !repo) {
+    console.error('recording link: GITHUB_TOKEN and GITHUB_REPOSITORY are required in CI');
+    return 2;
+  }
+  const comments = await getPaged<PrComment>(
+    deps.github(token, repo),
+    `/repos/${repo}/issues/${pr}/comments?per_page=100`,
+  );
+  const link = findRecordingLink(comments);
+  if (link) {
+    deps.log(`recording link: found ${link}`);
+    return 0;
+  }
+  console.error(
+    formatFailure({
+      check: 'UI recording: no claude.ai artifact link in a pull request comment',
+      reproduce: 'pnpm gate recording-link --base origin/main (needs PR_NUMBER and a token)',
+      fix: [
+        'Record the change: pnpm record:ui, then publish the clips as a Claude artifact.',
+        'Post the artifact link as a comment on the pull request, then re-run the failed check.',
+      ],
+      doNot: ['paste a link to anything but the recording artifact', 'attach video files instead'],
+    }),
+  );
+  return 1;
+}

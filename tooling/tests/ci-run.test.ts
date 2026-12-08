@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { main, parseCiRunArgs } from '../src/ci-run.js';
+import { parseJobs } from '../src/ci-jobs.js';
+
+const jobs = parseJobs(`
+pre-commit:
+  jobs:
+    - name: prettier
+      glob: '*.ts'
+      run: pnpm exec prettier --check {staged_files}
+    - name: specs
+      glob: {{scope:specs}}
+      run: pnpm gate spec-check
+    - name: types
+      glob: {{scope:frontend}}
+      run: pnpm gate packages --step types
+pre-push:
+  jobs:
+    - name: layout
+      run: pnpm gate if-scope frontend -- pnpm gate snug
+`);
+
+const harness = (files: string[], failing: string[] = []) => {
+  const ran: string[] = [];
+  const out: string[] = [];
+  return {
+    ran,
+    out,
+    deps: {
+      jobs,
+      changedFiles: (base: string) => {
+        out.push(`base=${base}`);
+        return files;
+      },
+      exec: (cmd: string) => {
+        ran.push(cmd);
+        return failing.some((f) => cmd.includes(f)) ? 1 : 0;
+      },
+      log: (m: string) => out.push(m),
+    },
+  };
+};
+
+describe('parseCiRunArgs', () => {
+  it('reads --scope and --base', () => {
+    expect(parseCiRunArgs(['--scope', 'frontend', '--base', 'origin/main'])).toEqual({
+      scope: 'frontend',
+      base: 'origin/main',
+    });
+  });
+  it('rejects missing or unknown options', () => {
+    expect(parseCiRunArgs([])).toBeNull();
+    expect(parseCiRunArgs(['--scope', 'x'])).toBeNull();
+    expect(parseCiRunArgs(['--scope', 'x', '--base'])).toBeNull();
+  });
+});
+
+describe('main', () => {
+  it('runs every job of the scope, with changed files from the merge base', async () => {
+    const h = harness(['a.ts']);
+    expect(await main(['--scope', 'frontend', '--base', 'origin/main'], h.deps)).toBe(0);
+    expect(h.ran).toEqual(['pnpm gate packages --step types', 'pnpm gate snug']);
+    expect(h.out).toContain('base=origin/main');
+  });
+  it('passes only the matching changed files to per-file jobs', async () => {
+    const h = harness(['a.ts', 'b.py']);
+    await main(['--scope', 'files', '--base', 'origin/main'], h.deps);
+    expect(h.ran).toEqual(["pnpm exec prettier --check 'a.ts'"]);
+  });
+  it('skips a per-file job when no changed file matches', async () => {
+    const h = harness(['b.py']);
+    expect(await main(['--scope', 'files', '--base', 'x'], h.deps)).toBe(0);
+    expect(h.ran).toEqual([]);
+    expect(h.out.join('\n')).toContain('skipped');
+  });
+  it('runs the remaining jobs after a failure, then fails and names each failed job', async () => {
+    const h = harness([], ['types']);
+    expect(await main(['--scope', 'frontend', '--base', 'x'], h.deps)).toBe(1);
+    expect(h.ran).toEqual(['pnpm gate packages --step types', 'pnpm gate snug']);
+    expect(h.out.join('\n')).toContain('FAILED JOBS: types');
+  });
+  it('returns 2 for bad usage, an unknown scope, or a job that cannot start', async () => {
+    const h = harness([]);
+    expect(await main([], h.deps)).toBe(2);
+    expect(await main(['--scope', 'nope', '--base', 'x'], h.deps)).toBe(2);
+    const broken = { ...h.deps, exec: () => 127 };
+    expect(await main(['--scope', 'specs', '--base', 'x'], broken)).toBe(2);
+  });
+});
+
+describe('ciCommand', () => {
+  it('swaps the local recording manifest check for the artifact link check', async () => {
+    const { ciCommand } = await import('../src/ci-run.js');
+    expect(ciCommand('pnpm gate recording-check', 'origin/main')).toBe(
+      'pnpm gate recording-link --base origin/main',
+    );
+    expect(ciCommand('pnpm gate recording-check', "a b'c")).toBe(
+      "pnpm gate recording-link --base 'a b'\\''c'",
+    );
+    expect(ciCommand('pnpm gate snug', 'origin/main')).toBe('pnpm gate snug');
+  });
+});

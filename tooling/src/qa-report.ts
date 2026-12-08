@@ -47,18 +47,31 @@ export function checkReport(
   return { ok: true, reason: 'report matches' };
 }
 
-export function featureDir(root = '.'): string {
+/**
+ * The feature folder: from .specify/feature.json (gitignored, so absent in CI), else the one
+ * specs/ folder the change touches.
+ */
+export function featureDir(root = '.', changed: string[] = []): string {
   const f = join(root, '.specify/feature.json');
-  if (!existsSync(f))
-    throw new Error('.specify/feature.json not found: cannot locate the feature folder');
-  return JSON.parse(readFileSync(f, 'utf8')).feature_directory;
+  if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8')).feature_directory;
+  const dirs = [...new Set(changed.map((p) => /^(specs\/[^/]+)\//.exec(p)?.[1]))].filter(Boolean);
+  if (dirs.length === 1) return dirs[0] as string;
+  throw new Error(
+    '.specify/feature.json not found and the changed files do not name exactly one specs/ folder: cannot locate the feature folder',
+  );
 }
 
 export async function main(args: string[], root = '.'): Promise<number> {
   const cfg = loadScopes(SCOPES_FILE);
-  const files = frontendFiles(changedAgainstBase(root), cfg);
+  const changed = changedAgainstBase(root);
+  const files = frontendFiles(changed, cfg);
   const hash = hashFiles(files, root);
-  const path = join(root, reportPathFor(featureDir(root)));
+  if (args[0] !== '--write' && args[0] !== '--check') {
+    console.error('Usage: pnpm gate qa-report --check | --write [--modes light,dark,eink]');
+    return 2;
+  }
+  if (args[0] === '--check' && files.length === 0) return 0;
+  const path = join(root, reportPathFor(featureDir(root, changed)));
   if (args[0] === '--write') {
     const modes = args[1] === '--modes' && args[2] ? args[2].split(',') : ['light', 'dark', 'eink'];
     mkdirSync(dirname(path), { recursive: true });
@@ -66,10 +79,6 @@ export async function main(args: string[], root = '.'): Promise<number> {
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n');
     console.log(`Wrote ${path} covering ${files.length} frontend file(s).`);
     return 0;
-  }
-  if (args[0] !== '--check') {
-    console.error('Usage: pnpm gate qa-report --check | --write [--modes light,dark,eink]');
-    return 2;
   }
   const report: Report | null = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
   const result = checkReport(files, hash, report);
