@@ -23,6 +23,7 @@ There is no screen in this feature. The people who use it are the features that 
 ### Session 2026-12-08
 
 - Q: The spec stores newsletter HTML but the constitution says no stored article text. How do we square them? → A: Amend constitution principle VIII (version 1.2.0) in this feature's pull request: the ban covers publisher articles; a reader's own newsletter mail is stored, private to that reader and deleted on disconnect.
+- Q: What is the enrichment queue for? → A: Resolved from the approved plan, not asked: Open Graph description and image backfill with per-domain rate limiting, retry and backoff fields.
 - Q: Should newsletters expire after 90 days like other items? → A: No item expires in v0. Chris: retention may be added later for cost saving only. Newsletters rejected as not relevant are deleted immediately; non-newsletter emails are never stored.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -192,7 +193,7 @@ A developer or an agent working on another feature must not be able to change th
 
 **Queues, runs and errors**
 
-- **FR-020**: There MUST be an enrichment queue, a feed_runs table (feed, status, item count, latency, time) and a worker_runs table (service, start, end, status), each writable only by workers.
+- **FR-020**: There MUST be an enrichment queue for Open Graph description and image backfill (item, domain, status, attempts, next attempt, last error), a feed_runs table (feed, status, item count, latency, time) and a worker_runs table (service, start, end, status), each writable only by workers.
 - **FR-021**: There MUST be a pipeline_errors table keyed by fingerprint (service, exception type and the top frame of our own code, without line numbers or values), holding the trimmed traceback, a count, first-seen and last-seen times, a triage status and a pull request link. A repeat of a known fingerprint MUST raise its count and last-seen time instead of adding a row, and a fixed error that returns MUST reopen.
 - **FR-022**: Workers MUST be able to claim due rows on any table with a next-poll time (feeds, bluesky_follows) so that two workers never get the same row, and a row with an empty next-poll time MUST count as due.
 
@@ -247,7 +248,7 @@ A developer or an agent working on another feature must not be able to change th
 - Readers sign in through the database's own authentication; "reader" means an authenticated account in it. The server-side workers act with a service-level credential that readers never hold, and the admin command acts with the same.
 - Constitution principle VIII says the app stores no article text. A newsletter's body is the reader's own mail from their own inbox, kept only for them and removed on disconnect, as the plan's Newsletter bodies decision sets out. Chris decided (Dec 8) to amend the constitution to say so (FR-013a).
 - Chris decided (Dec 8) that v0 has no retention period: everything ingested is kept indefinitely, overriding the plan's 90-day line. A retention period may be added later, only to save cost. Rejected newsletters are the one immediate deletion, and non-newsletter email is never stored.
-- The enrichment queue holds item identifiers, the kind of enrichment wanted, a status and attempt counts. What enrichment does (for example fetching a preview image) is outside this feature.
+- The enrichment queue is scoped by the plan ("How it works", step 5) to Open Graph description and image backfill for items missing them: an item reference, the domain, a status, attempt count, next-attempt time and last error, so the news-enrichment feature can rate-limit per domain with retry and backoff. The fetching behaviour is outside this feature.
 - The exact list of source fields (such as paywall status) follows the plan and the phase 0 experiments' results and may be extended only by a contract-change feature after this one merges.
 - Seed data for the local database is in scope, because the later features code against it. Real outlets and feeds are not: they are loaded by the admin command.
 - There is no user interface in this feature. Admin, client and worker behaviour are separate features.

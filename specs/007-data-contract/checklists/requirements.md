@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Assumptions to confirm in /speckit-clarify: newsletter bodies vs constitution VIII; what the enrichment queue is for; who may write the shared items table.
+- Assumptions to confirm in /speckit-clarify: newsletter bodies vs constitution VIII; who may write the shared items table.
