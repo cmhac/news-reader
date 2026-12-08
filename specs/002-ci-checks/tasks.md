@@ -7,7 +7,7 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 ## Phase 1: Setup
 
 - [x] T001 (done as each command landed, no stubs) Add the `gate` subcommand registrations for `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `main-integrity`, `merge-audit` in `tooling/src/gate.ts`, each as a stub returning exit 2 "not implemented", with a test in `tooling/tests/gate.test.ts` that the usage text lists them
-- [ ] T002 [P] Create `tooling/src/github.ts`: a small REST client over `fetch` with injected `token` and `fetchImpl`, paging, and typed helpers used by later tasks (list reviews, check runs, commit pulls, create comment, create issue, ensure label); tests in `tooling/tests/github.test.ts` using a fake fetch
+- [x] T002 [P] Create `tooling/src/github.ts`: a small REST client over `fetch` with injected `token` and `fetchImpl`, paging, and typed helpers used by later tasks (list reviews, check runs, commit pulls, create comment, create issue, ensure label); tests in `tooling/tests/github.test.ts` using a fake fetch
 - [x] T003 [P] Add an `actionlint` gate to `tooling/lefthook.template.yml` for `.github/**` (pinned version, downloaded by checksum), regenerate with `pnpm gate lefthook --write`, and document it in `tooling/README.md`
 
 ## Phase 2: Foundational (blocks all user stories)
@@ -41,9 +41,9 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 
 **Independent Test**: a PR editing `tooling/coverage-floors.json` requests Chris as code owner; one that lowers a floor fails CI.
 
-- [ ] T016 [P] [US3] Write failing tests for `tooling/src/ci-guards.ts` in `tooling/tests/ci-guards.test.ts`: any floor decrease versus the base fails; an unchanged or raised floor passes; a Snug baseline change fails unless the PR body has the line `Snug-baseline-approved-by: cmhac`
-- [ ] T017 [US3] Implement `ci-guards`, add it to the tooling job in `.github/workflows/ci.yml` (PR body passed from the event as a file, never interpolated into a shell command)
-- [ ] T018 [P] [US3] Create `.github/CODEOWNERS` naming `@cmhac` for the files in spec FR-011 plus `tooling/ci/bootstrap-commits.json` and `.github/generated/**`, with a test in `tooling/tests/codeowners.test.ts` that every listed path exists and the file owns itself
+- [x] T016 [P] [US3] Write failing tests for `tooling/src/ci-guards.ts` in `tooling/tests/ci-guards.test.ts`: any floor decrease versus the base fails; an unchanged or raised floor passes; a Snug baseline change fails unless the PR body has the line `Snug-baseline-approved-by: cmhac`
+- [x] T017 [US3] Implement `ci-guards`, add it to the tooling job in `.github/workflows/ci.yml` (PR body passed from the event as a file, never interpolated into a shell command)
+- [x] T018 [P] [US3] Create `.github/CODEOWNERS` naming `@cmhac` for the files in spec FR-011 plus `tooling/ci/bootstrap-commits.json` and `.github/generated/**`, with a test in `tooling/tests/codeowners.test.ts` that every listed path exists and the file owns itself
 - [ ] T019 [US3] Add floor-lowered and baseline-edited cases to selftest
 
 ## Phase 6: User Story 4 - A rewrite of main is noticed (P2)

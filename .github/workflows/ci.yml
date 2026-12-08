@@ -64,7 +64,16 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # The tooling tests include the selftest, which drives Snug and axe in a real browser.
+      - uses: ./.github/actions/browsers
       - run: pnpm gate ci-run --scope tooling --base "$BASE"
+      - name: Protected quality files (coverage floors, Snug baseline)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          pnpm gate ci-guards --base "$BASE" --pr-body "$RUNNER_TEMP/pr-body.md"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -95,19 +104,12 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - uses: ./.github/actions/browsers
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-      - name: Install Chromium for Playwright and Snug
-        run: |
-          pnpm --filter client exec playwright install --with-deps chromium
-          echo "PUPPETEER_EXECUTABLE_PATH=$(pnpm --filter client exec node -e "console.log(require('@playwright/test').chromium.executablePath())" | tail -n 1)" >> "$GITHUB_ENV"
       - name: Frontend gates (Snug, Playwright and axe, recording, visual QA report, types, tests)
         shell: bash
         run: pnpm gate ci-run --scope frontend --base "$BASE" 2>&1 | tee ci-run-frontend.log

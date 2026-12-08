@@ -9,6 +9,7 @@ const WORKFLOWS = join(ROOT, '.github', 'workflows');
 const files = [
   ...readdirSync(WORKFLOWS).map((f) => join(WORKFLOWS, f)),
   join(ROOT, '.github', 'actions', 'setup', 'action.yml'),
+  join(ROOT, '.github', 'actions', 'browsers', 'action.yml'),
 ];
 const text = (f: string) => readFileSync(f, 'utf8');
 const workflows = readdirSync(WORKFLOWS).map((f) => ({
