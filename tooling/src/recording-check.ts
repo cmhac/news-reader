@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { changedAgainstBase, mergeBase } from './changed-files.js';
 import { formatFailure } from './message.js';
+import { RECORDING_STEPS } from './recording-steps.js';
 import { loadScopes, SCOPES_FILE } from './scopes.js';
 import { frontendFiles } from './qa-report.js';
 
@@ -11,11 +12,12 @@ export interface Clip {
   route: string;
   width: number;
   mode: string;
-  part: number;
 }
 export interface Manifest {
   commit: string;
   clips: Clip[];
+  /** Set by `pnpm record:link`. Required by CI and before a PR is marked ready, not by pre-push. */
+  artifactLink?: string;
 }
 
 export const MANIFEST_PATH = '.recordings/manifest.json';
@@ -95,8 +97,8 @@ export async function main(_args: string[], deps: Deps = realDeps()): Promise<nu
       check: `UI recording: ${r.reason}`,
       reproduce: 'pnpm gate recording-check',
       fix: [
-        'Commit your frontend changes, then record: pnpm record:ui',
-        'Post the clips on the pull request: gh pr comment <PR number> --attach .recordings/*.mp4 (needs gh 2.99 or newer).',
+        ...RECORDING_STEPS,
+        'The last three steps can follow the first push, since a comment needs a pull request. CI and marking the pull request ready need the link.',
         'Push again.',
       ],
       doNot: ['hand-edit .recordings/manifest.json'],

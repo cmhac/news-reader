@@ -94,10 +94,12 @@ describe('skill rules', () => {
       expect(t, needle).toContain(needle);
     }
   });
-  it('visual-qa leaves recordings to Chris', () => {
+  it('visual-qa publishes recordings as an artifact', () => {
     const t = read('visual-qa');
-    expect(t).toMatch(/Chris uploads/);
-    expect(t).not.toMatch(/gh pr comment/);
+    for (const needle of ['publish_files', 'gh api repos/', 'pnpm record:link', 'draft'])
+      expect(t, needle).toContain(needle);
+    expect(t).not.toMatch(/Chris uploads/);
+    expect(t).not.toMatch(/gh pr comment <|gh pr comment --attach/);
   });
   it('watch-ci forbids skipping tests and merging', () => {
     const t = read('watch-ci');

@@ -10,7 +10,8 @@ Gate scripts for the monorepo. Run any of them with `pnpm gate <name>` from the 
 | `coverage --package P --kind ts\|py --report F` | Checks the coverage floor and ratchets it up                                                                  |
 | `diff-coverage --ts DIR \| --py XML`            | Requires 100% coverage on new and changed lines                                                               |
 | `snug`                                          | Layout gate over every key route at desktop and phone widths, normal and e-ink                                |
-| `recording-check`                               | Requires a UI recording that is current for the latest frontend commit                                        |
+| `recording-check`                               | Requires a UI recording that is current for the latest frontend commit (the artifact link is checked in CI)   |
+| `pnpm record:link URL`                          | Stores the published recording artifact link in `.recordings/manifest.json` (no network)                      |
 | `qa-report --check\|--write`                    | Visual QA report must match a hash of the changed frontend files                                              |
 | `push-guard`                                    | Rejects non-fast-forward pushes to `main` (reads pushed refs on stdin)                                        |
 | `spec-check`                                    | UI impact field per spec; Spec Kit git extension and hook present; branch named `NNN-slug` for a changed spec |

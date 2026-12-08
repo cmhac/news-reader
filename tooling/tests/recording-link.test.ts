@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { findRecordingLink, main, type Deps } from '../src/recording-link.js';
+import { findRecordingLink, isArtifactLink, main, type Deps } from '../src/recording-link.js';
 import type { ScopeConfig } from '../src/scopes.js';
 import type { GitHub } from '../src/github.js';
 
@@ -34,6 +34,18 @@ describe('findRecordingLink', () => {
   });
 });
 
+describe('isArtifactLink', () => {
+  it('accepts only a whole artifact URL', () => {
+    expect(isArtifactLink('https://claude.ai/artifact/abc_1-2')).toBe(true);
+    expect(isArtifactLink('https://claude.ai/public/artifacts/Z9')).toBe(true);
+    expect(isArtifactLink('see https://claude.ai/artifact/abc')).toBe(false);
+    expect(isArtifactLink('https://claude.ai/artifact/abc and more')).toBe(false);
+    expect(isArtifactLink('https://claude.ai/chat/abc')).toBe(false);
+    expect(isArtifactLink('https://example.com/artifact/abc')).toBe(false);
+    expect(isArtifactLink('')).toBe(false);
+  });
+});
+
 describe('recording-link main', () => {
   it('needs --base', async () => {
     expect(await main([], make({}).deps)).toBe(2);
@@ -57,7 +69,11 @@ describe('recording-link main', () => {
   it('fails without one and says how to fix it', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await main(['--base', 'b'], make({ comments: [{ body: 'lgtm' }] }).deps)).toBe(1);
-    expect(String(err.mock.calls[0]?.[0])).toContain('artifact link');
+    const text = String(err.mock.calls[0]?.[0]);
+    expect(text).toContain('artifact link');
+    for (const word of ['pnpm record:ui', 'publish', 'comment', 'pnpm record:link'])
+      expect(text).toContain(word);
+    expect(text).not.toMatch(/--attach|hand the clips|Chris uploads/i);
     err.mockRestore();
   });
 });

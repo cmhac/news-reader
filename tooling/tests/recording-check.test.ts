@@ -6,7 +6,7 @@ import { checkRecording, main, type Manifest } from '../src/recording-check.js';
 
 const manifest: Manifest = {
   commit: 'bbb',
-  clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'default', part: 1 }],
+  clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'default' }],
 };
 const anc = (a: string, b: string) => a === b || (a === 'aaa' && b === 'bbb');
 
@@ -70,6 +70,19 @@ describe('checkRecording', () => {
   });
 });
 
+describe('checkRecording and the artifact link', () => {
+  it('passes with or without an artifact link', () => {
+    const base = { frontendChanged: true, latestFrontendCommit: 'aaa', isAncestor: anc };
+    expect(checkRecording({ ...base, manifest }).ok).toBe(true);
+    expect(
+      checkRecording({
+        ...base,
+        manifest: { ...manifest, artifactLink: 'https://claude.ai/artifact/abc' },
+      }).ok,
+    ).toBe(true);
+  });
+});
+
 describe('main', () => {
   it('passes when no frontend files changed', async () => {
     const root = mkdtempSync(join(tmpdir(), 'rc-'));
@@ -95,7 +108,10 @@ describe('main', () => {
     });
     console.error = orig;
     expect(code).toBe(1);
-    expect(err.join('\n')).toContain('pnpm record:ui');
+    const text = err.join('\n');
+    for (const word of ['pnpm record:ui', 'publish', 'comment', 'pnpm record:link'])
+      expect(text).toContain(word);
+    expect(text).not.toMatch(/--attach|hand the clips|Chris uploads/i);
   });
   it('passes with a matching manifest on disk', async () => {
     const root = mkdtempSync(join(tmpdir(), 'rc-'));
