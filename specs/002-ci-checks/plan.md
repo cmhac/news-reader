@@ -60,7 +60,7 @@ No violations; Complexity Tracking not needed.
 
 ## Pre-push scoping finding
 
-Pushing this branch ran Snug and Playwright for a specs-only change. Cause (to be confirmed by a failing test first): the hook jobs use lefthook `glob:`, and lefthook's file list on a branch with no upstream falls back to every tracked file, so every glob matches. `pnpm gate scopes --pushed` already handles this correctly through the merge base. Fix: move the scope decision out of lefthook `glob:` for pre-push jobs into `pnpm gate run --only-if-scope <name>`, which calls the same `scopes --pushed` logic as CI. This changes `tooling/lefthook.template.yml` (scaffold-owned file) and is within this feature because CI and hooks must share one scoping path; the change is listed in the PR description for Chris.
+Pushing this branch ran Snug and Playwright for a specs-only change. Cause (to be confirmed by a failing test first): the hook jobs use lefthook `glob:`, and lefthook's file list on a branch with no upstream falls back to every tracked file, so every glob matches. `pnpm gate scopes --pushed` already handles this correctly through the merge base. Fix: move the scope decision out of lefthook `glob:` for pre-push jobs into `pnpm gate if-scope <name> -- <command>`, which calls the same `scopes --pushed` logic as CI. This changes `tooling/lefthook.template.yml` (scaffold-owned file) and is within this feature because CI and hooks must share one scoping path; the change is listed in the PR description for Chris.
 
 ## Project Structure
 

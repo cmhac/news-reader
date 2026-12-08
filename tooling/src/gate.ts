@@ -36,6 +36,7 @@ export const registry: Registry = {
   'spec-check': lazy('./spec-check.js'),
   'feature-context': lazy('./feature-context.js'),
   run: lazy('./run.js'),
+  'if-scope': lazy('./if-scope.js'),
   packages: lazy('./packages.js'),
   selftest: lazy('./selftest.js'),
 };

@@ -10,4 +10,4 @@ Exit codes follow tooling/README: 0 pass, 1 check failed, 2 tool or setup error 
 | `ci-guards --base REF --pr-body FILE` | git diff, PR body | fails on lowered floor or unapproved baseline change |
 | `main-integrity --old SHA --new SHA` | git history, GitHub REST | prints findings as JSON; exit 1 if any |
 | `merge-audit --event FILE` | `pull_request` closed event JSON, GitHub REST | writes comment Markdown and violations JSON; opening comments and issues is done by the workflow step from that output |
-| `run --only-if-scope S` | `scopes --pushed` | runs the wrapped command only when scope S changed (replaces lefthook `glob:` on pre-push jobs) |
+| `if-scope S -- cmd...` | `scopes --pushed` | runs cmd only when scope S changed in the pushed commits (replaces lefthook `glob:` on pre-push jobs, which treats a branch with no upstream as every file changed) |

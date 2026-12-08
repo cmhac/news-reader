@@ -55,6 +55,14 @@ describe('lefthook.yml', () => {
     ]);
   });
 
+  it('decides pre-push scopes with the merge base, not lefthook globs (no upstream means every file)', () => {
+    for (const j of push) {
+      if (j.name.startsWith('push guard') || j.name === 'watch the pull request') continue;
+      expect(j.glob, j.name).toBeUndefined();
+      expect(j.run, j.name).toMatch(/pnpm gate if-scope (frontend|database) --/);
+    }
+  });
+
   it('gives the push guard the pushed refs on stdin', () => {
     expect(push.find((j) => j.name.startsWith('push guard'))?.use_stdin).toBe(true);
   });
@@ -77,7 +85,7 @@ describe('lefthook.yml', () => {
     ];
     for (const n of slow) {
       expect(names(commit)).not.toContain(n);
-      expect(push.find((j) => j.name === n)?.glob).toContain('apps/client/**');
+      expect(push.find((j) => j.name === n)?.run).toContain('if-scope frontend');
     }
   });
 

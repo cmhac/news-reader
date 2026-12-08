@@ -12,8 +12,8 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 
 ## Phase 2: Foundational (blocks all user stories)
 
-- [ ] T004 Write the failing test for the pre-push scoping finding in `tooling/tests/pre-push-scope.test.ts`: on a new branch with no upstream and only `specs/**` changed, no frontend job is selected (reproduces the Snug and Playwright run seen on PR #6)
-- [ ] T005 Implement `run --only-if-scope S` in `tooling/src/run.ts` using the existing `scopes --pushed` logic, and switch the pre-push frontend, database and recording jobs in `tooling/lefthook.template.yml` from `glob:` to `--only-if-scope`; regenerate `lefthook.yml`; make T004 pass; confirm by pushing a specs-only commit on a fresh branch
+- [x] T004 Write the failing test for the pre-push scoping finding in `tooling/tests/pre-push-scope.test.ts`: on a new branch with no upstream and only `specs/**` changed, no frontend job is selected (reproduces the Snug and Playwright run seen on PR #6)
+- [x] T005 Implement `if-scope S -- cmd` in `tooling/src/if-scope.ts` using the existing `scopes --pushed` logic, and switch the pre-push frontend, database and recording jobs in `tooling/lefthook.template.yml` from `glob:` to `--only-if-scope`; regenerate `lefthook.yml`; make T004 pass; confirm by pushing a specs-only commit on a fresh branch
 - [ ] T006 [P] Write failing tests for `tooling/src/ci-jobs.ts` (parse `tooling/lefthook.template.yml` into `GateJob[]` grouped by scope, per data-model.md) in `tooling/tests/ci-jobs.test.ts`, then implement it
 - [ ] T007 [P] Write failing tests for `tooling/src/ci-filters.ts` (resolve `also:` and `all:` from `tooling/scopes.yaml` into plain globs; `--check` fails when `.github/generated/paths-filter.yml` is stale; malformed scopes or a glob matching nothing fails loudly) in `tooling/tests/ci-filters.test.ts`, then implement it and generate `.github/generated/paths-filter.yml`
 - [ ] T008 Add the filter drift check to the `lefthook drift` pre-commit job in `tooling/lefthook.template.yml` and regenerate `lefthook.yml`

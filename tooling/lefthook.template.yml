@@ -103,11 +103,10 @@ pre-push:
       use_stdin: true
       run: pnpm gate push-guard
     - name: layout (Snug)
-      glob: {{scope:frontend}}
-      run: pnpm gate snug
+      run: pnpm gate if-scope frontend -- pnpm gate snug
     - name: playwright ui, e2e and axe
-      glob: {{scope:frontend}}
       run: >-
+        pnpm gate if-scope frontend --
         pnpm gate run --name "Playwright UI, integration and axe accessibility suites"
         --reproduce "pnpm --filter client e2e"
         --fix "Open apps/client/playwright-report and fix the failing screen or test."
@@ -115,14 +114,12 @@ pre-push:
         --do-not "relax an axe rule or delete a test"
         -- pnpm --filter client e2e
     - name: ui recording
-      glob: {{scope:frontend}}
-      run: pnpm gate recording-check
+      run: pnpm gate if-scope frontend -- pnpm gate recording-check
     - name: visual QA report
-      glob: {{scope:frontend}}
-      run: pnpm gate qa-report --check
+      run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
     - name: database
-      glob: {{scope:database}}
       run: >-
+        pnpm gate if-scope database --
         sh -c 'if [ -d supabase ] && command -v supabase >/dev/null; then supabase db reset --local && supabase test db;
         elif [ -d supabase ]; then echo "supabase CLI missing: install it"; exit 1;
         else echo "database checks skipped: no supabase/ folder yet"; fi'
