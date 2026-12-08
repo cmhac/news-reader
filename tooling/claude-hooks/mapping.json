@@ -1,0 +1,49 @@
+[
+  {
+    "hook": "visual-qa-before-finishing",
+    "event": "Stop",
+    "script": "stop-visual-qa.ts",
+    "lefthook": ["pre-push: visual QA report", "pre-push: ui recording"],
+    "ci": "pending: spec-002 required check running pnpm gate qa-report --check on the pull request head",
+    "gap": "Nothing once the report is committed. Recordings are uploaded by Chris, because threads cannot post them."
+  },
+  {
+    "hook": "no-bypassing-gates",
+    "event": "PreToolUse",
+    "script": "pre-bash-guard.ts",
+    "lefthook": ["pre-push: push guard (no non-fast-forward push to main)"],
+    "ci": "pending: spec-002 required checks rerun every Lefthook check, a workflow on pushes to main, and a merged_by check",
+    "gap": "--no-verify and merges have no git hook. Prevention needs a paid GitHub plan; CI only detects, and merge detection needs agents to push under a different identity than Chris."
+  },
+  {
+    "hook": "fast-feedback",
+    "event": "PostToolUse",
+    "script": "post-edit-check.ts",
+    "lefthook": [
+      "pre-commit: prettier",
+      "pre-commit: eslint",
+      "pre-commit: ruff format",
+      "pre-commit: ruff check"
+    ],
+    "ci": "pending: spec-002 same commands as required checks",
+    "gap": "Nothing."
+  },
+  {
+    "hook": "feature-context",
+    "event": "SessionStart",
+    "script": "session-context.ts",
+    "lefthook": [
+      "none: not a rule, so nothing to enforce; CLAUDE.md tells threads to run pnpm gate feature-context"
+    ],
+    "ci": "none: not a rule, so nothing to enforce",
+    "gap": "Nothing."
+  },
+  {
+    "hook": "watch-ci-before-finishing",
+    "event": "Stop",
+    "script": "stop-watch-ci.ts",
+    "lefthook": ["pre-push: watch the pull request"],
+    "ci": "pending: spec-002 one aggregate required check for all jobs",
+    "gap": "Nothing stops a thread from ending while checks run; CLAUDE.md tells it to watch, and a red check keeps the pull request unmergeable in practice."
+  }
+]
