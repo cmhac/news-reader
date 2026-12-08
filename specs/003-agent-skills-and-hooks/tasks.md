@@ -108,3 +108,9 @@ Recordings: no task posts one. Threads hand clips to Chris.
 ## Implementation strategy
 
 MVP is Phases 1 to 4: the guard and the visual QA Stop hook, the two P1 enforcement rules. Then Phase 8 so threads see the rules, then the P2 hooks, mapping and skills. Each phase is committed separately with the hooks on.
+
+## Phase 10: Convergence
+
+- [x] T034 (partial: watch-ci step 1 run live; the other three are paper dry runs, see quickstart-results.md) Exercise `watch-ci`, `design-mockups`, `contract-change` and `db-migration` once each on a sample task and record what each produced in `specs/003-agent-skills-and-hooks/quickstart-results.md`, replacing the deferral note per SC-006 (partial)
+- [ ] T035 Put the four-question quiz from SC-001 (first command, done-criteria for a UI change, who uploads recordings, what is never allowed) in the pull request description for Chris to check against `CLAUDE.md` per SC-001 (partial)
+- [ ] T036 When spec 002 `ci-checks` merges, replace each `pending: spec-002` value in `tooling/claude-hooks/mapping.json` and `specs/003-agent-skills-and-hooks/contracts/mapping.md` with the real CI check name and confirm `mapping.test.ts` passes, per FR-010 and FR-011 (partial)

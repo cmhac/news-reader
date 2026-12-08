@@ -7,7 +7,10 @@ Run Dec 8, 2026 in a cloud project thread.
 3. **Stop hook by hand** (scratch edit to `apps/client/src/mode.ts`, reverted afterwards): no report blocked; `stop_hook_active: true` allowed and printed the reason to stderr; after `pnpm gate qa-report --write` it allowed; after another edit it blocked as stale.
 4. **Mapping**: removing the `no-bypassing-gates` row failed `mapping.test.ts` with "no mapping row for PreToolUse pre-bash-guard.ts"; restoring it passed.
 5. **Fallbacks**: `pnpm gate feature-context` and `session-context.ts` print the same text; `pnpm gate qa-report --check` and the Stop hook agree because they share the same functions.
-6. **Skills**: `skills.test.ts` lints all five. The `visual-qa` steps that run tools (`pnpm gate snug`, the Playwright and axe suite) are what the pre-push hook ran on this branch's first push. A full dry run of each skill on a sample task is not done: there is no new UI, contract field or migration in this feature to apply them to, so the first real use will be in a later feature.
+6. **Skills**: `skills.test.ts` lints all five. Sample-task dry runs:
+   - `watch-ci`: ran step 1 against this branch. The REST check-runs call returned one check (`Vercel Preview Comments: completed success`); there is no CI workflow yet (spec 002), so there was nothing to wait on or fix. The skill's other steps were not exercised.
+   - `visual-qa`: its tool steps (`pnpm gate snug`, the Playwright and axe suite) ran as part of this branch's pre-push; there was no UI change to review, so the screenshot and report steps were exercised only through the Stop hook by hand (step 3).
+   - `design-mockups`, `contract-change`, `db-migration`: paper dry runs only. Nothing in this feature needs a mockup, a contract field or a migration, there is no `supabase/` folder yet, and whether a thread can create Design artifacts is the open spec 005 experiment. Their first real use will be in a later feature.
 
 ## Findings
 
