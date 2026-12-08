@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(15);
 -- The local seed holds fake rows; these tests run on an empty database inside the transaction.
 delete from public.items;
 delete from public.sources;
@@ -53,6 +53,8 @@ reset role;
 set local role anon;
 select throws_ok($$select * from public.feed_items$$, '42501', null, 'anon cannot read the feed');
 reset role;
+
+select ok((select coalesce(reloptions @> array['security_invoker=true'], false) from pg_class where oid = 'public.feed_items'::regclass), 'feed_items runs with the caller''s rights');
 
 -- pipeline errors
 select is((select occurrences from public.record_pipeline_error(repeat('a', 64), 'news', 'ValueError', 'worker.py:10', 'bad', 'tb')), 1, 'first error is recorded');

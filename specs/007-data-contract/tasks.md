@@ -206,8 +206,8 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 - [x] T060 [P] Add a short "Contract" section to `CLAUDE.md` (where schemas live, the three commands, who may edit) without adding any new agent file.
 - [x] T061 [P] Update `.claude/skills/contract-change/SKILL.md` only if the guard's message or paths differ from what it says (the guard's paths come from research R6).
-- [ ] T062 Run the whole quickstart (`specs/007-data-contract/quickstart.md`) on a clean checkout, record the results in a "Quickstart results" section appended to `quickstart.md`, and fix whatever fails.
-- [ ] T063 Time the full contract check (schemas, drift, fixtures, database match, database tests) and note the duration in the pull request, which must be under 10 minutes (spec SC-007). Run `pnpm gate ci-run --scope contracts`, `--scope database`, `--scope workers` and `--scope tooling` with `--base origin/main`; push; watch the pull request's checks (watch-ci skill) and fix every failure at its root.
+- [x] T062 Run the whole quickstart (`specs/007-data-contract/quickstart.md`) on a clean checkout, record the results in a "Quickstart results" section appended to `quickstart.md`, and fix whatever fails.
+- [x] T063 Time the full contract check (schemas, drift, fixtures, database match, database tests) and note the duration in the pull request, which must be under 10 minutes (spec SC-007). Run `pnpm gate ci-run --scope contracts`, `--scope database`, `--scope workers` and `--scope tooling` with `--base origin/main`; push; watch the pull request's checks (watch-ci skill) and fix every failure at its root.
 
 ---
 
@@ -237,3 +237,9 @@ Setup ─ Foundational ─ US1 ─┬─ US2
 ## Implementation strategy
 
 MVP is Phase 1, 2 and US1: the schemas, generated types and the drift gate. Then US2 and US3 and US4 (the P1 stories) to reach a usable contract for every other feature; US5 to US7 complete the feature. Every commit runs the hooks; push after each phase and watch CI. Convergence (`/speckit-converge`) runs after CI is green on the full branch.
+
+## Phase 11: Convergence
+
+- [x] T064 Add `supabase/tests/database/07_deletion.test.sql`: `disconnect_gmail()` removes the caller's newsletter items, bodies, images (queued in `storage_cleanup`), senders, account row, token row and Vault secret and leaves other readers' rows; deleting an `auth.users` row removes every reader-owned row per FR-019 (partial)
+- [x] T065 Add `supabase/tests/database/08_queues_runs.test.sql`: `enrichment_queue` uniqueness per `(item_id, kind)` and cascade with its item, status and attempt checks, `feed_runs` and `worker_runs` constraints, and denial for `authenticated` and `anon` per FR-020 and FR-018 (partial)
+- [x] T066 Add a pgTAP assertion in `supabase/tests/database/04_queues_feed.test.sql` that `feed_items` has `security_invoker` set per FR-024 (partial)

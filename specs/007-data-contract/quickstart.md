@@ -61,3 +61,7 @@ pnpm gate ci-run --scope contracts --base origin/main
 pnpm gate ci-run --scope database --base origin/main
 pnpm gate ci-run --scope workers --base origin/main
 ```
+
+## Quickstart results (2026-12-08)
+
+Run on the feature branch with the local Supabase stack: `pnpm gate contracts --check --base origin/main` passes; `pnpm gate contract-guard --base origin/main` passes on `007-data-contract` and rejects the same diff from another branch name (covered by the selftest); `supabase db reset --local && supabase test db` passes (97 tests); `pnpm --filter @news-reader/contracts test:db` passes (22 tests); the local advisors report no issues. The full pre-push run (contract versions, database reset, pgTAP and match test) took about 75 seconds and the pull request's checks finished in under 6 minutes, inside the 10-minute limit (SC-007).
