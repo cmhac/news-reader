@@ -13,7 +13,7 @@ pre-commit:
   jobs:
     - name: lefthook drift
       glob: '{tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
-      run: pnpm gate lefthook --check
+      run: pnpm gate lefthook --check && pnpm gate ci-filters --check
     - name: prettier
       glob: '*.{ts,tsx,js,jsx,json,md,yml,yaml,css,html}'
       run: >-
@@ -45,6 +45,13 @@ pre-commit:
     - name: spec check
       glob: '{specs/**,.specify/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: pnpm gate spec-check
+    - name: actionlint
+      glob: '.github/workflows/*.yml'
+      run: >-
+        pnpm gate run --name "actionlint (GitHub workflows)"
+        --reproduce "uvx --from actionlint-py==1.7.7.23 actionlint {staged_files}"
+        --fix "Fix each reported workflow problem."
+        -- uvx --from actionlint-py==1.7.7.23 actionlint {staged_files}
     - name: tooling types
       glob: '{tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-

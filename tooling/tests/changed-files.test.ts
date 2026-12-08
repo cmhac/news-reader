@@ -3,7 +3,13 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { changedAgainstBase, mergeBase, pushedFiles, stagedFiles } from '../src/changed-files.js';
+import {
+  changedAgainstBase,
+  changedSince,
+  mergeBase,
+  pushedFiles,
+  stagedFiles,
+} from '../src/changed-files.js';
 
 let dir: string;
 const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
@@ -78,5 +84,21 @@ describe('changed files', () => {
 describe('outside a git repository', () => {
   it('throws instead of returning an empty list', () => {
     expect(() => stagedFiles(mkdtempSync(join(tmpdir(), 'nogit-')))).toThrow();
+  });
+
+  it('lists files committed since the merge base with a given ref (CI: pull request diff)', () => {
+    git('checkout', '-qb', 'feature');
+    write('specs/s.md');
+    git('add', '.');
+    git('commit', '-qm', 'spec');
+    git('checkout', '-q', 'main');
+    write('main-only.txt');
+    git('add', '.');
+    git('commit', '-qm', 'main moves on');
+    git('checkout', '-q', 'feature');
+    expect(changedSince('main', dir)).toEqual(['specs/s.md']);
+  });
+  it('returns nothing when the ref is the head', () => {
+    expect(changedSince('HEAD', dir)).toEqual([]);
   });
 });

@@ -6,17 +6,17 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the `gate` subcommand registrations for `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `main-integrity`, `merge-audit` in `tooling/src/gate.ts`, each as a stub returning exit 2 "not implemented", with a test in `tooling/tests/gate.test.ts` that the usage text lists them
+- [x] T001 (done as each command landed, no stubs) Add the `gate` subcommand registrations for `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `main-integrity`, `merge-audit` in `tooling/src/gate.ts`, each as a stub returning exit 2 "not implemented", with a test in `tooling/tests/gate.test.ts` that the usage text lists them
 - [ ] T002 [P] Create `tooling/src/github.ts`: a small REST client over `fetch` with injected `token` and `fetchImpl`, paging, and typed helpers used by later tasks (list reviews, check runs, commit pulls, create comment, create issue, ensure label); tests in `tooling/tests/github.test.ts` using a fake fetch
-- [ ] T003 [P] Add an `actionlint` gate to `tooling/lefthook.template.yml` for `.github/**` (pinned version, downloaded by checksum), regenerate with `pnpm gate lefthook --write`, and document it in `tooling/README.md`
+- [x] T003 [P] Add an `actionlint` gate to `tooling/lefthook.template.yml` for `.github/**` (pinned version, downloaded by checksum), regenerate with `pnpm gate lefthook --write`, and document it in `tooling/README.md`
 
 ## Phase 2: Foundational (blocks all user stories)
 
 - [x] T004 Write the failing test for the pre-push scoping finding in `tooling/tests/pre-push-scope.test.ts`: on a new branch with no upstream and only `specs/**` changed, no frontend job is selected (reproduces the Snug and Playwright run seen on PR #6)
 - [x] T005 Implement `if-scope S -- cmd` in `tooling/src/if-scope.ts` using the existing `scopes --pushed` logic, and switch the pre-push frontend, database and recording jobs in `tooling/lefthook.template.yml` from `glob:` to `--only-if-scope`; regenerate `lefthook.yml`; make T004 pass; confirm by pushing a specs-only commit on a fresh branch
-- [ ] T006 [P] Write failing tests for `tooling/src/ci-jobs.ts` (parse `tooling/lefthook.template.yml` into `GateJob[]` grouped by scope, per data-model.md) in `tooling/tests/ci-jobs.test.ts`, then implement it
-- [ ] T007 [P] Write failing tests for `tooling/src/ci-filters.ts` (resolve `also:` and `all:` from `tooling/scopes.yaml` into plain globs; `--check` fails when `.github/generated/paths-filter.yml` is stale; malformed scopes or a glob matching nothing fails loudly) in `tooling/tests/ci-filters.test.ts`, then implement it and generate `.github/generated/paths-filter.yml`
-- [ ] T008 Add the filter drift check to the `lefthook drift` pre-commit job in `tooling/lefthook.template.yml` and regenerate `lefthook.yml`
+- [x] T006 [P] Write failing tests for `tooling/src/ci-jobs.ts` (parse `tooling/lefthook.template.yml` into `GateJob[]` grouped by scope, per data-model.md) in `tooling/tests/ci-jobs.test.ts`, then implement it
+- [x] T007 [P] Write failing tests for `tooling/src/ci-filters.ts` (resolve `also:` and `all:` from `tooling/scopes.yaml` into plain globs; `--check` fails when `.github/generated/paths-filter.yml` is stale; malformed scopes or a glob matching nothing fails loudly) in `tooling/tests/ci-filters.test.ts`, then implement it and generate `.github/generated/paths-filter.yml`
+- [x] T008 Add the filter drift check to the `lefthook drift` pre-commit job in `tooling/lefthook.template.yml` and regenerate `lefthook.yml`
 
 **Checkpoint**: hooks and CI share one scoping path; the new-branch finding is fixed.
 
@@ -24,17 +24,17 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 
 **Independent Test**: a branch with a failing test and an unformatted file committed with `--no-verify` makes the pull request's checks red with each gate named.
 
-- [ ] T009 [P] [US1] Write failing tests for `tooling/src/ci-run.ts` in `tooling/tests/ci-run.test.ts`: changed files come from `git merge-base origin/<base> HEAD`; `{staged_files}` is replaced by those files; every job for the scope runs and all failures are reported before a non-zero exit; tooling scope runs everything
-- [ ] T010 [US1] Implement `tooling/src/ci-run.ts` and wire `pnpm gate ci-run --scope S --base REF` (contracts/gate-commands.md)
-- [ ] T011 [US1] Create `.github/workflows/ci.yml`: triggers per contracts/workflow-permissions.md; a `scopes` job using dorny/paths-filter v4 with `.github/generated/paths-filter.yml` (SHA-pinned; look up each action's SHA on its public release page); one job per scope calling `pnpm gate ci-run`; checkout with `fetch-depth: 0`; read-only token; no secrets; a clearly marked comment placeholder for phase 3 native jobs; actionlint passes
+- [x] T009 [P] [US1] Write failing tests for `tooling/src/ci-run.ts` in `tooling/tests/ci-run.test.ts`: changed files come from `git merge-base origin/<base> HEAD`; `{staged_files}` is replaced by those files; every job for the scope runs and all failures are reported before a non-zero exit; tooling scope runs everything
+- [x] T010 [US1] Implement `tooling/src/ci-run.ts` and wire `pnpm gate ci-run --scope S --base REF` (contracts/gate-commands.md)
+- [x] T011 [US1] Create `.github/workflows/ci.yml`: triggers per contracts/workflow-permissions.md; a `scopes` job using dorny/paths-filter v4 with `.github/generated/paths-filter.yml` (SHA-pinned; look up each action's SHA on its public release page); one job per scope calling `pnpm gate ci-run`; checkout with `fetch-depth: 0`; read-only token; no secrets; a clearly marked comment placeholder for phase 3 native jobs; actionlint passes
 - [ ] T012 [US1] On a scratch branch, commit a failing test and an unformatted file with `--no-verify`, open a draft PR, and record in `specs/002-ci-checks/quickstart-results.md` that CI went red naming each gate with its reproduce command (SC-001)
 
 ## Phase 4: User Story 2 - One check tells Chris whether to merge (P1)
 
 **Independent Test**: a specs-only PR and an all-scopes PR each show exactly one "CI summary" with a clear verdict.
 
-- [ ] T013 [P] [US2] Write failing tests for `tooling/src/ci-summary.ts` in `tooling/tests/ci-summary.test.ts`: success, skipped-with-unchanged-scope passes, skipped-with-changed-scope fails, cancelled and crashed fail, Markdown lists ran, skipped and failed with log links and reproduce commands
-- [ ] T014 [US2] Implement `ci-summary` and add the `ci-summary` job (`if: always()`, needs every job, name "CI summary", writes the step summary) to `.github/workflows/ci.yml`
+- [x] T013 [P] [US2] Write failing tests for `tooling/src/ci-summary.ts` in `tooling/tests/ci-summary.test.ts`: success, skipped-with-unchanged-scope passes, skipped-with-changed-scope fails, cancelled and crashed fail, Markdown lists ran, skipped and failed with log links and reproduce commands
+- [x] T014 [US2] Implement `ci-summary` and add the `ci-summary` job (`if: always()`, needs every job, name "CI summary", writes the step summary) to `.github/workflows/ci.yml`
 - [ ] T015 [US2] Add the specs-only and all-scopes cases to `tooling/src/selftest.ts` and `tooling/tests/selftest.test.ts`
 
 ## Phase 5: User Story 3 - Protected files need Chris's review (P2)
@@ -67,8 +67,8 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 ## Phase 8: User Story 6 - Reviewers can read the evidence (P3)
 
 - [ ] T028 [P] [US6] Add caches (pnpm store, uv, Turborepo, Playwright browsers keyed on lockfiles and installed version), Chromium install with `PW_CHROMIUM_PATH` and `PUPPETEER_EXECUTABLE_PATH` set, and `upload-artifact` for Snug output, Playwright report and traces and coverage summaries (7 day retention) to the relevant jobs in `.github/workflows/ci.yml`
-- [ ] T035 [P] [US6] Write a test in `tooling/tests/workflow-rules.test.ts` that scans every file in `.github/workflows/`: each `uses:` is pinned to a 40-character SHA, no job sets `continue-on-error`, no retry action is used, no `secrets.` reference other than `GITHUB_TOKEN`, no `pull_request_target`, and only the two write workflows declare write permissions (FR-007, FR-023 to FR-025); then make `.github/workflows/*.yml` pass it
-- [ ] T036 [P] [US4] Add a test in `tooling/tests/workflow-rules.test.ts` that no workflow step calls an issue-closing API or `gh issue close` (FR-022)
+- [x] T035 [P] [US6] Write a test in `tooling/tests/workflow-rules.test.ts` that scans every file in `.github/workflows/`: each `uses:` is pinned to a 40-character SHA, no job sets `continue-on-error`, no retry action is used, no `secrets.` reference other than `GITHUB_TOKEN`, no `pull_request_target`, and only the two write workflows declare write permissions (FR-007, FR-023 to FR-025); then make `.github/workflows/*.yml` pass it
+- [x] T036 [P] [US4] Add a test in `tooling/tests/workflow-rules.test.ts` that no workflow step calls an issue-closing API or `gh issue close` (FR-022)
 - [ ] T029 [US6] Ensure the frontend job runs `recording-check` and `qa-report --check` through `ci-run` (they are pre-push jobs, so confirm `ci-jobs` includes pre-push jobs) and add a test for it in `tooling/tests/ci-jobs.test.ts`
 
 ## Phase 9: Polish and cross-cutting

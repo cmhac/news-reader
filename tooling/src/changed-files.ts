@@ -43,3 +43,9 @@ export function pushedFiles(cwd = '.'): string[] {
   const base = upstream ? git(cwd, ['merge-base', 'HEAD', upstream]) : mergeBase(cwd);
   return lines(git(cwd, ['diff', '--name-only', '--diff-filter=ACMR', `${base}..HEAD`]));
 }
+
+/** Files committed on this branch since its merge base with `ref` (what a pull request changes). */
+export function changedSince(ref: string, cwd = '.'): string[] {
+  const base = git(cwd, ['merge-base', 'HEAD', ref]);
+  return lines(git(cwd, ['diff', '--name-only', '--diff-filter=ACMR', `${base}..HEAD`]));
+}

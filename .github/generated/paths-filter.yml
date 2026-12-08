@@ -1,0 +1,50 @@
+# GENERATED from tooling/scopes.yaml. Do not edit by hand.
+# Regenerate with: pnpm gate ci-filters --write
+frontend:
+  - apps/client/**
+  - apps/desktop/**
+  - packages/ui/**
+  - packages/contracts/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+workers:
+  - services/**
+  - packages/worker-core/**
+  - packages/py-smoke/**
+  - packages/contracts/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+contracts:
+  - packages/contracts/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+database:
+  - supabase/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+specs:
+  - specs/**
+  - .specify/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+tooling:
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock

@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import { evaluate, main, renderSummary } from '../src/ci-summary.js';
+
+const needs = (o: Record<string, string>) =>
+  Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { result: v }]));
+const scopes = { frontend: 'true', workers: 'false', files: 'true' };
+
+describe('evaluate', () => {
+  it('passes when every changed scope succeeded and the unchanged ones were skipped', () => {
+    const v = evaluate(
+      needs({
+        scopes: 'success',
+        'run-frontend': 'success',
+        'run-workers': 'skipped',
+        'run-files': 'success',
+      }),
+      scopes,
+    );
+    expect(v.ok).toBe(true);
+    expect(v.ran).toEqual(['frontend', 'files']);
+    expect(v.skipped).toEqual([{ job: 'workers', reason: 'no change in scope' }]);
+  });
+  it('fails on a failed job and names its reproduce command', () => {
+    const v = evaluate(
+      needs({
+        scopes: 'success',
+        'run-frontend': 'failure',
+        'run-workers': 'skipped',
+        'run-files': 'success',
+      }),
+      scopes,
+    );
+    expect(v.ok).toBe(false);
+    expect(v.failed).toEqual([
+      {
+        job: 'frontend',
+        reason: 'failure',
+        reproduce: 'pnpm gate ci-run --scope frontend --base origin/main',
+      },
+    ]);
+  });
+  it('fails on cancelled jobs', () => {
+    const v = evaluate(
+      needs({
+        scopes: 'success',
+        'run-frontend': 'cancelled',
+        'run-workers': 'skipped',
+        'run-files': 'success',
+      }),
+      scopes,
+    );
+    expect(v.ok).toBe(false);
+    expect(v.failed[0]?.reason).toBe('cancelled');
+  });
+  it('fails when a job was skipped although its scope changed', () => {
+    const v = evaluate(
+      needs({
+        scopes: 'success',
+        'run-frontend': 'skipped',
+        'run-workers': 'skipped',
+        'run-files': 'success',
+      }),
+      scopes,
+    );
+    expect(v.ok).toBe(false);
+    expect(v.failed[0]?.reason).toMatch(/skipped although/);
+  });
+  it('fails when the scope detection job failed, or a scope has no job at all', () => {
+    expect(evaluate(needs({ scopes: 'failure' }), scopes).ok).toBe(false);
+    const v = evaluate(
+      needs({ scopes: 'success', 'run-frontend': 'success', 'run-files': 'success' }),
+      scopes,
+    );
+    expect(v.ok).toBe(false);
+    expect(v.failed.map((f) => f.job)).toContain('workers');
+  });
+  it('reports a scope detection job that never ran', () => {
+    const v = evaluate({}, {});
+    expect(v.failed[0]?.reason).toBe('scope detection did not run');
+  });
+  it('treats the per-file-type job as always changed', () => {
+    const v = evaluate(needs({ scopes: 'success', 'run-files': 'skipped' }), { files: 'false' });
+    expect(v.ok).toBe(false);
+  });
+});
+
+describe('renderSummary', () => {
+  it('lists ran, skipped and failed with links', () => {
+    const md = renderSummary(
+      {
+        ok: false,
+        ran: ['files'],
+        skipped: [{ job: 'workers', reason: 'no change in scope' }],
+        failed: [
+          {
+            job: 'frontend',
+            reason: 'failure',
+            reproduce: 'pnpm gate ci-run --scope frontend --base origin/main',
+          },
+        ],
+      },
+      'https://example.test/run/1',
+    );
+    expect(md).toContain('CI summary: FAILED');
+    expect(md).toContain('frontend');
+    expect(md).toContain('pnpm gate ci-run --scope frontend');
+    expect(md).toContain('https://example.test/run/1');
+    expect(md).toContain('workers (no change in scope)');
+  });
+  it('says passed when ok', () => {
+    expect(renderSummary({ ok: true, ran: ['files'], skipped: [], failed: [] }, '')).toContain(
+      'CI summary: passed',
+    );
+  });
+});
+
+describe('main', () => {
+  const run = async (args: string[]) => {
+    const out: string[] = [];
+    const code = await main(args, { write: (s) => out.push(s) });
+    return { code, out: out.join('') };
+  };
+  it('exits 0 for a pass and 1 for a fail, printing the summary', async () => {
+    const good = JSON.stringify(needs({ scopes: 'success', 'run-files': 'success' }));
+    const r = await run(['--needs', good, '--scopes', '{"files":"true"}']);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('passed');
+    const bad = JSON.stringify(needs({ scopes: 'success', 'run-files': 'failure' }));
+    expect((await run(['--needs', bad, '--scopes', '{"files":"true"}'])).code).toBe(1);
+  });
+  it('exits 2 on missing or malformed input (never a pass)', async () => {
+    expect((await run([])).code).toBe(2);
+    expect((await run(['--needs', '{', '--scopes', '{}'])).code).toBe(2);
+  });
+});
