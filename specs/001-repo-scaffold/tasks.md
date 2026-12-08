@@ -120,7 +120,7 @@ MVP is Phases 1 to 5 (install, scopes, pre-commit). Then the push gates, spec te
 
 ## Phase 11: Convergence
 
-- [ ] T053 HIGH Confirm the Vercel `news-reader-dev` preview build of `apps/client` goes green (two fixes pushed: pnpm 12 puppeteer build block, `apps/client/vercel.json` output dir) per SC-006 and US1/AC3 (partial)
+- [x] T053 HIGH Confirmed: Vercel `news-reader-dev` preview of `apps/client` is READY on b7f884e (two fixes pushed: pnpm 12 puppeteer build block, `apps/client/vercel.json` output dir) per SC-006 and US1/AC3 (partial)
 - [x] T054 HIGH Replace the hard-coded client and py-smoke checks in `lefthook.yml` and root scripts with discovery (`pnpm gate packages`), so a new package under `apps/`, `packages/` or `services/` needs no root config change, per SC-008 (partial). Done in `tooling/src/packages.ts`
 - [ ] T055 MEDIUM Post the 16 `pnpm record:ui` clips on PR #3: `gh pr comment --attach` needs gh 2.99 and this environment has 2.89 and refuses `gh pr` porcelain, so Chris or a session with gh 2.99 must attach `.recordings/*.mp4`, per constitution VII (missing)
 - [ ] T056 MEDIUM Reduce `v8 ignore` glue (diff-coverage, snug-wrapper, record-ui, feature-context `main` bodies) by injecting dependencies and testing them, per constitution VI "never weaken coverage" (partial)
