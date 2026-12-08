@@ -38,6 +38,7 @@ export interface GuardDeps {
 const real: GuardDeps = {
   branch: () =>
     process.env.GITHUB_HEAD_REF ||
+    process.env.GITHUB_REF_NAME ||
     execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim(),
   files: ({ staged, base }) =>
     staged ? stagedFiles() : base ? changedSince(base) : changedAgainstBase(),

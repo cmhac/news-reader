@@ -33,7 +33,7 @@ export function ciCommand(command: string, base: string): string {
       `pnpm gate contracts --check --base ${shellWord(base)}`,
     )
     .replace(
-      /pnpm gate contract-guard --staged\b/,
+      /pnpm gate contract-guard --(?:staged|all)\b/,
       `pnpm gate contract-guard --base ${shellWord(base)}`,
     );
 }

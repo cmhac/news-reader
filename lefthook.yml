@@ -118,7 +118,9 @@ pre-commit:
         --fix "Run pnpm gate contracts --write after a schema change and commit the generated files."
         --fix "Raise x-version and packages/contracts/VERSION when a schema changes."
         --do-not "edit a generated file by hand or redefine a contract type"
-        -- pnpm gate contracts --check
+        -- sh -c 'pnpm --filter @news-reader/contracts exec vitest run tests/fixtures.test.ts
+        && uv run pytest packages/contracts-py/tests/test_fixtures.py -q
+        && pnpm gate contracts --check'
     - name: contract guard (only contract features edit the contract)
       run: >-
         pnpm gate run --name "Contract guard"
