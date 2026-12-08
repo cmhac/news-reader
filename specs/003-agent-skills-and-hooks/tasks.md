@@ -89,8 +89,8 @@ Recordings: no task posts one. Threads hand clips to Chris.
 
 - [x] T030 Run `pnpm check:tooling`, `pnpm lint`, `pnpm typecheck` and `pnpm test`; confirm 100% on changed lines and that no floor in `tooling/coverage-floors.json` dropped
 - [x] T031 (lint plus tool-step dry run; full per-skill dry runs deferred to first real use, see quickstart-results.md) Exercise each skill once on a sample task and note the result in `specs/003-agent-skills-and-hooks/quickstart-results.md`: `visual-qa` on the placeholder client, `design-mockups` dry run on a made-up screen, `watch-ci` on this pull request, `contract-change` writing a sample request (not sent), `db-migration` dry run listing the files it would create
-- [ ] T032 Push with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, watch the pull request's checks until they finish, fix failures
-- [ ] T033 Update project memory `/channel_private/agent-skills-hooks-feature.md` with state, findings and the open gaps; run `/speckit-analyze`, then `/speckit-converge` and implement any convergence tasks; mark the pull request ready (Chris merges)
+- [x] T032 Push with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, watch the pull request's checks until they finish, fix failures
+- [x] T033 Update project memory `/channel_private/agent-skills-hooks-feature.md` with state, findings and the open gaps; run `/speckit-analyze`, then `/speckit-converge` and implement any convergence tasks; mark the pull request ready (Chris merges)
 
 ## Dependencies
 
@@ -112,5 +112,5 @@ MVP is Phases 1 to 4: the guard and the visual QA Stop hook, the two P1 enforcem
 ## Phase 10: Convergence
 
 - [x] T034 (partial: watch-ci step 1 run live; the other three are paper dry runs, see quickstart-results.md) Exercise `watch-ci`, `design-mockups`, `contract-change` and `db-migration` once each on a sample task and record what each produced in `specs/003-agent-skills-and-hooks/quickstart-results.md`, replacing the deferral note per SC-006 (partial)
-- [ ] T035 Put the four-question quiz from SC-001 (first command, done-criteria for a UI change, who uploads recordings, what is never allowed) in the pull request description for Chris to check against `CLAUDE.md` per SC-001 (partial)
+- [x] T035 Put the four-question quiz from SC-001 (first command, done-criteria for a UI change, who uploads recordings, what is never allowed) in the pull request description for Chris to check against `CLAUDE.md` per SC-001 (partial)
 - [ ] T036 When spec 002 `ci-checks` merges, replace each `pending: spec-002` value in `tooling/claude-hooks/mapping.json` and `specs/003-agent-skills-and-hooks/contracts/mapping.md` with the real CI check name and confirm `mapping.test.ts` passes, per FR-010 and FR-011 (partial)
