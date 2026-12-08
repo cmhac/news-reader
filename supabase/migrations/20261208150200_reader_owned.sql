@@ -129,11 +129,15 @@ create policy bluesky_follows_select on public.bluesky_follows for select to aut
 create policy bluesky_follows_update on public.bluesky_follows for update to authenticated
   using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 
--- Bluesky items are visible to readers who selected the followed account that produced them.
-create policy items_read_bluesky on public.items
+-- One read policy for items (several permissive policies cost a check each):
+-- news is shared; a newsletter is its owner's; a Bluesky post is visible to readers who selected
+-- the followed account that produced it.
+create policy items_read on public.items
   for select to authenticated using (
-    platform = 'bluesky' and exists (
+    platform = 'news'
+    or (platform = 'newsletter' and owner_id = (select auth.uid()))
+    or (platform = 'bluesky' and exists (
       select 1 from public.bluesky_follows f
       where f.owner_id = (select auth.uid()) and f.selected and f.did = items.via_did
-    )
+    ))
   );

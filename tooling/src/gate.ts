@@ -46,6 +46,7 @@ export const registry: Registry = {
   'merge-audit': lazy('./merge-audit.js'),
   packages: lazy('./packages.js'),
   contracts: lazy('./contracts.js'),
+  'contract-guard': lazy('./contract-guard.js'),
   selftest: lazy('./selftest.js'),
   'deploy-plan': lazy('./deploy/plan.js'),
   secrets: lazy('./deploy/secrets-scan.js'),

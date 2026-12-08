@@ -36,7 +36,7 @@ Every table below has a JSON Schema (`x-db.table`) in `packages/contracts/schema
 
 Bluesky also has `embed` (object or null: `{ "kind": "external" | "images" | "record" | "video", "uri", "title"?, "thumb_url"? }`) and generated `via_did = coalesce(reposter_did, author_did)` (`readOnly`). Uniqueness: news `(source_id, external_id)`; newsletter `(owner_id, external_id)`; bluesky `(external_id)`. Indexes: `(feed_time desc, id desc)`, `(source_id, feed_time desc) where platform='news'`, `(owner_id, feed_time desc) where platform='newsletter'`, `(via_did, feed_time desc) where platform='bluesky'`.
 
-Read policy: news for any signed-in reader; newsletter for its owner; Bluesky when the reader has a selected `bluesky_follows` row with the same `did`. No write policy (service only). A newsletter item can be inserted only for a sender that belongs to the same owner and whose status is `approved` (trigger), so mail from other senders is never stored. Updates cannot change `platform`, `source_id`, `owner_id`, `first_seen_at` or `feed_time`.
+Read policy (one policy, so each row is checked once): news for any signed-in reader; newsletter for its owner; Bluesky when the reader has a selected `bluesky_follows` row with the same `did`. No write policy (service only). A newsletter item can be inserted only for a sender that belongs to the same owner and whose status is `approved` (trigger), so mail from other senders is never stored. Updates cannot change `platform`, `source_id`, `owner_id`, `first_seen_at` or `feed_time`.
 
 **newsletter_bodies**: `item_id` pk → items (cascade), `owner_id`, `html` text, `size_bytes`, `created_at`. Owner only.
 
@@ -84,7 +84,7 @@ Triggers: `items` feed-time insert and update guard; `newsletter_senders` reject
 
 ## View
 
-**feed_items** (`security_invoker`): columns of `items` plus `is_read` and `read_at`; rows are the caller's followed news sources, own newsletters, and selected Bluesky follows; `order by feed_time desc, id desc`. Revoked from `anon`.
+**feed_items** (`security_invoker`): columns `id`, `feed_time`, `item` (the whole items row as JSON, the `FeedEntry` schema), `is_read` and `read_at`; callers order by `feed_time desc, id desc` for keyset paging; rows are the caller's followed news sources, own newsletters, and selected Bluesky follows; `order by feed_time desc, id desc`. Revoked from `anon`.
 
 ## Relationships
 

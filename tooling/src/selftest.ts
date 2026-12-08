@@ -5,6 +5,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CI_EXAMPLES } from './ci-selftest.js';
 import { main as coverageMain } from './coverage-floor.js';
+import { main as contractsMain, type ContractsDeps } from './contracts.js';
+import { main as guardMain } from './contract-guard.js';
 import { main as qaMain } from './qa-report.js';
 import { main as recordingMain } from './recording-check.js';
 import { chromePath, parseSnug, evaluateRun } from './snug-wrapper.js';
@@ -273,7 +275,76 @@ export const EXAMPLES: Example[] = [
       };
     },
   },
+  {
+    name: 'stale generated contract file',
+    gate: 'contracts drift',
+    run: async () => {
+      const deps: ContractsDeps = {
+        ...contractDeps({}),
+        committed: () => new Map([['packages/contracts/src/generated/a.ts', 'old']]),
+        generate: () => new Map([['packages/contracts/src/generated/a.ts', 'new']]),
+      };
+      const r = await captured(() => contractsMain(['--check'], deps));
+      return {
+        rejected: r.code === 1 && r.err.includes('[drift]') && r.err.includes('stop and ask Chris'),
+        message: r.err,
+      };
+    },
+  },
+  {
+    name: 'breaking schema edit without a version bump',
+    gate: 'contracts versions',
+    run: async () => {
+      const before = {
+        'x-version': '1.0.0',
+        type: 'object',
+        required: ['a'],
+        properties: { a: { type: 'string' } },
+      };
+      const after = {
+        'x-version': '1.0.0',
+        type: 'object',
+        required: ['a', 'b'],
+        properties: { a: { type: 'string' }, b: { type: 'string' } },
+      };
+      const deps: ContractsDeps = {
+        ...contractDeps({ thing: after }),
+        baseContract: () => ({ schemas: { thing: before }, version: '1.0.0' }),
+        headVersion: () => '1.0.0',
+      };
+      const r = await captured(() => contractsMain(['--check', '--base', 'origin/main'], deps));
+      return { rejected: r.code === 1 && r.err.includes('[versions]'), message: r.err };
+    },
+  },
+  {
+    name: 'contract edit from another feature',
+    gate: 'contract guard',
+    run: async () => {
+      const r = await captured(() =>
+        guardMain(['--base', 'origin/main'], {
+          branch: () => '008-worker-core',
+          files: () => ['packages/contracts/schemas/item.schema.json'],
+        }),
+      );
+      return rejectedBy(r);
+    },
+  },
 ];
+
+/** Contract gate dependencies with nothing committed, generated or compared, for the broken-change examples. */
+export function contractDeps(schemas: Record<string, unknown>): ContractsDeps {
+  return {
+    loadSchemas: () => schemas as ReturnType<ContractsDeps['loadSchemas']>,
+    loadManifest: () => [],
+    loadVerdicts: () => null,
+    generate: () => new Map(),
+    committed: () => new Map(),
+    replaceGenerated: () => {},
+    sourceFiles: () => new Map(),
+    baseContract: () => ({ schemas: {}, version: null }),
+    headVersion: () => '1.0.0',
+  };
+}
 
 /* v8 ignore start */
 function chromePathForPlaywright(): string | undefined {

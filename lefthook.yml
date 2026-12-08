@@ -119,6 +119,13 @@ pre-commit:
         --fix "Raise x-version and packages/contracts/VERSION when a schema changes."
         --do-not "edit a generated file by hand or redefine a contract type"
         -- pnpm gate contracts --check
+    - name: contract guard (only contract features edit the contract)
+      run: >-
+        pnpm gate run --name "Contract guard"
+        --reproduce "pnpm gate contract-guard --staged"
+        --fix "Revert the contract files and request the change with the contract-change skill."
+        --do-not "rename the branch to get past the guard"
+        -- pnpm gate contract-guard --staged
 
 pre-push:
   parallel: false
@@ -126,6 +133,14 @@ pre-push:
     - name: push guard (no non-fast-forward push to main)
       use_stdin: true
       run: pnpm gate push-guard
+    - name: contract versions
+      run: >-
+        pnpm gate if-scope contracts --
+        pnpm gate run --name "Schema versions against main"
+        --reproduce "pnpm gate contracts --check --base origin/main"
+        --fix "Raise x-version in each changed schema (major for a breaking change) and packages/contracts/VERSION."
+        --fix "If origin/main is missing, run git fetch origin main."
+        -- pnpm gate contracts --check --base origin/main
     - name: layout (Snug)
       run: pnpm gate if-scope frontend -- pnpm gate snug
     - name: playwright ui, e2e and axe

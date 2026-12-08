@@ -46,6 +46,7 @@ describe('lefthook.yml', () => {
   it('has every pre-push check of the plan', () => {
     expect(names(push)).toEqual([
       'push guard (no non-fast-forward push to main)',
+      'contract versions',
       'layout (Snug)',
       'playwright ui, e2e and axe',
       'ui recording',
@@ -59,7 +60,7 @@ describe('lefthook.yml', () => {
     for (const j of push) {
       if (j.name.startsWith('push guard') || j.name === 'watch the pull request') continue;
       expect(j.glob, j.name).toBeUndefined();
-      expect(j.run, j.name).toMatch(/pnpm gate if-scope (frontend|database) --/);
+      expect(j.run, j.name).toMatch(/pnpm gate if-scope (frontend|database|contracts) --/);
     }
   });
 

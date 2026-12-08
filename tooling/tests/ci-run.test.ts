@@ -98,5 +98,14 @@ describe('ciCommand', () => {
       "pnpm gate recording-link --base 'a b'\\''c'",
     );
     expect(ciCommand('pnpm gate snug', 'origin/main')).toBe('pnpm gate snug');
+    expect(ciCommand('pnpm gate contracts --check', 'origin/main')).toBe(
+      'pnpm gate contracts --check --base origin/main',
+    );
+    expect(ciCommand('pnpm gate contracts --check --base origin/main', 'origin/main')).toBe(
+      'pnpm gate contracts --check --base origin/main',
+    );
+    expect(ciCommand('pnpm gate contract-guard --staged', 'origin/main')).toBe(
+      'pnpm gate contract-guard --base origin/main',
+    );
   });
 });

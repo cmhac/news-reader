@@ -1,6 +1,10 @@
 -- 200,000 items: a keyset page of 50 for one reader must use the feed_time index and need no sort node.
 begin;
 select plan(2);
+-- The local seed holds fake rows; these tests run on an empty database inside the transaction.
+delete from public.items;
+delete from public.sources;
+delete from auth.users;
 
 insert into auth.users (id, instance_id, aud, role, email)
   values ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'a@example.test');

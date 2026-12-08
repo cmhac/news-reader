@@ -165,9 +165,4 @@ $$;
 create trigger newsletter_senders_after_update after update on public.newsletter_senders
   for each row execute function public.newsletter_senders_after_update();
 revoke execute on function public.newsletter_senders_after_update() from public, anon, authenticated;
-
-create policy items_read_news on public.items
-  for select to authenticated using (platform = 'news');
-create policy items_read_newsletter on public.items
-  for select to authenticated using (platform = 'newsletter' and owner_id = (select auth.uid()));
--- The Bluesky read policy is created with bluesky_follows (reader_owned migration).
+-- The single items read policy is created with bluesky_follows (reader_owned migration).

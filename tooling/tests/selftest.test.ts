@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLES, main, runExamples, type Example } from '../src/selftest.js';
+import { contractDeps, EXAMPLES, main, runExamples, type Example } from '../src/selftest.js';
 
 const stopped: Example = {
   name: 'a',
@@ -54,8 +54,8 @@ describe('main', () => {
   });
 });
 
-describe('the nine broken-change examples of the spec', () => {
-  it('lists exactly nine', () => {
+describe('the broken-change examples of the spec', () => {
+  it('lists all twelve', () => {
     expect(EXAMPLES.map((e) => e.name)).toEqual([
       'bad formatting',
       'type error',
@@ -66,12 +66,28 @@ describe('the nine broken-change examples of the spec', () => {
       'missing UI recording',
       'stale visual QA report',
       'force-push to main',
+      'stale generated contract file',
+      'breaking schema edit without a version bump',
+      'contract edit from another feature',
     ]);
   });
 
-  it('are all stopped by the intended gate (9 of 9)', async () => {
+  it('are all stopped by the intended gate (12 of 12)', async () => {
     const results = await runExamples(EXAMPLES, mkdtempSync(join(tmpdir(), 'st-')));
     const missedOnes = results.filter((r) => !r.rejected).map((r) => `${r.name}: ${r.message}`);
     expect(missedOnes).toEqual([]);
   }, 170_000);
+});
+
+describe('contractDeps', () => {
+  it('is empty and inert, so an example only exercises the check it names', () => {
+    const d = contractDeps({ a: {} });
+    expect(Object.keys(d.loadSchemas())).toEqual(['a']);
+    expect(d.loadManifest()).toEqual([]);
+    expect(d.loadVerdicts('ts')).toBeNull();
+    expect(d.generate().size + d.committed().size + d.sourceFiles().size).toBe(0);
+    expect(d.replaceGenerated(new Map())).toBeUndefined();
+    expect(d.baseContract('x')).toEqual({ schemas: {}, version: null });
+    expect(d.headVersion()).toBe('1.0.0');
+  });
 });

@@ -91,7 +91,7 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 - [x] T022 [P] [US2] `packages/contracts/src/validate.ts` (Ajv-built validators for every schema, contracts/package-layout.md) and `packages/contracts/tests/fixtures.test.ts` that validates every manifest entry and writes `.contracts-results/ts.json` (gitignore the folder).
 - [x] T023 [P] [US2] `packages/contracts-py/tests/test_fixtures.py` validating every manifest entry with the generated models (strict mode) and writing `.contracts-results/py.json`.
 - [x] T024 [US2] Implement the fixtures comparison in `tooling/src/contracts.ts` (satisfies T020) and make `--check` read both result files; fix any generator or model setting needed until both languages agree on every fixture (research R4).
-- [ ] T025 [US2] Add `pnpm gate contracts --check` as the final step of the `contracts` CI and hook job after the TS and Python test jobs, so the result files exist (`tooling/lefthook.template.yml`), regenerate `lefthook.yml`.
+- [x] T025 [US2] Add `pnpm gate contracts --check` as the final step of the `contracts` CI and hook job after the TS and Python test jobs, so the result files exist (`tooling/lefthook.template.yml`), regenerate `lefthook.yml`.
 
 ---
 
@@ -103,27 +103,27 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Tests for User Story 3 (pgTAP in `supabase/tests/database/`, written before each migration)
 
-- [ ] T026 [P] [US3] `catalogue.test.sql`: structure of `sources` and `feeds` (`data-model.md feeds.poll_interval_seconds`, `feeds.kind`, `feeds.next_poll_at`), authenticated can select and cannot insert, update or delete, anon cannot select, service can write.
-- [ ] T027 [P] [US3] `items.test.sql`: columns and checks of `items` per platform (`data-model.md items.title`, `items.description`, `items.external_id`, `items.post_kind`, `items.reposter_did`, `items.owner_id`, `items.source_id`, `items.via_did`), uniqueness per platform, news readable by any signed-in reader, newsletter items only by owner, Bluesky items only with a selected follow, no reader writes, immutability of `items.platform`, `items.source_id`, `items.owner_id`.
-- [ ] T028 [P] [US3] `reader-owned.test.sql`: every reader-owned table (`reader_sources`, `reader_item_state`, `reader_settings`, `gmail_accounts`, `newsletter_senders`, `bluesky_accounts`, `bluesky_follows`, `google_tokens`) passes owner, other reader, service and anon checks for select, insert, update and delete as allowed in the Reader-owned table of `data-model.md` (including `newsletter_senders.status` only update, `bluesky_follows.selected` only update), and `reader_settings.theme` rejects values outside the enumeration.
-- [ ] T029 [P] [US3] `google-token.test.sql`: `save_google_refresh_token` as an authenticated reader stores a Vault secret and a `google_tokens` row without any token column readable by that reader; another reader and anon cannot call `get_google_refresh_token`; service gets the decrypted value; deleting the row removes the Vault secret (`data-model.md google_tokens.vault_secret_id`).
-- [ ] T030 [P] [US3] `newsletter-data.test.sql`: `newsletter_bodies` and `newsletter_images` owner-only (`data-model.md newsletter_bodies.html`, `newsletter_images.storage_path`); rejecting a sender deletes that reader's items from it with bodies and images and queues the files in `storage_cleanup`; `disconnect_gmail()` removes newsletter items, senders, account and token but not `reader_settings` or `reader_sources`; deleting the auth user removes every owned row; the `newsletter-images` bucket policy lets a reader read only their own folder.
-- [ ] T031 [P] [US3] `queues-runs.test.sql`: `enrichment_queue`, `worker_runs`, `feed_runs`, `pipeline_errors`, `storage_cleanup` are not readable or writable by authenticated or anon, writable by service, with the checks of `data-model.md enrichment_queue.attempts`, `enrichment_queue.status`, `feed_runs.status`, `feed_runs.latency_ms`, `worker_runs.status`, `pipeline_errors.traceback`.
-- [ ] T032 [P] [US3] `claim.test.sql`: `claim_due_feeds` and `claim_due_bluesky_follows` return due and never-polled rows, skip inactive and unselected ones, extend `next_poll_at` by the lease, give two concurrent claimers disjoint rows (two sessions in the test using `dblink` or sequential locked transactions), and are not executable by authenticated or anon (`data-model.md feeds.next_poll_at`, `bluesky_follows.next_poll_at`).
-- [ ] T026a [P] [US3] `rls-all-tables.test.sql`: every table in the `public` schema has row-level security enabled and no table grants write to `anon` (spec FR-018, SC-004); plus a newsletter item insert test in `items.test.sql` (T027): a newsletter item is accepted only when its `data-model.md items.sender_id` references a sender of the same owner whose `data-model.md newsletter_senders.status` is `approved`, so mail from unapproved or rejected senders never becomes an item (spec FR-014a).
-- [ ] T033 [P] [US3] `packages/contracts/tests/db-match.test.ts`: for every schema with `x-db.table` compare columns, type mapping and nullability against `information_schema.columns` as in research R7; fails on a missing, extra or mismatched column; the match test must be run by the database job and must fail rather than skip when `DATABASE_URL` is absent in that job.
+- [x] T026 [P] [US3] `catalogue.test.sql`: structure of `sources` and `feeds` (`data-model.md feeds.poll_interval_seconds`, `feeds.kind`, `feeds.next_poll_at`), authenticated can select and cannot insert, update or delete, anon cannot select, service can write.
+- [x] T027 [P] [US3] `items.test.sql`: columns and checks of `items` per platform (`data-model.md items.title`, `items.description`, `items.external_id`, `items.post_kind`, `items.reposter_did`, `items.owner_id`, `items.source_id`, `items.via_did`), uniqueness per platform, news readable by any signed-in reader, newsletter items only by owner, Bluesky items only with a selected follow, no reader writes, immutability of `items.platform`, `items.source_id`, `items.owner_id`.
+- [x] T028 [P] [US3] `reader-owned.test.sql`: every reader-owned table (`reader_sources`, `reader_item_state`, `reader_settings`, `gmail_accounts`, `newsletter_senders`, `bluesky_accounts`, `bluesky_follows`, `google_tokens`) passes owner, other reader, service and anon checks for select, insert, update and delete as allowed in the Reader-owned table of `data-model.md` (including `newsletter_senders.status` only update, `bluesky_follows.selected` only update), and `reader_settings.theme` rejects values outside the enumeration.
+- [x] T029 [P] [US3] `google-token.test.sql`: `save_google_refresh_token` as an authenticated reader stores a Vault secret and a `google_tokens` row without any token column readable by that reader; another reader and anon cannot call `get_google_refresh_token`; service gets the decrypted value; deleting the row removes the Vault secret (`data-model.md google_tokens.vault_secret_id`).
+- [x] T030 [P] [US3] `newsletter-data.test.sql`: `newsletter_bodies` and `newsletter_images` owner-only (`data-model.md newsletter_bodies.html`, `newsletter_images.storage_path`); rejecting a sender deletes that reader's items from it with bodies and images and queues the files in `storage_cleanup`; `disconnect_gmail()` removes newsletter items, senders, account and token but not `reader_settings` or `reader_sources`; deleting the auth user removes every owned row; the `newsletter-images` bucket policy lets a reader read only their own folder.
+- [x] T031 [P] [US3] `queues-runs.test.sql`: `enrichment_queue`, `worker_runs`, `feed_runs`, `pipeline_errors`, `storage_cleanup` are not readable or writable by authenticated or anon, writable by service, with the checks of `data-model.md enrichment_queue.attempts`, `enrichment_queue.status`, `feed_runs.status`, `feed_runs.latency_ms`, `worker_runs.status`, `pipeline_errors.traceback`.
+- [x] T032 [P] [US3] `claim.test.sql`: `claim_due_feeds` and `claim_due_bluesky_follows` return due and never-polled rows, skip inactive and unselected ones, extend `next_poll_at` by the lease, give two concurrent claimers disjoint rows (two sessions in the test using `dblink` or sequential locked transactions), and are not executable by authenticated or anon (`data-model.md feeds.next_poll_at`, `bluesky_follows.next_poll_at`).
+- [x] T026a [P] [US3] `rls-all-tables.test.sql`: every table in the `public` schema has row-level security enabled and no table grants write to `anon` (spec FR-018, SC-004); plus a newsletter item insert test in `items.test.sql` (T027): a newsletter item is accepted only when its `data-model.md items.sender_id` references a sender of the same owner whose `data-model.md newsletter_senders.status` is `approved`, so mail from unapproved or rejected senders never becomes an item (spec FR-014a).
+- [x] T033 [P] [US3] `packages/contracts/tests/db-match.test.ts`: for every schema with `x-db.table` compare columns, type mapping and nullability against `information_schema.columns` as in research R7; fails on a missing, extra or mismatched column; the match test must be run by the database job and must fail rather than skip when `DATABASE_URL` is absent in that job.
 
 ### Implementation for User Story 3 (each migration made green by its tests; migrations are one file per concern, timestamps increasing)
 
-- [ ] T034 [US3] Migration `supabase/migrations/<ts>_extensions_and_catalogue.sql`: required extensions, `sources`, `feeds` with indexes, RLS and policies per research R9.
-- [ ] T035 [US3] Migration `<ts>_items.sql` (T044's feed-time tests are written first, with T026 to T033): `items` with per-platform CHECKs, uniqueness, the approved-sender rule from T026a, the indexes listed in `data-model.md items.*`, the feed-time insert trigger and the update guard (research R8), RLS and the three read policies.
-- [ ] T036 [US3] Migration `<ts>_reader_owned.sql`: the eight reader-owned tables with `owner_id` indexes, column-level update restrictions (grants or `with check` policies) and RLS per the Reader-owned table.
-- [ ] T037 [US3] Migration `<ts>_google_tokens.sql`: `save_google_refresh_token`, `get_google_refresh_token`, the Vault cleanup trigger, revokes for `anon` and `authenticated` on the service function, `search_path` pinned (research R11).
-- [ ] T038 [US3] Migration `<ts>_newsletter_data.sql`: `newsletter_bodies`, `newsletter_images`, the private `newsletter-images` bucket and its storage policies, `storage_cleanup`, the reject trigger and `disconnect_gmail()` (research R12, R13).
-- [ ] T039 [US3] Migration `<ts>_queues_runs.sql`: `enrichment_queue`, `worker_runs`, `feed_runs`, `pipeline_errors` (table only; recorder function in US6), RLS enabled with no reader policy.
-- [ ] T040 [US3] Migration `<ts>_claim_functions.sql`: `claim_due_feeds` and `claim_due_bluesky_follows` (research R14) with execute revoked from `anon` and `authenticated`.
-- [ ] T041 [P] [US3] `supabase/seed/seed.sql` with two fake readers, fake outlets, feeds, items for all three platforms, follows and one sender per status, as in research R20; no real outlets, URLs or secrets.
-- [ ] T042 [US3] Run `supabase db reset --local`, `supabase test db` and the local advisors; fix findings (missing RLS, unindexed policy columns, mutable function search paths); add the match test step to the database hook job in `tooling/lefthook.template.yml` and regenerate `lefthook.yml`; make T033 pass.
+- [x] T034 [US3] Migration `supabase/migrations/<ts>_extensions_and_catalogue.sql`: required extensions, `sources`, `feeds` with indexes, RLS and policies per research R9.
+- [x] T035 [US3] Migration `<ts>_items.sql` (T044's feed-time tests are written first, with T026 to T033): `items` with per-platform CHECKs, uniqueness, the approved-sender rule from T026a, the indexes listed in `data-model.md items.*`, the feed-time insert trigger and the update guard (research R8), RLS and the three read policies.
+- [x] T036 [US3] Migration `<ts>_reader_owned.sql`: the eight reader-owned tables with `owner_id` indexes, column-level update restrictions (grants or `with check` policies) and RLS per the Reader-owned table.
+- [x] T037 [US3] Migration `<ts>_google_tokens.sql`: `save_google_refresh_token`, `get_google_refresh_token`, the Vault cleanup trigger, revokes for `anon` and `authenticated` on the service function, `search_path` pinned (research R11).
+- [x] T038 [US3] Migration `<ts>_newsletter_data.sql`: `newsletter_bodies`, `newsletter_images`, the private `newsletter-images` bucket and its storage policies, `storage_cleanup`, the reject trigger and `disconnect_gmail()` (research R12, R13).
+- [x] T039 [US3] Migration `<ts>_queues_runs.sql`: `enrichment_queue`, `worker_runs`, `feed_runs`, `pipeline_errors` (table only; recorder function in US6), RLS enabled with no reader policy.
+- [x] T040 [US3] Migration `<ts>_claim_functions.sql`: `claim_due_feeds` and `claim_due_bluesky_follows` (research R14) with execute revoked from `anon` and `authenticated`.
+- [x] T041 [P] [US3] `supabase/seed/seed.sql` with two fake readers, fake outlets, feeds, items for all three platforms, follows and one sender per status, as in research R20; no real outlets, URLs or secrets.
+- [x] T042 [US3] Run `supabase db reset --local`, `supabase test db` and the local advisors; fix findings (missing RLS, unindexed policy columns, mutable function search paths); add the match test step to the database hook job in `tooling/lefthook.template.yml` and regenerate `lefthook.yml`; make T033 pass.
 
 **Checkpoint**: US3 independently testable; US1 and US2 unchanged.
 
@@ -137,13 +137,13 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Tests for User Story 4
 
-- [ ] T043 [P] [US4] `supabase/tests/database/feed-view.test.sql`: only followed outlets, own newsletters and selected Bluesky accounts; strict newest-first with ties broken by id; `is_read` per reader; no rows for a reader with no follows; anon denied; another reader's rows never appear through the view; `security_invoker` is on.
-- [ ] T044 [P] [US4] `supabase/tests/database/feed-time.test.sql`: no `published_at` gives `feed_time = first_seen_at`; future `published_at` is capped at `first_seen_at`; a later update of `published_at` or `description` leaves `feed_time` unchanged; a direct update of `feed_time` or `first_seen_at` is rejected (`data-model.md items.feed_time`, `items.first_seen_at`, `items.published_at`).
+- [x] T043 [P] [US4] `supabase/tests/database/feed-view.test.sql`: only followed outlets, own newsletters and selected Bluesky accounts; strict newest-first with ties broken by id; `is_read` per reader; no rows for a reader with no follows; anon denied; another reader's rows never appear through the view; `security_invoker` is on.
+- [x] T044 [P] [US4] `supabase/tests/database/feed-time.test.sql`: no `published_at` gives `feed_time = first_seen_at`; future `published_at` is capped at `first_seen_at`; a later update of `published_at` or `description` leaves `feed_time` unchanged; a direct update of `feed_time` or `first_seen_at` is rejected (`data-model.md items.feed_time`, `items.first_seen_at`, `items.published_at`).
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Migration `<ts>_feed_view.sql`: `feed_items` as in research R10 with `security_invoker`, ordering and revokes; load 200,000 generated items in a throwaway pgTAP test and assert with `explain` that a keyset page of 50 for one reader uses the `(feed_time desc, id desc)` index and contains no sort node (spec SC-005 and the plan's performance goal).
-- [ ] T046 [US4] Confirm the feed-time trigger from T035 satisfies T044 (T044 is written before T035, so this is a check, not a rewrite).
+- [x] T045 [US4] Migration `<ts>_feed_view.sql`: `feed_items` as in research R10 with `security_invoker`, ordering and revokes; load 200,000 generated items in a throwaway pgTAP test and assert with `explain` that a keyset page of 50 for one reader uses the `(feed_time desc, id desc)` index and contains no sort node (spec SC-005 and the plan's performance goal).
+- [x] T046 [US4] Confirm the feed-time trigger from T035 satisfies T044 (T044 is written before T035, so this is a check, not a rewrite).
 
 ---
 
@@ -174,12 +174,12 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Tests for User Story 6
 
-- [ ] T052 [P] [US6] `supabase/tests/database/pipeline-errors.test.sql`: first record creates `status='new'` with `occurrences = 1`; a repeat of the fingerprint raises `occurrences` and `last_seen_at` without a new row; a different fingerprint adds a row; a `fixed` row reopens as `reopened` and keeps `pr_url`; a malformed fingerprint or a traceback over the limit is rejected (`data-model.md pipeline_errors.fingerprint`, `pipeline_errors.traceback`, `pipeline_errors.message`, `pipeline_errors.occurrences`); not executable by authenticated or anon.
+- [x] T052 [P] [US6] `supabase/tests/database/pipeline-errors.test.sql`: first record creates `status='new'` with `occurrences = 1`; a repeat of the fingerprint raises `occurrences` and `last_seen_at` without a new row; a different fingerprint adds a row; a `fixed` row reopens as `reopened` and keeps `pr_url`; a malformed fingerprint or a traceback over the limit is rejected (`data-model.md pipeline_errors.fingerprint`, `pipeline_errors.traceback`, `pipeline_errors.message`, `pipeline_errors.occurrences`); not executable by authenticated or anon.
 
 ### Implementation for User Story 6
 
-- [ ] T053 [US6] Migration `<ts>_pipeline_errors_fn.sql`: `record_pipeline_error` as in research R15, execute limited to the service role.
-- [ ] T054 [P] [US6] Document the fingerprint recipe (lowercase hex SHA-256 of `service|error_type|top_frame`) in the `pipeline-error` schema `description` and add valid and invalid fixtures for it (T021's manifest).
+- [x] T053 [US6] Migration `<ts>_pipeline_errors_fn.sql`: `record_pipeline_error` as in research R15, execute limited to the service role.
+- [x] T054 [P] [US6] Document the fingerprint recipe (lowercase hex SHA-256 of `service|error_type|top_frame`) in the `pipeline-error` schema `description` and add valid and invalid fixtures for it (T021's manifest).
 
 ---
 
@@ -191,21 +191,21 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Tests for User Story 7
 
-- [ ] T055 [P] [US7] `tooling/tests/contracts-version.test.ts`: against a base copy, a table of non-breaking edits (new optional property, widened enum, description change) needs any version increase; a table of breaking edits (removed property, new required property, narrowed type, removed enum value, tightened bound, changed const) needs a major bump; an unchanged schema needs nothing; `VERSION` must change when any schema changes.
-- [ ] T056 [P] [US7] `tooling/tests/contract-guard.test.ts`: allowed slugs `data-contract` and `contract-change*` (with and without a `claude/` prefix) pass; any other branch that touches a guarded path fails naming the files and the `contract-change` skill; other branches touching nothing guarded pass; the guarded list matches research R6.
+- [x] T055 [P] [US7] `tooling/tests/contracts-version.test.ts`: against a base copy, a table of non-breaking edits (new optional property, widened enum, description change) needs any version increase; a table of breaking edits (removed property, new required property, narrowed type, removed enum value, tightened bound, changed const) needs a major bump; an unchanged schema needs nothing; `VERSION` must change when any schema changes.
+- [x] T056 [P] [US7] `tooling/tests/contract-guard.test.ts`: allowed slugs `data-contract` and `contract-change*` (with and without a `claude/` prefix) pass; any other branch that touches a guarded path fails naming the files and the `contract-change` skill; other branches touching nothing guarded pass; the guarded list matches research R6.
 
 ### Implementation for User Story 7
 
-- [ ] T057 [US7] Add the version and breaking-change comparison with `--base` to `tooling/src/contracts.ts` (satisfies T055) and make the hooks and CI pass `--base origin/main`.
-- [ ] T058 [US7] Implement `tooling/src/contract-guard.ts`, register in `tooling/src/gate.ts`, add jobs to pre-commit and pre-push in `tooling/lefthook.template.yml`, regenerate `lefthook.yml`, and add the README row.
-- [ ] T059 [US7] Extend `pnpm gate selftest` (`tooling/src/selftest.ts`) with three broken changes that must be rejected: stale generated file, breaking schema edit without a bump, contract edit from another branch.
+- [x] T057 [US7] Add the version and breaking-change comparison with `--base` to `tooling/src/contracts.ts` (satisfies T055) and make the hooks and CI pass `--base origin/main`.
+- [x] T058 [US7] Implement `tooling/src/contract-guard.ts`, register in `tooling/src/gate.ts`, add jobs to pre-commit and pre-push in `tooling/lefthook.template.yml`, regenerate `lefthook.yml`, and add the README row.
+- [x] T059 [US7] Extend `pnpm gate selftest` (`tooling/src/selftest.ts`) with three broken changes that must be rejected: stale generated file, breaking schema edit without a bump, contract edit from another branch.
 
 ---
 
 ## Phase 10: Polish and cross-cutting
 
 - [x] T060 [P] Add a short "Contract" section to `CLAUDE.md` (where schemas live, the three commands, who may edit) without adding any new agent file.
-- [ ] T061 [P] Update `.claude/skills/contract-change/SKILL.md` only if the guard's message or paths differ from what it says (the guard's paths come from research R6).
+- [x] T061 [P] Update `.claude/skills/contract-change/SKILL.md` only if the guard's message or paths differ from what it says (the guard's paths come from research R6).
 - [ ] T062 Run the whole quickstart (`specs/007-data-contract/quickstart.md`) on a clean checkout, record the results in a "Quickstart results" section appended to `quickstart.md`, and fix whatever fails.
 - [ ] T063 Time the full contract check (schemas, drift, fixtures, database match, database tests) and note the duration in the pull request, which must be under 10 minutes (spec SC-007). Run `pnpm gate ci-run --scope contracts`, `--scope database`, `--scope workers` and `--scope tooling` with `--base origin/main`; push; watch the pull request's checks (watch-ci skill) and fix every failure at its root.
 
