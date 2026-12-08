@@ -18,6 +18,13 @@ This feature defines all of them once, up front, for all three platforms, includ
 
 There is no screen in this feature. The people who use it are the features that build on it (the news worker, the Gmail worker, the Bluesky worker, worker-core, the client and the admin command), and Chris, who reviews it.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: The spec stores newsletter HTML but the constitution says no stored article text. How do we square them? → A: Amend constitution principle VIII (version 1.2.0) in this feature's pull request: the ban covers publisher articles; a reader's own newsletter mail is stored, private to that reader and deleted on disconnect.
+- Q: Should newsletters expire after 90 days like other items? → A: No item expires in v0. Chris: retention may be added later for cost saving only. Newsletters rejected as not relevant are deleted immediately; non-newsletter emails are never stored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One definition of every shape (Priority: P1)
@@ -84,7 +91,8 @@ A reader's feed is one list: items from the outlets they follow, their own newsl
 2. **Given** an item with no publish time, **Then** its feed time is the moment it was first seen. **Given** an item with a publish time in the future, or later than when it was first seen, **Then** its feed time is no later than first-seen, so it cannot jump the queue.
 3. **Given** an article that is updated after it was first seen, **Then** its place in the feed does not change.
 4. **Given** a reader who has read an item, **Then** the feed shows it as read for that reader and unread for others.
-5. **Given** items older than 90 days, **Then** the retention rule removes them, along with anything that belongs only to them.
+5. **Given** any ingested item, **Then** it is kept indefinitely: nothing in the contract deletes an item because of its age.
+6. **Given** a reader who rejects a sender as not a relevant newsletter, **Then** that sender's newsletter items, bodies and images for that reader are deleted immediately, and later mail from the sender is not stored.
 
 ---
 
@@ -170,7 +178,9 @@ A developer or an agent working on another feature must not be able to change th
 - **FR-011**: News items MUST be shared and readable by every signed-in reader. Newsletter items MUST belong to one reader and be readable only by that reader. Bluesky items MUST be readable by readers whose selected accounts include the author.
 - **FR-012**: Platform fields MUST be required for their platform and empty for the others: the owning reader for newsletters; the author handle, the post kind (original, quote or repost) and the embed for Bluesky.
 - **FR-013**: The items table MUST store metadata and links only, never article text (constitution VIII). The only stored body text is a newsletter's own mail, in the newsletter bodies table described below.
-- **FR-014**: Items older than 90 days MUST be removed by a defined retention rule, with their dependent rows. The rule MUST be tested; scheduling it is part of this feature.
+- **FR-013a**: This feature's pull request MUST amend constitution principle VIII, bumping the constitution to 1.2.0, so that it says: publisher articles are never stored; a reader's own newsletter mail (HTML and email images) may be stored, only for that reader, and is deleted on disconnect, on rejection of its sender, or on account deletion.
+- **FR-014**: Ingested items MUST be kept indefinitely; there is no age-based retention in v0. The only deletions are: a reader rejecting a newsletter sender (all that sender's newsletter items, bodies and images for that reader, immediately), a reader disconnecting Gmail, and a reader being deleted (FR-019). A retention period may be added later, for cost saving only, by a contract-change feature.
+- **FR-014a**: Mail that is not from a sender the reader has approved MUST never be stored. Only approved-sender newsletters become items, and non-newsletter email is never stored in any table.
 - **FR-015**: Each newsletter item MUST have a newsletter body row holding the mail's raw HTML, readable only by the owning reader. Images attached to the email MUST be kept in private storage under the owning reader's own folder, readable only by that reader.
 
 **Reader-owned tables**
@@ -235,8 +245,8 @@ A developer or an agent working on another feature must not be able to change th
 
 - The implementation plan's sections "Locked shared schema", "One worker per platform", "When a worker fails" and "Accounts and the feed" are the source of truth for what the contract holds. Where this spec is silent, the plan decides.
 - Readers sign in through the database's own authentication; "reader" means an authenticated account in it. The server-side workers act with a service-level credential that readers never hold, and the admin command acts with the same.
-- Constitution principle VIII says the app stores no article text. A newsletter's body is the reader's own mail from their own inbox, kept only for them and removed on disconnect, as the plan's Newsletter bodies decision sets out. This feature keeps that distinction and will ask Chris to confirm the wording in the clarify step.
-- The 90-day retention applies to news items and Bluesky items. Whether newsletters age out at 90 days as well is decided in the clarify step; until then they follow the same rule.
+- Constitution principle VIII says the app stores no article text. A newsletter's body is the reader's own mail from their own inbox, kept only for them and removed on disconnect, as the plan's Newsletter bodies decision sets out. Chris decided (Dec 8) to amend the constitution to say so (FR-013a).
+- Chris decided (Dec 8) that v0 has no retention period: everything ingested is kept indefinitely, overriding the plan's 90-day line. A retention period may be added later, only to save cost. Rejected newsletters are the one immediate deletion, and non-newsletter email is never stored.
 - The enrichment queue holds item identifiers, the kind of enrichment wanted, a status and attempt counts. What enrichment does (for example fetching a preview image) is outside this feature.
 - The exact list of source fields (such as paywall status) follows the plan and the phase 0 experiments' results and may be extended only by a contract-change feature after this one merges.
 - Seed data for the local database is in scope, because the later features code against it. Real outlets and feeds are not: they are loaded by the admin command.
