@@ -11,3 +11,7 @@ body,
   margin: 0;
   height: 100%;
 }
+
+:root.eink a {
+  color: #000;
+}
