@@ -51,6 +51,8 @@ export function parseArgs(argv: string[]): { staged: boolean; base: string | nul
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--staged') staged = true;
+    else if (a === '--all')
+      continue; // CI turns --staged into --all: everything this branch changed
     else if (a === '--base') {
       base = argv[++i] ?? null;
       if (!base) return null;
@@ -62,7 +64,7 @@ export function parseArgs(argv: string[]): { staged: boolean; base: string | nul
 export async function main(argv: string[], deps: GuardDeps = real): Promise<number> {
   const args = parseArgs(argv);
   if (!args) {
-    console.error('Usage: pnpm gate contract-guard [--staged | --base REF]');
+    console.error('Usage: pnpm gate contract-guard [--staged | --all | --base REF]');
     return 2;
   }
   const branch = deps.branch();

@@ -58,6 +58,7 @@ describe('violations', () => {
 describe('parseArgs', () => {
   it('parses flags', () => {
     expect(parseArgs([])).toEqual({ staged: false, base: null });
+    expect(parseArgs(['--all'])).toEqual({ staged: false, base: null });
     expect(parseArgs(['--staged'])).toEqual({ staged: true, base: null });
     expect(parseArgs(['--base', 'origin/main'])).toEqual({ staged: false, base: 'origin/main' });
     expect(parseArgs(['--base'])).toBeNull();
