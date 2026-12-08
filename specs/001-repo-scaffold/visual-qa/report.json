@@ -1,5 +1,5 @@
 {
-  "hash": "751515caf6308154516dabd9815f03c917793e24940fb996d10d7b29eb5cd75f",
+  "hash": "c79200ecd7533dd839dde25253fae9b021f23073589584e493be8f71c9463d56",
   "commit": "1f8c8d015601002bd0f1c400318070badd966c73",
   "modes": [
     "light",
@@ -9,6 +9,7 @@
     "Reviewed feed, article, settings and sign-in at 1280 and 390 wide in light and e-ink modes by screenshot.",
     "Fixed: e-ink mode showed default blue links; now black.",
     "Open: links are unstyled browser defaults (placeholder app); no dark mode exists yet, so dark was not reviewed.",
-    "Snug: 0 errors; warnings are Ionic's absolutely positioned ion-app and stacking contexts, left as is."
+    "Snug: 0 errors; warnings are Ionic's absolutely positioned ion-app and stacking contexts, left as is.",
+    "Later change to apps/client/vercel.json is deployment config only; no screen changed, report refreshed after re-recording."
   ]
 }
