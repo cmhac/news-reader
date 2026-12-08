@@ -69,8 +69,8 @@
 
 - [x] T029 Update `deploy/required-env.yaml` and `docs/setup/manual-setup.md` for anything discovered in implementation; run `pnpm gate deploy-config` and `pnpm gate secrets --all`
 - [x] T030 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; confirm coverage floors and 100% on changed lines; run `pnpm gate selftest`
-- [ ] T031 Push, open nothing new (PR #4 exists), watch its checks until green; verify `deploy-dev` ran on the PR branch only if triggered (it must not), and note in the PR that the workflows' first real run is the first merge to `main`
-- [ ] T032 Update project memory (`/channel_private/environments-and-release-feature.md`) with findings: Vercel shared-config deviation, Render schema URL, manual secrets list
+- [x] T031 Push, open nothing new (PR #4 exists), watch its checks until green; verify `deploy-dev` ran on the PR branch only if triggered (it must not), and note in the PR that the workflows' first real run is the first merge to `main`
+- [x] T032 Update project memory (`/channel_private/environments-and-release-feature.md`) with findings: Vercel shared-config deviation, Render schema URL, manual secrets list
 
 ## Dependencies
 
