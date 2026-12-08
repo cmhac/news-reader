@@ -17,12 +17,12 @@ const BAD = new Set(['failure', 'timed_out', 'cancelled', 'action_required', 'st
 /* v8 ignore start */
 export async function realFetchRuns(root: string): Promise<CheckRun[] | null> {
   const git = (...a: string[]) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
-  const sha = git('rev-parse', 'HEAD');
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
   const out = execFileSync(
     'gh',
     [
       'api',
-      `repos/{owner}/{repo}/commits/${sha}/check-runs?per_page=100`,
+      `repos/{owner}/{repo}/commits/${branch}/check-runs?per_page=100`,
       '--jq',
       '[.check_runs[] | {name, status, conclusion}]',
     ],
@@ -32,7 +32,7 @@ export async function realFetchRuns(root: string): Promise<CheckRun[] | null> {
 }
 /* v8 ignore stop */
 
-/** Stop hook: blocks finishing while this commit's checks are running or failing. REST only. */
+/** Stop hook: blocks finishing while this branch's checks are running or failing. REST only. */
 export async function handle(input: HookInput, deps: Deps): Promise<string | undefined> {
   let runs: CheckRun[] | null;
   try {

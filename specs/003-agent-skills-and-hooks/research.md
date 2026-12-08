@@ -5,6 +5,7 @@
 **Decision**: write command hooks that read one JSON object on stdin and answer with JSON on stdout and exit code 0.
 
 **Findings** (Claude Code hooks reference, https://code.claude.com/docs/en/hooks, read Dec 8, 2026):
+
 - Common stdin fields: `session_id`, `transcript_path`, `cwd`, `hook_event_name`; tool events add `tool_name`, `tool_input`, `tool_use_id`. Bash input has `tool_input.command`; Write and Edit have an absolute `tool_input.file_path`.
 - Stop adds `stop_hook_active` (true when Claude is already continuing because of a stop hook) and `last_assistant_message`. Block with `{"decision":"block","reason":"..."}`. Claude Code stops continuing after eight consecutive stop-hook blocks.
 - PreToolUse denies with `hookSpecificOutput.permissionDecision: "deny"` and `permissionDecisionReason`. Exit code 2 also blocks; other non-zero codes do not.
@@ -25,6 +26,7 @@
 ## R3. Existing visual QA and Playwright skills
 
 Reviewed Dec 8, 2026 through third-party listings (upstream SKILL.md text should be re-read when writing the skill):
+
 - Anthropic `webapp-testing` (anthropics/skills, mirrors: https://mcpservers.org/agent-skills/anthropic/webapp-testing): Playwright scripts, a helper that starts the dev server, reconnaissance then action (wait for network idle, screenshot or inspect DOM, then act).
 - `playwright-visual-verification` (https://unpkg.com/@crossplatformai/skills@0.0.13/skills/playwright-visual-verification/SKILL.md): verify against the local dev server; accessibility snapshot first; record URL, environment and viewport; computed-style checks for padding, display, overflow; desktop and mobile screenshots; report what could not be verified.
 - `ui-visual-review` (https://claudskills.com/skills/ui-visual-review/): capture key flows, look for regressions, console errors and layout shifts, then ask a human for sign-off.

@@ -1,0 +1,126 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+const repo = resolve(import.meta.dirname, '../../..');
+const SKILLS = ['visual-qa', 'design-mockups', 'watch-ci', 'contract-change', 'db-migration'];
+const SECTIONS = ['## When to use', '## Steps', '## Output', '## Never'];
+/** Paths a skill may name before the feature that creates them has merged. */
+const FUTURE = [
+  /^supabase\//,
+  /^apps\/desktop/,
+  /^packages\/ui/,
+  /^packages\/contracts/,
+  /^specs\/(\d{3}|NNN)-/,
+  /^apps\/client\/tests\/ui\/.+\.spec\.ts$/,
+];
+
+const read = (skill: string) =>
+  readFileSync(resolve(repo, `.claude/skills/${skill}/SKILL.md`), 'utf8');
+const frontMatter = (text: string) => {
+  const m = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  return m ? (parse(m[1] as string) as Record<string, unknown>) : null;
+};
+const gateCommands = readFileSync(resolve(repo, 'tooling/src/gate.ts'), 'utf8');
+
+describe.each(SKILLS)('skill %s', (skill) => {
+  const text = read(skill);
+
+  it('has front matter with name equal to the folder and a description (Skill.name, Skill.description)', () => {
+    const fm = frontMatter(text);
+    expect(fm).not.toBeNull();
+    expect(fm?.['name']).toBe(skill);
+    const desc = String(fm?.['description'] ?? '');
+    expect(desc.length).toBeGreaterThan(40);
+    expect(desc).toMatch(/\b(use|when)\b/i);
+  });
+
+  it('has the required sections', () => {
+    for (const s of SECTIONS) expect(text, s).toContain(s);
+  });
+
+  it('only names pnpm gate commands that exist', () => {
+    for (const m of text.matchAll(/pnpm gate ([a-z][a-z-]*)/g)) {
+      expect(gateCommands, `pnpm gate ${m[1]}`).toMatch(new RegExp(`['"]?${m[1]}['"]?:`));
+    }
+  });
+
+  it('only names repo paths that exist or are created by a later feature', () => {
+    for (const m of text.matchAll(
+      /`((?:apps|packages|tooling|specs|supabase|\.claude|\.specify)\/[^`\s*<>]+)`/g,
+    )) {
+      const p = (m[1] as string).replace(/[.,;:]$/, '');
+      if (FUTURE.some((f) => f.test(p))) continue;
+      expect(existsSync(resolve(repo, p)), p).toBe(true);
+    }
+  });
+
+  it('never tells agents to bypass a gate', () => {
+    expect(text).toMatch(/--no-verify/);
+    for (const line of text.split('\n').filter((l) => l.includes('gh pr merge'))) {
+      expect(line, 'gh pr merge may only appear in a Never rule').toMatch(/Never/);
+    }
+  });
+});
+
+describe('skill folder', () => {
+  it('has exactly the five project skills next to the Spec Kit ones', () => {
+    const dirs = readdirSync(resolve(repo, '.claude/skills')).filter(
+      (d) => !d.startsWith('speckit-'),
+    );
+    expect(dirs.sort()).toEqual([...SKILLS].sort());
+  });
+});
+
+describe('skill rules', () => {
+  it('visual-qa follows the project guardrails', () => {
+    const t = read('visual-qa');
+    for (const needle of [
+      'Snug',
+      'axe',
+      'light',
+      'dark',
+      'e-ink',
+      'pnpm gate qa-report --write',
+      'tooling/snug/baseline.yaml',
+      'overflow: hidden',
+      'regression test',
+      'accessibility snapshot',
+      'stop and ask Chris',
+      'could not verify',
+      'pnpm record:ui',
+    ]) {
+      expect(t, needle).toContain(needle);
+    }
+  });
+  it('visual-qa leaves recordings to Chris', () => {
+    const t = read('visual-qa');
+    expect(t).toMatch(/Chris uploads/);
+    expect(t).not.toMatch(/gh pr comment/);
+  });
+  it('watch-ci forbids skipping tests and merging', () => {
+    const t = read('watch-ci');
+    expect(t).toMatch(/never skip/i);
+    expect(t).toMatch(/Chris merges/);
+    expect(t).toMatch(/gh api/);
+  });
+  it('contract-change forbids editing the contract', () => {
+    const t = read('contract-change');
+    expect(t).toMatch(/do not edit/i);
+    expect(t).toContain('packages/contracts');
+    expect(t).toMatch(/coordinator/);
+  });
+  it('db-migration forbids hosted projects', () => {
+    const t = read('db-migration');
+    expect(t).toMatch(/never apply/i);
+    expect(t).toMatch(/hosted/);
+    expect(t).toMatch(/row-level security|RLS/);
+  });
+  it('design-mockups waits for approval before UI code', () => {
+    const t = read('design-mockups');
+    expect(t).toMatch(/approv/i);
+    expect(t).toContain('design/README.md');
+    expect(t).toContain('pnpm gate spec-check');
+  });
+});

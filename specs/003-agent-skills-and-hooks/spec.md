@@ -22,7 +22,7 @@ Claude Code hooks fire only in plain local or single-repository sessions. Projec
 
 Out of scope: the CI workflows themselves (spec 002 `ci-checks`), release and environments (004), experiments (005), and any edit to the contract, migrations or other features' folders. Where a rule needs a CI job that spec 002 owns, this feature names the check it needs and records the dependency.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - A thread learns the whole workflow from CLAUDE.md (Priority: P1)
 
@@ -132,7 +132,7 @@ A single table in the repo maps each Claude Code hook to the Lefthook job and CI
 - Two feature threads in one repo: report and hash are per feature folder, read through `.specify/feature.json`; a missing feature file blocks nothing.
 - The uploaded recording: threads cannot post it. The recording gate (spec 001) already requires one for the commit; the hook and `CLAUDE.md` tell the thread to hand the clips to Chris instead of looping on a failing upload.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -157,7 +157,7 @@ A single table in the repo maps each Claude Code hook to the Lefthook job and CI
 - **Skill**: a folder under `.claude/skills/` with a `SKILL.md`.
 - **Mapping table row**: hook, Lefthook job, CI check, residual gap.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

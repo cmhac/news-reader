@@ -30,18 +30,18 @@ Five Claude Code hook scripts, five skills and an expanded `CLAUDE.md`. Each hoo
 
 ## Constitution Check
 
-| Principle | Result |
-| --- | --- |
-| I Spec-driven | Pass. This feature is spec 003 and Chris approved the spec on Dec 8. |
-| II Humans merge | Pass, and enforced: the PreToolUse guard denies `gh pr merge`, approvals and auto-merge. |
-| III One agent file | Pass. Only `CLAUDE.md` is edited; a test fails if `AGENTS.md` exists. |
-| IV Strict phases | Pass. Phase 0, parallel with 002, 004 and 005, in its own folders. |
-| V Contract is truth | Pass. The `contract-change` skill sends requests to the coordinator and edits no contract files. |
-| VI Tests first, floors ratchet | Pass. Tasks put each hook's tests before its code; hook code sits under the 100% `tooling` floor. |
-| VII Visual QA and recordings | Pass. `visual-qa` skill, Stop hook and existing gates; `CLAUDE.md` says Chris uploads recordings. |
-| VIII Content rules | Not applicable. |
-| IX Secrets | Pass. Hooks read no secrets; `gh` uses its existing login. |
-| X Gates run the same everywhere | Pass. Hooks import the gate code instead of reimplementing it. |
+| Principle                       | Result                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| I Spec-driven                   | Pass. This feature is spec 003 and Chris approved the spec on Dec 8.                              |
+| II Humans merge                 | Pass, and enforced: the PreToolUse guard denies `gh pr merge`, approvals and auto-merge.          |
+| III One agent file              | Pass. Only `CLAUDE.md` is edited; a test fails if `AGENTS.md` exists.                             |
+| IV Strict phases                | Pass. Phase 0, parallel with 002, 004 and 005, in its own folders.                                |
+| V Contract is truth             | Pass. The `contract-change` skill sends requests to the coordinator and edits no contract files.  |
+| VI Tests first, floors ratchet  | Pass. Tasks put each hook's tests before its code; hook code sits under the 100% `tooling` floor. |
+| VII Visual QA and recordings    | Pass. `visual-qa` skill, Stop hook and existing gates; `CLAUDE.md` says Chris uploads recordings. |
+| VIII Content rules              | Not applicable.                                                                                   |
+| IX Secrets                      | Pass. Hooks read no secrets; `gh` uses its existing login.                                        |
+| X Gates run the same everywhere | Pass. Hooks import the gate code instead of reimplementing it.                                    |
 
 No violations to justify. Re-checked after design: unchanged.
 
