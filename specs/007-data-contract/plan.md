@@ -22,7 +22,7 @@ Define every shared shape once, as JSON Schemas in `packages/contracts`, and der
 
 **Project Type**: Shared library packages plus database migrations plus gate tooling (monorepo)
 
-**Performance Goals**: Feed view returns a reader's newest 50 items in under 100 ms on a database of 1 million items (index-backed); the full contract gate finishes in under 10 minutes (SC-007)
+**Performance Goals**: A keyset page of 50 feed items uses the feed index with no sort step on a test database of 200,000 items; the full contract gate finishes in under 10 minutes (SC-007)
 
 **Constraints**: Generated files are committed and never hand-edited; only `packages/contracts*`, `supabase/migrations`, `supabase/tests`, `supabase/seed` and the worker-core interface files change in feature code; tooling changes are limited to the new gates and their wiring; migrations run on the local stack only; no secrets anywhere
 

@@ -153,7 +153,7 @@ A developer or an agent working on another feature must not be able to change th
 - A reader disconnects Gmail: their newsletter items, bodies, images and token are removed; the rest of their account stays.
 - Two workers claim the same due feed at once: only one gets it, and the other moves on to the next.
 - A feed or Bluesky follow is never polled because its next-poll time is empty: it is treated as due now.
-- The migrations are applied twice, or to a database that already has data: the second run changes nothing, and existing rows are preserved.
+- A migration is added to a database that already has data: existing rows are preserved, and an already-applied migration is never edited or re-applied.
 - A schema field is added to the item schema without a migration: the schema-matches-database check fails.
 - A fixture is added that is valid for one platform's items but invalid for another's: the fixtures name which platform each is meant for.
 
@@ -176,8 +176,8 @@ A developer or an agent working on another feature must not be able to change th
 - **FR-008**: The catalogue (sources and feeds) MUST be readable by every signed-in reader and writable only by the news worker and the admin command. Feeds MUST hold a next-poll time and the conditional-request state the news worker keeps.
 - **FR-009**: There MUST be one items table for all platforms. Each item MUST be tagged news, newsletter or bluesky, and carry a feed time, a publish time (may be empty), a first-seen time, the title, the link, the source it came from and the platform fields below.
 - **FR-010**: The feed time MUST be the publish time, or the first-seen time when there is no publish time, and never later than the first-seen time. The database MUST enforce this, and it MUST NOT change when an item is later updated.
-- **FR-011**: News items MUST be shared and readable by every signed-in reader. Newsletter items MUST belong to one reader and be readable only by that reader. Bluesky items MUST be readable by readers whose selected accounts include the author.
-- **FR-012**: Platform fields MUST be required for their platform and empty for the others: the owning reader for newsletters; the author handle, the post kind (original, quote or repost) and the embed for Bluesky.
+- **FR-011**: News items MUST be shared and readable by every signed-in reader. Newsletter items MUST belong to one reader and be readable only by that reader. Bluesky items MUST be readable by readers who have selected the followed account that produced them: the post's author, or the account that reposted it for a repost.
+- **FR-012**: Platform fields MUST be required for their platform and empty for the others: the owning reader for newsletters; the author handle, the post kind (original, quote or repost), the embed and, for a repost, who reposted it, for Bluesky.
 - **FR-013**: The items table MUST store metadata and links only, never article text (constitution VIII). The only stored body text is a newsletter's own mail, in the newsletter bodies table described below.
 - **FR-013a**: This feature's pull request MUST amend constitution principle VIII, bumping the constitution to 1.2.0, so that it says: publisher articles are never stored; a reader's own newsletter mail (HTML and email images) may be stored, only for that reader, and is deleted on disconnect, on rejection of its sender, or on account deletion.
 - **FR-014**: Ingested items MUST be kept indefinitely; there is no age-based retention in v0. The only deletions are: a reader rejecting a newsletter sender (all that sender's newsletter items, bodies and images for that reader, immediately), a reader disconnecting Gmail, and a reader being deleted (FR-019). A retention period may be added later, for cost saving only, by a contract-change feature.

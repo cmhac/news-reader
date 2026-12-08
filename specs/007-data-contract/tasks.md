@@ -62,9 +62,9 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Table schemas for the catalogue in `packages/contracts/schemas/source.schema.json` and `feed.schema.json` with the fields and constraints of `data-model.md sources.*` and `data-model.md feeds.poll_interval_seconds`, `feeds.next_poll_at`, `feeds.kind`, `x-db.table`.
+- [ ] T012 [P] [US1] Table schemas for the catalogue in `packages/contracts/schemas/source.schema.json` and `feed.schema.json` with the fields and constraints of `data-model.md sources.slug`, `data-model.md sources.domain`, `data-model.md feeds.url`, `data-model.md feeds.poll_interval_seconds`, `data-model.md feeds.next_poll_at`, `data-model.md feeds.kind`, each with `x-db.table`.
 - [ ] T013 [P] [US1] Item schemas `item-news`, `item-newsletter`, `item-bluesky`, and `item` (`oneOf`) in `packages/contracts/schemas/`, citing `data-model.md items.title`, `items.description`, `items.feed_time`, `items.first_seen_at`, `items.external_id`, `items.post_kind`, `items.embed`, `items.via_did` (`readOnly`), and the required and must-be-null table per platform under Items; plus `newsletter-body.schema.json` and `newsletter-image.schema.json` (`data-model.md newsletter_bodies.html`, `newsletter_images.storage_path`).
-- [ ] T014 [P] [US1] Reader-owned table schemas in `packages/contracts/schemas/`: `reader-source`, `reader-item-state`, `reader-settings` (`data-model.md reader_settings.theme`), `google-token` (metadata only, no token field), `gmail-account` (`data-model.md gmail_accounts.owner_id`), `newsletter-sender` (`data-model.md newsletter_senders.status`, `newsletter_senders.detected_as`), `bluesky-account`, `bluesky-follow` (`data-model.md bluesky_follows.selected`, `bluesky_follows.did`).
+- [ ] T014 [P] [US1] Reader-owned table schemas in `packages/contracts/schemas/`: `reader-source` (`data-model.md reader_sources.source_id`), `reader-item-state` (`data-model.md reader_item_state.item_id`, `data-model.md reader_item_state.read_at`), `reader-settings` (`data-model.md reader_settings.theme`), `google-token` (metadata only, no token field), `gmail-account` (`data-model.md gmail_accounts.owner_id`), `newsletter-sender` (`data-model.md newsletter_senders.status`, `data-model.md newsletter_senders.detected_as`, `data-model.md newsletter_senders.address`), `bluesky-account`, `bluesky-follow` (`data-model.md bluesky_follows.selected`, `bluesky_follows.did`).
 - [ ] T015 [P] [US1] Queue, run and error schemas in `packages/contracts/schemas/`: `enrichment-queue-entry` (`data-model.md enrichment_queue.kind`, `enrichment_queue.attempts`, `enrichment_queue.status`), `worker-run`, `feed-run` (`data-model.md feed_runs.status`, `feed_runs.latency_ms`), `pipeline-error` (`data-model.md pipeline_errors.fingerprint`, `pipeline_errors.message`, `pipeline_errors.traceback`, `pipeline_errors.occurrences`), `storage-cleanup-entry`, `feed-item` (the view's row: item plus `is_read`, `read_at`), and `raw-item.schema.json` (what a fetcher returns before it becomes an item, contracts/package-layout.md).
 - [ ] T016 [US1] Implement generation in `tooling/src/contracts.ts`: run `json2ts` into `packages/contracts/src/generated/` and `datamodel-codegen` (pinned, `--disable-timestamp`, Pydantic v2 output, strict where schemas say `additionalProperties: false`) into `packages/contracts-py/src/news_reader_contracts/generated/`; stable file naming and header; `--write` and the drift comparison of `--check` (satisfies T009).
 - [ ] T017 [US1] Implement the redefinition scan in `tooling/src/contracts.ts` (satisfies T010) and wire its failure message to name file and line.
@@ -110,12 +110,13 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 - [ ] T030 [P] [US3] `newsletter-data.test.sql`: `newsletter_bodies` and `newsletter_images` owner-only (`data-model.md newsletter_bodies.html`, `newsletter_images.storage_path`); rejecting a sender deletes that reader's items from it with bodies and images and queues the files in `storage_cleanup`; `disconnect_gmail()` removes newsletter items, senders, account and token but not `reader_settings` or `reader_sources`; deleting the auth user removes every owned row; the `newsletter-images` bucket policy lets a reader read only their own folder.
 - [ ] T031 [P] [US3] `queues-runs.test.sql`: `enrichment_queue`, `worker_runs`, `feed_runs`, `pipeline_errors`, `storage_cleanup` are not readable or writable by authenticated or anon, writable by service, with the checks of `data-model.md enrichment_queue.attempts`, `enrichment_queue.status`, `feed_runs.status`, `feed_runs.latency_ms`, `worker_runs.status`, `pipeline_errors.traceback`.
 - [ ] T032 [P] [US3] `claim.test.sql`: `claim_due_feeds` and `claim_due_bluesky_follows` return due and never-polled rows, skip inactive and unselected ones, extend `next_poll_at` by the lease, give two concurrent claimers disjoint rows (two sessions in the test using `dblink` or sequential locked transactions), and are not executable by authenticated or anon (`data-model.md feeds.next_poll_at`, `bluesky_follows.next_poll_at`).
+- [ ] T026a [P] [US3] `rls-all-tables.test.sql`: every table in the `public` schema has row-level security enabled and no table grants write to `anon` (spec FR-018, SC-004); plus a newsletter item insert test in `items.test.sql` (T027): a newsletter item is accepted only when its `data-model.md items.sender_id` references a sender of the same owner whose `data-model.md newsletter_senders.status` is `approved`, so mail from unapproved or rejected senders never becomes an item (spec FR-014a).
 - [ ] T033 [P] [US3] `packages/contracts/tests/db-match.test.ts`: for every schema with `x-db.table` compare columns, type mapping and nullability against `information_schema.columns` as in research R7; fails on a missing, extra or mismatched column; the match test must be run by the database job and must fail rather than skip when `DATABASE_URL` is absent in that job.
 
 ### Implementation for User Story 3 (each migration made green by its tests; migrations are one file per concern, timestamps increasing)
 
 - [ ] T034 [US3] Migration `supabase/migrations/<ts>_extensions_and_catalogue.sql`: required extensions, `sources`, `feeds` with indexes, RLS and policies per research R9.
-- [ ] T035 [US3] Migration `<ts>_items.sql`: `items` with per-platform CHECKs, uniqueness, the indexes listed in `data-model.md items.*`, the feed-time insert trigger and the update guard (research R8), RLS and the three read policies.
+- [ ] T035 [US3] Migration `<ts>_items.sql` (T044's feed-time tests are written first, with T026 to T033): `items` with per-platform CHECKs, uniqueness, the approved-sender rule from T026a, the indexes listed in `data-model.md items.*`, the feed-time insert trigger and the update guard (research R8), RLS and the three read policies.
 - [ ] T036 [US3] Migration `<ts>_reader_owned.sql`: the eight reader-owned tables with `owner_id` indexes, column-level update restrictions (grants or `with check` policies) and RLS per the Reader-owned table.
 - [ ] T037 [US3] Migration `<ts>_google_tokens.sql`: `save_google_refresh_token`, `get_google_refresh_token`, the Vault cleanup trigger, revokes for `anon` and `authenticated` on the service function, `search_path` pinned (research R11).
 - [ ] T038 [US3] Migration `<ts>_newsletter_data.sql`: `newsletter_bodies`, `newsletter_images`, the private `newsletter-images` bucket and its storage policies, `storage_cleanup`, the reject trigger and `disconnect_gmail()` (research R12, R13).
@@ -141,8 +142,8 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Migration `<ts>_feed_view.sql`: `feed_items` as in research R10 with `security_invoker`, ordering and revokes; confirm the query plan uses the `(feed_time desc, id desc)` index for a keyset page on the seed and record the `explain` in the quickstart section 4 notes.
-- [ ] T046 [US4] Confirm the feed-time trigger from T035 satisfies T044; adjust T035's migration (not yet merged) if not.
+- [ ] T045 [US4] Migration `<ts>_feed_view.sql`: `feed_items` as in research R10 with `security_invoker`, ordering and revokes; load 200,000 generated items in a throwaway pgTAP test and assert with `explain` that a keyset page of 50 for one reader uses the `(feed_time desc, id desc)` index and contains no sort node (spec SC-005 and the plan's performance goal).
+- [ ] T046 [US4] Confirm the feed-time trigger from T035 satisfies T044 (T044 is written before T035, so this is a check, not a rewrite).
 
 ---
 
@@ -206,7 +207,7 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 - [ ] T060 [P] Add a short "Contract" section to `CLAUDE.md` (where schemas live, the three commands, who may edit) without adding any new agent file.
 - [ ] T061 [P] Update `.claude/skills/contract-change/SKILL.md` only if the guard's message or paths differ from what it says (the guard's paths come from research R6).
 - [ ] T062 Run the whole quickstart (`specs/007-data-contract/quickstart.md`) on a clean checkout, record the results in a "Quickstart results" section appended to `quickstart.md`, and fix whatever fails.
-- [ ] T063 Run `pnpm gate ci-run --scope contracts`, `--scope database`, `--scope workers` and `--scope tooling` with `--base origin/main`; push; watch the pull request's checks (watch-ci skill) and fix every failure at its root.
+- [ ] T063 Time the full contract check (schemas, drift, fixtures, database match, database tests) and note the duration in the pull request, which must be under 10 minutes (spec SC-007). Run `pnpm gate ci-run --scope contracts`, `--scope database`, `--scope workers` and `--scope tooling` with `--base origin/main`; push; watch the pull request's checks (watch-ci skill) and fix every failure at its root.
 
 ---
 
@@ -215,7 +216,7 @@ Paths are from the repository root. Contract schemas: `packages/contracts/schema
 - Phase 1 then Phase 2 first; T001 findings can change later tasks, so it comes first.
 - US1 (schemas and generation) blocks US2 and US5, and the schemas it creates are the input of T033 in US3.
 - US3 migrations depend on each other in the order T034 to T040; their tests T026 to T032 are written first and in parallel.
-- US4 depends on US3's `items` and reader tables (T035, T036).
+- US4 depends on US3's `items` and reader tables (T035, T036); its feed-time test T044 is written with the US3 tests, before T035.
 - US6 depends on T039; US7 depends on US1's gate.
 - Polish last.
 
