@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CI_EXAMPLES } from './ci-selftest.js';
 import { main as coverageMain } from './coverage-floor.js';
 import { main as qaMain } from './qa-report.js';
 import { main as recordingMain } from './recording-check.js';
@@ -303,7 +304,10 @@ export async function runExamples(
   return out;
 }
 
-export async function main(_args: string[], examples: Example[] = EXAMPLES): Promise<number> {
+export async function main(
+  _args: string[],
+  examples: Example[] = [...EXAMPLES, ...CI_EXAMPLES],
+): Promise<number> {
   const root = join(TOOLING, '.selftest-tmp');
   mkdirSync(root, { recursive: true });
   try {

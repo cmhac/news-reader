@@ -34,7 +34,7 @@ Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` run for every package, JavaScript and Python.
 - `pnpm check:tooling` runs the tooling tests, coverage floor and changed-line coverage (this includes the Claude Code hook scripts).
 - `pnpm record:ui` records the changed screens for the pull request (needs ffmpeg and the dev server).
-- `pnpm gate <name>` runs one gate by hand; see `tooling/README.md`. The names are `scopes`, `lefthook`, `coverage`, `diff-coverage`, `snug`, `recording-check`, `qa-report`, `push-guard`, `spec-check`, `feature-context`, `selftest`, `if-scope`, `ci-filters`, `ci-run`, `ci-summary` and `ci-guards`. CI runs the same gates; the one check to read on a pull request is `CI summary`, and `pnpm gate ci-run --scope <scope> --base origin/main` reproduces a scope's CI job locally.
+- `pnpm gate <name>` runs one gate by hand; see `tooling/README.md`. The names are `scopes`, `lefthook`, `coverage`, `diff-coverage`, `snug`, `recording-check`, `qa-report`, `push-guard`, `spec-check`, `feature-context`, `selftest`, `if-scope`, `ci-filters`, `ci-run`, `ci-summary`, `ci-guards`, `main-integrity` and `merge-audit`. CI runs the same gates; the one check to read on a pull request is `CI summary`, and `pnpm gate ci-run --scope <scope> --base origin/main` reproduces a scope's CI job locally.
 
 ## Gates (Lefthook)
 

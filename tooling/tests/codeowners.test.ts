@@ -30,7 +30,6 @@ describe('CODEOWNERS (spec FR-011)', () => {
   it('points at paths that exist, so a rename cannot silently drop protection', () => {
     for (const [path] of rules) {
       const file = join(ROOT, (path as string).replace(/^\//, ''));
-      if (path === '/tooling/ci/bootstrap-commits.json') continue; // added with main-integrity
       expect(existsSync(file), String(path)).toBe(true);
     }
   });

@@ -1,0 +1,34 @@
+# Detect-only: GitHub reports every action by agents and by Chris under one account, so this
+# cannot say who merged. It records what was true at merge time on the pull request and opens
+# an issue for Chris when the merge skipped a green CI summary, used auto-merge, or came within
+# two minutes of the last push. It reads metadata only and never runs code from the pull request.
+name: Merge audit
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Record the merge
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: read
+    steps:
+      # Checks out the base branch (main), not the pull request's code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+      - uses: ./.github/actions/setup
+      - name: Audit pull request ${{ github.event.pull_request.number }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: pnpm gate merge-audit --pr "$PR_NUMBER"

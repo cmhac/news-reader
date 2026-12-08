@@ -1,0 +1,4 @@
+{
+  "_comment": "Commits allowed on main without a pull request: the phase 0 bootstrap, pushed straight to the empty repo. Protected by CODEOWNERS. Never add a commit here to silence a main-integrity alert.",
+  "commits": ["1f8c8d015601002bd0f1c400318070badd966c73"]
+}
