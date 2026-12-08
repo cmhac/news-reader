@@ -32,16 +32,16 @@ pre-commit:
       glob: '*.py'
       run: >-
         pnpm gate run --name "ruff format"
-        --reproduce "uv run ruff format --check {staged_files}"
-        --fix "Run: uv run ruff format {staged_files}" --fix "Stage the formatted files."
-        -- uv run ruff format --check {staged_files}
+        --reproduce "uv run ruff format --force-exclude --check {staged_files}"
+        --fix "Run: uv run ruff format --force-exclude {staged_files}" --fix "Stage the formatted files."
+        -- uv run ruff format --force-exclude --check {staged_files}
     - name: ruff check
       glob: '*.py'
       run: >-
         pnpm gate run --name "ruff check"
-        --reproduce "uv run ruff check {staged_files}"
+        --reproduce "uv run ruff check --force-exclude {staged_files}"
         --fix "Fix each reported problem."
-        -- uv run ruff check {staged_files}
+        -- uv run ruff check --force-exclude {staged_files}
     - name: secrets scan
       run: >-
         pnpm gate run --name "Secrets scan" --reproduce "pnpm gate secrets --staged"

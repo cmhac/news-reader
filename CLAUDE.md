@@ -26,7 +26,14 @@ Stay in your own feature's folders. If you need a change to the data contract, m
 
 ## Spec Kit
 
-Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`). Spec Kit 1.4.8 was set up with `specify init --here --integration claude`. Commands are hyphenated.
+Skills are in `.claude/skills/` (`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`, plus `/speckit-checklist` and the git extension's `/speckit-git-feature`, `/speckit-git-validate`, `/speckit-git-remote`, `/speckit-git-initialize`, `/speckit-git-commit`). Spec Kit 1.4.8 was set up with `specify init --here --integration claude`, and the git extension (1.0.10) with `specify extension add git`; its hooks are in `.specify/extensions.yml`. Commands are hyphenated.
+
+Rules, no exceptions:
+
+- **Run the real skills.** Never write `spec.md`, `plan.md`, `tasks.md` or the other Spec Kit files by hand or from memory. Invoke the skill with the Skill tool, let it load the templates through `.specify/scripts/bash/`, and follow its hooks. If a skill will not load or fails, stop and tell the coordinator; do not imitate it.
+- **Every feature has a numbered branch.** `/speckit-specify` runs the mandatory `before_specify` hook (`speckit.git.feature`), which creates the branch `NNN-slug` for the next free number. Do not pick the number or the branch name yourself. The spec check fails a pull request that changes `specs/NNN-*` from a branch not named `NNN-slug` (a namespace such as `claude/NNN-slug` is fine), and fails if `.specify/extensions.yml` loses the git extension or its hook.
+- **Cloud threads and branch names.** The platform gives each thread a `claude/project-thread-*` branch and tells it to push only there. Chris's decision on pushing numbered branches from threads is recorded here once made; until then a thread that runs `/speckit-specify` asks the coordinator before pushing the numbered branch.
+- **Prove it ran.** Each spec's header records the real branch name, and the pull request description says which skills were run (specify, clarify, plan, tasks, analyze, implement, converge).
 
 ## Commands
 
