@@ -12,7 +12,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 open: source of the visual-qa skill text)
+- [x] No [NEEDS CLARIFICATION] markers remain (resolved: thread drafts visual-qa text, Chris reviews)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] All acceptance scenarios are defined
@@ -28,4 +28,4 @@
 ## Notes
 
 - Report location decided in FR-005: committed file in the spec folder.
-- One open question for Chris, in Assumptions.
+- Clarification resolved by Chris on Dec 8.
