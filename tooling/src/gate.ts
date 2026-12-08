@@ -36,6 +36,7 @@ export const registry: Registry = {
   'spec-check': lazy('./spec-check.js'),
   'feature-context': lazy('./feature-context.js'),
   run: lazy('./run.js'),
+  packages: lazy('./packages.js'),
   selftest: lazy('./selftest.js'),
 };
 if (process.argv[1]?.endsWith('gate.ts')) {

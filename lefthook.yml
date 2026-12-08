@@ -60,35 +60,35 @@ pre-commit:
         --fix "New and changed lines need 100% coverage; the floor only rises."
         -- pnpm check:tooling
       stage_fixed: true
-    - name: client types
+    - name: javascript types
       glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
-        pnpm gate run --name "tsc (client)" --reproduce "pnpm --filter client typecheck"
+        pnpm gate run --name "tsc (every JavaScript package)" --reproduce "pnpm gate packages --kind ts --step types"
         --fix "Fix the type errors; do not use any or ts-ignore to silence them."
-        -- pnpm --filter client typecheck
-    - name: client tests and coverage
+        -- pnpm gate packages --kind ts --step types
+    - name: javascript tests and coverage
       glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
-        pnpm gate run --name "Client tests, coverage floor and changed-line coverage"
-        --reproduce "pnpm check:client"
+        pnpm gate run --name "JavaScript tests, coverage floor and changed-line coverage"
+        --reproduce "pnpm gate packages --kind ts --step test"
         --fix "Write or fix the failing tests first, then the code."
         --fix "New and changed lines need 100% coverage; the floor only rises."
-        -- pnpm check:client
+        -- pnpm gate packages --kind ts --step test
       stage_fixed: true
     - name: python types
       glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
-        pnpm gate run --name "mypy" --reproduce "uv run mypy packages/py-smoke/src"
+        pnpm gate run --name "mypy (every Python package)" --reproduce "pnpm gate packages --kind py --step types"
         --fix "Fix the type errors; do not use Any or type: ignore to silence them."
-        -- uv run mypy packages/py-smoke/src
+        -- pnpm gate packages --kind py --step types
     - name: python tests and coverage
       glob: '{services/**,packages/worker-core/**,packages/py-smoke/**,packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "pytest, coverage floor and changed-line coverage"
-        --reproduce "pnpm check:py"
+        --reproduce "pnpm gate packages --kind py --step test"
         --fix "Write or fix the failing tests first, then the code."
         --fix "New and changed lines need 100% coverage; the floor only rises."
-        -- pnpm check:py
+        -- pnpm gate packages --kind py --step test
       stage_fixed: true
     - name: contracts drift
       glob: '{packages/contracts/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'

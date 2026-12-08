@@ -296,7 +296,7 @@ export async function runExamples(
         name: ex.name,
         gate: ex.gate,
         rejected: false,
-        message: `could not run: ${e instanceof Error ? e.message : String(e)}`,
+        message: `could not run: ${(e as Error).message}`,
       });
     }
   }

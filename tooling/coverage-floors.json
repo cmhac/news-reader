@@ -1,7 +1,7 @@
 {
   "tooling": {
     "lines": 100,
-    "branches": 99.66,
+    "branches": 100,
     "functions": 100
   },
   "client": {
