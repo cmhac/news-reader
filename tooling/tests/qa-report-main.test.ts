@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -62,6 +62,39 @@ describe('qa-report main', () => {
 
   it('returns 2 for bad usage', async () => {
     expect((await quiet(() => main([], root))).result).toBe(2);
+  });
+});
+
+describe('featureDir without .specify/feature.json (CI)', () => {
+  const noFeatureFile = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nofj-'));
+    return dir;
+  };
+  it('uses the one specs folder the change touches', () => {
+    expect(
+      featureDir(noFeatureFile(), [
+        'specs/002-ci-checks/spec.md',
+        'specs/002-ci-checks/plan.md',
+        'a.ts',
+      ]),
+    ).toBe('specs/002-ci-checks');
+  });
+  it('refuses to guess when the change touches none or several', () => {
+    expect(() => featureDir(noFeatureFile(), ['a.ts'])).toThrow(/exactly one specs/);
+    expect(() => featureDir(noFeatureFile(), ['specs/001-a/x.md', 'specs/002-b/y.md'])).toThrow(
+      /exactly one specs/,
+    );
+  });
+  it('--check passes without a feature folder when no frontend file changed', async () => {
+    git('rm', '-q', '--cached', '.specify/feature.json');
+    git('commit', '-qm', 'untrack');
+    rmSync(join(root, '.specify/feature.json'));
+    expect((await quiet(() => main(['--check'], root))).result).toBe(0);
+  });
+  it('--check fails clearly when frontend changed and the feature folder cannot be found', async () => {
+    rmSync(join(root, '.specify/feature.json'));
+    write('apps/client/src/a.ts', 'one');
+    await expect(main(['--check'], root)).rejects.toThrow(/exactly one specs/);
   });
 });
 

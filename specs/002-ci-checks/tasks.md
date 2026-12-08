@@ -66,10 +66,10 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 
 ## Phase 8: User Story 6 - Reviewers can read the evidence (P3)
 
-- [ ] T028 [P] [US6] Add caches (pnpm store, uv, Turborepo, Playwright browsers keyed on lockfiles and installed version), Chromium install with `PW_CHROMIUM_PATH` and `PUPPETEER_EXECUTABLE_PATH` set, and `upload-artifact` for Snug output, Playwright report and traces and coverage summaries (7 day retention) to the relevant jobs in `.github/workflows/ci.yml`
+- [x] T028 [P] [US6] Add caches (pnpm store, uv, Turborepo, Playwright browsers keyed on lockfiles and installed version), Chromium install with `PW_CHROMIUM_PATH` and `PUPPETEER_EXECUTABLE_PATH` set, and `upload-artifact` for Snug output, Playwright report and traces and coverage summaries (7 day retention) to the relevant jobs in `.github/workflows/ci.yml`
 - [x] T035 [P] [US6] Write a test in `tooling/tests/workflow-rules.test.ts` that scans every file in `.github/workflows/`: each `uses:` is pinned to a 40-character SHA, no job sets `continue-on-error`, no retry action is used, no `secrets.` reference other than `GITHUB_TOKEN`, no `pull_request_target`, and only the two write workflows declare write permissions (FR-007, FR-023 to FR-025); then make `.github/workflows/*.yml` pass it
 - [x] T036 [P] [US4] Add a test in `tooling/tests/workflow-rules.test.ts` that no workflow step calls an issue-closing API or `gh issue close` (FR-022)
-- [ ] T029 [US6] Ensure the frontend job runs `recording-check` and `qa-report --check` through `ci-run` (they are pre-push jobs, so confirm `ci-jobs` includes pre-push jobs) and add a test for it in `tooling/tests/ci-jobs.test.ts`
+- [x] T029 [US6] Ensure the frontend job runs `recording-check` and `qa-report --check` through `ci-run` (they are pre-push jobs, so confirm `ci-jobs` includes pre-push jobs) and add a test for it in `tooling/tests/ci-jobs.test.ts`
 
 ## Phase 9: Polish and cross-cutting
 
