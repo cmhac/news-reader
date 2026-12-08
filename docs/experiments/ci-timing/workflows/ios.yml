@@ -1,0 +1,46 @@
+# Phase 0 experiment (spec 005). Throwaway: removed before merge. Runs only when
+# docs/experiments/ci-timing/trigger-ios.txt changes on the experiment branch.
+name: phase0-timing-ios
+on:
+  push:
+    branches: [claude/project-thread-rh9ttd]
+    paths: [docs/experiments/ci-timing/trigger-ios.txt]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: docs/experiments/ci-timing/sample-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Add iOS project
+        run: npx cap add ios && npx cap sync ios
+      - name: Build for simulator
+        working-directory: docs/experiments/ci-timing/sample-app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../../build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Boot simulator, install, launch, screenshot
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" io.example.phase0sample
+          sleep 5
+          xcrun simctl io "$UDID" screenshot ios-shot.png
+          ls -l ios-shot.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-shot
+          path: docs/experiments/ci-timing/sample-app/ios-shot.png
