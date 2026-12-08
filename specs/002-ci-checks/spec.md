@@ -163,7 +163,7 @@ When a gate fails or a UI change needs review, the reports are attached to the r
 
 - **FR-014**: CI MUST attach Snug reports, Playwright traces and screenshots, and coverage summaries to the run, kept for a limited period.
 - **FR-015**: CI MUST cache dependency stores, Python environments, Turborepo output and browsers, keyed on the lockfiles, so repeat runs are faster than cold ones.
-- **FR-016**: For frontend changes CI MUST run the UI recording check and the visual QA report check, with the same pass rules as the hooks.
+- **FR-016**: For frontend changes CI MUST run the UI recording check and the visual QA report check, with the same pass rules as the hooks, except that the recording evidence is a pull request comment linking a claude.ai artifact (policy change, Dec 8, 2026) instead of the local recording manifest.
 
 **Detect-only checks (GitHub Free limits)**
 

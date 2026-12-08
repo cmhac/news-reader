@@ -92,3 +92,9 @@ Phase 1 then 2 are blocking. After Phase 2, US1 then US2 (summary needs the jobs
 ## Strategy
 
 MVP is Phases 1 to 4: scoped CI plus the summary check, which already makes a skipped hook visible. Then US3, US4, US5 in any order, then US6 and polish.
+
+## Phase 10: Convergence
+
+- [x] T034 Amend FR-016 in `specs/002-ci-checks/spec.md`: CI's recording check accepts a PR comment linking a claude.ai artifact (Chris's Dec 8 policy), the visual QA report check is unchanged, per FR-016 (partial)
+- [ ] T035 Chris runs the `--no-verify` trial on a scratch branch (failing test plus unformatted file) and records the red check in `specs/002-ci-checks/quickstart-results.md`, per SC-001 and SC-007 (partial)
+- [ ] T036 After the first real merge to `main`, confirm the audit comment appears within 5 minutes and no `main-integrity` issue opens, and record it in `specs/002-ci-checks/quickstart-results.md`, per SC-004 and SC-005 (partial)
