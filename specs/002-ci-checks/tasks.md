@@ -27,7 +27,7 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 - [x] T009 [P] [US1] Write failing tests for `tooling/src/ci-run.ts` in `tooling/tests/ci-run.test.ts`: changed files come from `git merge-base origin/<base> HEAD`; `{staged_files}` is replaced by those files; every job for the scope runs and all failures are reported before a non-zero exit; tooling scope runs everything
 - [x] T010 [US1] Implement `tooling/src/ci-run.ts` and wire `pnpm gate ci-run --scope S --base REF` (contracts/gate-commands.md)
 - [x] T011 [US1] Create `.github/workflows/ci.yml`: triggers per contracts/workflow-permissions.md; a `scopes` job using dorny/paths-filter v4 with `.github/generated/paths-filter.yml` (SHA-pinned; look up each action's SHA on its public release page); one job per scope calling `pnpm gate ci-run`; checkout with `fetch-depth: 0`; read-only token; no secrets; a clearly marked comment placeholder for phase 3 native jobs; actionlint passes
-- [ ] T012 [US1] On a scratch branch, commit a failing test and an unformatted file with `--no-verify`, open a draft PR, and record in `specs/002-ci-checks/quickstart-results.md` that CI went red naming each gate with its reproduce command (SC-001)
+- [ ] T012 (open: needs a `--no-verify` commit, which agents must not make; Chris to run, see quickstart-results.md) [US1] On a scratch branch, commit a failing test and an unformatted file with `--no-verify`, open a draft PR, and record in `specs/002-ci-checks/quickstart-results.md` that CI went red naming each gate with its reproduce command (SC-001)
 
 ## Phase 4: User Story 2 - One check tells Chris whether to merge (P1)
 
@@ -74,10 +74,10 @@ Format: `- [ ] T### [P?] [US?] Description with file path` (`[P]` = can run in p
 ## Phase 9: Polish and cross-cutting
 
 - [x] T037 Add a selftest mode that applies each broken-change case (the nine in `pnpm gate selftest`, a `--no-verify`-style unformatted commit, and a hand-edited `lefthook.yml`) in a temporary repo and runs `ci-run` plus `ci-summary` on it, proving every case yields a failed summary (SC-001); `tooling/src/selftest.ts`
-- [ ] T030 Record measured run times for SC-002 (specs-only, all scopes cold, all scopes warm) in `specs/002-ci-checks/quickstart-results.md`
-- [ ] T031 Run every step of `specs/002-ci-checks/quickstart.md` and record results; fix any that fail
-- [ ] T032 Update `tooling/README.md` with the new commands and the detect-only limits (force-push and agent merges cannot be blocked on GitHub Free)
-- [ ] T033 Ask the coordinator to add one line to `CLAUDE.md` (owned by spec 003) pointing agents at the CI summary and the audit; do not edit `CLAUDE.md` in this feature
+- [x] T030 Record measured run times for SC-002 (specs-only, all scopes cold, all scopes warm) in `specs/002-ci-checks/quickstart-results.md`
+- [x] T031 Run every step of `specs/002-ci-checks/quickstart.md` and record results; fix any that fail
+- [x] T032 Update `tooling/README.md` with the new commands and the detect-only limits (force-push and agent merges cannot be blocked on GitHub Free)
+- [x] T033 Ask the coordinator to add one line to `CLAUDE.md` (owned by spec 003) pointing agents at the CI summary and the audit; do not edit `CLAUDE.md` in this feature
 - [ ] T034 Watch the pull request's checks until they finish and fix every failure; mark the PR ready only when green
 
 ## Dependencies and order
