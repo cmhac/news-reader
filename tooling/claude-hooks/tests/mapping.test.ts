@@ -87,6 +87,11 @@ describe('hook mapping', () => {
     }
   });
 
+  it('no longer waits on spec 002, which has merged', () => {
+    for (const r of rows) expect(r.ci, r.hook).not.toMatch(/pending/);
+    expect(mappingDoc).not.toMatch(/pending: spec/);
+  });
+
   it('records what cannot be closed, even when the answer is nothing (Mapping row.gap)', () => {
     for (const r of rows) expect(r.gap.trim().length, `${r.hook} gap`).toBeGreaterThan(3);
   });
