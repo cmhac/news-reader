@@ -87,3 +87,16 @@ describe('main', () => {
     expect(await main(['--scope', 'specs', '--base', 'x'], broken)).toBe(2);
   });
 });
+
+describe('ciCommand', () => {
+  it('swaps the local recording manifest check for the artifact link check', async () => {
+    const { ciCommand } = await import('../src/ci-run.js');
+    expect(ciCommand('pnpm gate recording-check', 'origin/main')).toBe(
+      'pnpm gate recording-link --base origin/main',
+    );
+    expect(ciCommand('pnpm gate recording-check', "a b'c")).toBe(
+      "pnpm gate recording-link --base 'a b'\\''c'",
+    );
+    expect(ciCommand('pnpm gate snug', 'origin/main')).toBe('pnpm gate snug');
+  });
+});

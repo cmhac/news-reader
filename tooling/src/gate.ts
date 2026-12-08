@@ -41,6 +41,7 @@ export const registry: Registry = {
   'ci-run': lazy('./ci-run.js'),
   'ci-summary': lazy('./ci-summary.js'),
   'ci-guards': lazy('./ci-guards.js'),
+  'recording-link': lazy('./recording-link.js'),
   'main-integrity': lazy('./main-integrity.js'),
   'merge-audit': lazy('./merge-audit.js'),
   packages: lazy('./packages.js'),

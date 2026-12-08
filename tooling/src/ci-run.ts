@@ -24,6 +24,15 @@ const real = (): CiRunDeps => ({
 });
 /* v8 ignore stop */
 
+/** CI cannot see the local recording manifest; there the recording evidence is an artifact link. */
+export function ciCommand(command: string, base: string): string {
+  return command.replace(
+    /pnpm gate recording-check\b/,
+    `pnpm gate recording-link --base ${shellWord(base)}`,
+  );
+}
+const shellWord = (s: string) => (/^[\w./@:^~-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+
 export function parseCiRunArgs(argv: string[]): CiRunArgs | null {
   const get = (flag: string) => {
     const i = argv.indexOf(flag);
@@ -62,7 +71,7 @@ export async function main(argv: string[], deps: CiRunDeps = real()): Promise<nu
       continue;
     }
     deps.log(`running: ${job.name}`);
-    const status = deps.exec(command);
+    const status = deps.exec(ciCommand(command, a.base));
     if (status === 127) broken = true;
     if (status !== 0) failed.push(job.name);
   }
