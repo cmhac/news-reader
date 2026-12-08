@@ -36,9 +36,9 @@ description: "Task list for recordings-as-artifacts"
 - [ ] T005 [P] [US1] Write failing tests in `tooling/tests/record-ui.test.ts` for `renderIndexHtml` (one video per clip, caption with `Clip.route`, `Clip.mode`, `Clip.width`, full `Manifest.commit`, relative `Clip.file` paths, no remote script) (FR-001).
 - [ ] T006 [P] [US1] Write failing tests in `tooling/tests/record-ui.test.ts` for the size budget (research R1): under budget leaves clips alone; over budget re-encodes the largest clips at CRF +4 up to 44, then 15 fps, reports each step; still over returns failure naming the clips; never produces numbered parts (FR-002). Inject the file-size and encode functions.
 - [ ] T007 [P] [US1] Write failing tests in `tooling/tests/record-link.test.ts` for `pnpm record:link <url>` per `contracts/commands.md`: valid link writes `Manifest.artifactLink` and exits 0; non-artifact URL exits 1 with failure text; missing manifest exits 1; no network call (FR-003).
-- [ ] T008 [US1] Implement in `tooling/src/record-ui.ts`: `renderIndexHtml`, the budget loop, removal of `partsNeeded`, `segmentSeconds`, `UPLOAD_CAP_BYTES` and the segment code, manifest without `part`, `index.html` written to `.recordings/`, a re-run clearing `Manifest.artifactLink`, and a final message that prints the four steps from `contracts/commands.md` (publish all files except `manifest.json`, REST comment with `gh api`, `pnpm record:link <url>`, tell Chris).
-- [ ] T009 [US1] Create `tooling/src/record-link.ts` and add the `"record:link": "tsx tooling/src/record-link.ts"` script to `package.json`.
-- [ ] T010 [US1] Update `buildManifest` and its existing tests in `tooling/tests/` for the dropped `part` field.
+- [ ] T008 [US1] Update the existing `buildManifest` tests in `tooling/tests/` for the dropped `Clip.part` field (fails until T009).
+- [ ] T009 [US1] Implement in `tooling/src/record-ui.ts`: `renderIndexHtml`, the budget loop, removal of `partsNeeded`, `segmentSeconds`, `UPLOAD_CAP_BYTES` and the segment code, manifest without `part`, `index.html` written to `.recordings/`, a re-run clearing `Manifest.artifactLink`, and a final message that prints the four steps from `contracts/commands.md` (publish all files except `manifest.json`, REST comment with `gh api`, `pnpm record:link <url>`, tell Chris).
+- [ ] T010 [US1] Create `tooling/src/record-link.ts` and add the `"record:link": "tsx tooling/src/record-link.ts"` script to `package.json`.
 
 ## Phase 4: User Story 2 - A stale or missing recording blocks the push (P1)
 
@@ -67,18 +67,18 @@ description: "Task list for recordings-as-artifacts"
 
 ## Phase 6: Polish
 
-- [ ] T022 Run the quickstart end to end: `pnpm record:ui` is only possible with a frontend change, so run steps 2 to 4 and 6 locally and step 5 by publishing a small sample bundle; record results in `specs/006-recordings-as-artifacts/quickstart.md`.
+- [ ] T022 Run the quickstart end to end against `apps/client` (`pnpm record:ui` works there), publish the real bundle with `publish_files`, and record results in `specs/006-recordings-as-artifacts/quickstart.md`.
 - [ ] T023 Run `pnpm check:tooling`, then push and watch checks with the `watch-ci` skill until `CI summary` is green.
 - [ ] T024 Run `/speckit-converge` and implement every convergence task; then mark the PR ready for Chris. Never merge.
 
 ## Dependencies and order
 
 - Phase 2 first. Phase 3 and Phase 4 depend on T003 and T004; they do not depend on each other. Phase 5 can start after T013 so the text matches the code.
-- Tests (T002, T005 to T007, T011, T012, T016, T017) are written and seen failing before their code tasks.
+- Tests (T002, T005 to T008, T011, T012, T016, T017) are written and seen failing before their code tasks.
 
 ## Parallel examples
 
-- After Phase 2: T005, T006, T007, T011 and T012 can all be written in parallel.
+- After Phase 2: T005 to T008, T011 and T012 can all be written in parallel.
 - Phase 5: T016 and T017 in parallel, then T018 to T021.
 
 ## Implementation strategy

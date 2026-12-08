@@ -114,7 +114,7 @@ The constitution, `CLAUDE.md`, the `visual-qa` skill, the tooling README and the
 
 - **SC-001**: A thread goes from a committed UI change to a pull request comment with a working recording link without any help from Chris, in under 10 minutes of its own work.
 - **SC-002**: Chris can watch every changed screen, mode and width from one link, with no download and no checkout.
-- **SC-003**: A push with a frontend change and a missing or stale recording is blocked locally in 100% of the test cases, and CI agrees with the local result on the same inputs.
+- **SC-003**: A push with a frontend change and a missing or stale recording is blocked locally in 100% of the test cases, and CI agrees with the local result on the same inputs, except that CI also requires the artifact link comment (see Clarifications).
 - **SC-004**: A search of the repository finds zero instructions or failure messages that send a thread to `--attach` or tell it to hand clips to Chris.
 - **SC-005**: The next UI pull request needs zero manual video uploads.
 
