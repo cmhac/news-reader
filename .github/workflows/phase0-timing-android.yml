@@ -30,6 +30,10 @@ jobs:
       - name: Build debug APK
         working-directory: docs/experiments/ci-timing/sample-app/android
         run: ./gradlew assembleDebug --no-daemon
+      - name: Free disk space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost
+          df -h /
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -37,7 +41,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Boot emulator, install, launch, screenshot
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 12
         with:
+          disk-size: 2048M
           api-level: 34
           arch: x86_64
           target: google_apis
