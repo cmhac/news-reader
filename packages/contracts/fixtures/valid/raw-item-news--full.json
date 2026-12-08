@@ -1,0 +1,9 @@
+{
+  "platform": "news",
+  "external_id": "g1",
+  "url": "https://news.example.test/a",
+  "title": "Headline",
+  "description": null,
+  "image_url": null,
+  "published_at": "2026-12-08T14:00:00Z"
+}

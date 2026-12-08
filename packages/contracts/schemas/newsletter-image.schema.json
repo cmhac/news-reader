@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/newsletter-image.schema.json",
+  "title": "NewsletterImage",
+  "x-version": "1.0.0",
+  "x-db": {
+    "table": "newsletter_images"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "owner_id", "storage_path", "content_type", "size_bytes"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "storage_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "content_id": {
+      "type": ["string", "null"],
+      "minLength": 0
+    },
+    "content_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

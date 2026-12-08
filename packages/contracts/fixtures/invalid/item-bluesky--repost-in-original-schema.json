@@ -1,0 +1,11 @@
+{
+  "external_id": "guid-1",
+  "url": "https://news.example.test/a",
+  "title": "Headline",
+  "first_seen_at": "2026-12-08T14:00:00Z",
+  "feed_time": "2026-12-08T14:00:00Z",
+  "platform": "bluesky",
+  "author_did": "did:plc:abcdefghijklmnop",
+  "author_handle": "writer.bsky.social",
+  "post_kind": "repost"
+}

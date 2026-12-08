@@ -1,0 +1,8 @@
+{
+  "fingerprint": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "service": "news",
+  "error_type": "ValueError",
+  "top_frame": "services/news/fetch.py:parse_feed",
+  "message": "bad feed",
+  "traceback": "Traceback..."
+}

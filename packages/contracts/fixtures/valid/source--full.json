@@ -1,0 +1,10 @@
+{
+  "slug": "example-news",
+  "name": "Example News",
+  "homepage_url": "https://news.example.test/",
+  "domain": "news.example.test",
+  "paywalled": true,
+  "id": "11111111-1111-4111-8111-111111111111",
+  "active": true,
+  "created_at": "2026-12-08T14:00:00Z"
+}

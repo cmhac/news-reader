@@ -38,7 +38,7 @@ describe('lefthook.yml', () => {
         'python types',
         'python tests and coverage',
         'tooling tests and coverage',
-        'contracts drift',
+        'contracts (drift, fixtures, versions)',
       ]),
     );
   });

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/platform.schema.json",
+  "title": "Platform",
+  "x-version": "1.0.0",
+  "type": "string",
+  "enum": ["news", "newsletter", "bluesky"]
+}

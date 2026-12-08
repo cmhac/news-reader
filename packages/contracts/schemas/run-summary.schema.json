@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/run-summary.schema.json",
+  "title": "RunSummary",
+  "x-version": "1.0.0",
+  "description": "What a worker reports when a run finishes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items_seen", "items_written", "error_summary"],
+  "properties": {
+    "items_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items_written": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error_summary": {
+      "type": ["string", "null"],
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
+}

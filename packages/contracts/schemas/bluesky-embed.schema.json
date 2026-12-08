@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/bluesky-embed.schema.json",
+  "title": "BlueskyEmbed",
+  "x-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "uri"],
+  "properties": {
+    "kind": {
+      "$ref": "embed-kind.schema.json"
+    },
+    "uri": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "thumb_url": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^https?://\\S+$"
+    }
+  }
+}

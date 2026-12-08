@@ -1,0 +1,8 @@
+{
+  "platform": "newsletter",
+  "external_id": "m1",
+  "url": "https://news.example.test/n",
+  "title": "Subject",
+  "sender_address": "nope",
+  "html": "<p>x</p>"
+}

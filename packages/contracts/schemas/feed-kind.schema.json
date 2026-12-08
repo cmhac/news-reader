@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/feed-kind.schema.json",
+  "title": "FeedKind",
+  "x-version": "1.0.0",
+  "type": "string",
+  "enum": ["rss", "atom", "sitemap", "api"]
+}

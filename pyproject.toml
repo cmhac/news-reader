@@ -2,7 +2,7 @@
 name = "news-reader"
 version = "0.0.0"
 requires-python = ">=3.11"
-dependencies = ["py-smoke"]
+dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core"]
 
 [dependency-groups]
 dev = [
@@ -11,6 +11,7 @@ dev = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "diff-cover==12.0.0",
+  "datamodel-code-generator==0.108.0",
 ]
 
 [tool.uv]
@@ -18,12 +19,14 @@ package = false
 
 [tool.uv.sources]
 py-smoke = { workspace = true }
+news-reader-contracts = { workspace = true }
+news-reader-worker-core = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/py-smoke"]
+members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core"]
 
 [tool.ruff]
-extend-exclude = [".specify", ".claude", "node_modules"]
+extend-exclude = [".specify", ".claude", "node_modules", "**/generated"]
 line-length = 100
 target-version = "py311"
 
@@ -35,3 +38,7 @@ testpaths = ["packages"]
 
 [tool.coverage.run]
 branch = true
+omit = ["**/generated/**"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", ": \\.\\.\\.$"]

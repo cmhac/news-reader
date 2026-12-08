@@ -108,13 +108,15 @@ pre-commit:
         --fix "New and changed lines need 100% coverage; the floor only rises."
         -- pnpm gate packages --kind py --step test
       stage_fixed: true
-    - name: contracts drift
+    - name: contracts (drift, fixtures, versions)
       glob: {{scope:contracts}}
       run: >-
-        pnpm gate run --name "Contracts type drift"
-        --reproduce "sh -c 'test ! -d packages/contracts'"
-        --fix "The data-contract feature must replace this job with a real regenerate-and-diff check."
-        -- sh -c 'test ! -d packages/contracts'
+        pnpm gate run --name "Data contract: generated types, redefinitions, fixtures, versions"
+        --reproduce "pnpm gate contracts --check"
+        --fix "Run pnpm gate contracts --write after a schema change and commit the generated files."
+        --fix "Raise x-version and packages/contracts/VERSION when a schema changes."
+        --do-not "edit a generated file by hand or redefine a contract type"
+        -- pnpm gate contracts --check
 
 pre-push:
   parallel: false

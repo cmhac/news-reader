@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/item.schema.json",
+  "title": "Item",
+  "x-version": "1.0.0",
+  "description": "Any item, discriminated by platform.",
+  "oneOf": [
+    {
+      "$ref": "item-news.schema.json"
+    },
+    {
+      "$ref": "item-newsletter.schema.json"
+    },
+    {
+      "$ref": "item-bluesky.schema.json"
+    },
+    {
+      "$ref": "item-bluesky-repost.schema.json"
+    }
+  ]
+}

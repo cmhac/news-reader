@@ -13,3 +13,5 @@ lefthook.yml
 tooling/lefthook.template.yml
 tooling/tests/fixtures/render.schema.json
 docs/setup/manual-setup.md
+**/generated
+.contracts-results

@@ -16,6 +16,7 @@ Gate scripts for the monorepo. Run any of them with `pnpm gate <name>` from the 
 | `push-guard`                                    | Rejects non-fast-forward pushes to `main` (reads pushed refs on stdin)                                        |
 | `spec-check`                                    | UI impact field per spec; Spec Kit git extension and hook present; branch named `NNN-slug` for a changed spec |
 | `feature-context`                               | Prints the current feature, folder, spec, contract version and PR checks                                      |
+| `contracts [--write\|--check] [--base REF]`     | Regenerates and diffs the contract types; checks schemas, redefinitions, cross-language fixtures and versions |
 | `selftest`                                      | Proves each broken change is rejected                                                                         |
 | `secrets --staged\|--all\|--paths P...`         | Fails on committed secret values, key blocks and token shapes; never prints the value                         |
 | `deploy-config [--write-docs]`                  | Env names, manual-setup page, render.yaml, Vercel and workflow rules                                          |

@@ -124,3 +124,13 @@ Each entry gives the decision, why, and what was rejected. Items marked **verify
 
 - **Decision**: `supabase/seed/seed.sql` creates two fake readers (fixed UUIDs, `@example.test` emails), a few fake outlets and feeds, items for each platform, follows and one sender per status. No real outlets, publisher URLs or credentials. The pgTAP tests do not depend on the seed; they create their own rows inside a transaction.
 - **Why**: Later features need data to code against; real outlets are loaded by the admin command.
+
+## Verified (task T001, 2026-12-08)
+
+| Ref | Fact | Result |
+| --- | --- | --- |
+| R2 | datamodel-code-generator 0.108.0 and json-schema-to-typescript 16.0.0 turn a `oneOf` of `$ref`ed per-platform schemas (`platform` as `const`) into a union (`RootModel[A \| B]` and `A \| B`) | Confirmed; module names derive from schema file names (`item.schema.json` becomes `item_schema.py`) |
+| R3 | `--disable-timestamp` exists in 0.108.0; two runs give byte-identical output; the output directory must be separate from the input directory | Confirmed; use `--formatters black isort` explicitly (default formatters are deprecated) |
+| R4 | Mapping of `format`, `pattern`, `additionalProperties` | `additionalProperties: false` becomes `extra='forbid'`, `format: uri` becomes `AnyUrl`, `format: date-time` becomes `AwareDatetime`; remaining differences are found by the fixtures (T021 to T024) |
+| R11 | `vault.create_secret` from a security-definer function with `search_path = ''` | Works on the local stack (Postgres 17.12, `supabase_vault` enabled); the stored `vault.secrets.secret` differs from the plain text, and `vault.decrypted_secrets` decrypts it |
+| R12 | Direct SQL delete of `storage.objects` | Blocked: "Direct deletion from storage tables is not allowed. Use the Storage API instead." So the `storage_cleanup` queue stays in the contract |

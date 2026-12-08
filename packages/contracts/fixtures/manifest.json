@@ -1,0 +1,962 @@
+[
+  {
+    "file": "invalid/bluesky-account--bad-did.json",
+    "schema": "bluesky-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-account--missing-handle.json",
+    "schema": "bluesky-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-embed--bad-kind.json",
+    "schema": "bluesky-embed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-embed--missing-kind.json",
+    "schema": "bluesky-embed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-follow--negative-failures.json",
+    "schema": "bluesky-follow",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-follow--non-http-avatar.json",
+    "schema": "bluesky-follow",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/bluesky-follow--selected-not-boolean.json",
+    "schema": "bluesky-follow",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/embed-kind--not-a-string.json",
+    "schema": "embed-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/embed-kind--unknown-value.json",
+    "schema": "embed-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-kind--not-a-string.json",
+    "schema": "enrichment-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-kind--unknown-value.json",
+    "schema": "enrichment-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-queue-entry--bad-status.json",
+    "schema": "enrichment-queue-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-queue-entry--missing-domain.json",
+    "schema": "enrichment-queue-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-queue-entry--negative-attempts.json",
+    "schema": "enrichment-queue-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-status--not-a-string.json",
+    "schema": "enrichment-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/enrichment-status--unknown-value.json",
+    "schema": "enrichment-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/error-triage-status--not-a-string.json",
+    "schema": "error-triage-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/error-triage-status--unknown-value.json",
+    "schema": "error-triage-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--bad-kind.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--bad-time.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--missing-url.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--negative-failures.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--poll-too-fast.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-leap-second.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-lowercase-z.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-month-13.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-space-separator.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-unix-string.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--time-without-zone.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed--uuid-without-hyphens.json",
+    "schema": "feed",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--empty-item.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--is-read-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--missing-read-state.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-kind--not-a-string.json",
+    "schema": "feed-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-kind--unknown-value.json",
+    "schema": "feed-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run--bad-http-status.json",
+    "schema": "feed-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run--bad-status.json",
+    "schema": "feed-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run--missing-feed.json",
+    "schema": "feed-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run--negative-latency.json",
+    "schema": "feed-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run-status--not-a-string.json",
+    "schema": "feed-run-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-run-status--unknown-value.json",
+    "schema": "feed-run-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/gmail-account--bad-email.json",
+    "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/gmail-account--missing-email.json",
+    "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/google-token--missing-vault-id.json",
+    "schema": "google-token",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/google-token--no-scopes.json",
+    "schema": "google-token",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/google-token--token-field-not-allowed.json",
+    "schema": "google-token",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item--empty.json",
+    "schema": "item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item--newsletter-without-owner.json",
+    "schema": "item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item--repost-without-reposter.json",
+    "schema": "item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item--unknown-platform.json",
+    "schema": "item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--bad-did.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--embed-missing-uri.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--missing-author-did.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--reply.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--repost-in-original-schema.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky--reposter-on-original.json",
+    "schema": "item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky-repost--missing-reposter-did.json",
+    "schema": "item-bluesky-repost",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky-repost--missing-reposter-handle.json",
+    "schema": "item-bluesky-repost",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-bluesky-repost--wrong-kind.json",
+    "schema": "item-bluesky-repost",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--date-without-time.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--description-too-long.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--empty-title.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--has-bluesky-field.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--has-owner.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--missing-source.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--non-http-url.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--title-too-long.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-news--wrong-platform.json",
+    "schema": "item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-newsletter--has-source.json",
+    "schema": "item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-newsletter--missing-owner.json",
+    "schema": "item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-newsletter--missing-sender.json",
+    "schema": "item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-body--empty-html.json",
+    "schema": "newsletter-body",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-body--negative-size.json",
+    "schema": "newsletter-body",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-image--missing-path.json",
+    "schema": "newsletter-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-image--size-not-integer.json",
+    "schema": "newsletter-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-sender--bad-address.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-sender--bad-detected-as.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-sender--bad-status.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--bad-triage-status.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--message-too-long.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--short-fingerprint.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--traceback-too-long.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--uppercase-fingerprint.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/pipeline-error--zero-occurrences.json",
+    "schema": "pipeline-error",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/platform--not-a-string.json",
+    "schema": "platform",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/platform--unknown-value.json",
+    "schema": "platform",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/post-kind--not-a-string.json",
+    "schema": "post-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/post-kind--unknown-value.json",
+    "schema": "post-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item--has-id.json",
+    "schema": "raw-item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item--unknown-platform.json",
+    "schema": "raw-item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-bluesky--missing-kind.json",
+    "schema": "raw-item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-bluesky--reply.json",
+    "schema": "raw-item-bluesky",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-news--has-pipeline-time.json",
+    "schema": "raw-item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-news--missing-title.json",
+    "schema": "raw-item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-news--wrong-platform.json",
+    "schema": "raw-item-news",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-newsletter--bad-sender.json",
+    "schema": "raw-item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/raw-item-newsletter--missing-html.json",
+    "schema": "raw-item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-item-state--bad-time.json",
+    "schema": "reader-item-state",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-settings--bad-theme.json",
+    "schema": "reader-settings",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-settings--missing-theme.json",
+    "schema": "reader-settings",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-source--extra-property.json",
+    "schema": "reader-source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-source--missing-source.json",
+    "schema": "reader-source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/run-summary--missing-fields.json",
+    "schema": "run-summary",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/run-summary--negative-count.json",
+    "schema": "run-summary",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/sender-detected-as--not-a-string.json",
+    "schema": "sender-detected-as",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/sender-detected-as--unknown-value.json",
+    "schema": "sender-detected-as",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/sender-status--not-a-string.json",
+    "schema": "sender-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/sender-status--unknown-value.json",
+    "schema": "sender-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/service--not-a-string.json",
+    "schema": "service",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/service--unknown-value.json",
+    "schema": "service",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--bad-slug.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--bad-uuid.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--extra-property.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--missing-slug.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--non-http-url.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source--paywalled-not-boolean.json",
+    "schema": "source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/storage-cleanup-entry--empty-bucket.json",
+    "schema": "storage-cleanup-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/storage-cleanup-entry--missing-path.json",
+    "schema": "storage-cleanup-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/theme--not-a-string.json",
+    "schema": "theme",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/theme--unknown-value.json",
+    "schema": "theme",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/worker-run--bad-service.json",
+    "schema": "worker-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/worker-run--missing-instance.json",
+    "schema": "worker-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/worker-run--negative-count.json",
+    "schema": "worker-run",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/worker-run-status--not-a-string.json",
+    "schema": "worker-run-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/worker-run-status--unknown-value.json",
+    "schema": "worker-run-status",
+    "expect": "invalid"
+  },
+  {
+    "file": "valid/bluesky-account--full.json",
+    "schema": "bluesky-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/bluesky-account--minimal.json",
+    "schema": "bluesky-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/bluesky-embed.json",
+    "schema": "bluesky-embed",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/bluesky-follow--full.json",
+    "schema": "bluesky-follow",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/bluesky-follow--minimal.json",
+    "schema": "bluesky-follow",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/embed-kind.json",
+    "schema": "embed-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/enrichment-kind.json",
+    "schema": "enrichment-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/enrichment-queue-entry--full.json",
+    "schema": "enrichment-queue-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/enrichment-queue-entry--minimal.json",
+    "schema": "enrichment-queue-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/enrichment-status.json",
+    "schema": "enrichment-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/error-triage-status.json",
+    "schema": "error-triage-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed--full.json",
+    "schema": "feed",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed--minimal.json",
+    "schema": "feed",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed--time-fraction.json",
+    "schema": "feed",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed--time-offset.json",
+    "schema": "feed",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--read.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-kind.json",
+    "schema": "feed-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-run--full.json",
+    "schema": "feed-run",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-run--minimal.json",
+    "schema": "feed-run",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-run-status.json",
+    "schema": "feed-run-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/gmail-account--full.json",
+    "schema": "gmail-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/gmail-account--minimal.json",
+    "schema": "gmail-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/google-token.json",
+    "schema": "google-token",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item--bluesky-repost.json",
+    "schema": "item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item--bluesky.json",
+    "schema": "item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item--news.json",
+    "schema": "item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item--newsletter.json",
+    "schema": "item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-bluesky--original.json",
+    "schema": "item-bluesky",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-bluesky--quote-with-embed.json",
+    "schema": "item-bluesky",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-bluesky-repost--repost.json",
+    "schema": "item-bluesky-repost",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-news--full.json",
+    "schema": "item-news",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-news--minimal.json",
+    "schema": "item-news",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-newsletter--minimal.json",
+    "schema": "item-newsletter",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-body.json",
+    "schema": "newsletter-body",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-image--full.json",
+    "schema": "newsletter-image",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-image--minimal.json",
+    "schema": "newsletter-image",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-sender--full.json",
+    "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-sender--minimal.json",
+    "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/pipeline-error--full.json",
+    "schema": "pipeline-error",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/pipeline-error--minimal.json",
+    "schema": "pipeline-error",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/platform.json",
+    "schema": "platform",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/post-kind.json",
+    "schema": "post-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item--bluesky.json",
+    "schema": "raw-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item--news.json",
+    "schema": "raw-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item--newsletter.json",
+    "schema": "raw-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item-bluesky--original.json",
+    "schema": "raw-item-bluesky",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item-bluesky--repost.json",
+    "schema": "raw-item-bluesky",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item-news--full.json",
+    "schema": "raw-item-news",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item-news--minimal.json",
+    "schema": "raw-item-news",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/raw-item-newsletter.json",
+    "schema": "raw-item-newsletter",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-item-state--with-time.json",
+    "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-item-state.json",
+    "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-settings.json",
+    "schema": "reader-settings",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-source.json",
+    "schema": "reader-source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/run-summary.json",
+    "schema": "run-summary",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/sender-detected-as.json",
+    "schema": "sender-detected-as",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/sender-status.json",
+    "schema": "sender-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/service.json",
+    "schema": "service",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source--full.json",
+    "schema": "source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source--minimal.json",
+    "schema": "source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/storage-cleanup-entry--full.json",
+    "schema": "storage-cleanup-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/storage-cleanup-entry--minimal.json",
+    "schema": "storage-cleanup-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/theme.json",
+    "schema": "theme",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/worker-run--full.json",
+    "schema": "worker-run",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/worker-run--minimal.json",
+    "schema": "worker-run",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/worker-run-status.json",
+    "schema": "worker-run-status",
+    "expect": "valid"
+  }
+]
