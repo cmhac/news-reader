@@ -1,6 +1,6 @@
 # Phase 0 experiment results (spec 005)
 
-Status: **in progress.** Experiments 1 and 3 are written up below as far as a cloud thread can take them. Experiment 2 (iOS and Android CI timing and cost) waits for Chris's approval of the spec because it spends GitHub Actions credit.
+Status: **complete except two checks that only Chris can do:** the observed video upload cap (experiment 3) and reading the GitHub billing page (experiment 2).
 
 Written 2026-12-08 from a cloud project thread.
 
@@ -29,7 +29,51 @@ Evidence: scratch artifact https://claude.ai/artifact/ThV75W8YZNFzTLYZ9gYFdy (pr
 
 ## 2. iOS and Android CI timing and cost
 
-Not run yet. Planned method is in `specs/005-phase0-experiments/spec.md` (User Story 2), capped at $3 of the $12 credit.
+**Short answer: on a tiny sample app an iOS job took about 2 minutes and an Android job about 5, far under the plan's 20-minute iOS guess. The sample has no real UI tests, so treat these as the floor, not the estimate. Billing could not be read from a thread, so the dollar figures are computed from GitHub's published price and need one check against Chris's billing page.**
+
+**Method.** A throwaway Capacitor 9.1.1 app (one static page, no framework) lives in `docs/experiments/ci-timing/sample-app/`. Two temporary workflows (copies in `docs/experiments/ci-timing/workflows/`, removed from `.github/workflows/` before merge) generated the native project in CI with `cap add`, built it, booted a simulator or emulator, installed and launched the app, and took a screenshot. They ran on `macos-15` and `ubuntu-24.04` runners. Durations come from the GitHub Actions jobs API (step start and end times), so the table is exact to the second.
+
+| Run       | Job          | Result | Total | Build          | Boot, install, launch, screenshot | Link                                                                 |
+| --------- | ------------ | ------ | ----- | -------------- | --------------------------------- | -------------------------------------------------------------------- |
+| iOS 1     | macos-15     | passed | 109 s | 27 s           | 63 s                              | [run](https://github.com/cmhac/news-reader/actions/runs/47970539625) |
+| iOS 2     | macos-15     | passed | 128 s | 28 s           | 79 s                              | [run](https://github.com/cmhac/news-reader/actions/runs/47971245219) |
+| iOS 3     | macos-15     | passed | 119 s | 32 s           | 65 s                              | [run](https://github.com/cmhac/news-reader/actions/runs/47971282639) |
+| Android 3 | ubuntu-24.04 | passed | 302 s | 116 s (Gradle) | 145 s (+17 s freeing disk)        | [run](https://github.com/cmhac/news-reader/actions/runs/47972039628) |
+| Android 4 | ubuntu-24.04 | passed | 260 s | 97 s           | 141 s (+12 s)                     | [run](https://github.com/cmhac/news-reader/actions/runs/47972874148) |
+| Android 5 | ubuntu-24.04 | passed | 298 s | 141 s          | 135 s (+10 s)                     | [run](https://github.com/cmhac/news-reader/actions/runs/47972912079) |
+
+Setup (checkout, Node, `npm ci`, `cap add`) was under 15 seconds on both. Runner queue time was 1 to 3 seconds in every run. All runs were cold: no Gradle, npm or Xcode cache was configured, so a cached run would be somewhat faster on Android.
+
+**Two failed runs, both billed and both useful**
+
+- [Android 1](https://github.com/cmhac/news-reader/actions/runs/47968857846) failed after 13 s: **Capacitor CLI 9.1.1 requires Node 24 or newer** ("The Capacitor CLI requires NodeJS >=24.0.0"). Anything in this repo that runs `cap` (native-shells feature, CI) needs Node 24.
+- [Android 2](https://github.com/cmhac/news-reader/actions/runs/47969124928) failed after 831 s: the emulator refused to start with "Not enough space to create userdata partition. Available: 5946 MB, need 7373 MB", then the action waited 11 minutes for a device that never came. A thread can't cancel runs (the API returns 403), so a stuck job runs to its timeout. Fix used: delete the preinstalled .NET and Haskell toolchains (about 15 s), set `disk-size: 2048M`, and put `timeout-minutes: 12` on the emulator step.
+
+**Cost.** GitHub's billing docs say Free includes $12 a month in compute, expressed in dollars, with macOS standard runners at $0.062 a minute and Linux 2-core at $0.006 ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions), checked 2026-12-08). The docs page does not state how job time is rounded; I assumed each job rounds up to a whole minute, as GitHub has long done. The runs' `timing` endpoint returned 0 billable milliseconds for this private repository, so it can't confirm billing, and the billing API is blocked for threads. **Chris: please open Settings, Billing and plans, Usage and check that this thread's macOS runs show about 7 minutes in total (3 jobs, 2 to 3 minutes each) and under $0.50.** That will confirm the rounding and that $12 is the live allowance.
+
+| Job            | Measured     | Billed minutes (rounded up) | Cost per run   |
+| -------------- | ------------ | --------------------------- | -------------- |
+| iOS sample     | 109 to 128 s | 2 to 3                      | $0.12 to $0.19 |
+| Android sample | 260 to 302 s | 5 to 6                      | $0.03 to $0.04 |
+
+This feature's own spend, including failures: the three iOS runs (about $0.5 at most), the Android runs (about $0.25), well under the $3 cap.
+
+**What the sample leaves out.** The real client is bigger than one static page. It adds the web build, a larger Xcode and Gradle build, the Appium or WebdriverIO session, and the key-flow tests with screenshots. The plan's 20 minutes is plausible for that, but this experiment does not measure it. To turn the sample into an estimate, the table below shows monthly iOS cost per job length and policy, at $0.062 a minute (the Android and Electron jobs on Linux add cents).
+
+| iOS job length        | Decided policy (about 12 runs: weekly main, labeled PRs, release tags) | Nightly (30 runs) | Every client PR (about 40 runs) |
+| --------------------- | ---------------------------------------------------------------------- | ----------------- | ------------------------------- |
+| 3 min (sample)        | $2.2                                                                   | $5.6              | $7.4                            |
+| 10 min                | $7.4                                                                   | $18.6             | $24.8                           |
+| 20 min (plan's guess) | $14.9                                                                  | $37.2             | $49.6                           |
+
+The run counts per policy are my assumptions, not measurements. The decided policy fits inside $12 up to roughly 16 minutes a job; nightly stays inside it only below about 6 minutes; iOS on every PR fits only if jobs stay under about 5 minutes.
+
+**What to change**
+
+- Plan, Native shell tests, "Cost decides where iOS runs": replace "The 20 minutes is a guess" with the measured sample times above and say the real job still has to be measured when native-shells lands, using this workflow as the template. The decided policy stands.
+- Plan and native-shells feature: pin Node 24 for any job that runs the Capacitor CLI.
+- CI feature (002) and native-shells: copy the Android emulator fixes (free disk, small `disk-size`, 12-minute step timeout); the iOS job needs no special setup beyond `cap add ios` and `xcodebuild` with `CODE_SIGNING_ALLOWED=NO`.
+- Add a step to the native-shells spec to record the real iOS job time in its first run and compare it with the table.
 
 ## 3. GitHub's video upload cap, and how recordings reach pull requests
 
@@ -56,4 +100,12 @@ Check the file sizes with `ls -l` first; adjust `-t` so one is just under 10 MB 
 
 ## Summary of changes for other features
 
-(To be completed when experiment 2 is done.)
+| Result                                               | Target                                                           | Change                                                                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Threads can make and export Design artifacts         | `design-mockups` skill (003), plan "Unverified" paragraph        | Replace the fallback with the working steps in experiment 1; keep Chris's approval at the spec gate |
+| Threads can't post video to PRs                      | `CLAUDE.md` rule, `visual-qa` skill (003), recording check (002) | Thread saves the clips and Chris attaches them; accept a CI-artifact link                           |
+| Video cap is 10 MB on free plans per GitHub docs     | Plan, UI recordings                                              | Keep the split rule; confirm with the test in experiment 3                                          |
+| iOS about 2 min, Android about 5 min on a sample app | Plan, Native shell tests                                         | Replace the guess with measurements; re-measure with the real app                                   |
+| Capacitor CLI needs Node 24                          | native-shells, CI (002)                                          | Pin Node 24                                                                                         |
+| Android emulator needs disk freed and a step timeout | CI (002), native-shells                                          | Copy the workflow fixes                                                                             |
+| Threads can't cancel workflow runs or read billing   | `CLAUDE.md`                                                      | Say so; set `timeout-minutes` on every job                                                          |
