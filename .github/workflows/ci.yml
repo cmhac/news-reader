@@ -24,6 +24,9 @@ jobs:
   scopes:
     name: Which scopes changed
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists a pull request's files through the API
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       workers: ${{ steps.filter.outputs.workers }}

@@ -2,7 +2,7 @@
 
 | Workflow | Triggers | Token permissions | Secrets |
 | --- | --- | --- | --- |
-| ci.yml | `pull_request` to main; `push` to main | `contents: read` | none |
+| ci.yml | `pull_request` to main; `push` to main | `contents: read`; the scopes job also `pull-requests: read` (paths-filter lists PR files through the API) | none |
 | main-integrity.yml | `push` to main | `contents: read`, `issues: write`, `pull-requests: read` | none |
 | merge-audit.yml | `pull_request` types `closed` (job runs only if merged) | `contents: read`, `pull-requests: write`, `issues: write`, `checks: read` | none |
 
