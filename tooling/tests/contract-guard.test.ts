@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   featureSlug,
   GUARDED,
+  ONE_OFF_EXCEPTIONS,
   main,
   mayEditContract,
   parseArgs,
@@ -29,6 +30,23 @@ describe('mayEditContract', () => {
     expect(mayEditContract('014-contract-update-notes')).toBe(false);
     expect(mayEditContract('008-worker-core')).toBe(false);
     expect(mayEditContract('main')).toBe(false);
+  });
+});
+
+describe('one-off exceptions', () => {
+  it('holds only the branch Chris allowed on Dec 9, 2026', () => {
+    expect(ONE_OFF_EXCEPTIONS).toEqual(['018-bluesky-news-ingest']);
+  });
+  it('lets that branch edit the contract, with or without a namespace', () => {
+    expect(mayEditContract('018-bluesky-news-ingest')).toBe(true);
+    expect(mayEditContract('claude/018-bluesky-news-ingest')).toBe(true);
+    expect(violations('018-bluesky-news-ingest', ['supabase/migrations/x.sql'])).toEqual([]);
+  });
+  it('does not widen to similar names', () => {
+    expect(mayEditContract('018-bluesky-news-ingest-2')).toBe(false);
+    expect(mayEditContract('019-bluesky-news-ingest')).toBe(false);
+    expect(mayEditContract('018-other')).toBe(false);
+    expect(mayEditContract('bluesky-news-ingest')).toBe(false);
   });
 });
 
