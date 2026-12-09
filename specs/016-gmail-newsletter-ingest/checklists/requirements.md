@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Open questions for /speckit-clarify: how Chris approves senders today, whether attached images are stored, size limit, approval backfill.
+- Clarify session 2026-12-09: sender approval answered by Chris; attached-image storage taken as the recommended default, pending his confirmation.

@@ -10,6 +10,13 @@
 
 **Input**: User description: "Gmail newsletter ingest worker, built on worker-core and run as a Render cron job every 10 minutes. For each reader with a connected Gmail account it reads new mail with the stored read-only credential (spec 015), finds newsletter candidates, records their senders, and turns mail from approved senders into newsletter items with their HTML. First connect imports the last 30 days. Mail from senders the reader has not approved, and email that is not a newsletter, is never stored. No retention period. Remote images are not loaded by the worker; they stay hidden until the reader allows them. Goal for today: one real run on Chris's own Gmail."
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: How does Chris approve newsletter senders for today's test run? → A: A plain command, run by the thread on Chris's say-so (Chris chose this on Dec 9). No new screen; the designed sender screens come later.
+- Q: Are images attached to the email stored? → A: Yes, for that reader only; remote images are never downloaded. Not yet confirmed by Chris, taken as the recommended default and open to change in review.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Newsletters from approved senders appear as items (Priority: P1)
