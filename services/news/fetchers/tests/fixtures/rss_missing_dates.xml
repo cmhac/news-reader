@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<rss version="2.0"><channel><title>D</title><link>https://news.example.test/</link>
+<item><title>No date</title><link>https://news.example.test/d1</link></item>
+<item><title>Bad date</title><link>https://news.example.test/d2</link><pubDate>sometime last week</pubDate></item>
+<item><title>Far future</title><link>https://news.example.test/d3</link><pubDate>Wed, 08 Dec 2032 10:00:00 GMT</pubDate></item>
+<item><title>Clock skew</title><link>https://news.example.test/d4</link><pubDate>Wed, 09 Dec 2026 12:30:00 GMT</pubDate></item>
+</channel></rss>

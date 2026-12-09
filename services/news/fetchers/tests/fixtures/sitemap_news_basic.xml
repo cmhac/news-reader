@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-1/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T01:15:00Z</news:publication_date>
+      <news:title>Story 1: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-2/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T02:15:00Z</news:publication_date>
+      <news:title>Story 2: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/2.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-3/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T03:15:00Z</news:publication_date>
+      <news:title>Story 3: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-4/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T04:15:00Z</news:publication_date>
+      <news:title>Story 4: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/4.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-5/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T05:15:00Z</news:publication_date>
+      <news:title>Story 5: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-6/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T06:15:00Z</news:publication_date>
+      <news:title>Story 6: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/6.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-7/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T07:15:00Z</news:publication_date>
+      <news:title>Story 7: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-8/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T08:15:00Z</news:publication_date>
+      <news:title>Story 8: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/8.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-9/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T09:15:00Z</news:publication_date>
+      <news:title>Story 9: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-10/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T10:15:00Z</news:publication_date>
+      <news:title>Story 10: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/10.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-11/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T11:15:00Z</news:publication_date>
+      <news:title>Story 11: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-12/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T12:15:00Z</news:publication_date>
+      <news:title>Story 12: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/12.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-13/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T13:15:00Z</news:publication_date>
+      <news:title>Story 13: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-14/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T14:15:00Z</news:publication_date>
+      <news:title>Story 14: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/14.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-15/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T15:15:00Z</news:publication_date>
+      <news:title>Story 15: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-16/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T16:15:00Z</news:publication_date>
+      <news:title>Story 16: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/16.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-17/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T17:15:00Z</news:publication_date>
+      <news:title>Story 17: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-18/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T18:15:00Z</news:publication_date>
+      <news:title>Story 18: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/18.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-19/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T19:15:00Z</news:publication_date>
+      <news:title>Story 19: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    
+  </url>
+  <url>
+    <loc>https://news.example.test/2026/12/08/story-20/?utm_source=sitemap</loc>
+    <lastmod>2026-12-08T12:00:00Z</lastmod>
+    <news:news>
+      <news:publication><news:name>Example News</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T20:15:00Z</news:publication_date>
+      <news:title>Story 20: Council &amp; mayor agree budget</news:title>
+    </news:news>
+    <image:image><image:loc>https://img.example.test/20.jpg</image:loc></image:image>
+  </url>
+</urlset>

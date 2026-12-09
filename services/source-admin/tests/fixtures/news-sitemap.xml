@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+<url><loc>https://example.com/n1</loc><news:news><news:publication><news:name>Ex</news:name></news:publication><news:publication_date>2026-12-08T11:00:00+00:00</news:publication_date><news:title>News one</news:title></news:news></url>
+<url><loc>https://example.com/n2</loc><lastmod>2026-12-07T10:00:00Z</lastmod><news:news><news:title>News two</news:title></news:news></url>
+<url><loc>https://example.com/n3</loc><news:news><news:publication_date>2026-12-08T11:00:00Z</news:publication_date></news:news></url>
+</urlset>
