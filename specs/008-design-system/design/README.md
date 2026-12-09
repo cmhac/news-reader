@@ -13,3 +13,7 @@ Reference artifact: [F "Kinds"](https://claude.ai/artifact/Qrouq6YTunuy2aFJWJMAE
 | E-ink, e-reader portrait: Pure black and white | [F "Kinds"](https://claude.ai/artifact/Qrouq6YTunuy2aFJWJMAEi) | [png/Ereader-portrait.png](png/Ereader-portrait.png) | Dec 9: no detail page, no boxed newsletter, "Bluesky" label, image approval prompt | None |
 | E-ink, e-reader landscape: Pure black and white | [F "Kinds"](https://claude.ai/artifact/Qrouq6YTunuy2aFJWJMAEi) | [png/Ereader-landscape.png](png/Ereader-landscape.png) | Dec 9: no detail page, no boxed newsletter, "Bluesky" label, image approval prompt | None |
 | Accent options: Cobalt (chosen), forest green, raspberry, ink only | [F "Kinds"](https://claude.ai/artifact/Qrouq6YTunuy2aFJWJMAEi) | [png/Accents.png](png/Accents.png) | Dec 9: no detail page, no boxed newsletter, "Bluesky" label, image approval prompt | None |
+
+## Source of truth after implementation
+
+`packages/ui` (`@news-reader/ui`) now implements these boards. Where a board and the built components differ, the built components win: see the snapshot pages at `/__ui/<name>?mode=light|dark|eink` and `specs/008-design-system/visual-qa/report.json`. The boards stay as the approved reference for the direction.
