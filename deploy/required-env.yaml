@@ -9,7 +9,7 @@ variables:
     environments: [dev]
     phase: 0
     example_in: []
-    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only (Supabase, Account, Access Tokens), with Database read-write and Connection Pooling read (migrations), Migrations read-write, API keys read and Auth Config read-write; see the dev deploy section below.'
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only (Supabase, Account, Access Tokens), with Database read-write (migrations), Migrations read-write, API keys read and Auth Config read-write; see the dev deploy section below.'
     failure_if_missing: A dev run that needs it fails and names it.
   - name: SUPABASE_DB_PASSWORD_DEV
     kind: secret

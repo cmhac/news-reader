@@ -1,6 +1,8 @@
 export interface Target {
   name: string;
   projectRef: string;
+  /** The shared connection pooler host (IPv4), from the dashboard's Connect panel; public, not a secret. */
+  poolerHost: string;
   /** The scoped Supabase access token for this environment. */
   accessTokenSecret: string;
   /** Optional: only used when token-only database access is not available. */
@@ -15,6 +17,7 @@ const TARGETS: Record<string, Target> = {
     name: 'dev',
     // An identifier, not a secret: the dev project news-reader-dev.
     projectRef: 'qsbqhqliqrcvonscupyd',
+    poolerHost: 'aws-2-us-east-1.pooler.supabase.com',
     accessTokenSecret: 'SUPABASE_ACCESS_TOKEN_DEV',
     dbPasswordSecret: 'SUPABASE_DB_PASSWORD_DEV',
     googleIdSecret: 'GOOGLE_OAUTH_CLIENT_ID_DEV',
