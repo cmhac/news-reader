@@ -17,7 +17,7 @@ description: "Task list for dev deploy automation"
 
 ## Phase 1: Setup
 
-- [ ] T001 Run the three spikes from research.md and record each answer in `specs/017-auto-migrate-dev/research.md` under "Spike results": (a) does `supabase config validate`/`config diff` accept a `remotes` block in `supabase/config.jsonc` with CLI 3.5.0; (b) does `db push --remote --password` work against dev with the pinned CLI (use `--dry-run` only); (c) which fields the Render API returns for a blueprint's last sync (use the Render MCP `list_blueprints`/`get_blueprint`, read-only). If (a) fails, switch task T031 to the Management API fallback described in research.md R3.
+- [x] T001 Run the three spikes from research.md and record each answer in `specs/017-auto-migrate-dev/research.md` under "Spike results": (a) does `supabase config validate`/`config diff` accept a `remotes` block in `supabase/config.jsonc` with CLI 3.5.0; (b) does `db push --remote --password` work against dev with the pinned CLI (use `--dry-run` only); (c) which fields the Render API returns for a blueprint's last sync (use the Render MCP `list_blueprints`/`get_blueprint`, read-only). Result: (a) passed but `config push` would change 16 unmanaged settings, so T031 uses the Management API (see research.md spike results).
 - [ ] T002 [P] Add the three new secrets (`RENDER_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV`) to `deploy/required-env.yaml` and update `SUPABASE_*` failure text ("fails the run"); run `pnpm gate deploy-config --write-docs` so `docs/setup/manual-setup.md` regenerates.
 - [ ] T003 [P] Add `supabase/migrations/**`, `supabase/config.jsonc`, `render.yaml` and `services/source-admin/seed/**` to the `deploy` scope in `tooling/scopes.yaml`; run `pnpm gate ci-filters --write` and `pnpm gate lefthook --write`.
 
@@ -95,10 +95,10 @@ description: "Task list for dev deploy automation"
 
 **Independent Test**: change a redirect URL in the dev block and run; the summary shows the diff and dev matches.
 
-- [ ] T029 [P] [US7] Save `supabase config diff` fixtures (auth-only change, change touching api/db sections, no change, dashboard drift) in `tooling/tests/deploy/fixtures/auth/`.
-- [ ] T030 [US7] Write failing tests in `tooling/tests/deploy/auth.test.ts`: diff touching anything outside `auth` refuses to push; auth-only diff pushes with `--remote --yes`; no diff reports up to date without pushing; client id and secret masked and absent from summary; dashboard drift reported as overwritten; missing Google secret fails naming it.
-- [ ] T031 [US7] Implement `tooling/src/deploy/auth.ts` and the `deploy-dev auth` subcommand until T030 passes (or the Management API variant if T001(a) failed).
-- [ ] T032 [US7] Add the `remotes.dev` block (`project_id` qsbqhqliqrcvonscupyd; auth `site_url` = the dev Vercel URL, `additional_redirect_urls` with `/sign-in` per spec 015's runbook, Google provider enabled with `env(GOOGLE_OAUTH_CLIENT_ID_DEV)`-style references) to `supabase/config.jsonc`; confirm `supabase config validate` passes and local `supabase start` still works.
+- [ ] T029 [P] [US7] Save Management API `GET config/auth` fixtures (trimmed to the managed keys: matching, drifted site URL, Google disabled, secret null) in `tooling/tests/deploy/fixtures/auth/`.
+- [ ] T030 [US7] Write failing tests in `tooling/tests/deploy/auth.test.ts`: only keys declared in `remotes.dev.auth` are ever sent (a PATCH body test); no difference reports up to date without a PATCH; client id and secret masked and absent from summary; dashboard drift reported as overwritten; missing Google secret fails naming it.
+- [ ] T031 [US7] Implement `tooling/src/deploy/auth.ts` and the `deploy-dev auth` subcommand until T030 passes, using the Management API as decided by the T001 spike.
+- [ ] T032 [US7] Add the `remotes.dev` block (`project_id` qsbqhqliqrcvonscupyd; auth `site_url` = the dev app's stable Vercel address, `additional_redirect_urls` = that address plus `/sign-in` and `http://localhost:5173/sign-in` per the spec 015 runbook, manual linking on, Google enabled with `env(GOOGLE_OAUTH_CLIENT_ID_DEV)` and `env(GOOGLE_OAUTH_CLIENT_SECRET_DEV)` references) to `supabase/config.jsonc`; confirm `supabase config validate` passes and local `supabase start` still works.
 - [ ] T033 [US7] Add an `auth` job to `.github/workflows/deploy-dev.yml` (needs `changes`; passes the Google secrets as env under the names the config references; Supabase CLI pinned).
 
 ## Phase 10: Polish and verification
