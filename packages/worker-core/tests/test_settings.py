@@ -5,8 +5,8 @@ from news_reader_worker_core.settings import SettingsError, WorkerSettings
 
 BASE = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "service-secret",
-    "WORKER_CONTACT": "https://example.org/contact",
+    "SUPABASE_SECRET_KEY": "service-secret",
+    "POLLER_CONTACT": "https://example.org/contact",
 }
 
 
@@ -19,6 +19,7 @@ def test_defaults() -> None:
     assert s.fetch_timeout_seconds == 20
     assert s.min_host_interval_seconds == 1.0
     assert s.routine_enabled is False
+    assert s.user_agent_name == "NewsReaderBot/1.0"
     assert s.routine_url is None
     assert s.instance
 
@@ -32,8 +33,8 @@ def test_overrides_and_instance() -> None:
 
 def test_missing_required_names_all_variables_without_values() -> None:
     with pytest.raises(SettingsError) as info:
-        WorkerSettings.from_env({"SUPABASE_SERVICE_ROLE_KEY": "service-secret"})
-    assert info.value.names == ["SUPABASE_URL", "WORKER_CONTACT"]
+        WorkerSettings.from_env({"SUPABASE_SECRET_KEY": "service-secret"})
+    assert info.value.names == ["POLLER_CONTACT", "SUPABASE_URL"]
     assert "service-secret" not in str(info.value)
 
 
@@ -84,3 +85,10 @@ def test_from_env_defaults_to_process_environment(monkeypatch: pytest.MonkeyPatc
     for key, value in BASE.items():
         monkeypatch.setenv(key, value)
     assert WorkerSettings.from_env().supabase_url == "https://x.supabase.co"
+
+
+def test_user_agent_name_can_be_set() -> None:
+    assert (
+        WorkerSettings.from_env({**BASE, "POLLER_USER_AGENT": "MyBot/2"}).user_agent_name
+        == "MyBot/2"
+    )

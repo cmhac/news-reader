@@ -6,8 +6,8 @@ from news_reader_worker_core import SettingsError
 
 BASE = {
     "SUPABASE_URL": "https://x.supabase.co/",
-    "SUPABASE_SERVICE_ROLE_KEY": "key",
-    "WORKER_CONTACT": "ops@example.com",
+    "SUPABASE_SECRET_KEY": "key",
+    "POLLER_CONTACT": "ops@example.com",
 }
 
 

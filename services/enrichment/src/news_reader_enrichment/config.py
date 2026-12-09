@@ -29,7 +29,7 @@ class Settings:
 
     @property
     def full_user_agent(self) -> str:
-        return f"NewsReaderBot/1.0 (+{self.worker.user_agent_contact})"
+        return f"{self.worker.user_agent_name} (+{self.worker.user_agent_contact})"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Settings:

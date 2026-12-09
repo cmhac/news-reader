@@ -13,4 +13,4 @@ Public signatures each task implements and tests (names are stable; bodies are t
 - `process.process_entry(entry, deps) -> Outcome`
 - `run.drain(settings, deps) -> RunReport` (budget and batch limits, round-robin by domain)
 
-Environment variable names (values set by hand in Render, never in the repo): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WORKER_CONTACT`, optional `ENRICHMENT_MIN_DOMAIN_INTERVAL_SECONDS` (5), `WORKER_BATCH_SIZE` (50), `ENRICHMENT_TIME_BUDGET_SECONDS` (180), `ENRICHMENT_MAX_ATTEMPTS` (5). Settings come from worker-core's `WorkerSettings` plus these.
+Environment variable names (values set by hand in Render, never in the repo): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT`, optional `ENRICHMENT_MIN_DOMAIN_INTERVAL_SECONDS` (5), `WORKER_BATCH_SIZE` (50), `ENRICHMENT_TIME_BUDGET_SECONDS` (180), `ENRICHMENT_MAX_ATTEMPTS` (5). Settings come from worker-core's `WorkerSettings` plus these.

@@ -11,8 +11,8 @@ from news_reader_enrichment.config import Settings
 
 ENV = {
     "SUPABASE_URL": "https://x.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "KEY",
-    "WORKER_CONTACT": "a@b.c",
+    "SUPABASE_SECRET_KEY": "KEY",
+    "POLLER_CONTACT": "a@b.c",
 }
 RUN_ID = "11111111-1111-4111-8111-111111111111"
 ERROR_ROW = {
@@ -117,4 +117,4 @@ def test_invalid_configuration_exits_two_naming_variables_only(
 ) -> None:
     assert entry.main({"SUPABASE_URL": "https://x.co", "ENRICHMENT_MAX_ATTEMPTS": "secret?"}) == 2
     err = capsys.readouterr().err
-    assert "WORKER_CONTACT" in err and "ENRICHMENT_MAX_ATTEMPTS" in err and "secret?" not in err
+    assert "POLLER_CONTACT" in err and "ENRICHMENT_MAX_ATTEMPTS" in err and "secret?" not in err

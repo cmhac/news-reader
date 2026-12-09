@@ -49,8 +49,8 @@ def settings(**kw: float) -> Settings:
     base = Settings.from_env(
         {
             "SUPABASE_URL": "https://x",
-            "SUPABASE_SERVICE_ROLE_KEY": "k",
-            "WORKER_CONTACT": "a@b.c",
+            "SUPABASE_SECRET_KEY": "k",
+            "POLLER_CONTACT": "a@b.c",
         }
     )
     return replace(base, **kw)  # type: ignore[arg-type]

@@ -53,7 +53,7 @@ Paths are relative to the repository root. Service root: `services/enrichment/`.
 
 **Independent test**: Simulated timeout, 429 with Retry-After, 5xx, 404, non-HTML; check status, attempts and next attempt time.
 
-- [X] T013 [P] [US3] Write tests then implement `backoff.py` (`next_delay`, `parse_retry_after` for seconds and HTTP dates, 10 min doubling, 6 h cap, 24 h retry-after cap, give up at attempt 5) in `tests/test_backoff.py` and `src/news_reader_enrichment/backoff.py`
+- [X] T013 [P] [US3] Write tests then implement `backoff.py` (`next_delay`, `parse_retry_after` for seconds and HTTP dates, 10 min doubling, 6 h cap, 24 h retry-after cap, give up at attempt 5) in `tests/test_retry_delay.py` and `src/news_reader_enrichment/backoff.py`
 - [X] T014 [US3] Extend `process_entry` outcomes to `retry` and `give_up` and record the truncated error text, in `tests/test_process_failures.py` and `src/news_reader_enrichment/process.py`
 
 ## Phase 6: User Story 4 - Bounded, safe, observable runs (P2)

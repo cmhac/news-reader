@@ -54,8 +54,8 @@ variables:
     environments: [dev, prod]
     phase: 1
     example_in: [services/.env.example]
-    where: 'Render, the environment group of that environment. Project URL from Supabase, Project Settings, API.'
-    failure_if_missing: Workers that use the REST API (the enrichment worker) cannot reach the database.
+    where: 'Render, the environment group of that environment. Public project URL from Supabase, Project Settings, API.'
+    failure_if_missing: Workers cannot reach the database.
   - name: SUPABASE_SECRET_KEY
     kind: secret
     consumers: [workers]
@@ -101,6 +101,15 @@ variables:
     example_in: [services/.env.example]
     where: 'Render, the environment group of that environment.'
     failure_if_missing: Worker errors are not reported to the routine.
+  - name: CLAUDE_ROUTINE_ENABLED
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. Set to the exact value true to let workers fire the routine; anything else leaves direct firing off.'
+    failure_if_missing: Direct firing stays off and errors wait for the hourly grouping routine.
   - name: RESEND_API_KEY
     kind: secret
     consumers: [supabase-auth]

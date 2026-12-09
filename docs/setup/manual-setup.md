@@ -26,12 +26,13 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
-| `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Project URL from Supabase, Project Settings, API. | Workers that use the REST API (the enrichment worker) cannot reach the database. |
+| `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Public project URL from Supabase, Project Settings, API. | Workers cannot reach the database. |
 | `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. | Workers cannot write to the database. |
 | `POLLER_USER_AGENT` | config | render-group | dev, prod | Render, the environment group of that environment. | The news worker cannot identify itself politely to publishers. |
 | `POLLER_CONTACT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact address for publishers. | The news worker cannot identify itself politely to publishers. |
 | `CLAUDE_ROUTINE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment. Create the routine in Claude Code first. | Worker errors are not reported to the routine. |
 | `CLAUDE_ROUTINE_TOKEN` | secret | render-group | dev, prod | Render, the environment group of that environment. | Worker errors are not reported to the routine. |
+| `CLAUDE_ROUTINE_ENABLED` | config | render-group | dev, prod | Render, the environment group of that environment. Set to the exact value true to let workers fire the routine; anything else leaves direct firing off. | Direct firing stays off and errors wait for the hourly grouping routine. |
 | `RESEND_API_KEY` | secret | supabase-auth | dev, prod | Supabase, Authentication, SMTP settings of that environment's project (Resend API key as the SMTP password). | Sign-in emails are not sent. |
 | `GOOGLE_OAUTH_CLIENT_ID` | secret | supabase-auth | dev, prod | Supabase, Authentication, Providers, Google; also Edge Function secrets and the Render environment group. | Google sign-in and Gmail connect fail. |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | secret | supabase-auth | dev, prod | Supabase, Authentication, Providers, Google; also Edge Function secrets and the Render environment group. | Google sign-in and Gmail connect fail. |

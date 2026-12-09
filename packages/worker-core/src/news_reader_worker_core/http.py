@@ -77,7 +77,7 @@ class PoliteClient:
         self._wall = wall
         self._next_allowed: dict[str, float] = {}
         self._client = httpx.AsyncClient(
-            headers={"User-Agent": f"NewsReaderBot/1.0 (+{settings.user_agent_contact})"},
+            headers={"User-Agent": f"{settings.user_agent_name} (+{settings.user_agent_contact})"},
             timeout=settings.fetch_timeout_seconds,
             follow_redirects=True,
             max_redirects=MAX_REDIRECTS,
