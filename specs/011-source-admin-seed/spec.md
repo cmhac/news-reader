@@ -10,6 +10,18 @@
 
 **Input**: User description: "Source admin and seed list (phase 1). A local-only admin tool, run with uv, that manages the catalogue of news sources and their feeds, plus a reviewed seed list of the first sources."
 
+## Clarifications
+
+### Session 2026-12-09
+
+Chris was asleep and authorized the full Spec Kit flow unattended. Questions were answered by the agent using defaults from the implementation plan and project memory; Chris reviews them with the pull request.
+
+- Q: How does the operator reach the catalogue? → A: A command-line tool run locally with `uv`, using the data store's service credential from the operator's own environment (never the repo). No hosted admin, no web UI (plan: "source admin runs locally with uv").
+- Q: Which feed kinds can be added? → A: `rss`, `atom` and `sitemap` (Google News sitemap). The contract's `api` kind is not handled here; adding one is rejected with a clear message (Commercial APIs were dropped Dec 7).
+- Q: Does removing a source delete its items? → A: Removing a source deletes the source, its feeds and (by the contract's cascade) its items, only after an explicit confirmation naming how many items go. Deactivating is the safe default and keeps everything. Chris decided no retention period in v0, so nothing is ever expired automatically.
+- Q: How does the seed import treat existing rows? → A: Idempotent upsert keyed by source slug and by (source, feed URL). Re-running changes nothing. A seed entry never deletes catalogue rows that are not in the file, and never overwrites poll state (etag, last success, failures).
+- Q: What does "verified" mean for a seed feed? → A: A feed is `verified` only if validation succeeded on a recorded date by a third party or by this tool; every other feed is `unverified`. Research on Dec 7 could not reach several hosts from the cloud sandbox, so most feeds ship as `unverified` with the evidence we have noted, and the tool's `verify` command lets Chris upgrade them from his own network.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Load the first sources from a reviewed seed list (Priority: P1)
