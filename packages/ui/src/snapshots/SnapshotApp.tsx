@@ -1,0 +1,283 @@
+import { useEffect, type ReactNode } from 'react';
+import '../fonts.css';
+import '../tokens/tokens.css';
+import { Button } from '../components/Button/Button';
+import { EmptyState } from '../components/EmptyState/EmptyState';
+import { ErrorState } from '../components/ErrorState/ErrorState';
+import { FeedItem } from '../components/FeedItem/FeedItem';
+import { NavSidebar } from '../components/NavSidebar/NavSidebar';
+import { NavTabs } from '../components/NavTabs/NavTabs';
+import { SourceRow } from '../components/SourceRow/SourceRow';
+import { WebViewFrame, type WebViewFrameProps } from '../components/WebViewFrame/WebViewFrame';
+import { applyMode, readMode } from '../tokens/mode';
+import {
+  atlantic,
+  bluesky,
+  feed,
+  longOne,
+  noop,
+  npr,
+  platformer,
+  post,
+  rtl,
+  sources,
+  wsj,
+} from './fixtures';
+import { ArticlePage, NewsletterPage } from './Publisher';
+import { SampleScreen } from './SampleScreen';
+import './snapshots.css';
+
+const Section = ({
+  label,
+  children,
+  wide,
+  padded,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+  padded?: boolean;
+}) => (
+  <section className="nr-snap__section" aria-label={label}>
+    <p className="nr-snap__label">{label}</p>
+    <div
+      className={`nr-snap__box${wide ? ' nr-snap__wide' : ''}${padded ? ' nr-snap__padded' : ''}`}
+    >
+      {children}
+    </div>
+  </section>
+);
+
+const frame = (over: Partial<WebViewFrameProps> & { children: ReactNode }): WebViewFrameProps => ({
+  host: 'theatlantic.com',
+  secure: true,
+  kind: 'page',
+  canGoBack: true,
+  canGoForward: false,
+  read: true,
+  onBackToFeed: noop,
+  onRefresh: noop,
+  onPageBack: noop,
+  onPageForward: noop,
+  onMarkUnread: noop,
+  onShare: noop,
+  ...over,
+});
+
+const prompt = (state: 'prompting' | 'loaded' | 'hidden') => ({
+  state,
+  onLoadImages: noop,
+  onAlwaysForSender: noop,
+});
+
+const pages: Record<string, { title: string; body: () => ReactNode }> = {
+  'feed-item': {
+    title: 'Feed item',
+    body: () => (
+      <>
+        <Section label="Article lead, unread" padded>
+          <FeedItem {...atlantic} onOpen={noop} />
+        </Section>
+        <Section label="Article compact, unread and read, and with no image" padded>
+          <FeedItem {...post} onOpen={noop} />
+          <FeedItem {...npr} onOpen={noop} />
+          <FeedItem {...wsj} onOpen={noop} />
+        </Section>
+        <Section label="Newsletter, unread and read" padded>
+          <FeedItem {...platformer} onOpen={noop} />
+          <FeedItem {...platformer} read time="9:02a" onOpen={noop} />
+        </Section>
+        <Section label="Bluesky, unread and read" padded>
+          <FeedItem {...bluesky} onOpen={noop} />
+          <FeedItem {...bluesky} read time="8:40a" onOpen={noop} />
+        </Section>
+        <Section label="Long headline and long source name" padded>
+          <FeedItem {...longOne} onOpen={noop} />
+        </Section>
+        <Section label="Right-to-left headline" padded>
+          <FeedItem {...rtl} dir="rtl" onOpen={noop} />
+        </Section>
+      </>
+    ),
+  },
+  'web-view-frame': {
+    title: 'Web view frame',
+    body: () => (
+      <>
+        <Section label="Article, stacked (phone)">
+          <WebViewFrame {...frame({ children: <ArticlePage /> })} />
+        </Section>
+        <Section label="Newsletter, images hidden until approved">
+          <WebViewFrame
+            {...frame({
+              kind: 'newsletter',
+              host: 'Platformer · newsletter',
+              imagePrompt: prompt('prompting'),
+              children: <NewsletterPage />,
+            })}
+          />
+        </Section>
+        <Section label="Newsletter, images loaded">
+          <WebViewFrame
+            {...frame({
+              kind: 'newsletter',
+              host: 'Platformer · newsletter',
+              imagePrompt: prompt('loaded'),
+              children: (
+                <NewsletterPage
+                  headline="What the transit map leaves out"
+                  linkText="see the full map"
+                />
+              ),
+            })}
+          />
+        </Section>
+        <Section label="Page that failed to load">
+          <WebViewFrame
+            {...frame({
+              secure: false,
+              canGoBack: false,
+              children: (
+                <div className="nr-snap__padded">
+                  <ErrorState
+                    title="This page did not load."
+                    body="The site may be down, or you may be offline."
+                    actions={
+                      <>
+                        <Button variant="primary">Try again</Button>
+                        <Button>Open in browser</Button>
+                      </>
+                    }
+                  />
+                </div>
+              ),
+            })}
+          />
+        </Section>
+        <Section label="One toolbar (desktop)" wide>
+          <WebViewFrame
+            {...frame({
+              layout: 'toolbar',
+              canGoForward: true,
+              read: true,
+              children: <ArticlePage headline="A quiet fix for the way airlines count delays" />,
+            })}
+          />
+        </Section>
+      </>
+    ),
+  },
+  nav: {
+    title: 'Navigation',
+    body: () => (
+      <>
+        <Section label="Bottom tabs (phone)">
+          <NavTabs active="feed" onChange={noop} label="Main, tabs" />
+        </Section>
+        <Section label="Sidebar with source filter (desktop)">
+          <NavSidebar active="sources" onChange={noop} label="Main, sidebar">
+            {sources.map((s) => (
+              <SourceRow key={s.name} {...s} onToggle={noop} />
+            ))}
+          </NavSidebar>
+        </Section>
+      </>
+    ),
+  },
+  'source-row': {
+    title: 'Source rows',
+    body: () => (
+      <Section label="Sources">
+        {sources.map((s) => (
+          <SourceRow key={s.name} {...s} onToggle={noop} />
+        ))}
+      </Section>
+    ),
+  },
+  states: {
+    title: 'Empty and error states',
+    body: () => (
+      <>
+        <Section label="Empty">
+          <EmptyState
+            title="That is everything."
+            body="Nothing has come in since 2:41 PM. Pull down to check again, or filter by a different source."
+            actions={
+              <>
+                <Button variant="primary">Check now</Button>
+                <Button>All sources</Button>
+              </>
+            }
+          />
+        </Section>
+        <Section label="Error, inline">
+          <ErrorState
+            tone="inline"
+            title="The Wall Street Journal did not answer."
+            body="Last good check was 1:12 PM. Everything else is current."
+            actions={
+              <>
+                <Button variant="primary">Try again</Button>
+                <Button>Details</Button>
+              </>
+            }
+          />
+        </Section>
+        <Section label="Error, page">
+          <ErrorState
+            title="You are offline."
+            body="The 40 items already on this device still open. New ones arrive when the connection comes back."
+          />
+        </Section>
+      </>
+    ),
+  },
+  'sample-screen': {
+    title: 'Sample screen (built only from the system)',
+    body: () => (
+      <div className="nr-snap__wide">
+        <SampleScreen />
+      </div>
+    ),
+  },
+  feed: {
+    title: 'Feed list',
+    body: () => (
+      <Section label="Lead, unread and read, yesterday" padded>
+        {feed.map((item) => (
+          <FeedItem key={item.headline} {...item} onOpen={noop} />
+        ))}
+      </Section>
+    ),
+  },
+};
+
+/** Snapshot pages for every component, in the mode given by ?mode= (light, dark or e-ink). */
+export default function SnapshotApp() {
+  const name = window.location.pathname.replace(/^\/__ui\//, '').replace(/\/$/, '');
+  const mode = readMode(window.location.search);
+  useEffect(() => {
+    applyMode(document.documentElement, mode);
+  }, [mode]);
+  const page = pages[name];
+  if (!page) {
+    return (
+      <main className="nr-snap">
+        <h1>Design system snapshots</h1>
+        <ul>
+          {Object.entries(pages).map(([key, p]) => (
+            <li key={key}>
+              <a href={`/__ui/${key}${window.location.search}`}>{p.title}</a>
+            </li>
+          ))}
+        </ul>
+      </main>
+    );
+  }
+  return (
+    <main className="nr-snap">
+      <h1>{page.title}</h1>
+      {page.body()}
+    </main>
+  );
+}

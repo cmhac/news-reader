@@ -43,5 +43,10 @@
     "lines": 100,
     "branches": 100,
     "functions": 90
+  },
+  "ui": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
   }
 }
