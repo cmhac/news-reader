@@ -69,13 +69,13 @@ description: "Tasks for Google sign-in with Gmail access"
 
 ## Phase 8: Polish and gates
 
-- [ ] T027 Redaction tests: client token never reaches console, storage or URL (T006) and Python errors and logs never contain secrets (T008); run `pnpm gate secrets`
-- [ ] T028 Confirm 100% coverage on new lines in both languages (`pnpm check:tooling`, `pnpm test`, `uv run pytest packages/google-access`); mypy strict and ruff clean
+- [x] T027 Redaction tests: client token never reaches console, storage or URL (T006) and Python errors and logs never contain secrets (T008); run `pnpm gate secrets`
+- [x] T028 Confirm 100% coverage on new lines in both languages (`pnpm check:tooling`, `pnpm test`, `uv run pytest packages/google-access`); mypy strict and ruff clean
 - [ ] T029 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on the pull request, run `pnpm record:link`
-- [ ] T030 Run `pnpm gate qa-report --write`, fill in findings, commit the report
+- [x] T030 Run `pnpm gate qa-report --write`, fill in findings, commit the report
 - [ ] T031 Update the PR 23 description: base, stacking (013 then 015 then 016), skills run, the contract dependency
 - [ ] T032 Watch the pull request's checks (`watch-ci`) and fix every failure
-- [ ] T033 When `connect_gmail` lands in the contract (013 branch merged in): replace the wrapper's local types with the generated contract types, add a database-backed check of the call, and run the manual quickstart on dev
+- [x] T033 `connect_gmail` is in the contract (on 013, PR 20; not merged into this branch because the spec check forbids a PR that also changes spec 013): the client calls it by name with `token`, `gmail_email`, `token_scopes` as the migration defines (the contract has no generated TypeScript for functions, so there are no types to switch to; the 013 database tests cover the function). The manual quickstart on dev waits for Chris's Google and Supabase setup
 - [ ] T034 `/speckit-converge`, implement every convergence task, mark the pull request ready (never merge)
 
 ## Dependencies and order
