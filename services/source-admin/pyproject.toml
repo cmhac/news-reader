@@ -1,0 +1,19 @@
+[project]
+name = "source-admin"
+version = "0.1.0"
+description = "Local operator tool for the news source catalogue and seed list"
+requires-python = ">=3.11"
+dependencies = ["news-reader-contracts", "httpx==0.28.1", "defusedxml==0.7.1", "PyYAML==6.0.4"]
+
+[project.scripts]
+source-admin = "source_admin.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/source_admin"]
+
+[tool.uv.sources]
+news-reader-contracts = { workspace = true }
