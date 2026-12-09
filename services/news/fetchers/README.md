@@ -6,7 +6,9 @@ Turns RSS, Atom and Google News sitemap feeds into validated raw news items, as 
 from news_reader_news_fetchers import news_fetcher_factory
 from news_reader_worker_core import run_worker
 
-run_worker(service, news_fetcher_factory)  # worker-core claims feeds, paces requests, stores items, logs runs
+run_worker(
+    service, news_fetcher_factory
+)  # worker-core claims feeds, paces requests, stores items, logs runs
 ```
 
 `NewsFetcher.fetch(target)` handles the feed kinds `rss`, `atom` and `sitemap`. A 304 returns `FetchResult(not_modified=True)` with the saved validators. A body that is not a feed (HTML error page, bot-check page, sitemap index, unparseable XML) raises worker-core's `FetchFailure` with a message that holds the host and reason only.
