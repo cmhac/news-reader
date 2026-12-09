@@ -94,7 +94,7 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 ## Phase 8: Polish and cross-cutting
 
 - [x] T035 [P] Write `README.md` for the package: what is kept, what never is, commands, variable names, how detection decides, how to read the run log
-- [ ] T036 [P] Add the Gmail cron service block to `render.yaml` (`*/10 * * * *`, `uv run gmail-newsletters run`, variable names only, no values) following spec 014's conventions; if 014's block is not on this branch yet, add it in the way `render.yaml` already does for other services and note the follow-up in the pull request
+- [x] T036 [P] (done in T042 in 014's block shape: `.venv/bin/python -m news_reader_gmail_newsletters run`) Add the Gmail cron service block to `render.yaml` (`*/10 * * * *`, `uv run gmail-newsletters run`, variable names only, no values) following spec 014's conventions; if 014's block is not on this branch yet, add it in the way `render.yaml` already does for other services and note the follow-up in the pull request
 - [x] T037 [P] Write `docs`-style runbook `specs/016-gmail-newsletter-ingest/quickstart.md` additions for Render secrets set by hand (names only)
 - [x] T038 (adapter built and tested with a faked package; real package joins in T042) Wire the real token exchange from spec 015 into `runner.py` behind the `GoogleAccess` protocol (blocked until 015's package exists; until then the CLI refuses to run without it with a clear message naming 015)
 - [x] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate coverage` and `pnpm gate diff-coverage`; fix everything; confirm the coverage floor is 100/100/90 for `newsletters`
