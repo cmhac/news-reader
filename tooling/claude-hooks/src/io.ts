@@ -23,6 +23,16 @@ export const deny = (reason: string): string =>
     },
   });
 
+/** Asks the person to confirm instead of denying: used where permission can exist but a hook cannot verify it. */
+export const ask = (reason: string): string =>
+  JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'ask',
+      permissionDecisionReason: reason,
+    },
+  });
+
 export const block = (reason: string): string => JSON.stringify({ decision: 'block', reason });
 
 export const addContext = (event: string, text: string): string =>

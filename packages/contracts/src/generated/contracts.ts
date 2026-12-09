@@ -233,6 +233,7 @@ history_id?: (string | null)
 watch_expires_at?: (string | null)
 connected_at?: string
 last_sync_at?: (string | null)
+needs_reconnect_since?: (string | null)
 }
 /**
  * Metadata only. The refresh token lives in Vault and is never part of any schema.
@@ -272,6 +273,7 @@ detected_as: SenderDetectedAs
 status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
+always_load_remote_images?: boolean
 }
 /**
  * fingerprint is the lowercase hex SHA-256 of service|error_type|top_frame, where top_frame is the first frame of our own code in the traceback without line numbers or values.

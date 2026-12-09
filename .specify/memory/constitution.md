@@ -7,8 +7,8 @@ This is the rulebook for the news reader app. Every spec, plan, task list and pu
 ### I. Spec-driven, always
 Every piece of work is a Spec Kit feature: specify, clarify, plan, tasks, analyze, implement, converge. No code lands without a spec in `specs/NNN-slug/`. The one exception is the phase 0 bootstrap (repo creation, `specify init`, this constitution), which happens before Spec Kit can run. The spec is the main human checkpoint: Chris approves each `spec.md`, and any mockups, before planning starts.
 
-### II. Humans merge, agents never do
-Chris merges every pull request. Agents open pull requests, watch their checks and fix failures, and never merge, approve or enable auto-merge on any pull request. Agents never edit branch protection, CODEOWNERS or repository secrets.
+### II. Chris decides what merges
+Chris merges pull requests. An agent may merge a pull request only with explicit, narrowly scoped permission from Chris that names that pull request (or the pull requests, in order); permission for one pull request or one session does not carry to another, and an agent never infers permission. Agents otherwise open pull requests, watch their checks and fix failures, and never approve a pull request or enable auto-merge, with or without permission to merge. Any merge that follows permission is reported in the thread with the permission it relied on. Agents never edit branch protection, CODEOWNERS or repository secrets.
 
 ### III. One agent file: CLAUDE.md
 Agent instructions live in `CLAUDE.md` only. The repo never contains `AGENTS.md`. Skills and hooks live under `.claude/`.
@@ -53,7 +53,7 @@ Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same p
 3. Plan, tasks and analyze follow in the same pull request.
 4. Tests first, then code, with hooks on every commit and push.
 5. The thread watches CI until green, then runs converge and implements every convergence task itself until converged.
-6. The thread marks the pull request ready. Chris reviews and merges.
+6. The thread marks the pull request ready. Chris reviews and merges, or gives an agent explicit permission to merge it (principle II).
 
 Pushing directly to `main` happens only for the phase 0 bootstrap into the empty repo. After that, every change goes through a pull request.
 
@@ -61,4 +61,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-08
+**Version**: 2.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-09

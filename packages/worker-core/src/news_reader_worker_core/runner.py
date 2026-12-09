@@ -110,8 +110,10 @@ async def run_pass(
                 if fetched.not_modified:
                     outcome.status = FeedRunStatus.not_modified
                 else:
-                    outcome.status = FeedRunStatus.success
+                    # Success (and the saved etag and last-modified) only once the items are stored;
+                    # if the insert raises, the old validators stay so the next poll fetches again.
                     outcome.new = await storage.insert_items(items) if items else 0
+                    outcome.status = FeedRunStatus.success
                 failures = 0
                 if outcome.skipped and outcome.status is FeedRunStatus.success:
                     message = f"{outcome.skipped} invalid items skipped"

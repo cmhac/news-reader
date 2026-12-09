@@ -21,13 +21,12 @@ from .interfaces import (
 )
 from .redact import redact
 from .settings import WorkerSettings
-from .storage import ClaimedTarget, StorageError, TargetUpdate, item_key
+from .storage import ClaimedTarget, StorageError, TargetUpdate
 
 __all__ = ["PostgrestStorage"]
 
 _FOLLOW_INTERVAL_SECONDS = 600
 _HOUR = timedelta(hours=1)
-_MAX_IN_LIST_CHARS = 4000
 
 
 def _iso(moment: datetime) -> str:
@@ -61,7 +60,6 @@ class PostgrestStorage:
         params: Mapping[str, str] | None = None,
         body: Any = None,
         prefer: str | None = None,
-        allow_conflict: bool = False,
     ) -> Any:
         headers = {"Prefer": prefer} if prefer else {}
         try:
@@ -72,8 +70,6 @@ class PostgrestStorage:
             raise StorageError(
                 redact(f"{method} {path} failed: {error!r}", self._secrets)
             ) from None
-        if allow_conflict and response.status_code == 409:
-            return None
         if response.is_error:
             detail = redact(response.text[:300], self._secrets)
             raise StorageError(f"{method} {path} returned {response.status_code}: {detail}")
@@ -110,61 +106,15 @@ class PostgrestStorage:
             for row in rows
         ]
 
-    async def _existing_keys(self, items: Sequence[Item]) -> set[tuple[str, ...]]:
-        """Keys of items already stored. PostgREST cannot skip duplicates on the contract's partial
-        unique indexes in bulk (a duplicate fails the whole request with 409), so look them up first."""
-        quoted = [
-            '"' + item.root.external_id.replace("\\", "\\\\").replace('"', '\\"') + '"'
-            for item in items
-        ]
-        chunks: list[list[str]] = [[]]
-        size = 0
-        for value in quoted:
-            if size + len(value) > _MAX_IN_LIST_CHARS and chunks[-1]:
-                chunks.append([])
-                size = 0
-            chunks[-1].append(value)
-            size += len(value) + 1
-        found: set[tuple[str, ...]] = set()
-        for chunk in chunks:
-            rows = await self._send(
-                "GET",
-                "/items",
-                params={
-                    "select": "platform,source_id,owner_id,external_id",
-                    "external_id": f"in.({','.join(chunk)})",
-                },
-            )
-            for row in rows:
-                if row["platform"] == "news":
-                    found.add(("news", row["source_id"], row["external_id"]))
-                elif row["platform"] == "newsletter":
-                    found.add(("newsletter", row["owner_id"], row["external_id"]))
-                else:
-                    found.add(("bluesky", row["external_id"]))
-        return found
-
     async def insert_items(self, items: Sequence[Item]) -> int:
-        unique = {item_key(item): item for item in items}
-        if not unique:
+        """Store the batch through `insert_items_ignore`, which skips items already stored (PostgREST's own
+        bulk insert fails the whole request with 409 on the contract's partial unique indexes) and
+        returns only the new rows."""
+        if not items:
             return 0
-        existing = await self._existing_keys(list(unique.values()))
-        fresh = [item for key, item in unique.items() if key not in existing]
-        if not fresh:
-            return 0
-        bodies = [item.root.model_dump(mode="json", exclude_none=True) for item in fresh]
-        prefer = "resolution=ignore-duplicates,return=representation"
-        stored = await self._send("POST", "/items", body=bodies, prefer=prefer, allow_conflict=True)
-        if stored is not None:
-            return len(stored)
-        # Another worker stored one of them meanwhile: insert one at a time, ignoring repeats.
-        added = 0
-        for body in bodies:
-            single = await self._send(
-                "POST", "/items", body=body, prefer=prefer, allow_conflict=True
-            )
-            added += len(single) if single else 0
-        return added
+        rows = [item.root.model_dump(mode="json", exclude_none=True) for item in items]
+        stored = await self._send("POST", "/rpc/insert_items_ignore", body={"rows": rows})
+        return len(stored)
 
     async def update_target(self, claimed: ClaimedTarget, update: TargetUpdate) -> None:
         body: dict[str, Any] = {
