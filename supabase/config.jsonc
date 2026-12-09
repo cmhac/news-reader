@@ -494,5 +494,29 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Settings pushed to the hosted dev project by CI (pnpm gate deploy-dev auth, spec 017). Only the keys
+  // listed here are ever sent; everything else stays as it is in the dashboard. Local `supabase start`
+  // ignores this block. Secrets are env(...) references to GitHub secrets, never values.
+  "remotes": {
+    "dev": {
+      "project_id": "qsbqhqliqrcvonscupyd",
+      "auth": {
+        "site_url": "https://news-reader-dev.vercel.app",
+        "additional_redirect_urls": [
+          "https://news-reader-dev.vercel.app/sign-in",
+          "http://localhost:5173/sign-in"
+        ],
+        "enable_manual_linking": true,
+        "external": {
+          "google": {
+            "enabled": true,
+            "client_id": "env(GOOGLE_OAUTH_CLIENT_ID_DEV)",
+            "secret": "env(GOOGLE_OAUTH_CLIENT_SECRET_DEV)"
+          }
+        }
+      }
+    }
   }
 }

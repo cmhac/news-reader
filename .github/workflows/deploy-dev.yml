@@ -1,57 +1,116 @@
-# Applies database migrations to the dev Supabase project after every merge to main.
-# Vercel and Render dev deploys use their own Git integrations; nothing here touches them.
-# Secrets are set by hand (see docs/setup/manual-setup.md). Without them, or without migrations, this does nothing.
+# Brings the dev environment in line with main after every merge, and on a manual start (Actions, Deploy dev, Run workflow).
+# Four automations, each only when its own files changed (see tooling/src/deploy/changes.ts):
+#   migrations  supabase/migrations/**          -> supabase db push
+#   render      render.yaml                     -> reports Render's Auto Sync (Render deploys the blueprint itself)
+#   seed        services/source-admin/seed/**   -> source-admin seed import (add and update only, never delete)
+#   auth        supabase/config.jsonc           -> Management API patch of only the keys under remotes.dev.auth
+# A manual start runs all four. Secrets are set by hand (docs/setup/manual-setup.md); a missing one fails the run and names it.
+# Prod is never touched here. Every run ends with a summary per automation (specs/017-auto-migrate-dev/contracts/run-summary.md).
 name: Deploy dev
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to deploy (only dev exists for now)
+        type: choice
+        options: [dev]
+        default: dev
 
 permissions:
   contents: read
 
+# One run at a time against dev, and a run in progress is never cancelled halfway.
 concurrency:
   group: deploy-dev
   cancel-in-progress: false
 
 jobs:
-  migrate:
-    name: Apply migrations to dev
+  changes:
+    name: What changed
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # An identifier, not a secret: the dev project news-reader-dev.
-      SUPABASE_PROJECT_REF: qsbqhqliqrcvonscupyd
+    timeout-minutes: 10
+    outputs:
+      migrations: ${{ steps.changes.outputs.migrations }}
+      render: ${{ steps.changes.outputs.render }}
+      seed: ${{ steps.changes.outputs.seed }}
+      auth: ${{ steps.changes.outputs.auth }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Decide what to do
-        id: plan
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Decide which automations apply
+        id: changes
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD_DEV: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: pnpm gate deploy-dev changes --before "$BEFORE" --after "$AFTER"
+      - name: Say so when nothing applies
         run: |
-          present=""
-          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then present="$present,SUPABASE_ACCESS_TOKEN"; fi
-          if [ -n "$SUPABASE_DB_PASSWORD_DEV" ]; then present="$present,SUPABASE_DB_PASSWORD_DEV"; fi
-          pnpm gate deploy-plan --workflow deploy-dev --present "$present" --github-output
-      - name: Skip notice
-        if: steps.plan.outputs.migrate != 'true'
-        run: |
-          echo "skipped: migrate (${{ steps.plan.outputs.migrate_reason }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "migrations=${{ steps.changes.outputs.migrations }} render=${{ steps.changes.outputs.render }} seed=${{ steps.changes.outputs.seed }} auth=${{ steps.changes.outputs.auth }}" >> "$GITHUB_STEP_SUMMARY"
+
+  migrate:
+    name: Apply migrations to dev
+    needs: changes
+    if: needs.changes.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
-        if: steps.plan.outputs.migrate == 'true'
         with:
           version: 3.5.0
       - name: Apply migrations
-        if: steps.plan.outputs.migrate == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
-        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+          SUPABASE_DB_PASSWORD_DEV: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
+        run: pnpm gate deploy-dev migrate --target dev
+
+  seed:
+    name: Sync the source seed to dev
+    needs: [changes, migrate]
+    # Runs after migrations when both changed, and alone when only the seed changed.
+    if: always() && needs.changes.outputs.seed == 'true' && needs.migrate.result != 'failure' && needs.migrate.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Import the seed (add and update only)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: pnpm gate deploy-dev seed --target dev
+
+  auth:
+    name: Push auth settings to dev
+    needs: changes
+    if: needs.changes.outputs.auth == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Patch the declared auth settings
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          GOOGLE_OAUTH_CLIENT_ID_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID_DEV }}
+          GOOGLE_OAUTH_CLIENT_SECRET_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET_DEV }}
+        run: pnpm gate deploy-dev auth --target dev
+
+  render:
+    name: Report the Render blueprint sync
+    needs: changes
+    if: needs.changes.outputs.render == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Report what Render's Auto Sync did
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: pnpm gate deploy-dev render --target dev

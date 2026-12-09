@@ -16,8 +16,8 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | secret | github-actions | dev, prod | GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens. | Dev and prod migrations skip with a notice. |
-| `SUPABASE_DB_PASSWORD_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database). | Dev migrations skip with a notice. |
+| `SUPABASE_ACCESS_TOKEN` | secret | github-actions | dev, prod | GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens. | A dev run that needs it fails and names it; prod steps skip with a notice. |
+| `SUPABASE_DB_PASSWORD_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database). | A dev migration run fails and names it. |
 | `VITE_SUPABASE_URL` | config | vercel | dev, prod | Vercel project, Settings, Environment Variables. Public project URL from Supabase, Project Settings, API. | The client cannot reach its database. |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | config | vercel | dev, prod | Vercel project, Settings, Environment Variables. Publishable key from Supabase, Project Settings, API Keys. | The client cannot reach its database. |
 
@@ -25,6 +25,9 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
+| `RENDER_API_KEY` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys. | The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. |
+| `GOOGLE_OAUTH_CLIENT_ID_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client ID of the Google OAuth client used for dev sign-in (the same one entered in Supabase, Authentication, Providers, Google). | A dev auth config run fails and names it. |
+| `GOOGLE_OAUTH_CLIENT_SECRET_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client. | A dev auth config run fails and names it. |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
 | `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Public project URL from Supabase, Project Settings, API. | Workers cannot reach the database. |
 | `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. | Workers cannot write to the database. |
@@ -58,11 +61,30 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | `WINDOWS_SIGNING_CREDENTIALS` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. Chosen in phase 4. | Desktop release jobs cannot sign Windows builds. |
 <!-- required-env:end -->
 
-## What each step needs now (phase 0)
+## Dev deploy automation (spec 017)
 
-1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD_DEV`. Without them the dev deploy skips its migration step and says so in the run summary. Nothing else breaks. There are no migrations until the data-contract feature (phase 1), so this can wait until then.
-2. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase (phase 1).
-3. **Render**: nothing yet. The first worker feature (phase 1) tells you which blueprint to create and which environment group values to enter.
+Merging to `main` brings the dev environment in line with the repository, by itself. The "Deploy dev" workflow runs four automations, each only when its own files changed (a manual start runs all four):
+
+| Automation | Runs when this changes | What it does | Secrets it needs |
+| --- | --- | --- | --- |
+| Migrations | `supabase/migrations/**` | `supabase db push` to the dev project. Never repairs or resets history. | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_DEV` |
+| Render | `render.yaml` | Render's own Auto Sync deploys the blueprint. The workflow reports what it did and which variables are still unset. | `RENDER_API_KEY` |
+| Source seed | `services/source-admin/seed/**` | Adds and updates sources after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN` |
+| Auth settings | `supabase/config.jsonc` | Sends only the keys under `remotes.dev.auth` to the dev project's auth settings. | `SUPABASE_ACCESS_TOKEN`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
+
+A missing secret fails the run and names it. Each run ends with a summary per automation in the run's Summary tab.
+
+One-time setup:
+
+1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): the five names above. `SUPABASE_ACCESS_TOKEN` is a personal access token from Supabase, Account, Access Tokens. The two Google values are the client ID and secret of the OAuth client from the spec 015 runbook.
+2. **Render blueprint link** (once, in the Render dashboard, by you; agents do not create it): New, Blueprint, pick `cmhac/news-reader`, branch `main`, path `render.yaml`, **Auto Sync on**. Approve the first sync. Secrets marked `sync: false` are entered by hand on each service.
+3. **Check it works**: Actions, Deploy dev, Run workflow. Expect migrations applied (or up to date), the seed imported, auth settings applied and a Render report. Run it again: every automation should say "up to date" (the auth run re-sends the Google secret, which Supabase never returns).
+4. **Optional**: add the check "Migration preview" to the `main` ruleset's required checks, so a pull request whose migrations would not apply cannot merge. It always starts and skips itself when no migration changed or when the pull request comes from a fork.
+
+## What each step needs now
+
+1. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase.
+2. **Render**: the blueprint link above; worker secrets per each worker's runbook.
 
 ## Prod (phase 4)
 

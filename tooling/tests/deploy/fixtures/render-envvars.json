@@ -1,0 +1,5 @@
+[
+  { "envVar": { "key": "SUPABASE_URL", "value": "https://x.example.test" }, "cursor": "a" },
+  { "envVar": { "key": "SUPABASE_SECRET_KEY", "value": "" }, "cursor": "b" },
+  { "key": "GENERATED", "value": "", "generateValue": true }
+]

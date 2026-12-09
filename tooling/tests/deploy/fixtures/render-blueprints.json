@@ -1,0 +1,12 @@
+[
+  {
+    "blueprint": {
+      "id": "exs-1",
+      "name": "news-reader",
+      "repo": "https://github.com/cmhac/news-reader",
+      "status": "in_sync",
+      "autoSync": true
+    },
+    "cursor": "c1"
+  }
+]

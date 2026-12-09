@@ -1,0 +1,26 @@
+{
+  // local values stay for `supabase start`
+  "project_id": "news-reader",
+  "auth": { "site_url": "http://127.0.0.1:3000" },
+  /* only these keys are managed on dev */
+  "remotes": {
+    "dev": {
+      "project_id": "qsbqhqliqrcvonscupyd",
+      "auth": {
+        "site_url": "https://dev.example.test",
+        "additional_redirect_urls": [
+          "https://dev.example.test/sign-in",
+          "http://localhost:5173/sign-in",
+        ],
+        "enable_manual_linking": true,
+        "external": {
+          "google": {
+            "enabled": true,
+            "client_id": "env(GOOGLE_OAUTH_CLIENT_ID_DEV)",
+            "secret": "env(GOOGLE_OAUTH_CLIENT_SECRET_DEV)",
+          },
+        },
+      },
+    },
+  },
+}

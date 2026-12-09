@@ -24,7 +24,7 @@ Chris was not asked each question one by one; the thread answered with the recom
 - Q: Which pull requests get the preview, given the preview uses dev credentials? → A: Only pull requests from branches in this repository that change migrations. Fork pull requests never get secrets, so the preview is skipped for them. The preview is read-only (it reports pending migrations and never applies them).
 - Q: Which changes trigger a post-merge run? → A: Any change under the migrations folder only. The Supabase config file and the database tests do not trigger a run; a manual start covers any other case.
 - Q: When a migration-changing push finds a secret missing, fail or skip? → A: Fail, naming the secret. A push that changes no migration never checks secrets. (Spec 004's skip-with-notice stays only for prod, and for dev runs started before this feature's secrets exist, where it was the intended behaviour; after this feature a missing dev secret on a migration push is a visible failure.)
-- Q: Does a failed or skipped preview block merging? → A: A real mismatch found by the preview (edited applied migration, out-of-order timestamp, dev drift) fails the preview job and therefore CI summary. A skip (fork, secrets missing) never blocks.
+- Q: Does a failed or skipped preview block merging? → A: A real mismatch found by the preview fails the "Migration preview" check (it blocks merging once Chris makes that check required; CI summary itself cannot hold it because CI uses no secrets). A skip (fork, secrets missing) never fails.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -148,6 +148,7 @@ The site URL, the allowed redirect URLs and the Google sign-in provider for dev 
 - Re-running a successful run is harmless.
 - The dev database password or token rotates: only the secret changes.
 - Pull requests that stack on other pull requests (not based on main) still get the preview of their own migrations only when the secrets are available, and never apply anything.
+- The preview runs a pull request's own code with the dev database password, so only branches of this repository get it. That is accepted because every branch there is Chris's or one of his agents'; a fork never gets secrets.
 - Migrations that need elevated or destructive operations (dropping a table with data) are not specially blocked; the pull request review is the control.
 
 ## Requirements *(mandatory)*
@@ -161,7 +162,7 @@ The site URL, the allowed redirect URLs and the Google sign-in provider for dev 
 - **FR-005**: A missing required secret on a run that has migration changes MUST fail the run and name the secret; it MUST NOT be reported as success.
 - **FR-006**: The system MUST never modify, repair or reset the dev database's migration history, and MUST never run destructive reset commands against a hosted database.
 - **FR-007**: On pull requests that change migrations, the system MUST report which migrations are pending against dev without applying anything, and flag history mismatches with how to fix them.
-- **FR-008**: The pull request preview MUST run only for pull requests from branches in this repository that change migrations, MUST be read-only against the database, MUST NOT run for pull requests that do not change migrations, MUST skip with a notice when secrets are unavailable (forks), and MUST NOT make the required "CI summary" check fail or hang because of that skip. A mismatch it reports (edited applied migration, out-of-order timestamp, drifted dev history) MUST fail the preview and so CI summary.
+- **FR-008**: The pull request preview (its own check, "Migration preview", because CI uses no secrets) MUST run only for pull requests from branches in this repository that change migrations, MUST be read-only against the database, MUST NOT run for pull requests that do not change migrations, MUST skip with a notice when secrets are unavailable (forks), and MUST NOT fail or hang because of that skip. A mismatch it reports (edited applied migration, out-of-order timestamp, drifted dev history) MUST fail the preview check, which blocks merging once Chris adds it to the main ruleset's required checks.
 - **FR-009**: Secrets MUST be set by hand by Chris in GitHub; their exact names MUST be the same in the workflow, the required-environment list, the setup guide and the pull request description, and a repository check MUST fail when they drift apart. No secret value may appear in the repository, logs or summaries.
 - **FR-010**: Every third-party action used MUST be pinned to a full commit SHA with its version in a comment, matching the existing workflows, and the CLI version MUST be pinned.
 - **FR-011**: The migration steps MUST be reusable per target so that prod can later reuse them with its own project reference and secrets; prod MUST NOT be applied by anything in this feature.

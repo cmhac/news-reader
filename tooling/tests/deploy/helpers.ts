@@ -1,0 +1,54 @@
+import type { Ctx, Http, Run, RunResult } from '../../src/deploy/runner.js';
+
+export interface Call {
+  cmd: string;
+  args: string[];
+  env?: Record<string, string>;
+}
+
+/** A context whose commands and HTTP calls answer from scripted replies and are recorded. */
+export function fakeCtx(
+  env: Record<string, string | undefined>,
+  runs: ((call: Call) => Partial<RunResult> | undefined)[] = [],
+  http: (url: string, init?: Parameters<Http>[1]) => { status: number; text: string } = () => ({
+    status: 200,
+    text: '[]',
+  }),
+): {
+  ctx: Ctx;
+  calls: Call[];
+  https: { url: string; method?: string; body?: string }[];
+  masks: string[];
+} {
+  const calls: Call[] = [];
+  const https: { url: string; method?: string; body?: string }[] = [];
+  const masks: string[] = [];
+  const run: Run = (cmd, args, e) => {
+    const call = { cmd, args, env: e };
+    calls.push(call);
+    for (const r of runs) {
+      const out = r(call);
+      if (out) return { code: 0, stdout: '', stderr: '', ...out };
+    }
+    return { code: 0, stdout: '', stderr: '' };
+  };
+  const ctx: Ctx = {
+    run,
+    env,
+    masked: [],
+    emitMask: (v) => masks.push(v),
+    http: async (url, init) => {
+      https.push({ url, method: init?.method, body: init?.body });
+      return http(url, init);
+    },
+  };
+  return { ctx, calls, https, masks };
+}
+
+export const FAKE_PASSWORD = 'pw-not-a-real-password-123';
+export const FAKE_TOKEN = 'tok-not-a-real-token-456';
+/** Fake values for the two migration secrets, keyed by their GitHub secret names. */
+export const SECRETS: Record<string, string> = Object.fromEntries([
+  ['SUPABASE_ACCESS_TOKEN', FAKE_TOKEN],
+  ['SUPABASE_DB_PASSWORD_DEV', FAKE_PASSWORD],
+]);

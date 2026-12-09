@@ -1,0 +1,4 @@
+Connecting to remote database...
+Would push these migrations:
+ • 20261208150000_types_and_catalogue.sql
+ • 20261208150100_newsletter_senders_and_items.sql

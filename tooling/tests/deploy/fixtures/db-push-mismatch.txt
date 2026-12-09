@@ -1,0 +1,4 @@
+Connecting to remote database...
+Found local migration files to be inserted before the last migration on remote database.
+Rerun the command with --include-all flag to apply these migrations:
+supabase/migrations/20261208150050_late.sql

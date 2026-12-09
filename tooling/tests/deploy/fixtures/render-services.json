@@ -1,0 +1,25 @@
+[
+  {
+    "service": {
+      "id": "srv-1",
+      "name": "scheduler-dev",
+      "type": "cron_job",
+      "repo": "https://github.com/cmhac/news-reader"
+    },
+    "cursor": "c"
+  },
+  {
+    "id": "srv-2",
+    "name": "enrich-dev",
+    "type": "cron_job",
+    "repo": "https://github.com/cmhac/news-reader"
+  },
+  {
+    "service": {
+      "id": "srv-9",
+      "name": "other",
+      "type": "web_service",
+      "repo": "https://github.com/someone/else"
+    }
+  }
+]

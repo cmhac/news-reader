@@ -15,6 +15,7 @@ scopes:
       [
         'render.yaml',
         'supabase/**',
+        'services/source-admin/seed/**',
         'deploy/**',
         'docs/setup/**',
         '**/*.env.example',

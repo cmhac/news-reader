@@ -10,7 +10,7 @@ variables:
     phase: 0
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens.'
-    failure_if_missing: Dev and prod migrations skip with a notice.
+    failure_if_missing: A dev run that needs it fails and names it; prod steps skip with a notice.
   - name: SUPABASE_DB_PASSWORD_DEV
     kind: secret
     consumers: [github-actions]
@@ -19,7 +19,34 @@ variables:
     phase: 0
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database).'
-    failure_if_missing: Dev migrations skip with a notice.
+    failure_if_missing: A dev migration run fails and names it.
+  - name: RENDER_API_KEY
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys.'
+    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed.
+  - name: GOOGLE_OAUTH_CLIENT_ID_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The client ID of the Google OAuth client used for dev sign-in (the same one entered in Supabase, Authentication, Providers, Google).'
+    failure_if_missing: A dev auth config run fails and names it.
+  - name: GOOGLE_OAUTH_CLIENT_SECRET_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client.'
+    failure_if_missing: A dev auth config run fails and names it.
   - name: VITE_SUPABASE_URL
     kind: config
     consumers: [client]

@@ -1,0 +1,38 @@
+# Read-only preview of what a pull request's migrations would do to the dev database. It only ever runs
+# `supabase db push --dry-run`. The dev credentials exist only for branches of this repository: a pull request
+# from a fork skips with a notice. It lives apart from ci.yml because CI uses no secrets. No path filter on
+# purpose: a workflow that sometimes does not start cannot be made a required check, so the job always starts
+# and the gate skips itself when no migration changed. To make a mismatch block merging, Chris adds the check
+# "Migration preview" to the main ruleset's required checks.
+name: Migration preview
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migration-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Migration preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      - name: Preview pending migrations (never applies anything)
+        env:
+          BASE: origin/${{ github.base_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'true' || '' }}
+          SUPABASE_ACCESS_TOKEN: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_ACCESS_TOKEN || '' }}
+          SUPABASE_DB_PASSWORD_DEV: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_DB_PASSWORD_DEV || '' }}
+        run: pnpm gate deploy-dev preview --target dev --base "$BASE" ${SAME_REPO:+--same-repo}

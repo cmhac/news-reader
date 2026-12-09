@@ -1,0 +1,37 @@
+export interface Target {
+  name: string;
+  projectRef: string;
+  dbPasswordSecret: string;
+  googleIdSecret: string;
+  googleSecretSecret: string;
+}
+
+/** The only place a target's identifiers and secret names live. Prod arrives in phase 4. */
+const TARGETS: Record<string, Target> = {
+  dev: {
+    name: 'dev',
+    // An identifier, not a secret: the dev project news-reader-dev.
+    projectRef: 'qsbqhqliqrcvonscupyd',
+    dbPasswordSecret: 'SUPABASE_DB_PASSWORD_DEV',
+    googleIdSecret: 'GOOGLE_OAUTH_CLIENT_ID_DEV',
+    googleSecretSecret: 'GOOGLE_OAUTH_CLIENT_SECRET_DEV',
+  },
+};
+
+export function target(name: string): Target {
+  const t = TARGETS[name];
+  if (!t) {
+    throw new Error(
+      `target "${name}" is not supported: this feature only deploys dev (prod arrives in phase 4)`,
+    );
+  }
+  return t;
+}
+
+/** Names from `needed` that are not set (or empty) in `env`. */
+export function missingSecrets(
+  env: Record<string, string | undefined>,
+  needed: string[],
+): string[] {
+  return needed.filter((n) => !env[n]);
+}

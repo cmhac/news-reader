@@ -6,7 +6,6 @@ export interface Decision {
   reason: string;
 }
 
-export const DEV_MIGRATE = ['SUPABASE_ACCESS_TOKEN', 'SUPABASE_DB_PASSWORD_DEV'];
 export const PROD_MIGRATE = [
   'SUPABASE_ACCESS_TOKEN',
   'SUPABASE_DB_PASSWORD_PROD',
@@ -23,13 +22,6 @@ function needSecrets(needed: string[], present: string[]): Decision {
   return gone.length
     ? { run: false, reason: `missing secrets: ${gone.join(', ')}` }
     : { run: true, reason: 'ok' };
-}
-
-export function planDevDeploy(present: string[], migrations: number): { migrate: Decision } {
-  const secrets = needSecrets(DEV_MIGRATE, present);
-  if (!secrets.run) return { migrate: secrets };
-  if (migrations === 0) return { migrate: { run: false, reason: 'no migrations to apply' } };
-  return { migrate: secrets };
 }
 
 export type ReleasePlan = {
@@ -74,9 +66,8 @@ export async function main(args: string[], root = '.'): Promise<number> {
     flag(args, '--migrations-dir') ?? join(root, 'supabase/migrations'),
   );
   let plan: Record<string, Decision | boolean>;
-  if (workflow === 'deploy-dev') plan = planDevDeploy(present, migrations);
-  else if (workflow === 'release') plan = planRelease(present, migrations);
-  else throw new Error('deploy-plan needs --workflow deploy-dev|release');
+  if (workflow === 'release') plan = planRelease(present, migrations);
+  else throw new Error('deploy-plan needs --workflow release (dev uses `deploy-dev`)');
   const lines = formatPlan(plan).join('\n') + '\n';
   const out = args.includes('--github-output') ? process.env.GITHUB_OUTPUT : undefined;
   if (out) appendFileSync(out, lines);

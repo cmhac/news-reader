@@ -49,6 +49,7 @@ export const registry: Registry = {
   'contract-guard': lazy('./contract-guard.js'),
   selftest: lazy('./selftest.js'),
   'deploy-plan': lazy('./deploy/plan.js'),
+  'deploy-dev': lazy('./deploy/dev-deploy.js'),
   secrets: lazy('./deploy/secrets-scan.js'),
   'deploy-config': lazy('./deploy/deploy-config.js'),
 };
