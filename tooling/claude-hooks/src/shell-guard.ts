@@ -1,5 +1,5 @@
 export interface Violation {
-  rule: 'no-verify' | 'lefthook-off' | 'force-push-main' | 'agent-merge';
+  rule: 'no-verify' | 'lefthook-off' | 'force-push-main' | 'agent-merge' | 'agent-approve';
   reason: string;
 }
 
@@ -11,7 +11,9 @@ const REASONS: Record<Violation['rule'], string> = {
   'force-push-main':
     'Rewriting or deleting main is not allowed. Push your feature branch and open a pull request instead; Chris merges.',
   'agent-merge':
-    'Chris merges every pull request. Agents never merge, approve or enable auto-merge. Open the pull request, watch its checks, fix failures, and tell Chris it is ready.',
+    'Merging is for Chris unless he has given explicit permission that names this pull request. Confirm that permission before merging, and merge only the pull requests it names.',
+  'agent-approve':
+    'Agents never approve a pull request or enable auto-merge, even with permission to merge. Open the pull request, watch its checks, fix failures, and tell Chris it is ready.',
 };
 
 const violation = (rule: Violation['rule']): Violation => ({ rule, reason: REASONS[rule] });
@@ -130,18 +132,14 @@ function gitViolation(args: string[]): Violation | null {
 
 function ghViolation(args: string[]): Violation | null {
   const [area, action] = args;
-  if (area === 'pr' && action === 'merge') return violation('agent-merge');
+  if (area === 'pr' && action === 'merge')
+    return violation(args.includes('--auto') ? 'agent-approve' : 'agent-merge');
   if (area === 'pr' && action === 'review' && args.some((a) => a === '--approve' || a === '-a'))
-    return violation('agent-merge');
+    return violation('agent-approve');
   if (area === 'api') {
-    const mergeish = args.some(
-      (a) =>
-        /\/merge(\b|$)/.test(a) ||
-        /auto_merge/.test(a) ||
-        /event=APPROVE/i.test(a) ||
-        a === 'APPROVE',
-    );
-    if (mergeish) return violation('agent-merge');
+    if (args.some((a) => /auto_merge/.test(a) || /event=APPROVE/i.test(a) || a === 'APPROVE'))
+      return violation('agent-approve');
+    if (args.some((a) => /\/merge(\b|$)/.test(a))) return violation('agent-merge');
   }
   return null;
 }
