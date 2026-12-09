@@ -71,9 +71,9 @@ description: "Tasks for Google sign-in with Gmail access"
 
 - [x] T027 Redaction tests: client token never reaches console, storage or URL (T006) and Python errors and logs never contain secrets (T008); run `pnpm gate secrets`
 - [x] T028 Confirm 100% coverage on new lines in both languages (`pnpm check:tooling`, `pnpm test`, `uv run pytest packages/google-access`); mypy strict and ruff clean
-- [ ] T029 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on the pull request, run `pnpm record:link`
+- [x] T029 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on the pull request, run `pnpm record:link`
 - [x] T030 Run `pnpm gate qa-report --write`, fill in findings, commit the report
-- [ ] T031 Update the PR 23 description: base, stacking (013 then 015 then 016), skills run, the contract dependency
+- [x] T031 Update the PR 23 description: base, stacking (013 then 015 then 016), skills run, the contract dependency
 - [ ] T032 Watch the pull request's checks (`watch-ci`) and fix every failure
 - [x] T033 `connect_gmail` is in the contract (on 013, PR 20; not merged into this branch because the spec check forbids a PR that also changes spec 013): the client calls it by name with `token`, `gmail_email`, `token_scopes` as the migration defines (the contract has no generated TypeScript for functions, so there are no types to switch to; the 013 database tests cover the function). The manual quickstart on dev waits for Chris's Google and Supabase setup
 - [ ] T034 `/speckit-converge`, implement every convergence task, mark the pull request ready (never merge)
@@ -88,3 +88,10 @@ description: "Tasks for Google sign-in with Gmail access"
 ## Implementation strategy
 
 MVP is Phase 1 to 3 plus T020 to T022 (sign in with Google, worker exchange, runbook): that is all today's real run needs. Then the email link, connect and disconnect, static pages, and polish.
+
+## Phase 9: Convergence
+
+- [x] T035 Add the Sign out control the page offers to FR-012 in `specs/015-google-sign-in-gmail-access/spec.md` per FR-012 (unrequested)
+- [x] T036 Tick T029 and T031 in this file: the recording artifact is linked on the pull request and the pull request description states base, stacking and skills run per T029, T031 (partial)
+- [ ] T037 On the dev project, confirm that Connect Gmail with a different Google address returns a refresh token (`linkIdentity`); if not, use the fallback in research D3. Manual: needs the runbook setup, so it stays open for Chris's first real run per US3/AC3 (partial)
+- [ ] T038 Spec 016's T038 wires `GoogleAccessExchange` through an adapter that maps `GrantRevoked` and `GoogleUnavailable` and sets `needs_reconnect_since`; tracked in PR 24, not built here per FR-007, FR-008 (partial)
