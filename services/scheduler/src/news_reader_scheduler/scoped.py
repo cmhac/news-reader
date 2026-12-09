@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -80,6 +80,7 @@ class ScopedStorage:
         self._source_ids: list[str] = []
         self._claimed_ids: set[str] = set()
         self._urls: dict[str, str] = {}
+        self._unsaved: set[str] = set()
         self.failures: list[FeedFailure] = []
 
     async def resolve(self) -> None:
@@ -156,11 +157,30 @@ class ScopedStorage:
     async def insert_items(self, items: Sequence[Item]) -> int:
         if self._selection.dry_run:
             return len({item_key(item) for item in items})
-        return await self._inner.insert_items(items)
+        # worker-core's bulk insert sends rows without their empty fields, and PostgREST refuses
+        # a batch whose rows have different keys ("All object keys must match", found on a real
+        # database). Insert rows that share the same keys together until that is fixed there.
+        groups: dict[frozenset[str], list[Item]] = {}
+        for item in items:
+            keys = frozenset(item.root.model_dump(mode="json", exclude_none=True))
+            groups.setdefault(keys, []).append(item)
+        try:
+            return sum([await self._inner.insert_items(group) for group in groups.values()])
+        except Exception:
+            # worker-core still saves the feed's etag after a failed insert, which would make the
+            # next poll answer "not modified" and lose these items. Keep the old validators.
+            for item in items:
+                feed_id = item.root.model_dump().get("feed_id")
+                if feed_id:
+                    self._unsaved.add(str(feed_id))
+            raise
 
     async def update_target(self, claimed: ClaimedTarget, update: TargetUpdate) -> None:
-        if not self._selection.dry_run:
-            await self._inner.update_target(claimed, update)
+        if self._selection.dry_run:
+            return
+        if claimed.target.id in self._unsaved:
+            update = replace(update, save_validators=False)
+        await self._inner.update_target(claimed, update)
 
     async def create_run(self, service: Service, instance: str) -> UUID:
         if self._selection.dry_run:

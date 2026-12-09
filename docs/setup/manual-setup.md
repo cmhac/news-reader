@@ -62,7 +62,20 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD_DEV`. Without them the dev deploy skips its migration step and says so in the run summary. Nothing else breaks. There are no migrations until the data-contract feature (phase 1), so this can wait until then.
 2. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase (phase 1).
-3. **Render**: nothing yet. The first worker feature (phase 1) tells you which blueprint to create and which environment group values to enter.
+3. **Render** (cron jobs, spec 014): create the blueprint from `render.yaml`. It declares `news-ingest-dev` and `news-enrich-dev` (and the prod pair), each running every 10 minutes. In the `news-reader-dev-env` environment group enter `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` and, if you want, `POLLER_USER_AGENT`. Render reads `PYTHON_VERSION` from the blueprint; if Render rejects `3.12.8` on the first deploy, change it to a version it lists. Check the first runs in the Render dashboard (Events and Logs) and the `worker_runs` table.
+
+## Run one real ingest by hand
+
+Use this to see real items arrive in `news-reader-dev` before the cron jobs exist. It needs the seed from spec 011 loaded, and three variables in your shell: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `POLLER_CONTACT`. Never commit them.
+
+1. Pick two or three sources from the `sources` table (their `slug`).
+2. Dry run, which fetches but writes nothing: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force --dry-run`
+3. Real run: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force`
+4. Run it again. It should report `new 0` and add no queue rows.
+5. Work through the enrichment queue once: `uv run python -m news_reader_scheduler enrich` (this drains the whole queue, not only the chosen sources).
+6. In Supabase check `items`, `enrichment_queue`, `worker_runs` and `feed_runs`.
+
+`once` runs steps 3 and 5 together. `--budget SECONDS` changes the 7-minute stop. Details: `specs/014-news-scheduler-cron/contracts/cli.md`.
 
 ## Prod (phase 4)
 
