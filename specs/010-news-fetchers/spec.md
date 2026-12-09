@@ -42,10 +42,10 @@ The fetchers behave like a considerate client: they identify themselves, send th
 
 1. **Given** a feed fetched before with an ETag and Last-Modified, **When** it is fetched again, **Then** both validators are sent, and a 304 answer returns "not modified" with no items and the old validators kept.
 2. **Given** a response with new validators, **When** the fetch succeeds, **Then** the new validators come back with the result so the caller can save them.
-3. **Given** a 429 or 503 answer with a Retry-After value, **When** the fetcher reacts, **Then** it waits no longer than a fixed ceiling and no shorter than the value asked for, then retries up to a fixed number of times, and reports a failure with the HTTP status if it still fails.
+3. **Given** a 429 or 503 answer with a Retry-After value, **When** the fetcher reacts, **Then** it waits at least as long as the value asked for, then retries up to a fixed number of times; if the value is over a fixed ceiling it does not wait and the feed fails as rate limited; it reports the HTTP status if it still fails.
 4. **Given** several feeds on the same host, **When** a batch runs, **Then** requests to that host are spaced out and never exceed a small fixed number in flight.
 5. **Given** a slow or hanging host, **When** the time limit passes, **Then** that feed is reported as failed (timeout) and the others are unaffected.
-6. **Given** any request, **When** it is sent, **Then** it carries a plain, identifiable worker user agent that names the project and gives a contact address, and no browser impersonation, cookies or login of any kind.
+6. **Given** any request, **When** it is sent, **Then** it carries a plain, identifiable worker user agent that names the project and gives a contact address or site, and no browser impersonation, cookies or login of any kind.
 
 ---
 
