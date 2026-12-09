@@ -49,7 +49,7 @@ export async function run(args: string[], ctx: Ctx, io: Io): Promise<number> {
   const t = target(flag(rest, '--target') ?? 'dev');
   switch (cmd) {
     case 'migrate':
-      return finish(migrate(ctx, t), ctx, io);
+      return finish(await migrate(ctx, t), ctx, io);
     case 'preview': {
       const base = flag(rest, '--base') ?? 'origin/main';
       const diff = ctx.run('git', [
@@ -60,7 +60,7 @@ export async function run(args: string[], ctx: Ctx, io: Io): Promise<number> {
         'supabase/migrations',
       ]);
       return finish(
-        preview(ctx, t, {
+        await preview(ctx, t, {
           changed: diff.stdout.split('\n').filter(Boolean),
           sameRepo: rest.includes('--same-repo'),
         }),

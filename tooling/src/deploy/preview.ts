@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { dryRun, MISMATCH_FIX } from './migrate.js';
+import { connect, dryRun, MISMATCH_FIX, release } from './migrate.js';
 import type { Ctx } from './runner.js';
 import { failed, previewed, type Result, skipped } from './summary.js';
 import { missingSecrets, type Target } from './targets.js';
@@ -17,7 +17,7 @@ const status = (line: string): { code: string; file: string } => {
 };
 
 /** Read-only preview of what a pull request's migrations would do to dev. */
-export function preview(ctx: Ctx, t: Target, input: PreviewInput): Result {
+export async function preview(ctx: Ctx, t: Target, input: PreviewInput): Promise<Result> {
   const changes = input.changed.map(status).filter((c) => c.file.endsWith('.sql'));
   if (changes.length === 0) return skipped('Migration preview', t.name, 'no migration changed');
   if (!input.sameRepo) {
@@ -31,7 +31,21 @@ export function preview(ctx: Ctx, t: Target, input: PreviewInput): Result {
   if (gone.length) {
     return skipped('Migration preview', t.name, `secrets not available: ${gone.join(', ')}`);
   }
-  const dry = dryRun(ctx, t);
+  const conn = await connect(ctx, t, true);
+  if (conn.error) {
+    return failed(
+      'Migration preview',
+      t.name,
+      conn.error,
+      'check the SUPABASE_ACCESS_TOKEN_DEV permissions, then re-run the check',
+    );
+  }
+  let dry;
+  try {
+    dry = dryRun(ctx, conn);
+  } finally {
+    await release(ctx, t, conn);
+  }
   if (dry.mismatch) return failed('Migration preview', t.name, dry.error, MISMATCH_FIX);
   if (dry.error) {
     return failed(

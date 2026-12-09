@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { changesCommand, finish, run as main } from '../../src/deploy/dev-deploy.js';
 import { failed, upToDate } from '../../src/deploy/summary.js';
-import { fakeCtx, SECRETS } from './helpers.js';
+import { fakeCtx, SECRETS, supabaseApi } from './helpers.js';
 
 const io = () => {
   const out: string[] = [];
@@ -42,7 +42,11 @@ describe('deploy-dev command', () => {
   });
   it('dispatches each automation and rejects unknown commands and prod', async () => {
     const a = io();
-    const { ctx } = fakeCtx(SECRETS, [() => ({ stdout: 'Remote database is up to date.' })]);
+    const { ctx } = fakeCtx(
+      SECRETS,
+      [() => ({ stdout: 'Remote database is up to date.' })],
+      supabaseApi,
+    );
     expect(await main(['migrate'], ctx, a.io)).toBe(0);
     expect(await main(['render-validate'], ctx, a.io)).toBe(0);
     expect(await main(['render'], ctx, a.io)).toBe(1);
@@ -69,9 +73,11 @@ describe('deploy-dev command', () => {
   it('previews against a base and treats --same-repo as the fork switch', async () => {
     const a = io();
     const diff = 'A\tsupabase/migrations/20261210000000_a.sql\n';
-    const { ctx, calls } = fakeCtx(SECRETS, [
-      (c) => (c.cmd === 'git' ? { stdout: diff } : { stdout: ' 20261210000000_a.sql' }),
-    ]);
+    const { ctx, calls } = fakeCtx(
+      SECRETS,
+      [(c) => (c.cmd === 'git' ? { stdout: diff } : { stdout: ' 20261210000000_a.sql' })],
+      supabaseApi,
+    );
     expect(await main(['preview', '--base', 'origin/x', '--same-repo'], ctx, a.io)).toBe(0);
     expect(calls[0]!.args).toContain('origin/x...HEAD');
     expect(a.out[0]).toContain('preview');

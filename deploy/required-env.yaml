@@ -9,7 +9,7 @@ variables:
     environments: [dev]
     phase: 0
     example_in: []
-    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only, with Database token access enabled (Supabase, Account, Access Tokens).'
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only (Supabase, Account, Access Tokens), with Database read-write and Connection Pooling read (migrations), Migrations read-write, API keys read and Auth Config read-write; see the dev deploy section below.'
     failure_if_missing: A dev run that needs it fails and names it.
   - name: SUPABASE_DB_PASSWORD_DEV
     kind: secret
@@ -18,8 +18,8 @@ variables:
     environments: [dev]
     phase: 0
     example_in: []
-    where: 'GitHub repository, Settings, Secrets and variables, Actions. Optional: leave it unset when the dev token has database token access. The database password of news-reader-dev (Supabase, Project Settings, Database).'
-    failure_if_missing: Nothing; migrations then connect with the access token alone, and fail with the CLI error if that is not enabled.
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Optional: leave it unset to use a short-lived CLI login role instead. The database password of news-reader-dev (Supabase, Project Settings, Database).'
+    failure_if_missing: Nothing; migrations then use a short-lived CLI login role through the connection pooler.
   - name: RENDER_API_KEY
     kind: secret
     consumers: [github-actions]

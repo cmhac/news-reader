@@ -10,20 +10,80 @@ const MISMATCH =
 export const MISMATCH_FIX =
   "dev's migration history and the repository disagree. Do not edit applied migrations: add a new one with a newer timestamp. Never repair or reset dev's history from CI; ask Chris.";
 
-/** The login the Supabase CLI reads from its environment (value passed through, never printed). */
-function cliEnv(ctx: Ctx, t: Target): Record<string, string> {
-  return Object.fromEntries([['SUPABASE_ACCESS_TOKEN', ctx.env[t.accessTokenSecret] as string]]);
+const API = 'https://api.supabase.com/v1/projects';
+
+/** A database URL for the CLI, through the shared pooler (IPv4; GitHub runners have no IPv6). */
+export interface Conn {
+  url: string;
+  /** True when a temporary CLI login role was created and must be dropped afterwards. */
+  loginRole: boolean;
+  /** Empty when the connection details were obtained. */
+  error: string;
 }
 
-/** The password is optional: without it the CLI authenticates to Postgres with the access token (database token access). */
-export function pushArgs(t: Target, password: string, extra: string[]): string[] {
-  return [
-    'db',
-    'push',
-    `--remote=${t.projectRef}`,
-    ...(password ? ['--password', password] : []),
-    ...extra,
-  ];
+function headers(ctx: Ctx, t: Target): Record<string, string> {
+  const token = ctx.env[t.accessTokenSecret] as string;
+  mask(ctx, token);
+  return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+}
+
+const noConn = (error: string): Conn => ({ url: '', loginRole: false, error });
+
+/**
+ * Builds a session-mode pooler URL (port 5432). The password is the database password when that
+ * secret is set; otherwise a temporary login role from the Management API, which is what the CLI
+ * itself does, but it then connects directly over IPv6.
+ */
+export async function connect(ctx: Ctx, t: Target, readOnly: boolean): Promise<Conn> {
+  const h = headers(ctx, t);
+  const base = `${API}/${t.projectRef}`;
+  const pool = await ctx.http(`${base}/config/database/pooler`, { headers: h });
+  if (pool.status !== 200) {
+    return noConn(
+      `Supabase API answered ${pool.status} when reading the connection pooler settings`,
+    );
+  }
+  const list = JSON.parse(pool.text) as { database_type?: string; db_host?: string }[];
+  const host = list.find((p) => p.database_type === 'PRIMARY')?.db_host;
+  if (!host) return noConn('Supabase listed no connection pooler for the primary database');
+  let user = `postgres.${t.projectRef}`;
+  let password = ctx.env[t.dbPasswordSecret] ?? '';
+  let loginRole = false;
+  if (!password) {
+    const r = await ctx.http(`${base}/cli/login-role`, {
+      method: 'POST',
+      headers: h,
+      body: JSON.stringify({ read_only: readOnly }),
+    });
+    if (r.status !== 201 && r.status !== 200) {
+      return noConn(`Supabase API answered ${r.status} when creating a temporary database login`);
+    }
+    const login = JSON.parse(r.text) as { role?: string; password?: string };
+    if (!login.role || !login.password) {
+      return noConn('Supabase returned no temporary database login');
+    }
+    user = `${login.role}.${t.projectRef}`;
+    password = login.password;
+    loginRole = true;
+  }
+  const url = `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:5432/postgres`;
+  // The whole URL first, so redaction hides it as one piece.
+  mask(ctx, url);
+  mask(ctx, password);
+  mask(ctx, encodeURIComponent(password));
+  return { url, loginRole, error: '' };
+}
+
+/** Drops the temporary login role; a failure here never changes the result (it expires anyway). */
+export async function release(ctx: Ctx, t: Target, conn: Conn): Promise<void> {
+  if (!conn.loginRole) return;
+  await ctx
+    .http(`${API}/${t.projectRef}/cli/login-role`, { method: 'DELETE', headers: headers(ctx, t) })
+    .catch(() => undefined);
+}
+
+export function pushArgs(url: string, extra: string[]): string[] {
+  return ['db', 'push', `--remote=${url}`, ...extra];
 }
 
 export interface DryRun {
@@ -35,11 +95,8 @@ export interface DryRun {
 }
 
 /** Reads dev's pending migrations without applying anything. */
-export function dryRun(ctx: Ctx, t: Target): DryRun {
-  const password = ctx.env[t.dbPasswordSecret] ?? '';
-  mask(ctx, password);
-  mask(ctx, ctx.env[t.accessTokenSecret]);
-  const r = ctx.run('supabase', pushArgs(t, password, ['--dry-run']), cliEnv(ctx, t));
+export function dryRun(ctx: Ctx, conn: Conn): DryRun {
+  const r = ctx.run('supabase', pushArgs(conn.url, ['--dry-run']));
   const text = `${r.stdout}\n${r.stderr}`;
   const pending = [...new Set([...text.matchAll(VERSION)].map((m) => m[0]))];
   if (r.code !== 0) {
@@ -58,7 +115,7 @@ export function dryRun(ctx: Ctx, t: Target): DryRun {
   };
 }
 
-export function migrate(ctx: Ctx, t: Target): Result {
+export async function migrate(ctx: Ctx, t: Target): Promise<Result> {
   const gone = missingSecrets(ctx.env, [t.accessTokenSecret]);
   if (gone.length) {
     return failed(
@@ -68,7 +125,24 @@ export function migrate(ctx: Ctx, t: Target): Result {
       `set ${gone.join(' and ')} in GitHub, Settings, Secrets and variables, Actions, then re-run`,
     );
   }
-  const dry = dryRun(ctx, t);
+  const conn = await connect(ctx, t, false);
+  if (conn.error) {
+    return failed(
+      'Migrations',
+      t.name,
+      conn.error,
+      'check that SUPABASE_ACCESS_TOKEN_DEV has the Database, Connection Pooling and Project Settings permissions, then re-run (re-running is safe)',
+    );
+  }
+  try {
+    return pushWith(ctx, t, conn);
+  } finally {
+    await release(ctx, t, conn);
+  }
+}
+
+function pushWith(ctx: Ctx, t: Target, conn: Conn): Result {
+  const dry = dryRun(ctx, conn);
   if (dry.mismatch) return failed('Migrations', t.name, dry.error, MISMATCH_FIX);
   if (dry.error) {
     return failed(
@@ -80,8 +154,7 @@ export function migrate(ctx: Ctx, t: Target): Result {
   }
   if (dry.upToDate)
     return upToDate('Migrations', t.name, ['dev has every migration in the repository']);
-  const password = ctx.env[t.dbPasswordSecret] ?? '';
-  const r = ctx.run('supabase', pushArgs(t, password, ['--yes']), cliEnv(ctx, t));
+  const r = ctx.run('supabase', pushArgs(conn.url, ['--yes']));
   if (r.code !== 0) {
     return failed(
       'Migrations',
