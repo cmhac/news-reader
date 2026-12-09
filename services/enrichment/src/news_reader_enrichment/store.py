@@ -1,8 +1,8 @@
 """The queue store: a protocol the run uses, and its PostgREST implementation.
 
-Claims are exclusive without a SQL function: a row is taken with a conditional update that only
-matches while the row is still due, and the update pushes `next_attempt_at` forward as a lease.
-A run that dies leaves `processing` rows whose lease passes, so they become due again.
+Claims go through the `claim_due_enrichment` SQL function: exclusive across runs, one entry per
+domain, with `next_attempt_at` pushed forward as a lease. A run that dies leaves `processing` rows
+whose lease passes, so they become due again.
 """
 
 from __future__ import annotations
@@ -70,53 +70,27 @@ class PostgrestQueueStore:
         return rows
 
     async def claim(self, limit: int, lease: timedelta, now: datetime) -> list[Entry]:
-        rows = await self._get(
-            "enrichment_queue",
-            {
-                "select": "id,item_id,domain,attempts,next_attempt_at,items(url,description,image_url)",
-                "kind": "eq.open_graph",
-                "status": f"in.{OPEN}",
-                "next_attempt_at": f"lte.{iso(now)}",
-                "order": "next_attempt_at.asc",
-                "limit": str(limit * 4),
-            },
+        """Claim through the database function: exclusive across runs, one entry per domain, with the
+        lease and the attempt bump done in SQL. `now` is unused here (the database clock decides)."""
+        response = await self._client.post(
+            f"{self._base}/rpc/claim_due_enrichment",
+            json={"max_rows": limit, "lease": f"{int(lease.total_seconds())} seconds"},
+            headers=self._headers,
         )
-        claimed: list[Entry] = []
-        seen: set[str] = set()
-        for row in rows:
-            if len(claimed) >= limit:
-                break
-            if row["domain"] in seen:
-                continue
-            won = await self._patch(
-                "enrichment_queue",
-                {
-                    "id": f"eq.{row['id']}",
-                    "status": f"in.{OPEN}",
-                    "next_attempt_at": f"lte.{iso(now)}",
-                },
-                {
-                    "status": "processing",
-                    "next_attempt_at": iso(now + lease),
-                    "attempts": row["attempts"] + 1,
-                },
+        response.raise_for_status()
+        rows: list[dict[str, Any]] = response.json()
+        return [
+            Entry(
+                id=row["id"],
+                item_id=row["item_id"],
+                domain=row["domain"],
+                attempts=row["attempts"],
+                url=row["url"],
+                description=row["description"],
+                image_url=row["image_url"],
             )
-            if not won:
-                continue  # another run took it
-            seen.add(row["domain"])
-            item = row["items"] or {}
-            claimed.append(
-                Entry(
-                    id=row["id"],
-                    item_id=row["item_id"],
-                    domain=row["domain"],
-                    attempts=row["attempts"] + 1,
-                    url=item.get("url", ""),
-                    description=item.get("description"),
-                    image_url=item.get("image_url"),
-                )
-            )
-        return claimed
+            for row in rows
+        ]
 
     async def next_due(self) -> datetime | None:
         rows = await self._get(

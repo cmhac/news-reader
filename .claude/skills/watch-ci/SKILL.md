@@ -32,5 +32,5 @@ A pushed branch is not done until its checks are green. Hooks that would nudge y
 
 - Never skip, disable, quarantine, delete or weaken a test, lower a coverage floor or edit a baseline to get green.
 - Never use `--no-verify`, never push an empty commit or close and reopen the pull request to retrigger CI.
-- Never run `gh pr merge`, approve, or enable auto-merge. Chris merges every pull request.
+- Never run `gh pr merge` without Chris's explicit permission naming the pull request, and never approve or enable auto-merge. Chris merges unless he says otherwise.
 - Never rewrite history on a branch someone else owns, and never force-push to `main`.

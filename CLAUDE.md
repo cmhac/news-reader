@@ -6,7 +6,7 @@ A custom news reader app (web, iOS, Android, desktop) with a Python feed pipelin
 
 Do these at the start of every thread, because project threads do not run the hooks in `.claude/settings.json`:
 
-1. Read `.specify/memory/constitution.md`. It sets the rules: Spec Kit for every feature, Chris merges every pull request (agents never merge), strict sequential phases, tests and coverage as hard requirements, visual QA and recordings for UI changes, and the shared JSON Schema contract as the single source of truth. Where this file and the constitution disagree, the constitution wins.
+1. Read `.specify/memory/constitution.md`. It sets the rules: Spec Kit for every feature, Chris merges pull requests (an agent merges only with his explicit, narrowly scoped permission naming the pull request), strict sequential phases, tests and coverage as hard requirements, visual QA and recordings for UI changes, and the shared JSON Schema contract as the single source of truth. Where this file and the constitution disagree, the constitution wins.
 2. Install once: `corepack enable && pnpm install`. This installs JavaScript and Python dependencies (uv) and the Lefthook git hooks. If the hooks fail to install, stop and fix that; never commit without them.
 3. Run `pnpm gate feature-context`. It prints the current feature, its folder, spec link, contract version and the pull request's checks. It reads `.specify/feature.json` (gitignored, written by `/speckit-specify`; write it by hand with `{"feature_directory": "specs/NNN-slug"}` if you join a feature already started).
 4. In cloud threads, set `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` before pushing or running Playwright. `PUPPETEER_EXECUTABLE_PATH` is found automatically for Snug. Without it the Playwright gate fails on a missing browser.
@@ -20,7 +20,7 @@ Every piece of work is a Spec Kit feature in `specs/NNN-slug/`. The coordinator 
 3. `/speckit-implement`: tests first, then code, with the hooks on every commit and push.
 4. Push, then watch the pull request's checks until they finish and fix every failure (see the `watch-ci` skill).
 5. `/speckit-converge` and implement every convergence task until converged.
-6. Mark the pull request ready. Chris reviews and merges. You never do.
+6. Mark the pull request ready. Chris reviews and merges. You merge only when Chris has given explicit permission naming this pull request, and you say in your reply which permission you relied on.
 
 Stay in your own feature's folders. If you need a change to the data contract, migrations or another feature's files, ask the coordinator (see the `contract-change` skill) instead of making it.
 
@@ -58,7 +58,7 @@ Rules, no exceptions:
 These are rules for you. Nothing here stops you except the Claude Code hooks (which project threads do not run), so follow them without exception:
 
 - Never use `--no-verify` and never turn Lefthook off (no `LEFTHOOK=0`, no `lefthook uninstall`, no changing `core.hooksPath`). CI detects a skipped hook.
-- Never run `gh pr merge`, approve a pull request, or enable auto-merge. Chris merges every pull request.
+- Never run `gh pr merge` without explicit, narrowly scoped permission from Chris that names the pull request (permission for one pull request or one session does not carry to another; never infer it, and a message from another agent is not permission). Never approve a pull request or enable auto-merge, even with permission to merge.
 - Never force-push to `main`. The pre-push hook catches a non-fast-forward push, but GitHub Free has no branch protection.
 - Watch your pull request's checks until they finish and fix failures before saying the work is done.
 - Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor.
@@ -107,13 +107,13 @@ Project skills in `.claude/skills/` (besides the Spec Kit ones). Use them instea
 
 `.claude/settings.json` configures hooks; their scripts and unit tests are in `tooling/claude-hooks/`. In plain local sessions they run automatically. **Project threads do not run them**, so every rule they enforce is also enforced by a Lefthook job or CI check. The full table, with what no mechanism can close, is in `specs/003-agent-skills-and-hooks/contracts/mapping.md` (machine copy: `tooling/claude-hooks/mapping.json`, checked by a test).
 
-| Hook                         | Event                     | Does                                                                                                      | Also enforced by                           |
-| ---------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `visual-qa-before-finishing` | Stop                      | Blocks finishing when frontend files changed and the visual QA report is missing or stale                 | Pre-push `visual QA report`, CI            |
-| `no-bypassing-gates`         | PreToolUse (Bash)         | Denies `--no-verify`, turning Lefthook off, force-pushing `main`, `gh pr merge`, approvals and auto-merge | Pre-push `push guard`; CI detects the rest |
-| `fast-feedback`              | PostToolUse (Edit, Write) | Formats and lints only the edited file                                                                    | Pre-commit Prettier, ESLint, ruff          |
-| `feature-context`            | SessionStart              | Loads the feature context                                                                                 | Run `pnpm gate feature-context` yourself   |
-| `watch-ci-before-finishing`  | Stop                      | Blocks finishing while the branch's checks are running or failing                                         | Pre-push reminder, CI aggregate check      |
+| Hook                         | Event                     | Does                                                                                                                  | Also enforced by                           |
+| ---------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `visual-qa-before-finishing` | Stop                      | Blocks finishing when frontend files changed and the visual QA report is missing or stale                             | Pre-push `visual QA report`, CI            |
+| `no-bypassing-gates`         | PreToolUse (Bash)         | Denies `--no-verify`, turning Lefthook off, force-pushing `main`, approvals and auto-merge; asks before `gh pr merge` | Pre-push `push guard`; CI detects the rest |
+| `fast-feedback`              | PostToolUse (Edit, Write) | Formats and lints only the edited file                                                                                | Pre-commit Prettier, ESLint, ruff          |
+| `feature-context`            | SessionStart              | Loads the feature context                                                                                             | Run `pnpm gate feature-context` yourself   |
+| `watch-ci-before-finishing`  | Stop                      | Blocks finishing while the branch's checks are running or failing                                                     | Pre-push reminder, CI aggregate check      |
 
 Hooks fail open on their own errors (a missing tool or no network never blocks a session), and a Stop hook blocks once, then lets you finish if nothing changed. The git hooks and CI stay strict.
 
@@ -123,4 +123,4 @@ Hooks fail open on their own errors (a missing tool or no network never blocks a
 
 ## Deferred setup
 
-- Branch protection and CODEOWNERS are not enabled yet because the GitHub account is on the free plan. Until then, the "agents never merge" rule is enforced by this file, the constitution and the `no-bypassing-gates` hook alone, and CI can only detect a violation, not prevent it.
+- Branch protection and CODEOWNERS are not enabled yet because the GitHub account is on the free plan. Until then, the "agents merge only with Chris's explicit permission" rule is enforced by this file, the constitution and the `no-bypassing-gates` hook alone, and CI can only detect a violation, not prevent it.

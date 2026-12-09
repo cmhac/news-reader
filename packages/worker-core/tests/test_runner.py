@@ -375,3 +375,21 @@ async def test_the_run_record_exists_as_running_before_any_fetch() -> None:
 
     await go(store, Peeking(), rec)
     assert states == ["running"]
+
+
+async def test_failed_insert_keeps_old_validators_and_records_an_error() -> None:
+    """Regression: a raising insert used to leave the feed run a success and save the new etag, so
+    the next poll got not-modified and the items were lost."""
+    store, fetcher, rec = world(1)
+    fetcher.results = {
+        F[0]: FetchResult(items=[raw("a")], etag="NEW", last_modified="NEW-LM", http_status=200)
+    }
+    store.rows[F[0]].etag, store.rows[F[0]].last_modified = "OLD", "OLD-LM"
+    store.fail_on.add("insert_items")
+    result = await go(store, fetcher, rec)
+    row = store.rows[F[0]]
+    assert (row.etag, row.last_modified) == ("OLD", "OLD-LM")
+    assert row.consecutive_failures == 1 and row.last_success_at is None
+    (feed_run,) = store.feed_runs
+    assert feed_run.status is FeedRunStatus.error and feed_run.new_item_count == 0
+    assert result.feeds_ok == 0 and result.feeds_failed == 1 and len(rec.errors) == 1

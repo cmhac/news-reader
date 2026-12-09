@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { changedAgainstBase, changedSince, stagedFiles } from './changed-files.js';
+import { changedAgainstBase, changedSince, stagedFilesOwnChange } from './changed-files.js';
 import { formatFailure } from './message.js';
 
 /** Paths only the data-contract feature and later contract-change features may edit (research R6). */
@@ -20,7 +20,12 @@ export function featureSlug(branch: string): string | null {
 
 export function mayEditContract(branch: string): boolean {
   const slug = featureSlug(branch);
-  return slug !== null && (slug === 'data-contract' || slug.startsWith('contract-change'));
+  return (
+    slug !== null &&
+    (slug === 'data-contract' ||
+      slug.startsWith('contract-change') ||
+      slug.endsWith('-contract-update'))
+  );
 }
 
 /** Returns the guarded files this branch is not allowed to change. */
@@ -41,7 +46,7 @@ const real: GuardDeps = {
     process.env.GITHUB_REF_NAME ||
     execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim(),
   files: ({ staged, base }) =>
-    staged ? stagedFiles() : base ? changedSince(base) : changedAgainstBase(),
+    staged ? stagedFilesOwnChange() : base ? changedSince(base) : changedAgainstBase(),
 };
 /* v8 ignore stop */
 

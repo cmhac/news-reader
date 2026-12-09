@@ -44,6 +44,11 @@
     "branches": 100,
     "functions": 90
   },
+  "scheduler": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
   "google-access": {
     "lines": 100,
     "branches": 100,

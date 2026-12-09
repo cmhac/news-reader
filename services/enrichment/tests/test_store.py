@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
+import pytest
 from news_reader_enrichment.store import FAR_FUTURE, PostgrestQueueStore, iso
 from news_reader_enrichment.types import Entry
 
@@ -51,46 +52,52 @@ def row(i: str, domain: str, attempts: int = 0) -> dict[str, Any]:
     }
 
 
-def test_claim_takes_one_per_domain_with_lease_and_attempt_bump() -> None:
-    rows = [row("a", "a.com", 1), row("b", "a.com"), row("c", "c.com")]
-    api = Api({("GET", "enrichment_queue"): rows, ("PATCH", "enrichment_queue"): [{"id": "x"}]})
-    got = asyncio.run(store(api).claim(5, timedelta(minutes=5), NOW))
-    assert [(e.id, e.attempts, e.url) for e in got] == [
-        ("a", 2, "https://a.com/a"),
-        ("c", 1, "https://c.com/c"),
-    ]
-    assert got[0].image_url == "https://i/x.jpg" and got[0].description is None
-    get = api.calls[0]
-    assert (
-        get[2]["status"] == "in.(pending,failed,processing)" and get[2]["kind"] == "eq.open_graph"
-    )
-    patches = [c for c in api.calls if c[0] == "PATCH"]
-    assert patches[0][3] == {
-        "status": "processing",
-        "next_attempt_at": iso(NOW + timedelta(minutes=5)),
-        "attempts": 2,
+def claimed_row(i: str, domain: str, attempts: int = 1) -> dict[str, Any]:
+    return {
+        "id": i,
+        "item_id": f"item-{i}",
+        "domain": domain,
+        "attempts": attempts,
+        "next_attempt_at": "2026-12-09T12:05:00+00:00",
+        "url": f"https://{domain}/{i}",
+        "description": None,
+        "image_url": "https://i/x.jpg",
     }
-    assert patches[0][2]["next_attempt_at"] == f"lte.{iso(NOW)}"
 
 
-def test_claim_skips_rows_another_run_won_and_respects_limit() -> None:
+def test_claim_calls_the_database_function_and_maps_its_rows() -> None:
     api = Api(
         {
-            ("GET", "enrichment_queue"): [row("a", "a.com"), row("b", "b.com"), row("c", "c.com")],
-            ("PATCH", "enrichment_queue", "eq.a"): [],
+            ("POST", "claim_due_enrichment"): [
+                claimed_row("a", "a.com", 2),
+                claimed_row("c", "c.com"),
+            ]
         }
     )
-    api.tables[("PATCH", "enrichment_queue")] = [{"id": "ok"}]
-    got = asyncio.run(store(api).claim(1, timedelta(minutes=5), NOW))
-    assert [e.id for e in got] == ["b"]
+    got = asyncio.run(store(api).claim(5, timedelta(minutes=5), NOW))
+    assert [(e.id, e.item_id, e.attempts, e.url) for e in got] == [
+        ("a", "item-a", 2, "https://a.com/a"),
+        ("c", "item-c", 1, "https://c.com/c"),
+    ]
+    assert got[0].image_url == "https://i/x.jpg" and got[0].description is None
+    ((method, path, _, body),) = api.calls
+    assert (method, path) == ("POST", "/rest/v1/rpc/claim_due_enrichment")
+    assert body == {"max_rows": 5, "lease": "300 seconds"}
 
 
-def test_claim_handles_missing_item() -> None:
-    r = row("a", "a.com")
-    r["items"] = None
-    api = Api({("GET", "enrichment_queue"): [r], ("PATCH", "enrichment_queue"): [{"id": "a"}]})
-    got = asyncio.run(store(api).claim(1, timedelta(minutes=5), NOW))
-    assert got[0].url == ""
+def test_claim_with_nothing_due_returns_nothing() -> None:
+    assert asyncio.run(store(Api()).claim(1, timedelta(minutes=5), NOW)) == []
+
+
+def test_claim_raises_when_the_function_fails() -> None:
+    def failing(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(failing))
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(
+            PostgrestQueueStore(client, "https://x.co/", "KEY").claim(1, timedelta(minutes=5), NOW)
+        )
 
 
 def test_next_due() -> None:
