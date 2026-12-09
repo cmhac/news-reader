@@ -64,8 +64,8 @@ Tests come first in every story (constitution VI). `[P]` marks tasks in differen
 
 ## Phase 7: Polish
 
-- [ ] T023 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `supabase test db` and `pnpm gate ci-run --scope contracts --base origin/main`; fix failures
-- [ ] T024 Write specs/013-ingest-contract-update/quickstart.md results (what was run) if steps differ, and update project memory notes for later threads
+- [x] T023 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `supabase test db` and `pnpm gate ci-run --scope contracts --base origin/main`; fix failures
+- [x] T024 Write specs/013-ingest-contract-update/quickstart.md results (what was run) if steps differ, and update project memory notes for later threads
 - [ ] T025 Push (dockerd, `supabase` on PATH, `PW_CHROMIUM_PATH` only on push), watch CI with the watch-ci skill until green, run `/speckit-converge`, implement convergence tasks, mark PR #20 ready for review (never merge)
 
 ## Added during implementation

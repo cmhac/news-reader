@@ -6,7 +6,7 @@
 
 ## Summary
 
-Four small migrations (one per story, so each can land and be tested alone) and matching contract edits: two service-role-only SQL functions (`insert_items_ignore`, `claim_due_enrichment`), a reader-editable boolean `always_load_remote_images` on `newsletter_senders`, and a service-role-written `needs_reconnect_since` on `gmail_accounts` (cleared by the existing `save_google_refresh_token`). Then worker-core's `PostgrestStorage.insert_items` switches to the insert function, and the news fetchers need no change (they go through worker-core). The enrichment worker lives on the unmerged PR #15, so its switch to the claim function is a follow-up recorded in `research.md`. Design choices are in [research.md](research.md); function signatures in [contracts/sql-functions.md](contracts/sql-functions.md); the column changes in [data-model.md](data-model.md); validation in [quickstart.md](quickstart.md).
+Five small migrations (one per story, so each can land and be tested alone) and matching contract edits: two service-role-only SQL functions (`insert_items_ignore`, `claim_due_enrichment`), a reader-editable boolean `always_load_remote_images` on `newsletter_senders`, and a service-role-written `needs_reconnect_since` on `gmail_accounts` (cleared by the existing `save_google_refresh_token`). Then worker-core's `PostgrestStorage.insert_items` switches to the insert function, and the news fetchers need no change (they go through worker-core). The enrichment worker lives on the unmerged PR #15, so its switch to the claim function is a follow-up recorded in `research.md`. Design choices are in [research.md](research.md); function signatures in [contracts/sql-functions.md](contracts/sql-functions.md); the column changes in [data-model.md](data-model.md); validation in [quickstart.md](quickstart.md).
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ Four small migrations (one per story, so each can land and be tested alone) and 
 
 **Primary Dependencies**: none new. pgTAP (existing), vitest with `pg` (existing, for the concurrency test), `httpx` (existing).
 
-**Storage**: Supabase Postgres. Four new migration files.
+**Storage**: Supabase Postgres. Five new migration files.
 
 **Testing**: pgTAP for functions, grants and columns; a vitest DB test with two real connections for claim concurrency; schema and fixture tests in `packages/contracts`; pytest for worker-core with `httpx.MockTransport` and the existing local-stack integration test.
 
@@ -68,11 +68,13 @@ supabase/
 ├── migrations/20261209140000_insert_items_ignore.sql         # new
 │   ├── 20261209140100_claim_due_enrichment.sql              # new
 │   ├── 20261209140200_sender_always_load_images.sql         # new
-│   └── 20261209140300_gmail_needs_reconnect.sql             # new, also replaces save_google_refresh_token
+│   ├── 20261209140300_gmail_needs_reconnect.sql             # new, also replaces save_google_refresh_token
+│   └── 20261209140400_connect_gmail.sql                     # new, requested by the sign-in spec (015)
 └── tests/database/
     ├── 09_insert_items_ignore.test.sql                # new
     ├── 10_claim_due_enrichment.test.sql               # new
-    └── 11_sender_images_gmail_reconnect.test.sql      # new
+    ├── 11_sender_images_gmail_reconnect.test.sql      # new
+    └── 12_connect_gmail.test.sql                      # new
 packages/contracts/
 ├── schemas/{newsletter-sender,gmail-account}.schema.json   # edited, x-version 1.1.0
 ├── VERSION                                                  # 1.1.0
