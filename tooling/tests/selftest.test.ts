@@ -2,7 +2,14 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contractDeps, EXAMPLES, main, runExamples, type Example } from '../src/selftest.js';
+import {
+  chromiumPath,
+  contractDeps,
+  EXAMPLES,
+  main,
+  runExamples,
+  type Example,
+} from '../src/selftest.js';
 
 const stopped: Example = {
   name: 'a',
@@ -89,5 +96,17 @@ describe('contractDeps', () => {
     expect(d.replaceGenerated(new Map())).toBeUndefined();
     expect(d.baseContract('x')).toEqual({ schemas: {}, version: null });
     expect(d.headVersion()).toBe('1.0.0');
+  });
+});
+
+describe('chromiumPath', () => {
+  it('uses PW_CHROMIUM_PATH when it is set', () => {
+    expect(chromiumPath({ PW_CHROMIUM_PATH: '/opt/x/chromium' }, () => '/other')).toBe(
+      '/opt/x/chromium',
+    );
+  });
+  it('falls back to the browsers folder when it is not set or empty', () => {
+    expect(chromiumPath({}, () => '/pw/chromium')).toBe('/pw/chromium');
+    expect(chromiumPath({ PW_CHROMIUM_PATH: '' }, () => undefined)).toBeUndefined();
   });
 });

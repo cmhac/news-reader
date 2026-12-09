@@ -185,7 +185,7 @@ export const EXAMPLES: Example[] = [
         import('@axe-core/playwright'),
       ]);
       const browser = await chromium.launch({
-        executablePath: process.env.PW_CHROMIUM_PATH || chromePathForPlaywright(),
+        executablePath: chromiumPath(process.env),
       });
       try {
         const page = await (await browser.newContext()).newPage();
@@ -344,6 +344,17 @@ export function contractDeps(schemas: Record<string, unknown>): ContractsDeps {
     baseContract: () => ({ schemas: {}, version: null }),
     headVersion: () => '1.0.0',
   };
+}
+
+/**
+ * The Chromium to launch: PW_CHROMIUM_PATH when set (cloud threads), else the browsers folder.
+ * Tested both ways, so coverage does not depend on whether the variable is set.
+ */
+export function chromiumPath(
+  env: NodeJS.ProcessEnv,
+  fallback: () => string | undefined = chromePathForPlaywright,
+): string | undefined {
+  return env.PW_CHROMIUM_PATH || fallback();
 }
 
 /* v8 ignore start */
