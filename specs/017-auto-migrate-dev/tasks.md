@@ -17,7 +17,7 @@ description: "Task list for dev deploy automation"
 
 ## Phase 1: Setup
 
-- [ ] T001 Run the three spikes from research.md and record each answer in `specs/017-auto-migrate-dev/research.md` under "Spike results": (a) does `supabase config validate`/`config diff` accept a `remotes` block in `supabase/config.jsonc` with CLI 3.5.0; (b) does `db push --remote --password` work against dev with the pinned CLI (use `--dry-run` only); (c) which fields the Render API returns for a blueprint's last sync (use the Render MCP `list_blueprints`/`get_blueprint`, read-only). If (a) fails, switch task T034 to the Management API fallback described in research.md R3.
+- [ ] T001 Run the three spikes from research.md and record each answer in `specs/017-auto-migrate-dev/research.md` under "Spike results": (a) does `supabase config validate`/`config diff` accept a `remotes` block in `supabase/config.jsonc` with CLI 3.5.0; (b) does `db push --remote --password` work against dev with the pinned CLI (use `--dry-run` only); (c) which fields the Render API returns for a blueprint's last sync (use the Render MCP `list_blueprints`/`get_blueprint`, read-only). If (a) fails, switch task T031 to the Management API fallback described in research.md R3.
 - [ ] T002 [P] Add the three new secrets (`RENDER_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV`) to `deploy/required-env.yaml` and update `SUPABASE_*` failure text ("fails the run"); run `pnpm gate deploy-config --write-docs` so `docs/setup/manual-setup.md` regenerates.
 - [ ] T003 [P] Add `supabase/migrations/**`, `supabase/config.jsonc`, `render.yaml` and `services/source-admin/seed/**` to the `deploy` scope in `tooling/scopes.yaml`; run `pnpm gate ci-filters --write` and `pnpm gate lefthook --write`.
 
@@ -53,7 +53,7 @@ description: "Task list for dev deploy automation"
 
 - [ ] T014 [P] [US2] Write failing tests in `tooling/tests/deploy/preview.test.ts`: only runs when migrations changed and secrets present; classifies edited-applied file, out-of-order timestamp and drift as failures with fix text; skip notice for fork or missing secrets exits 0; never invokes anything but `--dry-run`.
 - [ ] T015 [US2] Implement `tooling/src/deploy/preview.ts` and the `deploy-dev preview` subcommand until T014 passes.
-- [ ] T016 [US2] Update the `deploy` scope job in `.github/workflows/ci.yml` to pass the dev secrets only when `github.event.pull_request.head.repo.full_name == github.repository`, and make `tooling/src/ci-run.ts` run `deploy-dev preview` (and the Render validate from T024) as part of scope `deploy`; update `tooling/tests` for ci-run and ci-summary so a skip never reads as red and a mismatch fails CI summary (FR-008, FR-013).
+- [ ] T016 [US2] Update the `deploy` scope job in `.github/workflows/ci.yml` to pass the dev secrets only when `github.event.pull_request.head.repo.full_name == github.repository`, and make `tooling/src/ci-run.ts` run `deploy-dev preview` (and the Render validate from T023) as part of scope `deploy`; update `tooling/tests` for ci-run and ci-summary so a skip never reads as red and a mismatch fails CI summary (FR-008, FR-013).
 
 ## Phase 5: User Story 3 - Chris sets it up once (Priority: P2)
 
@@ -76,7 +76,7 @@ description: "Task list for dev deploy automation"
 - [ ] T021 [US5] Write failing tests in `tooling/tests/deploy/render.test.ts`: validate step runs `render blueprints validate` and fails on non-zero; report lists created/changed/unchanged services and variable names (never values); failed sync fails the run with Render's reason; missing `RENDER_API_KEY` fails naming it; no Render call when `render.yaml` did not change.
 - [ ] T022 [US5] Implement `tooling/src/deploy/render.ts` (validate and report) and the `deploy-dev render` subcommand until T021 passes.
 - [ ] T023 [US5] Add a `render` job to `.github/workflows/deploy-dev.yml` (needs `changes`, installs the pinned Render CLI only for the validate step) and the validate step to the `deploy` scope in `tooling/src/ci-run.ts`.
-- [ ] T024 [US5] Document in `docs/setup/manual-setup.md` source that Auto Sync must be linked once in the Render dashboard (Blueprint path `render.yaml`, branch `main`, Auto Sync on). An agent must not create the link (T023 does not).
+- [ ] T024 [US5] Document in `docs/setup/manual-setup.md` source that Auto Sync must be linked once in the Render dashboard (Blueprint path `render.yaml`, branch `main`, Auto Sync on). An agent must not create the link; T023 only adds the validate step and the report.
 
 ## Phase 8: User Story 6 - The source seed reaches dev (Priority: P2)
 
@@ -105,9 +105,9 @@ description: "Task list for dev deploy automation"
 
 - [ ] T034 Run `pnpm lint`, `pnpm typecheck`, `pnpm check:tooling`, `pnpm gate deploy-config`, `pnpm gate ci-filters --check`, `pnpm gate lefthook --check` and fix everything; coverage floor for tooling must not drop.
 - [ ] T035 Push and watch the PR's checks until CI summary and Vercel are green (watch-ci skill); fix failures.
-- [ ] T036 First real run (FR-012): needs Chris's secrets. Until they are set, record in the PR that the run is waiting on them. Once set, start "Deploy dev" by hand, check the dev migration history through the dev MCP (7 versions), run again for "up to date", and paste the evidence in the PR description. Do not merge.
+- [ ] T036 First real run (FR-012): needs Chris's secrets, and CLAUDE.md forbids applying migrations or SQL to a hosted project from a thread, so Chris (or an agent only with his explicit permission naming this run) starts "Deploy dev" by hand. Until the secrets are set, record in the PR that the run is waiting on them. After the run, check the dev migration history through the dev MCP (7 versions), run again for "up to date", and paste the evidence in the PR description. Do not merge.
 - [ ] T037 Put the exact secret names, the Render linking step and the recommended later CI/CD steps (from the thread) in the PR description; keep the two attribution lines at the top.
-- [ ] T038 Run `/speckit-converge` and implement every task it adds; run `/speckit-analyze` before implementation starts (see order below).
+- [ ] T038 Run `/speckit-converge` and implement every task it adds until converged. (`/speckit-analyze` already ran before implementation; its fixes are in this file.)
 
 ## Dependencies and order
 
