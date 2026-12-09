@@ -40,6 +40,10 @@ Decisions Chris made while reviewing the mockups. `/speckit-clarify` adds to thi
 - Bluesky items are labelled "Bluesky", not "Post".
 - No article detail page; tapping an item opens the source in an in-app web view with a minimal frame, one tap from the feed.
 
+### Session 2026-12-09 (`/speckit-clarify`)
+
+- Q: Keep the "remote images and trackers are off" strip above newsletters in the in-app view? → A: Handle it the way ordinary email does. Remote images and trackers are hidden until the reader approves loading them, with an "always for this sender" option that saves the choice (Chris, Dec 9). The strip was the mockup designer's addition; it stays only as this approval prompt, not as a permanent notice.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Chris settles the visual direction (Priority: P1)
@@ -93,6 +97,8 @@ A reader taps a feed item and the source page, or a newsletter's sanitized HTML,
 3. **Given** the frame, **When** it renders, **Then** it shows a back-to-Feed control, a pill with the page's host and a lock for a secure page, refresh, in-page back and forward, mark unread and share, and nothing else of the app's own chrome over the content.
 4. **Given** the frame is open on a newsletter, **When** it renders, **Then** the content is shown as the newsletter sent it, inside the same minimal frame.
 5. **Given** a page fails to load, **When** the frame shows the error state, **Then** it says what happened and offers retry and open in browser.
+6. **Given** a newsletter with remote images, **When** it opens, **Then** remote images and trackers are not loaded and a slim prompt above the content offers "Load images" for this issue and "Always for this sender".
+7. **Given** the reader chooses "Always for this sender", **When** they open a later issue from that sender, **Then** its images load with no prompt; **and Given** a newsletter has no remote images, **Then** no prompt is shown.
 
 ---
 
@@ -146,6 +152,7 @@ A developer or thread building sign-in or the client feed imports tokens and com
 - **FR-015**: Each feed item MUST show its time above its source label. An unread item MUST show a side bar, a bold headline and an accent-coloured time; a read item MUST keep the same size and layout.
 - **FR-016**: The system MUST NOT include an article detail page. Tapping a feed item MUST open its content in the in-app web view frame in one tap.
 - **FR-017**: The in-app web view frame MUST be minimal and MUST provide back to Feed, a pill with the host and a secure-page lock, refresh, in-page back and forward, mark unread and share. Links followed inside the frame MUST stay in the frame.
+- **FR-020**: For newsletters, the frame MUST hide remote images and trackers until the reader approves, offering "Load images" for the current issue and "Always for this sender". This feature builds the prompt and its states only; the stored per-sender choice and the loading behaviour belong to other features.
 - **FR-018**: The system MUST NOT use orange, vermilion or coral as an accent or status colour, and dark mode MUST be true black with no blue or purple tint.
 - **FR-019**: Navigation MUST be bottom tabs (Feed, Sources, Settings) at phone width and a left sidebar at desktop width.
 
@@ -175,6 +182,7 @@ A developer or thread building sign-in or the client feed imports tokens and com
 - Design artifacts come from the account's Design type and can be created from a cloud thread, as the phase 0 experiments showed.
 - E-ink mode is a first-class mode shipped in this feature, not a later add-on; its exact palette is decided with Chris.
 - Fonts must be licensed for use in the app and bundled or self-hosted; free fonts are assumed unless Chris chooses otherwise.
+- Saving the "always for this sender" choice needs a stored per-sender setting. The merged data contract (`newsletter_senders`) has none today, so that field is a contract change requested through the coordinator by the feature that wires the frame; this feature does not edit the contract (FR-013) and its snapshot page works from fixture state.
 - The in-app web view's loading, sanitizing and security behaviour belong to the client feature; this feature designs and builds only its frame.
 - Branding, a logo and app icons are out of scope; this feature covers the in-app look.
 - Real screens (sign-in, the feed, settings) are out of scope; they are built by later features from this system.

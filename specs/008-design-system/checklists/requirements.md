@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Visual choices are deliberately left open for /speckit-clarify with Chris, not marked as NEEDS CLARIFICATION.
+- Direction F was chosen by Chris on Dec 9; remaining visual choices go through /speckit-clarify, not NEEDS CLARIFICATION markers.
 - SC-003 refers to "a stricter bar set in the plan"; the plan step must fix the number.
