@@ -6,6 +6,7 @@ dependencies = [
   "httpx==0.28.1",
   "lxml>=5.3,<7",
   "news-reader-contracts",
+  "news-reader-google-access",
   "news-reader-worker-core",
 ]
 
@@ -21,4 +22,5 @@ packages = ["src/news_reader_gmail_newsletters"]
 
 [tool.uv.sources]
 news-reader-contracts = { workspace = true }
+news-reader-google-access = { workspace = true }
 news-reader-worker-core = { workspace = true }

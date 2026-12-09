@@ -1072,6 +1072,7 @@ dependencies = [
     { name = "httpx" },
     { name = "lxml" },
     { name = "news-reader-contracts" },
+    { name = "news-reader-google-access" },
     { name = "news-reader-worker-core" },
 ]
 
@@ -1080,6 +1081,7 @@ requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "lxml", specifier = ">=5.3,<7" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
+    { name = "news-reader-google-access", editable = "packages/google-access" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
 ]
 

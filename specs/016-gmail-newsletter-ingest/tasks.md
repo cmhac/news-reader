@@ -116,4 +116,4 @@ MVP is Phases 1 to 4 with the CLI's `run` and `senders approve` (T032, T033): en
 ## Phase 9: Convergence
 
 - [ ] T041 After spec 013 (PR 20) is merged to main: merge main in (never rebase) and run the integration test from T031 against the local Supabase stack per FR-009 (missing)
-- [ ] T042 After specs 014 and 015 are merged to main: add the Gmail cron service block to `render.yaml` following 014's block shape, and add `news-reader-google-access` to this package's dependencies and workspace sources, with `uv.lock`, so the Render build installs the token exchange per T036, T038 (partial)
+- [x] T042 After specs 014 and 015 are merged to main: add the Gmail cron service block to `render.yaml` following 014's block shape, and add `news-reader-google-access` to this package's dependencies and workspace sources, with `uv.lock`, so the Render build installs the token exchange per T036, T038 (partial)
