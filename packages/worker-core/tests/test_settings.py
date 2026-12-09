@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+import pytest
+from news_reader_worker_core.settings import SettingsError, WorkerSettings
+
+BASE = {
+    "SUPABASE_URL": "https://x.supabase.co",
+    "SUPABASE_SERVICE_ROLE_KEY": "service-secret",
+    "WORKER_CONTACT": "https://example.org/contact",
+}
+
+
+def test_defaults() -> None:
+    s = WorkerSettings.from_env(BASE)
+    assert s.batch_size == 50
+    assert s.concurrency == 8
+    assert s.lease_seconds == 300
+    assert s.loop_interval_seconds == 60
+    assert s.fetch_timeout_seconds == 20
+    assert s.min_host_interval_seconds == 1.0
+    assert s.routine_enabled is False
+    assert s.routine_url is None
+    assert s.instance
+
+
+def test_overrides_and_instance() -> None:
+    s = WorkerSettings.from_env(
+        {**BASE, "WORKER_BATCH_SIZE": "10", "WORKER_CONCURRENCY": "2", "WORKER_INSTANCE": "a"}
+    )
+    assert (s.batch_size, s.concurrency, s.instance) == (10, 2, "a")
+
+
+def test_missing_required_names_all_variables_without_values() -> None:
+    with pytest.raises(SettingsError) as info:
+        WorkerSettings.from_env({"SUPABASE_SERVICE_ROLE_KEY": "service-secret"})
+    assert info.value.names == ["SUPABASE_URL", "WORKER_CONTACT"]
+    assert "service-secret" not in str(info.value)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("WORKER_BATCH_SIZE", "0"),
+        ("WORKER_BATCH_SIZE", "501"),
+        ("WORKER_CONCURRENCY", "65"),
+        ("WORKER_LEASE_SECONDS", "10"),
+        ("WORKER_BATCH_SIZE", "abc"),
+        ("WORKER_MIN_HOST_INTERVAL_SECONDS", "-1"),
+        ("WORKER_MIN_HOST_INTERVAL_SECONDS", "x"),
+    ],
+)
+def test_out_of_range_or_not_a_number(name: str, value: str) -> None:
+    with pytest.raises(SettingsError) as info:
+        WorkerSettings.from_env({**BASE, name: value})
+    assert info.value.names == [name]
+    assert value not in str(info.value) or value.isdigit()
+
+
+def test_routine_enabled_only_for_exact_true() -> None:
+    assert WorkerSettings.from_env({**BASE, "CLAUDE_ROUTINE_ENABLED": "true"}).routine_enabled
+    assert not WorkerSettings.from_env({**BASE, "CLAUDE_ROUTINE_ENABLED": "TRUE"}).routine_enabled
+    assert not WorkerSettings.from_env({**BASE, "CLAUDE_ROUTINE_ENABLED": "1"}).routine_enabled
+
+
+def test_repr_hides_secrets() -> None:
+    s = WorkerSettings.from_env(
+        {
+            **BASE,
+            "CLAUDE_ROUTINE_URL": "https://hook.example/abc",
+            "CLAUDE_ROUTINE_TOKEN": "tok-123",
+        }
+    )
+    text = repr(s)
+    for secret in ("service-secret", "https://hook.example/abc", "tok-123"):
+        assert secret not in text
+    assert s.secrets() == ["service-secret", "https://hook.example/abc", "tok-123"]
+
+
+def test_secrets_skips_unset() -> None:
+    assert WorkerSettings.from_env(BASE).secrets() == ["service-secret"]
+
+
+def test_from_env_defaults_to_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key, value in BASE.items():
+        monkeypatch.setenv(key, value)
+    assert WorkerSettings.from_env().supabase_url == "https://x.supabase.co"

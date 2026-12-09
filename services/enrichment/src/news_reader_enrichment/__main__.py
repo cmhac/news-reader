@@ -8,14 +8,22 @@ import sys
 from collections.abc import Mapping
 
 import httpx
-from news_reader_worker_core import RunStatus, RunSummary, Service
+from news_reader_worker_core import (
+    DbErrorHandler,
+    DbRunLogger,
+    PostgrestStorage,
+    RunStatus,
+    RunSummary,
+    Service,
+    SettingsError,
+    redact,
+)
 
 from .config import Settings
 from .fetch import PageFetcher, make_client
 from .process import Deps
 from .robots import RobotsCache
 from .run import drain
-from .runlog import PostgrestErrorHandler, PostgrestRunLogger
 from .store import PostgrestQueueStore
 from .throttle import DomainThrottle
 from .types import RunReport
@@ -28,10 +36,12 @@ async def run_once(
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> int:
     """Run one batch. Returns the process exit code (0 success, 1 unexpected error)."""
-    api = httpx.AsyncClient(timeout=30.0, transport=transport)
+    worker = settings.worker
+    api = httpx.AsyncClient(timeout=worker.fetch_timeout_seconds, transport=transport)
     pages = make_client(settings.full_user_agent, transport)
-    logger = PostgrestRunLogger(api, settings.supabase_url, settings.service_key)
-    handler = PostgrestErrorHandler(api, settings.supabase_url, settings.service_key)
+    storage = PostgrestStorage(worker, transport)
+    logger = DbRunLogger(storage)
+    handler = DbErrorHandler(storage, worker)
     report = RunReport()
     run_id = None
     try:
@@ -42,7 +52,7 @@ async def run_once(
             RobotsCache(pages, throttle, settings.full_user_agent),
             settings.max_attempts,
         )
-        store = PostgrestQueueStore(api, settings.supabase_url, settings.service_key)
+        store = PostgrestQueueStore(api, worker.supabase_url, worker.service_key)
         report = await drain(settings, store, deps)
         await logger.finish_run(
             run_id,
@@ -60,7 +70,9 @@ async def run_once(
                     RunSummary(
                         items_seen=report.seen,
                         items_written=report.written,
-                        error_summary=f"{type(error).__name__}: {error}"[:2000],
+                        error_summary=redact(f"{type(error).__name__}: {error}", worker.secrets())[
+                            :2000
+                        ],
                     ),
                 )
         except Exception as recording_error:  # noqa: BLE001 - nothing more can be recorded
@@ -70,10 +82,16 @@ async def run_once(
     finally:
         await api.aclose()
         await pages.aclose()
+        await storage.close()
 
 
 def main(env: Mapping[str, str] | None = None) -> int:
-    settings = Settings.from_env(os.environ if env is None else env)
+    """Exit codes: 0 pass completed, 1 pass failed, 2 invalid configuration (as in worker-core)."""
+    try:
+        settings = Settings.from_env(os.environ if env is None else env)
+    except SettingsError as error:
+        print(f"invalid configuration: {', '.join(error.names)}", file=sys.stderr)
+        return 2
     return asyncio.run(run_once(settings))
 
 

@@ -46,15 +46,19 @@ class World:
 
 
 def settings(**kw: float) -> Settings:
-    return replace(
-        Settings(
-            supabase_url="https://x",
-            service_key="k",
-            user_agent="Bot/1",
-            contact="a@b.c",
-        ),
-        **kw,  # type: ignore[arg-type]
+    base = Settings.from_env(
+        {
+            "SUPABASE_URL": "https://x",
+            "SUPABASE_SERVICE_ROLE_KEY": "k",
+            "WORKER_CONTACT": "a@b.c",
+        }
     )
+    return replace(base, **kw)  # type: ignore[arg-type]
+
+
+def settings_batch(size: int) -> Settings:
+    base = settings()
+    return replace(base, worker=replace(base.worker, batch_size=size))
 
 
 def rows(n: int, domain: str = "a.com", prefix: str = "r") -> list[Row]:
@@ -113,7 +117,7 @@ def test_other_domains_not_delayed_by_a_busy_domain() -> None:
 
 def test_batch_limit_oldest_first() -> None:
     store = FakeStore(rows(5, "a.com") + rows(5, "b.com", "b"))
-    report = go(World(), store, settings(batch_size=3))
+    report = go(World(), store, settings_batch(3))
     assert report.seen == 3
     assert sum(r.status == "done" for r in store.rows.values()) == 3
 

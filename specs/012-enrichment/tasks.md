@@ -83,3 +83,7 @@ Setup (T001-T003) → Foundational (T004-T006) → US1 (T007-T009) → US2 (T010
 
 - [X] T020 Give up with a clear error, without any request, when a claimed entry has no page address (the joined item is missing), in `services/enrichment/src/news_reader_enrichment/process.py` with a test in `services/enrichment/tests/test_process.py` per Edge Cases, item deleted between queueing and processing (partial)
 - [X] T021 Add a run-level test that scans every item write made during a full drain and proves only a description of at most 300 characters and an http(s) image link are ever written, never page body text, in `services/enrichment/tests/test_run.py` per SC-004 and FR-007 (partial)
+
+## Phase 9: Stack on worker-core
+
+- [X] T022 Merge `009-worker-core` into this branch and replace the PostgREST run-log and error-handler adapter (`runlog.py`, removed) with `DbRunLogger` and `DbErrorHandler` over `PostgrestStorage`, `WorkerSettings` for shared configuration, and exit code 2 for invalid configuration, in `services/enrichment/src/news_reader_enrichment/` with tests updated per FR-014 and Assumptions (worker-core)
