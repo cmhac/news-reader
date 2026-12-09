@@ -2,7 +2,7 @@
 
 All calls go through PostgREST with the secret key. The two functions are `security invoker`, `set search_path = ''`, executable by `service_role` only.
 
-## `ingest_news_posts(rows jsonb) returns table (uri text, item_id uuid, item_created boolean, item_updated boolean, post_created boolean)`
+## `ingest_news_posts(rows jsonb) returns table (post_uri text, news_item_id uuid, item_created boolean, item_updated boolean, post_created boolean)`
 
 `rows` is an array of at most 50 objects:
 

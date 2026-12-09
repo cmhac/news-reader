@@ -4,6 +4,8 @@
  * Run `pnpm gate contracts --write` to regenerate.
  */
 
+export type AccountEvidence = ("domain_handle" | "bluesky_verified" | "unverified")
+export type AccountRunStatus = ("ok" | "error" | "handle_mismatch")
 export type EmbedKind = ("external" | "images" | "record" | "video")
 export type EnrichmentKind = "open_graph"
 export type EnrichmentStatus = ("pending" | "processing" | "done" | "failed")
@@ -27,6 +29,9 @@ export type Theme = ("system" | "light" | "dark" | "eink")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
 export interface ContractBundle {
+"account-evidence"?: AccountEvidence
+"account-run-status"?: AccountRunStatus
+"account-run"?: AccountRun
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
@@ -46,10 +51,12 @@ feed?: Feed
 "item-bluesky"?: ItemBluesky
 "item-news"?: ItemNews
 "item-newsletter"?: ItemNewsletter
+"item-post"?: ItemPost
 item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-image"?: NewsletterImage
 "newsletter-sender"?: NewsletterSender
+"pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
 platform?: Platform
 "post-kind"?: PostKind
@@ -64,11 +71,40 @@ platform?: Platform
 "sender-detected-as"?: SenderDetectedAs
 "sender-status"?: SenderStatus
 service?: Service
+"short-link"?: ShortLink
+"source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
 theme?: Theme
 "worker-run-status"?: WorkerRunStatus
 "worker-run"?: WorkerRun
+}
+/**
+ * One account's outcome in one ingest pass.
+ */
+export interface AccountRun {
+id?: string
+account_id: string
+worker_run_id?: (string | null)
+started_at: string
+finished_at: string
+status: AccountRunStatus
+http_status?: (number | null)
+posts_seen?: number
+items_created?: number
+items_updated?: number
+posts_recorded?: number
+skipped?: {
+repost?: number
+reply?: number
+no_link?: number
+no_link_card?: number
+invalid_card?: number
+off_domain?: number
+unresolved_link?: number
+}
+latency_ms?: (number | null)
+error_message?: (string | null)
 }
 export interface BlueskyAccount {
 owner_id: string
@@ -248,6 +284,24 @@ scopes: [string, ...(string)[]]
 created_at?: string
 updated_at?: string
 }
+/**
+ * A Bluesky post that shared a news item, with its engagement counts when last read.
+ */
+export interface ItemPost {
+id?: string
+item_id: string
+account_id?: (string | null)
+author_did: string
+uri: string
+posted_at: string
+text: string
+like_count?: number
+repost_count?: number
+reply_count?: number
+quote_count?: number
+counts_read_at: string
+created_at?: string
+}
 export interface NewsletterBody {
 item_id: string
 owner_id: string
@@ -274,6 +328,16 @@ status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
 always_load_remote_images?: boolean
+}
+/**
+ * A post whose short link could not be resolved yet; retried for up to 24 hours.
+ */
+export interface PendingPost {
+uri: string
+account_id: string
+short_url: string
+first_seen_at?: string
+attempts?: number
 }
 /**
  * fingerprint is the lowercase hex SHA-256 of service|error_type|top_frame, where top_frame is the first frame of our own code in the traceback without line numbers or values.
@@ -350,6 +414,35 @@ export interface RunSummary {
 items_seen: number
 items_written: number
 error_summary: (string | null)
+}
+/**
+ * A link-shortener address and the first non-shortener address it leads to.
+ */
+export interface ShortLink {
+url: string
+resolved_url: string
+resolved_at?: string
+}
+/**
+ * A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.
+ */
+export interface SourceAccount {
+id?: string
+source_id: string
+did: string
+handle: string
+active?: boolean
+evidence: AccountEvidence
+checked_at: string
+handle_checked_at?: (string | null)
+handle_mismatch_since?: (string | null)
+read_through?: (string | null)
+next_read_at?: (string | null)
+last_success_at?: (string | null)
+last_item_at?: (string | null)
+consecutive_failures?: number
+failure_reported?: boolean
+created_at?: string
 }
 export interface Source {
 id?: string
