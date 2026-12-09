@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allTargets, evaluateRun, parseBaseline, parseSnug, runAll } from '../src/snug-wrapper.js';
+import { routeVariants } from '../src/routes.js';
 
 const sample = readFileSync(new URL('./fixtures/snug-sample.yaml', import.meta.url), 'utf8');
 const withError = `
@@ -80,7 +81,8 @@ describe('runAll', () => {
 describe('allTargets', () => {
   it('pairs every route variant with desktop and phone', () => {
     const t = allTargets();
-    expect(t).toHaveLength(16);
+    expect(t).toHaveLength(routeVariants().length * 2);
+    expect(t).toHaveLength(58);
     expect(t[0]).toEqual({ route: '/feed', width: 1280, height: 800 });
     expect(t[1]).toEqual({ route: '/feed', width: 390, height: 844 });
   });
