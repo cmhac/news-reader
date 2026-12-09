@@ -15,7 +15,7 @@ Both are callable only by `service_role` (execute revoked from `public`, `anon`,
 Returns `table (id uuid, item_id uuid, domain text, attempts int, next_attempt_at timestamptz, url text, description text, image_url text)`.
 
 - Eligible: `kind = entry_kind`, `status in ('pending','failed','processing')`, `next_attempt_at <= now()`. A `processing` entry is eligible only because its lease ran out.
-- At most one entry per domain, oldest `next_attempt_at` first, at most `max_rows` (zero or negative returns nothing).
+- At most one entry per domain, and none for a domain that already has an entry in progress with an unexpired lease, oldest `next_attempt_at` first, at most `max_rows` (zero or negative returns nothing).
 - Claimed entries get `status = 'processing'`, `attempts + 1`, `next_attempt_at = now() + lease`; the returned `attempts` and `next_attempt_at` are the new values.
 - Concurrent callers never receive the same entry.
 - Over PostgREST: `POST /rpc/claim_due_enrichment`.
