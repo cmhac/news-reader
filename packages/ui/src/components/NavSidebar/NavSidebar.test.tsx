@@ -1,0 +1,24 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { NavSidebar } from './NavSidebar';
+
+describe('NavSidebar', () => {
+  it('shows the app name, the three places and the children below them', () => {
+    render(
+      <NavSidebar active="feed" onChange={() => {}}>
+        <p>Show in feed</p>
+      </NavSidebar>,
+    );
+    expect(screen.getByText('News reader')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Feed' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Settings' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByText('Show in feed')).toBeInTheDocument();
+  });
+
+  it('reports the chosen place and works without children', () => {
+    const onChange = vi.fn();
+    render(<NavSidebar active="feed" onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
+    expect(onChange).toHaveBeenCalledWith('sources');
+  });
+});

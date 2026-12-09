@@ -1,0 +1,112 @@
+.nr-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+  font-family: var(--nr-font-sans);
+}
+
+.nr-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+  padding: var(--nr-space-2);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-frame__bar--bottom {
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+  border-bottom: 0;
+}
+
+.nr-frame__back {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+  min-height: var(--nr-target);
+  padding: 0 var(--nr-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-dek) / 1.35 var(--nr-font-sans);
+  cursor: pointer;
+}
+
+.nr-frame__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  cursor: pointer;
+}
+
+/* A disabled control also loses its strong stroke, so the state is not colour alone. */
+.nr-frame__icon:disabled {
+  color: var(--nr-color-meta);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.nr-frame__pill {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nr-space-2);
+  min-width: 0;
+  min-height: var(--nr-space-8);
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+  color: var(--nr-color-ink2);
+  font: 500 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-frame__host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nr-frame__lock {
+  display: flex;
+  color: var(--nr-color-meta);
+}
+
+.nr-frame__spacer {
+  flex: 1;
+}
+
+.nr-frame__content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nr-image-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-2);
+  padding: var(--nr-space-3);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
+}
+
+.nr-image-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nr-space-2);
+}
+
+.nr-frame__back:focus-visible,
+.nr-frame__icon:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: calc(var(--nr-bar-width) * -1);
+}
