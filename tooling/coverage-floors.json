@@ -51,7 +51,8 @@
   },
   "google-access": {
     "lines": 100,
-    "branches": 100
+    "branches": 100,
+    "functions": 90
   },
   "newsletters": {
     "lines": 100,
