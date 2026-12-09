@@ -54,17 +54,18 @@ feed twice and a killed worker's feeds come due again when the lease ends.
 
 ## Configuration (environment)
 
-| Variable                                                           | Default   | Notes                                                  |
-| ------------------------------------------------------------------ | --------- | ------------------------------------------------------ |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                        | required  | the key is never logged                                |
-| `WORKER_CONTACT`                                                   | required  | goes in the user agent (a URL or address)              |
-| `WORKER_INSTANCE`                                                  | host name | stored on each run                                     |
-| `WORKER_BATCH_SIZE` / `WORKER_CONCURRENCY`                         | 50 / 8    | claim size / parallel fetches                          |
-| `WORKER_LEASE_SECONDS`                                             | 300       | must outlast one pass                                  |
-| `WORKER_LOOP_INTERVAL_SECONDS`                                     | 60        | loop mode only                                         |
-| `WORKER_FETCH_TIMEOUT_SECONDS`, `WORKER_MIN_HOST_INTERVAL_SECONDS` | 20, 1.0   | per request, per host                                  |
-| `CLAUDE_ROUTINE_ENABLED`                                           | `false`   | only the exact value `true` allows firing              |
-| `CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN`                       | unset     | set by hand in the service's settings, never committed |
+| Variable                                                           | Default             | Notes                                                  |
+| ------------------------------------------------------------------ | ------------------- | ------------------------------------------------------ |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`                              | required            | the key is never logged                                |
+| `POLLER_CONTACT`                                                   | required            | goes in the user agent (a URL or address)              |
+| `POLLER_USER_AGENT`                                                | `NewsReaderBot/1.0` | product token; the user agent is `<this> (+<contact>)` |
+| `WORKER_INSTANCE`                                                  | host name           | stored on each run                                     |
+| `WORKER_BATCH_SIZE` / `WORKER_CONCURRENCY`                         | 50 / 8              | claim size / parallel fetches                          |
+| `WORKER_LEASE_SECONDS`                                             | 300                 | must outlast one pass                                  |
+| `WORKER_LOOP_INTERVAL_SECONDS`                                     | 60                  | loop mode only                                         |
+| `WORKER_FETCH_TIMEOUT_SECONDS`, `WORKER_MIN_HOST_INTERVAL_SECONDS` | 20, 1.0             | per request, per host                                  |
+| `CLAUDE_ROUTINE_ENABLED`                                           | `false`             | only the exact value `true` allows firing              |
+| `CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN`                       | unset               | set by hand in the service's settings, never committed |
 
 ## Testing a worker
 

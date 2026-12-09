@@ -14,8 +14,8 @@ URL = "https://hook.example/fire/abc"
 TOKEN = "tok-secret-123"
 BASE = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "service-secret",
-    "WORKER_CONTACT": "https://example.org",
+    "SUPABASE_SECRET_KEY": "service-secret",
+    "POLLER_CONTACT": "https://example.org",
 }
 ON = {
     **BASE,

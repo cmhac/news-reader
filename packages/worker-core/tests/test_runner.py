@@ -26,8 +26,8 @@ SOURCE = "11111111-1111-4111-8111-111111111111"
 DID = "did:plc:abcdefghijklmnop"
 ENV = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "service-secret",
-    "WORKER_CONTACT": "https://example.org",
+    "SUPABASE_SECRET_KEY": "service-secret",
+    "POLLER_CONTACT": "https://example.org",
     "WORKER_CONCURRENCY": "8",
 }
 

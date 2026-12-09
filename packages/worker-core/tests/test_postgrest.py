@@ -28,8 +28,8 @@ FEED = "22222222-2222-4222-8222-222222222222"
 RUN = "33333333-3333-4333-8333-333333333333"
 ENV = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": KEY,
-    "WORKER_CONTACT": "https://example.org",
+    "SUPABASE_SECRET_KEY": KEY,
+    "POLLER_CONTACT": "https://example.org",
 }
 Handler = Callable[[httpx.Request], httpx.Response]
 
