@@ -122,3 +122,8 @@ MVP: Phases 1 to 3, then verify against dev. Then US2, US7, US6, US5 in that ord
 ## Phase 11: Convergence
 
 - [ ] T039 When verifying the first real run (T036), check that the dev migration history lists every file in `supabase/migrations/` on main at that time (12 after the 013 and 015 merges, not 7); dev has none applied as of Dec 9 per FR-012 (partial)
+
+## Phase 12: Convergence (first real run)
+
+- [x] T040 First manual Deploy dev run (Dec 9) failed in migrations: CLI 3.5.0 `db push --remote=<ref>` connects to the direct host over IPv6, which GitHub runners lack. Migrate and the preview now read the shared pooler from `GET /v1/projects/{ref}/config/database/pooler` and push to a session-mode (5432) pooler URL, with the database password when set, otherwise a temporary CLI login role (`POST /v1/projects/{ref}/cli/login-role`, read-only for previews), dropped afterwards; the URL and passwords are masked, per FR-001, FR-005, FR-008 (partial)
+- [ ] T041 Re-run Deploy dev by hand after this merges; record applied migrations (all files in `supabase/migrations/`) and a second "up to date" run in the PR, per FR-012 (missing)
