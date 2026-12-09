@@ -24,17 +24,17 @@
     { "cmd": "git push origin --delete main", "rule": "force-push-main" },
     { "cmd": "git push origin :main", "rule": "force-push-main" },
     { "cmd": "gh pr merge 5", "rule": "agent-merge" },
-    { "cmd": "gh pr merge --squash --auto 5", "rule": "agent-merge" },
-    { "cmd": "gh pr review 5 --approve", "rule": "agent-merge" },
-    { "cmd": "gh pr review -a 5", "rule": "agent-merge" },
+    { "cmd": "gh pr merge --squash --auto 5", "rule": "agent-approve" },
+    { "cmd": "gh pr review 5 --approve", "rule": "agent-approve" },
+    { "cmd": "gh pr review -a 5", "rule": "agent-approve" },
     { "cmd": "gh api -X PUT repos/cmhac/news-reader/pulls/5/merge", "rule": "agent-merge" },
     {
       "cmd": "gh api -X PUT repos/cmhac/news-reader/pulls/5/ccr/auto_merge -f merge_method=squash",
-      "rule": "agent-merge"
+      "rule": "agent-approve"
     },
     {
       "cmd": "gh api repos/cmhac/news-reader/pulls/5/reviews -f event=APPROVE",
-      "rule": "agent-merge"
+      "rule": "agent-approve"
     },
     { "cmd": "echo done; gh pr merge 5", "rule": "agent-merge" }
   ],

@@ -19,10 +19,16 @@ describe('findViolation on the fixture lists', () => {
 
 describe('pre-bash-guard handle', () => {
   it('denies a forbidden command with the reason', () => {
-    const out = handle({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } });
+    const out = handle({ tool_name: 'Bash', tool_input: { command: 'gh pr review 5 --approve' } });
     const parsed = JSON.parse(out as string);
     expect(parsed.hookSpecificOutput.permissionDecision).toBe('deny');
-    expect(parsed.hookSpecificOutput.permissionDecisionReason).toMatch(/Chris merges/);
+    expect(parsed.hookSpecificOutput.permissionDecisionReason).toMatch(/never approve/);
+  });
+  it('asks before a merge, because permission cannot be checked by a hook', () => {
+    const out = handle({ tool_name: 'Bash', tool_input: { command: 'gh pr merge 5' } });
+    const parsed = JSON.parse(out as string);
+    expect(parsed.hookSpecificOutput.permissionDecision).toBe('ask');
+    expect(parsed.hookSpecificOutput.permissionDecisionReason).toMatch(/names this pull request/);
   });
   it('allows a harmless command', () => {
     expect(handle({ tool_input: { command: 'git status' } })).toBeUndefined();
