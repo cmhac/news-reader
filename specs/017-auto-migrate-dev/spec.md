@@ -1,4 +1,4 @@
-# Feature Specification: Automatic migrations for dev
+# Feature Specification: Dev deploy automation
 
 **Feature Branch**: `017-auto-migrate-dev`
 
@@ -8,7 +8,7 @@
 
 **UI impact**: none
 
-**Input**: User description: "Automatic Supabase migrations for dev. A GitHub Actions workflow applies the repo's supabase/migrations to the dev Supabase project on every merge to main that touches supabase/migrations, replacing manual migration runs. Spec 004 already added a deploy workflow that tries this but skips because its secrets are not set and its password handling was never verified. Make that path work and be trustworthy for dev: only run when migrations change, first real run verified, clear failure reporting, a preview of pending migrations on pull requests that touch migrations, pinned action versions, secrets named exactly and set by hand. Prod is out of scope but the path to it stays clean. Also list other CI/CD steps worth adding later, as recommendations only."
+**Input**: User description (scope widened by Chris on Dec 9 to four automations, listed first): "(1) Apply Supabase migrations to dev on merge to main. (2) Render blueprint auto-sync from main, so new cron jobs and config deploy on merge, secrets still set by hand. (3) Seed sync: apply the source seed file to dev on merge when it changes. (4) Supabase auth configuration as code (Google provider, redirect URLs), pushed from CI to dev, with secrets in GitHub secrets. Original brief for (1): Automatic Supabase migrations for dev. A GitHub Actions workflow applies the repo's supabase/migrations to the dev Supabase project on every merge to main that touches supabase/migrations, replacing manual migration runs. Spec 004 already added a deploy workflow that tries this but skips because its secrets are not set and its password handling was never verified. Make that path work and be trustworthy for dev: only run when migrations change, first real run verified, clear failure reporting, a preview of pending migrations on pull requests that touch migrations, pinned action versions, secrets named exactly and set by hand. Prod is out of scope but the path to it stays clean. Also list other CI/CD steps worth adding later, as recommendations only."
 
 ## Clarifications
 
@@ -16,6 +16,10 @@
 
 Chris was not asked each question one by one; the thread answered with the recommended default so the spec could reach his approval quickly. He reviews these answers with the spec and can change any of them.
 
+- Q: Is this one feature or four? → A: One feature, "dev deploy automation", one pull request (Chris, Dec 9). The branch and folder keep the name `017-auto-migrate-dev` because the branch is already pushed and renaming is not allowed.
+- Q: When must the Render blueprint apply, and what about changes that add secrets? → A: On a push to main that changes `render.yaml`, via Render's own blueprint sync if it can be turned on for the dev environment, otherwise a CI step. Secrets in the blueprint stay "set by hand in the dashboard"; a new service with a missing secret shows up as a failed or pending service in the summary, never as a silent success.
+- Q: What does the seed sync do to rows that were removed from the seed file? → A: Nothing. It only adds and updates sources named in the file (the source-admin tool's existing apply behaviour) and never deletes; removals stay a manual action.
+- Q: Which auth settings are managed as code, and which stay out? → A: Non-secret auth settings: site URL, redirect URLs, and enabling the Google provider. The Google client id and secret come from GitHub secrets and are never in the repository. Anything not named in the repository's config is left as it is in the dashboard where the tooling allows it, and the run reports any difference it overwrote.
 - Q: How is a failed migration run reported to Chris? → A: The run fails (GitHub emails the repository owner for failed runs) and the run summary names the failing migration and the database error. No issue is opened and nothing else is notified.
 - Q: Which pull requests get the preview, given the preview uses dev credentials? → A: Only pull requests from branches in this repository that change migrations. Fork pull requests never get secrets, so the preview is skipped for them. The preview is read-only (it reports pending migrations and never applies them).
 - Q: Which changes trigger a post-merge run? → A: Any change under the migrations folder only. The Supabase config file and the database tests do not trigger a run; a manual start covers any other case.
@@ -89,6 +93,52 @@ When the prod database exists (phase 4), turning on prod migrations means adding
 
 ---
 
+### User Story 5 - Render picks up blueprint changes on merge (Priority: P2)
+
+When a merged pull request changes `render.yaml` (a new cron job, a changed schedule, a new environment group), the dev Render environment reflects it without anyone opening the dashboard. Secrets stay set by hand; a service that is missing one shows as such.
+
+**Independent Test**: Merge a change that adds or edits a service in the blueprint; the dev environment shows the change and the run summary says what changed.
+
+**Acceptance Scenarios**:
+
+1. **Given** a merge that changes the blueprint, **When** it lands, **Then** dev's services match the blueprint and the summary lists created, changed and unchanged services.
+2. **Given** a merge that changes nothing in the blueprint, **When** it lands, **Then** Render is not touched.
+3. **Given** a new service whose secrets are not yet set, **When** the blueprint applies, **Then** the summary names the service and the missing variable names (never values).
+4. **Given** the blueprint is invalid or Render rejects it, **When** it runs, **Then** the run fails with Render's reason and nothing partial is hidden.
+
+---
+
+### User Story 6 - The source seed reaches dev when it changes (Priority: P2)
+
+When a merge changes the source seed file, the dev database's source list is brought in line: new sources added, changed ones updated, nothing deleted.
+
+**Independent Test**: Merge a change adding one source to the seed file; dev has that source afterwards, and a second run changes nothing.
+
+**Acceptance Scenarios**:
+
+1. **Given** a merge that adds or edits sources in the seed file, **When** it lands, **Then** dev's catalogue matches those entries and the summary lists added and updated sources.
+2. **Given** no change to the seed file, **When** a merge lands, **Then** the dev database is not contacted for seeding.
+3. **Given** a seed entry fails validation, **When** the sync runs, **Then** nothing is written and the summary names the entry and the problem.
+4. **Given** the migrations in the same merge create or change the tables the seed needs, **When** both run, **Then** migrations finish first and the seed runs only after, or the seed waits and says so.
+
+---
+
+### User Story 7 - Auth settings are code (Priority: P2)
+
+The site URL, the allowed redirect URLs and the Google sign-in provider for dev live in the repository's Supabase config. A merge that changes them updates dev's auth settings from CI, so sign-in does not depend on someone clicking through the dashboard.
+
+**Independent Test**: Change a redirect URL in the config and merge; dev's auth settings show it. Revert; they follow.
+
+**Acceptance Scenarios**:
+
+1. **Given** a merge that changes auth settings in the config, **When** it lands, **Then** dev's auth settings match and the summary lists what changed.
+2. **Given** the Google client id and secret are GitHub secrets, **When** the push runs, **Then** they are supplied to the push and appear nowhere in the repository, logs or summary.
+3. **Given** a required auth secret is missing, **When** the run needs it, **Then** it fails naming the secret.
+4. **Given** dev's dashboard settings differ from the repository, **When** the run happens, **Then** the summary reports what it overwrote.
+5. **Given** a merge that changes no auth setting, **When** it lands, **Then** the dev auth settings are not touched.
+
+---
+
 ### Edge Cases
 
 - The dev database was changed by hand (for example through the Supabase dashboard or an assistant's tool) so its migration history no longer matches the repository: the run must fail with an explanation and never try to repair history on its own.
@@ -119,6 +169,13 @@ When the prod database exists (phase 4), turning on prod migrations means adding
 - **FR-013**: The behaviour MUST work with the main ruleset (CI summary and Vercel required): the workflow must not add a required check that can be skipped into a permanent pending state, and must not require pushing to main directly.
 - **FR-014**: The pull request MUST include a short list of other CI/CD steps worth adding later, each with a one-line reason; none of them are built here.
 
+- **FR-015**: A push to main that changes `render.yaml` MUST bring the dev Render environment in line with it; a push that does not change it MUST NOT touch Render. Render secrets are never in the repository or in CI; the summary reports missing variable names only.
+- **FR-016**: A push to main that changes the source seed file MUST add or update the listed sources in dev after any migrations from the same push have been applied, MUST validate the file before writing, and MUST NOT delete anything.
+- **FR-017**: Dev's non-secret auth settings (site URL, redirect URLs, Google provider on or off) MUST live in the repository's Supabase config and MUST be pushed to dev on a push to main that changes the config's auth section; the Google client id and secret MUST come from GitHub secrets.
+- **FR-018**: Every automation in this feature MUST share the same rules as migrations: runs serialised per target, a summary on every run stating applied, up to date, failed or skipped with the reason, loud failure on missing secrets, pinned action SHAs, and a manual start for first runs and recovery.
+- **FR-019**: Every new GitHub secret or Render/Supabase credential this feature needs MUST be listed by exact name in the required-environment list, the setup guide and the pull request description, with where to get it, and a repository check MUST fail when they drift apart.
+- **FR-020**: Prod MUST NOT be touched by any part of this feature; each automation MUST be parameterised by target so prod can be added later.
+
 ### Key Entities
 
 - **Migration**: a numbered, timestamped change file in the repository that has either been applied to dev or not.
@@ -142,6 +199,8 @@ When the prod database exists (phase 4), turning on prod migrations means adding
 - The dev database has an empty migration history today (verified Dec 9); the first run applies all seven existing migrations.
 - Spec 004's deploy workflow and its planning gate are the starting point; this feature changes them rather than adding a parallel workflow.
 - The two secrets are `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD_DEV`, already listed in the setup guide and the required-environment list.
+- Auth settings live in `supabase/config.jsonc` (the Supabase CLI 3.5 replaced `config.toml`); the plan confirms how that file is pushed to a hosted project.
 - Nothing here runs the pgTAP tests or local-database checks again; those stay in CI's database scope.
-- Prod, preview databases per pull request (Supabase branching) and seed data in hosted databases are out of scope.
+- The pull request preview (FR-007) covers migrations only; a preview for blueprint, seed and auth changes is a later addition.
+- Prod, and preview databases per pull request (Supabase branching), are out of scope. Seed data is in scope only through the seed sync (FR-016).
 - Apply happens only after merge. Applying before merge is rejected because it would change dev for a pull request that may never merge.
