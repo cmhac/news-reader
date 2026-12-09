@@ -10,6 +10,12 @@
 
 **Input**: User description: "Google sign-in with Gmail access and magic-link sign-in. Readers sign in with Google; the same consent asks for read-only Gmail access, with offline access and forced consent so Google returns a refresh token. The sign-in saves the refresh token encrypted and records the reader's Gmail account. Magic-link sign-in by email is the second way in; those readers connect Gmail later in a separate step that stores the token the same way. Includes the manual Google Cloud and Supabase auth setup for the dev environment. Disconnecting Gmail deletes the stored token. For today's goal (one real ingest run on Chris's own Gmail) a bare, unstyled sign-in and connect page is enough. Native sign-in is out of scope. The Gmail ingest worker is a separate feature; this one only guarantees that a worker can read a reader's token and turn it into short-lived access."
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Where does the bare connect page run today? → A: On the dev Vercel deployment (Chris, Dec 9), not only on localhost. Localhost may also be registered for development.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sign in with Google and grant Gmail access in one step (Priority: P1)
@@ -84,6 +90,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 - The unverified app warning: Google shows readers an "unverified app" screen and caps the app at 100 users; the runbook states this, and the reader-facing page explains what the warning means.
 - A reader signs in with Google using an address that already has an email-link account: they become one reader, not two.
 - Two sign-ins at once from different devices: the last completed one wins, with one stored credential.
+- The dev Vercel deployment sits behind Vercel's login protection: Chris must be signed in to Vercel in the same browser, and the redirect addresses registered with Google and Supabase must be the dev deployment's stable production address, never a per-commit preview address.
 - Credentials never appear in logs, error messages, URLs the app keeps, browser storage beyond Supabase's own session handling, or test output.
 
 ## Requirements *(mandatory)*
@@ -101,7 +108,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 - **FR-009**: A reader declining Gmail permission, or Google omitting the long-lived credential, MUST leave the reader signed in (where sign-in itself succeeded), store nothing, and tell the reader Gmail is not connected.
 - **FR-010**: Signing in again MUST replace the earlier stored credential and remove the old secret; there is never more than one credential per reader.
 - **FR-011**: A reader MUST only ever see and change their own Gmail account record; another reader's record and credentials are unreachable.
-- **FR-012**: The client MUST provide a bare, unstyled page with "Sign in with Google", "Email me a link", "Connect Gmail" and "Disconnect Gmail" controls and the current connection state. It uses only design-system primitives that already exist and does not pre-empt the designed sign-in screens. It passes the layout, accessibility and visual QA checks in light, dark and e-ink modes.
+- **FR-012**: The client MUST provide, on the dev Vercel deployment, a bare, unstyled page with "Sign in with Google", "Email me a link", "Connect Gmail" and "Disconnect Gmail" controls and the current connection state. It uses only design-system primitives that already exist and does not pre-empt the designed sign-in screens. It passes the layout, accessibility and visual QA checks in light, dark and e-ink modes.
 - **FR-013**: The feature MUST ship a runbook for the manual setup (Google Cloud project, consent screen as an unverified production app, web OAuth client, homepage and privacy policy page, Supabase Google provider, redirect addresses, Resend sending from the app's subdomain, required environment variable names) and a check that reports which pieces are ready.
 - **FR-014**: The feature MUST publish a homepage and a privacy policy page that state what Gmail data is read, that only approved senders' newsletters are stored, that remote images are hidden until allowed, and how to disconnect and delete data.
 - **FR-015**: The feature MUST NOT edit the shared data contract or database migrations. A needed change, such as a "needs reconnect" field, is requested through the coordinator.
@@ -117,7 +124,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 
 ### Measurable Outcomes
 
-- **SC-001**: Chris can go from the dev app's sign-in page to signed in with Gmail connected in under 2 minutes, in one consent screen.
+- **SC-001**: Chris can go from the deployed dev app's sign-in page to signed in with Gmail connected in under 2 minutes, in one consent screen.
 - **SC-002**: A worker can turn Chris's stored credential into working Gmail access on the first try in 100% of runs while access has not been revoked, and gets a clear revoked result in 100% of runs after revoking.
 - **SC-003**: Zero credentials appear in the repository, logs, error output, test output or pull request text, verified by an automated secret scan and a log-redaction test.
 - **SC-004**: After "Disconnect Gmail", no stored credential and no Gmail account record remain for that reader within 5 seconds, and the worker can no longer read their mail.
@@ -127,7 +134,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 ## Assumptions
 
 - Only the dev environment is set up now; production Google and Supabase settings are repeated later from the same runbook.
-- The app stays on its Vercel dev address; moving to a custom web address is later.
+- The app stays on its Vercel dev address, which keeps Vercel login protection on (Google does not need to fetch the homepage or privacy page while the app is unverified; revisit before public launch); moving to a custom web address is later.
 - The Google app stays unverified (100 users lifetime cap, "unverified app" screen) until public launch; this is accepted for Chris plus a few others.
 - Native iOS, Android and desktop sign-in are out of scope; this feature covers the web build only.
 - The data contract already holds the Gmail account record, the encrypted credential storage and the functions that save and read the credential. Whether a "needs reconnect" marker exists is checked in planning; if not, it is requested through the coordinator and the worker reports revocation in its run log until it lands.
