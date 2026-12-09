@@ -4,6 +4,8 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { Article } from './pages/Article';
 import { Feed } from './pages/Feed';
+import { Home } from './pages/Home';
+import { Privacy } from './pages/Privacy';
 import { Settings } from './pages/Settings';
 import { SignIn } from './pages/SignIn';
 
@@ -25,6 +27,8 @@ export function App() {
     <IonApp>
       <IonReactRouter>
         <IonRouterOutlet>
+          <Route path="/" element={<Home />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/feed" element={<Feed />} />
           <Route path="/article/:id" element={<Article />} />
           <Route path="/settings" element={<Settings />} />

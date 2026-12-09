@@ -1,0 +1,16 @@
+{
+  "hash": "238cf2981d130c4e0c8ec5bd031b19c80d00a6cbb07bad9af3e0db04012d8883",
+  "commit": "eb78ac5b34c8ebcd074b89cf0e94881bc0c4ffe9",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sign-in (signed out, signed in without Gmail, connected, needs reconnect), / and /privacy at phone (Pixel 7) and desktop widths in light, dark (prefers-color-scheme) and e-ink, with Supabase stubbed.",
+    "Fixed: content sat flush against the screen edge because the client does not load Ionic's padding utilities; added padding and a max width in bare.css; regression test 'content keeps a margin from the screen edge on a phone' in tests/ui/auth-pages.spec.ts.",
+    "Snug is unchanged and reports no errors; axe has no violations on every state in normal and e-ink; a 320 px screen with a 130-character address does not overflow.",
+    "Open by design: the page is deliberately bare (system colors, native controls). The client does not load the design tokens yet, so dark mode shows the same light page; the designed sign-in screens come with later client features.",
+    "Could not verify: the real Google consent screen and Supabase redirect (needs Chris's Google and Supabase setup; see runbook.md and quickstart.md); Snug's key route list does not include / and /privacy (tooling file, not edited here)."
+  ]
+}
