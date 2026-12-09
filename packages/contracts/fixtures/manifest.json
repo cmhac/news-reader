@@ -210,6 +210,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/gmail-account--bad-reconnect-time.json",
+    "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/gmail-account--missing-email.json",
     "schema": "gmail-account",
     "expect": "invalid"
@@ -386,6 +391,11 @@
   },
   {
     "file": "invalid/newsletter-sender--bad-status.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-sender--images-not-boolean.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
   },

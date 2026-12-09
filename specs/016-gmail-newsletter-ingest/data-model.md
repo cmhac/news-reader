@@ -13,7 +13,7 @@ No tables, columns or contract shapes are added by this feature. It reads and wr
 | --- | --- | --- |
 | `gmail_accounts` | all connected accounts | `history_id`, `last_sync_at`, `needs_reconnect_since` |
 | `newsletter_senders` | per reader | insert pending sender (`on conflict do nothing`); `status`/`decided_at` by the sender commands only |
-| `items` | none | insert newsletter items (409 duplicate = already stored) |
+| `items` | none | insert newsletter items through `insert_items_ignore` (an empty result = already stored) |
 | `newsletter_bodies` | none | one row per new item |
 | `newsletter_images` and bucket `newsletter-images` | none | one row and one object per stored image |
 | `worker_runs`, `pipeline_errors` | via worker-core | via worker-core |

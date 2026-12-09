@@ -32,4 +32,4 @@ A significant UI change gets mockups that Chris approves before any UI code is w
 - Never write UI code before Chris approves the spec and its mockups.
 - Never edit the mockups after approval without telling Chris what changed.
 - Never skip the e-ink or dark variants because they look the same; show them.
-- Never use `--no-verify` or merge the pull request; Chris merges.
+- Never use `--no-verify`. Do not merge the pull request unless Chris has explicitly given permission naming it; Chris merges.

@@ -213,13 +213,12 @@ class GmailStorage(PostgrestStorage):
     # items --------------------------------------------------------------------------------------
 
     async def insert_newsletter_item(self, item: Item) -> str | None:
-        """The new item's id, or None when this reader already has it (duplicate)."""
+        """The new item's id, or None when this reader already has it. `insert_items_ignore` skips
+        duplicates and returns only the rows it stored, so an overlapping cron run is harmless."""
         rows = await self._send(
             "POST",
-            "/items",
-            body=item.root.model_dump(mode="json", exclude_none=True),
-            prefer="return=representation",
-            allow_conflict=True,
+            "/rpc/insert_items_ignore",
+            body={"rows": [item.root.model_dump(mode="json", exclude_none=True)]},
         )
         return rows[0]["id"] if rows else None
 

@@ -145,13 +145,13 @@ def make_item() -> Any:
 
 
 async def test_insert_item_returns_id_or_none_on_duplicate() -> None:
-    rec = Recorder({("POST", "/rest/v1/items"): httpx.Response(201, json=[{"id": "i1"}])})
+    path = ("POST", "/rest/v1/rpc/insert_items_ignore")
+    rec = Recorder({path: httpx.Response(200, json=[{"id": "i1"}])})
     assert await storage(rec).insert_newsletter_item(make_item()) == "i1"
-    assert "html" not in rec.last_json() and rec.last_json()["external_id"] == "m1"
-    dup = Recorder({("POST", "/rest/v1/items"): httpx.Response(409, json={"code": "23505"})})
+    row = rec.last_json()["rows"][0]
+    assert "html" not in row and row["external_id"] == "m1"
+    dup = Recorder({path: httpx.Response(200, json=[])})
     assert await storage(dup).insert_newsletter_item(make_item()) is None
-    empty = Recorder({("POST", "/rest/v1/items"): httpx.Response(201, json=[])})
-    assert await storage(empty).insert_newsletter_item(make_item()) is None
 
 
 async def test_body_and_image() -> None:

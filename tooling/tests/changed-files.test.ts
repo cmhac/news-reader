@@ -9,6 +9,7 @@ import {
   mergeBase,
   pushedFiles,
   stagedFiles,
+  stagedFilesOwnChange,
 } from '../src/changed-files.js';
 
 let dir: string;
@@ -34,6 +35,45 @@ describe('changed files', () => {
     git('add', '.');
     write('unstaged.ts');
     expect(stagedFiles(dir)).toEqual(['apps/client/x.ts']);
+  });
+
+  describe('stagedFilesOwnChange', () => {
+    const startMerge = () => {
+      git('checkout', '-q', '-b', 'other');
+      write('packages/contracts/schema.json', 'from main');
+      git('add', '.');
+      git('commit', '-qm', 'contract on other');
+      git('checkout', '-q', 'main');
+      git('checkout', '-q', '-b', 'feature');
+      write('own.txt', 'feature change');
+      git('add', '.');
+      git('commit', '-qm', 'feature');
+    };
+
+    it('equals the staged files outside a merge', () => {
+      write('x.ts');
+      git('add', '.');
+      expect(stagedFilesOwnChange(dir)).toEqual(['x.ts']);
+    });
+
+    it('leaves out files that arrive from the merged-in parent', () => {
+      startMerge();
+      git('merge', '--no-commit', '--no-ff', 'other');
+      expect(stagedFiles(dir)).toContain('packages/contracts/schema.json');
+      expect(stagedFilesOwnChange(dir)).toEqual([]);
+    });
+
+    it('keeps a file the branch edits on top of the merge', () => {
+      startMerge();
+      git('merge', '--no-commit', '--no-ff', 'other');
+      write('packages/contracts/schema.json', 'edited by the branch');
+      write('supabase/migrations/new.sql', 'mine');
+      git('add', '.');
+      expect(stagedFilesOwnChange(dir).sort()).toEqual([
+        'packages/contracts/schema.json',
+        'supabase/migrations/new.sql',
+      ]);
+    });
   });
 
   it('finds the merge base with main', () => {
