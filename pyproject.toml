@@ -2,7 +2,7 @@
 name = "news-reader"
 version = "0.0.0"
 requires-python = ">=3.11"
-dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core", "news-reader-news-fetchers", "news-reader-enrichment", "news-reader-scheduler", "source-admin", "news-reader-google-access", "news-reader-gmail-newsletters"]
+dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core", "news-reader-news-fetchers", "news-reader-enrichment", "news-reader-scheduler", "source-admin", "news-reader-google-access", "news-reader-gmail-newsletters", "news-reader-news-bluesky"]
 
 [dependency-groups]
 dev = [
@@ -31,9 +31,10 @@ news-reader-scheduler = { workspace = true }
 news-reader-gmail-newsletters = { workspace = true }
 source-admin = { workspace = true }
 news-reader-google-access = { workspace = true }
+news-reader-news-bluesky = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core", "services/news/fetchers", "services/enrichment", "services/scheduler", "services/source-admin", "packages/google-access", "services/gmail/newsletters"]
+members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core", "services/news/fetchers", "services/enrichment", "services/scheduler", "services/source-admin", "packages/google-access", "services/gmail/newsletters", "services/news/bluesky"]
 
 [tool.ruff]
 extend-exclude = [".specify", ".claude", "node_modules", "**/generated"]

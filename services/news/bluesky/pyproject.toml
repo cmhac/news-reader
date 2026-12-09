@@ -1,0 +1,17 @@
+[project]
+name = "news-reader-news-bluesky"
+version = "0.1.0"
+description = "News ingest from outlets' official Bluesky accounts"
+requires-python = ">=3.11"
+dependencies = ["httpx==0.28.1", "news-reader-contracts", "news-reader-worker-core"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/news_reader_news_bluesky"]
+
+[tool.uv.sources]
+news-reader-contracts = { workspace = true }
+news-reader-worker-core = { workspace = true }

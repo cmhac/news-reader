@@ -24,6 +24,8 @@ Decision: request `filter=posts_and_author_threads` and decide in code, from the
 - a post whose `record.reply.parent.uri` belongs to another DID is skipped as "reply"; a reply to the account's own post is kept;
 - pinned posts are not requested (`includePins` is left off).
 
+Confirmed while recording fixtures (Dec 9): across about 3,800 entries from 22 accounts the filter returned replies inside the account's own threads and no reply to another account. The code still checks the parent, in case that changes.
+
 Rationale: the code does not depend on the filter's exact meaning; the filter only reduces what is returned. Assumption to confirm when fixtures are recorded: this filter returns self-thread replies.
 
 ## R3 The link card
@@ -90,7 +92,7 @@ A 429 from Bluesky: wait the Retry-After time when it fits the remaining budget,
 
 ## R9 Handle checks
 
-Decision: accounts are read by DID. Once a day per account (`handle_checked_at` older than 24 hours) the pass calls `com.atproto.identity.resolveHandle` for the stored handle. A different DID, or a handle that no longer resolves twice in a row, sets `handle_mismatch_since`, records one pipeline error and stops reading that account until `source-admin account check --fix` or a remove and re-add clears it. A network failure of the check itself changes nothing.
+Decision: accounts are read by DID. Once a day per account (`handle_checked_at` older than 24 hours) the pass calls `com.atproto.identity.resolveHandle` for the stored handle. A different DID sets `handle_mismatch_since`, records one pipeline error and stops reading that account until `source-admin account check --fix` or a remove and re-add clears it. A handle that does not resolve at all, or a failed check, changes nothing and is tried again on the next pass: it is not proof of a different account, and reading goes by DID (refined during implementation, Dec 9).
 
 Evidence rule when adding (`identity.py`, shared with the admin tool): "domain_handle" when the handle equals the source's domain or is a subdomain of it; else "bluesky_verified" when `getProfile` reports `verification.verifiedStatus` of `valid`; else "unverified" after confirmation. The tool also requires that the profile for the DID names the same handle back.
 

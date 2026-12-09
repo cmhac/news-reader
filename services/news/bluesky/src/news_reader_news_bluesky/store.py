@@ -1,0 +1,470 @@
+"""Database access for the news ingest, service role only (contracts/database.md)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any, Protocol
+from uuid import UUID, uuid4
+
+from news_reader_worker_core import (
+    PipelineErrorRecord,
+    PostgrestStorage,
+    RunStatus,
+    RunSummary,
+    Service,
+)
+
+__all__ = [
+    "Account",
+    "DryRunStore",
+    "NewsStore",
+    "Pending",
+    "PostgrestNewsStore",
+    "StoredPost",
+    "quoted_list",
+]
+
+CHUNK = 50
+
+
+@dataclass(frozen=True)
+class Account:
+    """One readable row of `source_accounts` with its source's slug and domain."""
+
+    id: str
+    source_id: str
+    source_slug: str
+    domain: str
+    did: str
+    handle: str
+    read_through: datetime | None = None
+    next_read_at: datetime | None = None
+    handle_checked_at: datetime | None = None
+    consecutive_failures: int = 0
+    failure_reported: bool = False
+
+
+@dataclass(frozen=True)
+class Pending:
+    uri: str
+    account_id: str
+    short_url: str
+    first_seen_at: datetime
+    attempts: int
+
+
+@dataclass(frozen=True)
+class StoredPost:
+    """What `ingest_news_posts` did with one row."""
+
+    uri: str
+    item_id: str
+    item_created: bool
+    item_updated: bool
+    post_created: bool
+
+
+class NewsStore(Protocol):
+    async def list_accounts(self) -> list[Account]: ...
+    async def stored_uris(self, uris: Sequence[str]) -> set[str]: ...
+    async def existing_links(self, source_id: str, urls: Sequence[str]) -> set[str]: ...
+    async def short_links(self, urls: Sequence[str]) -> dict[str, str]: ...
+    async def save_short_link(self, url: str, resolved_url: str) -> None: ...
+    async def list_pending(self) -> list[Pending]: ...
+    async def add_pending(self, uri: str, account_id: str, short_url: str) -> None: ...
+    async def bump_pending(self, uri: str, attempts: int) -> None: ...
+    async def delete_pending(self, uris: Sequence[str]) -> None: ...
+    async def ingest_posts(self, rows: Sequence[dict[str, Any]]) -> list[StoredPost]: ...
+    async def account_read(
+        self,
+        account_id: str,
+        at: datetime,
+        read_through: datetime | None,
+        last_item_at: datetime | None,
+    ) -> None: ...
+    async def account_failed(
+        self,
+        account_id: str,
+        consecutive_failures: int,
+        next_read_at: datetime,
+        failure_reported: bool,
+    ) -> None: ...
+    async def handle_checked(self, account_id: str, at: datetime) -> None: ...
+    async def handle_mismatch(self, account_id: str, at: datetime) -> None: ...
+    async def insert_account_run(self, row: dict[str, Any]) -> None: ...
+    async def due_count_refresh(
+        self, posted_since: datetime, read_before: datetime, limit: int
+    ) -> list[str]: ...
+    async def refresh_counts(self, rows: Sequence[dict[str, Any]]) -> int: ...
+    async def create_run(self, service: Service, instance: str) -> UUID: ...
+    async def finish_run(self, run_id: UUID, status: RunStatus, summary: RunSummary) -> None: ...
+    async def record_error(
+        self,
+        service: Service,
+        fingerprint: str,
+        error_type: str,
+        top_frame: str,
+        message: str,
+        traceback: str,
+    ) -> PipelineErrorRecord: ...
+    async def mark_fired(self, fingerprint: str, at: datetime) -> None: ...
+    async def fires_in_last_hour(self, now: datetime) -> int: ...
+    async def service_is_stale(self, service: Service, now: datetime) -> bool: ...
+    async def close(self) -> None: ...
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(UTC).isoformat()
+
+
+def _when(value: Any) -> datetime | None:
+    return datetime.fromisoformat(value) if isinstance(value, str) and value else None
+
+
+def quoted_list(values: Sequence[str]) -> str:
+    """A PostgREST `in.(...)` list. Every value is quoted, so commas, colons and brackets in
+    addresses are safe."""
+    quoted = ('"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"' for value in values)
+    return "in.(" + ",".join(quoted) + ")"
+
+
+def _chunks(values: Sequence[str]) -> list[Sequence[str]]:
+    return [values[start : start + CHUNK] for start in range(0, len(values), CHUNK)]
+
+
+class PostgrestNewsStore(PostgrestStorage):
+    # accounts -----------------------------------------------------------------------------------
+
+    async def list_accounts(self) -> list[Account]:
+        rows = await self._send(
+            "GET",
+            "/source_accounts",
+            params={
+                "select": "id,source_id,did,handle,read_through,next_read_at,handle_checked_at,"
+                "consecutive_failures,failure_reported,sources!inner(slug,domain,active)",
+                "active": "is.true",
+                "handle_mismatch_since": "is.null",
+                "sources.active": "is.true",
+                "order": "handle.asc",
+            },
+        )
+        return [
+            Account(
+                id=row["id"],
+                source_id=row["source_id"],
+                source_slug=row["sources"]["slug"],
+                domain=row["sources"]["domain"],
+                did=row["did"],
+                handle=row["handle"],
+                read_through=_when(row.get("read_through")),
+                next_read_at=_when(row.get("next_read_at")),
+                handle_checked_at=_when(row.get("handle_checked_at")),
+                consecutive_failures=row.get("consecutive_failures") or 0,
+                failure_reported=bool(row.get("failure_reported")),
+            )
+            for row in rows
+        ]
+
+    async def _patch_account(self, account_id: str, body: dict[str, Any], **filters: str) -> None:
+        await self._send(
+            "PATCH", "/source_accounts", params={"id": f"eq.{account_id}", **filters}, body=body
+        )
+
+    async def account_read(
+        self,
+        account_id: str,
+        at: datetime,
+        read_through: datetime | None,
+        last_item_at: datetime | None,
+    ) -> None:
+        body: dict[str, Any] = {
+            "last_success_at": _iso(at),
+            "consecutive_failures": 0,
+            "failure_reported": False,
+            "next_read_at": None,
+        }
+        await self._patch_account(account_id, body)
+        # Each point only ever moves forward, also when two passes overlap.
+        for column, value in (("read_through", read_through), ("last_item_at", last_item_at)):
+            if value is not None:
+                stamp = _iso(value)
+                await self._patch_account(
+                    account_id,
+                    {column: stamp},
+                    **{"or": f'({column}.is.null,{column}.lt."{stamp}")'},
+                )
+
+    async def account_failed(
+        self,
+        account_id: str,
+        consecutive_failures: int,
+        next_read_at: datetime,
+        failure_reported: bool,
+    ) -> None:
+        await self._patch_account(
+            account_id,
+            {
+                "consecutive_failures": consecutive_failures,
+                "next_read_at": _iso(next_read_at),
+                "failure_reported": failure_reported,
+            },
+        )
+
+    async def handle_checked(self, account_id: str, at: datetime) -> None:
+        await self._patch_account(account_id, {"handle_checked_at": _iso(at)})
+
+    async def handle_mismatch(self, account_id: str, at: datetime) -> None:
+        await self._patch_account(account_id, {"handle_mismatch_since": _iso(at)})
+
+    async def insert_account_run(self, row: dict[str, Any]) -> None:
+        await self._send("POST", "/account_runs", body=row, prefer="return=minimal")
+
+    # posts and items ----------------------------------------------------------------------------
+
+    async def stored_uris(self, uris: Sequence[str]) -> set[str]:
+        found: set[str] = set()
+        for chunk in _chunks(uris):
+            rows = await self._send(
+                "GET", "/item_posts", params={"select": "uri", "uri": quoted_list(chunk)}
+            )
+            found.update(row["uri"] for row in rows)
+        return found
+
+    async def existing_links(self, source_id: str, urls: Sequence[str]) -> set[str]:
+        found: set[str] = set()
+        for chunk in _chunks(urls):
+            rows = await self._send(
+                "GET",
+                "/items",
+                params={
+                    "select": "external_id",
+                    "platform": "eq.news",
+                    "source_id": f"eq.{source_id}",
+                    "external_id": quoted_list(chunk),
+                },
+            )
+            found.update(row["external_id"] for row in rows)
+        return found
+
+    async def ingest_posts(self, rows: Sequence[dict[str, Any]]) -> list[StoredPost]:
+        stored: list[StoredPost] = []
+        for start in range(0, len(rows), CHUNK):
+            answer = await self._send(
+                "POST", "/rpc/ingest_news_posts", body={"rows": list(rows[start : start + CHUNK])}
+            )
+            stored.extend(
+                StoredPost(
+                    uri=row["post_uri"],
+                    item_id=row["news_item_id"],
+                    item_created=bool(row["item_created"]),
+                    item_updated=bool(row["item_updated"]),
+                    post_created=bool(row["post_created"]),
+                )
+                for row in answer
+            )
+        return stored
+
+    async def due_count_refresh(
+        self, posted_since: datetime, read_before: datetime, limit: int
+    ) -> list[str]:
+        rows = await self._send(
+            "GET",
+            "/item_posts",
+            params={
+                "select": "uri",
+                "posted_at": f"gte.{_iso(posted_since)}",
+                "counts_read_at": f"lt.{_iso(read_before)}",
+                "order": "counts_read_at.asc",
+                "limit": str(limit),
+            },
+        )
+        return [row["uri"] for row in rows]
+
+    async def refresh_counts(self, rows: Sequence[dict[str, Any]]) -> int:
+        answer = await self._send("POST", "/rpc/refresh_post_counts", body={"rows": list(rows)})
+        return int(answer or 0)
+
+    # short links --------------------------------------------------------------------------------
+
+    async def short_links(self, urls: Sequence[str]) -> dict[str, str]:
+        found: dict[str, str] = {}
+        for chunk in _chunks(urls):
+            rows = await self._send(
+                "GET",
+                "/short_links",
+                params={"select": "url,resolved_url", "url": quoted_list(chunk)},
+            )
+            found.update({row["url"]: row["resolved_url"] for row in rows})
+        return found
+
+    async def save_short_link(self, url: str, resolved_url: str) -> None:
+        await self._send(
+            "POST",
+            "/short_links",
+            params={"on_conflict": "url"},
+            body={"url": url, "resolved_url": resolved_url},
+            prefer="resolution=ignore-duplicates,return=minimal",
+        )
+
+    async def list_pending(self) -> list[Pending]:
+        rows = await self._send(
+            "GET",
+            "/pending_posts",
+            params={
+                "select": "uri,account_id,short_url,first_seen_at,attempts",
+                "order": "first_seen_at.asc",
+            },
+        )
+        return [
+            Pending(
+                row["uri"],
+                row["account_id"],
+                row["short_url"],
+                datetime.fromisoformat(row["first_seen_at"]),
+                row["attempts"],
+            )
+            for row in rows
+        ]
+
+    async def add_pending(self, uri: str, account_id: str, short_url: str) -> None:
+        await self._send(
+            "POST",
+            "/pending_posts",
+            params={"on_conflict": "uri"},
+            body={"uri": uri, "account_id": account_id, "short_url": short_url},
+            prefer="resolution=ignore-duplicates,return=minimal",
+        )
+
+    async def bump_pending(self, uri: str, attempts: int) -> None:
+        await self._send(
+            "PATCH",
+            "/pending_posts",
+            params={"uri": quoted_list([uri])},
+            body={"attempts": attempts},
+        )
+
+    async def delete_pending(self, uris: Sequence[str]) -> None:
+        for chunk in _chunks(uris):
+            await self._send("DELETE", "/pending_posts", params={"uri": quoted_list(chunk)})
+
+
+class DryRunStore:
+    """Reads go to the real store; nothing is written (spec US6). `ingest_posts` answers with an
+    estimate from what is already stored."""
+
+    def __init__(self, inner: NewsStore) -> None:
+        self._inner = inner
+
+    async def list_accounts(self) -> list[Account]:
+        return await self._inner.list_accounts()
+
+    async def stored_uris(self, uris: Sequence[str]) -> set[str]:
+        return await self._inner.stored_uris(uris)
+
+    async def existing_links(self, source_id: str, urls: Sequence[str]) -> set[str]:
+        return await self._inner.existing_links(source_id, urls)
+
+    async def short_links(self, urls: Sequence[str]) -> dict[str, str]:
+        return await self._inner.short_links(urls)
+
+    async def list_pending(self) -> list[Pending]:
+        return await self._inner.list_pending()
+
+    async def due_count_refresh(
+        self, posted_since: datetime, read_before: datetime, limit: int
+    ) -> list[str]:
+        return await self._inner.due_count_refresh(posted_since, read_before, limit)
+
+    async def ingest_posts(self, rows: Sequence[dict[str, Any]]) -> list[StoredPost]:
+        known: dict[str, set[str]] = {}
+        for source_id in {row["source_id"] for row in rows}:
+            urls = [row["url"] for row in rows if row["source_id"] == source_id]
+            known[source_id] = await self._inner.existing_links(source_id, urls)
+        stored: list[StoredPost] = []
+        for row in sorted(rows, key=lambda r: (r["posted_at"], r["uri"])):
+            seen = known[row["source_id"]]
+            new = row["url"] not in seen
+            seen.add(row["url"])
+            stored.append(StoredPost(row["uri"], "", new, not new, True))
+        return stored
+
+    async def refresh_counts(self, rows: Sequence[dict[str, Any]]) -> int:
+        return len(rows)
+
+    async def save_short_link(self, url: str, resolved_url: str) -> None:
+        return None
+
+    async def add_pending(self, uri: str, account_id: str, short_url: str) -> None:
+        return None
+
+    async def bump_pending(self, uri: str, attempts: int) -> None:
+        return None
+
+    async def delete_pending(self, uris: Sequence[str]) -> None:
+        return None
+
+    async def account_read(
+        self,
+        account_id: str,
+        at: datetime,
+        read_through: datetime | None,
+        last_item_at: datetime | None,
+    ) -> None:
+        return None
+
+    async def account_failed(
+        self,
+        account_id: str,
+        consecutive_failures: int,
+        next_read_at: datetime,
+        failure_reported: bool,
+    ) -> None:
+        return None
+
+    async def handle_checked(self, account_id: str, at: datetime) -> None:
+        return None
+
+    async def handle_mismatch(self, account_id: str, at: datetime) -> None:
+        return None
+
+    async def insert_account_run(self, row: dict[str, Any]) -> None:
+        return None
+
+    async def create_run(self, service: Service, instance: str) -> UUID:
+        return uuid4()
+
+    async def finish_run(self, run_id: UUID, status: RunStatus, summary: RunSummary) -> None:
+        return None
+
+    async def record_error(
+        self,
+        service: Service,
+        fingerprint: str,
+        error_type: str,
+        top_frame: str,
+        message: str,
+        traceback: str,
+    ) -> PipelineErrorRecord:
+        return PipelineErrorRecord(
+            fingerprint=fingerprint,
+            service=service,
+            error_type=error_type,
+            top_frame=top_frame,
+            message=message,
+            traceback=traceback,
+            occurrences=1,
+        )
+
+    async def mark_fired(self, fingerprint: str, at: datetime) -> None:
+        return None
+
+    async def fires_in_last_hour(self, now: datetime) -> int:
+        return 0
+
+    async def service_is_stale(self, service: Service, now: datetime) -> bool:
+        return False
+
+    async def close(self) -> None:
+        await self._inner.close()
