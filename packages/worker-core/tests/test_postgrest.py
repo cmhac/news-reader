@@ -51,7 +51,7 @@ def body(request: httpx.Request) -> Any:
     return json.loads(request.content)
 
 
-def item(external_id: str = "g1") -> Any:
+def item(external_id: str = "g1", description: str | None = None) -> Any:
     raw = RawItem.model_validate_json(
         json.dumps(
             {
@@ -59,6 +59,7 @@ def item(external_id: str = "g1") -> Any:
                 "external_id": external_id,
                 "url": "https://news.example.test/a",
                 "title": "T",
+                **({"description": description} if description else {}),
             }
         ),
         strict=True,
@@ -121,6 +122,17 @@ async def test_a_batch_is_stored_with_one_insert_ignore_call() -> None:
     rows = body(request)["rows"]
     assert [r["external_id"] for r in rows] == ["1", "2"]
     assert "id" not in rows[0]
+
+
+async def test_rows_with_different_keys_go_in_one_request() -> None:
+    """Regression: a bulk POST to the table needs uniform keys (PGRST102 otherwise); the function
+    takes the rows as one JSON value, so items with and without optional fields are fine together."""
+    store, seen = make(rpc_handler(2))
+    plain, described = item("1"), item("2", description="has one")
+    assert await store.insert_items([plain, described]) == 2
+    assert len(seen) == 1
+    first, second = body(seen[0])["rows"]
+    assert "description" not in first and second["description"] == "has one"
 
 
 async def test_the_count_is_the_rows_the_database_says_were_new() -> None:

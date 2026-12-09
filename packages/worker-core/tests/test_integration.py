@@ -91,10 +91,24 @@ async def test_pass_against_the_local_stack() -> None:
             ),
             strict=True,
         )
-        fetcher = FakeFetcher(results={feed["id"]: FetchResult(items=[raw], http_status=200)})
+        extra = RawItem.model_validate_json(
+            json.dumps(
+                {
+                    "platform": "news",
+                    "external_id": "it-2",
+                    "url": "https://it.example.test/b",
+                    "title": "Integration with description",
+                    "description": "Rows with different keys share one request",
+                }
+            ),
+            strict=True,
+        )
+        fetcher = FakeFetcher(
+            results={feed["id"]: FetchResult(items=[raw, extra], http_status=200)}
+        )
         try:
             result = await run_pass(Service.news, fetcher, storage, settings)
-            assert result.exit_code == 0 and result.summary.items_written == 1
+            assert result.exit_code == 0 and result.summary.items_written == 2
             again = await http.get("/items", params={"external_id": "eq.it-1", "select": "id"})
             assert len(again.json()) == 1
             await http.patch(
@@ -102,7 +116,7 @@ async def test_pass_against_the_local_stack() -> None:
             )
             second = await run_pass(Service.news, fetcher, storage, settings)
             assert second.exit_code == 0 and second.summary.items_written == 0
-            assert second.summary.items_seen == 1
+            assert second.summary.items_seen == 2
             runs: list[Any] = (
                 await http.get("/feed_runs", params={"feed_id": f"eq.{feed['id']}"})
             ).json()
