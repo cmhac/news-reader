@@ -26,7 +26,7 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `httpx` (exact pin) to `packages/worker-core/pyproject.toml` dependencies and `pytest-asyncio` (exact pin) to the root dev group in `pyproject.toml`; set `asyncio_mode = "auto"` under `[tool.pytest.ini_options]`, register an `integration` marker; run `uv lock`.
+- [x] T001 Add `httpx` (exact pin) to `packages/worker-core/pyproject.toml` dependencies and `pytest-asyncio` (exact pin) to the root dev group in `pyproject.toml`; set `asyncio_mode = "auto"` under `[tool.pytest.ini_options]`, register an `integration` marker; run `uv lock`.
 - [ ] T002 Verify the open facts from research.md and record a short "Verified" table appended to `specs/009-worker-core/research.md`: D1 and D2 (PostgREST accepts `Prefer: resolution=ignore-duplicates` without `on_conflict` on a table with partial unique indexes, and returns only inserted rows) by running them against the local Supabase stack if Docker is available, otherwise from PostgREST's documentation; and whether the `items` insert column set equals the `Item` model's fields. Change the affected decisions in the same commit if a fact is false.
 
 ---
@@ -35,16 +35,16 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Purpose**: Configuration, redaction, scheduling math, fingerprinting, the storage protocol and the fakes that every story's tests use.
 
-- [ ] T003 [P] Write failing tests `packages/worker-core/tests/test_settings.py`: defaults, ranges and required variables per `data-model.md WorkerSettings.batch_size`, `WorkerSettings.concurrency`, `WorkerSettings.lease_seconds`, `WorkerSettings.supabase_url`, `WorkerSettings.service_key`, `WorkerSettings.user_agent_contact`; `routine_enabled` true only for the exact value `true` (`data-model.md WorkerSettings.routine_enabled`); error names variables, never values; `repr` hides `service_key`, `routine_url`, `routine_token`.
-- [ ] T004 Implement `settings.py` (`WorkerSettings`, `SettingsError`, `from_env`) to pass T003.
-- [ ] T005 [P] Write failing tests `tests/test_redact.py`: `redact(text, secrets)` replaces every secret value and any `Bearer <token>` pattern, handles empty secrets, and is applied to log records through a `RedactingFilter`.
-- [ ] T006 Implement `redact.py` to pass T005.
-- [ ] T007 [P] Write failing tests `tests/test_backoff.py`: success gives now plus interval; failure n gives the doubling series capped at 6 hours with spread in [0.8, 1.2] (seeded rng); retry-after is a floor; the 24-hour fetch count for an always-failing 5-minute feed is at most 10 (spec SC-003).
-- [ ] T008 Implement `backoff.py` (`next_poll_at`) to pass T007.
-- [ ] T009 [P] Write failing tests `tests/test_fingerprint.py`: same fingerprint for the same bug with different messages and line numbers; different for a different function or type; skips frames from `site-packages`; falls back to the innermost frame; 64 lowercase hex per `data-model.md Fingerprint`; error type and top frame lengths fit the `pipeline_errors` limits.
-- [ ] T010 Implement `fingerprint.py` to pass T009.
-- [ ] T011 [P] Write failing tests `tests/test_storage_fake.py`: the `FakeStorage` behaves like the contract (claim leases and returns a target once, duplicate items are ignored and counted, run and feed-run records are kept, fire counting uses a one-hour window, `has_recent_success` follows research D6).
-- [ ] T012 Implement `storage.py` (`ClaimedTarget`, `TargetUpdate`, `Storage` protocol) and `testing.py` (`FakeStorage`, `FakeRoutine`, `FakeFetcher`, `FakeClock`) to pass T011.
+- [x] T003 [P] Write failing tests `packages/worker-core/tests/test_settings.py`: defaults, ranges and required variables per `data-model.md WorkerSettings.batch_size`, `WorkerSettings.concurrency`, `WorkerSettings.lease_seconds`, `WorkerSettings.supabase_url`, `WorkerSettings.service_key`, `WorkerSettings.user_agent_contact`; `routine_enabled` true only for the exact value `true` (`data-model.md WorkerSettings.routine_enabled`); error names variables, never values; `repr` hides `service_key`, `routine_url`, `routine_token`.
+- [x] T004 Implement `settings.py` (`WorkerSettings`, `SettingsError`, `from_env`) to pass T003.
+- [x] T005 [P] Write failing tests `tests/test_redact.py`: `redact(text, secrets)` replaces every secret value and any `Bearer <token>` pattern, handles empty secrets, and is applied to log records through a `RedactingFilter`.
+- [x] T006 Implement `redact.py` to pass T005.
+- [x] T007 [P] Write failing tests `tests/test_backoff.py`: success gives now plus interval; failure n gives the doubling series capped at 6 hours with spread in [0.8, 1.2] (seeded rng); retry-after is a floor; the 24-hour fetch count for an always-failing 5-minute feed is at most 10 (spec SC-003).
+- [x] T008 Implement `backoff.py` (`next_poll_at`) to pass T007.
+- [x] T009 [P] Write failing tests `tests/test_fingerprint.py`: same fingerprint for the same bug with different messages and line numbers; different for a different function or type; skips frames from `site-packages`; falls back to the innermost frame; 64 lowercase hex per `data-model.md Fingerprint`; error type and top frame lengths fit the `pipeline_errors` limits.
+- [x] T010 Implement `fingerprint.py` to pass T009.
+- [x] T011 [P] Write failing tests `tests/test_storage_fake.py`: the `FakeStorage` behaves like the contract (claim leases and returns a target once, duplicate items are ignored and counted, run and feed-run records are kept, fire counting uses a one-hour window, `has_recent_success` follows research D6).
+- [x] T012 Implement `storage.py` (`ClaimedTarget`, `TargetUpdate`, `Storage` protocol) and `testing.py` (`FakeStorage`, `FakeRoutine`, `FakeFetcher`, `FakeClock`) to pass T011.
 
 **Checkpoint**: Pure pieces and the fake exist; every story can now be tested with no database.
 

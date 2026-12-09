@@ -2,7 +2,7 @@
 name = "news-reader-worker-core"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["news-reader-contracts"]
+dependencies = ["news-reader-contracts", "httpx==0.28.1"]
 
 [build-system]
 requires = ["hatchling"]
