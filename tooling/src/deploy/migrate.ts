@@ -30,22 +30,14 @@ function headers(ctx: Ctx, t: Target): Record<string, string> {
 const noConn = (error: string): Conn => ({ url: '', loginRole: false, error });
 
 /**
- * Builds a session-mode pooler URL (port 5432). The password is the database password when that
+ * Builds a session-mode pooler URL (port 5432) on the target's pooler host. The host is kept in
+ * the repository because reading it from the Management API needs an extra token permission. The password is the database password when that
  * secret is set; otherwise a temporary login role from the Management API, which is what the CLI
  * itself does, but it then connects directly over IPv6.
  */
 export async function connect(ctx: Ctx, t: Target, readOnly: boolean): Promise<Conn> {
   const h = headers(ctx, t);
   const base = `${API}/${t.projectRef}`;
-  const pool = await ctx.http(`${base}/config/database/pooler`, { headers: h });
-  if (pool.status !== 200) {
-    return noConn(
-      `Supabase API answered ${pool.status} when reading the connection pooler settings`,
-    );
-  }
-  const list = JSON.parse(pool.text) as { database_type?: string; db_host?: string }[];
-  const host = list.find((p) => p.database_type === 'PRIMARY')?.db_host;
-  if (!host) return noConn('Supabase listed no connection pooler for the primary database');
   let user = `postgres.${t.projectRef}`;
   let password = ctx.env[t.dbPasswordSecret] ?? '';
   let loginRole = false;
@@ -66,7 +58,7 @@ export async function connect(ctx: Ctx, t: Target, readOnly: boolean): Promise<C
     password = login.password;
     loginRole = true;
   }
-  const url = `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:5432/postgres`;
+  const url = `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${t.poolerHost}:5432/postgres`;
   // The whole URL first, so redaction hides it as one piece.
   mask(ctx, url);
   mask(ctx, password);
@@ -131,7 +123,7 @@ export async function migrate(ctx: Ctx, t: Target): Promise<Result> {
       'Migrations',
       t.name,
       conn.error,
-      'check that SUPABASE_ACCESS_TOKEN_DEV has the Database, Connection Pooling and Project Settings permissions, then re-run (re-running is safe)',
+      'set SUPABASE_DB_PASSWORD_DEV, or check that SUPABASE_ACCESS_TOKEN_DEV has the Database (read-write) permission, then re-run (re-running is safe)',
     );
   }
   try {

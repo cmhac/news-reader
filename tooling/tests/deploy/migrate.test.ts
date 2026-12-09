@@ -24,13 +24,11 @@ const TOKEN_ONLY: Record<string, string> = Object.fromEntries([
 ]);
 
 describe('connect', () => {
-  it('uses the session pooler of the primary database with the database password', async () => {
+  it('uses the session pooler with the database password and no API call', async () => {
     const { ctx, https, masks } = fakeCtx(SECRETS, [], supabaseApi);
     const c = await connect(ctx, t, false);
     expect(c).toEqual({ url: PW_URL, loginRole: false, error: '' });
-    expect(https.map((h) => h.url)).toEqual([
-      `https://api.supabase.com/v1/projects/${t.projectRef}/config/database/pooler`,
-    ]);
+    expect(https).toEqual([]);
     expect(masks).toEqual(expect.arrayContaining([FAKE_TOKEN, FAKE_PASSWORD, PW_URL]));
   });
   it('creates a temporary login role when no password is set, read-only for previews', async () => {
@@ -40,34 +38,25 @@ describe('connect', () => {
     expect(c.url).toBe(
       `postgresql://cli_login_postgres.${t.projectRef}:${encodeURIComponent(LOGIN_PASSWORD)}@${POOLER_HOST}:5432/postgres`,
     );
-    expect(https[1]).toMatchObject({ method: 'POST', body: '{"read_only":true}' });
+    expect(https[0]).toMatchObject({ method: 'POST', body: '{"read_only":true}' });
     expect(masks).toEqual(
       expect.arrayContaining([LOGIN_PASSWORD, encodeURIComponent(LOGIN_PASSWORD)]),
     );
     await release(ctx, t, c);
-    expect(https[2]).toMatchObject({ method: 'DELETE' });
+    expect(https[1]).toMatchObject({ method: 'DELETE' });
   });
-  it('explains each way the connection details can fail', async () => {
-    const answer = (
-      pool: { status: number; text: string },
-      login?: { status: number; text: string },
-    ) => fakeCtx(TOKEN_ONLY, [], (url) => (url.endsWith('pooler') ? pool : login!)).ctx;
-    const ok = { status: 200, text: JSON.stringify([{ database_type: 'PRIMARY', db_host: 'h' }]) };
+  it('explains each way the temporary login can fail', async () => {
+    const answer = (login: { status: number; text: string }) =>
+      fakeCtx(TOKEN_ONLY, [], () => login).ctx;
     expect((await connect(answer({ status: 403, text: '' }), t, false)).error).toMatch(
-      /403 when reading the connection pooler/,
-    );
-    expect((await connect(answer({ status: 200, text: '[]' }), t, false)).error).toMatch(
-      /no connection pooler/,
-    );
-    expect((await connect(answer(ok, { status: 403, text: '' }), t, false)).error).toMatch(
       /403 when creating a temporary database login/,
     );
-    expect((await connect(answer(ok, { status: 200, text: '{}' }), t, false)).error).toMatch(
+    expect((await connect(answer({ status: 200, text: '{}' }), t, false)).error).toMatch(
       /no temporary database login/,
     );
-    expect(
-      (await connect(answer(ok, { status: 200, text: '{"role":"r"}' }), t, false)).error,
-    ).toMatch(/no temporary database login/);
+    expect((await connect(answer({ status: 200, text: '{"role":"r"}' }), t, false)).error).toMatch(
+      /no temporary database login/,
+    );
   });
   it('release does nothing without a login role and ignores a failed drop', async () => {
     const quiet = fakeCtx(SECRETS);
@@ -116,14 +105,14 @@ describe('migrate', () => {
     expect((await migrate(ctx, t)).status).toBe('applied');
     expect(calls.every((c) => !c.args.includes('--password'))).toBe(true);
     expect(calls[1]!.args[2]).toContain('cli_login_postgres.');
-    expect(https.map((h) => h.method)).toEqual([undefined, 'POST', 'DELETE']);
-    expect(https[1]!.body).toBe('{"read_only":false}');
+    expect(https.map((h) => h.method)).toEqual(['POST', 'DELETE']);
+    expect(https[0]!.body).toBe('{"read_only":false}');
   });
   it('fails with the token permissions to check when it cannot connect', async () => {
-    const { ctx, calls } = fakeCtx(SECRETS, [], () => ({ status: 403, text: '' }));
+    const { ctx, calls } = fakeCtx(TOKEN_ONLY, [], () => ({ status: 403, text: '' }));
     const r = await migrate(ctx, t);
     expect(r.status).toBe('failed');
-    expect(r.fix).toMatch(/Connection Pooling/);
+    expect(r.fix).toMatch(/Database \(read-write\)/);
     expect(calls).toEqual([]);
   });
   it('reports up to date without pushing, and is repeatable', async () => {
@@ -291,14 +280,14 @@ describe('preview', () => {
   });
   it('fails when it cannot connect, and drops the read-only login it made', async () => {
     const changed = ['A\tsupabase/migrations/20261210000000_a.sql'];
-    const denied = fakeCtx(SECRETS, [], () => ({ status: 403, text: '' }));
+    const denied = fakeCtx(TOKEN_ONLY, [], () => ({ status: 403, text: '' }));
     const r = await preview(denied.ctx, t, { changed, ...same });
     expect(r.status).toBe('failed');
     expect(r.fix).toMatch(/permissions/);
     const login = fakeCtx(TOKEN_ONLY, [() => ({ stdout: ' 20261210000000_a.sql' })], supabaseApi);
     expect((await preview(login.ctx, t, { changed, ...same })).status).toBe('preview');
-    expect(login.https.map((h) => h.method)).toEqual([undefined, 'POST', 'DELETE']);
-    expect(login.https[1]!.body).toBe('{"read_only":true}');
+    expect(login.https.map((h) => h.method)).toEqual(['POST', 'DELETE']);
+    expect(login.https[0]!.body).toBe('{"read_only":true}');
   });
   it('tolerates a malformed name-status line', async () => {
     const { ctx } = fakeCtx(SECRETS);

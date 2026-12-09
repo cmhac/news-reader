@@ -53,23 +53,14 @@ export const SECRETS: Record<string, string> = Object.fromEntries([
   ['SUPABASE_DB_PASSWORD_DEV', FAKE_PASSWORD],
 ]);
 
-export const POOLER_HOST = 'aws-0-us-east-1.pooler.example.test';
+export const POOLER_HOST = 'aws-2-us-east-1.pooler.supabase.com';
 export const LOGIN_PASSWORD = 'login/pw+not-real';
 
-/** Management API answers for the pooler settings and the temporary CLI login role; anything else answers `[]`. */
+/** Management API answers for the temporary CLI login role; anything else answers `[]`. */
 export function supabaseApi(
   url: string,
   init?: Parameters<Http>[1],
 ): { status: number; text: string } {
-  if (url.endsWith('/config/database/pooler')) {
-    return {
-      status: 200,
-      text: JSON.stringify([
-        { database_type: 'READ_REPLICA', db_host: 'replica.example.test' },
-        { database_type: 'PRIMARY', db_host: POOLER_HOST, db_port: 6543 },
-      ]),
-    };
-  }
   if (url.endsWith('/cli/login-role')) {
     return init?.method === 'POST'
       ? {
