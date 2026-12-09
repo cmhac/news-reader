@@ -46,6 +46,7 @@ def _number(
 class WorkerSettings:
     supabase_url: str = field(repr=False)
     service_key: str = field(repr=False)
+    user_agent_name: str
     user_agent_contact: str
     instance: str
     batch_size: int
@@ -62,7 +63,7 @@ class WorkerSettings:
     def from_env(cls, env: Mapping[str, str] | None = None) -> WorkerSettings:
         source = os.environ if env is None else env
         bad: list[str] = []
-        for name in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "WORKER_CONTACT"):
+        for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "POLLER_CONTACT"):
             if not source.get(name):
                 bad.append(name)
         batch = int(_number(source, "WORKER_BATCH_SIZE", 50, 1, 500, bad))
@@ -77,8 +78,9 @@ class WorkerSettings:
             raise SettingsError(sorted(set(bad)))
         return cls(
             supabase_url=source["SUPABASE_URL"].rstrip("/"),
-            service_key=source["SUPABASE_SERVICE_ROLE_KEY"],
-            user_agent_contact=source["WORKER_CONTACT"],
+            service_key=source["SUPABASE_SECRET_KEY"],
+            user_agent_name=source.get("POLLER_USER_AGENT") or "NewsReaderBot/1.0",
+            user_agent_contact=source["POLLER_CONTACT"],
             instance=source.get("WORKER_INSTANCE") or socket.gethostname(),
             batch_size=batch,
             concurrency=concurrency,

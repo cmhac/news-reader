@@ -13,8 +13,8 @@ from news_reader_worker_core.testing import FakeFetcher, FakeStorage
 
 ENV = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "service-secret",
-    "WORKER_CONTACT": "https://example.org",
+    "SUPABASE_SECRET_KEY": "service-secret",
+    "POLLER_CONTACT": "https://example.org",
     "WORKER_LOOP_INTERVAL_SECONDS": "1",
 }
 FEED = "00000000-0000-4000-8000-000000000001"
@@ -57,10 +57,10 @@ def test_invalid_configuration_exits_two_naming_variables_only(
         Service.news,
         lambda s: FakeFetcher(),
         ["--once"],
-        {"SUPABASE_SERVICE_ROLE_KEY": "service-secret"},
+        {"SUPABASE_SECRET_KEY": "service-secret"},
     )
     err = capsys.readouterr().err
-    assert code == 2 and "SUPABASE_URL" in err and "WORKER_CONTACT" in err
+    assert code == 2 and "SUPABASE_URL" in err and "POLLER_CONTACT" in err
     assert "service-secret" not in err
 
 

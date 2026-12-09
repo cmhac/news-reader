@@ -15,8 +15,9 @@ from news_reader_worker_core.settings import WorkerSettings
 
 ENV = {
     "SUPABASE_URL": "https://x.supabase.co",
-    "SUPABASE_SERVICE_ROLE_KEY": "k",
-    "WORKER_CONTACT": "https://example.org/contact",
+    "SUPABASE_SECRET_KEY": "k",
+    "POLLER_CONTACT": "https://example.org/contact",
+    "POLLER_USER_AGENT": "NewsReaderBot/1.0",
     "WORKER_MIN_HOST_INTERVAL_SECONDS": "2",
 }
 WALL = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)

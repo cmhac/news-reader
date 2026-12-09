@@ -39,8 +39,8 @@ def _local_env() -> dict[str, str] | None:
         return None
     return {
         "SUPABASE_URL": status["API_URL"],
-        "SUPABASE_SERVICE_ROLE_KEY": status["SERVICE_ROLE_KEY"],
-        "WORKER_CONTACT": "https://example.org",
+        "SUPABASE_SECRET_KEY": status["SECRET_KEY"],
+        "POLLER_CONTACT": "https://example.org",
     }
 
 

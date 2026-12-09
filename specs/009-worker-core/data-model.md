@@ -7,7 +7,7 @@ No tables, columns or contract shapes are added. Everything stored uses the tabl
 | Field | Variable | Default | Notes |
 | --- | --- | --- | --- |
 | `supabase_url` | `SUPABASE_URL` | required | |
-| `service_key` | `SUPABASE_SERVICE_ROLE_KEY` | required | redacted everywhere |
+| `service_key` | `SUPABASE_SECRET_KEY` | required | redacted everywhere |
 | `instance` | `WORKER_INSTANCE` | host name | stored in `worker_runs.instance` |
 | `batch_size` | `WORKER_BATCH_SIZE` | 50 | claim size, 1-500 |
 | `concurrency` | `WORKER_CONCURRENCY` | 8 | simultaneous fetches, 1-64 |
@@ -15,7 +15,8 @@ No tables, columns or contract shapes are added. Everything stored uses the tabl
 | `loop_interval_seconds` | `WORKER_LOOP_INTERVAL_SECONDS` | 60 | loop mode only |
 | `fetch_timeout_seconds` | `WORKER_FETCH_TIMEOUT_SECONDS` | 20 | per request |
 | `min_host_interval_seconds` | `WORKER_MIN_HOST_INTERVAL_SECONDS` | 1.0 | |
-| `user_agent_contact` | `WORKER_CONTACT` | required | e.g. a URL or address, put in the user agent |
+| `user_agent_name` | `POLLER_USER_AGENT` | `NewsReaderBot/1.0` | product token; the user agent is `<name> (+<contact>)` |
+| `user_agent_contact` | `POLLER_CONTACT` | required | e.g. a URL or address, put in the user agent |
 | `routine_enabled` | `CLAUDE_ROUTINE_ENABLED` | false | only `true` enables firing |
 | `routine_url` | `CLAUDE_ROUTINE_URL` | none | redacted |
 | `routine_token` | `CLAUDE_ROUTINE_TOKEN` | none | redacted |
