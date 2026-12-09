@@ -33,6 +33,7 @@ export const shared: TokenSet = {
   '--nr-thumb': '5.25rem',
   '--nr-icon': '1.375rem',
   '--nr-sidebar-width': '13rem',
+  '--nr-pill-min': '8rem',
 };
 
 const base = {
@@ -91,3 +92,6 @@ export const ionic: TokenSet = {
   '--ion-border-color': 'var(--nr-color-line)',
   '--ion-font-family': 'var(--nr-font-sans)',
 };
+
+/** Desktop breakpoint: the sidebar replaces the bottom tabs at this width (FR-019). Media queries cannot read CSS variables. */
+export const WIDE_QUERY = '(min-width: 48rem)';

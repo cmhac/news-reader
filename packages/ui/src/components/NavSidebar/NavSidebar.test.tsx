@@ -21,4 +21,9 @@ describe('NavSidebar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
     expect(onChange).toHaveBeenCalledWith('sources');
   });
+
+  it('can be given another landmark name when two navigations share a page', () => {
+    render(<NavSidebar active="feed" onChange={() => {}} label="Other" />);
+    expect(screen.getByRole('navigation', { name: 'Other' })).toBeInTheDocument();
+  });
 });

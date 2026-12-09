@@ -21,4 +21,9 @@ describe('NavTabs', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(onChange).toHaveBeenCalledWith('settings');
   });
+
+  it('can be given another landmark name when two navigations share a page', () => {
+    render(<NavTabs active="feed" onChange={() => {}} label="Other" />);
+    expect(screen.getByRole('navigation', { name: 'Other' })).toBeInTheDocument();
+  });
 });

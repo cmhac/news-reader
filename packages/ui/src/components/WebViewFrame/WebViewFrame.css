@@ -9,6 +9,7 @@
 
 .nr-frame__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--nr-space-1);
   padding: var(--nr-space-2);
@@ -56,7 +57,7 @@
 
 .nr-frame__pill {
   display: flex;
-  flex: 1;
+  flex: 1 1 var(--nr-pill-min);
   align-items: center;
   justify-content: center;
   gap: var(--nr-space-2);

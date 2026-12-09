@@ -5,14 +5,16 @@ import './NavSidebar.css';
 export interface NavSidebarProps {
   active: Place;
   onChange: (place: Place) => void;
+  /** Accessible name of the landmark. Only change it when two navigations share a page. */
+  label?: string;
   /** Below the places, usually the source filter. */
   children?: ReactNode;
 }
 
 /** Left sidebar, used at desktop width. */
-export function NavSidebar({ active, onChange, children }: NavSidebarProps) {
+export function NavSidebar({ active, onChange, label = 'Main', children }: NavSidebarProps) {
   return (
-    <nav aria-label="Main" className="nr-sidebar">
+    <nav aria-label={label} className="nr-sidebar">
       <div className="nr-sidebar__name">News reader</div>
       {PLACES.map(({ id, label }) => (
         <button

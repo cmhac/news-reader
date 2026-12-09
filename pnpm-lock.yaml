@@ -221,6 +221,9 @@ importers:
       '@ionic/react-router':
         specifier: 9.0.15
         version: 9.0.15(@stencil/core@4.45.6)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)
+      '@news-reader/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       ionicons:
         specifier: 8.1.1
         version: 8.1.1

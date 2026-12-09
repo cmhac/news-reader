@@ -5,7 +5,8 @@ import { findRawValues } from './scan';
 
 const root = join(process.cwd(), 'src');
 const GUARDED = /\.(css|tsx)$/;
-const SKIP = /\.test\.|shared\.css|tokens[/\\]|snapshots[/\\]|guards[/\\]|fonts\.css$/;
+const SKIP =
+  /\.test\.|shared\.css|tokens[/\\]|snapshots[/\\](?!SampleScreen)|guards[/\\]|fonts\.css$/;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
