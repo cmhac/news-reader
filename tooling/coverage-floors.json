@@ -29,6 +29,11 @@
     "branches": 100,
     "functions": 90
   },
+  "fetchers": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
   "enrichment": {
     "lines": 100,
     "branches": 100,
