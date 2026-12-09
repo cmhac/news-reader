@@ -4,5 +4,6 @@
   "history_id": "12345",
   "watch_expires_at": "2026-12-08T14:00:00Z",
   "connected_at": "2026-12-08T14:00:00Z",
-  "last_sync_at": null
+  "last_sync_at": null,
+  "needs_reconnect_since": "2026-12-09T10:00:00Z"
 }

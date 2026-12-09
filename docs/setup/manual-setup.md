@@ -79,7 +79,7 @@ One-time setup:
 
 1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): the four names above (`SUPABASE_DB_PASSWORD_DEV` is only a fallback if token-only database access does not work). `SUPABASE_ACCESS_TOKEN_DEV` is a personal access token from Supabase, Account, Access Tokens. The two Google values are the client ID and secret of the OAuth client from the spec 015 runbook.
 
-   The dev token must be scoped to the dev project only, with at least: Database token access (Read only, per [Supabase's docs](https://supabase.com/docs/guides/platform/database-token-access)), Migrations (Read and write), API key secrets (Read, the seed sync fetches the service key at run time), and Auth configuration (Read and write). Token-only database access also needs, once, in the dev project: Database Settings, SSL enforcement on, then Database access, Token access on (the Management API says it is unavailable until SSL enforcement is on). If the first migration run fails to connect, set `SUPABASE_DB_PASSWORD_DEV` as the fallback.
+   The dev token must be scoped to the dev project only, with at least: Database token access (Read only, per [Supabase's docs](https://supabase.com/docs/guides/platform/database-token-access)), Migrations (Read and write), API key secrets (Read, the seed sync fetches the service key at run time), and Auth configuration (Read and write). Token-only database access also needs, once, in the dev project: Database Settings, SSL enforcement on, then Database access, Token access on (the Management API says it is unavailable until SSL enforcement is on). Both were turned on for news-reader-dev on Dec 9, 2026. If the first migration run fails to connect, set `SUPABASE_DB_PASSWORD_DEV` as the fallback.
 2. **Render blueprint link** (once, in the Render dashboard, by you; agents do not create it): New, Blueprint, pick `cmhac/news-reader`, branch `main`, path `render.yaml`, **Auto Sync on**. Approve the first sync. Secrets marked `sync: false` are entered by hand on each service.
 3. **Check it works**: Actions, Deploy dev, Run workflow. Expect migrations applied (or up to date), the seed imported, auth settings applied and a Render report. Run it again: every automation should say "up to date" (the auth run re-sends the Google secret, which Supabase never returns).
 4. **Optional**: add the check "Migration preview" to the `main` ruleset's required checks, so a pull request whose migrations would not apply cannot merge. It always starts and skips itself when no migration changed or when the pull request comes from a fork.
@@ -87,7 +87,20 @@ One-time setup:
 ## What each step needs now
 
 1. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase.
-2. **Render**: the blueprint link above; worker secrets per each worker's runbook.
+2. **Render** (cron jobs, spec 014): create the blueprint link above from `render.yaml`. It declares `news-ingest-dev` and `news-enrich-dev` (and the prod pair), each running every 10 minutes. In the `news-reader-dev-env` environment group enter `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` and, if you want, `POLLER_USER_AGENT`. Render reads `PYTHON_VERSION` from the blueprint; if Render rejects `3.12.8` on the first deploy, change it to a version it lists. Check the first runs in the Render dashboard (Events and Logs) and the `worker_runs` table. Spec 016 adds `gmail-newsletters-dev` (and `gmail-newsletters-prod`), also every 10 minutes; it needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the same group, the values of the Google OAuth web client (see `specs/015-google-sign-in-gmail-access/runbook.md`). Other worker secrets follow each worker's runbook.
+
+## Run one real ingest by hand
+
+Use this to see real items arrive in `news-reader-dev` before the cron jobs exist. It needs the seed from spec 011 loaded, and three variables in your shell: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `POLLER_CONTACT`. Never commit them.
+
+1. Pick two or three sources from the `sources` table (their `slug`).
+2. Dry run, which fetches but writes nothing: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force --dry-run`
+3. Real run: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force`
+4. Run it again. It should report `new 0` and add no queue rows.
+5. Work through the enrichment queue once: `uv run python -m news_reader_scheduler enrich` (this drains the whole queue, not only the chosen sources).
+6. In Supabase check `items`, `enrichment_queue`, `worker_runs` and `feed_runs`.
+
+`once` runs steps 3 and 5 together. `--budget SECONDS` changes the 7-minute stop. Details: `specs/014-news-scheduler-cron/contracts/cli.md`.
 
 ## Prod (phase 4)
 

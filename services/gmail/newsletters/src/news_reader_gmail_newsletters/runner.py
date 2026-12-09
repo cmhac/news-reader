@@ -1,0 +1,144 @@
+"""One pass over every connected reader (research D5, D11)."""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from news_reader_worker_core import (
+    DbErrorHandler,
+    DbRunLogger,
+    RunStatus,
+    RunSummary,
+    Service,
+    redact,
+)
+
+from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
+from .settings import GmailSettings
+from .store import Account, GmailStore
+from .sync import MailClient, ReaderStats, sync_reader
+
+__all__ = ["PassResult", "ReaderOutcome", "run_pass"]
+
+log = logging.getLogger("news_reader_gmail_newsletters.runner")
+
+GmailFactory = Callable[[str], MailClient]
+
+
+@dataclass
+class ReaderOutcome:
+    reader: str  # short id, never an address
+    status: str  # ok, revoked, skipped_marked, google_unavailable, error
+    stats: ReaderStats = field(default_factory=ReaderStats)
+
+
+@dataclass
+class PassResult:
+    status: RunStatus
+    summary: RunSummary
+    outcomes: list[ReaderOutcome] = field(default_factory=list)
+    exit_code: int = 0
+
+
+async def _one_reader(
+    account: Account,
+    storage: GmailStore,
+    settings: GmailSettings,
+    google: GoogleAccess,
+    gmail_factory: GmailFactory,
+    handler: DbErrorHandler,
+    now: Callable[[], datetime],
+    out_of_time: Callable[[], bool],
+) -> ReaderOutcome:
+    outcome = ReaderOutcome(account.owner_id[:8], "ok")
+    if account.needs_reconnect_since is not None:
+        outcome.status = "skipped_marked"
+        return outcome
+    client: MailClient | None = None
+    try:
+        if not await storage.account_exists(account.owner_id):
+            outcome.status = "skipped_marked"
+            return outcome
+        token = await google.access_token(account.owner_id)
+        client = gmail_factory(token)
+        outcome.stats = await sync_reader(
+            account, client, storage, settings, now=now, out_of_time=out_of_time
+        )
+    except GrantRevoked:
+        outcome.status = "revoked"
+        await storage.mark_needs_reconnect(account.owner_id, now())
+    except GoogleUnavailable:
+        outcome.status = "google_unavailable"
+    except Exception as error:  # noqa: BLE001 - one reader must never stop the pass
+        outcome.status = "error"
+        await handler.handle(Service.gmail, error)
+    finally:
+        if client is not None:
+            await client.close()
+    return outcome
+
+
+async def run_pass(
+    settings: GmailSettings,
+    storage: GmailStore,
+    google: GoogleAccess,
+    gmail_factory: GmailFactory,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    monotonic: Callable[[], float] = time.monotonic,
+) -> PassResult:
+    worker = settings.worker
+    logger = DbRunLogger(storage)
+    handler = DbErrorHandler(storage, worker, now=now)
+    secrets = worker.secrets()
+    summary = RunSummary(items_seen=0, items_written=0, error_summary=None)
+    result = PassResult(RunStatus.running, summary)
+    run_id = None
+    started = monotonic()
+
+    def out_of_time() -> bool:
+        return monotonic() - started >= settings.run_deadline_seconds
+
+    try:
+        run_id = await logger.start_run(Service.gmail, worker.instance)
+        for account in await storage.list_accounts():
+            if out_of_time():
+                break
+            outcome = await _one_reader(
+                account, storage, settings, google, gmail_factory, handler, now, out_of_time
+            )
+            result.outcomes.append(outcome)
+            summary.items_seen += outcome.stats.seen
+            summary.items_written += outcome.stats.stored
+        result.status = RunStatus.success
+    except Exception as error:  # noqa: BLE001 - a whole-pass failure ends in a closed, failed run
+        result.status, result.exit_code = RunStatus.error, 1
+        summary.error_summary = redact(f"{type(error).__name__}", secrets)
+        await handler.handle(Service.gmail, error)
+    lines = [f"reader {o.reader}: {o.status}" for o in result.outcomes if o.status != "ok"]
+    if lines:
+        text = "; ".join(lines)[:2000]
+        summary.error_summary = (
+            f"{summary.error_summary}; {text}"[:2000] if summary.error_summary else text
+        )
+    for outcome in result.outcomes:
+        log.info(
+            "reader %s: %s seen=%d stored=%d pending=%d skipped=%d",
+            outcome.reader,
+            outcome.status,
+            outcome.stats.seen,
+            outcome.stats.stored,
+            outcome.stats.pending_senders,
+            outcome.stats.skipped,
+        )
+    if run_id is not None:
+        try:
+            await logger.finish_run(run_id, result.status, summary)
+        except Exception as error:  # noqa: BLE001 - the run could not be closed; report it
+            result.exit_code = 1
+            await handler.handle(Service.gmail, error)
+    return result

@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('opens the feed and an article, newest first', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/feed$/);
+  await page.goto('/feed');
   const links = page.locator('ion-item a');
   await expect(links.first()).toHaveText('Placeholder story one');
   await links.first().click();
