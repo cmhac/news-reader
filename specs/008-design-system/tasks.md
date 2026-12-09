@@ -107,3 +107,7 @@ After T011: T014, T015, T016, T017, T018 (tests) can be written together; then T
 ## Implementation strategy
 
 MVP is US2 plus US3: tokens, `FeedItem` and `WebViewFrame` with snapshots, which is enough for the client and sign-in features to start against. US4 and polish complete the feature. Do not mark the PR ready without the recording link (constitution VII).
+
+## Phase 7: Convergence
+
+- [x] T039 Correct `specs/008-design-system/quickstart.md` step 2 to name the built snapshot page `states` (empty and error states) instead of the non-existent `empty-state` and `error-state` pages, per FR-008 (partial)
