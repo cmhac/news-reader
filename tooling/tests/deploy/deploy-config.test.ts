@@ -125,9 +125,8 @@ describe('checkRender', () => {
   });
   it('adding a service changes no other line', () => {
     const lines = RENDER.trimEnd().split('\n');
-    const at = lines.findIndex((l) => l.includes('- name: dev')) + 1;
+    const at = lines.findIndex((l) => l.trim() === 'services:') + 1;
     const block = [
-      '        services:',
       '          - name: news-dev',
       '            type: worker',
       '            runtime: docker',
