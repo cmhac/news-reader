@@ -6,11 +6,11 @@
 - `get_google_refresh_token(owner uuid) returns text`: service role only.
 - `save_google_refresh_token(token, token_scopes)`: authenticated; replaces the token; with spec 013 also clears `needs_reconnect_since`.
 
-## Requested from the coordinator (contract owner)
+## Added by spec 013 (PR 20, on branch `013-ingest-contract-update`)
 
-`connect_gmail(token text, token_scopes text[] default '{}', gmail_email text) returns void`
+`connect_gmail(token text, gmail_email text, token_scopes text[] default '{}') returns void`
 
-- security definer, `search_path = ''`, execute for `authenticated` only (revoked from `public`, `anon`).
-- Raises `42501` when not signed in; `22023` when the token is empty or `gmail_email` fails the table's email check.
-- One transaction: same token replacement as `save_google_refresh_token`, then upsert `gmail_accounts` for `auth.uid()`: insert sets `connected_at = now()`; on conflict sets `email`, clears `needs_reconnect_since`, and if `email` changed sets `history_id = null`, `last_sync_at = null`.
-- Never returns or logs the token. Tests: not signed in; empty token; invalid email; first connect creates token and row; reconnect replaces the secret and keeps one row; changed address resets sync position; one reader cannot affect another; the reader session cannot select the token.
+- Call through PostgREST with arguments by name: `{ token, gmail_email, token_scopes }`.
+- security definer, `authenticated` only. One transaction: replaces the Vault token, upserts the caller's `gmail_accounts` row, clears `needs_reconnect_since`. If the address changes it also resets the sync position (`history_id`, `last_sync_at`) and `watch_expires_at`. An invalid address rolls back the token too.
+- `save_google_refresh_token` now also clears `needs_reconnect_since`.
+- Never returns or logs the token.

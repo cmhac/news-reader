@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `/specs/015-google-sign-in-gmail-access/spec.md`
 
-**Base and stacking**: based on `main`. Needs spec 013's migrations (PR #20: `needs_reconnect_since`) and one more contract function, `connect_gmail` (see [research.md](research.md) D2), requested through the coordinator. Spec 016 (PR #24) imports the package this feature adds. Merge order: 013, 015, 016.
+**Base and stacking**: based on `main`. Needs spec 013's migrations (PR #20: `needs_reconnect_since`) and one more contract function, `connect_gmail` (see [research.md](research.md) D2), now on 013 (PR #20). Spec 016 (PR #24) imports the package this feature adds. Merge order: 013, 015, 016.
 
 ## Summary
 
@@ -38,7 +38,7 @@ Two deliverables. (1) A bare sign-in/connect page in the client on Vercel: Googl
 | II Humans merge | Pass: PR marked ready only; never merged |
 | III One agent file | Pass: no AGENTS.md |
 | IV Phases | Pass: same phase as the ingest work; depends on 013 as stated |
-| V Contract is truth | Pass with a dependency: `connect_gmail` is requested from the coordinator (the contract owner), not written here. Client types for it come from the generated contract once it lands |
+| V Contract is truth | Pass with a dependency: `connect_gmail` was added by spec 013 (PR #20), not written here; client types come from the generated contract once 013 is merged in |
 | VI Tests and coverage | Pass: tests first; 100% on new lines; new package gets a 100% floor |
 | VII Visual QA, recordings | Pass: bare page goes through Snug, axe, light/dark/e-ink review and an artifact recording. No mockups needed for an unstyled page; none exist to keep current |
 | VIII Content rules | Pass: privacy page states the rules; disconnect deletes stored token and newsletter data via the existing `disconnect_gmail()` |

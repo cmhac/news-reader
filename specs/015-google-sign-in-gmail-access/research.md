@@ -6,11 +6,11 @@
 
 **Why**: Google returns a refresh token only with offline access, and only when consent is shown (found in Supabase and Google discussions). Supabase does not keep the provider token after a session refresh, so it must be captured on that first event. Alternative rejected: a server function holding the Google client secret and doing the code exchange itself. It is more moving parts and puts another secret on Vercel.
 
-## D2. The Gmail account row needs one new contract function (request to coordinator)
+## D2. The Gmail account row needs one new contract function (added by spec 013)
 
 **Finding**: readers have `select` only on `gmail_accounts` (migration `20261208150200_reader_owned.sql`); the contract says workers write it. So the browser cannot create the row, and `save_google_refresh_token` does not create it. Story 1 needs token and row written together and never half-written.
 
-**Decision**: ask the coordinator for `connect_gmail(token text, token_scopes text[], gmail_email text) returns void`, security definer, `authenticated` only. In one transaction it does what `save_google_refresh_token` does, then upserts the caller's `gmail_accounts` row (email, `connected_at` on first insert), clears `needs_reconnect_since`, and when the address changed resets `history_id` and `last_sync_at` to null. `save_google_refresh_token` stays as is. Signature and cases in [contracts/database-functions.md](contracts/database-functions.md).
+**Decision**: `connect_gmail(token, gmail_email, token_scopes)` (arguments by name), security definer, `authenticated` only. In one transaction it does what `save_google_refresh_token` does, then upserts the caller's `gmail_accounts` row (email, `connected_at` on first insert), clears `needs_reconnect_since`, and when the address changed resets `history_id` and `last_sync_at` to null. `save_google_refresh_token` stays as is. Signature and cases in [contracts/database-functions.md](contracts/database-functions.md).
 
 **Alternative rejected**: letting the worker create the row on its first run. It would not exist for the connected-state display, and the worker would need the address from somewhere.
 
