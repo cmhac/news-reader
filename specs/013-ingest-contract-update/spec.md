@@ -22,6 +22,7 @@ Answered by the thread with the recommended option while Chris is away; Chris re
 ### Session 2026-12-09
 
 - Q: Should the preference be a simple on/off per sender, or a richer choice (never, ask, always)? → A: On/off. "Always for this sender" is the only choice the reader makes; off means the default of not loading remote images automatically.
+- Q: Should Gmail accounts record that Google has revoked access? → A: Yes. Requested by the sign-in spec (015) thread, which reports Chris approved it: a nullable "needs reconnect since" timestamp on Gmail accounts (field name `needs_reconnect_since`), set by the Gmail worker when Google refuses a refresh token as revoked or expired, cleared on reconnect. Added as user story 4 and FR-012.
 - Q: If one item in a batch breaks a contract rule, should the call reject the whole batch or skip that item and store the rest? → A: Reject the whole batch with a clear error. Workers convert items before storing, so a bad item is a worker bug that should surface, not be silently dropped.
 - Q: Should the claim function recover entries abandoned by a crashed run on its own? → A: Yes, through a lease: an entry in progress becomes claimable again after the lease expires, so no separate cleanup job is needed.
 
@@ -83,7 +84,24 @@ A reader can mark a newsletter sender as "always load remote images". The choice
 
 ---
 
-### User Story 4 - Workers use the new functions (Priority: P3)
+### User Story 4 - Know when a Gmail account needs reconnecting (Priority: P2)
+
+When Google refuses a stored refresh token as revoked or expired, the Gmail worker records since when the account needs reconnecting. The reader's app can then ask them to reconnect, and reconnecting clears the mark. Requested by the sign-in feature (015).
+
+**Why this priority**: The sign-in feature cannot show a reconnect prompt without it, but ingest runs without it.
+
+**Independent Test**: Set the field as the service role, read it as the owning reader, then clear it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a connected Gmail account, **When** it is read, **Then** needs_reconnect_since is empty.
+2. **Given** Google refuses the token, **When** the worker records it, **Then** the timestamp is stored and the reader can read it.
+3. **Given** the reader reconnects, **When** the new token is saved, **Then** the field is cleared.
+4. **Given** a signed-in reader, **When** they try to set the field directly, **Then** it is refused (only workers set it).
+
+---
+
+### User Story 5 - Workers use the new functions (Priority: P3)
 
 Worker-core's storage, the enrichment worker and the news fetchers call the new functions instead of looking up items first and claiming by optimistic update. If this turns out to be large, it is left as a recorded follow-up.
 
@@ -120,12 +138,14 @@ Worker-core's storage, the enrichment worker and the news fetchers call the new 
 - **FR-009**: Newsletter senders MUST have an always-load-remote-images preference, off by default, that the owning reader (and only that reader) can change, using the same row-level rules as the sender's other reader-editable fields.
 - **FR-010**: The shared contract (JSON Schema, generated TypeScript and Python types, fixtures), the migrations and the database tests MUST all cover the three changes, with the contract version raised.
 - **FR-011**: Worker-core's storage, the enrichment worker and the news fetchers SHOULD use the new functions, removing the look-up-first and optimistic-claim workarounds, provided the change stays small; otherwise the remaining work MUST be recorded as a follow-up.
+- **FR-012**: Gmail accounts MUST have a nullable `needs_reconnect_since` timestamp, empty by default, writable only by the service role (and cleared when a new token is saved), readable by the owning reader.
 
 ### Key Entities
 
 - **Item**: the single stored article, post or newsletter issue; unique per source, per reader or per Bluesky id depending on platform.
 - **Enrichment queue entry**: one pending metadata backfill for an item, with status, attempts and next attempt time.
 - **Newsletter sender**: a sender address for one reader, with approval status and, new here, the always-load-remote-images preference.
+- **Gmail account**: a reader's connected Gmail, with, new here, the time since which it needs reconnecting.
 
 ## Success Criteria *(mandatory)*
 
