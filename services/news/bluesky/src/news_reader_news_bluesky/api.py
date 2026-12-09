@@ -57,12 +57,15 @@ def _retry_after(headers: Mapping[str, str], now: float) -> float | None:
 
 class BlueskyClient:
     def __init__(
-        self, settings: WorkerSettings, transport: httpx.AsyncBaseTransport | None = None
+        self,
+        agent: str,
+        timeout: float = 20.0,
+        transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._client = httpx.AsyncClient(
             base_url=f"https://{API_HOST}/xrpc",
-            headers={"User-Agent": user_agent(settings), "Accept": "application/json"},
-            timeout=settings.fetch_timeout_seconds,
+            headers={"User-Agent": agent, "Accept": "application/json"},
+            timeout=timeout,
             follow_redirects=False,
             transport=transport,
         )

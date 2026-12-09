@@ -67,12 +67,16 @@ def _options(args: argparse.Namespace) -> Options:
     )
 
 
+def _bluesky(settings: WorkerSettings) -> BlueskyClient:
+    return BlueskyClient(user_agent(settings), settings.fetch_timeout_seconds)
+
+
 def main(
     argv: Sequence[str] | None = None,
     env: Mapping[str, str] | None = None,
     *,
     store_factory: Callable[[WorkerSettings], NewsStore] = PostgrestNewsStore,
-    bluesky_factory: Callable[[WorkerSettings], _Closable] = BlueskyClient,
+    bluesky_factory: Callable[[WorkerSettings], _Closable] = _bluesky,
     resolver_factory: Callable[[str], _ClosableResolver] = Resolver,
 ) -> int:
     """Exit codes: 0 the pass completed, 1 it aborted, 2 invalid configuration, options or

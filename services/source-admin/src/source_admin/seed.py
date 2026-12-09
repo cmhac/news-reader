@@ -1,29 +1,26 @@
-"""The seed file: load, validate, plan, apply, export.
+"""The seed file (version 2): load, validate, plan, apply, export, verify.
 
-The file holds catalogue data plus review metadata (verification and notes) that is
-not stored in the database. Every source and feed is checked against the generated
-contract models; this module defines no copy of the contract's field rules.
+The file holds the starting sources and their Bluesky accounts plus review notes that are not
+stored in the database. Every source and account is checked against the generated contract
+models; this module defines no copy of the contract's field rules.
 """
 
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from news_reader_contracts.generated.feed_kind_schema import FeedKind
-from news_reader_contracts.generated.feed_schema import Feed
+from news_reader_contracts.generated.account_evidence_schema import AccountEvidence
+from news_reader_contracts.generated.source_account_schema import SourceAccount
 from news_reader_contracts.generated.source_schema import Source
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .catalogue import Catalogue
-from .validate import ValidationReport
+from .directory import Directory, DirectoryError, IdentityError
 
-DEFAULT_INTERVAL = 300
-SUPPORTED_KINDS = ("sitemap", "rss", "atom")
 PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000"
 SEED_PATH = Path(__file__).resolve().parents[2] / "seed" / "sources.yaml"
 
@@ -36,20 +33,13 @@ class SeedError(Exception):
         self.problems = problems
 
 
-class Verification(BaseModel):
+class SeedAccount(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    status: Literal["verified", "unverified"]
-    checked_on: dt.date | None = None
-    evidence: str = Field(min_length=1)
-
-
-class SeedFeed(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    kind: str
-    url: str
+    handle: str
+    did: str
+    evidence: Literal["domain_handle", "bluesky_verified", "unverified"]
+    checked_on: dt.date
     active: bool = True
-    poll_interval_seconds: int = DEFAULT_INTERVAL
-    verification: Verification
     notes: str | None = None
 
 
@@ -62,12 +52,12 @@ class SeedSource(BaseModel):
     paywalled: bool
     active: bool = True
     notes: str | None = None
-    feeds: list[SeedFeed] = Field(min_length=1)
+    accounts: list[SeedAccount] = Field(min_length=1)
 
 
 class SeedFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    version: Literal[1]
+    version: Literal[2]
     sources: list[SeedSource]
 
 
@@ -82,13 +72,18 @@ def to_source(s: SeedSource) -> Source:
     )
 
 
-def to_feed(f: SeedFeed, source_id: str = PLACEHOLDER_ID) -> Feed:
-    return Feed(
+def checked_at(day: dt.date) -> str:
+    return f"{day.isoformat()}T00:00:00Z"
+
+
+def to_account(a: SeedAccount, source_id: str = PLACEHOLDER_ID) -> SourceAccount:
+    return SourceAccount(
         source_id=source_id,
-        kind=FeedKind(f.kind),
-        url=f.url,
-        active=f.active,
-        poll_interval_seconds=f.poll_interval_seconds,
+        did=a.did,
+        handle=a.handle,
+        active=a.active,
+        evidence=AccountEvidence(a.evidence),
+        checked_at=checked_at(a.checked_on),
     )
 
 
@@ -111,6 +106,8 @@ def parse_seed(text: str) -> SeedFile:
         raise SeedError(_fmt("seed", exc)) from exc
     problems: list[str] = []
     slugs: set[str] = set()
+    dids: set[str] = set()
+    handles: set[str] = set()
     for s in seed.sources:
         where = f"source {s.slug!r}"
         if s.slug in slugs:
@@ -120,24 +117,18 @@ def parse_seed(text: str) -> SeedFile:
             to_source(s)
         except ValidationError as exc:
             problems += _fmt(where, exc)
-        urls: set[str] = set()
-        for f in s.feeds:
-            fwhere = f"{where} feed {f.url!r}"
-            if f.url in urls:
-                problems.append(f"{fwhere}: duplicate feed URL for this source")
-            urls.add(f.url)
-            if f.kind not in SUPPORTED_KINDS:
-                problems.append(
-                    f"{fwhere}: kind {f.kind!r} is not supported (use sitemap, rss or atom)"
-                )
-            else:
-                try:
-                    to_feed(f)
-                except ValidationError as exc:
-                    problems += _fmt(fwhere, exc)
-            v = f.verification
-            if v.status == "verified" and v.checked_on is None:
-                problems.append(f"{fwhere}: verified feeds need verification.checked_on")
+        for a in s.accounts:
+            awhere = f"{where} account {a.handle!r}"
+            if a.did in dids:
+                problems.append(f"{awhere}: this account (DID) is listed twice")
+            if a.handle in handles:
+                problems.append(f"{awhere}: this handle is listed twice")
+            dids.add(a.did)
+            handles.add(a.handle)
+            try:
+                to_account(a)
+            except ValidationError as exc:
+                problems += _fmt(awhere, exc)
     if problems:
         raise SeedError(problems)
     return seed
@@ -154,7 +145,7 @@ def load_seed(path: Path) -> SeedFile:
 @dataclass(frozen=True)
 class Change:
     action: Literal["add", "update", "unchanged"]
-    what: Literal["source", "feed"]
+    what: Literal["source", "account"]
     key: str
 
 
@@ -166,47 +157,53 @@ def _source_differs(a: Source, b: Source) -> bool:
 
 
 def apply_import(seed: SeedFile, catalogue: Catalogue, *, dry_run: bool = False) -> list[Change]:
-    """Upsert every source and feed. Never deletes, never touches poll state."""
+    """Add and update every source and account. Never deletes, never touches reading health."""
     changes: list[Change] = []
+    by_did = {a.did: a for a in catalogue.list_accounts()}
     for s in seed.sources:
         wanted = to_source(s)
         existing = catalogue.get_source(s.slug)
         if existing is None:
             changes.append(Change("add", "source", s.slug))
-        elif _source_differs(existing, wanted):
-            changes.append(Change("update", "source", s.slug))
-        else:
-            changes.append(Change("unchanged", "source", s.slug))
-        if existing is None:
             stored_id = PLACEHOLDER_ID if dry_run else (catalogue.upsert_source(wanted).id or "")
-            current: dict[str, Feed] = {}
         else:
-            if changes[-1].action == "update" and not dry_run:
+            differs = _source_differs(existing, wanted)
+            changes.append(Change("update" if differs else "unchanged", "source", s.slug))
+            if differs and not dry_run:
                 catalogue.upsert_source(wanted)
             stored_id = existing.id or ""
-            current = {f.url: f for f in catalogue.list_feeds(stored_id)}
-        for f in s.feeds:
-            key = f"{s.slug} {f.url}"
-            wanted_feed = to_feed(f, stored_id)
-            old = current.get(f.url)
+        for a in s.accounts:
+            key = f"{s.slug} {a.handle}"
+            new = to_account(a, stored_id)
+            old = by_did.get(a.did)
             if old is None:
-                changes.append(Change("add", "feed", key))
-            elif (old.kind, old.active, old.poll_interval_seconds) != (
-                wanted_feed.kind,
-                wanted_feed.active,
-                wanted_feed.poll_interval_seconds,
-            ):
-                changes.append(Change("update", "feed", key))
-            else:
-                changes.append(Change("unchanged", "feed", key))
+                changes.append(Change("add", "account", key))
+                if not dry_run:
+                    catalogue.insert_account(new)
                 continue
+            want = {
+                "source_id": stored_id,
+                "handle": new.handle,
+                "active": new.active,
+                "evidence": new.evidence,
+            }
+            have = {
+                "source_id": old.source_id,
+                "handle": old.handle,
+                "active": True if old.active is None else old.active,
+                "evidence": old.evidence,
+            }
+            if want == have:
+                changes.append(Change("unchanged", "account", key))
+                continue
+            changes.append(Change("update", "account", key))
             if not dry_run:
-                catalogue.upsert_feed(wanted_feed)
+                catalogue.update_account(old.id or "", {**want, "checked_at": new.checked_at})
     return changes
 
 
 def summarize(changes: list[Change]) -> str:
-    lines = [f"{c.action:9} {c.what:6} {c.key}" for c in changes if c.action != "unchanged"]
+    lines = [f"{c.action:9} {c.what:7} {c.key}" for c in changes if c.action != "unchanged"]
     counts = {a: sum(1 for c in changes if c.action == a) for a in ("add", "update", "unchanged")}
     lines.append(
         f"added {counts['add']}, updated {counts['update']}, unchanged {counts['unchanged']}"
@@ -214,12 +211,9 @@ def summarize(changes: list[Change]) -> str:
     return "\n".join(lines)
 
 
-def _rank(kind: str) -> int:
-    return SUPPORTED_KINDS.index(kind) if kind in SUPPORTED_KINDS else len(SUPPORTED_KINDS)
-
-
 def export_seed(catalogue: Catalogue, existing: SeedFile | None = None) -> SeedFile:
-    """Build a seed from the catalogue, keeping review metadata and order from `existing`."""
+    """Build a seed from the catalogue, keeping notes, check dates and order from `existing`.
+    A source with no account is left out (the file lists accounts to read)."""
     old_sources = {s.slug: s for s in existing.sources} if existing else {}
     order = {s.slug: i for i, s in enumerate(existing.sources)} if existing else {}
     sources: list[SeedSource] = []
@@ -227,29 +221,24 @@ def export_seed(catalogue: Catalogue, existing: SeedFile | None = None) -> SeedF
         catalogue.list_sources(), key=lambda s: (order.get(s.slug, len(order)), s.slug)
     ):
         previous = old_sources.get(src.slug)
-        old_feeds = {f.url: f for f in previous.feeds} if previous else {}
-        feed_order = {f.url: i for i, f in enumerate(previous.feeds)} if previous else {}
-        feeds: list[SeedFeed] = []
-        for f in sorted(
-            catalogue.list_feeds(src.id or ""),
-            key=lambda f: (feed_order.get(f.url, len(feed_order)), _rank(f.kind.value), f.url),
-        ):
-            kept = old_feeds.get(f.url)
-            feeds.append(
-                SeedFeed(
-                    kind=f.kind.value,
-                    url=f.url,
-                    active=True if f.active is None else f.active,
-                    poll_interval_seconds=f.poll_interval_seconds or DEFAULT_INTERVAL,
-                    verification=kept.verification
-                    if kept
-                    else Verification(
-                        status="unverified",
-                        evidence="Added outside the seed file; not yet checked.",
-                    ),
-                    notes=kept.notes if kept else None,
-                )
+        kept = {a.did: a for a in previous.accounts} if previous else {}
+        place = {a.did: i for i, a in enumerate(previous.accounts)} if previous else {}
+        accounts = [
+            SeedAccount(
+                handle=a.handle,
+                did=a.did,
+                evidence=a.evidence.value,
+                checked_on=dt.date.fromisoformat(a.checked_at[:10]),
+                active=True if a.active is None else a.active,
+                notes=kept[a.did].notes if a.did in kept else None,
             )
+            for a in sorted(
+                catalogue.list_accounts(src.id or ""),
+                key=lambda a: (place.get(a.did, len(place)), a.handle),
+            )
+        ]
+        if not accounts:
+            continue
         sources.append(
             SeedSource(
                 slug=src.slug,
@@ -259,25 +248,23 @@ def export_seed(catalogue: Catalogue, existing: SeedFile | None = None) -> SeedF
                 paywalled=src.paywalled,
                 active=True if src.active is None else src.active,
                 notes=previous.notes if previous else None,
-                feeds=feeds,
+                accounts=accounts,
             )
         )
-    return SeedFile(version=1, sources=sources)
+    return SeedFile(version=2, sources=sources)
 
 
-def _feed_dict(f: SeedFeed) -> dict[str, Any]:
-    out: dict[str, Any] = {"kind": f.kind, "url": f.url}
-    if not f.active:
+def _account_dict(a: SeedAccount) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "handle": a.handle,
+        "did": a.did,
+        "evidence": a.evidence,
+        "checked_on": a.checked_on.isoformat(),
+    }
+    if not a.active:
         out["active"] = False
-    if f.poll_interval_seconds != DEFAULT_INTERVAL:
-        out["poll_interval_seconds"] = f.poll_interval_seconds
-    v: dict[str, Any] = {"status": f.verification.status}
-    if f.verification.checked_on:
-        v["checked_on"] = f.verification.checked_on.isoformat()
-    v["evidence"] = f.verification.evidence
-    out["verification"] = v
-    if f.notes:
-        out["notes"] = f.notes
+    if a.notes:
+        out["notes"] = a.notes
     return out
 
 
@@ -295,11 +282,14 @@ def dump_seed(seed: SeedFile) -> str:
             d["active"] = False
         if s.notes:
             d["notes"] = s.notes
-        d["feeds"] = [_feed_dict(f) for f in s.feeds]
+        d["accounts"] = [_account_dict(a) for a in s.accounts]
         sources.append(d)
-    header = "# Reviewed seed list for the source catalogue. See specs/011-source-admin-seed.\n"
+    header = (
+        "# Reviewed starting list of sources and their official Bluesky accounts.\n"
+        "# See specs/018-bluesky-news-ingest. Import adds and updates, never deletes.\n"
+    )
     body = yaml.safe_dump(
-        {"version": 1, "sources": sources}, sort_keys=False, allow_unicode=True, width=100
+        {"version": 2, "sources": sources}, sort_keys=False, allow_unicode=True, width=100
     )
     return header + body
 
@@ -307,36 +297,31 @@ def dump_seed(seed: SeedFile) -> str:
 @dataclass(frozen=True)
 class VerifyResult:
     slug: str
-    url: str
-    before: str
-    after: str
+    handle: str
+    ok: bool
     detail: str
 
 
 def verify_seed(
-    seed: SeedFile, check: Callable[[str, str], ValidationReport], today: dt.date
+    seed: SeedFile, directory: Directory, today: dt.date
 ) -> tuple[SeedFile, list[VerifyResult]]:
-    """Validate every feed in the seed. Returns the updated seed and one result per feed.
-
-    The caller decides whether to write the updated seed; nothing is written here.
-    """
+    """Re-check every account against Bluesky. Returns the updated seed and one result per
+    account. An account that passes gets today's date and the evidence found now; one that
+    does not is left as it was. The caller decides whether to write the file."""
     updated = seed.model_copy(deep=True)
     results: list[VerifyResult] = []
     for s in updated.sources:
-        for f in s.feeds:
-            report = check(f.kind, f.url)
-            before = f.verification.status
-            if report.ok:
-                newest = report.newest.isoformat() if report.newest else "unknown"
-                detail = (
-                    f"source-admin check passed: {report.entries_valid} valid entries, "
-                    f"newest {newest}"
-                )
-                f.verification = Verification(status="verified", checked_on=today, evidence=detail)
-            else:
-                detail = f"source-admin check failed: {report.error}"
-                f.verification = Verification(
-                    status="unverified", checked_on=None, evidence=f"{today.isoformat()} {detail}"
-                )
-            results.append(VerifyResult(s.slug, f.url, before, f.verification.status, detail))
+        for a in s.accounts:
+            try:
+                found = directory.look_up(a.handle, s.domain)
+            except (IdentityError, DirectoryError) as exc:
+                results.append(VerifyResult(s.slug, a.handle, False, str(exc)))
+                continue
+            if found.did != a.did:
+                detail = "the handle now points at a different account than the one listed"
+                results.append(VerifyResult(s.slug, a.handle, False, detail))
+                continue
+            a.evidence = found.evidence  # type: ignore[assignment]
+            a.checked_on = today
+            results.append(VerifyResult(s.slug, a.handle, True, found.evidence))
     return updated, results

@@ -4,8 +4,9 @@ import importlib
 import logging
 from typing import Any
 
+import httpx
 import pytest
-from bsky_fakes import SECRET, FakeResolver, World, account
+from bsky_fakes import SECRET, FakeResolver, World, account, settings
 from news_reader_news_bluesky import cli
 from news_reader_news_bluesky.api import BlueskyClient
 from news_reader_news_bluesky.ingest import Options
@@ -152,5 +153,8 @@ def test_real_factories_are_the_defaults() -> None:
     assert entry_point.main is cli.main
     defaults = cli.main.__kwdefaults__
     assert defaults["store_factory"].__name__ == "PostgrestNewsStore"
-    assert defaults["bluesky_factory"] is BlueskyClient
     assert defaults["resolver_factory"] is Resolver
+    made = defaults["bluesky_factory"](settings(fetch_timeout_seconds=9))
+    assert isinstance(made, BlueskyClient)
+    assert made._client.headers["user-agent"] == "NewsReaderBot/1.0 (+ops@reader.test)"
+    assert made._client.timeout == httpx.Timeout(9)

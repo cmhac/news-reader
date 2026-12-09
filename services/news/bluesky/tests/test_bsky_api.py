@@ -9,7 +9,7 @@ import httpx
 import pytest
 from bsky_fakes import IDENTITY, NOW, entry, moved, settings
 from news_reader_news_bluesky import api
-from news_reader_news_bluesky.api import BlueskyClient, BlueskyError, RateLimited
+from news_reader_news_bluesky.api import BlueskyClient, BlueskyError, RateLimited, user_agent
 
 DID = "did:plc:k5nskatzhyxersjilvtnz4lh"
 
@@ -30,7 +30,7 @@ class Server:
 
 
 def client(server: Server) -> BlueskyClient:
-    return BlueskyClient(settings(), httpx.MockTransport(server))
+    return BlueskyClient(user_agent(settings()), transport=httpx.MockTransport(server))
 
 
 async def test_author_feed_request_shape_and_identity() -> None:
@@ -162,7 +162,7 @@ async def test_answer_size_cap(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 async def test_time_limit_and_no_automatic_redirects() -> None:
-    bluesky = BlueskyClient(settings(fetch_timeout_seconds=7), httpx.MockTransport(Server()))
+    bluesky = BlueskyClient("agent", 7, httpx.MockTransport(Server()))
     assert bluesky._client.timeout == httpx.Timeout(7)
     assert bluesky._client.follow_redirects is False
     server = Server(httpx.Response(302, headers={"location": "https://elsewhere.test/"}))

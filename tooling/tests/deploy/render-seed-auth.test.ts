@@ -145,7 +145,7 @@ describe('seed', () => {
     expect(r.status).toBe('applied');
     expect(r.details).toEqual([
       'add       source nyt',
-      'add       feed   https://example.com/sitemap.xml',
+      'add       account example.com',
       'update    source wapo',
       'added 2, updated 1, unchanged 22',
     ]);

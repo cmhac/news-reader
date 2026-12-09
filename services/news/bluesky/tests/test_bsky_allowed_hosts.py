@@ -83,7 +83,7 @@ async def test_a_pass_contacts_only_bluesky_the_shorteners_and_the_database() ->
     transport = httpx.MockTransport(internet)
     config = settings()
     store = PostgrestNewsStore(config, transport)
-    bluesky = BlueskyClient(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
     resolver = Resolver(user_agent(config), transport, spacing=0)
     report = await run_ingest(config, Options(), store=store, bluesky=bluesky, resolver=resolver)
     await resolver.aclose()
@@ -137,7 +137,7 @@ async def test_a_dry_run_sends_only_reads_to_the_database() -> None:
     transport = httpx.MockTransport(internet)
     config = settings()
     store = PostgrestNewsStore(config, transport)
-    bluesky = BlueskyClient(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
     resolver = Resolver(user_agent(config), transport, spacing=0)
     report = await run_ingest(
         config, Options(dry_run=True), store=store, bluesky=bluesky, resolver=resolver
