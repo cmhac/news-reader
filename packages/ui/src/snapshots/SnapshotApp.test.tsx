@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import SnapshotApp from './SnapshotApp';
+import * as entry from './index';
+
+const at = (path: string) => window.history.pushState({}, '', path);
+
+describe('snapshot pages', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })),
+    );
+  });
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-mode');
+  });
+
+  const pages: [string, string][] = [
+    ['feed-item', 'Feed item'],
+    ['web-view-frame', 'Web view frame'],
+    ['nav', 'Navigation'],
+    ['source-row', 'Source rows'],
+    ['states', 'Empty and error states'],
+    ['sample-screen', 'Sample screen (built only from the system)'],
+    ['feed', 'Feed list'],
+  ];
+
+  for (const [name, title] of pages) {
+    it(`renders ${name}`, () => {
+      at(`/__ui/${name}`);
+      render(<SnapshotApp />);
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    });
+  }
+
+  it('sets the mode from ?mode=', () => {
+    at('/__ui/states?mode=eink');
+    render(<SnapshotApp />);
+    expect(document.documentElement.getAttribute('data-mode')).toBe('eink');
+  });
+
+  it('lists every page, keeping the mode, when the name is unknown, and tolerates a trailing slash', () => {
+    at('/__ui/nope?mode=dark');
+    const { unmount } = render(<SnapshotApp />);
+    expect(screen.getByRole('link', { name: 'Feed item' })).toHaveAttribute(
+      'href',
+      '/__ui/feed-item?mode=dark',
+    );
+    unmount();
+    at('/__ui/states/');
+    render(<SnapshotApp />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Empty and error states' }),
+    ).toBeInTheDocument();
+  });
+
+  it('is the package snapshot entry', () => {
+    expect(entry.default).toBe(SnapshotApp);
+  });
+});

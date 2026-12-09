@@ -14,7 +14,7 @@ A significant UI change gets mockups that Chris approves before any UI code is w
 
 ## Steps
 
-1. **Check the design system.** Read the design system feature's output (tokens, components) once it exists in `packages/ui`. Mockups use those tokens and components, not new ones. If it does not exist yet, say so in `design/README.md` and use the plain mode rules in the plan (light, dark and e-ink).
+1. **Check the design system.** Read the design system feature's output (tokens, components) once it exists in `packages/ui`. Mockups use those tokens and components, not new ones. `packages/ui` is the source of truth: import `@news-reader/ui`, look at the snapshot pages at `/__ui/<name>?mode=light|dark|eink` (`pnpm dev:web`), and match their spacing, type and states. If it does not exist yet, say so in `design/README.md` and use the plain mode rules in the plan (light, dark and e-ink).
 2. **Draft the mockups as Design artifacts.** If this thread can create Design artifacts (the phase 0 experiment in spec 005 records whether it can), make one per screen and state. If it cannot, ask Chris for them in the spec's thread and wait; do not invent an image export.
 3. **Cover every mode and width.** Each screen in light, dark and e-ink, at desktop and phone width, plus the empty, loading and error states that matter.
 4. **Export copies to the spec.** Put PNGs in `specs/NNN-slug/design/` (the exported copy of each screen) and keep the Design artifact link in the README.

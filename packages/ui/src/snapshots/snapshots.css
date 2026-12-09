@@ -1,0 +1,91 @@
+html,
+body {
+  margin: 0;
+  background: var(--nr-color-ground);
+}
+
+.nr-snap {
+  box-sizing: border-box;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--nr-space-4);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+  font-family: var(--nr-font-sans);
+}
+
+.nr-snap h1 {
+  margin: 0 0 var(--nr-space-6);
+  font: 700 var(--nr-text-title) / 1.15 var(--nr-font-serif);
+}
+
+.nr-snap__section {
+  margin-bottom: var(--nr-space-6);
+}
+
+.nr-snap__label {
+  margin: 0 0 var(--nr-space-2);
+  font: 600 var(--nr-text-label) / 1.35 var(--nr-font-sans);
+  letter-spacing: var(--nr-tracking-label);
+  text-transform: uppercase;
+  color: var(--nr-color-meta);
+}
+
+.nr-snap__box {
+  border: var(--nr-border-width) solid var(--nr-color-line);
+  max-width: 30rem;
+}
+
+.nr-snap__wide {
+  max-width: 80rem;
+}
+
+.nr-snap__screen {
+  display: flex;
+  min-height: 40rem;
+  border: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-snap__screen-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nr-snap__scroll {
+  flex: 1;
+  padding: 0 var(--nr-space-4);
+}
+
+.nr-snap__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: var(--nr-space-5) 0 var(--nr-space-3);
+}
+
+.nr-snap__title {
+  margin: 0;
+  font: 700 var(--nr-text-title) / var(--nr-leading-tight) var(--nr-font-serif);
+}
+
+/* Snapshot pages are taller than the viewport; let the page grow instead of overflowing the app root. */
+html,
+body,
+#root {
+  height: auto;
+  min-height: 100%;
+}
+
+.nr-snap__padded {
+  padding-inline: var(--nr-space-4);
+}
+
+/* A feed is a reading column, not the full window. */
+.nr-snap__scroll {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
