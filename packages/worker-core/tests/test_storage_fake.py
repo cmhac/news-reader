@@ -3,12 +3,13 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
+import pytest
 from news_reader_contracts.generated.item_schema import Item
 from news_reader_contracts.generated.raw_item_schema import RawItem
 from news_reader_worker_core import ItemContext, to_item
 from news_reader_worker_core.interfaces import RunStatus, RunSummary, Service
-from news_reader_worker_core.storage import TargetUpdate, item_key
-from news_reader_worker_core.testing import FakeClock, FakeFetcher, FakeRoutine, FakeStorage
+from news_reader_worker_core.storage import StorageError, item_key
+from news_reader_worker_core.testing import FakeClock, FakeRoutine, FakeStorage
 
 SOURCE = "11111111-1111-4111-8111-111111111111"
 OWNER = "33333333-3333-4333-8333-333333333333"
@@ -17,35 +18,20 @@ DID = "did:plc:abcdefghijklmnop"
 
 
 def make_item(external_id: str = "g1", source: str = SOURCE) -> Item:
-    raw = RawItem.model_validate_json(
+    return Item.model_validate_json(
         json.dumps(
             {
                 "platform": "news",
                 "external_id": external_id,
                 "url": "https://news.example.test/a",
                 "title": "T",
+                "first_seen_at": "2026-12-09T12:00:00Z",
+                "feed_time": "2026-12-09T12:00:00Z",
+                "source_id": source,
             }
         ),
         strict=True,
     )
-    return to_item(raw, ItemContext(now=FakeClock().now(), source_id=source))
-
-
-async def test_claim_leases_due_active_feeds_once() -> None:
-    store = FakeStorage()
-    now = store.clock.now()
-    store.add_feed("a", "https://a.test/rss")
-    store.add_feed("b", "https://b.test/rss", next_poll_at=now - timedelta(seconds=1))
-    store.add_feed("c", "https://c.test/rss", next_poll_at=now + timedelta(hours=1))
-    store.add_feed("d", "https://d.test/rss", active=False)
-    store.add_follow("f", DID)
-    first = await store.claim("feed", 10, 300)
-    assert sorted(c.target.id for c in first) == ["a", "b"]
-    assert await store.claim("feed", 10, 300) == []
-    store.clock.advance(301)
-    assert len(await store.claim("feed", 1, 300)) == 1
-    follows = await store.claim("bluesky", 10, 300)
-    assert [c.table for c in follows] == ["bluesky_follows"]
 
 
 async def test_insert_ignores_duplicates_and_counts_new() -> None:
@@ -59,35 +45,7 @@ async def test_insert_ignores_duplicates_and_counts_new() -> None:
     assert item_key(make_item("1"))[0] == "news"
 
 
-async def test_update_target_writes_fields() -> None:
-    store = FakeStorage()
-    store.add_feed("a", "https://a.test/rss", etag="old")
-    claimed = (await store.claim("feed", 1, 60))[0]
-    now = store.clock.now()
-    await store.update_target(claimed, TargetUpdate(next_poll_at=now, consecutive_failures=2))
-    assert store.rows["a"].etag == "old" and store.rows["a"].consecutive_failures == 2
-    await store.update_target(
-        claimed,
-        TargetUpdate(
-            next_poll_at=now,
-            consecutive_failures=0,
-            etag="e",
-            last_modified="m",
-            save_validators=True,
-            last_success_at=now,
-            last_item_at=now,
-        ),
-    )
-    row = store.rows["a"]
-    assert (row.etag, row.last_modified, row.last_success_at, row.last_item_at) == (
-        "e",
-        "m",
-        now,
-        now,
-    )
-
-
-async def test_runs_and_feed_runs() -> None:
+async def test_runs_are_started_and_finished() -> None:
     store = FakeStorage()
     run_id = await store.create_run(Service.news, "i1")
     assert store.runs[run_id].status == "running"
@@ -129,21 +87,15 @@ async def test_service_is_stale_rules() -> None:
 
 
 async def test_failure_injection_and_close() -> None:
-    from news_reader_worker_core.storage import StorageError
-
     store = FakeStorage()
-    store.fail_on.add("claim")
-    try:
-        await store.claim("feed", 1, 1)
-    except StorageError:
-        pass
-    else:  # pragma: no cover
-        raise AssertionError("expected StorageError")
+    store.fail_on.add("create_run")
+    with pytest.raises(StorageError, match="create_run failed"):
+        await store.create_run(Service.news, "i1")
     await store.close()
     assert store.closed
 
 
-async def test_fake_routine_and_fetcher() -> None:
+async def test_fake_routine() -> None:
     routine = FakeRoutine()
     await routine("x")
     assert routine.fires == ["x"]
@@ -152,19 +104,6 @@ async def test_fake_routine_and_fetcher() -> None:
         await broken("x")
     except ConnectionError:
         pass
-    from news_reader_worker_core.interfaces import FetchResult, FetchTarget
-
-    fetcher = FakeFetcher(
-        results={"a": RuntimeError("boom"), "b": FetchResult(not_modified=True)}, delay=0.001
-    )
-    target = FetchTarget("b", "https://b.test", "rss")
-    assert (await fetcher.fetch(target)).not_modified
-    try:
-        await fetcher.fetch(FetchTarget("a", "https://a.test", "rss"))
-    except RuntimeError:
-        pass
-    assert (await fetcher.fetch(FetchTarget("z", "https://z.test", "rss"))).items == []
-    assert fetcher.calls == ["b", "a", "z"] and fetcher.max_in_flight == 1
 
 
 def test_item_key_for_each_platform() -> None:
@@ -203,30 +142,3 @@ def test_item_key_for_each_platform() -> None:
         ItemContext(now=FakeClock().now()),
     )
     assert item_key(post) == ("bluesky", "at://x/1")
-
-
-async def test_feed_runs_are_recorded() -> None:
-    from news_reader_worker_core.interfaces import FeedRunEntry
-
-    store = FakeStorage()
-    entry = FeedRunEntry.model_validate(
-        {
-            "feed_id": SOURCE,
-            "started_at": "2026-12-09T12:00:00Z",
-            "finished_at": "2026-12-09T12:00:01Z",
-            "status": "success",
-            "http_status": 200,
-            "item_count": 1,
-            "new_item_count": 1,
-            "latency_ms": 5,
-        }
-    )
-    await store.insert_feed_run(entry)
-    assert store.feed_runs == [entry]
-
-
-async def test_fetcher_without_delay() -> None:
-    from news_reader_worker_core.interfaces import FetchTarget
-
-    fetcher = FakeFetcher()
-    assert (await fetcher.fetch(FetchTarget("q", "https://q.test", "rss"))).items == []

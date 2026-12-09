@@ -7,24 +7,20 @@
 export type AccountEvidence = ("domain_handle" | "bluesky_verified" | "unverified")
 export type AccountRunStatus = ("ok" | "error" | "handle_mismatch")
 export type EmbedKind = ("external" | "images" | "record" | "video")
-export type EnrichmentKind = "open_graph"
-export type EnrichmentStatus = ("pending" | "processing" | "done" | "failed")
 export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
 /**
  * Any item, discriminated by platform.
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
-export type FeedKind = ("rss" | "atom" | "sitemap" | "api")
-export type FeedRunStatus = ("success" | "not_modified" | "error" | "timeout")
 export type SenderDetectedAs = ("substack" | "beehiiv" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
 export type Service = ("news" | "gmail" | "bluesky" | "admin")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
 /**
- * What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.
+ * What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.
  */
-export type RawItem = (RawItemNews | RawItemNewsletter | RawItemBluesky)
+export type RawItem = (RawItemNewsletter | RawItemBluesky)
 export type Theme = ("system" | "light" | "dark" | "eink")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
@@ -36,15 +32,8 @@ export interface ContractBundle {
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
 "embed-kind"?: EmbedKind
-"enrichment-kind"?: EnrichmentKind
-"enrichment-queue-entry"?: EnrichmentQueueEntry
-"enrichment-status"?: EnrichmentStatus
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
-"feed-kind"?: FeedKind
-"feed-run-status"?: FeedRunStatus
-"feed-run"?: FeedRun
-feed?: Feed
 "gmail-account"?: GmailAccount
 "google-token"?: GoogleToken
 "item-bluesky-repost"?: ItemBlueskyRepost
@@ -61,7 +50,6 @@ item?: Item
 platform?: Platform
 "post-kind"?: PostKind
 "raw-item-bluesky"?: RawItemBluesky
-"raw-item-news"?: RawItemNews
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
 "reader-item-state"?: ReaderItemState
@@ -131,17 +119,6 @@ last_post_at?: (string | null)
 last_polled_at?: (string | null)
 consecutive_failures?: number
 }
-export interface EnrichmentQueueEntry {
-id?: string
-item_id: string
-kind: EnrichmentKind
-domain: string
-status?: EnrichmentStatus
-attempts?: number
-next_attempt_at?: string
-last_error?: (string | null)
-created_at?: string
-}
 /**
  * One row of the per-reader feed view: the sort key, the item and the reader's read state.
  */
@@ -168,7 +145,6 @@ first_seen_at: string
 feed_time: string
 created_at?: string
 source_id: string
-feed_id?: (string | null)
 }
 /**
  * A newsletter item. Belongs to one reader (owner_id) and one approved sender.
@@ -233,34 +209,6 @@ via_did?: string
 post_kind: "repost"
 reposter_did: string
 reposter_handle: string
-}
-export interface FeedRun {
-id?: string
-feed_id: string
-worker_run_id?: (string | null)
-started_at: string
-finished_at: string
-status: FeedRunStatus
-http_status?: (number | null)
-item_count: number
-new_item_count: number
-latency_ms: number
-error_message?: (string | null)
-}
-export interface Feed {
-id?: string
-source_id: string
-kind: FeedKind
-url: string
-active?: boolean
-poll_interval_seconds?: number
-next_poll_at?: (string | null)
-etag?: (string | null)
-last_modified?: (string | null)
-last_success_at?: (string | null)
-last_item_at?: (string | null)
-consecutive_failures?: number
-created_at?: string
 }
 export interface GmailAccount {
 owner_id: string
@@ -371,15 +319,6 @@ embed?: (BlueskyEmbed | null)
 post_kind: PostKind
 reposter_did?: (string | null)
 reposter_handle?: (string | null)
-}
-export interface RawItemNews {
-platform: "news"
-external_id: string
-url: string
-title: string
-description?: (string | null)
-image_url?: (string | null)
-published_at?: (string | null)
 }
 export interface RawItemNewsletter {
 platform: "newsletter"

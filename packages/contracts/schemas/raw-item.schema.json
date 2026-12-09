@@ -2,12 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/raw-item.schema.json",
   "title": "RawItem",
-  "x-version": "1.0.0",
-  "description": "What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.",
+  "x-version": "2.0.0",
+  "description": "What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.",
   "oneOf": [
-    {
-      "$ref": "raw-item-news.schema.json"
-    },
     {
       "$ref": "raw-item-newsletter.schema.json"
     },

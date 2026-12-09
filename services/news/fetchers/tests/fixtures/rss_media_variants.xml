@@ -1,8 +1,0 @@
-<?xml version="1.0"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:feedburner="http://rssnamespace.org/feedburner/ext/1.0"><channel><title>M</title><link>https://news.example.test/</link>
-<item><title>Media content</title><link>https://feeds.example.test/redirect/1</link><feedburner:origLink>https://news.example.test/orig/1?utm_source=fb</feedburner:origLink><media:content url="https://img.example.test/m1.jpg" medium="image"/></item>
-<item><title>Enclosure</title><link>https://news.example.test/enc</link><enclosure url="https://img.example.test/e.jpg" type="image/jpeg" length="1"/></item>
-<item><title>Audio enclosure</title><link>https://news.example.test/aud</link><enclosure url="https://cdn.example.test/a.mp3" type="audio/mpeg" length="1"/><media:content url="https://cdn.example.test/v.mp4" medium="video"/></item>
-<item><title>Guid link</title><guid isPermaLink="true">https://news.example.test/guid-only</guid></item>
-<item><title>Bad guid</title><guid isPermaLink="false">tag:example.test,2026:1</guid></item>
-</channel></rss>

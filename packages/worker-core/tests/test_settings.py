@@ -12,12 +12,7 @@ BASE = {
 
 def test_defaults() -> None:
     s = WorkerSettings.from_env(BASE)
-    assert s.batch_size == 50
-    assert s.concurrency == 8
-    assert s.lease_seconds == 300
-    assert s.loop_interval_seconds == 60
     assert s.fetch_timeout_seconds == 20
-    assert s.min_host_interval_seconds == 1.0
     assert s.routine_enabled is False
     assert s.user_agent_name == "NewsReaderBot/1.0"
     assert s.routine_url is None
@@ -26,9 +21,9 @@ def test_defaults() -> None:
 
 def test_overrides_and_instance() -> None:
     s = WorkerSettings.from_env(
-        {**BASE, "WORKER_BATCH_SIZE": "10", "WORKER_CONCURRENCY": "2", "WORKER_INSTANCE": "a"}
+        {**BASE, "WORKER_FETCH_TIMEOUT_SECONDS": "5", "WORKER_INSTANCE": "a"}
     )
-    assert (s.batch_size, s.concurrency, s.instance) == (10, 2, "a")
+    assert (s.fetch_timeout_seconds, s.instance) == (5, "a")
 
 
 def test_missing_required_names_all_variables_without_values() -> None:
@@ -41,13 +36,10 @@ def test_missing_required_names_all_variables_without_values() -> None:
 @pytest.mark.parametrize(
     ("name", "value"),
     [
-        ("WORKER_BATCH_SIZE", "0"),
-        ("WORKER_BATCH_SIZE", "501"),
-        ("WORKER_CONCURRENCY", "65"),
-        ("WORKER_LEASE_SECONDS", "10"),
-        ("WORKER_BATCH_SIZE", "abc"),
-        ("WORKER_MIN_HOST_INTERVAL_SECONDS", "-1"),
-        ("WORKER_MIN_HOST_INTERVAL_SECONDS", "x"),
+        ("WORKER_FETCH_TIMEOUT_SECONDS", "0"),
+        ("WORKER_FETCH_TIMEOUT_SECONDS", "301"),
+        ("WORKER_FETCH_TIMEOUT_SECONDS", "abc"),
+        ("WORKER_FETCH_TIMEOUT_SECONDS", "1.5"),
     ],
 )
 def test_out_of_range_or_not_a_number(name: str, value: str) -> None:
@@ -92,3 +84,10 @@ def test_user_agent_name_can_be_set() -> None:
         WorkerSettings.from_env({**BASE, "POLLER_USER_AGENT": "MyBot/2"}).user_agent_name
         == "MyBot/2"
     )
+
+
+def test_settings_of_the_removed_runner_are_gone_and_ignored() -> None:
+    s = WorkerSettings.from_env({**BASE, "WORKER_BATCH_SIZE": "not a number"})
+    for name in ("batch_size", "concurrency", "lease_seconds", "loop_interval_seconds"):
+        assert not hasattr(s, name)
+    assert not hasattr(s, "min_host_interval_seconds")

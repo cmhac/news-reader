@@ -7,9 +7,6 @@ const TABLES = [
   'account_runs',
   'bluesky_accounts',
   'bluesky_follows',
-  'enrichment_queue',
-  'feed_runs',
-  'feeds',
   'gmail_accounts',
   'google_tokens',
   'item_posts',
@@ -32,7 +29,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 23 tables of the contract', () => {
+  it('maps exactly the 20 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });
@@ -45,14 +42,10 @@ describe('schema set', () => {
   it('has a schema for every enumeration listed in data-model.md', () => {
     for (const name of [
       'platform',
-      'feed-kind',
       'post-kind',
       'sender-status',
-      'feed-run-status',
       'worker-run-status',
       'service',
-      'enrichment-kind',
-      'enrichment-status',
       'error-triage-status',
       'theme',
       'account-evidence',
@@ -60,6 +53,26 @@ describe('schema set', () => {
     ]) {
       expect(Object.keys(schemas)).toContain(name);
     }
+  });
+
+  it('has no schema of the feed pipeline that spec 018 removed', () => {
+    for (const name of [
+      'feed',
+      'feed-kind',
+      'feed-run',
+      'feed-run-status',
+      'enrichment-kind',
+      'enrichment-queue-entry',
+      'enrichment-status',
+      'raw-item-news',
+    ]) {
+      expect(Object.keys(schemas)).not.toContain(name);
+    }
+    expect(Object.keys(schemas['item-news'].properties)).not.toContain('feed_id');
+    expect(schemas['raw-item'].oneOf.map((branch) => branch.$ref)).toEqual([
+      'raw-item-newsletter.schema.json',
+      'raw-item-bluesky.schema.json',
+    ]);
   });
 
   it('never gives the Google token schema a token field', () => {

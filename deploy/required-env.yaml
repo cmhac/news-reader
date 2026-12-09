@@ -100,7 +100,7 @@ variables:
     phase: 1
     example_in: [services/.env.example]
     where: 'Render, the environment group of that environment.'
-    failure_if_missing: The news worker cannot identify itself politely to publishers.
+    failure_if_missing: The news worker cannot identify itself to Bluesky and the link shorteners it asks.
   - name: POLLER_CONTACT
     kind: config
     consumers: [workers]
@@ -108,8 +108,8 @@ variables:
     environments: [dev, prod]
     phase: 1
     example_in: [services/.env.example]
-    where: 'Render, the environment group of that environment. A contact address for publishers.'
-    failure_if_missing: The news worker cannot identify itself politely to publishers.
+    where: 'Render, the environment group of that environment. A contact address or URL, sent in the user agent.'
+    failure_if_missing: The news worker cannot identify itself to Bluesky and the link shorteners it asks.
   - name: CLAUDE_ROUTINE_URL
     kind: secret
     consumers: [workers]

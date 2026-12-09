@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/item-news.schema.json",
   "title": "ItemNews",
-  "x-version": "1.0.0",
+  "x-version": "2.0.0",
   "description": "A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.",
   "x-db": {
     "table": "items"
@@ -75,10 +75,6 @@
     },
     "source_id": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-    },
-    "feed_id": {
-      "type": ["string", "null"],
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     }
   }

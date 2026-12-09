@@ -9,7 +9,6 @@ from typing import Any
 
 from news_reader_contracts.generated.item_bluesky_repost_schema import ItemBlueskyRepost
 from news_reader_contracts.generated.item_bluesky_schema import ItemBluesky
-from news_reader_contracts.generated.item_news_schema import ItemNews
 from news_reader_contracts.generated.item_newsletter_schema import ItemNewsletter
 from news_reader_contracts.generated.item_schema import Item
 from news_reader_contracts.generated.raw_item_schema import RawItem
@@ -31,8 +30,6 @@ class ItemContext:
     """What the pipeline knows about the item beyond what the fetcher saw."""
 
     now: datetime
-    source_id: str | None = None
-    feed_id: str | None = None
     owner_id: str | None = None
     sender_id: str | None = None
 
@@ -59,12 +56,8 @@ def to_item(raw: RawItem, context: ItemContext) -> Item:
     data["first_seen_at"] = _iso(context.now)
     data["feed_time"] = _iso(feed_time(data.get("published_at"), context.now))
     platform = data["platform"]
-    model: type[ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost]
-    if platform == "news":
-        data["source_id"] = context.source_id
-        data["feed_id"] = context.feed_id
-        model = ItemNews
-    elif platform == "newsletter":
+    model: type[ItemNewsletter | ItemBluesky | ItemBlueskyRepost]
+    if platform == "newsletter":
         data["owner_id"] = context.owner_id
         data["sender_id"] = context.sender_id
         model = ItemNewsletter

@@ -1,81 +1,67 @@
 # news-reader-worker-core
 
-The shared library every worker (news, Gmail, Bluesky) builds on. A worker supplies a **fetcher** and a
-**service name**; this library does the claiming, scheduling, backoff, storing, run logging and error
-reporting. Spec: `specs/009-worker-core/`. The data shapes and the interfaces in `interfaces.py` come from
-the data contract (spec 007) and are frozen.
+The shared library the workers (news from Bluesky, Gmail newsletters) build on: settings from the
+environment, storage over Supabase's REST API with the service role, run records, the pipeline error log,
+backoff timing, conversion of a raw item to a stored item, and redaction of secrets. Spec:
+`specs/009-worker-core/`. The data shapes come from the data contract (spec 007).
 
-## Writing a worker
+Spec 018 (Bluesky news ingest, Dec 2026) removed the fetch-and-poll machinery that publisher feeds used:
+the `Fetcher` interface, the claim and target-update storage calls, the batch runner (`run_pass`, `main`)
+and the polite HTTP client. Each worker now owns its own pass.
+
+## What a worker uses
 
 ```python
 from news_reader_worker_core import (
-    FetchResult,
-    FetchTarget,
-    PoliteClient,
+    DbErrorHandler,
+    DbRunLogger,
+    PostgrestStorage,
+    RunStatus,
+    RunSummary,
     Service,
     WorkerSettings,
-    main,
 )
 
+settings = WorkerSettings.from_env()  # raises SettingsError naming the variables, never the values
+storage = PostgrestStorage(settings)  # subclass it to add the worker's own tables
+runs = DbRunLogger(storage)
+errors = DbErrorHandler(storage, settings)
 
-class MyFetcher:
-    def __init__(self, settings: WorkerSettings) -> None:
-        self.http = PoliteClient(settings)
-
-    async def fetch(self, target: FetchTarget) -> FetchResult:
-        response = await self.http.get(target)  # raises FetchFailure on HTTP problems
-        if response.not_modified:
-            return FetchResult(not_modified=True, http_status=304)
-        return FetchResult(
-            items=parse(response.body),
-            etag=response.etag,
-            last_modified=response.last_modified,
-            http_status=response.status,
-        )
-
-
-if __name__ == "__main__":
-    main(Service.news, MyFetcher)  # --once (default) or --loop
+run_id = await runs.start_run(Service.news, settings.instance)
+try:
+    ...  # the worker's own pass
+    await runs.finish_run(run_id, RunStatus.success, RunSummary(items_seen=3, items_written=2, error_summary=None))
+except Exception as error:
+    await errors.handle(Service.news, error)  # one record per distinct error, counted on repeats
 ```
 
-Rules for fetchers: return raw items (never write to the database), use `PoliteClient`, and raise
-`FetchFailure` for HTTP-level problems. Any other exception is contained, logged for the feed, reported to
-the error handler and backed off. For Bluesky follows, call `run_pass(..., kinds=("bluesky",))`; the
-target `url` is the follow's DID.
-
-## Running
-
-- **Cron job** (every 5 to 10 minutes): `python -m my_worker --once`. Exit code 0 means the pass
-  completed (even if some feeds failed), 1 means it aborted, 2 means invalid configuration.
-- **Always-on**: `python -m my_worker --loop`. Stops cleanly on SIGTERM after the pass in progress.
-
-Both use the same code. Claimed work is leased in the database, so overlapping runs never fetch the same
-feed twice and a killed worker's feeds come due again when the lease ends.
+- `RunStorage` is the protocol for run records and the error log. `Storage` adds `insert_items`, for
+  workers that convert raw items with `to_item` (the Gmail worker).
+- `next_poll_at` gives the next attempt time: one interval after a success, doubling with each failure in
+  a row up to a cap, never sooner than a server's Retry-After.
+- `redact` and `RedactingFilter` keep secret values out of messages and logs.
 
 ## Configuration (environment)
 
-| Variable                                                           | Default             | Notes                                                  |
-| ------------------------------------------------------------------ | ------------------- | ------------------------------------------------------ |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`                              | required            | the key is never logged                                |
-| `POLLER_CONTACT`                                                   | required            | goes in the user agent (a URL or address)              |
-| `POLLER_USER_AGENT`                                                | `NewsReaderBot/1.0` | product token; the user agent is `<this> (+<contact>)` |
-| `WORKER_INSTANCE`                                                  | host name           | stored on each run                                     |
-| `WORKER_BATCH_SIZE` / `WORKER_CONCURRENCY`                         | 50 / 8              | claim size / parallel fetches                          |
-| `WORKER_LEASE_SECONDS`                                             | 300                 | must outlast one pass                                  |
-| `WORKER_LOOP_INTERVAL_SECONDS`                                     | 60                  | loop mode only                                         |
-| `WORKER_FETCH_TIMEOUT_SECONDS`, `WORKER_MIN_HOST_INTERVAL_SECONDS` | 20, 1.0             | per request, per host                                  |
-| `CLAUDE_ROUTINE_ENABLED`                                           | `false`             | only the exact value `true` allows firing              |
-| `CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN`                       | unset               | set by hand in the service's settings, never committed |
+| Variable                                     | Default             | Notes                                                  |
+| -------------------------------------------- | ------------------- | ------------------------------------------------------ |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`        | required            | the key is never logged                                |
+| `POLLER_CONTACT`                             | required            | goes in the user agent (a URL or address)              |
+| `POLLER_USER_AGENT`                          | `NewsReaderBot/1.0` | product token; the user agent is `<this> (+<contact>)` |
+| `WORKER_INSTANCE`                            | host name           | stored on each run                                     |
+| `WORKER_FETCH_TIMEOUT_SECONDS`               | 20                  | per request, 1 to 300                                  |
+| `CLAUDE_ROUTINE_ENABLED`                     | `false`             | only the exact value `true` allows firing              |
+| `CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN` | unset               | set by hand in the service's settings, never committed |
 
 ## Testing a worker
 
-`news_reader_worker_core.testing` has `FakeStorage`, `FakeFetcher`, `FakeRoutine` and `FakeClock`:
+`news_reader_worker_core.testing` has `FakeStorage`, `FakeRoutine` and `FakeClock`:
 
 ```python
 store = FakeStorage()
-store.add_feed("00000000-0000-4000-8000-000000000001", "https://h.test/rss", source_id=SOURCE_ID)
-result = await run_pass(Service.news, fetcher, store, settings, now=store.clock.now)
+run_id = await store.create_run(Service.news, "test")
+store.fail_on.add("finish_run")  # the next finish_run raises StorageError
 ```
 
-Tests never touch the network or a database. `tests/test_integration.py` runs a pass against the local
-Supabase stack and skips when `supabase start` has not been run.
+Tests never touch the network or a database. `tests/test_integration.py` writes a run record and an error
+record to the local Supabase stack and skips when `supabase start` has not been run.

@@ -104,7 +104,7 @@ Decision: after the accounts, with whatever budget remains: select `item_posts` 
 
 Decision: `python -m news_reader_news_bluesky ingest`. In `render.yaml`, `news-ingest-dev` and `news-ingest-prod` keep their names and schedule and change `buildCommand` (`--package news-reader-news-bluesky`) and `startCommand`; the two `news-enrich-*` blocks are removed.
 
-Manual step for Chris: Render does not delete a service when its block leaves the blueprint (assumption from Render's blueprint behaviour as documented; to be confirmed against Render's docs during implementation and stated in the setup guide). `news-enrich-dev` is already suspended; Chris deletes `news-enrich-dev` and `news-enrich-prod` in the dashboard.
+Manual step for Chris: Render does not delete a service when its block leaves the blueprint. Confirmed during implementation against Render's Blueprint documentation (https://render.com/docs/infrastructure-as-code, read Dec 9, 2026): "With one exception, removing a definition from a Blueprint file does not delete the corresponding resource" (the exception is Postgres read replicas). The same page says to remove the definition and sync first, then delete by hand, because a resource deleted while still in the file is created again by the next sync. `news-enrich-dev` is already suspended; Chris deletes `news-enrich-dev` and `news-enrich-prod` in the dashboard.
 
 The scheduler package is deleted outright: every module in it is about feeds or enrichment.
 

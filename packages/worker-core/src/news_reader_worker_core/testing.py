@@ -2,26 +2,17 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from news_reader_contracts.generated.item_schema import Item
 
-from .interfaces import (
-    FeedRunEntry,
-    FetchResult,
-    FetchTarget,
-    PipelineErrorRecord,
-    RunStatus,
-    RunSummary,
-    Service,
-)
-from .storage import ClaimedTarget, TargetUpdate, item_key
+from .interfaces import PipelineErrorRecord, RunStatus, RunSummary, Service
+from .storage import StorageError, item_key
 
-__all__ = ["FakeClock", "FakeFetcher", "FakeRoutine", "FakeStorage"]
+__all__ = ["FakeClock", "FakeRoutine", "FakeStorage"]
 
 START = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
 
@@ -35,23 +26,6 @@ class FakeClock:
 
     def advance(self, seconds: float) -> None:
         self._now += timedelta(seconds=seconds)
-
-
-@dataclass
-class _Row:
-    id: str
-    url: str
-    kind: str
-    table: str
-    source_id: str | None = None
-    interval_seconds: int = 300
-    active: bool = True
-    next_poll_at: datetime | None = None
-    etag: str | None = None
-    last_modified: str | None = None
-    consecutive_failures: int = 0
-    last_success_at: datetime | None = None
-    last_item_at: datetime | None = None
 
 
 @dataclass
@@ -75,80 +49,17 @@ class FakeStorage:
 
     def __init__(self, clock: FakeClock | None = None) -> None:
         self.clock = clock or FakeClock()
-        self.rows: dict[str, _Row] = {}
         self.items: dict[tuple[str, ...], Item] = {}
         self.runs: dict[UUID, _Run] = {}
-        self.feed_runs: list[FeedRunEntry] = []
         self.errors: dict[str, _Error] = {}
         self.fail_on: set[str] = set()
         self.closed = False
 
-    # -- test helpers ---------------------------------------------------
-    def add_feed(
-        self,
-        feed_id: str,
-        url: str,
-        *,
-        source_id: str | None = None,
-        interval_seconds: int = 300,
-        active: bool = True,
-        next_poll_at: datetime | None = None,
-        etag: str | None = None,
-        last_modified: str | None = None,
-        consecutive_failures: int = 0,
-    ) -> None:
-        self.rows[feed_id] = _Row(
-            feed_id,
-            url,
-            "rss",
-            "feeds",
-            source_id,
-            interval_seconds,
-            active,
-            next_poll_at,
-            etag,
-            last_modified,
-            consecutive_failures,
-        )
-
-    def add_follow(self, follow_id: str, did: str, *, next_poll_at: datetime | None = None) -> None:
-        self.rows[follow_id] = _Row(
-            follow_id, did, "bluesky", "bluesky_follows", None, 600, True, next_poll_at
-        )
-
     def _maybe_fail(self, operation: str) -> None:
         if operation in self.fail_on:
-            from .storage import StorageError
-
             raise StorageError(f"{operation} failed")
 
     # -- Storage --------------------------------------------------------
-    async def claim(self, kind: str, batch_size: int, lease_seconds: int) -> list[ClaimedTarget]:
-        self._maybe_fail("claim")
-        table = "bluesky_follows" if kind == "bluesky" else "feeds"
-        now = self.clock.now()
-        due = [
-            row
-            for row in self.rows.values()
-            if row.table == table
-            and row.active
-            and (row.next_poll_at or datetime.min.replace(tzinfo=UTC)) <= now
-        ]
-        due.sort(key=lambda row: row.next_poll_at or datetime.min.replace(tzinfo=UTC))
-        claimed: list[ClaimedTarget] = []
-        for row in due[:batch_size]:
-            row.next_poll_at = now + timedelta(seconds=lease_seconds)
-            claimed.append(
-                ClaimedTarget(
-                    target=FetchTarget(row.id, row.url, row.kind, row.etag, row.last_modified),
-                    table="bluesky_follows" if table == "bluesky_follows" else "feeds",
-                    source_id=row.source_id,
-                    interval_seconds=row.interval_seconds,
-                    consecutive_failures=row.consecutive_failures,
-                )
-            )
-        return claimed
-
     async def insert_items(self, items: Sequence[Item]) -> int:
         self._maybe_fail("insert_items")
         added = 0
@@ -159,27 +70,11 @@ class FakeStorage:
                 added += 1
         return added
 
-    async def update_target(self, claimed: ClaimedTarget, update: TargetUpdate) -> None:
-        self._maybe_fail("update_target")
-        row = self.rows[claimed.target.id]
-        row.next_poll_at = update.next_poll_at
-        row.consecutive_failures = update.consecutive_failures
-        if update.save_validators:
-            row.etag, row.last_modified = update.etag, update.last_modified
-        if update.last_success_at:
-            row.last_success_at = update.last_success_at
-        if update.last_item_at:
-            row.last_item_at = update.last_item_at
-
     async def create_run(self, service: Service, instance: str) -> UUID:
         self._maybe_fail("create_run")
         run_id = uuid4()
         self.runs[run_id] = _Run(service, instance, self.clock.now())
         return run_id
-
-    async def insert_feed_run(self, entry: FeedRunEntry) -> None:
-        self._maybe_fail("insert_feed_run")
-        self.feed_runs.append(entry)
 
     async def finish_run(self, run_id: UUID, status: RunStatus, summary: RunSummary) -> None:
         self._maybe_fail("finish_run")
@@ -246,29 +141,3 @@ class FakeRoutine:
         if self.fail:
             raise ConnectionError("routine unreachable")
         self.fires.append(text)
-
-
-@dataclass
-class FakeFetcher:
-    """Returns a prepared result (or raises a prepared exception) per target id."""
-
-    results: dict[str, FetchResult | BaseException] = field(default_factory=dict)
-    default: FetchResult = field(default_factory=FetchResult)
-    delay: float = 0.0
-    calls: list[str] = field(default_factory=list)
-    in_flight: int = 0
-    max_in_flight: int = 0
-
-    async def fetch(self, target: FetchTarget) -> FetchResult:
-        self.calls.append(target.id)
-        self.in_flight += 1
-        self.max_in_flight = max(self.max_in_flight, self.in_flight)
-        try:
-            if self.delay:
-                await asyncio.sleep(self.delay)
-            outcome = self.results.get(target.id, self.default)
-            if isinstance(outcome, BaseException):
-                raise outcome
-            return outcome
-        finally:
-            self.in_flight -= 1

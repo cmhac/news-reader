@@ -116,7 +116,7 @@ class _Pass:
         self.sleep = sleep
         self.rng = rng
         self.started = monotonic()
-        self.handler = DbErrorHandler(store, settings, now=now)  # type: ignore[arg-type]
+        self.handler = DbErrorHandler(store, settings, now=now)
         self.report = IngestReport(dry_run=options.dry_run)
         self.links: dict[str, str | None] = {}
         self.run_id: str | None = None
@@ -435,7 +435,7 @@ async def run_ingest(
         store = DryRunStore(store)
     work = _Pass(settings, options, store, bluesky, resolver, now, monotonic, sleep, rng)
     report = work.report
-    logger = DbRunLogger(store)  # type: ignore[arg-type]
+    logger = DbRunLogger(store)
     status = RunStatus.success
     run_id = None
     try:

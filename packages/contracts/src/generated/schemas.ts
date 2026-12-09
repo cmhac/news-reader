@@ -319,90 +319,6 @@ export const schemas = {
       "video"
     ]
   },
-  "enrichment-kind": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-kind.schema.json",
-    "title": "EnrichmentKind",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "open_graph"
-    ]
-  },
-  "enrichment-queue-entry": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-queue-entry.schema.json",
-    "title": "EnrichmentQueueEntry",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "enrichment_queue"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "item_id",
-      "kind",
-      "domain"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "item_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "kind": {
-        "$ref": "enrichment-kind.schema.json"
-      },
-      "domain": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 253
-      },
-      "status": {
-        "$ref": "enrichment-status.schema.json"
-      },
-      "attempts": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "next_attempt_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "last_error": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 2000
-      },
-      "created_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "readOnly": true
-      }
-    }
-  },
-  "enrichment-status": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-status.schema.json",
-    "title": "EnrichmentStatus",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "pending",
-      "processing",
-      "done",
-      "failed"
-    ]
-  },
   "error-triage-status": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/error-triage-status.schema.json",
@@ -457,201 +373,6 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      }
-    }
-  },
-  "feed-kind": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-kind.schema.json",
-    "title": "FeedKind",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "rss",
-      "atom",
-      "sitemap",
-      "api"
-    ]
-  },
-  "feed-run-status": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-run-status.schema.json",
-    "title": "FeedRunStatus",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "success",
-      "not_modified",
-      "error",
-      "timeout"
-    ]
-  },
-  "feed-run": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-run.schema.json",
-    "title": "FeedRun",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "feed_runs"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "feed_id",
-      "started_at",
-      "finished_at",
-      "status",
-      "item_count",
-      "new_item_count",
-      "latency_ms"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "feed_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "worker_run_id": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "started_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "finished_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "status": {
-        "$ref": "feed-run-status.schema.json"
-      },
-      "http_status": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 100,
-        "maximum": 599
-      },
-      "item_count": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "new_item_count": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "latency_ms": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "error_message": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 2000
-      }
-    }
-  },
-  "feed": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed.schema.json",
-    "title": "Feed",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "feeds"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "source_id",
-      "kind",
-      "url"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "source_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "kind": {
-        "$ref": "feed-kind.schema.json"
-      },
-      "url": {
-        "type": "string",
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "active": {
-        "type": "boolean"
-      },
-      "poll_interval_seconds": {
-        "type": "integer",
-        "minimum": 60
-      },
-      "next_poll_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "etag": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0
-      },
-      "last_modified": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0
-      },
-      "last_success_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "last_item_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "consecutive_failures": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "created_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "readOnly": true
       }
     }
   },
@@ -1024,7 +745,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/item-news.schema.json",
     "title": "ItemNews",
-    "x-version": "1.0.0",
+    "x-version": "2.0.0",
     "description": "A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.",
     "x-db": {
       "table": "items"
@@ -1106,13 +827,6 @@ export const schemas = {
       },
       "source_id": {
         "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "feed_id": {
-        "type": [
-          "string",
-          "null"
-        ],
         "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
       }
     }
@@ -1733,64 +1447,6 @@ export const schemas = {
       }
     }
   },
-  "raw-item-news": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/raw-item-news.schema.json",
-    "title": "RawItemNews",
-    "x-version": "1.0.0",
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "platform",
-      "external_id",
-      "url",
-      "title"
-    ],
-    "properties": {
-      "platform": {
-        "const": "news"
-      },
-      "external_id": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 2000
-      },
-      "url": {
-        "type": "string",
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "title": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 3000
-      },
-      "description": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 1000
-      },
-      "image_url": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "published_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      }
-    }
-  },
   "raw-item-newsletter": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/raw-item-newsletter.schema.json",
@@ -1864,12 +1520,9 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/raw-item.schema.json",
     "title": "RawItem",
-    "x-version": "1.0.0",
-    "description": "What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.",
+    "x-version": "2.0.0",
+    "description": "What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.",
     "oneOf": [
-      {
-        "$ref": "raw-item-news.schema.json"
-      },
       {
         "$ref": "raw-item-newsletter.schema.json"
       },

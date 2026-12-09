@@ -56,7 +56,3 @@ class ItemNews(BaseModel):
         str,
         Field(pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
     ]
-    feed_id: Annotated[
-        str | None,
-        Field(pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
-    ] = None

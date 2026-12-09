@@ -11,21 +11,13 @@ from uuid import UUID
 import httpx
 from news_reader_contracts.generated.item_schema import Item
 
-from .interfaces import (
-    FeedRunEntry,
-    FetchTarget,
-    PipelineErrorRecord,
-    RunStatus,
-    RunSummary,
-    Service,
-)
+from .interfaces import PipelineErrorRecord, RunStatus, RunSummary, Service
 from .redact import redact
 from .settings import WorkerSettings
-from .storage import ClaimedTarget, StorageError, TargetUpdate
+from .storage import StorageError
 
 __all__ = ["PostgrestStorage"]
 
-_FOLLOW_INTERVAL_SECONDS = 600
 _HOUR = timedelta(hours=1)
 
 
@@ -75,37 +67,6 @@ class PostgrestStorage:
             raise StorageError(f"{method} {path} returned {response.status_code}: {detail}")
         return response.json() if response.content else None
 
-    async def claim(self, kind: str, batch_size: int, lease_seconds: int) -> list[ClaimedTarget]:
-        function = "claim_due_bluesky_follows" if kind == "bluesky" else "claim_due_feeds"
-        rows = await self._send(
-            "POST",
-            f"/rpc/{function}",
-            body={"batch_size": batch_size, "lease": f"{lease_seconds} seconds"},
-        )
-        if kind == "bluesky":
-            return [
-                ClaimedTarget(
-                    target=FetchTarget(row["id"], row["did"], "bluesky"),
-                    table="bluesky_follows",
-                    source_id=None,
-                    interval_seconds=_FOLLOW_INTERVAL_SECONDS,
-                    consecutive_failures=row["consecutive_failures"],
-                )
-                for row in rows
-            ]
-        return [
-            ClaimedTarget(
-                target=FetchTarget(
-                    row["id"], row["url"], row["kind"], row["etag"], row["last_modified"]
-                ),
-                table="feeds",
-                source_id=row["source_id"],
-                interval_seconds=row["poll_interval_seconds"],
-                consecutive_failures=row["consecutive_failures"],
-            )
-            for row in rows
-        ]
-
     async def insert_items(self, items: Sequence[Item]) -> int:
         """Store the batch through `insert_items_ignore`, which skips items already stored (PostgREST's own
         bulk insert fails the whole request with 409 on the contract's partial unique indexes) and
@@ -116,27 +77,6 @@ class PostgrestStorage:
         stored = await self._send("POST", "/rpc/insert_items_ignore", body={"rows": rows})
         return len(stored)
 
-    async def update_target(self, claimed: ClaimedTarget, update: TargetUpdate) -> None:
-        body: dict[str, Any] = {
-            "next_poll_at": _iso(update.next_poll_at),
-            "consecutive_failures": update.consecutive_failures,
-        }
-        if claimed.table == "feeds":
-            if update.save_validators:
-                body["etag"], body["last_modified"] = update.etag, update.last_modified
-            if update.last_success_at:
-                body["last_success_at"] = _iso(update.last_success_at)
-            if update.last_item_at:
-                body["last_item_at"] = _iso(update.last_item_at)
-        else:
-            if update.last_success_at:
-                body["last_polled_at"] = _iso(update.last_success_at)
-            if update.last_item_at:
-                body["last_post_at"] = _iso(update.last_item_at)
-        await self._send(
-            "PATCH", f"/{claimed.table}", params={"id": f"eq.{claimed.target.id}"}, body=body
-        )
-
     async def create_run(self, service: Service, instance: str) -> UUID:
         rows = await self._send(
             "POST",
@@ -145,11 +85,6 @@ class PostgrestStorage:
             prefer="return=representation",
         )
         return UUID(rows[0]["id"])
-
-    async def insert_feed_run(self, entry: FeedRunEntry) -> None:
-        await self._send(
-            "POST", "/feed_runs", body=entry.model_dump(mode="json", exclude_none=True)
-        )
 
     async def finish_run(self, run_id: UUID, status: RunStatus, summary: RunSummary) -> None:
         await self._send(

@@ -85,41 +85,6 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/enrichment-kind--not-a-string.json",
-    "schema": "enrichment-kind",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-kind--unknown-value.json",
-    "schema": "enrichment-kind",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-queue-entry--bad-status.json",
-    "schema": "enrichment-queue-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-queue-entry--missing-domain.json",
-    "schema": "enrichment-queue-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-queue-entry--negative-attempts.json",
-    "schema": "enrichment-queue-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-status--not-a-string.json",
-    "schema": "enrichment-status",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/enrichment-status--unknown-value.json",
-    "schema": "enrichment-status",
-    "expect": "invalid"
-  },
-  {
     "file": "invalid/error-triage-status--not-a-string.json",
     "schema": "error-triage-status",
     "expect": "invalid"
@@ -127,66 +92,6 @@
   {
     "file": "invalid/error-triage-status--unknown-value.json",
     "schema": "error-triage-status",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--bad-kind.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--bad-time.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--missing-url.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--negative-failures.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--poll-too-fast.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-leap-second.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-lowercase-z.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-month-13.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-space-separator.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-unix-string.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--time-without-zone.json",
-    "schema": "feed",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed--uuid-without-hyphens.json",
-    "schema": "feed",
     "expect": "invalid"
   },
   {
@@ -202,46 +107,6 @@
   {
     "file": "invalid/feed-entry--missing-read-state.json",
     "schema": "feed-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-kind--not-a-string.json",
-    "schema": "feed-kind",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-kind--unknown-value.json",
-    "schema": "feed-kind",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run--bad-http-status.json",
-    "schema": "feed-run",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run--bad-status.json",
-    "schema": "feed-run",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run--missing-feed.json",
-    "schema": "feed-run",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run--negative-latency.json",
-    "schema": "feed-run",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run-status--not-a-string.json",
-    "schema": "feed-run-status",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-run-status--unknown-value.json",
-    "schema": "feed-run-status",
     "expect": "invalid"
   },
   {
@@ -540,21 +405,6 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/raw-item-news--has-pipeline-time.json",
-    "schema": "raw-item-news",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/raw-item-news--missing-title.json",
-    "schema": "raw-item-news",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/raw-item-news--wrong-platform.json",
-    "schema": "raw-item-news",
-    "expect": "invalid"
-  },
-  {
     "file": "invalid/raw-item-newsletter--bad-sender.json",
     "schema": "raw-item-newsletter",
     "expect": "invalid"
@@ -785,48 +635,8 @@
     "expect": "valid"
   },
   {
-    "file": "valid/enrichment-kind.json",
-    "schema": "enrichment-kind",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/enrichment-queue-entry--full.json",
-    "schema": "enrichment-queue-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/enrichment-queue-entry--minimal.json",
-    "schema": "enrichment-queue-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/enrichment-status.json",
-    "schema": "enrichment-status",
-    "expect": "valid"
-  },
-  {
     "file": "valid/error-triage-status.json",
     "schema": "error-triage-status",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed--full.json",
-    "schema": "feed",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed--minimal.json",
-    "schema": "feed",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed--time-fraction.json",
-    "schema": "feed",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed--time-offset.json",
-    "schema": "feed",
     "expect": "valid"
   },
   {
@@ -837,26 +647,6 @@
   {
     "file": "valid/feed-entry.json",
     "schema": "feed-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed-kind.json",
-    "schema": "feed-kind",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed-run--full.json",
-    "schema": "feed-run",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed-run--minimal.json",
-    "schema": "feed-run",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed-run-status.json",
-    "schema": "feed-run-status",
     "expect": "valid"
   },
   {
@@ -995,11 +785,6 @@
     "expect": "valid"
   },
   {
-    "file": "valid/raw-item--news.json",
-    "schema": "raw-item",
-    "expect": "valid"
-  },
-  {
     "file": "valid/raw-item--newsletter.json",
     "schema": "raw-item",
     "expect": "valid"
@@ -1012,16 +797,6 @@
   {
     "file": "valid/raw-item-bluesky--repost.json",
     "schema": "raw-item-bluesky",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/raw-item-news--full.json",
-    "schema": "raw-item-news",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/raw-item-news--minimal.json",
-    "schema": "raw-item-news",
     "expect": "valid"
   },
   {

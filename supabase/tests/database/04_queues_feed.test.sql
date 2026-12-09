@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(13);
 -- The local seed holds fake rows; these tests run on an empty database inside the transaction.
 delete from public.items;
 delete from public.sources;
@@ -11,20 +11,15 @@ insert into auth.users (id, instance_id, aud, role, email) values
 insert into public.sources (id, slug, name, homepage_url, domain, paywalled) values
   ('10000000-0000-4000-8000-000000000001', 'followed', 'Followed', 'https://f.test', 'f.test', false),
   ('10000000-0000-4000-8000-000000000002', 'other', 'Other', 'https://o.test', 'o.test', false);
-insert into public.feeds (id, source_id, kind, url, next_poll_at) values
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'rss', 'https://f.test/rss', null),
-  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', 'rss', 'https://o.test/rss', now() + interval '1 hour');
 
--- claim loop leases due feeds
-select is((select count(*)::int from public.claim_due_feeds(10, interval '5 minutes')), 1, 'only the due feed is claimed');
-select is((select count(*)::int from public.claim_due_feeds(10, interval '5 minutes')), 0, 'a leased feed is not claimed twice');
+-- claim loop leases due follows
 insert into public.bluesky_follows (owner_id, did, handle, selected) values
   ('00000000-0000-4000-8000-0000000000a1', 'did:plc:one', 'one.test', true),
   ('00000000-0000-4000-8000-0000000000a1', 'did:plc:two', 'two.test', false);
 select is((select count(*)::int from public.claim_due_bluesky_follows(10, interval '5 minutes')), 1, 'only selected follows are claimed');
 select is((select count(*)::int from public.claim_due_bluesky_follows(10, interval '5 minutes')), 0, 'and not twice');
 set local role authenticated;
-select throws_ok($$select * from public.claim_due_feeds(1, interval '1 minute')$$, '42501', null, 'readers cannot claim feeds');
+select throws_ok($$select * from public.claim_due_bluesky_follows(1, interval '1 minute')$$, '42501', null, 'readers cannot claim follows');
 reset role;
 
 -- feed view
