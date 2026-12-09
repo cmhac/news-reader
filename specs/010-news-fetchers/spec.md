@@ -155,7 +155,7 @@ Each failure is classified (timeout, connection error, blocked or forbidden, rat
 ### Measurable Outcomes
 
 - **SC-001**: A pass over 150 feeds, each answering in one second, finishes in under 60 seconds with the default limits.
-- **SC-002**: With 10 of 150 feeds failing in ten different ways, 100% of the 140 healthy feeds return all their items and the 10 failures each show a distinct, correct failure class.
+- **SC-002**: With 10 of 150 feeds failing in ten different ways, 100% of the 140 healthy feeds return all their items and the 10 failures each show the correct failure class, and together they cover all eight classes.
 - **SC-003**: An unchanged feed with saved validators costs one request and no body; no repeated fetch downloads the body again in a fixture run of three passes.
 - **SC-004**: 100% of returned items validate against the shared contract, and none exceeds the summary limit.
 - **SC-005**: Across every saved fixture, zero items carry article body text, and zero requests carry cookies or browser-impersonating headers.

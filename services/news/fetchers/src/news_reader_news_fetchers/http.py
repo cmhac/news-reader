@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import random
 import time
+import zlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -44,6 +45,16 @@ class HttpResult:
     redirected: bool = False
     not_modified: bool = False
     truncated: bool = False
+
+
+def _gunzip(body: bytes, cap: int) -> tuple[bytes, bool]:
+    """Decompress a raw .gz body, never producing more than `cap` bytes. Returns (data, truncated)."""
+    inflater = zlib.decompressobj(wbits=31)
+    try:
+        data = inflater.decompress(body, cap)
+    except zlib.error:
+        return body, False
+    return data, bool(inflater.unconsumed_tail) or not inflater.eof
 
 
 class _Host:
@@ -247,6 +258,9 @@ class PoliteClient:
                     status,
                     current,
                 )
+            if body[:2] == b"\x1f\x8b":
+                body, cut = _gunzip(body, self.policy.max_body_bytes)
+                truncated = truncated or cut
             return HttpResult(
                 status=status,
                 body=body,

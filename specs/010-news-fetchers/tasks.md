@@ -70,21 +70,21 @@ Built before Story 1 because both adapters sit on it.
 
 ## Phase 6: User Story 3 - Run every active feed in one pass (P1)
 
-- [ ] T030 [US3] Write `tests/test_batch.py`: results in input order; each failure is isolated and classified; concurrency never exceeds the limit (instrumented fake transport); a duplicate feed address is fetched once and both inputs get the result; budget reached marks the unstarted feeds `skipped`; cancellation returns partial results and cancels in-flight requests; `run_batch` never raises for per-feed errors, including an unexpected exception inside an adapter (turned into a `parse_error` outcome with a safe message); totals and `run_summary` correct (FR-010, FR-011, FR-012, FR-019, FR-020)
-- [ ] T031 [US3] Implement `src/.../batch.py` (`run_batch`) with a global semaphore, `asyncio.TaskGroup`-free per-task wrapper, budget watcher using the injected clock, and kind dispatch (`rss`, `atom` to `FeedFetcher`, `sitemap` to `SitemapFetcher`, `api` to a `failed` outcome "kind not supported") until T030 passes
-- [ ] T032 [US3] Write `tests/test_batch_fake_server.py`: 150 fake feeds across 15 hosts, 140 healthy and ten failing in ten different ways (timeout, connection reset, 403, 404, 429 with long Retry-After, 500, HTML page, truncated XML, sitemap index, oversized body); assert 140 full results, ten distinct classes, host spacing respected, pass finishes within 60 s of fake time, and three passes with validators cost one request and no body each after the first (SC-001, SC-002, SC-003, SC-006, SC-007)
+- [x] T030 [US3] Write `tests/test_batch.py`: results in input order; each failure is isolated and classified; concurrency never exceeds the limit (instrumented fake transport); a duplicate feed address is fetched once and both inputs get the result; budget reached marks the unstarted feeds `skipped`; cancellation returns partial results and cancels in-flight requests; `run_batch` never raises for per-feed errors, including an unexpected exception inside an adapter (turned into a `parse_error` outcome with a safe message); totals and `run_summary` correct (FR-010, FR-011, FR-012, FR-019, FR-020)
+- [x] T031 [US3] Implement `src/.../batch.py` (`run_batch`) with a global semaphore, `asyncio.TaskGroup`-free per-task wrapper, budget watcher using the injected clock, and kind dispatch (`rss`, `atom` to `FeedFetcher`, `sitemap` to `SitemapFetcher`, `api` to a `failed` outcome "kind not supported") until T030 passes
+- [x] T032 [US3] Write `tests/test_batch_fake_server.py`: 150 fake feeds across 15 hosts, 140 healthy and ten failing in ten different ways (timeout, connection reset, 403, 404, 429 with long Retry-After, 500, HTML page, truncated XML, sitemap index, oversized body); assert 140 full results, ten distinct classes, host spacing respected, pass finishes within 60 s of fake time, and three passes with validators cost one request and no body each after the first (SC-001, SC-002, SC-003, SC-006, SC-007)
 
 ## Phase 7: User Story 5 - Failure classes (P3)
 
-- [ ] T033 [US5] Write `tests/test_failure_classes.py` for acceptance scenarios 1 to 3: every failure kind yields exactly one class, a 403 message names status and host only, URLs with credentials or tokens never appear in a message; fix `errors.py` and `http.py` until green
+- [x] T033 [US5] Write `tests/test_failure_classes.py` for acceptance scenarios 1 to 3: every failure kind yields exactly one class, a 403 message names status and host only, URLs with credentials or tokens never appear in a message; fix `errors.py` and `http.py` until green
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T034 [P] Write `services/news/fetchers/README.md`: purpose, public API, environment variable names, limits, "no live network in tests" rule, how to add a fixture, and the hand-off to the scheduler feature (what it must store from `FeedOutcome`)
-- [ ] T035 [P] Add `.env.example` lines naming `NEWS_FETCH_*` variables (names and safe defaults only) if the repository keeps one per service; run `pnpm gate secrets --all` and `pnpm gate deploy-config` to confirm no change is needed
-- [ ] T036 Run the whole Python gate: `pnpm gate packages --kind py --step types` and `--step test`; raise the coverage floor if the ratchet says so; run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`
-- [ ] T037 Run the quickstart steps in `specs/010-news-fetchers/quickstart.md` and fix any command that does not run as written
-- [ ] T038 Push, watch the pull request checks to the end with the `watch-ci` skill, fix every failure
+- [x] T034 [P] Write `services/news/fetchers/README.md`: purpose, public API, environment variable names, limits, "no live network in tests" rule, how to add a fixture, and the hand-off to the scheduler feature (what it must store from `FeedOutcome`)
+- [x] T035 [P] Add `.env.example` lines naming `NEWS_FETCH_*` variables (names and safe defaults only) if the repository keeps one per service; run `pnpm gate secrets --all` and `pnpm gate deploy-config` to confirm no change is needed
+- [x] T036 Run the whole Python gate: `pnpm gate packages --kind py --step types` and `--step test`; raise the coverage floor if the ratchet says so; run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`
+- [x] T037 Run the quickstart steps in `specs/010-news-fetchers/quickstart.md` and fix any command that does not run as written
+- [x] T038 Push, watch the pull request checks to the end with the `watch-ci` skill, fix every failure
 
 ## Dependencies and order
 
