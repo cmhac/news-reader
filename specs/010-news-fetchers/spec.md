@@ -85,7 +85,7 @@ Real feeds are broken in small ways. The fetchers recover what they can from the
 6. **Given** the same article listed twice in one feed, or under two addresses that differ only by tracking parameters, **When** items are built, **Then** only one item is returned.
 7. **Given** a feed whose declared encoding is wrong or missing, **When** it is read, **Then** headlines are decoded correctly (no mojibake).
 8. **Given** a summary with HTML, entities or CDATA, **When** it is converted, **Then** the summary is plain text with entities decoded.
-9. **Given** a redirect to another host or a permanent redirect, **When** the fetch follows it, **Then** it follows a limited number of redirects and reports the final address so the caller can update the feed.
+9. **Given** a redirect to another host or a permanent redirect, **When** the fetch follows it, **Then** it follows at most 5 redirects and reports the final address so the caller can update the feed.
 
 ---
 
@@ -134,6 +134,9 @@ Each failure is classified (timeout, connection error, blocked or forbidden, rat
 - **FR-013**: The system MUST normalise links: make relative links absolute, drop tracking parameters and fragments, lower-case the host, keep other query parameters, and skip non-HTTP(S) links.
 - **FR-014**: The system MUST decode feeds correctly regardless of declared encoding, and recover the complete entries of truncated or slightly malformed XML, marking such a result partial.
 - **FR-015**: The system MUST parse publish times from the formats real feeds use (RFC 822 and 2822, ISO 8601, with and without zone) into UTC, and MUST drop a time that is unparseable or implausibly far in the future rather than guess.
+- **FR-020**: The fetch status MUST map to the contract's feed run status as: success and not modified directly, timeout to timeout, every other failure to error; a skipped feed MUST write no feed run.
+- **FR-021**: An item's external id MUST be its normalised link, never the feed's own guid.
+- **FR-022**: Defaults for the limits MUST be: 20 feeds in flight, 2 per host with at least 1 s between request starts, 10 s connect and 30 s total per request, 5 MiB body cap, 2 retries, Retry-After honoured up to 30 s, 240 s overall budget; each MUST be overridable by an environment variable.
 - **FR-016**: The system MUST classify each failure into one class (timeout, connection, blocked, rate limited, server error, not found, not a feed, parse error) and produce a short message without secrets, headers or response bodies.
 - **FR-017**: The system MUST NOT read from or write to the database. The batch runner takes feeds as input values and returns results; reading feeds, saving items and validators, and writing feed runs belong to the scheduler feature.
 - **FR-018**: Every fetcher MUST be tested against saved fixtures and a local fake server, never a live site; the fixtures MUST include at least one real-shaped sample for each of the six first outlets' feed types (sitemap or RSS), cut down to a few entries.
@@ -162,7 +165,15 @@ Each failure is classified (timeout, connection error, blocked or forbidden, rat
 
 ## Clarifications
 
-_Filled in by the clarify step._
+### Session 2026-12-09
+
+Answered unattended with plan-consistent defaults (Chris asleep; listed in the pull request description for his review).
+
+- Q: How do fetch outcomes map to the contract's feed run status (success, not_modified, error, timeout)? → A: success and not modified map directly; every failure class except timeout maps to error; timeout maps to timeout; a skipped feed (time budget reached) writes no feed run at all, so the next pass picks it up.
+- Q: What is an item's stable external id? → A: the normalised link (absolute, tracking parameters and fragment removed, host lower-cased). The feed's own guid is ignored because publishers reuse and change them; this also lets the sitemap and RSS feeds of one outlet produce the same id for the same article, so storage never counts it twice.
+- Q: Are an outlet's sitemap and its RSS feeds both fetched, and who removes the overlap? → A: both are fetched as separate feeds (the plan keeps RSS as fallback and a sitemap as preferred, and the registry lists them separately). The fetchers de-duplicate only within one result; across feeds the id is the same, so the storage step (scheduler feature) removes the overlap.
+- Q: What are the default limits? → A: 20 feeds in flight overall; 2 in flight and at least 1 second between request starts per host; 10 s connect and 30 s total per request; 5 MiB body cap after decompression; 2 retries (3 attempts) with 1 s, 2 s delays plus jitter; Retry-After honoured up to 30 s (a longer ask fails the feed as rate limited); 240 s overall time budget so a pass ends inside a 5-minute cron interval. All overridable through environment variables; the defaults are the test fixtures' reference values.
+- Q: What do sitemap entries supply for summary and time? → A: the headline comes from the news title, the time from the news publication date (falling back to the entry's last-modified date only when the publication date is missing), the image from the sitemap's image entry when present, and the summary is empty because sitemaps carry none (enrichment fills it later).
 
 ## Assumptions
 
