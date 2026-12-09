@@ -20,7 +20,12 @@ export function featureSlug(branch: string): string | null {
 
 export function mayEditContract(branch: string): boolean {
   const slug = featureSlug(branch);
-  return slug !== null && (slug === 'data-contract' || slug.startsWith('contract-change'));
+  return (
+    slug !== null &&
+    (slug === 'data-contract' ||
+      slug.startsWith('contract-change') ||
+      slug.endsWith('-contract-update'))
+  );
 }
 
 /** Returns the guarded files this branch is not allowed to change. */

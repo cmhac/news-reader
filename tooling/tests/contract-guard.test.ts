@@ -24,6 +24,9 @@ describe('mayEditContract', () => {
     expect(mayEditContract('claude/007-data-contract')).toBe(true);
     expect(mayEditContract('012-contract-change')).toBe(true);
     expect(mayEditContract('claude/012-contract-change-bluesky')).toBe(true);
+    expect(mayEditContract('013-ingest-contract-update')).toBe(true);
+    expect(mayEditContract('claude/013-ingest-contract-update')).toBe(true);
+    expect(mayEditContract('014-contract-update-notes')).toBe(false);
     expect(mayEditContract('008-worker-core')).toBe(false);
     expect(mayEditContract('main')).toBe(false);
   });

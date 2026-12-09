@@ -7,17 +7,17 @@ Tests come first in every story (constitution VI). `[P]` marks tasks in differen
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `pnpm gate feature-context` and start the local stack (`supabase start`) so `supabase db reset --local && supabase test db` works; note the secret key it prints for later integration runs
-- [ ] T002 Make the contract guard accept `*-contract-update` slugs: add a failing test for `mayEditContract('013-ingest-contract-update')` in tooling/tests/contract-guard.test.ts, then change `mayEditContract` in tooling/src/contract-guard.ts and the note in tooling/README.md
+- [x] T001 Run `pnpm gate feature-context` and start the local stack (`supabase start`) so `supabase db reset --local && supabase test db` works; note the secret key it prints for later integration runs
+- [x] T002 Make the contract guard accept `*-contract-update` slugs: add a failing test for `mayEditContract('013-ingest-contract-update')` in tooling/tests/contract-guard.test.ts, then change `mayEditContract` in tooling/src/contract-guard.ts and the note in tooling/README.md
 
 ## Phase 2: User Story 1 - Insert-ignore for items (Priority: P1)
 
 **Goal**: A batch insert that skips duplicates and returns only new rows.
 **Independent Test**: pgTAP file 09 passes.
 
-- [ ] T003 [US1] Write failing pgTAP tests in supabase/tests/database/09_insert_items_ignore.test.sql: all new returned; repeat batch returns nothing and stores nothing; mixed batch; in-batch duplicate stored once; newsletter uniqueness per reader; bluesky uniqueness by external id; invalid item (missing title) rejects whole batch; unapproved newsletter sender rejected; empty array and null return no rows; `authenticated` and `anon` get permission denied, `service_role` may execute (items columns per data-model.md and contracts/sql-functions.md)
-- [ ] T004 [US1] Create supabase/migrations/20261209140000_insert_items_ignore.sql with `public.insert_items_ignore(rows jsonb) returns setof public.items` (`jsonb_populate_recordset(null::public.items, rows)`, defaults for `id`, `first_seen_at`, `created_at`, generated `via_did` excluded, `on conflict do nothing returning`), `security invoker`, `set search_path = ''`, execute revoked from public, anon, authenticated and granted to service_role
-- [ ] T005 [US1] Run `supabase db reset --local && supabase test db`, fix until 09 passes, check `get_advisors`
+- [x] T003 [US1] Write failing pgTAP tests in supabase/tests/database/09_insert_items_ignore.test.sql: all new returned; repeat batch returns nothing and stores nothing; mixed batch; in-batch duplicate stored once; newsletter uniqueness per reader; bluesky uniqueness by external id; invalid item (missing title) rejects whole batch; unapproved newsletter sender rejected; empty array and null return no rows; `authenticated` and `anon` get permission denied, `service_role` may execute (items columns per data-model.md and contracts/sql-functions.md)
+- [x] T004 [US1] Create supabase/migrations/20261209140000_insert_items_ignore.sql with `public.insert_items_ignore(rows jsonb) returns setof public.items` (`jsonb_populate_recordset(null::public.items, rows)`, defaults for `id`, `first_seen_at`, `created_at`, generated `via_did` excluded, `on conflict do nothing returning`), `security invoker`, `set search_path = ''`, execute revoked from public, anon, authenticated and granted to service_role
+- [x] T005 [US1] Run `supabase db reset --local && supabase test db`, fix until 09 passes, check `get_advisors`
 
 **Checkpoint**: Push this phase early; other threads depend on this function.
 
