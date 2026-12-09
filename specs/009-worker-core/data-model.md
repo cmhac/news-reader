@@ -58,3 +58,5 @@ For a Bluesky follow the target `url` is the follow's DID and `kind` is `bluesky
 
 - `worker_runs.status`: `running` at start, then `success` or `error`; a crash leaves `running` (visible, unfinished).
 - `pipeline_errors.triage_status` is handled by the existing `record_pipeline_error` function (`fixed` becomes `reopened`); this library only sets `last_fired_at`.
+
+Bluesky follows have no feed-run rows (`feed_runs.feed_id` references `feeds`); their attempts count in the run's totals and update the follow row only.

@@ -28,8 +28,8 @@ class Storage(Protocol):
     async def finish_run(self, run_id: UUID, status: RunStatus, summary: RunSummary) -> None: ...
     async def record_error(self, service, fingerprint, error_type, top_frame, message, traceback) -> PipelineErrorRecord: ...
     async def mark_fired(self, fingerprint: str, at: datetime) -> None: ...
-    async def fires_in_last_hour(self) -> int: ...
-    async def has_recent_success(self, service: Service) -> bool: ...        # False only if the service has history and no success in 60 min
+    async def fires_in_last_hour(self, now: datetime) -> int: ...
+    async def service_is_stale(self, service: Service, now: datetime) -> bool: ...  # True only if the service has history older than 1 h and no success in the last hour
     async def close(self) -> None: ...
 
 class PostgrestStorage(Storage): ...       # PostgrestStorage(settings, transport=None)
@@ -56,13 +56,16 @@ class PoliteResponse:
 
 class FetchFailure(Exception):             # a fetcher raises this to report an HTTP-level failure
     http_status: int | None; retry_after_seconds: float | None; timed_out: bool
+    # only FetchFailure is logged for the feed without going to the error handler; any other exception is also reported
 
 # runner.py
 async def run_pass(service, fetcher, storage, settings, *, kinds=("feed",), logger=None, handler=None,
                    after_store: Callable[[ClaimedTarget, list[Item]], Awaitable[None]] | None = None,
-                   now=None, stop: asyncio.Event | None = None) -> PassResult: ...
-async def run_loop(...same..., interval) -> int
-def main(service, fetcher_factory, *, loop: bool | None = None, argv=None) -> NoReturn   # --once / --loop, exit codes 0 (pass completed), 1 (pass aborted), 2 (invalid configuration)
+                   now=datetime.now(UTC) callable, stop: asyncio.Event | None = None) -> PassResult: ...
+# after_store receives the converted items of a target that stored at least one new item (some may already have existed)
+async def run_loop(service, fetcher, storage, settings, stop, *, kinds, logger, handler, after_store, now) -> int
+def run_worker(service, fetcher_factory, argv=None, env=None, storage_factory=PostgrestStorage) -> int
+def main(service, fetcher_factory) -> NoReturn   # --once (default) / --loop; exit codes 0 (pass completed), 1 (pass aborted), 2 (invalid configuration)
 
 # testing.py (documented test support)
 class FakeStorage(Storage); class FakeRoutine; class FakeFetcher(Fetcher); class FakeClock

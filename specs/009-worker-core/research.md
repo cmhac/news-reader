@@ -60,3 +60,8 @@
 
 - The routine endpoint's exact header names and response shape are taken from the plan and not checked against the live API (fire is off by default; a later feature turns it on and verifies).
 - Local Supabase integration tests depend on Docker in CI; they skip locally when the stack is down.
+
+## Verified (T002, Dec 9 2026)
+
+- D2: could not be verified here. The documentation pages were rate-limited and the local Supabase stack (no `supabase` CLI) was not available. Whether PostgREST emits a plain `ON CONFLICT DO NOTHING` without `on_conflict` is therefore unconfirmed. The code does not depend on it: if the bulk insert returns 409 (a partial unique index not skipped), `PostgrestStorage.insert_items` retries one row at a time and ignores 409. The integration test `tests/test_integration.py` checks the behaviour as soon as the local stack is running.
+- The `items` insert uses the `Item` model's JSON dump with unset fields dropped; the column match is checked by the same integration test, not here.

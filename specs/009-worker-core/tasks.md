@@ -27,7 +27,7 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 ## Phase 1: Setup
 
 - [x] T001 Add `httpx` (exact pin) to `packages/worker-core/pyproject.toml` dependencies and `pytest-asyncio` (exact pin) to the root dev group in `pyproject.toml`; set `asyncio_mode = "auto"` under `[tool.pytest.ini_options]`, register an `integration` marker; run `uv lock`.
-- [ ] T002 Verify the open facts from research.md and record a short "Verified" table appended to `specs/009-worker-core/research.md`: D1 and D2 (PostgREST accepts `Prefer: resolution=ignore-duplicates` without `on_conflict` on a table with partial unique indexes, and returns only inserted rows) by running them against the local Supabase stack if Docker is available, otherwise from PostgREST's documentation; and whether the `items` insert column set equals the `Item` model's fields. Change the affected decisions in the same commit if a fact is false.
+- [x] T002 Verify the open facts from research.md and record a short "Verified" table appended to `specs/009-worker-core/research.md`: D1 and D2 (PostgREST accepts `Prefer: resolution=ignore-duplicates` without `on_conflict` on a table with partial unique indexes, and returns only inserted rows) by running them against the local Supabase stack if Docker is available, otherwise from PostgREST's documentation; and whether the `items` insert column set equals the `Item` model's fields. Change the affected decisions in the same commit if a fact is false.
 
 ---
 
@@ -56,12 +56,12 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Seed `FakeStorage` with three due feeds and one not due, run a pass with `FakeFetcher`, and check fetched set, stored items, run records and exit code.
 
-- [ ] T013 [P] [US1] Write failing tests `tests/test_postgrest.py` with `httpx.MockTransport`: the request shapes for claim RPCs (`claim_due_feeds`, `claim_due_bluesky_follows` with batch size and lease), item insert with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict` (D2), fire accounting (`mark_fired`, `fires_in_last_hour`, `has_recent_success`) using the worker clock as the spec's clock-skew edge case states, target PATCH, run and feed-run inserts, `record_error` RPC, service-key headers present and never logged, non-2xx responses raise `StorageError` with the body redacted.
-- [ ] T014 [US1] Implement `postgrest.py` (`PostgrestStorage`, `StorageError`) to pass T013.
-- [ ] T015 [P] [US1] Write failing tests `tests/test_runs.py`: `DbRunLogger` start writes a `running` run before fetching, `log_feed_run` writes the entry, `finish_run` writes status, totals and error summary (`data-model.md` run fields from the contract tables), a stale `running` run is left untouched.
-- [ ] T016 [US1] Implement `runs.py` (`DbRunLogger`) to pass T015.
-- [ ] T017 [US1] Write failing tests `tests/test_runner.py` for `run_pass`: only due active targets are fetched; leased targets are not claimed twice; items go through `to_item` and are stored once; `not_modified` stores nothing; items failing conversion are skipped and counted; concurrency never exceeds the setting (`data-model.md WorkerSettings.concurrency`); one failing target does not stop the pass; a failing claim aborts with exit code 1 and closes the run as `error`; `after_store` is called with newly stored items; `test_full_pass` covers the quickstart scenario.
-- [ ] T018 [US1] Implement `runner.py` `run_pass` and `PassResult` to pass T017 (uses `DbRunLogger`, `to_item`, `next_poll_at`; the failure branch is completed in US2).
+- [x] T013 [P] [US1] Write failing tests `tests/test_postgrest.py` with `httpx.MockTransport`: the request shapes for claim RPCs (`claim_due_feeds`, `claim_due_bluesky_follows` with batch size and lease), item insert with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict` (D2), fire accounting (`mark_fired`, `fires_in_last_hour`, `has_recent_success`) using the worker clock as the spec's clock-skew edge case states, target PATCH, run and feed-run inserts, `record_error` RPC, service-key headers present and never logged, non-2xx responses raise `StorageError` with the body redacted.
+- [x] T014 [US1] Implement `postgrest.py` (`PostgrestStorage`, `StorageError`) to pass T013.
+- [x] T015 [P] [US1] Write failing tests `tests/test_runs.py`: `DbRunLogger` start writes a `running` run before fetching, `log_feed_run` writes the entry, `finish_run` writes status, totals and error summary (`data-model.md` run fields from the contract tables), a stale `running` run is left untouched.
+- [x] T016 [US1] Implement `runs.py` (`DbRunLogger`) to pass T015.
+- [x] T017 [US1] Write failing tests `tests/test_runner.py` for `run_pass`: only due active targets are fetched; leased targets are not claimed twice; items go through `to_item` and are stored once; `not_modified` stores nothing; items failing conversion are skipped and counted; concurrency never exceeds the setting (`data-model.md WorkerSettings.concurrency`); one failing target does not stop the pass; a failing claim aborts with exit code 1 and closes the run as `error`; `after_store` is called with newly stored items; `test_full_pass` covers the quickstart scenario.
+- [x] T018 [US1] Implement `runner.py` `run_pass` and `PassResult` to pass T017 (uses `DbRunLogger`, `to_item`, `next_poll_at`; the failure branch is completed in US2).
 
 **Checkpoint**: A worker can run a pass end to end with fakes. This is the MVP.
 
@@ -73,8 +73,8 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Fail a feed repeatedly with `FakeFetcher`; check the growing `next_poll_at`, then succeed and check the reset.
 
-- [ ] T019 [US2] Add failing tests to `tests/test_runner.py` (`test_backoff_*`): failures increment and delay; success resets failures to zero and uses the interval; `FetchFailure.retry_after_seconds` is a floor; new etag and last_modified are saved; `last_success_at` and `last_item_at` are written only as the table defines in `data-model.md` (target outcome table).
-- [ ] T020 [US2] Implement the target update step in `runner.py` (building `TargetUpdate` from the outcome table in `data-model.md`) and `FetchFailure` (defined in `http.py`, see `contracts/public-api.md`), to pass T019.
+- [x] T019 [US2] Add failing tests to `tests/test_runner.py` (`test_backoff_*`): failures increment and delay; success resets failures to zero and uses the interval; `FetchFailure.retry_after_seconds` is a floor; new etag and last_modified are saved; `last_success_at` and `last_item_at` are written only as the table defines in `data-model.md` (target outcome table).
+- [x] T020 [US2] Implement the target update step in `runner.py` (building `TargetUpdate` from the outcome table in `data-model.md`) and `FetchFailure` (defined in `http.py`, see `contracts/public-api.md`), to pass T019.
 
 ---
 
@@ -84,8 +84,8 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Run a pass with one success, one not-modified and one failing feed and read back the records.
 
-- [ ] T021 [US3] Add failing tests to `tests/test_runner.py` (`test_records_*`): per-feed status values from the outcome table (`success`, `not_modified`, `error`, `timeout`), `http_status`, `item_count`, `new_item_count`, `latency_ms` from an injected clock, `error_message` redacted and truncated to the `feed_runs.error_message` limit; run totals equal sums; a crash after start leaves the run `running`.
-- [ ] T022 [US3] Implement feed-run and total accounting in `runner.py` to pass T021.
+- [x] T021 [US3] Add failing tests to `tests/test_runner.py` (`test_records_*`): per-feed status values from the outcome table (`success`, `not_modified`, `error`, `timeout`), `http_status`, `item_count`, `new_item_count`, `latency_ms` from an injected clock, `error_message` redacted and truncated to the `feed_runs.error_message` limit; run totals equal sums; a crash after start leaves the run `running`.
+- [x] T022 [US3] Implement feed-run and total accounting in `runner.py` to pass T021.
 
 ---
 
@@ -95,9 +95,9 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Handle repeated and different exceptions with `FakeStorage` and `FakeRoutine` and count stored errors and fires.
 
-- [ ] T023 [US4] Write failing tests `tests/test_errors.py`: repeat of the same fingerprint raises the count (via `record_error`); different frame gives a new record; fire only for a new fingerprint or stale service (research D6); never more than 5 fires per hour across 100 distinct errors (spec SC-005); 1,000 repeats cause at most one fire (SC-004); disabled or unconfigured means no call; endpoint failure is swallowed and logged redacted; storage failure inside `handle` never raises; the fire text is the last 60,000 characters of the traceback; `pipeline_errors.message` truncation per the contract (`data-model.md` fingerprint section); URL and token never appear in captured logs, stored records or exception text (spec SC-006, FR-014).
-- [ ] T024 [US4] Implement `errors.py` (`DbErrorHandler`, `RoutineClient`) to pass T023, wiring the handler into `run_pass` for contained failures.
-- [ ] T025 [US4] Add a failing then passing test in `tests/test_runner.py` that a feed exception reaches the handler once per failure and that the pass still ends with exit code 0.
+- [x] T023 [US4] Write failing tests `tests/test_errors.py`: repeat of the same fingerprint raises the count (via `record_error`); different frame gives a new record; fire only for a new fingerprint or stale service (research D6); never more than 5 fires per hour across 100 distinct errors (spec SC-005); 1,000 repeats cause at most one fire (SC-004); disabled or unconfigured means no call; endpoint failure is swallowed and logged redacted; storage failure inside `handle` never raises; the fire text is the last 60,000 characters of the traceback; `pipeline_errors.message` truncation per the contract (`data-model.md` fingerprint section); URL and token never appear in captured logs, stored records or exception text (spec SC-006, FR-014).
+- [x] T024 [US4] Implement `errors.py` (`DbErrorHandler`, `RoutineClient`) to pass T023, wiring the handler into `run_pass` for contained failures.
+- [x] T025 [US4] Add a failing then passing test in `tests/test_runner.py` that an unexpected (non-`FetchFailure`) feed exception reaches the handler once per failure and that the pass still ends with exit code 0; an HTTP-level `FetchFailure` is logged for the feed only, so publisher outages do not spam the routine.
 
 ---
 
@@ -107,8 +107,8 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Against `httpx.MockTransport` with a fake clock, check user agent, conditional headers, 304 mapping, host spacing and timeout.
 
-- [ ] T026 [US5] Write failing tests `tests/test_http.py`: user agent includes app name and `data-model.md WorkerSettings.user_agent_contact`; `If-None-Match` and `If-Modified-Since` are sent from the target; 304 gives `not_modified` with no body; same-host requests are spaced by `data-model.md WorkerSettings.min_host_interval_seconds` while different hosts are not delayed; `Retry-After` in seconds and as an HTTP date is parsed; 429 and 503 raise `FetchFailure` carrying it; timeout raises `FetchFailure(timed_out=True)` per `data-model.md WorkerSettings.fetch_timeout_seconds`; redirects are followed to a limit; response bodies over a size cap are refused.
-- [ ] T027 [US5] Implement `http.py` (`PoliteClient`, `PoliteResponse`, `FetchFailure`) to pass T026.
+- [x] T026 [US5] Write failing tests `tests/test_http.py`: user agent includes app name and `data-model.md WorkerSettings.user_agent_contact`; `If-None-Match` and `If-Modified-Since` are sent from the target; 304 gives `not_modified` with no body; same-host requests are spaced by `data-model.md WorkerSettings.min_host_interval_seconds` while different hosts are not delayed; `Retry-After` in seconds and as an HTTP date is parsed; 429 and 503 raise `FetchFailure` carrying it; timeout raises `FetchFailure(timed_out=True)` per `data-model.md WorkerSettings.fetch_timeout_seconds`; redirects are followed to a limit; response bodies over a size cap are refused.
+- [x] T027 [US5] Implement `http.py` (`PoliteClient`, `PoliteResponse`, `FetchFailure`) to pass T026.
 
 ---
 
@@ -118,16 +118,16 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Run `main` in one-shot and loop modes with fakes and a short interval and check exit codes and graceful stop.
 
-- [ ] T028 [US6] Write failing tests `tests/test_runner_modes.py`: `--once` runs one pass and exits with its code; `--loop` repeats with `data-model.md WorkerSettings.loop_interval_seconds`, claims again immediately after a full batch, survives an unexpected pass error, and stops on SIGTERM after finishing in-flight work and closing the run; missing configuration exits with code 2 naming variables only; an empty queue finishes inside 5 seconds (spec SC-009).
-- [ ] T029 [US6] Implement `run_loop` and `main` in `runner.py` (signal handling via an `asyncio.Event`, exit codes 0, 1, 2) to pass T028.
+- [x] T028 [US6] Write failing tests `tests/test_runner_modes.py`: `--once` runs one pass and exits with its code; `--loop` repeats with `data-model.md WorkerSettings.loop_interval_seconds`, claims again immediately after a full batch, survives an unexpected pass error, and stops on SIGTERM after finishing in-flight work and closing the run; missing configuration exits with code 2 naming variables only; an empty queue finishes inside 5 seconds (spec SC-009).
+- [x] T029 [US6] Implement `run_loop` and `main` in `runner.py` (signal handling via an `asyncio.Event`, exit codes 0, 1, 2) to pass T028.
 
 ---
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T030 Export every public name from `packages/worker-core/src/news_reader_worker_core/__init__.py` per `contracts/public-api.md`, with a test `tests/test_public_api.py` that asserts the exported names and that `interfaces.py` signatures are unchanged.
-- [ ] T031 [P] Add `packages/worker-core/tests/test_integration.py` marked `integration`: skips when the local Supabase stack is down; otherwise seeds three due feeds, runs a pass against a local mock publisher, and checks items, `feed_runs`, `worker_runs` and the lease; wire the marker to run in the existing contracts CI job only if that job already starts the stack, otherwise document how to run it.
-- [ ] T032 [P] Write `packages/worker-core/README.md`: what a worker author supplies, the fetcher rules from `contracts/public-api.md`, configuration table from `data-model.md`, the `FakeStorage` test pattern, and how to run as cron job or loop.
+- [x] T030 Export every public name from `packages/worker-core/src/news_reader_worker_core/__init__.py` per `contracts/public-api.md`, with a test `tests/test_public_api.py` that asserts the exported names and that `interfaces.py` signatures are unchanged.
+- [x] T031 [P] Add `packages/worker-core/tests/test_integration.py` marked `integration`: skips when the local Supabase stack is down; otherwise seeds three due feeds, runs a pass against a local mock publisher, and checks items, `feed_runs`, `worker_runs` and the lease; wire the marker to run in the existing contracts CI job only if that job already starts the stack, otherwise document how to run it.
+- [x] T032 [P] Write `packages/worker-core/README.md`: what a worker author supplies, the fetcher rules from `contracts/public-api.md`, configuration table from `data-model.md`, the `FakeStorage` test pattern, and how to run as cron job or loop.
 - [ ] T033 Run the whole gate set (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm gate coverage`, `pnpm gate diff-coverage`, `pnpm gate contract-guard --all`, `pnpm gate spec-check`) and fix findings; record results in `specs/009-worker-core/quickstart.md` under "Results".
 
 ---
