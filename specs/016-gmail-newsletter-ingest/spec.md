@@ -15,6 +15,7 @@
 ### Session 2026-12-09
 
 - Q: How does Chris approve newsletter senders for today's test run? → A: A plain command, run by the thread on Chris's say-so (Chris chose this on Dec 9). No new screen; the designed sender screens come later.
+- Q: What does newsletter detection look at? → A: Sender and sending domain against a named platform list, the List-Id header, the word "newsletter" in sender, subject or headers, and the message body (Chris, Dec 9: not just sender, subject or headers). List-Unsubscribe and Gmail categories are not used. Reading the body to decide is fine; storing a non-candidate's body is not.
 - Q: Are images attached to the email stored? → A: Yes, for that reader only; remote images are never downloaded. Not yet confirmed by Chris, taken as the recommended default and open to change in review.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -122,7 +123,7 @@ Chris can start a single run on demand against the dev database and his connecte
 
 - **FR-001**: A scheduled job MUST run the worker every 10 minutes and MUST also be runnable once by hand on demand, both on the shared worker framework.
 - **FR-002**: For each reader with a connected Gmail account that is not marked as needing reconnection, the worker MUST obtain a short-lived Gmail access credential from the reader's stored credential (spec 015) and read only that reader's mail, read-only.
-- **FR-003**: The worker MUST identify newsletter candidates by the plan's rules: mail from known newsletter platforms such as Substack and beehiiv, or with the word "newsletter" in the sender, subject or headers. The list-unsubscribe header MUST NOT be used as a signal.
+- **FR-003**: The worker MUST identify newsletter candidates from any of these signals: (a) the sender or sending domain belongs to a named list of newsletter platforms (at least Substack, beehiiv, Ghost, Buttondown, Mailchimp campaign and ConvertKit sending domains; the exact list is kept in one place and extended by a reviewed change); (b) a List-Id header is present; (c) the word "newsletter" appears in the sender name, subject or headers; (d) the message body contains newsletter markers such as the word "newsletter" or a "view in browser" or "view online" link. The List-Unsubscribe header and Gmail's category labels (Promotions, Updates and so on) MUST NOT be used as signals. The body is read in memory only to decide this; a message that is not a candidate has its body discarded unstored (FR-006).
 - **FR-004**: The worker MUST record each new candidate sender per reader (address, display name, how it was detected) as awaiting a decision, and MUST never change a sender's decision.
 - **FR-005**: The worker MUST turn mail from approved senders, and only those, into newsletter items with title, description, sender, received time (Gmail's received time, capped at first-seen time) and the reader's own copy of the email's HTML.
 - **FR-006**: The worker MUST NOT store any content of email from unapproved senders, rejected senders, or email that is not a newsletter candidate. For candidates from new senders only the sender record is kept.
