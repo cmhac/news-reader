@@ -68,6 +68,11 @@ Tests come first in every story (constitution VI). `[P]` marks tasks in differen
 - [ ] T024 Write specs/013-ingest-contract-update/quickstart.md results (what was run) if steps differ, and update project memory notes for later threads
 - [ ] T025 Push (dockerd, `supabase` on PATH, `PW_CHROMIUM_PATH` only on push), watch CI with the watch-ci skill until green, run `/speckit-converge`, implement convergence tasks, mark PR #20 ready for review (never merge)
 
+## Added during implementation
+
+- [x] T026 [US5] Switch services/enrichment/src/news_reader_enrichment/store.py `claim` to `claim_due_enrichment` with updated tests in services/enrichment/tests/test_store.py (PR #15 had merged to main)
+- [x] T027 [US5] Regression tests and fix in packages/worker-core: mixed-key rows in one request (tests/test_postgrest.py, tests/test_integration.py) and a failed insert keeping old validators (src/news_reader_worker_core/runner.py, tests/test_runner.py)
+
 ## Dependencies and order
 
 - T002 before any contract file edit (T003 onward touches `supabase/` guarded paths).
