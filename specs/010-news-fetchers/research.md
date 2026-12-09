@@ -22,7 +22,7 @@
 - **Alternatives**: guid (unstable at some publishers); a hash of title and time (changes when a headline is edited).
 
 ### Politeness and failures (rebased on worker-core)
-- **Decision**: use worker-core's `PoliteClient` and `FetchFailure` (plain identifiable user agent with `WORKER_CONTACT`, conditional headers, per-host spacing, 5 MiB cap, Retry-After parsed into `retry_after_seconds`). The pass backs a failed target off instead of retrying inside the request. This package wraps the client's transport in `CookielessTransport` because the underlying `httpx.AsyncClient` keeps a cookie jar and FR-004 forbids cookies.
+- **Decision**: use worker-core's `PoliteClient` and `FetchFailure` (plain identifiable user agent with `POLLER_CONTACT` and the optional `POLLER_USER_AGENT`, conditional headers, per-host spacing, 5 MiB cap, Retry-After parsed into `retry_after_seconds`). The pass backs a failed target off instead of retrying inside the request. This package wraps the client's transport in `CookielessTransport` because the underlying `httpx.AsyncClient` keeps a cookie jar and FR-004 forbids cookies.
 - **Rationale**: one HTTP policy for every worker; the first design's own client, retry loop, limiter and batch runner duplicated it.
 - **Alternatives**: keeping the own client (duplicated policy, two sets of env variables); asking worker-core to disable its jar (a later nicety, the wrapper is harmless either way).
 

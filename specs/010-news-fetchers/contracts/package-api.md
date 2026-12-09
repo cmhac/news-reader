@@ -16,6 +16,6 @@ def parse_sitemap_bytes(body, feed_url, content_type=None, now=None) -> ParseRes
 def enrichment_request(raw_item) -> EnrichmentRequest | None
 ```
 
-Use: `run_worker(Service.news_poller, news_fetcher_factory)` (or `main`). Configuration is worker-core's `WORKER_*` variables; none is added here.
+Use: `run_worker(Service.news_poller, news_fetcher_factory)` (or `main`). Configuration is worker-core's worker-core variables (`SUPABASE_*`, `POLLER_*`, `WORKER_*`); none is added here.
 
 Guarantees: failures raise worker-core `FetchFailure` with a message holding host and reason only; a 304 returns `FetchResult(not_modified=True)` with the saved validators; no cookies are sent or kept; every returned item validates as a contract raw news item; unsupported kinds (`api`) fail without a request.

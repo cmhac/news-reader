@@ -19,7 +19,7 @@ Headline, plain-text summary (at most 1000 characters), link, optional image lin
 
 ## What worker-core does for it
 
-User agent with `WORKER_CONTACT`, conditional requests, per-host spacing, timeouts, the 5 MiB cap, Retry-After, backoff between passes, concurrency, run logging and storage. This package adds no configuration; see `packages/worker-core` for the `WORKER_*` variables.
+User agent with `POLLER_CONTACT` and the optional `POLLER_USER_AGENT`, conditional requests, per-host spacing, timeouts, the 5 MiB cap, Retry-After, backoff between passes, concurrency, run logging and storage. This package adds no configuration; see `packages/worker-core` for the worker-core variables (`SUPABASE_*`, `POLLER_*`, `WORKER_*`).
 
 ## What this package adds
 

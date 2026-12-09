@@ -15,8 +15,8 @@ NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
 SETTINGS = WorkerSettings.from_env(
     {
         "SUPABASE_URL": "http://localhost:54321",
-        "SUPABASE_SERVICE_ROLE_KEY": "test-key",
-        "WORKER_CONTACT": "ops@example.test",
+        "SUPABASE_SECRET_KEY": "test-key",
+        "POLLER_CONTACT": "ops@example.test",
     }
 )
 
