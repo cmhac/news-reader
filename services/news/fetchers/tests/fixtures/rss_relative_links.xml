@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<rss version="2.0"><channel><title>R</title><link>https://news.example.test/section/</link>
+<item><title>Root relative</title><link>/a/1</link></item>
+<item><title>Path relative</title><link>b/2</link></item>
+<item><title>Protocol relative</title><link>//cdn.example.test/c/3</link></item>
+</channel></rss>

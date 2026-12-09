@@ -1,0 +1,11 @@
+# Quickstart: News fetchers
+
+Prerequisites: `corepack enable && pnpm install` (installs the Python workspace through uv).
+
+1. Run the package tests: `uv run pytest services/news/fetchers -q`. Expect all green and no network access.
+2. Check types: `uv run mypy services/news/fetchers`.
+3. Check coverage the way the gate does: `pnpm gate packages --kind py --step test`. Expect the `fetchers` package at its floor and 100% on changed lines.
+4. Try the fetcher on a fixture through worker-core's real client and a fake server: `uv run pytest services/news/fetchers/tests/test_fetcher.py -q`.
+5. Parse one fixture by hand: `uv run python -c "import pathlib; from news_reader_news_fetchers import parse_feed_bytes; print(parse_feed_bytes(pathlib.Path('services/news/fetchers/tests/fixtures/rss_basic.xml').read_bytes(), 'https://example.test/feed'))"`.
+
+Expected: items with absolute links, no tracking parameters, summaries under 1000 characters and no article text.

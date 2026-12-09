@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<rss version="0.91"><channel><title>Old</title><link>https://news.example.test/</link>
+<item><title>Old style</title><link>https://news.example.test/old</link><description>Old summary</description></item>
+</channel></rss>

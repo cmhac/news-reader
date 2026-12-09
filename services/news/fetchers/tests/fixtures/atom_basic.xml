@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:base="https://news.example.test/">
+  <title>Example Atom</title>
+  <entry>
+    <title type="html">Atom &amp;lt;b&amp;gt;story&amp;lt;/b&amp;gt; one</title>
+    <link rel="self" href="https://news.example.test/api/1"/>
+    <link rel="alternate" href="/atom/one?fbclid=zzz"/>
+    <summary>An Atom summary.</summary>
+    <content type="html">ARTICLE BODY must not be used</content>
+    <published>2026-12-08T08:00:00Z</published>
+    <updated>2026-12-08T09:00:00Z</updated>
+    <media:thumbnail url="https://img.example.test/a1.jpg"/>
+  </entry>
+  <entry>
+    <title>Updated only</title>
+    <link href="https://news.example.test/atom/two"/>
+    <updated>2026-12-07T07:00:00Z</updated>
+  </entry>
+</feed>

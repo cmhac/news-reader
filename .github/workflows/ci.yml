@@ -5,8 +5,7 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main]
+  pull_request: # every base branch, so stacked pull requests (based on another feature branch) get checks too
   push:
     branches: [main]
 
