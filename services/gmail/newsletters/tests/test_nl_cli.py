@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from gmail_fakes import (
@@ -14,6 +16,7 @@ from gmail_fakes import (
 )
 from news_reader_gmail_newsletters.cli import main
 from news_reader_gmail_newsletters.store import GmailStore
+from news_reader_worker_core import SettingsError
 
 ENV = {
     "SUPABASE_URL": "https://db.example.com",
@@ -38,7 +41,10 @@ def test_invalid_configuration_exits_two_naming_variables_only(
     assert "SUPABASE_URL" in err and "service-secret-value" not in err
 
 
-def test_run_without_the_token_exchange_exits_two(capsys: pytest.CaptureFixture[str]) -> None:
+def test_run_without_the_token_exchange_exits_two(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, "news_reader_google_access", None)
     assert main([], ENV, storage_factory=factory(FakeStore())) == 2
     assert "spec 015" in capsys.readouterr().err
 
@@ -103,23 +109,42 @@ def test_default_storage_and_missing_exchange(
 ) -> None:
     for name, value in ENV.items():
         monkeypatch.setenv(name, value)
+    monkeypatch.setitem(sys.modules, "news_reader_google_access", None)
     assert main([]) == 2
     assert "not installed" in capsys.readouterr().err
 
 
-def test_real_google_exchange_is_used_when_installed(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def _fake_package(monkeypatch: pytest.MonkeyPatch, from_env: Any) -> None:
     import sys
     import types
 
     module = types.ModuleType("news_reader_google_access")
     module.GoogleAccessExchange = type(  # type: ignore[attr-defined]
-        "GoogleAccessExchange", (), {"from_env": staticmethod(lambda: FakeGoogle())}
+        "GoogleAccessExchange", (), {"from_env": staticmethod(from_env)}
     )
+    module.GoogleAccessError = type("GoogleAccessError", (Exception,), {})  # type: ignore[attr-defined]
+    module.GrantRevoked = type("GrantRevoked", (module.GoogleAccessError,), {})  # type: ignore[attr-defined]
+    module.GoogleUnavailable = type("GoogleUnavailable", (module.GoogleAccessError,), {})  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "news_reader_google_access", module)
+
+
+def test_real_google_exchange_is_used_when_installed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake_package(monkeypatch, lambda: FakeGoogle())
     store = FakeStore()
     assert main(["run"], ENV, storage_factory=factory(store)) == 0
+
+
+def test_missing_exchange_variables_exit_two(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refuse() -> None:
+        raise SettingsError(["GOOGLE_CLIENT_ID"])
+
+    _fake_package(monkeypatch, refuse)
+    assert main(["run"], ENV, storage_factory=factory(FakeStore())) == 2
+    assert "GOOGLE_CLIENT_ID" in capsys.readouterr().err
 
 
 def test_python_dash_m_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:

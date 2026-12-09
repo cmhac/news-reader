@@ -96,9 +96,9 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 - [x] T035 [P] Write `README.md` for the package: what is kept, what never is, commands, variable names, how detection decides, how to read the run log
 - [ ] T036 [P] Add the Gmail cron service block to `render.yaml` (`*/10 * * * *`, `uv run gmail-newsletters run`, variable names only, no values) following spec 014's conventions; if 014's block is not on this branch yet, add it in the way `render.yaml` already does for other services and note the follow-up in the pull request
 - [x] T037 [P] Write `docs`-style runbook `specs/016-gmail-newsletter-ingest/quickstart.md` additions for Render secrets set by hand (names only)
-- [ ] T038 Wire the real token exchange from spec 015 into `runner.py` behind the `GoogleAccess` protocol (blocked until 015's package exists; until then the CLI refuses to run without it with a clear message naming 015)
-- [ ] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate coverage` and `pnpm gate diff-coverage`; fix everything; confirm the coverage floor is 100/100/90 for `newsletters`
-- [ ] T040 Run `pnpm gate secrets` and grep the diff and fixtures for tokens, real addresses and real subjects; fixtures use `example.com` addresses and invented text only
+- [x] T038 (adapter built and tested with a faked package; real package joins in T042) Wire the real token exchange from spec 015 into `runner.py` behind the `GoogleAccess` protocol (blocked until 015's package exists; until then the CLI refuses to run without it with a clear message naming 015)
+- [x] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate coverage` and `pnpm gate diff-coverage`; fix everything; confirm the coverage floor is 100/100/90 for `newsletters`
+- [x] T040 Run `pnpm gate secrets` and grep the diff and fixtures for tokens, real addresses and real subjects; fixtures use `example.com` addresses and invented text only
 
 ## Dependencies
 
@@ -112,3 +112,8 @@ Setup (T001 to T006) → Foundational (T007 to T011) → US2 (T012 to T015) → 
 ## Implementation strategy
 
 MVP is Phases 1 to 4 with the CLI's `run` and `senders approve` (T032, T033): enough for Chris's first real run once 013 and 015 are merged. US3 and US4 make it correct beyond day one.
+
+## Phase 9: Convergence
+
+- [ ] T041 After spec 013 (PR 20) is merged to main: merge main in (never rebase) and run the integration test from T031 against the local Supabase stack per FR-009 (missing)
+- [ ] T042 After specs 014 and 015 are merged to main: add the Gmail cron service block to `render.yaml` following 014's block shape, and add `news-reader-google-access` to this package's dependencies and workspace sources, with `uv.lock`, so the Render build installs the token exchange per T036, T038 (partial)

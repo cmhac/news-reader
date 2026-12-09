@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
 import logging
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 from news_reader_worker_core import RedactingFilter, SettingsError
 
 from .gmail import GmailClient, GoogleAccess
+from .google_adapter import ExchangeAdapter
 from .runner import run_pass
 from .senders import decide, list_senders
 from .settings import GmailSettings
@@ -36,10 +39,15 @@ def _parser() -> argparse.ArgumentParser:
 
 def _google() -> GoogleAccess | None:
     try:
-        from news_reader_google_access import GoogleAccessExchange  # type: ignore[import-not-found]
+        package: Any = importlib.import_module("news_reader_google_access")
     except ImportError:
         return None
-    return GoogleAccessExchange.from_env()  # type: ignore[no-any-return]
+    return ExchangeAdapter(
+        package.GoogleAccessExchange.from_env(),
+        package.GrantRevoked,
+        package.GoogleUnavailable,
+        package.GoogleAccessError,
+    )
 
 
 def main(
@@ -63,7 +71,11 @@ def main(
     make = storage_factory or (lambda s: GmailStorage(s.worker))
     if args.command == "senders":
         return asyncio.run(_senders(args, make(settings)))
-    access = google or _google()
+    try:
+        access = google or _google()
+    except SettingsError as error:
+        print(str(error), file=sys.stderr)
+        return 2
     if access is None:
         print(
             "the Google token exchange (spec 015, news_reader_google_access) is not installed",
