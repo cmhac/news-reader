@@ -175,3 +175,16 @@ async def test_two_overlapping_runs_never_fetch_a_feed_twice() -> None:
     assert sorted(fetcher.calls) == sorted([FEED_A, FEED_B])
     assert first.feeds_claimed + second.feeds_claimed == 2
     assert len(storage.items) == 3
+
+
+async def test_the_summary_never_holds_a_secret_a_url_path_or_the_contact() -> None:
+    storage, fetcher, _server, rest = world()
+    storage.rows[FEED_A].url = "https://a.example.test/private/path?token=abc123"
+    fetcher.results[FEED_A] = FetchFailure(
+        "HTTP 500 from a.example.test with SECRETKEY", http_status=500
+    )
+    report = await run_ingest(settings(), Selection(), storage=storage, fetcher=fetcher, rest=rest)
+    text = report.render()
+    assert "failed feed a.example.test: 500:" in text
+    for forbidden in ("SECRETKEY", "/private/path", "abc123", "ops@example.test"):
+        assert forbidden not in text

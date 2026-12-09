@@ -70,7 +70,7 @@ description: "Task list for the news scheduler cron jobs"
 - [x] T022 Update every place the repo says feeds are polled every 5 minutes to 10 (search `docs/`, `specs/` plan notes only where they describe the planned cadence for this pipeline, and `services/enrichment/README.md` wording "5 to 10 minutes"); the Claude Doc plan is edited by Chris's coordinator, note that in the PR description (FR-011)
 - [x] T023 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate deploy-config`, `pnpm gate secrets`; raise the coverage floor entry for `scheduler` as the ratchet requires
 - [x] T024 Run the quickstart's dry-run against a local Supabase stack with the seed loaded, record the output in the PR description
-- [ ] T025 Push, watch the PR's checks until they finish (watch-ci skill), fix failures
+- [x] T025 Push, watch the PR's checks until they finish (watch-ci skill), fix failures
 
 ## Dependencies and order
 
@@ -83,3 +83,7 @@ Setup, Foundational, then US1 (MVP), then US2 and US3 (independent of each other
 ## Implementation strategy
 
 MVP is US1 (the manual run). US2 adds the deployed shape, US3 sharpens the report. Stop after US1 if time is short: the Render blocks are small.
+
+## Phase 7: Convergence
+
+- [x] T026 Add a test in `services/scheduler/tests/test_scheduler_ingest.py` that runs an ingest with a failing feed whose URL carries a path and query, then asserts the rendered summary and stdout contain no `SUPABASE_SECRET_KEY` value, no URL path or query, and no contact address, per SC-006 and T021 (partial)
