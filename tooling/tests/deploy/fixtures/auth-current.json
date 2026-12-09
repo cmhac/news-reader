@@ -1,0 +1,9 @@
+{
+  "site_url": "http://localhost:3000",
+  "uri_allow_list": "",
+  "security_manual_linking_enabled": false,
+  "external_google_enabled": false,
+  "external_google_client_id": null,
+  "external_google_secret": null,
+  "jwt_exp": 3600
+}

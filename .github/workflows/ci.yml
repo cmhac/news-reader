@@ -184,6 +184,18 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm gate ci-run --scope deploy --base "$BASE"
+      # Render's blueprint validator needs no key, so it can live in CI (CI uses no secrets).
+      # The migration preview needs the dev credentials and lives in migration-preview.yml.
+      - name: Install the Render CLI (pinned, checksum verified)
+        if: github.event_name == 'pull_request'
+        run: |
+          curl -fsSL -o /tmp/render.zip https://github.com/render-oss/cli/releases/download/v2.42.0/cli_2.42.0_linux_amd64.zip
+          echo "c771959c2c1f113ea98d2c112f6518d674c304f62fd4bcb22ae3f60e984caab0  /tmp/render.zip" | sha256sum -c -
+          unzip -q /tmp/render.zip -d /tmp/render
+          sudo install "$(find /tmp/render -type f -perm -u+x | head -n 1)" /usr/local/bin/render
+      - name: Validate render.yaml (only when it changed)
+        if: github.event_name == 'pull_request'
+        run: pnpm gate deploy-dev render-validate --target dev --base "$BASE"
 
   # Phase 3 (native-shells feature) adds Android and Electron jobs here, and iOS on labeled PRs.
 

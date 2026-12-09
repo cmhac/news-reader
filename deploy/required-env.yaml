@@ -2,15 +2,15 @@
 # `pnpm gate deploy-config` checks this list against every .env.example and docs/setup/manual-setup.md.
 # After editing, run: pnpm gate deploy-config --write-docs
 variables:
-  - name: SUPABASE_ACCESS_TOKEN
+  - name: SUPABASE_ACCESS_TOKEN_DEV
     kind: secret
     consumers: [github-actions]
     store: github-actions
-    environments: [dev, prod]
+    environments: [dev]
     phase: 0
     example_in: []
-    where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens.'
-    failure_if_missing: Dev and prod migrations skip with a notice.
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only, with Database token access enabled (Supabase, Account, Access Tokens).'
+    failure_if_missing: A dev run that needs it fails and names it.
   - name: SUPABASE_DB_PASSWORD_DEV
     kind: secret
     consumers: [github-actions]
@@ -18,8 +18,35 @@ variables:
     environments: [dev]
     phase: 0
     example_in: []
-    where: 'GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database).'
-    failure_if_missing: Dev migrations skip with a notice.
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Optional: leave it unset when the dev token has database token access. The database password of news-reader-dev (Supabase, Project Settings, Database).'
+    failure_if_missing: Nothing; migrations then connect with the access token alone, and fail with the CLI error if that is not enabled.
+  - name: RENDER_API_KEY
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys.'
+    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed.
+  - name: GOOGLE_OAUTH_CLIENT_ID_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The client ID of the Google OAuth client used for dev sign-in (the same one entered in Supabase, Authentication, Providers, Google).'
+    failure_if_missing: A dev auth config run fails and names it.
+  - name: GOOGLE_OAUTH_CLIENT_SECRET_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client.'
+    failure_if_missing: A dev auth config run fails and names it.
   - name: VITE_SUPABASE_URL
     kind: config
     consumers: [client]
@@ -164,6 +191,15 @@ variables:
     example_in: []
     where: "GitHub repository, Settings, Secrets and variables, Actions. One prod deploy hook URL per line, from each prod worker's Render settings."
     failure_if_missing: The release skips the prod worker deploys.
+  - name: SUPABASE_ACCESS_TOKEN_PROD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [prod]
+    phase: 4
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the prod project only.'
+    failure_if_missing: The release skips prod migrations and every later prod step.
   - name: SUPABASE_DB_PASSWORD_PROD
     kind: secret
     consumers: [github-actions]

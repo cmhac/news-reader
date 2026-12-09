@@ -4,38 +4,15 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   countMigrations,
-  DEV_MIGRATE,
   formatPlan,
   main,
   PROD_HOOKS,
   PROD_MIGRATE,
   PROD_WEB,
-  planDevDeploy,
   planRelease,
 } from '../../src/deploy/plan.js';
 
 const ALL_PROD = [...new Set([...PROD_MIGRATE, ...PROD_HOOKS, ...PROD_WEB])];
-
-describe('planDevDeploy', () => {
-  it('skips and names the missing secrets, never values', () => {
-    expect(planDevDeploy([], 3).migrate).toEqual({
-      run: false,
-      reason: 'missing secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD_DEV',
-    });
-  });
-  it('skips when there are no migrations', () => {
-    expect(planDevDeploy(DEV_MIGRATE, 0).migrate).toEqual({
-      run: false,
-      reason: 'no migrations to apply',
-    });
-  });
-  it('runs with secrets and migrations', () => {
-    expect(planDevDeploy(DEV_MIGRATE, 2).migrate).toEqual({ run: true, reason: 'ok' });
-  });
-  it('never asks for a prod secret', () => {
-    expect(DEV_MIGRATE.join()).not.toMatch(/PROD/);
-  });
-});
 
 describe('planRelease', () => {
   it('skips every prod step when nothing is configured', () => {
@@ -96,12 +73,13 @@ describe('main', () => {
   const root = mkdtempSync(join(tmpdir(), 'plan-'));
   mkdirSync(join(root, 'supabase/migrations'), { recursive: true });
 
-  it('prints the dev plan to stdout', async () => {
+  it('refuses the dev workflow, which now uses deploy-dev', async () => {
+    await expect(main(['--workflow', 'deploy-dev'], root)).rejects.toThrow(/uses `deploy-dev`/);
+  });
+  it('prints the release plan to stdout', async () => {
     const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    expect(await main(['--workflow', 'deploy-dev', '--present', DEV_MIGRATE.join(',')], root)).toBe(
-      0,
-    );
-    expect(write).toHaveBeenCalledWith('migrate=false\nmigrate_reason=no migrations to apply\n');
+    expect(await main(['--workflow', 'release', '--present', ''], root)).toBe(0);
+    expect(write).toHaveBeenCalled();
   });
   it('prints the release plan to the GitHub output file', async () => {
     const out = join(root, 'gh-output');

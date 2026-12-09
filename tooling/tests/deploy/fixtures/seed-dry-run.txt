@@ -1,0 +1,4 @@
+add       source nyt
+add       feed   https://example.com/sitemap.xml
+update    source wapo
+added 2, updated 1, unchanged 22

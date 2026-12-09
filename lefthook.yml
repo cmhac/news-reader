@@ -49,7 +49,7 @@ pre-commit:
         --fix "If a value was ever committed or pushed, tell Chris so it can be rotated."
         -- pnpm gate secrets --staged
     - name: deploy config
-      glob: '{render.yaml,supabase/**,deploy/**,docs/setup/**,**/*.env.example,.github/workflows/deploy-dev.yml,.github/workflows/release.yml,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{render.yaml,supabase/**,services/source-admin/seed/**,deploy/**,docs/setup/**,**/*.env.example,.github/workflows/deploy-dev.yml,.github/workflows/release.yml,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "Deploy config (env names, manual-setup page, render.yaml, Vercel, workflows)"
         --reproduce "pnpm gate deploy-config"

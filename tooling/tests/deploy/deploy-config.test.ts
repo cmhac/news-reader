@@ -8,6 +8,8 @@ import { parse, stringify } from 'yaml';
 import {
   checkAll,
   checkDevWorkflow,
+  checkPreviewWorkflow,
+  checkWorkflowSecrets,
   checkDocs,
   checkReleaseWorkflow,
   checkRender,
@@ -19,7 +21,7 @@ import {
   TABLE_START,
   writeDocs,
 } from '../../src/deploy/deploy-config.js';
-import type { RequiredVar } from '../../src/deploy/required-env.js';
+import { loadRequiredEnv, type RequiredVar } from '../../src/deploy/required-env.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (p: string): string => readFileSync(join(REPO, p), 'utf8');
@@ -210,6 +212,19 @@ describe('checkVercel', () => {
 });
 
 describe('workflow rules', () => {
+  const PREVIEW = read('.github/workflows/migration-preview.yml');
+  it('migration-preview.yml only previews', () => {
+    expect(checkPreviewWorkflow(PREVIEW)).toEqual([]);
+    expect(
+      checkPreviewWorkflow(PREVIEW.replace('pull_request:', 'pull_request_target:')).join(),
+    ).toMatch(/never pull_request_target/);
+    expect(
+      checkPreviewWorkflow(`${PREVIEW}\n      - run: supabase db push --yes\n`).join(),
+    ).toMatch(/never apply/);
+    expect(
+      checkPreviewWorkflow(PREVIEW.replace('contents: read', 'contents: write')).join(),
+    ).toMatch(/write/);
+  });
   it('accept the real workflows', () => {
     expect(checkDevWorkflow(DEV)).toEqual([]);
     expect(checkReleaseWorkflow(RELEASE)).toEqual([]);
@@ -245,11 +260,13 @@ describe('workflow rules', () => {
     it('refuses to print secrets or the environment', () => {
       const withRun = (script: string) =>
         run((d) => {
-          const step = d.jobs.migrate.steps[7];
+          const step = d.jobs.migrate.steps[3];
           step.run = script;
         });
-      expect(withRun('echo "$SUPABASE_ACCESS_TOKEN"')).toMatch(/prints SUPABASE_ACCESS_TOKEN/);
-      expect(withRun('printf %s ${SUPABASE_ACCESS_TOKEN}')).toMatch(/prints/);
+      expect(withRun('echo "$SUPABASE_ACCESS_TOKEN_DEV"')).toMatch(
+        /prints SUPABASE_ACCESS_TOKEN_DEV/,
+      );
+      expect(withRun('printf %s ${SUPABASE_ACCESS_TOKEN_DEV}')).toMatch(/prints/);
       expect(withRun('set -x\ntrue')).toMatch(/print the environment/);
       expect(withRun('printenv')).toMatch(/print the environment/);
       expect(withRun('a\nenv\nb')).toMatch(/print the environment/);
@@ -286,6 +303,22 @@ describe('workflow rules', () => {
       expect(run((d) => delete d.concurrency)).toMatch(/concurrency/);
       expect(run((d) => (d.concurrency['cancel-in-progress'] = true))).toMatch(/concurrency/);
       expect(run((d) => (d.concurrency = { 'cancel-in-progress': false }))).toMatch(/concurrency/);
+    });
+    it("allows this repo's own composite actions but not other local paths", () => {
+      expect(checkDevWorkflow(DEV).join()).not.toMatch(/must be pinned/);
+      const bad = edit(DEV, (d) => (d.jobs.changes.steps[1].uses = './somewhere/else'));
+      expect(checkDevWorkflow(bad).join()).toMatch(/must be pinned/);
+    });
+    it('lets the dev workflow use the Render API key but not prod hooks', () => {
+      expect(checkDevWorkflow(`${DEV}\n# RENDER_API_KEY\n`).join()).not.toMatch(/prod secret/);
+    });
+    it('requires every workflow secret to be declared as a github-actions secret', () => {
+      const vars = loadRequiredEnv(REPO).filter((v) => v.name !== 'RENDER_API_KEY');
+      expect(checkWorkflowSecrets('deploy-dev.yml', DEV, vars).join()).toMatch(
+        /RENDER_API_KEY is not declared/,
+      );
+      expect(checkWorkflowSecrets('deploy-dev.yml', DEV, loadRequiredEnv(REPO))).toEqual([]);
+      expect(checkWorkflowSecrets('x.yml', '${{ secrets.GITHUB_TOKEN }}', [])).toEqual([]);
     });
     it('never touches prod secrets', () => {
       for (const name of [

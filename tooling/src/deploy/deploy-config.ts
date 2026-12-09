@@ -137,7 +137,9 @@ export function checkVercel(clientJson: string, prodJson: string | null): string
 
 /* ---------- workflows ---------- */
 
-const PINNED = /^[\w.-]+\/[\w.-]+@(?:v\d+\.\d+\.\d+|[0-9a-f]{40})$/;
+/** Third-party actions need an exact version or commit; this repo's own composite actions are pinned by the commit itself. */
+const PINNED =
+  /^(?:[\w.-]+\/[\w.-]+@(?:v\d+\.\d+\.\d+|[0-9a-f]{40})|\.\/\.github\/actions\/[\w-]+)$/;
 const FORBIDDEN =
   /gh\s+pr\s+(?:merge|review)|\/merge\b|\/protection\b|actions\/secrets|--auto\b|--admin\b/;
 
@@ -190,6 +192,20 @@ export function checkWorkflowCommon(name: string, text: string, doc: Json): stri
   return p;
 }
 
+/** Every secret a workflow reads must be declared in required-env as a github-actions secret (FR-009). */
+export function checkWorkflowSecrets(name: string, text: string, vars: RequiredVar[]): string[] {
+  const declared = new Set(
+    vars.filter((v) => v.kind === 'secret' && v.store === 'github-actions').map((v) => v.name),
+  );
+  const used = [...text.matchAll(/secrets\.([A-Z][A-Z0-9_]*)/g)].map((m) => m[1] as string);
+  return [...new Set(used)]
+    .filter((n) => n !== 'GITHUB_TOKEN' && !declared.has(n))
+    .map(
+      (n) =>
+        `${name}: secret ${n} is not declared in deploy/required-env.yaml (store github-actions)`,
+    );
+}
+
 export function checkDevWorkflow(text: string): string[] {
   const doc = asObject(parse(text));
   const p = checkWorkflowCommon('deploy-dev.yml', text, doc);
@@ -202,7 +218,18 @@ export function checkDevWorkflow(text: string): string[] {
   const concurrency = asObject(doc.concurrency);
   if (!concurrency.group || concurrency['cancel-in-progress'] !== false)
     p.push('deploy-dev.yml: needs a concurrency group with cancel-in-progress: false');
-  if (/_PROD\b|VERCEL_|RENDER_/.test(text)) p.push('deploy-dev.yml: must not use any prod secret');
+  if (/_PROD\b|VERCEL_|RENDER_DEPLOY_HOOKS/.test(text))
+    p.push('deploy-dev.yml: must not use any prod secret');
+  return p;
+}
+
+export function checkPreviewWorkflow(text: string): string[] {
+  const doc = asObject(parse(text));
+  const p = checkWorkflowCommon('migration-preview.yml', text, doc);
+  if (Object.keys(asObject(doc.on)).join() !== 'pull_request')
+    p.push('migration-preview.yml: only pull_request may trigger it (never pull_request_target)');
+  if (/--no-dry-run|db push(?![^\n]*--dry-run)|--yes/.test(text.replace(/^\s*#.*$/gm, '')))
+    p.push('migration-preview.yml: must never apply anything');
   return p;
 }
 
@@ -268,6 +295,16 @@ export function checkAll(root = '.'): string[] {
   ] as const) {
     const text = read(root, `.github/workflows/${file}`);
     problems.push(...(text === null ? [`.github/workflows/${file} is missing`] : check(text)));
+  }
+  const preview = read(root, '.github/workflows/migration-preview.yml');
+  problems.push(
+    ...(preview === null
+      ? ['.github/workflows/migration-preview.yml is missing']
+      : checkPreviewWorkflow(preview)),
+  );
+  for (const file of ['deploy-dev.yml', 'release.yml', 'ci.yml', 'migration-preview.yml']) {
+    const text = read(root, `.github/workflows/${file}`);
+    if (text !== null) problems.push(...checkWorkflowSecrets(file, text, vars));
   }
   return problems;
 }
