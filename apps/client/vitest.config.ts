@@ -11,12 +11,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: [
-        'src/test-setup.ts',
-        'src/test-fakes.ts',
-        'src/**/*.test.{ts,tsx}',
-        'src/generated/**',
-      ],
+      exclude: ['src/test-setup.ts', 'src/**/*.test.{ts,tsx}', 'src/generated/**'],
       reporter: ['text-summary', 'json-summary', 'lcov'],
     },
   },
