@@ -21,12 +21,13 @@ from .interfaces import (
 )
 from .redact import redact
 from .settings import WorkerSettings
-from .storage import ClaimedTarget, StorageError, TargetUpdate
+from .storage import ClaimedTarget, StorageError, TargetUpdate, item_key
 
 __all__ = ["PostgrestStorage"]
 
 _FOLLOW_INTERVAL_SECONDS = 600
 _HOUR = timedelta(hours=1)
+_MAX_IN_LIST_CHARS = 4000
 
 
 def _iso(moment: datetime) -> str:
@@ -109,15 +110,54 @@ class PostgrestStorage:
             for row in rows
         ]
 
+    async def _existing_keys(self, items: Sequence[Item]) -> set[tuple[str, ...]]:
+        """Keys of items already stored. PostgREST cannot skip duplicates on the contract's partial
+        unique indexes in bulk (a duplicate fails the whole request with 409), so look them up first."""
+        quoted = [
+            '"' + item.root.external_id.replace("\\", "\\\\").replace('"', '\\"') + '"'
+            for item in items
+        ]
+        chunks: list[list[str]] = [[]]
+        size = 0
+        for value in quoted:
+            if size + len(value) > _MAX_IN_LIST_CHARS and chunks[-1]:
+                chunks.append([])
+                size = 0
+            chunks[-1].append(value)
+            size += len(value) + 1
+        found: set[tuple[str, ...]] = set()
+        for chunk in chunks:
+            rows = await self._send(
+                "GET",
+                "/items",
+                params={
+                    "select": "platform,source_id,owner_id,external_id",
+                    "external_id": f"in.({','.join(chunk)})",
+                },
+            )
+            for row in rows:
+                if row["platform"] == "news":
+                    found.add(("news", row["source_id"], row["external_id"]))
+                elif row["platform"] == "newsletter":
+                    found.add(("newsletter", row["owner_id"], row["external_id"]))
+                else:
+                    found.add(("bluesky", row["external_id"]))
+        return found
+
     async def insert_items(self, items: Sequence[Item]) -> int:
-        if not items:
+        unique = {item_key(item): item for item in items}
+        if not unique:
             return 0
-        bodies = [item.root.model_dump(mode="json", exclude_none=True) for item in items]
+        existing = await self._existing_keys(list(unique.values()))
+        fresh = [item for key, item in unique.items() if key not in existing]
+        if not fresh:
+            return 0
+        bodies = [item.root.model_dump(mode="json", exclude_none=True) for item in fresh]
         prefer = "resolution=ignore-duplicates,return=representation"
         stored = await self._send("POST", "/items", body=bodies, prefer=prefer, allow_conflict=True)
         if stored is not None:
             return len(stored)
-        # A conflict target the database could not skip in bulk: insert one at a time, ignoring repeats.
+        # Another worker stored one of them meanwhile: insert one at a time, ignoring repeats.
         added = 0
         for body in bodies:
             single = await self._send(

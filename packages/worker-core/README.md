@@ -8,21 +8,34 @@ the data contract (spec 007) and are frozen.
 ## Writing a worker
 
 ```python
-from news_reader_worker_core import FetchResult, FetchTarget, PoliteClient, Service, WorkerSettings, main
+from news_reader_worker_core import (
+    FetchResult,
+    FetchTarget,
+    PoliteClient,
+    Service,
+    WorkerSettings,
+    main,
+)
+
 
 class MyFetcher:
     def __init__(self, settings: WorkerSettings) -> None:
         self.http = PoliteClient(settings)
 
     async def fetch(self, target: FetchTarget) -> FetchResult:
-        response = await self.http.get(target)          # raises FetchFailure on HTTP problems
+        response = await self.http.get(target)  # raises FetchFailure on HTTP problems
         if response.not_modified:
             return FetchResult(not_modified=True, http_status=304)
-        return FetchResult(items=parse(response.body), etag=response.etag,
-                           last_modified=response.last_modified, http_status=response.status)
+        return FetchResult(
+            items=parse(response.body),
+            etag=response.etag,
+            last_modified=response.last_modified,
+            http_status=response.status,
+        )
+
 
 if __name__ == "__main__":
-    main(Service.news, MyFetcher)          # --once (default) or --loop
+    main(Service.news, MyFetcher)  # --once (default) or --loop
 ```
 
 Rules for fetchers: return raw items (never write to the database), use `PoliteClient`, and raise

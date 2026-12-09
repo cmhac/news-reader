@@ -9,11 +9,11 @@
 - **Alternatives**: `supabase-py` (extra dependency tree for little gain); `psycopg` direct (cleaner transactions, but pooling and IPv4 setup, and the claim function already gives atomicity); `asyncpg` (same).
 - **Consequence**: No multi-statement transactions. Each operation is idempotent instead: items insert ignores duplicates, feed updates are single PATCHes, and run records are written before and after.
 
-### D2. Item inserts ignore duplicates without naming a conflict target
+### D2. Items are looked up first, then inserted in bulk (changed after verification)
 
-- **Decision**: `POST /items` with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict` parameter.
-- **Rationale**: The uniqueness rules are partial unique indexes (news: source and external id; newsletter: owner and external id; Bluesky: external id). PostgREST cannot name a partial index as a conflict target, but plain `ON CONFLICT DO NOTHING` honours all of them. The representation returns only inserted rows, which gives the new-item count for free.
-- **Alternatives**: A new database function (a contract change, not allowed here); select-then-insert (race-prone).
+- **Decision**: Before inserting, `GET /items?external_id=in.(...)` (chunked to keep the URL short) finds the items already stored; only the rest are posted with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict`. If the bulk post still returns 409 (another worker stored one in between), the rows are posted one at a time and 409 is ignored.
+- **Rationale**: Verified against the local stack: with `ignore-duplicates` and no `on_conflict`, PostgREST does NOT skip rows that hit the contract's partial unique indexes; the whole request fails with 409 `23505`. It also cannot name a partial index as a conflict target. The lookup keeps steady-state polling to two requests per feed.
+- **Alternatives**: One request per item (too many requests); a database function that inserts and skips duplicates (cleaner and atomic, but it is a contract change; a candidate for a later contract-change feature).
 
 ### D3. Backoff
 
@@ -63,5 +63,5 @@
 
 ## Verified (T002, Dec 9 2026)
 
-- D2: could not be verified here. The documentation pages were rate-limited and the local Supabase stack (no `supabase` CLI) was not available. Whether PostgREST emits a plain `ON CONFLICT DO NOTHING` without `on_conflict` is therefore unconfirmed. The code does not depend on it: if the bulk insert returns 409 (a partial unique index not skipped), `PostgrestStorage.insert_items` retries one row at a time and ignores 409. The integration test `tests/test_integration.py` checks the behaviour as soon as the local stack is running.
-- The `items` insert uses the `Item` model's JSON dump with unset fields dropped; the column match is checked by the same integration test, not here.
+- D2: checked on the local Supabase stack (CLI 3.5.0, `supabase start` works in a cloud thread after `dockerd &`). A bulk `POST /items` with `Prefer: resolution=ignore-duplicates,return=representation` and one duplicate returned 409 `23505` for the whole request, so the original assumption was false and the lookup-first design above replaced it. `tests/test_integration.py` runs a pass twice against the stack and passes.
+- The `items` insert uses the `Item` model's JSON dump with unset fields dropped; the real stack accepted it (integration test).

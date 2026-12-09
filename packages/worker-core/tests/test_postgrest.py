@@ -106,37 +106,104 @@ async def test_claim_follows_maps_did_to_url() -> None:
     assert claimed[0].table == "bluesky_follows" and claimed[0].interval_seconds == 600
 
 
-async def test_insert_items_ignores_duplicates_without_conflict_target() -> None:
-    store, seen = make(lambda r: httpx.Response(201, json=[{"id": "x"}]))
+def items_handler(existing: list[dict[str, Any]], post_status: int = 201):  # type: ignore[no-untyped-def]
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=existing)
+        payload = body(request)
+        count = len(payload) if isinstance(payload, list) else 1
+        return httpx.Response(post_status, json=[{"id": str(i)} for i in range(count)])
+
+    return handler
+
+
+async def test_new_items_are_looked_up_then_inserted_in_bulk() -> None:
+    store, seen = make(items_handler([]))
+    assert await store.insert_items([item("1"), item("2"), item("1")]) == 2
+    lookup, insert = seen
+    assert lookup.url.path == "/rest/v1/items" and lookup.method == "GET"
+    assert lookup.url.params["external_id"] == 'in.("1","2")'
+    assert insert.method == "POST" and "on_conflict" not in str(insert.url)
+    assert insert.headers["prefer"] == "resolution=ignore-duplicates,return=representation"
+    assert [b["external_id"] for b in body(insert)] == ["1", "2"]
+    assert "id" not in body(insert)[0]
+
+
+async def test_items_already_stored_are_not_inserted() -> None:
+    existing = [{"platform": "news", "source_id": SOURCE, "owner_id": None, "external_id": "1"}]
+    store, seen = make(items_handler(existing))
     assert await store.insert_items([item("1"), item("2")]) == 1
-    request = seen[0]
-    assert request.url.path == "/rest/v1/items" and "on_conflict" not in str(request.url)
-    assert request.headers["prefer"] == "resolution=ignore-duplicates,return=representation"
-    assert [b["external_id"] for b in body(request)] == ["1", "2"]
-    assert "id" not in body(request)[0]
+    assert [b["external_id"] for b in body(seen[1])] == ["2"]
+    store, seen = make(items_handler(existing))
+    assert await store.insert_items([item("1")]) == 0
+    assert len(seen) == 1
 
 
-async def test_insert_items_nothing_to_do() -> None:
+async def test_existing_newsletter_and_bluesky_rows_are_recognised() -> None:
+    owner = "33333333-3333-4333-8333-333333333333"
+    store, _ = make(
+        items_handler(
+            [
+                {
+                    "platform": "newsletter",
+                    "source_id": None,
+                    "owner_id": owner,
+                    "external_id": "n",
+                },
+                {
+                    "platform": "bluesky",
+                    "source_id": None,
+                    "owner_id": None,
+                    "external_id": "at://x",
+                },
+            ]
+        )
+    )
+    keys = await store._existing_keys([item("n")])
+    assert keys == {("newsletter", owner, "n"), ("bluesky", "at://x")}
+
+
+async def test_nothing_to_insert() -> None:
     store, seen = make(lambda r: httpx.Response(500))
     assert await store.insert_items([]) == 0 and seen == []
 
 
-async def test_insert_items_falls_back_to_single_inserts_on_conflict() -> None:
+async def test_long_id_lists_are_chunked_and_quoted(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("news_reader_worker_core.postgrest._MAX_IN_LIST_CHARS", 100)
+    ids = ["a" * 40, "b" * 40, "c" * 40, 'q"b\\s']
+    store, seen = make(items_handler([]))
+    await store.insert_items([item(i) for i in ids])
+    lookups = [r.url.params["external_id"] for r in seen if r.method == "GET"]
+    assert lookups == [f'in.("{ids[0]}","{ids[1]}")', f'in.("{ids[2]}","q\\"b\\\\s")']
+
+
+async def test_a_single_id_longer_than_the_limit_still_gets_its_own_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("news_reader_worker_core.postgrest._MAX_IN_LIST_CHARS", 10)
+    store, seen = make(items_handler([]))
+    await store.insert_items([item("z" * 50)])
+    assert len([r for r in seen if r.method == "GET"]) == 1
+
+
+async def test_insert_falls_back_to_single_inserts_when_another_worker_won_the_race() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=[])
         payload = body(request)
-        if isinstance(payload, list):
-            return httpx.Response(409, json={"code": "23505"})
-        if payload["external_id"] == "dup":
+        if isinstance(payload, list) or payload["external_id"] == "dup":
             return httpx.Response(409, json={"code": "23505"})
         return httpx.Response(201, json=[{"id": "x"}])
 
     store, seen = make(handler)
     assert await store.insert_items([item("a"), item("dup"), item("b")]) == 2
-    assert len(seen) == 4
+    assert len([r for r in seen if r.method == "POST"]) == 4
 
 
-async def test_insert_fallback_counts_empty_representation_as_zero() -> None:
+async def test_fallback_counts_an_empty_representation_as_zero() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=[])
         return (
             httpx.Response(409) if isinstance(body(request), list) else httpx.Response(201, json=[])
         )

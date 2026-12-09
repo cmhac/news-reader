@@ -97,10 +97,16 @@ async def test_pass_against_the_local_stack() -> None:
             assert result.exit_code == 0 and result.summary.items_written == 1
             again = await http.get("/items", params={"external_id": "eq.it-1", "select": "id"})
             assert len(again.json()) == 1
+            await http.patch(
+                "/feeds", params={"id": f"eq.{feed['id']}"}, json={"next_poll_at": None}
+            )
+            second = await run_pass(Service.news, fetcher, storage, settings)
+            assert second.exit_code == 0 and second.summary.items_written == 0
+            assert second.summary.items_seen == 1
             runs: list[Any] = (
                 await http.get("/feed_runs", params={"feed_id": f"eq.{feed['id']}"})
             ).json()
-            assert runs and runs[0]["status"] == "success"
+            assert len(runs) == 2 and {r["status"] for r in runs} == {"success"}
         finally:
             await http.delete("/sources", params={"id": f"eq.{source['id']}"})
             await storage.close()
