@@ -103,6 +103,7 @@ jobs:
     permissions:
       contents: read
       issues: read # the recording check reads pull request comments
+      pull-requests: read # comments on a pull request are listed through its issue; GitHub answered 403 with issues alone
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
