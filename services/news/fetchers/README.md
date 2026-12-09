@@ -7,9 +7,9 @@ from news_reader_news_fetchers import FeedToFetch, run_batch
 
 result = await run_batch([FeedToFetch(id=..., url=..., kind="rss", etag=..., last_modified=...)])
 for outcome in result.outcomes:  # input order, one per feed
-    outcome.status               # success, not_modified, failed, skipped
-    outcome.feed_run_status()    # the contract's feed run status, or None when skipped
-    outcome.items                # raw news items (contract RawItem)
+    outcome.status  # success, not_modified, failed, skipped
+    outcome.feed_run_status()  # the contract's feed run status, or None when skipped
+    outcome.items  # raw news items (contract RawItem)
     outcome.etag, outcome.last_modified  # save for the next pass
 result.run_summary(items_written)  # contract RunSummary
 ```
@@ -30,7 +30,7 @@ Headline, plain-text summary (at most 1000 characters), link, optional image lin
 
 ## Configuration (names only)
 
-`NEWS_FETCH_USER_AGENT`, `NEWS_FETCH_CONCURRENCY`, `NEWS_FETCH_PER_HOST`, `NEWS_FETCH_BUDGET_SECONDS`, `NEWS_FETCH_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_BODY_BYTES`. None is a secret.
+`NEWS_FETCH_USER_AGENT`, `NEWS_FETCH_CONCURRENCY`, `NEWS_FETCH_PER_HOST`, `NEWS_FETCH_BUDGET_SECONDS`, `NEWS_FETCH_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_BODY_BYTES`, `NEWS_FETCH_PER_HOST_SPACING_SECONDS`, `NEWS_FETCH_CONNECT_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_RETRIES`, `NEWS_FETCH_RETRY_AFTER_CEILING_SECONDS`, `NEWS_FETCH_MAX_REDIRECTS`. None is a secret.
 
 ## For the scheduler
 

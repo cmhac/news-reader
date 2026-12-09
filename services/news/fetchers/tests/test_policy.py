@@ -56,3 +56,22 @@ def test_invalid_values_name_only_the_variable(name: str, value: str) -> None:
 def test_user_agent_must_not_be_blank_or_browser_like() -> None:
     with pytest.raises(ValueError, match="NEWS_FETCH_USER_AGENT"):
         FetchPolicy.from_env({"NEWS_FETCH_USER_AGENT": "Mozilla/5.0 (X11) Chrome/120"})
+
+
+def test_every_limit_has_an_environment_override() -> None:
+    p = FetchPolicy.from_env(
+        {
+            "NEWS_FETCH_PER_HOST_SPACING_SECONDS": "0.5",
+            "NEWS_FETCH_CONNECT_TIMEOUT_SECONDS": "3",
+            "NEWS_FETCH_MAX_RETRIES": "0",
+            "NEWS_FETCH_RETRY_AFTER_CEILING_SECONDS": "10",
+            "NEWS_FETCH_MAX_REDIRECTS": "2",
+        }
+    )
+    assert (p.per_host_spacing_s, p.connect_timeout_s, p.max_retries) == (0.5, 3.0, 0)
+    assert (p.retry_after_ceiling_s, p.max_redirects) == (10.0, 2)
+
+
+def test_retry_override_below_zero_is_rejected() -> None:
+    with pytest.raises(ValueError, match="NEWS_FETCH_MAX_RETRIES"):
+        FetchPolicy.from_env({"NEWS_FETCH_MAX_RETRIES": "-1"})

@@ -19,4 +19,4 @@ async def run_batch(
 
 Guarantees: `run_batch` never raises for a per-feed failure; returns outcomes in input order; honours cancellation by returning what it has; sends no cookies or credentials; every returned item validates as a contract raw news item.
 
-Environment variables (names only): `NEWS_FETCH_USER_AGENT`, `NEWS_FETCH_CONCURRENCY`, `NEWS_FETCH_PER_HOST`, `NEWS_FETCH_BUDGET_SECONDS`, `NEWS_FETCH_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_BODY_BYTES`.
+Environment variables (names only): `NEWS_FETCH_USER_AGENT`, `NEWS_FETCH_CONCURRENCY`, `NEWS_FETCH_PER_HOST`, `NEWS_FETCH_BUDGET_SECONDS`, `NEWS_FETCH_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_BODY_BYTES`, `NEWS_FETCH_PER_HOST_SPACING_SECONDS`, `NEWS_FETCH_CONNECT_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_RETRIES`, `NEWS_FETCH_RETRY_AFTER_CEILING_SECONDS`, `NEWS_FETCH_MAX_REDIRECTS`.

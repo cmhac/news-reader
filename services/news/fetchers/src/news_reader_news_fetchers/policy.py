@@ -53,6 +53,11 @@ class FetchPolicy:
             ("NEWS_FETCH_BUDGET_SECONDS", "batch_budget_s", float, 1),
             ("NEWS_FETCH_TIMEOUT_SECONDS", "total_timeout_s", float, 1),
             ("NEWS_FETCH_MAX_BODY_BYTES", "max_body_bytes", int, 1024),
+            ("NEWS_FETCH_PER_HOST_SPACING_SECONDS", "per_host_spacing_s", float, 0),
+            ("NEWS_FETCH_CONNECT_TIMEOUT_SECONDS", "connect_timeout_s", float, 1),
+            ("NEWS_FETCH_MAX_RETRIES", "max_retries", int, 0),
+            ("NEWS_FETCH_RETRY_AFTER_CEILING_SECONDS", "retry_after_ceiling_s", float, 0),
+            ("NEWS_FETCH_MAX_REDIRECTS", "max_redirects", int, 0),
         ):
             value = _number(source, name, kind, low)
             if value is not None:

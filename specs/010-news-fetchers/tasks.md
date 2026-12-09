@@ -95,3 +95,8 @@ Built before Story 1 because both adapters sit on it.
 ## Implementation strategy
 
 MVP is Phases 1 to 4: a fetcher per feed kind that returns valid items politely. Then messy-feed hardening, the batch runner, and failure classes. Every checkpoint leaves the tests and gates green, so the branch can be pushed at any point.
+
+## Phase 9: Convergence
+
+- [x] T039 Make every FR-022 limit overridable by an environment variable (per-host spacing, retries, Retry-After ceiling, connect timeout, redirects were missing), with tests in `services/news/fetchers/tests/test_policy.py`, per FR-022 (partial)
+- [x] T040 Document the full list of `NEWS_FETCH_*` names in `services/news/fetchers/README.md` and `specs/010-news-fetchers/contracts/package-api.md`, per FR-022 (partial)
