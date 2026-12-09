@@ -12,7 +12,7 @@ A one-shot Python batch worker, `services/enrichment`, that claims a bounded bat
 
 **Language/Version**: Python 3.11+
 
-**Primary Dependencies**: `httpx` (async HTTP, PostgREST calls), `selectolax` is rejected in favour of the standard library `html.parser` (no new native dependency; the head of the page only); `urllib.robotparser` for robots rules; worker-core interfaces (`RunLogger`, `ErrorHandler`, `Service`) and `news_reader_contracts` models
+**Primary Dependencies**: `httpx` (async HTTP, PostgREST calls); the standard library `html.parser` for the page head and `urllib.robotparser` for robots rules; worker-core interfaces (`RunLogger`, `ErrorHandler`, `Service`) and `news_reader_contracts` models
 
 **Storage**: Supabase Postgres, only existing tables (`enrichment_queue`, `items`) through PostgREST with the service key from environment variables
 
@@ -69,6 +69,7 @@ services/enrichment/
 ├── src/news_reader_enrichment/
 │   ├── __init__.py
 │   ├── config.py             # env settings, defaults
+│   ├── types.py              # Preview, Entry, Outcome, RunReport, fetch errors
 │   ├── extract.py            # HTML head -> Preview(description, image_url)
 │   ├── robots.py             # robots.txt fetch/cache/check
 │   ├── throttle.py           # per-domain spacing (in-run clock)
