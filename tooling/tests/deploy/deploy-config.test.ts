@@ -264,8 +264,10 @@ describe('workflow rules', () => {
           const step = d.jobs.migrate.steps[3];
           step.run = script;
         });
-      expect(withRun('echo "$SUPABASE_ACCESS_TOKEN"')).toMatch(/prints SUPABASE_ACCESS_TOKEN/);
-      expect(withRun('printf %s ${SUPABASE_ACCESS_TOKEN}')).toMatch(/prints/);
+      expect(withRun('echo "$SUPABASE_ACCESS_TOKEN_DEV"')).toMatch(
+        /prints SUPABASE_ACCESS_TOKEN_DEV/,
+      );
+      expect(withRun('printf %s ${SUPABASE_ACCESS_TOKEN_DEV}')).toMatch(/prints/);
       expect(withRun('set -x\ntrue')).toMatch(/print the environment/);
       expect(withRun('printenv')).toMatch(/print the environment/);
       expect(withRun('a\nenv\nb')).toMatch(/print the environment/);

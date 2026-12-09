@@ -7,7 +7,7 @@ export interface Decision {
 }
 
 export const PROD_MIGRATE = [
-  'SUPABASE_ACCESS_TOKEN',
+  'SUPABASE_ACCESS_TOKEN_PROD',
   'SUPABASE_DB_PASSWORD_PROD',
   'SUPABASE_PROJECT_REF_PROD',
 ];

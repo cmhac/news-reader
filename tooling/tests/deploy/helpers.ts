@@ -49,6 +49,6 @@ export const FAKE_PASSWORD = 'pw-not-a-real-password-123';
 export const FAKE_TOKEN = 'tok-not-a-real-token-456';
 /** Fake values for the two migration secrets, keyed by their GitHub secret names. */
 export const SECRETS: Record<string, string> = Object.fromEntries([
-  ['SUPABASE_ACCESS_TOKEN', FAKE_TOKEN],
+  ['SUPABASE_ACCESS_TOKEN_DEV', FAKE_TOKEN],
   ['SUPABASE_DB_PASSWORD_DEV', FAKE_PASSWORD],
 ]);

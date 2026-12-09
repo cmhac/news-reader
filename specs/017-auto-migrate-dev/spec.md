@@ -34,7 +34,7 @@ Chris merges a pull request that adds a migration. Without anyone running a comm
 
 **Why this priority**: This is the whole point; today migrations are applied by hand, and the existing workflow has never actually applied anything.
 
-**Independent Test**: With the two secrets set, merge (or manually start the workflow for) a commit on main that adds a harmless migration, then read the dev database's migration history and the run summary. The migration is listed once, and the summary says which migrations were applied.
+**Independent Test**: With the secrets set, merge (or manually start the workflow for) a commit on main that adds a harmless migration, then read the dev database's migration history and the run summary. The migration is listed once, and the summary says which migrations were applied.
 
 **Acceptance Scenarios**:
 
@@ -199,7 +199,7 @@ The site URL, the allowed redirect URLs and the Google sign-in provider for dev 
 - The dev project is news-reader-dev (reference qsbqhqliqrcvonscupyd). Its reference is an identifier, not a secret, and stays in the workflow.
 - The dev database has an empty migration history today (verified Dec 9); the first run applies all seven existing migrations.
 - Spec 004's deploy workflow and its planning gate are the starting point; this feature changes them rather than adding a parallel workflow.
-- The two secrets are `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD_DEV`, already listed in the setup guide and the required-environment list.
+- The secrets are named per environment so prod can have its own (Chris, Dec 9): `SUPABASE_ACCESS_TOKEN_DEV` is a token scoped to the dev project only. The dev database password `SUPABASE_DB_PASSWORD_DEV` is optional: when the token has Supabase's "database token access" the CLI can connect with the token alone (first real run proves it); the password is only a fallback.
 - Auth settings live in `supabase/config.jsonc` (the Supabase CLI 3.5 replaced `config.toml`); the plan confirms how that file is pushed to a hosted project.
 - Nothing here runs the pgTAP tests or local-database checks again; those stay in CI's database scope.
 - The pull request preview (FR-007) covers migrations only; a preview for blueprint, seed and auth changes is a later addition.

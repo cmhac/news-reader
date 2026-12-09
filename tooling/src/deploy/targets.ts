@@ -1,6 +1,9 @@
 export interface Target {
   name: string;
   projectRef: string;
+  /** The scoped Supabase access token for this environment. */
+  accessTokenSecret: string;
+  /** Optional: only used when token-only database access is not available. */
   dbPasswordSecret: string;
   googleIdSecret: string;
   googleSecretSecret: string;
@@ -12,6 +15,7 @@ const TARGETS: Record<string, Target> = {
     name: 'dev',
     // An identifier, not a secret: the dev project news-reader-dev.
     projectRef: 'qsbqhqliqrcvonscupyd',
+    accessTokenSecret: 'SUPABASE_ACCESS_TOKEN_DEV',
     dbPasswordSecret: 'SUPABASE_DB_PASSWORD_DEV',
     googleIdSecret: 'GOOGLE_OAUTH_CLIENT_ID_DEV',
     googleSecretSecret: 'GOOGLE_OAUTH_CLIENT_SECRET_DEV',

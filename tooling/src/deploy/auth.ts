@@ -78,13 +78,13 @@ export async function auth(
   t: Target,
   configPath = 'supabase/config.jsonc',
 ): Promise<Result> {
-  const token = ctx.env.SUPABASE_ACCESS_TOKEN;
+  const token = ctx.env[t.accessTokenSecret];
   if (!token) {
     return failed(
       'Auth config',
       t.name,
-      'missing secrets: SUPABASE_ACCESS_TOKEN',
-      'set SUPABASE_ACCESS_TOKEN in GitHub, Settings, Secrets and variables, Actions, then re-run',
+      `missing secrets: ${t.accessTokenSecret}`,
+      `set ${t.accessTokenSecret} in GitHub, Settings, Secrets and variables, Actions, then re-run`,
     );
   }
   mask(ctx, token);
@@ -137,7 +137,7 @@ export async function auth(
       'Auth config',
       t.name,
       redact(errText(e), ctx.masked),
-      'check SUPABASE_ACCESS_TOKEN, then re-run (re-running is safe)',
+      `check ${t.accessTokenSecret}, then re-run (re-running is safe)`,
     );
   }
 }

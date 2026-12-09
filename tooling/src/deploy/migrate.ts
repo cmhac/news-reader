@@ -10,15 +10,20 @@ const MISMATCH =
 export const MISMATCH_FIX =
   "dev's migration history and the repository disagree. Do not edit applied migrations: add a new one with a newer timestamp. Never repair or reset dev's history from CI; ask Chris.";
 
-export const NEEDED = ['SUPABASE_ACCESS_TOKEN'];
-
 /** The login the Supabase CLI reads from its environment (value passed through, never printed). */
-function cliEnv(ctx: Ctx): Record<string, string> {
-  return Object.fromEntries(NEEDED.map((name) => [name, ctx.env[name] ?? '']));
+function cliEnv(ctx: Ctx, t: Target): Record<string, string> {
+  return Object.fromEntries([['SUPABASE_ACCESS_TOKEN', ctx.env[t.accessTokenSecret] as string]]);
 }
 
+/** The password is optional: without it the CLI authenticates to Postgres with the access token (database token access). */
 export function pushArgs(t: Target, password: string, extra: string[]): string[] {
-  return ['db', 'push', `--remote=${t.projectRef}`, '--password', password, ...extra];
+  return [
+    'db',
+    'push',
+    `--remote=${t.projectRef}`,
+    ...(password ? ['--password', password] : []),
+    ...extra,
+  ];
 }
 
 export interface DryRun {
@@ -33,7 +38,8 @@ export interface DryRun {
 export function dryRun(ctx: Ctx, t: Target): DryRun {
   const password = ctx.env[t.dbPasswordSecret] ?? '';
   mask(ctx, password);
-  const r = ctx.run('supabase', pushArgs(t, password, ['--dry-run']), cliEnv(ctx));
+  mask(ctx, ctx.env[t.accessTokenSecret]);
+  const r = ctx.run('supabase', pushArgs(t, password, ['--dry-run']), cliEnv(ctx, t));
   const text = `${r.stdout}\n${r.stderr}`;
   const pending = [...new Set([...text.matchAll(VERSION)].map((m) => m[0]))];
   if (r.code !== 0) {
@@ -53,7 +59,7 @@ export function dryRun(ctx: Ctx, t: Target): DryRun {
 }
 
 export function migrate(ctx: Ctx, t: Target): Result {
-  const gone = missingSecrets(ctx.env, [...NEEDED, t.dbPasswordSecret]);
+  const gone = missingSecrets(ctx.env, [t.accessTokenSecret]);
   if (gone.length) {
     return failed(
       'Migrations',
@@ -74,8 +80,8 @@ export function migrate(ctx: Ctx, t: Target): Result {
   }
   if (dry.upToDate)
     return upToDate('Migrations', t.name, ['dev has every migration in the repository']);
-  const password = ctx.env[t.dbPasswordSecret] as string;
-  const r = ctx.run('supabase', pushArgs(t, password, ['--yes']), cliEnv(ctx));
+  const password = ctx.env[t.dbPasswordSecret] ?? '';
+  const r = ctx.run('supabase', pushArgs(t, password, ['--yes']), cliEnv(ctx, t));
   if (r.code !== 0) {
     return failed(
       'Migrations',

@@ -27,7 +27,7 @@ export function preview(ctx: Ctx, t: Target, input: PreviewInput): Result {
       'pull request from a fork has no access to secrets',
     );
   }
-  const gone = missingSecrets(ctx.env, ['SUPABASE_ACCESS_TOKEN', t.dbPasswordSecret]);
+  const gone = missingSecrets(ctx.env, [t.accessTokenSecret]);
   if (gone.length) {
     return skipped('Migration preview', t.name, `secrets not available: ${gone.join(', ')}`);
   }

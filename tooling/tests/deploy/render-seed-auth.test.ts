@@ -115,7 +115,7 @@ describe('seed', () => {
   const keys = () => ({ status: 200, text: fx('seed-keys.json') });
   it('fails naming the token, writes nothing', async () => {
     const { ctx, calls } = fakeCtx({});
-    expect((await seed(ctx, t)).reason).toBe('missing secrets: SUPABASE_ACCESS_TOKEN');
+    expect((await seed(ctx, t)).reason).toBe('missing secrets: SUPABASE_ACCESS_TOKEN_DEV');
     expect(calls).toEqual([]);
   });
   it('stops when the seed file is invalid, before any key is fetched', async () => {
@@ -359,7 +359,7 @@ describe('auth', () => {
   });
   it('fails naming missing secrets and never calls the API', async () => {
     expect((await auth(fakeCtx({}).ctx, t, cfg)).reason).toBe(
-      'missing secrets: SUPABASE_ACCESS_TOKEN',
+      'missing secrets: SUPABASE_ACCESS_TOKEN_DEV',
     );
     const { ctx, https } = fakeCtx(SECRETS);
     const r = await auth(ctx, t, cfg);

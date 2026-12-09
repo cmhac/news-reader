@@ -16,8 +16,8 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | secret | github-actions | dev, prod | GitHub repository, Settings, Secrets and variables, Actions. Create the personal access token in Supabase, Account, Access Tokens. | A dev run that needs it fails and names it; prod steps skip with a notice. |
-| `SUPABASE_DB_PASSWORD_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-dev (Supabase, Project Settings, Database). | A dev migration run fails and names it. |
+| `SUPABASE_ACCESS_TOKEN_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only, with Database token access enabled (Supabase, Account, Access Tokens). | A dev run that needs it fails and names it. |
+| `SUPABASE_DB_PASSWORD_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Optional: leave it unset when the dev token has database token access. The database password of news-reader-dev (Supabase, Project Settings, Database). | Nothing; migrations then connect with the access token alone, and fail with the CLI error if that is not enabled. |
 | `VITE_SUPABASE_URL` | config | vercel | dev, prod | Vercel project, Settings, Environment Variables. Public project URL from Supabase, Project Settings, API. | The client cannot reach its database. |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | config | vercel | dev, prod | Vercel project, Settings, Environment Variables. Publishable key from Supabase, Project Settings, API Keys. | The client cannot reach its database. |
 
@@ -52,6 +52,7 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
 | `RENDER_DEPLOY_HOOKS_PROD` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. One prod deploy hook URL per line, from each prod worker's Render settings. | The release skips the prod worker deploys. |
+| `SUPABASE_ACCESS_TOKEN_PROD` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the prod project only. | The release skips prod migrations and every later prod step. |
 | `SUPABASE_DB_PASSWORD_PROD` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. The database password of news-reader-prod. | The release skips prod migrations and every later prod step. |
 | `SUPABASE_PROJECT_REF_PROD` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. The prod project reference from Supabase, Project Settings, General. | The release skips prod migrations and every later prod step. |
 | `VERCEL_TOKEN` | secret | github-actions | prod | GitHub repository, Settings, Secrets and variables, Actions. Create the token in Vercel, Account Settings, Tokens. | The release skips the prod web app. |
@@ -67,16 +68,18 @@ Merging to `main` brings the dev environment in line with the repository, by its
 
 | Automation | Runs when this changes | What it does | Secrets it needs |
 | --- | --- | --- | --- |
-| Migrations | `supabase/migrations/**` | `supabase db push` to the dev project. Never repairs or resets history. | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_DEV` |
+| Migrations | `supabase/migrations/**` | `supabase db push` to the dev project. Never repairs or resets history. | `SUPABASE_ACCESS_TOKEN_DEV` (and `SUPABASE_DB_PASSWORD_DEV` only as a fallback) |
 | Render | `render.yaml` | Render's own Auto Sync deploys the blueprint. The workflow reports what it did and which variables are still unset. | `RENDER_API_KEY` |
-| Source seed | `services/source-admin/seed/**` | Adds and updates sources after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN` |
-| Auth settings | `supabase/config.jsonc` | Sends only the keys under `remotes.dev.auth` to the dev project's auth settings. | `SUPABASE_ACCESS_TOKEN`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
+| Source seed | `services/source-admin/seed/**` | Adds and updates sources after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN_DEV` |
+| Auth settings | `supabase/config.jsonc` | Sends only the keys under `remotes.dev.auth` to the dev project's auth settings. | `SUPABASE_ACCESS_TOKEN_DEV`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
 
 A missing secret fails the run and names it. Each run ends with a summary per automation in the run's Summary tab.
 
 One-time setup:
 
-1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): the five names above. `SUPABASE_ACCESS_TOKEN` is a personal access token from Supabase, Account, Access Tokens. The two Google values are the client ID and secret of the OAuth client from the spec 015 runbook.
+1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): the four names above (`SUPABASE_DB_PASSWORD_DEV` is only a fallback if token-only database access does not work). `SUPABASE_ACCESS_TOKEN_DEV` is a personal access token from Supabase, Account, Access Tokens. The two Google values are the client ID and secret of the OAuth client from the spec 015 runbook.
+
+   The dev token must be scoped to the dev project only, with at least: Database token access (Read only, per [Supabase's docs](https://supabase.com/docs/guides/platform/database-token-access)), Migrations (Read and write), API key secrets (Read, the seed sync fetches the service key at run time), and Auth configuration (Read and write). Token-only database access also needs, once, in the dev project: Database Settings, SSL enforcement on, then Database access, Token access on (the Management API says it is unavailable until SSL enforcement is on). If the first migration run fails to connect, set `SUPABASE_DB_PASSWORD_DEV` as the fallback.
 2. **Render blueprint link** (once, in the Render dashboard, by you; agents do not create it): New, Blueprint, pick `cmhac/news-reader`, branch `main`, path `render.yaml`, **Auto Sync on**. Approve the first sync. Secrets marked `sync: false` are entered by hand on each service.
 3. **Check it works**: Actions, Deploy dev, Run workflow. Expect migrations applied (or up to date), the seed imported, auth settings applied and a Render report. Run it again: every automation should say "up to date" (the auth run re-sends the Google secret, which Supabase never returns).
 4. **Optional**: add the check "Migration preview" to the `main` ruleset's required checks, so a pull request whose migrations would not apply cannot merge. It always starts and skips itself when no migration changed or when the pull request comes from a fork.

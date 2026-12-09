@@ -33,6 +33,6 @@ jobs:
         env:
           BASE: origin/${{ github.base_ref }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'true' || '' }}
-          SUPABASE_ACCESS_TOKEN: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_ACCESS_TOKEN || '' }}
+          SUPABASE_ACCESS_TOKEN_DEV: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_ACCESS_TOKEN_DEV || '' }}
           SUPABASE_DB_PASSWORD_DEV: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_DB_PASSWORD_DEV || '' }}
         run: pnpm gate deploy-dev preview --target dev --base "$BASE" ${SAME_REPO:+--same-repo}

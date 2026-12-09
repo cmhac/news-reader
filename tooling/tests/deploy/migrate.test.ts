@@ -5,7 +5,7 @@ import { dryRun, migrate, pushArgs } from '../../src/deploy/migrate.js';
 import { preview } from '../../src/deploy/preview.js';
 import { renderResult } from '../../src/deploy/summary.js';
 import { target } from '../../src/deploy/targets.js';
-import { FAKE_PASSWORD, fakeCtx, SECRETS } from './helpers.js';
+import { FAKE_PASSWORD, FAKE_TOKEN, fakeCtx, SECRETS } from './helpers.js';
 
 const fx = (n: string) => readFileSync(join(import.meta.dirname, 'fixtures', n), 'utf8');
 const t = target('dev');
@@ -16,7 +16,7 @@ describe('migrate', () => {
     const { ctx, calls } = fakeCtx({});
     const r = migrate(ctx, t);
     expect(r.status).toBe('failed');
-    expect(r.reason).toBe('missing secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD_DEV');
+    expect(r.reason).toBe('missing secrets: SUPABASE_ACCESS_TOKEN_DEV');
     expect(calls).toEqual([]);
   });
   it('applies pending migrations with explicit flags and masks the password', () => {
@@ -34,6 +34,16 @@ describe('migrate', () => {
     expect(push.args.join(' ')).not.toMatch(/include-all|repair|reset/);
     expect(masks).toContain(FAKE_PASSWORD);
     expect(() => renderResult(r, ctx.masked)).not.toThrow();
+  });
+  it('uses the access token alone when no database password is set', () => {
+    const tokenOnly = { ...SECRETS };
+    delete tokenOnly['SUPABASE_DB_PASSWORD_DEV'];
+    const { ctx, calls } = fakeCtx(tokenOnly, [
+      (c) => (isDry(c) ? { stdout: fx('db-push-pending.txt') } : undefined),
+    ]);
+    expect(migrate(ctx, t).status).toBe('applied');
+    expect(calls.every((c) => !c.args.includes('--password'))).toBe(true);
+    expect(calls[0]!.env).toEqual({ SUPABASE_ACCESS_TOKEN: FAKE_TOKEN });
   });
   it('reports up to date without pushing, and is repeatable', () => {
     const { ctx, calls } = fakeCtx(SECRETS, [() => ({ stdout: fx('db-push-up-to-date.txt') })]);
@@ -104,7 +114,7 @@ describe('preview', () => {
       ...same,
     });
     expect(r.status).toBe('skipped');
-    expect(r.reason).toMatch(/SUPABASE_ACCESS_TOKEN/);
+    expect(r.reason).toMatch(/SUPABASE_ACCESS_TOKEN_DEV/);
     expect(calls).toEqual([]);
   });
   it('lists an added migration as pending and only ever dry-runs', () => {

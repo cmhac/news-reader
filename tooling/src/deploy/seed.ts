@@ -14,7 +14,7 @@ async function serviceKey(ctx: Ctx, t: Target): Promise<string> {
     `https://api.supabase.com/v1/projects/${t.projectRef}/api-keys?reveal=true`,
     {
       headers: {
-        Authorization: `Bearer ${ctx.env.SUPABASE_ACCESS_TOKEN as string}`,
+        Authorization: `Bearer ${ctx.env[t.accessTokenSecret] as string}`,
         Accept: 'application/json',
       },
     },
@@ -30,13 +30,13 @@ async function serviceKey(ctx: Ctx, t: Target): Promise<string> {
 }
 
 export async function seed(ctx: Ctx, t: Target): Promise<Result> {
-  const gone = missingSecrets(ctx.env, ['SUPABASE_ACCESS_TOKEN']);
+  const gone = missingSecrets(ctx.env, [t.accessTokenSecret]);
   if (gone.length) {
     return failed(
       'Source seed',
       t.name,
       `missing secrets: ${gone.join(', ')}`,
-      'set SUPABASE_ACCESS_TOKEN in GitHub, Settings, Secrets and variables, Actions, then re-run',
+      `set ${gone.join(' and ')} in GitHub, Settings, Secrets and variables, Actions, then re-run`,
     );
   }
   const check = ctx.run('uv', [...CMD, '--offline']);
@@ -56,7 +56,7 @@ export async function seed(ctx: Ctx, t: Target): Promise<Result> {
       'Source seed',
       t.name,
       redact(errText(e), ctx.masked),
-      'check SUPABASE_ACCESS_TOKEN, then re-run',
+      `check ${t.accessTokenSecret}, then re-run`,
     );
   }
   const env = {
