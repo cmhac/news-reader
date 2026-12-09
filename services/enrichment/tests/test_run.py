@@ -216,3 +216,14 @@ def test_default_clock_and_now_run_for_real() -> None:
     report = asyncio.run(run_module.drain(settings(), FakeStore([]), Deps(World(), World(), 5)))
     assert report.seen == 0
     assert run_module._now().tzinfo is UTC
+
+
+def test_only_preview_metadata_is_ever_written() -> None:
+    world = World()
+    store = FakeStore(rows(3))
+    go(world, store)
+    assert store.item_writes
+    for _, description, image in store.item_writes:
+        assert description is None or len(description) <= 300
+        assert image is None or image.startswith(("http://", "https://"))
+        assert description in (None, "D") and image in (None, "https://i/x.jpg")

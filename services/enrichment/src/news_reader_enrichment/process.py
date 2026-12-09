@@ -43,6 +43,8 @@ async def process_entry(entry: Entry, deps: Deps) -> Outcome:
     need_image = _missing(entry.image_url)
     if not need_description and not need_image:
         return Done()
+    if not entry.url:
+        return GiveUp("item has no page address")
     try:
         if not await deps.robots.allowed(entry.url):
             return Done()

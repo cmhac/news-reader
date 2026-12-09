@@ -113,3 +113,10 @@ def test_attempts_exhausted_gives_up() -> None:
 
 def test_permanent_failure_gives_up() -> None:
     assert go(entry(), FakePages(PermanentFetchError("HTTP 404"))) == GiveUp("HTTP 404")
+
+
+def test_missing_page_address_gives_up_without_requests() -> None:
+    pages, robots = FakePages("x"), FakeRobots()
+    e = Entry("q1", "i1", "news.example.com", 1, "", None, None)
+    assert go(e, pages, robots) == GiveUp("item has no page address")
+    assert pages.calls == [] and robots.calls == []
