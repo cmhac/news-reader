@@ -1,0 +1,13 @@
+.nr-source {
+  font: 600 var(--nr-text-label) / 1.35 var(--nr-font-sans);
+  letter-spacing: var(--nr-tracking-label);
+  text-transform: uppercase;
+  color: var(--nr-color-meta);
+  overflow-wrap: anywhere;
+}
+
+.nr-source__suffix {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}

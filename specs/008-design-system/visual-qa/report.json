@@ -1,0 +1,19 @@
+{
+  "hash": "fb5885a0f02bed3a0b122926b05ca6d34c5459bd5124286eaebd8391e5c37959",
+  "commit": "cc4a3cfd8d5c5ed493162794158d67d44ed54c45",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /__ui/feed-item, web-view-frame, nav, states, feed, sample-screen in light, dark and e-ink at 390 and 1280 px, plus Snug, axe and 200% text size (94 Playwright checks).",
+    "Fixed: snapshot pages spilled out of the 100%-high app root (Snug containment errors on every snapshot route); the root now grows. Regression test: 'snapshot content stays inside the app root'.",
+    "Fixed: the one-toolbar web view frame overflowed its bar at 390 px; the bar now wraps. Regression test: 'the web view toolbar layout wraps instead of overflowing at phone width'.",
+    "Fixed: two navigation landmarks with the same name on one snapshot page (axe landmark-unique); NavTabs and NavSidebar take a label prop.",
+    "Fixed in snapshot harness: feed items touched the box edge, the failed-page state had no padding, duplicate sample headlines, feed column was full window width on desktop.",
+    "Snug warnings left, explained: the Bluesky link card sits 12px under the post text (8px margin plus 4px gap) on purpose; the sidebar filter has a 16px gap above it to separate it from the places; the wrapped toolbar pill reports a negative gap only because it wraps at phone width; snapshot section gaps are harness spacing.",
+    "Right-to-left headline: text and dek align correctly; the unread bar stays on the left because the item container is not mirrored (the client sets dir on the page). Not verified with a real RTL page.",
+    "Could not verify: real iOS and Android safe areas, the Capacitor webview, real publisher pages inside the frame, system text size on a device."
+  ]
+}

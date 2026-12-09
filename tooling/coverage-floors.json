@@ -33,5 +33,20 @@
     "lines": 100,
     "branches": 100,
     "functions": 90
+  },
+  "enrichment": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
+  "source-admin": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
+  "ui": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
   }
 }
