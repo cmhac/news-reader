@@ -5,6 +5,7 @@ never reads or writes the database, never opens article pages and never keeps ar
 """
 
 from .batch import run_batch
+from .enrichment import EnrichmentRequest, enrichment_request
 from .errors import FailureClass, FetchFailure
 from .feed import parse_feed_bytes
 from .fetchers import FeedFetcher, SitemapFetcher
@@ -15,6 +16,7 @@ from .sitemap import parse_sitemap_bytes
 
 __all__ = [
     "BatchResult",
+    "EnrichmentRequest",
     "FailureClass",
     "FeedFetcher",
     "FeedOutcome",
@@ -24,6 +26,7 @@ __all__ = [
     "OutcomeStatus",
     "PoliteClient",
     "SitemapFetcher",
+    "enrichment_request",
     "parse_feed_bytes",
     "parse_sitemap_bytes",
     "run_batch",

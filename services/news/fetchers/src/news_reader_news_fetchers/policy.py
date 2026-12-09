@@ -43,6 +43,10 @@ class FetchPolicy:
         source = os.environ if env is None else env
         changes: dict[str, object] = {}
         agent = source.get("NEWS_FETCH_USER_AGENT", "").strip()
+        if not agent:  # the worker-wide names every service shares
+            name = source.get("POLLER_USER_AGENT", "").strip()
+            contact = source.get("POLLER_CONTACT", "").strip()
+            agent = f"{name} (+{contact})" if name and contact else name
         if agent:
             if "mozilla" in agent.lower():
                 raise ValueError("NEWS_FETCH_USER_AGENT must identify the worker, not a browser")

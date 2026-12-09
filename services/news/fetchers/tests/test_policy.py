@@ -75,3 +75,20 @@ def test_every_limit_has_an_environment_override() -> None:
 def test_retry_override_below_zero_is_rejected() -> None:
     with pytest.raises(ValueError, match="NEWS_FETCH_MAX_RETRIES"):
         FetchPolicy.from_env({"NEWS_FETCH_MAX_RETRIES": "-1"})
+
+
+def test_shared_worker_names_build_the_user_agent() -> None:
+    both = FetchPolicy.from_env(
+        {"POLLER_USER_AGENT": "NewsReaderBot/1.0", "POLLER_CONTACT": "ops@example.test"}
+    )
+    assert both.user_agent == "NewsReaderBot/1.0 (+ops@example.test)"
+    assert (
+        FetchPolicy.from_env({"POLLER_USER_AGENT": "NewsReaderBot/1.0"}).user_agent
+        == "NewsReaderBot/1.0"
+    )
+    own = FetchPolicy.from_env({"NEWS_FETCH_USER_AGENT": "Own/1", "POLLER_USER_AGENT": "Shared/1"})
+    assert own.user_agent == "Own/1"
+    assert (
+        FetchPolicy.from_env({"POLLER_CONTACT": "ops@example.test"}).user_agent
+        == DEFAULT_USER_AGENT
+    )

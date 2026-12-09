@@ -39,3 +39,5 @@ Store per feed: the new `etag` and `last_modified` (when not failed), a feed run
 ## Tests
 
 `uv run pytest services/news/fetchers`. Tests use saved fixtures in `tests/fixtures/` and a fake HTTP transport; no test reaches a live site. To add a case, save a cut-down sample (headlines and short summaries only) and a test that names it.
+
+The user agent is `NEWS_FETCH_USER_AGENT` when set, else `POLLER_USER_AGENT (+POLLER_CONTACT)` from the names every worker shares, else a built-in default. `enrichment_request(item)` says whether a stored item needs an Open Graph backfill; the scheduler inserts the `enrichment_queue` row, since this package never touches the database.
