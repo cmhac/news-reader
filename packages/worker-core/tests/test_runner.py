@@ -362,3 +362,16 @@ async def test_loop_survives_a_failed_pass_and_reports_the_last_code(
         timeout=10,
     )
     assert code == 1 and calls == 2
+
+
+async def test_the_run_record_exists_as_running_before_any_fetch() -> None:
+    store, _, rec = world(1)
+    states: list[str] = []
+
+    class Peeking(FakeFetcher):
+        async def fetch(self, target):  # type: ignore[no-untyped-def]
+            states.extend(run.status for run in store.runs.values())
+            return await super().fetch(target)
+
+    await go(store, Peeking(), rec)
+    assert states == ["running"]

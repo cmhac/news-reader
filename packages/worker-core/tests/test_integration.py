@@ -110,3 +110,72 @@ async def test_pass_against_the_local_stack() -> None:
         finally:
             await http.delete("/sources", params={"id": f"eq.{source['id']}"})
             await storage.close()
+
+
+@pytest.mark.skipif(ENV is None, reason="local Supabase stack is not running (supabase start)")
+async def test_two_concurrent_passes_never_share_a_feed() -> None:
+    import asyncio
+    from collections import Counter
+
+    assert ENV is not None
+    settings = WorkerSettings.from_env(
+        {
+            **ENV,
+            "WORKER_INSTANCE": f"it2-{os.getpid()}",
+            "WORKER_BATCH_SIZE": "7",
+            "WORKER_CONCURRENCY": "4",
+        }
+    )
+    headers = {"apikey": settings.service_key, "Authorization": f"Bearer {settings.service_key}"}
+    async with httpx.AsyncClient(
+        base_url=f"{settings.supabase_url}/rest/v1", headers=headers
+    ) as http:
+        source = (
+            await http.post(
+                "/sources",
+                json={
+                    "slug": f"it2-{os.getpid()}",
+                    "name": "IT2",
+                    "homepage_url": "https://it2.example.test",
+                    "domain": "it2.example.test",
+                    "paywalled": False,
+                },
+                headers={"Prefer": "return=representation"},
+            )
+        ).json()[0]
+        feeds = (
+            await http.post(
+                "/feeds",
+                json=[
+                    {
+                        "source_id": source["id"],
+                        "kind": "rss",
+                        "url": f"https://it2.example.test/{i}",
+                    }
+                    for i in range(60)
+                ],
+                headers={"Prefer": "return=representation"},
+            )
+        ).json()
+        ids = {feed["id"] for feed in feeds}
+        calls: Counter[str] = Counter()
+
+        class Counting(FakeFetcher):
+            async def fetch(self, target):  # type: ignore[no-untyped-def]
+                calls[target.id] += 1
+                await asyncio.sleep(0.01)
+                return FetchResult(not_modified=True, http_status=304)
+
+        storages = [PostgrestStorage(settings), PostgrestStorage(settings)]
+        try:
+
+            async def drain(storage: PostgrestStorage) -> None:
+                for _ in range(10):
+                    await run_pass(Service.news, Counting(), storage, settings)
+
+            await asyncio.gather(*(drain(s) for s in storages))
+            assert set(calls) >= ids and all(calls[i] == 1 for i in ids)
+        finally:
+            await http.delete("/sources", params={"id": f"eq.{source['id']}"})
+            for storage in storages:
+                await storage.close()

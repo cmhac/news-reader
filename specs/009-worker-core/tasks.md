@@ -128,7 +128,7 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 - [x] T030 Export every public name from `packages/worker-core/src/news_reader_worker_core/__init__.py` per `contracts/public-api.md`, with a test `tests/test_public_api.py` that asserts the exported names and that `interfaces.py` signatures are unchanged.
 - [x] T031 [P] Add `packages/worker-core/tests/test_integration.py` marked `integration`: skips when the local Supabase stack is down; otherwise seeds three due feeds, runs a pass against a local mock publisher, and checks items, `feed_runs`, `worker_runs` and the lease; wire the marker to run in the existing contracts CI job only if that job already starts the stack, otherwise document how to run it.
 - [x] T032 [P] Write `packages/worker-core/README.md`: what a worker author supplies, the fetcher rules from `contracts/public-api.md`, configuration table from `data-model.md`, the `FakeStorage` test pattern, and how to run as cron job or loop.
-- [ ] T033 Run the whole gate set (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm gate coverage`, `pnpm gate diff-coverage`, `pnpm gate contract-guard --all`, `pnpm gate spec-check`) and fix findings; record results in `specs/009-worker-core/quickstart.md` under "Results".
+- [x] T033 Run the whole gate set (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm gate coverage`, `pnpm gate diff-coverage`, `pnpm gate contract-guard --all`, `pnpm gate spec-check`) and fix findings; record results in `specs/009-worker-core/quickstart.md` under "Results".
 
 ---
 
@@ -141,3 +141,11 @@ Parallel examples: T003, T005, T007, T009 and T011 are different files and can b
 ## Implementation strategy
 
 MVP is US1 on the fakes. Land each phase as its own commit with tests first and the hooks on. Push after Phase 3 so CI runs early.
+
+---
+
+## Phase 10: Convergence
+
+- [x] T034 Add an integration test in `packages/worker-core/tests/test_integration.py` that seeds 60 due feeds on the local stack and runs two `run_pass` calls concurrently with a small batch size; assert every feed is fetched exactly once in total (SC-002 at reduced scale, US1/AC1) (partial)
+- [x] T035 Add a test in `packages/worker-core/tests/test_runner.py` proving the run record is already `running` while the first feed is being fetched (US3/AC1) (partial)
+- [x] T036 Run the whole gate set once more, record the results in `specs/009-worker-core/quickstart.md` under "Results", and mark T033 done (T033, partial)
