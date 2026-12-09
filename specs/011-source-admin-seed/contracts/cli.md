@@ -5,7 +5,7 @@ Run as `uv run source-admin <command>`. Global: `--json` (machine output where n
 | Command | Does |
 | --- | --- |
 | `validate <url> [--kind rss\|atom\|sitemap]` | One polite fetch; prints the validation report; exit 1 when not OK. Writes nothing. |
-| `add --slug S --name N --homepage U --domain D [--paywalled] --feed KIND=URL ... [--skip-validate]` | Validates each feed, then creates source and feeds (all or none). Refuses duplicates. Recommends sitemap as primary. |
+| `add --slug S --name N --homepage U --domain D [--paywalled] --feed KIND=URL ... [--interval SECONDS] [--skip-validate]` | Validates each feed, then creates source and feeds (all or none). Refuses duplicates. Recommends sitemap as primary. |
 | `list [--failing] [--inactive] [--json]` | Sources with feed counts; `--failing` lists feeds with 1+ consecutive failures, worst first. |
 | `inspect <slug> [--json]` | Source plus every feed's health. |
 | `edit <slug> [--name --homepage --domain --paywalled/--no-paywalled]` | Slug is immutable. |
