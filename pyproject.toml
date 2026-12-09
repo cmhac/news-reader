@@ -10,6 +10,7 @@ dev = [
   "mypy==2.4.1",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
+  "pytest-asyncio==1.3.0",
   "diff-cover==12.0.0",
   "datamodel-code-generator==0.108.0",
 ]
@@ -35,6 +36,9 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["packages"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: needs the local Supabase stack"]
 
 [tool.coverage.run]
 branch = true
