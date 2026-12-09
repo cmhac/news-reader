@@ -116,9 +116,9 @@ description: 'Task list for the Bluesky news ingest'
 
 ## Phase 9: Polish and cross-cutting
 
-- [ ] T042 Integration test `NBT/test_integration.py` (marker `integration`, local Supabase stack with this branch's migration): seed two accounts, run a whole pass against a fake Bluesky serving the fixtures, check `items`, `item_posts`, `account_runs`, `worker_runs`, `short_links`; run it again and check nothing new is stored; check a reader who follows the source sees the items in `feed_items` newest first (FR-021, SC-005)
-- [ ] T043 Run every gate for the touched scopes (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate contracts --check`, `pnpm gate deploy-config`, `pnpm gate secrets`, the database gate, `pnpm gate ci-run --scope workers --base origin/main`) and fix every failure at its cause
-- [ ] T044 Walk through quickstart.md "Local, nothing live" and correct the document where it differs from what was built
+- [x] T042 Integration test `NBT/test_bsky_integration.py` (marker `integration`, local Supabase stack with this branch's migration): seed two accounts, run a whole pass against a fake Bluesky serving the fixtures, check `items`, `item_posts`, `account_runs`, `worker_runs`, `short_links`; run it again and check nothing new is stored; check a reader who follows the source sees the items in `feed_items` newest first (FR-021, SC-005)
+- [x] T043 Run every gate for the touched scopes (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate contracts --check`, `pnpm gate deploy-config`, `pnpm gate secrets`, the database gate, `pnpm gate ci-run --scope workers --base origin/main`) and fix every failure at its cause
+- [x] T044 Walk through quickstart.md "Local, nothing live" and correct the document where it differs from what was built
 - [ ] T045 Update the description of pull request 31: what changed, the Spec Kit skills that were run, the contract-guard exception and the decision it relies on, what happens to dev on merge (migration deletes old data, seed sync, Render sync), Chris's manual steps (delete the two `news-enrich` services), and the documents outside the repo that still describe the old pipeline (the implementation plan and the feasibility notes) for Chris or the coordinator to update (FR-042)
 
 ## Dependencies and execution order

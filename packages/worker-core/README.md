@@ -30,7 +30,9 @@ errors = DbErrorHandler(storage, settings)
 run_id = await runs.start_run(Service.news, settings.instance)
 try:
     ...  # the worker's own pass
-    await runs.finish_run(run_id, RunStatus.success, RunSummary(items_seen=3, items_written=2, error_summary=None))
+    await runs.finish_run(
+        run_id, RunStatus.success, RunSummary(items_seen=3, items_written=2, error_summary=None)
+    )
 except Exception as error:
     await errors.handle(Service.news, error)  # one record per distinct error, counted on repeats
 ```
