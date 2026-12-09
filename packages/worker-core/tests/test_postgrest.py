@@ -106,61 +106,29 @@ async def test_claim_follows_maps_did_to_url() -> None:
     assert claimed[0].table == "bluesky_follows" and claimed[0].interval_seconds == 600
 
 
-def items_handler(existing: list[dict[str, Any]], post_status: int = 201):  # type: ignore[no-untyped-def]
+def rpc_handler(stored: int):  # type: ignore[no-untyped-def]
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.method == "GET":
-            return httpx.Response(200, json=existing)
-        payload = body(request)
-        count = len(payload) if isinstance(payload, list) else 1
-        return httpx.Response(post_status, json=[{"id": str(i)} for i in range(count)])
+        return httpx.Response(200, json=[{"id": str(i)} for i in range(stored)])
 
     return handler
 
 
-async def test_new_items_are_looked_up_then_inserted_in_bulk() -> None:
-    store, seen = make(items_handler([]))
-    assert await store.insert_items([item("1"), item("2"), item("1")]) == 2
-    lookup, insert = seen
-    assert lookup.url.path == "/rest/v1/items" and lookup.method == "GET"
-    assert lookup.url.params["external_id"] == 'in.("1","2")'
-    assert insert.method == "POST" and "on_conflict" not in str(insert.url)
-    assert insert.headers["prefer"] == "resolution=ignore-duplicates,return=representation"
-    assert [b["external_id"] for b in body(insert)] == ["1", "2"]
-    assert "id" not in body(insert)[0]
+async def test_a_batch_is_stored_with_one_insert_ignore_call() -> None:
+    store, seen = make(rpc_handler(2))
+    assert await store.insert_items([item("1"), item("2")]) == 2
+    (request,) = seen
+    assert request.method == "POST" and request.url.path == "/rest/v1/rpc/insert_items_ignore"
+    rows = body(request)["rows"]
+    assert [r["external_id"] for r in rows] == ["1", "2"]
+    assert "id" not in rows[0]
 
 
-async def test_items_already_stored_are_not_inserted() -> None:
-    existing = [{"platform": "news", "source_id": SOURCE, "owner_id": None, "external_id": "1"}]
-    store, seen = make(items_handler(existing))
+async def test_the_count_is_the_rows_the_database_says_were_new() -> None:
+    store, seen = make(rpc_handler(1))
     assert await store.insert_items([item("1"), item("2")]) == 1
-    assert [b["external_id"] for b in body(seen[1])] == ["2"]
-    store, seen = make(items_handler(existing))
+    store, seen = make(rpc_handler(0))
     assert await store.insert_items([item("1")]) == 0
-    assert len(seen) == 1
-
-
-async def test_existing_newsletter_and_bluesky_rows_are_recognised() -> None:
-    owner = "33333333-3333-4333-8333-333333333333"
-    store, _ = make(
-        items_handler(
-            [
-                {
-                    "platform": "newsletter",
-                    "source_id": None,
-                    "owner_id": owner,
-                    "external_id": "n",
-                },
-                {
-                    "platform": "bluesky",
-                    "source_id": None,
-                    "owner_id": None,
-                    "external_id": "at://x",
-                },
-            ]
-        )
-    )
-    keys = await store._existing_keys([item("n")])
-    assert keys == {("newsletter", owner, "n"), ("bluesky", "at://x")}
+    assert len(seen) == 1, "no lookup request before the insert"
 
 
 async def test_nothing_to_insert() -> None:
@@ -168,48 +136,10 @@ async def test_nothing_to_insert() -> None:
     assert await store.insert_items([]) == 0 and seen == []
 
 
-async def test_long_id_lists_are_chunked_and_quoted(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("news_reader_worker_core.postgrest._MAX_IN_LIST_CHARS", 100)
-    ids = ["a" * 40, "b" * 40, "c" * 40, 'q"b\\s']
-    store, seen = make(items_handler([]))
-    await store.insert_items([item(i) for i in ids])
-    lookups = [r.url.params["external_id"] for r in seen if r.method == "GET"]
-    assert lookups == [f'in.("{ids[0]}","{ids[1]}")', f'in.("{ids[2]}","q\\"b\\\\s")']
-
-
-async def test_a_single_id_longer_than_the_limit_still_gets_its_own_request(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr("news_reader_worker_core.postgrest._MAX_IN_LIST_CHARS", 10)
-    store, seen = make(items_handler([]))
-    await store.insert_items([item("z" * 50)])
-    assert len([r for r in seen if r.method == "GET"]) == 1
-
-
-async def test_insert_falls_back_to_single_inserts_when_another_worker_won_the_race() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.method == "GET":
-            return httpx.Response(200, json=[])
-        payload = body(request)
-        if isinstance(payload, list) or payload["external_id"] == "dup":
-            return httpx.Response(409, json={"code": "23505"})
-        return httpx.Response(201, json=[{"id": "x"}])
-
-    store, seen = make(handler)
-    assert await store.insert_items([item("a"), item("dup"), item("b")]) == 2
-    assert len([r for r in seen if r.method == "POST"]) == 4
-
-
-async def test_fallback_counts_an_empty_representation_as_zero() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.method == "GET":
-            return httpx.Response(200, json=[])
-        return (
-            httpx.Response(409) if isinstance(body(request), list) else httpx.Response(201, json=[])
-        )
-
-    store, _ = make(handler)
-    assert await store.insert_items([item("a")]) == 0
+async def test_a_rejected_batch_raises_a_storage_error() -> None:
+    store, _ = make(lambda r: httpx.Response(400, json={"code": "23502"}))
+    with pytest.raises(StorageError, match="insert_items_ignore returned 400"):
+        await store.insert_items([item("1")])
 
 
 async def test_update_feed_target_writes_validators_and_times() -> None:

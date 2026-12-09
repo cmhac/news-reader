@@ -36,31 +36,31 @@ Tests come first in every story (constitution VI). `[P]` marks tasks in differen
 **Goal**: Reader-editable boolean on `newsletter_senders`.
 **Independent Test**: pgTAP file 11 sender section, schema and fixture tests pass.
 
-- [ ] T010 [US3] Write failing pgTAP tests in supabase/tests/database/11_sender_images_gmail_reconnect.test.sql (sender part): default false; owner sets and clears it; other reader's update affects no row or is refused; owner still cannot change `address`; rejecting a sender still deletes its mail (`newsletter_senders.always_load_remote_images` per data-model.md)
-- [ ] T011 [P] [US3] Add fixtures: update packages/contracts/fixtures/valid/newsletter-sender--full.json and add packages/contracts/fixtures/invalid/newsletter-sender--images-not-boolean.json, register both in packages/contracts/fixtures/manifest.json
-- [ ] T012 [US3] Create supabase/migrations/20261209140200_sender_always_load_images.sql: add the column (`boolean not null default false`) and `grant update (always_load_remote_images)` to authenticated beside `status` (column per data-model.md `newsletter_senders.always_load_remote_images`)
-- [ ] T013 [US3] Add optional boolean `always_load_remote_images` (data-model.md `newsletter_senders.always_load_remote_images`) to packages/contracts/schemas/newsletter-sender.schema.json, raise its `x-version` to 1.1.0
+- [x] T010 [US3] Write failing pgTAP tests in supabase/tests/database/11_sender_images_gmail_reconnect.test.sql (sender part): default false; owner sets and clears it; other reader's update affects no row or is refused; owner still cannot change `address`; rejecting a sender still deletes its mail (`newsletter_senders.always_load_remote_images` per data-model.md)
+- [x] T011 [P] [US3] Add fixtures: update packages/contracts/fixtures/valid/newsletter-sender--full.json and add packages/contracts/fixtures/invalid/newsletter-sender--images-not-boolean.json, register both in packages/contracts/fixtures/manifest.json
+- [x] T012 [US3] Create supabase/migrations/20261209140200_sender_always_load_images.sql: add the column (`boolean not null default false`) and `grant update (always_load_remote_images)` to authenticated beside `status` (column per data-model.md `newsletter_senders.always_load_remote_images`)
+- [x] T013 [US3] Add optional boolean `always_load_remote_images` (data-model.md `newsletter_senders.always_load_remote_images`) to packages/contracts/schemas/newsletter-sender.schema.json, raise its `x-version` to 1.1.0
 
 ## Phase 5: User Story 4 - Gmail needs reconnect (Priority: P2)
 
 **Goal**: `needs_reconnect_since` on `gmail_accounts`, cleared on reconnect.
 **Independent Test**: pgTAP file 11 Gmail section and fixtures pass.
 
-- [ ] T014 [US4] Add failing pgTAP tests to supabase/tests/database/11_sender_images_gmail_reconnect.test.sql (Gmail part): default null; service role sets it; owner reads it; owner cannot update it; `save_google_refresh_token` as the owner clears it and leaves other accounts alone (`gmail_accounts.needs_reconnect_since` per data-model.md)
-- [ ] T015 [P] [US4] Add fixtures: update packages/contracts/fixtures/valid/gmail-account--full.json, add packages/contracts/fixtures/invalid/gmail-account--bad-reconnect-time.json, register in packages/contracts/fixtures/manifest.json
-- [ ] T016 [US4] Create supabase/migrations/20261209140300_gmail_needs_reconnect.sql: add the nullable column (data-model.md `gmail_accounts.needs_reconnect_since`) and replace `save_google_refresh_token` (copy of the 20261208150300 body) with a version that also sets `needs_reconnect_since = null` for the caller's account
-- [ ] T017 [US4] Add nullable timestamp `needs_reconnect_since` (data-model.md `gmail_accounts.needs_reconnect_since`) to packages/contracts/schemas/gmail-account.schema.json, raise its `x-version` to 1.1.0
-- [ ] T018 Raise packages/contracts/VERSION to 1.1.0, run `pnpm gate contracts --write` (generated TypeScript and Python types, never by hand), then `pnpm gate contracts --check` and the contracts tests including `test:db`
+- [x] T014 [US4] Add failing pgTAP tests to supabase/tests/database/11_sender_images_gmail_reconnect.test.sql (Gmail part): default null; service role sets it; owner reads it; owner cannot update it; `save_google_refresh_token` as the owner clears it and leaves other accounts alone (`gmail_accounts.needs_reconnect_since` per data-model.md)
+- [x] T015 [P] [US4] Add fixtures: update packages/contracts/fixtures/valid/gmail-account--full.json, add packages/contracts/fixtures/invalid/gmail-account--bad-reconnect-time.json, register in packages/contracts/fixtures/manifest.json
+- [x] T016 [US4] Create supabase/migrations/20261209140300_gmail_needs_reconnect.sql: add the nullable column (data-model.md `gmail_accounts.needs_reconnect_since`) and replace `save_google_refresh_token` (copy of the 20261208150300 body) with a version that also sets `needs_reconnect_since = null` for the caller's account
+- [x] T017 [US4] Add nullable timestamp `needs_reconnect_since` (data-model.md `gmail_accounts.needs_reconnect_since`) to packages/contracts/schemas/gmail-account.schema.json, raise its `x-version` to 1.1.0
+- [x] T018 Raise packages/contracts/VERSION to 1.1.0, run `pnpm gate contracts --write` (generated TypeScript and Python types, never by hand), then `pnpm gate contracts --check` and the contracts tests including `test:db`
 
 ## Phase 6: User Story 5 - Workers use the new functions (Priority: P3)
 
 **Goal**: worker-core inserts through `insert_items_ignore`; fetchers get it for free; enrichment recorded as follow-up.
 **Independent Test**: worker-core unit tests and integration test pass; a pass run twice makes no lookup request.
 
-- [ ] T019 [US5] Update packages/worker-core/tests/test_postgrest.py first: `insert_items` posts one `rows` body to `/rpc/insert_items_ignore`, returns the number of returned rows, returns 0 for an empty batch without a request, drops the look-up and fallback tests
-- [ ] T020 [US5] Update packages/worker-core/tests/test_integration.py: a pass run twice against the local stack stores items once, with no 409 and no `GET /items` lookup
-- [ ] T021 [US5] Replace `insert_items`, `_existing_keys` and the chunking constants in packages/worker-core/src/news_reader_worker_core/postgrest.py with one RPC call; keep the `Storage` protocol and `FakeStorage` unchanged; keep 100% line and branch coverage
-- [ ] T022 [US5] Check services/news/fetchers for look-up or duplicate workarounds (expected none, it uses worker-core) and note the result in specs/013-ingest-contract-update/research.md; record the enrichment follow-up (replace `PostgrestQueueStore.claim` with `claim_due_enrichment` after PR #15 merges) in the same file
+- [x] T019 [US5] Update packages/worker-core/tests/test_postgrest.py first: `insert_items` posts one `rows` body to `/rpc/insert_items_ignore`, returns the number of returned rows, returns 0 for an empty batch without a request, drops the look-up and fallback tests
+- [x] T020 [US5] Update packages/worker-core/tests/test_integration.py: a pass run twice against the local stack stores items once, with no 409 and no `GET /items` lookup
+- [x] T021 [US5] Replace `insert_items`, `_existing_keys` and the chunking constants in packages/worker-core/src/news_reader_worker_core/postgrest.py with one RPC call; keep the `Storage` protocol and `FakeStorage` unchanged; keep 100% line and branch coverage
+- [x] T022 [US5] Check services/news/fetchers for look-up or duplicate workarounds (expected none, it uses worker-core) and note the result in specs/013-ingest-contract-update/research.md; record the enrichment follow-up (replace `PostgrestQueueStore.claim` with `claim_due_enrichment` after PR #15 merges) in the same file
 
 ## Phase 7: Polish
 

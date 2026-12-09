@@ -34,3 +34,12 @@
 ## Verification notes
 
 - To be checked against the local stack during implement: `jsonb_populate_recordset` with the generated column `via_did` (must be left out of the insert column list), and PostgREST returning `setof items` from an RPC with `Prefer: return=representation`.
+
+## Implementation results
+
+- Fetchers (`services/news/fetchers`): checked, no look-up or duplicate workaround of their own; they store through worker-core, so they got `insert_items_ignore` with no change. 161 tests pass.
+- Worker-core: `PostgrestStorage.insert_items` is now one `POST /rpc/insert_items_ignore`; `_existing_keys`, the chunking, the fallback and `allow_conflict` were removed. The existing integration test (a pass run twice against the local stack) passes with the second pass writing 0 and no error. Coverage stays at 100%.
+- Verified on the local stack: `claim_due_enrichment` re-checks due conditions after taking the lock, and racing claims across 10 connections never return an entry twice (some entries can be left for the next claim, because a caller skips rows another caller holds).
+- Claim skips a domain that already has an unexpired lease (added during implementation; the contract file says so).
+- **Follow-up for the enrichment worker (PR #15, still open)**: replace `PostgrestQueueStore.claim` with `POST /rpc/claim_due_enrichment` (`max_rows`, `lease`, `entry_kind`); its `Entry` fields `id`, `item_id`, `domain`, `attempts`, `url`, `description`, `image_url` all come back in the one call. `delay_siblings`, `release` and the `mark_*` updates stay as they are.
+- **Follow-up for the Gmail worker**: set `gmail_accounts.needs_reconnect_since = now()` on a revoked or expired refresh token (service role); `save_google_refresh_token` clears it.
