@@ -1,0 +1,431 @@
+# Reviewed seed list for the source catalogue. See specs/011-source-admin-seed.
+version: 1
+sources:
+- slug: nyt
+  name: The New York Times
+  homepage_url: https://www.nytimes.com/
+  domain: nytimes.com
+  paywalled: true
+  notes: 'robots.txt: personal, non-commercial use only; scraping needs permission. The news sitemap also
+    lists The Athletic stories.'
+  feeds:
+  - kind: sitemap
+    url: https://www.nytimes.com/sitemaps/new/news.xml.gz
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 661 valid entries, newest 2026-12-09T05:45:42+00:00'
+    notes: Gzip file; includes The Athletic.
+  - kind: rss
+    url: https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 19 valid entries, newest 2026-12-09T03:57:22+00:00'
+    notes: Main feed is a small slice of the sitemap (23 of about 190 stories a day).
+- slug: athletic
+  name: The Athletic
+  homepage_url: https://www.nytimes.com/athletic/
+  domain: nytimes.com
+  paywalled: true
+  notes: Owned by NYT; its stories are also in the NYT news sitemap, so only RSS is listed here.
+  feeds:
+  - kind: rss
+    url: https://www.nytimes.com/athletic/rss/news/
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 100 valid entries, newest 2026-12-09T05:53:07+00:00'
+    notes: Sports feed; 13 sport feeds exist.
+- slug: wsj
+  name: The Wall Street Journal
+  homepage_url: https://www.wsj.com/
+  domain: wsj.com
+  paywalled: true
+  notes: robots.txt disallows all unnamed bots and asks for written permission; Chris decided to poll
+    anyway for the private build (Dec 7). Old feeds.a.dj.com is frozen since Jan 27, 2025.
+  feeds:
+  - kind: sitemap
+    url: https://www.wsj.com/wsjsitemaps/wsj_google_news.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 350 valid entries, newest 2026-12-09T05:00:00+00:00'
+  - kind: rss
+    url: https://feeds.content.dowjones.io/public/rss/RSSWorldNews
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 73 valid entries, newest 2026-12-09T04:26:00+00:00'
+    notes: World News only; 15 section feeds exist. 14 of 125 stories a day.
+- slug: wapo
+  name: The Washington Post
+  homepage_url: https://www.washingtonpost.com/
+  domain: washingtonpost.com
+  paywalled: true
+  notes: The all-stories feed /arcio/rss/ is dead; use the section feeds on feeds.washingtonpost.com.
+    They load from the cloud but returned 403 in a browser.
+  feeds:
+  - kind: sitemap
+    url: https://www.washingtonpost.com/sitemaps/news-sitemap.xml.gz
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 187 valid entries, newest 2026-12-09T05:01:00+00:00'
+    notes: Returned 403 to cloud and browser on Dec 7.
+  - kind: rss
+    url: https://feeds.washingtonpost.com/rss/national
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 29 valid entries, newest 2026-12-08T23:00:00+00:00'
+  - kind: rss
+    url: https://feeds.washingtonpost.com/rss/politics
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 36 valid entries, newest 2026-12-09T02:48:13+00:00'
+  - kind: rss
+    url: https://feeds.washingtonpost.com/rss/world
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 17 valid entries, newest 2026-12-09T02:48:13+00:00'
+  - kind: rss
+    url: https://feeds.washingtonpost.com/rss/business
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 15 valid entries, newest 2026-12-09T02:48:13+00:00'
+- slug: bloomberg
+  name: Bloomberg
+  homepage_url: https://www.bloomberg.com/
+  domain: bloomberg.com
+  paywalled: true
+  notes: Green, CityLab and Wealth feeds stopped about July 2026.
+  feeds:
+  - kind: sitemap
+    url: https://www.bloomberg.com/sitemaps/news/latest.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 518 valid entries, newest 2026-12-09T05:45:22.874000+00:00'
+  - kind: rss
+    url: https://www.bloomberg.com/feeds/news.rss
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 20 valid entries, newest 2026-12-09T05:45:22+00:00'
+- slug: atlantic
+  name: The Atlantic
+  homepage_url: https://www.theatlantic.com/
+  domain: theatlantic.com
+  paywalled: true
+  notes: No news sitemap (the monthly sitemap has no titles), so RSS only.
+  feeds:
+  - kind: atom
+    url: https://www.theatlantic.com/feed/all/
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 25 valid entries, newest 2026-12-09T02:13:00+00:00'
+- slug: vanity-fair
+  name: Vanity Fair
+  homepage_url: https://www.vanityfair.com/
+  domain: vanityfair.com
+  paywalled: true
+  feeds:
+  - kind: sitemap
+    url: https://www.vanityfair.com/feed/google-latest-news/sitemap-google-news
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 15 valid entries, newest 2026-12-08T22:24:23.908000+00:00'
+  - kind: rss
+    url: https://www.vanityfair.com/feed/rss
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 30 valid entries, newest 2026-12-08T22:24:23+00:00'
+- slug: foreign-policy
+  name: Foreign Policy
+  homepage_url: https://foreignpolicy.com/
+  domain: foreignpolicy.com
+  paywalled: true
+  notes: robots.txt uses Content-Signal preferences for AI use.
+  feeds:
+  - kind: sitemap
+    url: https://foreignpolicy.com/news-sitemap.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 12 valid entries, newest 2026-12-08T22:36:49+00:00'
+  - kind: rss
+    url: https://foreignpolicy.com/feed/
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 25 valid entries, newest 2026-12-08T22:36:34+00:00'
+- slug: houston-chronicle
+  name: Houston Chronicle
+  homepage_url: https://www.houstonchronicle.com/
+  domain: houstonchronicle.com
+  paywalled: true
+  notes: 'Feeds and sitemap are on chron.com. Note: Currents'' domain filter returns nothing for houstonchronicle.com
+    (irrelevant here).'
+  feeds:
+  - kind: sitemap
+    url: https://www.chron.com/sitemap/news/local.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 29 valid entries, newest 2026-12-09T04:02:31+00:00'
+    notes: Local stories; the index at /sitemap_news.xml also lists /sitemap/news/ap.xml (AP wire).
+  - kind: rss
+    url: https://www.chron.com/rss/feed/Houston-and-Texas-272.php
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 15 valid entries, newest 2026-12-09T00:30:01+00:00'
+- slug: star-tribune
+  name: Star Tribune
+  homepage_url: https://www.startribune.com/
+  domain: startribune.com
+  paywalled: true
+  notes: robots.txt blocks every bot not on its allowlist; Chris decided to poll anyway (Dec 7). Returned
+    HTTP 429 from the cloud; check from your own network. No news sitemap.
+  feeds:
+  - kind: rss
+    url: https://www.startribune.com/local/index.rss2
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 10 valid entries, newest 2026-12-09T02:14:13+00:00'
+    notes: Newest item was 13 days old on Dec 4.
+- slug: la-times
+  name: Los Angeles Times
+  homepage_url: https://www.latimes.com/
+  domain: latimes.com
+  paywalled: true
+  feeds:
+  - kind: sitemap
+    url: https://www.latimes.com/news-sitemap-latest.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 5 valid entries, newest 2026-12-09T05:40:27+00:00'
+    notes: Child of the index at /news-sitemap.xml (the other child is news-sitemap-content.xml).
+  - kind: rss
+    url: https://www.latimes.com/index.rss
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 90 valid entries, newest 2026-12-09T04:35:00+00:00'
+    notes: 26 of 60 stories a day.
+- slug: new-yorker
+  name: The New Yorker
+  homepage_url: https://www.newyorker.com/
+  domain: newyorker.com
+  paywalled: true
+  feeds:
+  - kind: sitemap
+    url: https://www.newyorker.com/feed/google-news-sitemap-feed/sitemap-google-news
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 25 valid entries, newest 2026-12-08T23:30:00+00:00'
+  - kind: rss
+    url: https://www.newyorker.com/feed/everything
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 50 valid entries, newest 2026-12-08T23:30:00+00:00'
+- slug: business-insider
+  name: Business Insider
+  homepage_url: https://www.businessinsider.com/
+  domain: businessinsider.com
+  paywalled: true
+  feeds:
+  - kind: sitemap
+    url: https://www.businessinsider.com/sitemap/google-news.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 101 valid entries, newest 2026-12-08T23:40:37.135000+00:00'
+  - kind: atom
+    url: https://feeds.businessinsider.com/custom/all
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 20 valid entries, newest 2026-12-09T02:17:42+00:00'
+- slug: wired
+  name: Wired
+  homepage_url: https://www.wired.com/
+  domain: wired.com
+  paywalled: true
+  feeds:
+  - kind: sitemap
+    url: https://www.wired.com/feed/google-latest-news/sitemap-google-news
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 30 valid entries, newest 2026-12-08T17:00:00+00:00'
+  - kind: rss
+    url: https://www.wired.com/feed/rss
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 50 valid entries, newest 2026-12-08T17:00:00+00:00'
+- slug: seattle-times
+  name: The Seattle Times
+  homepage_url: https://www.seattletimes.com/
+  domain: seattletimes.com
+  paywalled: true
+  notes: 'robots.txt: personal, non-commercial use only; scraping needs permission. Only a monthly URL-only
+    sitemap exists, so RSS only.'
+  feeds:
+  - kind: rss
+    url: https://www.seattletimes.com/feed/
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 33 valid entries, newest 2026-12-09T05:49:42+00:00'
+- slug: inquirer
+  name: The Philadelphia Inquirer
+  homepage_url: https://www.inquirer.com/
+  domain: inquirer.com
+  paywalled: true
+  notes: The Arc RSS index (/arc/outboundfeeds/rss/) returned 404 on Dec 7, so only the sitemap is listed.
+  feeds:
+  - kind: sitemap
+    url: https://www.inquirer.com/sitemaps/48hour-news-sitemap-partner.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 101 valid entries, newest 2026-12-09T03:04:42.558000+00:00'
+- slug: miami-herald
+  name: Miami Herald
+  homepage_url: https://www.miamiherald.com/
+  domain: miamiherald.com
+  paywalled: true
+  notes: robots.txt bans automated collection without written permission. The feed loaded in a browser
+    but timed out from the cloud (works only from a residential network). No news sitemap found.
+  feeds:
+  - kind: rss
+    url: https://feeds.mcclatchy.com/miamiherald/stories
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 47 valid entries, newest 2026-12-09T03:24:22+00:00'
+- slug: chicago-tribune
+  name: Chicago Tribune
+  homepage_url: https://www.chicagotribune.com/
+  domain: chicagotribune.com
+  paywalled: true
+  notes: 'robots.txt: personal, non-commercial use only. The old rss2.0.xml feed stopped Mar 9, 2026;
+    /feed/ returned 403 on Dec 7. Its news sitemaps are one file per day (/sitemap.xml?yyyy=2026&mm=12&dd=08),
+    which a fixed URL cannot follow, so no sitemap is listed; the poller (spec 010) would need to build
+    the dated URL.'
+  feeds:
+  - kind: rss
+    url: https://www.chicagotribune.com/feed/
+    verification:
+      status: unverified
+      evidence: '2026-12-09 source-admin check failed: HTTP 403'
+    notes: Returned 403 on Dec 9 from the cloud; check from your own network.
+- slug: newsday
+  name: Newsday
+  homepage_url: https://www.newsday.com/
+  domain: newsday.com
+  paywalled: true
+  notes: The sitemap's dates have no time of day. The business-section RSS feed from the Dec 7 research
+    now returns HTTP 410 (gone), so it is not listed.
+  feeds:
+  - kind: sitemap
+    url: https://www.newsday.com/sitemap/news
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 433 valid entries, newest 2026-12-09T00:00:00+00:00'
+    notes: Dates lack times.
+- slug: boston-globe
+  name: The Boston Globe
+  homepage_url: https://www.bostonglobe.com/
+  domain: bostonglobe.com
+  paywalled: true
+  notes: No RSS feed found; sitemap only. The sitemap is capped at 100 stories.
+  feeds:
+  - kind: sitemap
+    url: https://www.bostonglobe.com/arc/outboundfeeds/news-sitemap/?outputType=xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 100 valid entries, newest 2026-12-09T05:29:11.714000+00:00'
+- slug: sf-chronicle
+  name: San Francisco Chronicle
+  homepage_url: https://www.sfchronicle.com/
+  domain: sfchronicle.com
+  paywalled: true
+  notes: No RSS feed found; sitemap only (local and AP).
+  feeds:
+  - kind: sitemap
+    url: https://www.sfchronicle.com/sitemap/news/local.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 71 valid entries, newest 2026-12-09T05:40:04+00:00'
+    notes: Local stories; the index at /sitemap_news.xml also lists /sitemap/news/ap.xml (AP wire).
+- slug: dallas-morning-news
+  name: The Dallas Morning News
+  homepage_url: https://www.dallasnews.com/
+  domain: dallasnews.com
+  paywalled: true
+  notes: No RSS feed found; sitemap only (local and AP).
+  feeds:
+  - kind: sitemap
+    url: https://www.dallasnews.com/sitemap/news/local.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 132 valid entries, newest 2026-12-09T05:15:11+00:00'
+    notes: Local stories; /news-sitemap.xml is an index that also has the AP wire.
+- slug: ajc
+  name: The Atlanta Journal-Constitution
+  homepage_url: https://www.ajc.com/
+  domain: ajc.com
+  paywalled: true
+  notes: No RSS feed found; sitemap only. Article pages returned a bot challenge.
+  feeds:
+  - kind: sitemap
+    url: https://feeds.ajc.com/arc/outboundfeeds/news-sitemap/?outputType=xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 82 valid entries, newest 2026-12-09T04:07:11.806000+00:00'
+- slug: tampa-bay-times
+  name: Tampa Bay Times
+  homepage_url: https://www.tampabay.com/
+  domain: tampabay.com
+  paywalled: true
+  notes: No RSS feed found; sitemap only. robots.txt blocks several AI crawlers by name.
+  feeds:
+  - kind: sitemap
+    url: https://www.tampabay.com/arc/outboundfeeds/news-sitemap/?outputType=xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 51 valid entries, newest 2026-12-08T23:44:22.008000+00:00'
+- slug: barrons
+  name: Barron's
+  homepage_url: https://www.barrons.com/
+  domain: barrons.com
+  paywalled: true
+  notes: RSS feeds were discontinued in 2019, so only sitemaps are listed. robots.txt disallows all unnamed
+    bots and asks for written permission; Chris decided to poll anyway (Dec 7).
+  feeds:
+  - kind: sitemap
+    url: https://www.barrons.com/bol_news_sitemap.xml
+    verification:
+      status: verified
+      checked_on: '2026-12-09'
+      evidence: 'source-admin check passed: 123 valid entries, newest 2026-12-09T01:00:00+00:00'

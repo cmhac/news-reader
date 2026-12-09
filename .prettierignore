@@ -15,3 +15,4 @@ tooling/tests/fixtures/render.schema.json
 docs/setup/manual-setup.md
 **/generated
 .contracts-results
+services/source-admin/seed/sources.yaml
