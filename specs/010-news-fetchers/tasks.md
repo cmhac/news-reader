@@ -101,3 +101,13 @@ MVP is Phases 1 to 4: a fetcher per feed kind that returns valid items politely.
 - [x] T039 Make every FR-022 limit overridable by an environment variable (per-host spacing, retries, Retry-After ceiling, connect timeout, redirects were missing), with tests in `services/news/fetchers/tests/test_policy.py`, per FR-022 (partial)
 - [x] T040 Document the full list of `NEWS_FETCH_*` names in `services/news/fetchers/README.md` and `specs/010-news-fetchers/contracts/package-api.md`, per FR-022 (partial)
 - [x] T041 Add `enrichment_request(item)` (pure; says when an item needs an Open Graph backfill and for which domain) and accept the shared `POLLER_USER_AGENT` and `POLLER_CONTACT` names, per the enrichment feature's hand-off (coordinator, 012-enrichment) (partial)
+
+## Phase 10: Rebase onto worker-core (spec 009)
+
+Context: worker-core (PR #18) provides the HTTP client, retries, per-host limits, batch runner, outcomes and configuration. Tasks T010 (policy), T011 (outcome), T018 and T019 (`http.py`), T030 to T033 (`batch.py`, fake-server batch, failure-class tests), T035 and T039 to T040 (`NEWS_FETCH_*`) are superseded; their modules and tests were removed (see the 2026-12-09 rebase clarification in spec.md).
+
+- [x] T042 Merge `origin/009-worker-core` into this branch; keep worker-core's `uv.lock` and `pyproject.toml` entries and re-lock with the fetchers package
+- [x] T043 Remove `http.py`, `policy.py`, `batch.py`, `outcome.py` and their tests (`test_http.py`, `test_policy.py`, `test_outcome.py`, `test_batch*.py`, `test_failure_classes.py`, `test_fetchers.py`, `test_messy.py`, `test_no_article_text.py`, `conftest.py`)
+- [x] T044 Write `tests/test_fetcher.py` and `tests/test_errors.py` (kind dispatch, conditional requests, 304, raw gzip, not-a-feed and blocked failures with safe messages, Retry-After carried by worker-core's `FetchFailure`, unsupported kind, no cookies in either direction, factory) per FR-001, FR-004, FR-006, FR-016
+- [x] T045 Implement `fetchers.py` (`NewsFetcher`, `CookielessTransport`, `news_fetcher_factory`) on worker-core's `PoliteClient`, trim `errors.py` to `FailureClass`, `safe_message`, `host_of`, `safe_text`, and rewrite `__init__.py`
+- [x] T046 Rewrite README, plan, research, data-model, contract and quickstart for the thin-layer design; keep coverage at 100% and push

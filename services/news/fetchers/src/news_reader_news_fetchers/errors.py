@@ -55,20 +55,3 @@ def safe_message(
     if detail:
         message += f": {safe_text(detail)}"
     return message[:MAX_MESSAGE]
-
-
-class FetchFailure(Exception):
-    """A fetch that failed in a known way. The message is already safe to log and store."""
-
-    def __init__(
-        self,
-        failure_class: FailureClass,
-        message: str,
-        http_status: int | None = None,
-        final_url: str | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.failure_class = failure_class
-        self.message = message
-        self.http_status = http_status
-        self.final_url = final_url

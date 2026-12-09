@@ -122,25 +122,25 @@ Each failure is classified (timeout, connection error, blocked or forbidden, rat
 - **FR-001**: The system MUST provide a fetcher for Google News sitemaps and a fetcher for RSS (0.9x, 1.0, 2.0) and Atom feeds, each implementing the shared Fetcher interface from the worker-core package, and MUST choose between them by the feed's kind.
 - **FR-002**: Each fetcher MUST return raw news items in the shared contract shape (platform "news", stable external id, link, headline, optional summary, optional image link, optional publish time) and MUST validate every item against the contract before returning it.
 - **FR-003**: The system MUST keep only the headline, a plain-text summary no longer than the contract's limit, the link, an optional image link and the publish time. It MUST NOT store, request or follow links to article pages, and MUST NOT keep full article text found in a feed's content fields.
-- **FR-004**: The system MUST NOT send cookies, credentials, subscriber tokens or browser-impersonating headers, and MUST NOT try to reach content behind a paywall in any way.
-- **FR-005**: The system MUST send an identifiable user agent naming the project with a contact address, taken from configuration with a safe default.
+- **FR-004**: The system MUST NOT send cookies, credentials, subscriber tokens or browser-impersonating headers, and MUST NOT try to reach content behind a paywall. Cookies are blocked in both directions by `CookielessTransport`, which wraps the transport given to `PoliteClient` (the underlying HTTP client otherwise keeps a cookie jar).
+- **FR-005**: The fetcher MUST send an identifiable user agent with a contact address. Provided by worker-core's `PoliteClient` (`WORKER_CONTACT`).
 - **FR-006**: The system MUST send If-None-Match and If-Modified-Since when the feed has saved validators, return "not modified" with no items on 304, and return the response's new validators on success.
-- **FR-007**: The system MUST apply a connect-and-read time limit to every request, a size cap to every response body, and decompress gzip within that cap.
-- **FR-008**: The system MUST retry 429, 502, 503, 504 and connection errors a bounded number of times with growing delays and jitter, honouring Retry-After (as seconds or a date) up to a fixed ceiling, and MUST NOT retry other 4xx answers.
-- **FR-009**: The system MUST space out requests per host and cap the number in flight per host, independent of the overall concurrency limit.
-- **FR-010**: The system MUST provide a one-shot batch runner that takes the active feeds, fetches them with bounded concurrency and an overall time budget, and returns one result per feed with: feed id, status (success, not modified, failed, skipped), items, new validators, HTTP status, latency in milliseconds, final address when redirected, failure class and message.
-- **FR-011**: A failure in one feed MUST NOT stop, delay beyond its own time limit, or change the result of any other feed. The batch MUST NOT raise for per-feed failures.
-- **FR-012**: The system MUST de-duplicate items within a result (by normalised link) and fetch each distinct feed address once per batch.
+- **FR-007**: Every request MUST have a time limit and every body a size cap. Provided by `PoliteClient` (`WORKER_FETCH_TIMEOUT_SECONDS`, 5 MiB cap). This package decompresses a raw `.gz` body inside the same cap.
+- **FR-008**: Retries, backoff and Retry-After are worker-core's: `PoliteClient` raises `FetchFailure` with `retry_after_seconds` and the pass sets the next poll time. This package does not retry inside a request.
+- **FR-009**: Per-host spacing and concurrency are worker-core's (`WORKER_MIN_HOST_INTERVAL_SECONDS`, `WORKER_CONCURRENCY`).
+- **FR-010**: The batch runner is worker-core's `run_pass`. This package supplies one `NewsFetcher` (`news_fetcher_factory` for `run_worker`) that dispatches on the feed kind (`rss` and `atom` to the feed parser, `sitemap` to the sitemap parser).
+- **FR-011**: A failure in one feed MUST NOT affect another. Provided by `run_pass`; the fetcher keeps no shared mutable state between targets.
+- **FR-012**: The system MUST de-duplicate items within a result by normalised link. (One request per distinct feed address is worker-core's claim loop.)
 - **FR-013**: The system MUST normalise links: make relative links absolute, drop tracking parameters and fragments, lower-case the host, keep other query parameters, and skip non-HTTP(S) links.
 - **FR-014**: The system MUST decode feeds correctly regardless of declared encoding, and recover the complete entries of truncated or slightly malformed XML, marking such a result partial.
 - **FR-015**: The system MUST parse publish times from the formats real feeds use (RFC 822 and 2822, ISO 8601, with and without zone) into UTC, and MUST drop a time that is unparseable or implausibly far in the future rather than guess.
-- **FR-020**: The fetch status MUST map to the contract's feed run status as: success and not modified directly, timeout to timeout, every other failure to error; a skipped feed MUST write no feed run.
+- **FR-020**: Fetch status mapping to the feed run status is worker-core's: a returned result is success or not modified, a raised `FetchFailure` is error (timeout when `timed_out`).
 - **FR-021**: An item's external id MUST be its normalised link, never the feed's own guid.
-- **FR-022**: Defaults for the limits MUST be: 20 feeds in flight, 2 per host with at least 1 s between request starts, 10 s connect and 30 s total per request, 5 MiB body cap, 2 retries, Retry-After honoured up to 30 s, 240 s overall budget; each MUST be overridable by an environment variable.
-- **FR-016**: The system MUST classify each failure into one class (timeout, connection, blocked, rate limited, server error, not found, not a feed, parse error) and produce a short message without secrets, headers or response bodies.
-- **FR-017**: The system MUST NOT read from or write to the database. The batch runner takes feeds as input values and returns results; reading feeds, saving items and validators, and writing feed runs belong to the scheduler feature.
+- **FR-022**: Limits are worker-core's `WorkerSettings` (defaults and `WORKER_*` variables). This package adds no configuration of its own.
+- **FR-016**: The system MUST classify each parse failure (blocked, not a feed, parse error) and raise worker-core's `FetchFailure` with a short message that holds the host and reason only, never headers, bodies or URL credentials. Transport failure classes are worker-core's.
+- **FR-017**: The system MUST NOT read from or write to the database. Storage, validators, feed runs and polling belong to worker-core; this package returns `FetchResult` values.
 - **FR-018**: Every fetcher MUST be tested against saved fixtures and a local fake server, never a live site; the fixtures MUST include at least one real-shaped sample for each of the six first outlets' feed types (sitemap or RSS), cut down to a few entries.
-- **FR-019**: The batch MUST honour cancellation: on cancel it stops starting requests, cancels in-flight ones, and returns the results it has.
+- **FR-019**: Cancellation is worker-core's (`run_pass` `stop` event); the fetcher holds no background tasks.
 
 ### Key Entities
 
@@ -175,10 +175,12 @@ Answered unattended with plan-consistent defaults (Chris asleep; listed in the p
 - Q: What are the default limits? → A: 20 feeds in flight overall; 2 in flight and at least 1 second between request starts per host; 10 s connect and 30 s total per request; 5 MiB body cap after decompression; 2 retries (3 attempts) with 1 s, 2 s delays plus jitter; Retry-After honoured up to 30 s (a longer ask fails the feed as rate limited); 240 s overall time budget so a pass ends inside a 5-minute cron interval. All overridable through environment variables; the defaults are the test fixtures' reference values.
 - Q: What do sitemap entries supply for summary and time? → A: the headline comes from the news title, the time from the news publication date (falling back to the entry's last-modified date only when the publication date is missing), the image from the sitemap's image entry when present, and the summary is empty because sitemaps carry none (enrichment fills it later).
 
+- Q: (Rebase, 2026-12-09, after worker-core PR #18 landed) Which parts of the first design duplicate worker-core? → A: the polite HTTP client, retries, per-host limits, the batch runner and outcomes, run logging and configuration. They are removed. Kept: parsing (feed, sitemap, links, dates, text, safe XML), enrichment hints, failure messages. Added: `NewsFetcher` (one worker-core `Fetcher` dispatching on feed kind), a raw-gzip step, and `CookielessTransport` (the concrete reason not to use `PoliteClient` unwrapped: its HTTP client keeps a cookie jar). Accepted behaviour changes: no retry inside a request (the pass backs the target off instead), an over-cap body fails instead of returning a partial feed, no final-URL tracking, configuration through worker-core `WORKER_*` variables (not `NEWS_FETCH_*` or `POLLER_*`).
+
 ## Assumptions
 
 - The data contract (spec 007) is merged and defines the raw news item, feed, feed kinds, feed run and run summary shapes; this feature changes none of them. If a needed field is missing, the request goes to the coordinator.
-- The worker-core feature (009) is built in parallel. This feature only uses the interfaces already in `packages/worker-core` (fetch target and result, Fetcher). It does not use the claim loop, run logging or error handler; the scheduler feature wires them together.
+- The worker-core feature (009) is the base of this branch. This feature uses its `Fetcher`, `FetchTarget`, `FetchResult`, `PoliteClient` and `FetchFailure`; the claim loop, run logging, error handling and backoff are worker-core's.
 - Workers run as one-shot Render cron jobs every 5 to 10 minutes, so the batch runner is one pass over all active feeds, not a long-running loop. Any state kept between passes (validators, failure counts, next poll time) lives in the database and is the scheduler's job.
 - The six first outlets are the Washington Post, New York Times, Wall Street Journal, The Atlantic, NBC News and NPR. The seed list and source admin are separate features; fixtures here are cut down samples saved by hand.
 - Fixtures are written by hand or cut from public feed formats, and contain only headlines, short summaries and links, no article text.

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from typing import Any
+
 from news_reader_contracts.generated.enrichment_kind_schema import EnrichmentKind
 from news_reader_contracts.generated.raw_item_schema import RawItem
 from news_reader_news_fetchers.enrichment import EnrichmentRequest, enrichment_request
 
 
 def raw(**over: str | None) -> RawItem:
-    data = {
+    data: dict[str, Any] = {
         "platform": "news",
         "external_id": "https://www.example.test/a",
         "url": "https://www.example.test/a",

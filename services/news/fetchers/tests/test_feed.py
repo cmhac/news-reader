@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from fetch_helpers import fixture
 from news_reader_news_fetchers.errors import FailureClass
 from news_reader_news_fetchers.feed import parse_feed_bytes
+from news_reader_news_fetchers.parsed import ParseResult
 from news_reader_news_fetchers.xmlsafe import NotAFeed
 
 NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
@@ -16,7 +18,7 @@ def parse(name: str, base: str = BASE):  # type: ignore[no-untyped-def]
     return parse_feed_bytes(fixture(name), base, None, NOW)
 
 
-def fields(result) -> list[dict]:  # type: ignore[no-untyped-def]
+def fields(result: ParseResult) -> list[dict[str, Any]]:
     return [item.root.model_dump() for item in result.items]
 
 

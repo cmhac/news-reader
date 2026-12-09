@@ -1,24 +1,21 @@
 # Package API: news_reader_news_fetchers
 
-The only interface this feature exposes is a Python API used by the scheduler feature. It adds no endpoint, table or schema.
+The interface this feature exposes is a Python API used by the worker entry point. It adds no endpoint, table or schema.
 
 ```python
-class FeedFetcher:      # implements worker_core.Fetcher for kinds rss and atom
-class SitemapFetcher:   # implements worker_core.Fetcher for kind sitemap
-class PoliteClient:     # shared HTTP behaviour; one per batch
+class NewsFetcher:                 # implements worker_core.Fetcher
+    def __init__(self, client: PoliteClient, now: Callable[[], datetime] = ...): ...
+    async def fetch(self, target: FetchTarget) -> FetchResult: ...   # kinds rss, atom, sitemap
 
-async def run_batch(
-    feeds: Sequence[FeedToFetch],
-    *,
-    policy: FetchPolicy | None = None,
-    transport: httpx.AsyncBaseTransport | None = None,   # tests pass a fake
-    clock: Callable[[], float] | None = None,
-    sleep: Callable[[float], Awaitable[None]] | None = None,
-) -> BatchResult: ...
+class CookielessTransport(httpx.AsyncBaseTransport):   # strips Cookie and Set-Cookie around any transport
+
+def news_fetcher_factory(settings: WorkerSettings) -> NewsFetcher:  # FetcherFactory for run_worker
+
+def parse_feed_bytes(body, feed_url, content_type=None, now=None) -> ParseResult
+def parse_sitemap_bytes(body, feed_url, content_type=None, now=None) -> ParseResult
+def enrichment_request(raw_item) -> EnrichmentRequest | None
 ```
 
-Guarantees: `run_batch` never raises for a per-feed failure; returns outcomes in input order; honours cancellation by returning what it has; sends no cookies or credentials; every returned item validates as a contract raw news item.
+Use: `run_worker(Service.news_poller, news_fetcher_factory)` (or `main`). Configuration is worker-core's `WORKER_*` variables; none is added here.
 
-Environment variables (names only): `NEWS_FETCH_USER_AGENT`, `NEWS_FETCH_CONCURRENCY`, `NEWS_FETCH_PER_HOST`, `NEWS_FETCH_BUDGET_SECONDS`, `NEWS_FETCH_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_BODY_BYTES`, `NEWS_FETCH_PER_HOST_SPACING_SECONDS`, `NEWS_FETCH_CONNECT_TIMEOUT_SECONDS`, `NEWS_FETCH_MAX_RETRIES`, `NEWS_FETCH_RETRY_AFTER_CEILING_SECONDS`, `NEWS_FETCH_MAX_REDIRECTS`.
-
-The user agent is `NEWS_FETCH_USER_AGENT` when set, else `POLLER_USER_AGENT (+POLLER_CONTACT)`, else a built-in default. `enrichment_request(raw_item) -> EnrichmentRequest | None` (kind open_graph, domain) tells the scheduler when to insert an `enrichment_queue` row after storing an item.
+Guarantees: failures raise worker-core `FetchFailure` with a message holding host and reason only; a 304 returns `FetchResult(not_modified=True)` with the saved validators; no cookies are sent or kept; every returned item validates as a contract raw news item; unsupported kinds (`api`) fail without a request.
