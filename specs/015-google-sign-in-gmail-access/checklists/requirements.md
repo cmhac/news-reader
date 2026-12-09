@@ -32,4 +32,4 @@
 ## Notes
 
 - Supabase, Google and Resend appear by name because they are the project's fixed services (constitution, plan), not implementation choices.
-- Open questions for /speckit-clarify: where the bare page lives and its address, whether "needs reconnect" needs a contract change, whether the privacy page is hosted by the client app.
+- Clarify session 2026-12-09 answered all four open questions.
