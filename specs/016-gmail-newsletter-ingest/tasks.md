@@ -19,7 +19,7 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 - [ ] T003 Add a `newsletters` entry (lines 100, branches 100, functions 90) to `tooling/coverage-floors.json`, matching the sibling packages
 - [ ] T004 Run `pnpm gate lefthook --check` and `pnpm gate scopes` to confirm `services/**` is in the workers scope
 - [ ] T005 [P] Create `tests/fakes.py`: `FakeGmail` (an `httpx.MockTransport` serving profile, messages.list, history.list, messages.get, attachments.get from fixture JSON, with switches for 404 history, 401, 429, 5xx), `FakeSupabase` (PostgREST and Storage in memory: accounts, senders, items with unique `(owner_id, external_id)` giving 409, bodies, images, runs, errors), `FakeGoogleAccess`, `make_settings()`; add `tests/conftest.py` fixtures
-- [ ] T006 [P] Create the fixtures in `tests/fixtures/`: Gmail message JSON for a Substack issue, a beehiiv issue, a Ghost issue, a List-Id mailing list, a mail with only body markers, a promotional mail with `List-Unsubscribe` and no other signal, a personal message, a receipt that says "view online", a plain-text-only newsletter, an oversize HTML mail, a mail with an inline `cid:` image and a remote image, a mail with a broken part; profile and history responses
+- [ ] T006 [P] Create the fixtures in `tests/fixtures/`: Gmail message JSON for a Substack issue, a beehiiv issue, a Ghost issue, a List-Id mailing list, a mail with only a body marker ("view in browser"), a mail whose only signal is "view online", a promotional mail with `List-Unsubscribe` and no other signal, a personal message, a receipt with no marker, a plain-text-only newsletter, an oversize HTML mail, a mail with an inline `cid:` image and a remote image, a mail with a broken part; profile and history responses
 
 **Checkpoint**: `uv run pytest services/gmail/newsletters` collects zero tests; `uv run mypy` passes.
 
@@ -39,7 +39,7 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 
 **Independent test**: run detection and the pending-sender step over the fixtures: the right messages are candidates, three new senders are recorded, no items exist.
 
-- [ ] T012 [P] [US2] Write `tests/test_detect.py`: every rule in research.md D6 with its `detected_as` value, rule order, case-insensitivity, the body markers (text and HTML, tags stripped in memory), `List-Unsubscribe` alone and Gmail category labels never make a candidate, the personal message and the receipt that only says "view online" (decide and record the expected result in the test: "view online" counts per D6, so the receipt is a candidate and creates only a pending sender), the reason holds a rule number and never content
+- [ ] T012 [P] [US2] Write `tests/test_detect.py`: every rule in research.md D6 with its `detected_as` value, rule order, case-insensitivity, the body markers (text and HTML, tags stripped in memory), `List-Unsubscribe` alone and Gmail category labels never make a candidate, the personal message and the marker-free receipt are not candidates, and a mail whose only signal is "view online" is a candidate that creates only a pending sender (the reader can reject it), the reason holds a rule number and never content
 - [ ] T013 [US2] Implement `src/.../detect.py` (`detect(message) -> Detection`, `PLATFORM_DOMAINS`, `BODY_MARKERS`) until T012 passes
 - [ ] T014 [P] [US2] Write `tests/test_senders_pending.py`: first sight of a candidate sender inserts one pending sender with address, display name and `detected_as`; second sight inserts nothing and never changes `status` or `decided_at`; a sender switching address or display name is a new sender; non-candidates write nothing at all (FR-004, FR-006)
 - [ ] T015 [US2] Implement the pending-sender step in `src/.../sync.py` (`record_candidate`) until T014 passes
@@ -89,7 +89,7 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 
 - [ ] T032 [US5] Write `tests/test_cli.py`: `run` prints counts only (readers, candidate senders, items stored, problems), exit codes 0, 1 and 2 (invalid configuration names only), `senders list` filters by reader and status and prints ids with addresses but writes nothing to logs, `approve` and `reject` set `status` and `decided_at` and refuse unknown ids, a missing sender id exits nonzero (FR-016)
 - [ ] T033 [US5] Implement `src/.../cli.py`, `src/.../__main__.py` and `src/.../senders.py` until T032 passes
-- [ ] T034 [US5] Write `tests/test_end_to_end.py` (the quickstart's automated scenario): pending senders, no items, approve, three items with bodies, rerun stores nothing, reject deletes the sender's items through the fake's reject rule, a revoked reader beside a healthy one, nothing about unapproved mail anywhere in the fake database (SC-001 to SC-005); fix whatever it exposes
+- [ ] T034 [US5] Write `tests/test_end_to_end.py` (the quickstart's automated scenario): pending senders, no items, approve, three items with bodies, rerun stores nothing, reject deletes the sender's items through the fake's reject rule, a revoked reader beside a healthy one, nothing about unapproved mail anywhere in the fake database, and the worker never issues a delete or expiry request (FR-017, SC-001 to SC-005); fix whatever it exposes
 
 ## Phase 8: Polish and cross-cutting
 
