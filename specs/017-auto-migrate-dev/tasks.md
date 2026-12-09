@@ -103,11 +103,11 @@ description: "Task list for dev deploy automation"
 
 ## Phase 10: Polish and verification
 
-- [ ] T034 Run `pnpm lint`, `pnpm typecheck`, `pnpm check:tooling`, `pnpm gate deploy-config`, `pnpm gate ci-filters --check`, `pnpm gate lefthook --check` and fix everything; coverage floor for tooling must not drop.
+- [x] T034 Run `pnpm lint`, `pnpm typecheck`, `pnpm check:tooling`, `pnpm gate deploy-config`, `pnpm gate ci-filters --check`, `pnpm gate lefthook --check` and fix everything; coverage floor for tooling must not drop.
 - [ ] T035 Push and watch the PR's checks until CI summary and Vercel are green (watch-ci skill); fix failures.
 - [ ] T036 First real run (FR-012): needs Chris's secrets, and CLAUDE.md forbids applying migrations or SQL to a hosted project from a thread, so Chris (or an agent only with his explicit permission naming this run) starts "Deploy dev" by hand. Until the secrets are set, record in the PR that the run is waiting on them. After the run, check the dev migration history through the dev MCP (7 versions), run again for "up to date", and paste the evidence in the PR description. Do not merge.
 - [ ] T037 Put the exact secret names, the Render linking step and the recommended later CI/CD steps (from the thread) in the PR description; keep the two attribution lines at the top.
-- [ ] T038 Run `/speckit-converge` and implement every task it adds until converged. (`/speckit-analyze` already ran before implementation; its fixes are in this file.)
+- [x] T038 Run `/speckit-converge` and implement every task it adds until converged. (`/speckit-analyze` already ran before implementation; its fixes are in this file.)
 
 ## Dependencies and order
 
@@ -118,3 +118,7 @@ Parallel: T002 and T003; fixtures tasks T009, T020, T025, T029; after Foundation
 ## Implementation strategy
 
 MVP: Phases 1 to 3, then verify against dev. Then US2, US7, US6, US5 in that order (auth and seed unblock sign-in and the first real ingest sooner than Render). Commit after each story.
+
+## Phase 11: Convergence
+
+- [ ] T039 When verifying the first real run (T036), check that the dev migration history lists every file in `supabase/migrations/` on main at that time (12 after the 013 and 015 merges, not 7); dev has none applied as of Dec 9 per FR-012 (partial)
