@@ -31,7 +31,10 @@ export async function preview(ctx: Ctx, t: Target, input: PreviewInput): Promise
   if (gone.length) {
     return skipped('Migration preview', t.name, `secrets not available: ${gone.join(', ')}`);
   }
-  const conn = await connect(ctx, t, true);
+  // Token only, no database password. The temporary login is not the read-only kind: that role
+  // may not switch to `postgres`, which `db push` does on connect even for a dry run. The preview
+  // is read-only because the only command it runs is the dry run.
+  const conn = await connect(ctx, t, false);
   if (conn.error) {
     return failed(
       'Migration preview',
@@ -52,7 +55,7 @@ export async function preview(ctx: Ctx, t: Target, input: PreviewInput): Promise
       'Migration preview',
       t.name,
       dry.error,
-      'check the token and database password secrets, then re-run the check',
+      'check the SUPABASE_ACCESS_TOKEN_DEV permissions (Database read and write), then re-run the check',
     );
   }
   const pending = new Set(dry.pending.map((p) => p.split('_')[0]));

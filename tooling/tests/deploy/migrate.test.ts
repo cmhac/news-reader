@@ -278,7 +278,10 @@ describe('preview', () => {
       ).reason,
     ).toMatch(/refused/);
   });
-  it('fails when it cannot connect, and drops the read-only login it made', async () => {
+  // The read-only login role may not switch to `postgres`, which `db push --dry-run` does on
+  // connect (Dec 9, 2026: "permission denied to set role postgres"). The preview stays read-only
+  // because it only ever runs the dry run.
+  it('fails when it cannot connect, and drops the temporary login it made', async () => {
     const changed = ['A\tsupabase/migrations/20261210000000_a.sql'];
     const denied = fakeCtx(TOKEN_ONLY, [], () => ({ status: 403, text: '' }));
     const r = await preview(denied.ctx, t, { changed, ...same });
@@ -287,7 +290,9 @@ describe('preview', () => {
     const login = fakeCtx(TOKEN_ONLY, [() => ({ stdout: ' 20261210000000_a.sql' })], supabaseApi);
     expect((await preview(login.ctx, t, { changed, ...same })).status).toBe('preview');
     expect(login.https.map((h) => h.method)).toEqual(['POST', 'DELETE']);
-    expect(login.https[0]!.body).toBe('{"read_only":true}');
+    expect(login.https[0]!.body).toBe('{"read_only":false}');
+    expect(login.calls).toHaveLength(1);
+    expect(login.calls[0]!.args).toContain('--dry-run');
   });
   it('tolerates a malformed name-status line', async () => {
     const { ctx } = fakeCtx(SECRETS);
