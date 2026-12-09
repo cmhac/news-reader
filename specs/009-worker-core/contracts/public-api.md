@@ -62,7 +62,7 @@ async def run_pass(service, fetcher, storage, settings, *, kinds=("feed",), logg
                    after_store: Callable[[ClaimedTarget, list[Item]], Awaitable[None]] | None = None,
                    now=None, stop: asyncio.Event | None = None) -> PassResult: ...
 async def run_loop(...same..., interval) -> int
-def main(service, fetcher_factory, *, loop: bool | None = None, argv=None) -> NoReturn   # --once / --loop, exit codes 0/1
+def main(service, fetcher_factory, *, loop: bool | None = None, argv=None) -> NoReturn   # --once / --loop, exit codes 0 (pass completed), 1 (pass aborted), 2 (invalid configuration)
 
 # testing.py (documented test support)
 class FakeStorage(Storage); class FakeRoutine; class FakeFetcher(Fetcher); class FakeClock

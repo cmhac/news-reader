@@ -156,7 +156,7 @@ The same worker code runs as a one-shot job under a scheduler (start, do one pas
 - The same item arrives twice in one batch or across passes: stored once.
 - Traceback longer than the stored or endpoint limit: truncated to the limit, keeping the end of the trace.
 - Exceptions raised by third-party code with no frame from our code: the fingerprint falls back to the innermost frame of any code, never fails.
-- Clock skew between the worker and the database: all "due" and "last hour" decisions use the database's clock.
+- Clock skew between the worker and the database: "due" decisions use the database's clock (the claim functions). The "last hour" fire cap and stale-service checks compare timestamps the workers themselves write, so they use the worker clock consistently; a skew of a few seconds only shifts the hour boundary slightly.
 
 ## Requirements *(mandatory)*
 
@@ -176,7 +176,7 @@ The same worker code runs as a one-shot job under a scheduler (start, do one pas
 - **FR-012**: Firing MUST be off by default and MUST be switched on only by explicit configuration; with it off or unconfigured, no network call to the routine is made.
 - **FR-013**: The error handler MUST NOT raise to its caller; a failure while handling an error (database down, endpoint down) is logged without secrets and the original error is preserved.
 - **FR-014**: The routine URL and token MUST be read only from the environment variables `CLAUDE_ROUTINE_URL` and `CLAUDE_ROUTINE_TOKEN`, and MUST never appear in logs, stored messages, tracebacks, exceptions or test output.
-- **FR-015**: The library MUST provide an HTTP helper that sends an identifiable user agent, makes conditional requests from stored validators, treats 304 as not modified, applies a per-request timeout, enforces a minimum spacing per host, and exposes any "retry after" it receives.
+- **FR-015**: The library MUST provide an HTTP helper that sends an identifiable user agent, makes conditional requests from stored validators, treats 304 as not modified, applies a per-request timeout, enforces a minimum spacing per host, exposes any "retry after" it receives, follows a bounded number of redirects, and refuses response bodies above a size cap.
 - **FR-016**: The library MUST provide a runner with a one-shot mode and a loop mode over the same pass, graceful shutdown on termination signals, and exit codes that distinguish success from failure.
 - **FR-017**: The library MUST read all configuration (database address, service key, concurrency, batch size, lease length, intervals, user agent contact, firing switch) from the environment, validate it at start, and name any missing variable without printing values.
 - **FR-018**: The public interfaces defined in the data contract (`interfaces.py`) MUST NOT change; additions are made in new modules and exported alongside, and the contract guard MUST stay green.
@@ -217,3 +217,4 @@ The same worker code runs as a one-shot job under a scheduler (start, do one pas
 - Deployment (Render service or cron job, schedule, environment groups) is out of scope; the scheduler feature wires the runner into Render.
 - Enrichment (feature 012) uses the pass runner with its own claim step; if it needs a claim function this feature does not provide, it requests it through the coordinator.
 - The hourly grouping routine that triages the stored errors is out of scope.
+- Enqueueing enrichment work for new items is out of scope; the pass offers an `after_store` callback that the enrichment feature (012) can use.

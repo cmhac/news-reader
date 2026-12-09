@@ -76,10 +76,9 @@ packages/worker-core/
 │   ├── postgrest.py                    # PostgrestStorage over httpx
 │   ├── runs.py                         # DbRunLogger (RunLogger)
 │   ├── errors.py                       # DbErrorHandler (ErrorHandler), routine client
-│   ├── http.py                         # PoliteClient: user agent, conditional GET, host spacing
+│   ├── http.py                         # PoliteClient, PoliteResponse, FetchFailure
 │   ├── runner.py                       # run_pass, run_loop, run_worker, exit codes
-│   ├── testing.py                      # FakeStorage, FakeRoutine, FakeFetcher, helpers
-│   └── __main__.py                     # none (each worker has its own entry module)
+│   └── testing.py                      # FakeStorage, FakeRoutine, FakeFetcher, FakeClock
 └── tests/                              # one test module per source module, plus integration
 ```
 

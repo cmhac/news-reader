@@ -56,12 +56,12 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 
 **Independent Test**: Seed `FakeStorage` with three due feeds and one not due, run a pass with `FakeFetcher`, and check fetched set, stored items, run records and exit code.
 
-- [ ] T013 [P] [US1] Write failing tests `tests/test_postgrest.py` with `httpx.MockTransport`: the request shapes for claim RPCs (`claim_due_feeds`, `claim_due_bluesky_follows` with batch size and lease), item insert with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict` (D2), target PATCH, run and feed-run inserts, `record_error` RPC, service-key headers present and never logged, non-2xx responses raise `StorageError` with the body redacted.
+- [ ] T013 [P] [US1] Write failing tests `tests/test_postgrest.py` with `httpx.MockTransport`: the request shapes for claim RPCs (`claim_due_feeds`, `claim_due_bluesky_follows` with batch size and lease), item insert with `Prefer: resolution=ignore-duplicates,return=representation` and no `on_conflict` (D2), fire accounting (`mark_fired`, `fires_in_last_hour`, `has_recent_success`) using the worker clock as the spec's clock-skew edge case states, target PATCH, run and feed-run inserts, `record_error` RPC, service-key headers present and never logged, non-2xx responses raise `StorageError` with the body redacted.
 - [ ] T014 [US1] Implement `postgrest.py` (`PostgrestStorage`, `StorageError`) to pass T013.
 - [ ] T015 [P] [US1] Write failing tests `tests/test_runs.py`: `DbRunLogger` start writes a `running` run before fetching, `log_feed_run` writes the entry, `finish_run` writes status, totals and error summary (`data-model.md` run fields from the contract tables), a stale `running` run is left untouched.
 - [ ] T016 [US1] Implement `runs.py` (`DbRunLogger`) to pass T015.
 - [ ] T017 [US1] Write failing tests `tests/test_runner.py` for `run_pass`: only due active targets are fetched; leased targets are not claimed twice; items go through `to_item` and are stored once; `not_modified` stores nothing; items failing conversion are skipped and counted; concurrency never exceeds the setting (`data-model.md WorkerSettings.concurrency`); one failing target does not stop the pass; a failing claim aborts with exit code 1 and closes the run as `error`; `after_store` is called with newly stored items; `test_full_pass` covers the quickstart scenario.
-- [ ] T018 [US1] Implement `runner.py` `run_pass` and `PassResult` to pass T017 (uses `DbRunLogger`, `to_item`, `next_poll_at`; cross-checks User Story 2 outcomes in T017's failure cases).
+- [ ] T018 [US1] Implement `runner.py` `run_pass` and `PassResult` to pass T017 (uses `DbRunLogger`, `to_item`, `next_poll_at`; the failure branch is completed in US2).
 
 **Checkpoint**: A worker can run a pass end to end with fakes. This is the MVP.
 
@@ -74,7 +74,7 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 **Independent Test**: Fail a feed repeatedly with `FakeFetcher`; check the growing `next_poll_at`, then succeed and check the reset.
 
 - [ ] T019 [US2] Add failing tests to `tests/test_runner.py` (`test_backoff_*`): failures increment and delay; success resets failures to zero and uses the interval; `FetchFailure.retry_after_seconds` is a floor; new etag and last_modified are saved; `last_success_at` and `last_item_at` are written only as the table defines in `data-model.md` (target outcome table).
-- [ ] T020 [US2] Implement the target update step in `runner.py` (building `TargetUpdate` from the outcome table in `data-model.md`) and `FetchFailure` in `http.py`'s companion module `failures.py`, to pass T019.
+- [ ] T020 [US2] Implement the target update step in `runner.py` (building `TargetUpdate` from the outcome table in `data-model.md`) and `FetchFailure` (defined in `http.py`, see `contracts/public-api.md`), to pass T019.
 
 ---
 
@@ -108,7 +108,7 @@ Source: `packages/worker-core/src/news_reader_worker_core/`. Tests: `packages/wo
 **Independent Test**: Against `httpx.MockTransport` with a fake clock, check user agent, conditional headers, 304 mapping, host spacing and timeout.
 
 - [ ] T026 [US5] Write failing tests `tests/test_http.py`: user agent includes app name and `data-model.md WorkerSettings.user_agent_contact`; `If-None-Match` and `If-Modified-Since` are sent from the target; 304 gives `not_modified` with no body; same-host requests are spaced by `data-model.md WorkerSettings.min_host_interval_seconds` while different hosts are not delayed; `Retry-After` in seconds and as an HTTP date is parsed; 429 and 503 raise `FetchFailure` carrying it; timeout raises `FetchFailure(timed_out=True)` per `data-model.md WorkerSettings.fetch_timeout_seconds`; redirects are followed to a limit; response bodies over a size cap are refused.
-- [ ] T027 [US5] Implement `http.py` (`PoliteClient`, `PoliteResponse`) and `failures.py` to pass T026.
+- [ ] T027 [US5] Implement `http.py` (`PoliteClient`, `PoliteResponse`, `FetchFailure`) to pass T026.
 
 ---
 
