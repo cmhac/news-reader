@@ -70,7 +70,7 @@ specs/015-google-sign-in-gmail-access/
 apps/client/
 ├── package.json                      # + @supabase/supabase-js
 ├── src/
-│   ├── App.tsx                       # routes: / , /privacy, /sign-in, /auth/callback
+│   ├── App.tsx                       # routes: / , /privacy, /sign-in (also the return address)
 │   ├── auth/
 │   │   ├── supabase.ts               # client from VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY
 │   │   ├── google.ts                 # sign in, connect, disconnect, callback handling

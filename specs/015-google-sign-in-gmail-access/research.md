@@ -34,7 +34,7 @@ Supabase links an email-link account and a Google sign-in with the same verified
 
 ## D7. Client pages
 
-**Decision**: `/` and `/privacy` are plain React pages with no data calls; `/sign-in` is the bare control page using only existing design-system primitives; `/auth/callback` is handled by supabase-js (PKCE `code` in the URL, removed after exchange) and then redirects to `/sign-in` with a message. Errors shown in words, never token values. Env names: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (public by design).
+**Decision**: `/` and `/privacy` are plain React pages with no data calls; `/sign-in` is the bare control page using only existing design-system primitives; Google and the email link return to `/sign-in` itself; supabase-js exchanges the PKCE `code` in the URL and removes it, and the page shows the result. Errors shown in words, never token values. Env names: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (public by design).
 
 ## D8. Disconnect
 

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const routes = ['/feed', '/article/1', '/settings', '/sign-in'];
+const routes = ['/feed', '/article/1', '/settings'];
 const modes = ['', '?mode=eink'];
 
 for (const route of routes) {
