@@ -47,6 +47,15 @@ variables:
     example_in: [services/.env.example]
     where: 'Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env).'
     failure_if_missing: Workers cannot connect to the database.
+  - name: SUPABASE_URL
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 1
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. Project URL from Supabase, Project Settings, API.'
+    failure_if_missing: Workers that use the REST API (the enrichment worker) cannot reach the database.
   - name: SUPABASE_SECRET_KEY
     kind: secret
     consumers: [workers]

@@ -40,7 +40,7 @@ A one-shot Python batch worker, `services/enrichment`, that claims a bounded bat
 | VI Tests and coverage | Fixtures only, tests first, 100% on new lines, 90% floor | Pass |
 | VII UI recordings | UI impact none | Pass (n/a) |
 | VIII Content rules | Description tags only, 300 characters, image link only; anonymous, no paywall tricks; robots respected; identifiable user agent; backoff | Pass |
-| IX Secrets | Env var names only in `.env.example` | Pass |
+| IX Secrets | Env var names only in `services/.env.example` | Pass |
 | X Gates identical | Same Lefthook and CI gates, workers scope | Pass |
 
 **Post-design re-check**: unchanged; no violations, so no complexity tracking.
@@ -65,7 +65,7 @@ specs/012-enrichment/
 ```text
 services/enrichment/
 ├── pyproject.toml            # uv workspace member news-reader-enrichment
-├── .env.example              # variable names only
+├── README.md
 ├── src/news_reader_enrichment/
 │   ├── __init__.py
 │   ├── config.py             # env settings, defaults

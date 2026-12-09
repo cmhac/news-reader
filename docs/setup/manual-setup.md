@@ -26,6 +26,7 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
+| `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Project URL from Supabase, Project Settings, API. | Workers that use the REST API (the enrichment worker) cannot reach the database. |
 | `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. | Workers cannot write to the database. |
 | `POLLER_USER_AGENT` | config | render-group | dev, prod | Render, the environment group of that environment. | The news worker cannot identify itself politely to publishers. |
 | `POLLER_CONTACT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact address for publishers. | The news worker cannot identify itself politely to publishers. |

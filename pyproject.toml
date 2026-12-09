@@ -2,7 +2,7 @@
 name = "news-reader"
 version = "0.0.0"
 requires-python = ">=3.11"
-dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core"]
+dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core", "news-reader-enrichment"]
 
 [dependency-groups]
 dev = [
@@ -21,9 +21,10 @@ package = false
 py-smoke = { workspace = true }
 news-reader-contracts = { workspace = true }
 news-reader-worker-core = { workspace = true }
+news-reader-enrichment = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core"]
+members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core", "services/enrichment"]
 
 [tool.ruff]
 extend-exclude = [".specify", ".claude", "node_modules", "**/generated"]
@@ -34,7 +35,7 @@ target-version = "py311"
 strict = true
 
 [tool.pytest.ini_options]
-testpaths = ["packages"]
+testpaths = ["packages", "services"]
 
 [tool.coverage.run]
 branch = true
