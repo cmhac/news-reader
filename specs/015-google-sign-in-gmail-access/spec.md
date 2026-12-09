@@ -15,6 +15,9 @@
 ### Session 2026-12-09
 
 - Q: Where does the bare connect page run today? → A: On the dev Vercel deployment (Chris, Dec 9), not only on localhost. Localhost may also be registered for development.
+- Q: How is a revoked Gmail connection marked? → A: A nullable "needs reconnect since" time on the Gmail account record, added by the data contract change for ingest (spec 013), not by this feature. The worker sets it; reconnecting clears it.
+- Q: Where do the homepage and privacy policy live? → A: Two static pages inside the client app (a plain homepage and `/privacy`), so nothing else is hosted.
+- Q: May a reader connect Gmail with a Google account whose address differs from their sign-in email? → A: Yes; the page shows which inbox is read.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,7 +88,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 ### Edge Cases
 
 - Google returns no long-lived credential (the reader had already granted access and consent was not forced): the sign-in must be treated as failed for Gmail purposes and the reader asked to retry, never recorded as connected.
-- The reader revokes access in their Google account settings later: the worker's exchange fails with a revoked error and the reader's Gmail account is flagged as needing reconnection. (Detecting it belongs to the ingest feature; this feature defines the flag it reads.)
+- The reader revokes access in their Google account settings later: the worker's exchange fails with a revoked error and the reader's Gmail account is flagged as needing reconnection (the "needs reconnect since" time; connecting again clears it). (Detecting it belongs to the ingest feature; this feature defines the flag it reads.)
 - Sign-in completes but saving the credential fails: the reader is told Gmail is not connected; no half-written record remains.
 - The unverified app warning: Google shows readers an "unverified app" screen and caps the app at 100 users; the runbook states this, and the reader-facing page explains what the warning means.
 - A reader signs in with Google using an address that already has an email-link account: they become one reader, not two.
@@ -110,7 +113,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 - **FR-011**: A reader MUST only ever see and change their own Gmail account record; another reader's record and credentials are unreachable.
 - **FR-012**: The client MUST provide, on the dev Vercel deployment, a bare, unstyled page with "Sign in with Google", "Email me a link", "Connect Gmail" and "Disconnect Gmail" controls and the current connection state. It uses only design-system primitives that already exist and does not pre-empt the designed sign-in screens. It passes the layout, accessibility and visual QA checks in light, dark and e-ink modes.
 - **FR-013**: The feature MUST ship a runbook for the manual setup (Google Cloud project, consent screen as an unverified production app, web OAuth client, homepage and privacy policy page, Supabase Google provider, redirect addresses, Resend sending from the app's subdomain, required environment variable names) and a check that reports which pieces are ready.
-- **FR-014**: The feature MUST publish a homepage and a privacy policy page that state what Gmail data is read, that only approved senders' newsletters are stored, that remote images are hidden until allowed, and how to disconnect and delete data.
+- **FR-014**: The client app MUST serve a static homepage and a `/privacy` page that state what Gmail data is read, that only approved senders' newsletters are stored, that remote images are hidden until allowed, and how to disconnect and delete data.
 - **FR-015**: The feature MUST NOT edit the shared data contract or database migrations. A needed change, such as a "needs reconnect" field, is requested through the coordinator.
 
 ### Key Entities
@@ -137,7 +140,7 @@ Chris follows a short written runbook to create the Google Cloud project, consen
 - The app stays on its Vercel dev address, which keeps Vercel login protection on (Google does not need to fetch the homepage or privacy page while the app is unverified; revisit before public launch); moving to a custom web address is later.
 - The Google app stays unverified (100 users lifetime cap, "unverified app" screen) until public launch; this is accepted for Chris plus a few others.
 - Native iOS, Android and desktop sign-in are out of scope; this feature covers the web build only.
-- The data contract already holds the Gmail account record, the encrypted credential storage and the functions that save and read the credential. Whether a "needs reconnect" marker exists is checked in planning; if not, it is requested through the coordinator and the worker reports revocation in its run log until it lands.
+- The data contract already holds the Gmail account record, the encrypted credential storage and the functions that save and read the credential. The "needs reconnect since" field is added by the ingest data contract change (spec 013), which this feature builds on.
 - The Gmail ingest worker, newsletter detection and sender approval are a separate feature (next spec number). This feature only guarantees the credential path.
 - Remote images in newsletters stay hidden until the reader allows them; that rule belongs to the ingest and newsletter screens, and is only stated on the privacy page here.
 - The designed sign-in screens come with the later client features; this feature's page is deliberately bare.
