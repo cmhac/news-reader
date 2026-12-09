@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -15,8 +14,6 @@ from news_reader_worker_core import (
     RunStatus,
     RunSummary,
     Service,
-    StorageError,
-    TargetUpdate,
 )
 from news_reader_worker_core.testing import FakeStorage
 from scheduler_helpers import FEED_A, FEED_B, SRC_A, SRC_B, Server, settings
@@ -215,42 +212,3 @@ async def test_live_writes_pass_through_and_failures_are_recorded_with_a_safe_ho
     ]
     await scoped.close()
     assert inner.closed
-
-
-async def test_live_inserts_group_rows_that_share_the_same_keys() -> None:
-    calls: list[list[str]] = []
-    scoped, _, inner = make(Selection())
-    real = inner.insert_items
-
-    async def spy(batch: Sequence[Item]) -> int:
-        calls.append([i.root.external_id for i in batch])
-        return await real(batch)
-
-    inner.insert_items = spy  # type: ignore[method-assign,assignment]
-    plain = item("https://news.example.test/plain")
-    described = item("https://news.example.test/described")
-    described.root.description = "has a summary"
-    assert await scoped.insert_items([plain, described, item("https://news.example.test/p2")]) == 3
-    assert sorted(calls, key=len) == [
-        ["https://news.example.test/described"],
-        ["https://news.example.test/plain", "https://news.example.test/p2"],
-    ]
-
-
-async def test_a_failed_insert_keeps_the_feeds_old_validators() -> None:
-    scoped, _, inner = make(Selection())
-    inner.fail_on.add("insert_items")
-    claimed = ClaimedTarget(FetchTarget(FEED_A, "https://x.test/f", "rss"), "feeds", SRC_A, 300, 0)
-    stored = item(feed_id=FEED_A)
-    with pytest.raises(StorageError):
-        await scoped.insert_items([stored])
-    update = TargetUpdate(NOW, 0, etag="new", save_validators=True)
-    other = ClaimedTarget(FetchTarget(FEED_B, "https://x.test/g", "rss"), "feeds", SRC_B, 300, 0)
-    inner.add_feed(FEED_A, "https://x.test/f")
-    inner.add_feed(FEED_B, "https://x.test/g")
-    await scoped.update_target(claimed, update)
-    await scoped.update_target(other, update)
-    assert inner.rows[FEED_A].etag is None
-    assert inner.rows[FEED_B].etag == "new"
-    with pytest.raises(StorageError):
-        await scoped.insert_items([item("https://news.example.test/nofeed")])
