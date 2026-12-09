@@ -14,11 +14,18 @@ export interface GuardInput {
   headFloors: string;
   changed: string[];
   prBody: string;
+  /** Every `package.json` and `pyproject.toml` path in the head tree. */
+  manifests: string[];
 }
+
+/** True when the head tree still holds a package folder with this floor name (its last path part). */
+const packageExists = (pkg: string, manifests: string[]): boolean =>
+  manifests.some((m) => m.split('/').slice(-2, -1)[0] === pkg);
 
 /**
  * Problems with the two files that define how strict the gates are. Coverage floors may only
- * rise. The Snug baseline may change only when the pull request body carries an approval line.
+ * rise. A package's floors may leave the file only together with the package: when no folder of
+ * that name with a `package.json` or `pyproject.toml` is left (Chris, Dec 9, 2026). The Snug baseline may change only when the pull request body carries an approval line.
  * The approval line makes the edit conspicuous; it is not proof, because agents act as Chris.
  */
 export function checkGuards(i: GuardInput): string[] {
@@ -26,6 +33,7 @@ export function checkGuards(i: GuardInput): string[] {
   const base = JSON.parse(i.baseFloors) as Floors;
   const head = JSON.parse(i.headFloors) as Floors;
   for (const [pkg, metrics] of Object.entries(base)) {
+    if (head[pkg] === undefined && !packageExists(pkg, i.manifests)) continue;
     for (const [metric, was] of Object.entries(metrics)) {
       const now = head[pkg]?.[metric];
       if (now === undefined)
@@ -68,6 +76,13 @@ export async function main(argv: string[], cwd = '.'): Promise<number> {
     headFloors: readFileSync(`${cwd}/${FLOORS}`, 'utf8'),
     changed: changedSince(base, cwd),
     prBody,
+    manifests: execFileSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\n')
+      .filter((f) => /(^|\/)(package\.json|pyproject\.toml)$/.test(f)),
   });
   if (problems.length === 0) return 0;
   console.error(
@@ -77,6 +92,7 @@ export async function main(argv: string[], cwd = '.'): Promise<number> {
       fix: [
         'Raise coverage instead of lowering a floor: write the missing tests.',
         'Fix the layout problem instead of adding it to the Snug baseline.',
+        'A floor may be removed only in the same pull request that deletes its whole package folder.',
         'If Chris really wants the change, he adds the approval line to the pull request himself.',
       ],
       doNot: ['write the approval line yourself', 'edit the floors file to match lower coverage'],
