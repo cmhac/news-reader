@@ -79,7 +79,7 @@ All paths are under `services/gmail/newsletters/` unless a full path is given. S
 - [x] T028 [P] [US4] Write `tests/test_runner.py`: one `worker_runs` row per pass (service `gmail`) with counts and one `reader <short id>: <outcome>` line per non-ok reader, exit code 0 when readers fail, exit 1 only when the pass itself cannot run, the run deadline stops new readers and messages, a disconnected reader (account row gone mid-run) stops storing (FR-013, FR-015)
 - [x] T029 [P] [US4] Write `tests/test_revoked.py`: `GrantRevoked` sets `needs_reconnect_since` and skips the reader, an account already marked is skipped without any Google call, clearing the mark (by the sign-in feature) makes the next run process it again, `GoogleUnavailable` and 429/5xx leave the stored position unchanged and retry next run, one unparseable message is skipped with a logged reason and the rest are stored, unexpected exceptions go to `DbErrorHandler` and the loop continues (FR-012, FR-013)
 - [x] T030 [US4] Implement `src/.../runner.py` (`run_pass`, `PassResult`, `ReaderOutcome`) and the revoked and unavailable handling in `sync.py` until T028 and T029 pass; T011 (redaction) must pass here
-- [ ] T031 [US4] Add an integration test `tests/test_needs_reconnect_column.py` that runs against the local Supabase stack only when the column exists (skipped with a clear message before spec 013 lands, never silently; the skip reason names spec 013) and asserts set, read and clear through PostgREST with the service role
+- [x] T031 [US4] (built as `tests/test_nl_integration.py`, the package prefix keeps test module names unique in the workspace run) Add an integration test `tests/test_needs_reconnect_column.py` that runs against the local Supabase stack only when the column exists (skipped with a clear message before spec 013 lands, never silently; the skip reason names spec 013) and asserts set, read and clear through PostgREST with the service role
 
 ## Phase 7: User Story 5 - Chris can run it once, by hand (P1)
 
@@ -115,5 +115,5 @@ MVP is Phases 1 to 4 with the CLI's `run` and `senders approve` (T032, T033): en
 
 ## Phase 9: Convergence
 
-- [ ] T041 After spec 013 (PR 20) is merged to main: merge main in (never rebase) and run the integration test from T031 against the local Supabase stack per FR-009 (missing)
+- [x] T041 After spec 013 (PR 20) is merged to main: merge main in (never rebase) and run the integration test from T031 against the local Supabase stack per FR-009 (missing)
 - [x] T042 After specs 014 and 015 are merged to main: add the Gmail cron service block to `render.yaml` following 014's block shape, and add `news-reader-google-access` to this package's dependencies and workspace sources, with `uv.lock`, so the Render build installs the token exchange per T036, T038 (partial)
