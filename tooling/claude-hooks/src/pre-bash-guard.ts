@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { deny, run, type HookInput } from './io.js';
+import { ask, deny, run, type HookInput } from './io.js';
 import { findViolation } from './shell-guard.js';
 
 export function handle(input: HookInput): string | undefined {
@@ -10,7 +10,9 @@ export function handle(input: HookInput): string | undefined {
       : undefined;
   if (typeof command !== 'string') return undefined;
   const v = findViolation(command);
-  return v ? deny(`${v.reason} (rule: ${v.rule})`) : undefined;
+  if (!v) return undefined;
+  const text = `${v.reason} (rule: ${v.rule})`;
+  return v.rule === 'agent-merge' ? ask(text) : deny(text);
 }
 
 /* v8 ignore start */
