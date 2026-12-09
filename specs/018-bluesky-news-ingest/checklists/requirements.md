@@ -31,6 +31,6 @@
 
 ## Notes
 
-- The spec names existing features (009, 010, 012, 014), shortener hosts and account handles on purpose: this feature replaces merged work, and the scope is only testable if those are named. No language, library or table design is prescribed; storage shapes are left to the contract-update feature and the plan.
+- The spec names existing features (009, 010, 012, 014), shortener hosts and account handles on purpose: this feature replaces merged work, and the scope is only testable if those are named. No language, library or table design is prescribed; storage shapes are left to the plan.
 - No [NEEDS CLARIFICATION] markers were used. Five points have a chosen default listed first under Assumptions for Chris to confirm or overturn; `/speckit-clarify` should take them up.
-- Depends on two contract-update features (FR-044): additions before, removals and data deletion after.
+- The contract and database changes are made in this pull request under the one-off exception Chris granted on Dec 9 (FR-044).
