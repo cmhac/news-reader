@@ -6,6 +6,7 @@ from source_admin.catalogue import CatalogueError, MemoryCatalogue
 from source_admin.fetch import make_client
 from source_admin.ops import (
     OpsError,
+    _domain_warning,
     add_source,
     edit_source,
     feed_add,
@@ -189,3 +190,41 @@ def test_remove_needs_confirmation() -> None:
         "removed source ex: 2 feed(s) and 12 item(s) deleted"
     ]
     assert cat.list_sources() == []
+
+
+def test_domain_mismatch_warns_on_add_and_edit() -> None:
+    cat = MemoryCatalogue()
+    msgs = add(cat, None, homepage="https://other.org/")
+    assert any("not example.com" in m for m in msgs)
+    cat2 = MemoryCatalogue()
+    assert not any("warning" in m for m in add(cat2, None, homepage="https://www.example.com/"))
+    assert any(
+        "not example.com" in m for m in edit_source(cat2, "ex", homepage="https://x.org/").messages
+    )
+    assert not any(
+        "warning: homepage" in m
+        for m in edit_source(cat2, "ex", homepage="https://example.com/a").messages
+    )
+    assert "not  " not in _domain_warning("mailto:x", "example.com")  # type: ignore[operator]
+
+
+def test_interval_options() -> None:
+    cat = MemoryCatalogue()
+    add(cat, None, feeds=[("rss", RSS)], interval=600)
+    sid = cat.get_source("ex").id or ""  # type: ignore[union-attr]
+    assert cat.list_feeds(sid)[0].poll_interval_seconds == 600
+    with pytest.raises(OpsError, match="greater than or equal to 60"):
+        add(cat, None, slug="y", feeds=[("rss", "https://y/f")], interval=30)
+    feed_add(cat, None, "ex", "atom", "https://example.com/a.xml", interval=120)
+    feed_replace(cat, None, "ex", RSS, "rss", "https://example.com/r2.xml")
+    feed_replace(
+        cat,
+        None,
+        "ex",
+        "https://example.com/a.xml",
+        "atom",
+        "https://example.com/a2.xml",
+        interval=900,
+    )
+    got = {f.url: f.poll_interval_seconds for f in cat.list_feeds(sid)}
+    assert got == {"https://example.com/r2.xml": 600, "https://example.com/a2.xml": 900}

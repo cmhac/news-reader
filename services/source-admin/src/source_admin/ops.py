@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from news_reader_contracts.generated.feed_kind_schema import FeedKind
@@ -48,6 +49,13 @@ def _check_feed(client: httpx.Client | None, kind: str, url: str, result: OpResu
     result.messages += [f"warning: {url}: {p}" for p in report.problems]
 
 
+def _domain_warning(homepage: str, domain: str) -> str | None:
+    host = urlparse(homepage).hostname or ""
+    if host == domain or host.endswith(f".{domain}"):
+        return None
+    return f"warning: homepage host {host or homepage} is not {domain} or under it"
+
+
 def _require(cat: Catalogue, slug: str) -> Source:
     source = cat.get_source(slug)
     if source is None:
@@ -78,6 +86,7 @@ def add_source(
     domain: str,
     paywalled: bool,
     feeds: list[tuple[str, str]],
+    interval: int = DEFAULT_INTERVAL,
 ) -> OpResult:
     """Validate every feed, then create the source and its feeds, all or none."""
     result = OpResult()
@@ -100,7 +109,10 @@ def add_source(
     except ValidationError as exc:
         e = exc.errors()[0]
         raise OpsError(f"source {e['loc'][0]}: {e['msg']}") from exc
-    drafts = [_build_feed(PLACEHOLDER_ID, kind, url) for kind, url in feeds]
+    drafts = [_build_feed(PLACEHOLDER_ID, kind, url, interval) for kind, url in feeds]
+    warning = _domain_warning(homepage, domain)
+    if warning:
+        result.messages.append(warning)
     for kind, url in feeds:
         _check_feed(client, kind, url, result)
     kinds = [k for k, _ in feeds]
@@ -196,6 +208,9 @@ def edit_source(
         raise OpsError(f"source {e['loc'][0]}: {e['msg']}") from exc
     if domain and domain != s.domain:
         result.messages.append(f"warning: domain changed from {s.domain} to {domain}")
+    warning = _domain_warning(edited.homepage_url, edited.domain)
+    if warning:
+        result.messages.append(warning)
     cat.upsert_source(edited)
     result.messages.append(f"updated source {slug}")
     return result
@@ -219,12 +234,17 @@ def set_active(cat: Catalogue, slug: str, active: bool, feed_url: str | None = N
 
 
 def feed_add(
-    cat: Catalogue, client: httpx.Client | None, slug: str, kind: str, url: str
+    cat: Catalogue,
+    client: httpx.Client | None,
+    slug: str,
+    kind: str,
+    url: str,
+    interval: int = DEFAULT_INTERVAL,
 ) -> OpResult:
     s = _require(cat, slug)
     if any(f.url == url for f in cat.list_feeds(s.id or "")):
         raise OpsError(f"source {slug!r} already has feed {url}")
-    draft = _build_feed(s.id or "", kind, url)
+    draft = _build_feed(s.id or "", kind, url, interval)
     result = OpResult()
     _check_feed(client, kind, url, result)
     cat.upsert_feed(draft)
@@ -233,13 +253,20 @@ def feed_add(
 
 
 def feed_replace(
-    cat: Catalogue, client: httpx.Client | None, slug: str, old_url: str, kind: str, new_url: str
+    cat: Catalogue,
+    client: httpx.Client | None,
+    slug: str,
+    old_url: str,
+    kind: str,
+    new_url: str,
+    interval: int | None = None,
 ) -> OpResult:
     s = _require(cat, slug)
     old = next((f for f in cat.list_feeds(s.id or "") if f.url == old_url), None)
     if old is None:
         raise OpsError(f"source {slug!r} has no feed {old_url}")
-    draft = _build_feed(s.id or "", kind, new_url, old.poll_interval_seconds or DEFAULT_INTERVAL)
+    keep = old.poll_interval_seconds or DEFAULT_INTERVAL
+    draft = _build_feed(s.id or "", kind, new_url, interval or keep)
     result = OpResult()
     _check_feed(client, kind, new_url, result)
     cat.delete_feed(old.id or "")

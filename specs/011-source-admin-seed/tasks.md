@@ -105,3 +105,8 @@ Setup → Foundational → US1 (MVP). US2 needs Foundational only (US2's `add` s
 ## Implementation strategy
 
 MVP is US1 (import with the seed file). Then US2, then the rest in order; commit after each phase with hooks on.
+
+## Phase 9: Convergence
+
+- [x] T032 Warn in `add` and `edit` when the homepage host does not match or sit under the given domain, with tests in `services/source-admin/tests/test_ops.py`, per US2/AC4 (partial)
+- [x] T033 Add `--interval SECONDS` (contract minimum from `data-model.md Feed.poll_interval_seconds`) to `add` and `feed add`/`feed replace` in `services/source-admin/src/source_admin/ops.py` and `cli.py`, with tests, per FR-009 (partial)

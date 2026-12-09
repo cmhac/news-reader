@@ -164,3 +164,58 @@ def test_seed_verify_reports_and_writes(tmp_path: Path) -> None:
 def test_committed_seed_passes_offline() -> None:
     code, out, _ = run("seed", "import", "--offline")
     assert SEED_PATH.exists() and code == 0 and "25 sources" in out
+
+
+def test_interval_flags() -> None:
+    cat = MemoryCatalogue()
+    args = [
+        "add",
+        "--slug",
+        "x",
+        "--name",
+        "X",
+        "--homepage",
+        "https://x.com/",
+        "--domain",
+        "x.com",
+    ]
+    assert (
+        run(
+            *args, "--feed", "rss=https://x.com/f", "--skip-validate", "--interval", "900", cat=cat
+        )[0]
+        == 0
+    )
+    sid = cat.get_source("x").id or ""  # type: ignore[union-attr]
+    assert cat.list_feeds(sid)[0].poll_interval_seconds == 900
+    assert (
+        run(
+            "feed",
+            "add",
+            "x",
+            "rss=https://x.com/g",
+            "--skip-validate",
+            "--interval",
+            "120",
+            cat=cat,
+        )[0]
+        == 0
+    )
+    assert (
+        run(
+            "feed",
+            "replace",
+            "x",
+            "https://x.com/g",
+            "rss=https://x.com/h",
+            "--skip-validate",
+            "--interval",
+            "200",
+            cat=cat,
+        )[0]
+        == 0
+    )
+    assert {f.url: f.poll_interval_seconds for f in cat.list_feeds(sid)}["https://x.com/h"] == 200
+    code, _, err = run(
+        "feed", "add", "x", "rss=https://x.com/i", "--skip-validate", "--interval", "5", cat=cat
+    )
+    assert code == 1 and "60" in err

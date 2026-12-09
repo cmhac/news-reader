@@ -18,7 +18,7 @@ export SOURCE_ADMIN_CONTACT=you@example.com   # optional, goes in the user agent
 ```sh
 uv run source-admin validate https://example.com/news-sitemap.xml
 uv run source-admin add --slug ex --name "Example" --homepage https://example.com/ \
-  --domain example.com --paywalled --feed sitemap=https://example.com/news-sitemap.xml
+  --domain example.com --paywalled --feed sitemap=https://example.com/news-sitemap.xml [--interval 300]
 uv run source-admin list [--failing] [--json]
 uv run source-admin inspect ex
 uv run source-admin pause ex          # also pauses its feeds; `resume` undoes it

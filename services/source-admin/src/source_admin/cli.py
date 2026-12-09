@@ -18,6 +18,7 @@ from .fetch import make_client
 from .ops import OpResult, OpsError
 from .postgrest import PostgrestCatalogue
 from .seed import (
+    DEFAULT_INTERVAL,
     SEED_PATH,
     SeedError,
     apply_import,
@@ -51,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--paywalled", action="store_true")
     a.add_argument("--feed", action="append", default=[], metavar="KIND=URL")
     a.add_argument("--skip-validate", action="store_true")
+    a.add_argument("--interval", type=int, default=DEFAULT_INTERVAL, metavar="SECONDS")
 
     ls = sub.add_parser("list", help="list sources, or failing feeds")
     ls.add_argument("--failing", action="store_true")
@@ -79,11 +81,13 @@ def build_parser() -> argparse.ArgumentParser:
     fa.add_argument("slug")
     fa.add_argument("feed", metavar="KIND=URL")
     fa.add_argument("--skip-validate", action="store_true")
+    fa.add_argument("--interval", type=int, default=DEFAULT_INTERVAL, metavar="SECONDS")
     fr = fsub.add_parser("replace")
     fr.add_argument("slug")
     fr.add_argument("old_url")
     fr.add_argument("feed", metavar="KIND=URL")
     fr.add_argument("--skip-validate", action="store_true")
+    fr.add_argument("--interval", type=int, metavar="SECONDS")
     frm = fsub.add_parser("remove")
     frm.add_argument("slug")
     frm.add_argument("url")
@@ -180,6 +184,7 @@ def _run(
                 domain=args.domain,
                 paywalled=args.paywalled,
                 feeds=feeds,
+                interval=args.interval,
             )
         )
     if cmd == "list":
@@ -225,8 +230,8 @@ def _feed(
     kind, url = ops.parse_feed_arg(args.feed)
     client = None if args.skip_validate else client_factory()
     if sub == "add":
-        return show(ops.feed_add(cat, client, args.slug, kind, url))
-    return show(ops.feed_replace(cat, client, args.slug, args.old_url, kind, url))
+        return show(ops.feed_add(cat, client, args.slug, kind, url, args.interval))
+    return show(ops.feed_replace(cat, client, args.slug, args.old_url, kind, url, args.interval))
 
 
 def _seed(
