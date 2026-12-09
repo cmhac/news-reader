@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>Example</title><link>https://news.example.test/</link>
+<item><title>Budget passes</title><link>https://news.example.test/budget?utm_campaign=rss&amp;id=7</link><description>&lt;p&gt;The council &lt;b&gt;passed&lt;/b&gt; the budget &amp;amp; adjourned.&lt;/p&gt;</description><pubDate>Tue, 08 Dec 2026 10:30:00 GMT</pubDate></item>
+<item><title>Storm warning</title><link>/storm</link><description><![CDATA[<p>Heavy rain <i>expected</i>.</p>]]></description><dc:date>2026-12-08T09:00:00-05:00</dc:date><media:thumbnail url="https://img.example.test/storm.jpg"/></item>
+<item><title>No date here</title><link>https://news.example.test/nodate</link><description>Plain summary.</description></item>
+</channel></rss>
