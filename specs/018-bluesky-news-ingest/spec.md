@@ -16,7 +16,7 @@ The first real ingest on dev (Dec 9) showed the feed and sitemap poller blocked 
 
 The spike measured the alternative on the same day, over 7 days of posts from 30 accounts:
 
-- 24 of the 25 seed outlets have an official account (proved by a domain handle, or by Bluesky's verification badge for Tampa Bay Times). Newsday's account has never posted.
+- 24 of the 25 outlets checked have an official account, proved by a domain handle or by Bluesky's verification badge.
 - Every one of 5,088 link cards carried a real headline, 92% carried a subhead, and 99.8% carried an image. None was a bot page or a site name.
 - All 3,546 short links resolved by asking only the link shortener.
 - The outlets share a selection of their stories, not all of them: about 9% of the NYT sitemap, 15% of WSJ, 18% of Bloomberg, and 65 to 100% for most regional papers and magazines. Chris accepted this.
@@ -29,8 +29,12 @@ The spike measured the alternative on the same day, over 7 days of posts from 30
 3. The item's image is shown from Bluesky's image address. The app stores only that address, never a copy of the image.
 4. Post deletions are not handled. This is an app built on Bluesky, not a Bluesky client; an item stays when the post that shared it is deleted.
 5. Empty subheads (Seattle Times, Inquirer) stay empty. Nothing is fetched to fill them.
-6. The Newsday gap is acceptable.
-7. The planned feature where readers see Bluesky accounts they follow stays in the plan and is not part of this feature.
+6. The old poller and enricher are dropped completely. All of their code is removed from the repo, not just switched off.
+7. All data stored by the old version is deleted from the database: old news items, feeds, enrichment queue entries and their run records.
+8. The catalogue starts with a very small list of accounts. Which outlets do or do not have a usable account is not this feature's concern; Chris adds and removes accounts later.
+9. The list of accounts the news feed ingests stays a database table, as the list of feeds was, so Chris can add and remove accounts quickly.
+10. Like, repost, reply and quote counts are collected and stored now, although nothing displays them.
+11. The planned feature where readers see Bluesky accounts they follow stays in the plan and is not part of this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -72,39 +76,44 @@ Outlets share the same story many times (Chicago Tribune re-shared 247 links in 
 
 ---
 
-### User Story 3 - The catalogue lists official accounts, with proof (Priority: P1)
+### User Story 3 - Chris adds and removes accounts quickly (Priority: P1)
 
-Chris manages which Bluesky accounts feed each source with the existing local admin tool and the reviewed seed file. Each account entry records its handle, its permanent account identifier, and why we believe it is official: the handle is the outlet's own domain, or Bluesky has verified the account. The tool checks an account before adding it, and a verify command re-checks every listed account. If a handle later points to a different account, ingest for that account stops and the problem is reported, so a hijacked or reassigned handle cannot put stories under an outlet's name.
+The list of Bluesky accounts the news feed ingests is a database table, the same pattern as the list of feeds before it. Chris adds an account to a source, or removes one, with one command of the existing local admin tool, and the next scheduled run picks the change up with no deploy. The list starts very small and is expected to change often. When adding an account the tool shows why the account looks official (the handle is the outlet's own domain, or Bluesky has verified it) or warns that it found neither, and records the account's permanent identifier, so a handle that is later reassigned cannot put someone else's links under an outlet's name.
 
-**Why this priority**: The job has nothing to read without the account list, and a wrong account would publish someone else's links as the outlet's.
+**Why this priority**: The job has nothing to read without the list, and Chris asked for adding and removing accounts to stay quick.
 
-**Independent Test**: Against a fake Bluesky, import a seed file with one domain-handle account, one verified non-domain account and one account that fails the check; confirm the first two are stored with identifier and evidence, the third is rejected with the reason, and that changing the fake's answer for a handle makes verify report it and ingest skip it.
+**Independent Test**: Against a fake Bluesky and a local database, add a source with one account, run a pass and see its items; add a second account and remove the first, run again, and see that only the second is read. Then change the fake's answer for the handle and check the pass skips the account and reports it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a handle that is the source's own domain (or a subdomain of it) and resolves to an account that names the same handle back, **When** Chris adds it, **Then** it is stored with its identifier and the evidence "domain handle" and a check date.
-2. **Given** a handle that is not on the source's domain but carries a valid Bluesky verification, **When** Chris adds it, **Then** it is stored with the evidence "Bluesky verified" and a check date.
-3. **Given** a handle with neither proof, **When** Chris adds it, **Then** the tool refuses unless he passes an explicit override with a written reason, which is stored as the evidence.
-4. **Given** a listed handle now resolves to a different identifier than the stored one, **When** verify or the job runs, **Then** the account is reported as changed, the job does not ingest from it, and nothing is ingested from the new identifier until Chris re-confirms it.
-5. **Given** the seed file, **When** it is imported twice, **Then** the second import changes nothing, as with feeds today.
-6. **Given** the reviewed seed file, **When** Chris reads it, **Then** it lists the official accounts for the 22 usable outlets from the spike (including the four second accounts and Tampa Bay Times at `tampabaytimes.bsky.social`), and records why Newsday, Barron's and the Atlanta Journal-Constitution have no active account.
+1. **Given** a handle and a source, **When** Chris adds the account, **Then** it is stored with its permanent identifier, active, and the next pass reads it without any deploy or restart.
+2. **Given** a source that does not exist yet, **When** Chris adds an account with the source's name, domain and paywalled flag, **Then** the source and the account are created together, or neither is.
+3. **Given** a handle that is the source's domain (or a subdomain of it), or one Bluesky has verified, **When** Chris adds it, **Then** the tool says which proof it found and stores it with the check date.
+4. **Given** a handle with neither proof, **When** Chris adds it, **Then** the tool warns and asks him to confirm; if he confirms, the account is stored marked "unverified".
+5. **Given** a handle that does not resolve to an account, **When** Chris adds it, **Then** the tool refuses and says why.
+6. **Given** a listed account, **When** Chris deactivates or removes it, **Then** the next pass does not read it. Deactivating keeps the account and its items; removing the account keeps the items already stored.
+7. **Given** a listed handle now resolves to a different identifier than the stored one, **When** the pass or the tool's check runs, **Then** the account is reported as changed, nothing is ingested from it, and nothing is ingested from the new identifier until Chris re-adds it.
+8. **Given** the seed file, **When** it is imported twice, **Then** the second import changes nothing.
 
 ---
 
-### User Story 4 - The old poller and enricher are switched off cleanly (Priority: P2)
+### User Story 4 - The old version is removed completely (Priority: P1)
 
-When this feature is deployed, the scheduled jobs stop requesting publisher feeds, sitemaps and article pages. Chris can see in the deployment definition and the catalogue that nothing still polls a publisher, and the dev database is left in a known state rather than a mix of old and new items.
+When this feature is done, nothing of the feed and sitemap poller or the Open Graph enricher remains: not their code, not their scheduled jobs, not their settings, not their tables, and not the data they stored. The repo and the database describe one way news gets in, and nothing can request a publisher's feed, sitemap or article page because the code that did so no longer exists.
 
-**Why this priority**: The reason for the change is to stop hitting sites that block us. It comes after the new ingest works, so the app is never left with no news source.
+**Why this priority**: Chris decided the old version goes entirely. Leaving it half in place would keep two pipelines to maintain and old items mixed with new ones.
 
-**Independent Test**: After the switch-over steps run on a local database seeded like dev (old feeds, old items, queue rows), check that no feed or sitemap entry is active, no enrichment entry is pending, the deployment definition has one news job per environment that runs the new ingest and no enrichment job, and a run of the job makes no request to a publisher host.
+**Independent Test**: On the finished branch, search the repo for the old packages, commands, job names and settings and find none outside the historical spec folders; apply the database changes to a local database loaded with old-version data and check the old tables and rows are gone while newsletter data, readers and their settings are intact; run all checks and see them pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** the catalogue has RSS, Atom and sitemap feeds, **When** the switch-over runs, **Then** every one is inactive and kept (not deleted), and the seed file marks them inactive so a later import does not turn them back on.
-2. **Given** the deployment definition, **When** this feature merges, **Then** each environment has one scheduled news job that runs the Bluesky ingest every 10 minutes, and the enrichment jobs are removed.
-3. **Given** items already ingested from feeds and sitemaps on dev, and their enrichment queue entries, **When** the switch-over runs with Chris's confirmation, **Then** those items and their queue entries are removed and the count removed is reported (see Assumptions for why).
-4. **Given** the switch-over was already run, **When** it runs again, **Then** it changes nothing.
+1. **Given** the finished branch, **When** the repo is searched, **Then** the news fetchers package, the enrichment worker package, the scheduler's feed-ingest, enqueue and enrichment code, the admin tool's feed commands and feed validation, and their tests and fixtures are gone, and no remaining code imports them.
+2. **Given** the deployment definition, **When** this feature merges, **Then** each environment has one scheduled news job that runs the Bluesky ingest every 10 minutes, and no enrichment job exists.
+3. **Given** a database holding old-version data, **When** the database changes are applied, **Then** every news item, feed, feed run record and enrichment queue entry from the old version is deleted, along with reader read-marks for those items, and the parts of the data contract that only the old version used are removed.
+4. **Given** the same database, **When** the changes are applied, **Then** newsletter items and bodies, readers, reader settings, Gmail connections and the per-reader Bluesky follow tables are untouched.
+5. **Given** the old source list (25 outlets seeded for feeds), **When** the changes are applied, **Then** it is cleared too, and the catalogue holds only the sources in the new small starting list (see Assumptions).
+6. **Given** the removed packages had coverage floors, workspace entries, required-variable entries and documentation, **When** the feature is done, **Then** those entries are removed with them and every gate passes without any floor being lowered for code that remains.
+7. **Given** the spec folders of the removed features (010, 012 and the replaced parts of 011 and 014), **When** the feature is done, **Then** they stay as history, each with a one-line note at the top saying this feature replaced it.
 
 ---
 
@@ -163,6 +172,7 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **Bluesky asks us to slow down**: the job backs off as asked, stops early if needed, and resumes from the saved position next run.
 - **An account posts more between two runs than one request returns**: the job keeps reading until it reaches the saved position or the backfill window.
 - **Bluesky's image address stops working for an item**: the item keeps its stored address; showing a placeholder is the client's concern in a later UI feature.
+- **A source has no account, or all its accounts are inactive**: it simply gets no new items.
 - **An outlet's account goes quiet or changes how it posts** (Houston Chronicle moved to photo posts on Dec 9): nothing breaks. The per-account report shows posts seen, items created and the last item time, so Chris can see it.
 
 ## Requirements *(mandatory)*
@@ -174,8 +184,8 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **FR-001**: The system MUST provide an ingest pass that reads the posts made by every active catalogue account since the previous pass, stores the results and exits. It MUST run as a scheduled job every 10 minutes in the dev and prod environments.
 - **FR-002**: The pass MUST read only from Bluesky's public, keyless services. It MUST NOT need or store any Bluesky credential, and MUST NOT sign in as any account.
 - **FR-003**: The pass MUST keep a saved reading position so that each run handles only what is new, MUST never move that position backwards, and MUST fall back to reading each account's recent posts directly when the saved position is missing, too old or the stream is unavailable. Both ways of reading MUST produce the same stored result for the same posts.
-- **FR-004**: On a first run or after an outage, the pass MUST go back a fixed window (default 24 hours, configurable) and no further.
-- **FR-005**: The pass MUST stop taking new work after 7 minutes and exit cleanly, leaving the rest for the next run, as the current scheduler does.
+- **FR-004**: On a first run or after an outage, the pass MUST go back a fixed window (default 24 hours, configurable) and no further. The same window applies to an account the first time it is read after being added.
+- **FR-005**: The pass MUST stop taking new work after 7 minutes and exit cleanly, leaving the rest for the next run, as the scheduler does today.
 - **FR-006**: A failure reading one account MUST NOT stop the others and MUST NOT make the job exit with failure. It MUST be recorded against the account with a failure count, and the account MUST be retried with backoff. Only an unexpected crash exits with failure.
 - **FR-007**: Requests to Bluesky MUST carry the app's identifiable user agent and contact address, MUST honour "slow down" responses and retry-after times, and MUST have a time limit and a response size cap.
 
@@ -213,51 +223,53 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 
 #### Catalogue: accounts
 
-- **FR-028**: The catalogue MUST hold, for each source, zero or more Bluesky accounts, each with: handle, permanent account identifier, active flag, evidence that it is official (domain handle, Bluesky verified, or a written override), the date it was last checked, and its reading health (last success, last item time, consecutive failures).
-- **FR-029**: Before adding an account, the admin tool MUST confirm that the handle resolves to an account identifier and that the account names the same handle back. It MUST accept the account when the handle is the source's domain or a subdomain of it, or when Bluesky's verification of the account is valid. Otherwise it MUST refuse unless given an explicit override with a reason.
-- **FR-030**: The admin tool MUST add, list, inspect (with reading health), deactivate, reactivate and remove a source's accounts, under the same rules as feeds today (all-or-nothing writes, no duplicates, confirmation before removal).
-- **FR-031**: The admin tool's verify command MUST re-check every listed account and report any whose handle no longer resolves, resolves to a different identifier, or has lost its evidence. An option writes the new check date to the seed file.
-- **FR-032**: The ingest pass MUST identify accounts by their permanent identifier, never by handle alone. When a handle resolves to a different identifier than the stored one, the pass MUST skip that account, record the problem in the pipeline error log, and keep skipping until the catalogue is corrected. Handles MUST be re-checked at least once a day.
-- **FR-033**: The seed file MUST list accounts per source in the same reviewed, version-controlled way as feeds: import is idempotent, never deletes entries absent from the file, never overwrites reading health, and validates the whole file before writing anything; export followed by import changes nothing.
-- **FR-034**: The seed file MUST list these accounts as active, each with dated evidence: nytimes.com and nytopinion.nytimes.com (New York Times); theathletic.com; wsj.com; washingtonpost.com and postopinions.bsky.social; bloomberg.com and opinion.bloomberg.com; theatlantic.com; vanityfair.com; foreignpolicy.com; houstonchronicle.com; startribune.com and stribsports.startribune.com; latimes.com; newyorker.com; businessinsider.com; wired.com; seattletimes.com; inquirer.com; miamiherald.com; chicagotribune.com; bostonglobe.com; sfchronicle.com; dallasnews.com; tampabaytimes.bsky.social. It MUST record, as notes and without an active account, why Newsday (account has never posted), Barron's and the Atlanta Journal-Constitution (accounts only repost others) have none. Each entry MUST be re-verified when the feature is built, not copied from the spike.
+- **FR-028**: The accounts the news feed ingests MUST be rows in a database table, read by every pass, so that adding, deactivating or removing a row changes what the next pass reads with no deploy. Each account belongs to one source and has: handle, permanent account identifier, active flag, how it was judged official (domain handle, Bluesky verified, or unverified), the date it was last checked, and its reading health (last success, last item time, consecutive failures).
+- **FR-029**: The local admin tool MUST add an account in one command given a source and a handle, creating the source in the same command when it does not exist (name, domain, paywalled flag), all or nothing. It MUST refuse a handle that does not resolve or whose account does not name the same handle back, and MUST refuse a duplicate account.
+- **FR-030**: When adding, the tool MUST report which proof it found (handle on the source's domain or a subdomain; valid Bluesky verification) and, when it finds neither, MUST ask for confirmation and store the account as unverified.
+- **FR-031**: The tool MUST list accounts with their reading health, deactivate and reactivate an account, and remove an account in one command each. Removing an account MUST keep the items already stored. Removing a source MUST show how many accounts and items go with it and require confirmation, as today.
+- **FR-032**: The ingest pass MUST identify accounts by their permanent identifier, never by handle alone. Handles MUST be re-checked at least once a day; when a handle resolves to a different identifier than the stored one, the pass MUST skip that account, record the problem in the pipeline error log, and keep skipping until Chris corrects the catalogue. The tool MUST offer the same check on demand.
+- **FR-033**: A small, reviewed, version-controlled seed file MUST hold the starting list of sources and their accounts. Import is idempotent, never deletes entries absent from the file, never overwrites reading health, and validates the whole file before writing anything; export followed by import changes nothing. The seed's old feed entries and feed caveats are removed.
+- **FR-034**: The starting list MUST be small (see Assumptions) and every account in it MUST be checked on the day it is added, not copied from the spike. The feature MUST NOT depend on any particular outlet being present.
 
-#### What is retired, kept and switched off
+#### Removing the old version
 
-- **FR-035**: The scheduled news job in each environment MUST run the Bluesky ingest pass instead of the feed and sitemap pass. The scheduled enrichment jobs MUST be removed from the deployment definition in both environments. The Gmail newsletter job is untouched.
-- **FR-036**: The feed and sitemap fetchers (feature 010) and the Open Graph enrichment worker (feature 012) MUST no longer be run by any scheduled job or by the manual-run command. Their code and tests MUST stay in the repo, unchanged and still passing, so the decision can be reversed (see Assumptions).
-- **FR-037**: The scheduler (feature 014) MUST keep its role as the entry point for scheduled and manual news runs, with its subset selection, dry-run, time budget and run report, now driving the Bluesky ingest. Its enrichment entry point and its "queue enrichment for new items" step MUST no longer run for news items.
-- **FR-038**: Every existing RSS, Atom and sitemap feed in the catalogue MUST be made inactive, not deleted, by a repeatable switch-over step, and the seed file MUST mark them inactive with the reason and date, so that importing the seed never re-activates them.
-- **FR-039**: News items previously ingested from feeds and sitemaps, and all their enrichment queue entries and reader read-marks, MUST be removed from an environment by an explicit, repeatable switch-over command that reports what it will remove and requires confirmation. It MUST NOT touch newsletter items, sources, feeds or accounts. It is run by Chris on dev; no agent runs it against a hosted database.
-- **FR-040**: The worker framework (feature 009) MUST stay in use for run records, the pipeline error log, the time budget and politeness. This feature MUST record each pass as a run of the news service with posts seen and items written, and each account's outcome.
-- **FR-041**: The manual setup guide's "run one real ingest by hand" section, the required-variable list and the example environment files MUST be rewritten for the new pass. Documents that describe news ingest as feed polling plus enrichment (the implementation plan and the feasibility notes, which live outside the repo) MUST be listed in the pull request so Chris or the coordinator can update them.
-- **FR-042**: No new secret is needed. The pass MUST use the existing database address, secret key and contact-address variables, and any new setting MUST have a safe default and be documented by name only.
+- **FR-035**: The scheduled news job in each environment MUST run the Bluesky ingest pass. The scheduled enrichment jobs MUST be removed from the deployment definition in both environments. The Gmail newsletter job is untouched.
+- **FR-036**: The feed and sitemap fetchers (feature 010) and the Open Graph enrichment worker (feature 012) MUST be deleted from the repo with their tests, fixtures, documentation, workspace and lock entries, coverage-floor entries and settings. No remaining code may import them.
+- **FR-037**: The scheduler (feature 014) MUST lose its feed-ingest, enqueue and enrichment code and entry points. What remains or replaces it MUST be the single entry point for scheduled and manual news runs, with subset selection by source, dry-run, the time budget and a run report.
+- **FR-038**: The source admin tool (feature 011) MUST lose its feed commands, feed validation fetch and feed parsing, and gain the account commands in FR-029 to FR-033. After this feature the tool MUST make no request to a publisher.
+- **FR-039**: All data stored by the old version MUST be deleted from every environment's database when the database changes are applied: every existing news item, every feed, every feed run record, every enrichment queue entry, reader read-marks and reader source selections that point at them, and the old source list. Newsletter data, readers, reader settings, Gmail connections and the reader's-own-follows tables MUST NOT be touched. Deletion happens through the reviewed database change that Chris merges, not by an agent running commands against a hosted database.
+- **FR-040**: The parts of the data contract and the worker framework that only the old version used (the feed list and its kinds, the feed claim and feed run records, the enrichment queue, its kinds, statuses and claim function, and the fetch-and-poll machinery for publisher feeds) MUST be removed by the contract-update feature in FR-044. What both pipelines need (run records, the pipeline error log, polite requests, the time budget, item storage) stays.
+- **FR-041**: Each pass MUST be recorded as a run of the news service with posts seen and items written, and each account's outcome, using the worker framework's run records and error log.
+- **FR-042**: The manual setup guide's "run one real ingest by hand" section, the required-variable list, the example environment files and the service READMEs MUST be rewritten for the new pass, and every mention of feeds, sitemaps, polling publishers and enrichment as current behaviour MUST go. Spec folders of replaced features stay as history with a one-line "replaced by 018" note. Documents outside the repo that describe the old pipeline (the implementation plan and the feasibility notes) MUST be listed in the pull request so Chris or the coordinator can update them.
+- **FR-043**: No new secret is needed. The pass MUST use the existing database address, secret key and contact-address variables, and any new setting MUST have a safe default and be documented by name only. Settings only the old version read MUST be removed.
 
 #### Contract
 
-- **FR-043**: This feature MUST NOT edit the shared data contract, the database migrations or the worker-core interfaces. It MUST request the following from the coordinator as a contract-update feature, and code against fixtures of these shapes until that merges:
-  - a place in the catalogue for a source's Bluesky accounts with the fields in FR-028, unique per account identifier;
+- **FR-044**: This feature's branch MUST NOT edit the shared data contract, the database migrations or the worker-core interfaces (constitution V; the contract guard blocks it). The contract work is done by two contract-update features that the coordinator assigns: one before this feature's code can be finished (the additions below), and one after this feature merges (the removals in FR-040 and the data deletion in FR-039, which must not run while the old job is still deployed, or it would re-ingest). The requested changes are:
+  - the accounts table in FR-028, unique per account identifier;
   - a record of posts per news item with the fields in FR-023 and FR-024, unique per post address;
   - a way to store a news item so that a repeat of the same source and link updates headline, description and image and leaves feed time and first-seen time alone (today's insert ignores repeats);
   - a saved reading position for the pass, and a place to remember short links awaiting retry and short links already resolved;
-  - a way to tell items made by this feature from items made by the old feeds, for the switch-over in FR-039 (for example the item's link to the feed that produced it, which new items do not have);
+  - per-account run outcomes in place of per-feed ones;
+  - the removals in FR-040 and the data deletion in FR-039;
   - confirmation that a news item may have no publish time and an image address on Bluesky's image host (both already allowed by the contract as written).
-- **FR-044**: The contract request MUST NOT change the shapes used by the reader's-own-follows feature (Bluesky items, Bluesky accounts and follows per reader).
+- **FR-045**: The contract request MUST NOT change the shapes used by the reader's-own-follows feature (Bluesky items, Bluesky accounts and follows per reader) or by newsletters.
 
 #### Tests
 
-- **FR-045**: Every part MUST be tested against saved fixtures and local fakes, never live services. The fixtures MUST be recorded from real posts and include at least: a plain link card; each shortener on the list, including the two-hop case; a card with no subhead; a card with no image; a photo post with the link in the text; a video post; a repost; a quote post with and without its own card; an off-domain card; a re-share with a changed headline; the same story from two accounts of one source; and a "slow down" response.
-- **FR-046**: A test MUST fail if any request in a pass goes to a host other than Bluesky's services, the known shorteners and the database.
+- **FR-046**: Every part MUST be tested against saved fixtures and local fakes, never live services. The fixtures MUST be recorded from real posts and include at least: a plain link card; each shortener on the list, including the two-hop case; a card with no subhead; a card with no image; a photo post with the link in the text; a video post; a repost; a quote post with and without its own card; an off-domain card; a re-share with a changed headline; the same story from two accounts of one source; and a "slow down" response.
+- **FR-047**: A test MUST fail if any request in a pass goes to a host other than Bluesky's services, the known shorteners and the database.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Source**: a news outlet, as today (name, domain, paywalled flag). Unchanged. A source now gets its items from its Bluesky accounts.
-- **Source account** (new): one official Bluesky account of a source. Handle, permanent identifier, active flag, evidence of being official, last checked date, reading health. A source can have several; an account belongs to one source.
-- **Feed**: an RSS, Atom or sitemap address of a source, as today. Kept, all inactive after the switch-over.
+- **Source account** (new): one Bluesky account the news feed ingests for a source. A database row Chris adds and removes. Handle, permanent identifier, active flag, how it was judged official, last checked date, reading health. A source can have several; an account belongs to one source.
+- **Feed** (removed): the RSS, Atom or sitemap address of a source. The table and its rows are deleted.
 - **News item**: one story of one source, as today. Identity is the source plus the canonical story link. Headline, description and image now come from the newest link card; publish time is empty; feed time is the first share.
 - **Item post** (new): one Bluesky post that shared a news item. Post address, account, item, posted time, text, like/repost/reply/quote counts, counts-read time. An item has one or more.
 - **Reading position** (new): where the pass got to, so the next run continues from there.
 - **Short link** (new): a shortener address and what it resolved to, or that it is awaiting retry.
-- **Enrichment queue entry**: as today. No longer created for news items; existing entries are removed with the old items.
+- **Enrichment queue entry** (removed): the table and its rows are deleted.
 - **Run and account outcome**: the existing run record and per-target outcome, now written per account.
 
 ## Success Criteria *(mandatory)*
@@ -271,31 +283,32 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **SC-005**: A story shared any number of times by any of a source's accounts appears once in the feed: zero duplicate items per source and link after a week on dev.
 - **SC-006**: A normal 10-minute pass over all active accounts finishes in under 2 minutes, and a first run with the 24-hour backfill finishes within the 7-minute budget or completes over consecutive runs without losing posts.
 - **SC-007**: Running the service costs under $2 a month per environment in scheduled-job time, with no paid data source.
-- **SC-008**: All 26 seed accounts pass verification on the day the feature is marked ready, and a deliberately changed handle is caught by verify and skipped by the pass in tests.
-- **SC-009**: After the switch-over on dev, no feed is active, no enrichment entry is pending, and the news job has not requested a feed, sitemap or article page for 24 hours.
+- **SC-008**: Chris can add or remove an account with one command in under a minute, and the next scheduled run reflects it with no deploy. A deliberately changed handle is caught and skipped in tests.
+- **SC-009**: After the feature merges, a search of the repo finds no poller or enricher code, job, setting or table outside the historical spec folders, and the dev database holds zero items, feeds, feed runs or enrichment entries from the old version, with newsletter data and readers unchanged.
 - **SC-010**: Chris can run one pass by hand for named sources and read, per account, how many posts were seen, how many items were created or updated, and why the rest were skipped.
 
 ## Assumptions
 
-**Open points with a default chosen here. Chris can overturn any of them when he reviews this spec:**
+**Points where a default is chosen here. Chris can overturn any of them when he reviews this spec:**
 
-- **Old poller and enricher code stays in the repo, switched off** (FR-036). Chris said Bluesky is the source "for now", so keeping the code and its tests costs little and makes a return possible. The alternative is to delete features 010 and 012's code in this feature.
-- **Old feed and sitemap items on dev are deleted at switch-over** (FR-039). About 3,400 items from the Dec 9 test ingest are on dev; most have no description or image because enrichment was suspended, and their links were normalised by slightly different rules, so the same story could appear twice. Dev has no real readers yet. Prod has no items. The alternative is to keep them.
-- **Newsday, Barron's and the Atlanta Journal-Constitution stay in the catalogue as sources with no active account**, so they simply have no items. Chris accepted the Newsday gap; the other two are the same situation (their accounts post no links of their own).
-- **Second accounts are included** (NYT Opinion, Post Opinions, Bloomberg Opinion, Star Tribune Sports), because they share the outlet's own stories and overlap little with the main accounts.
-- **Engagement counts are collected now** (User Story 5) although nothing shows them, because Chris named engagement as a reason for the change.
+- **The old 25-outlet source list is cleared along with the feeds** (FR-039), and the catalogue restarts from the small list. Chris said all old data goes and that the list starts small. The alternative is to keep the source rows and only delete their feeds and items.
+- **The starting list is Chris's to name.** Unless he names one, the seed starts with five accounts that the spike showed working well and that cover both blocked outlets: washingtonpost.com, latimes.com, chicagotribune.com, miamiherald.com and tampabaytimes.bsky.social. Everything else is added later with the admin tool.
+- **An account with no proof of being official can still be added after a confirmation** (FR-030), stored as unverified, so adding stays quick.
+- **Old data is deleted by the database change in the second contract-update feature**, which applies to dev automatically when Chris merges it (feature 017). Approving this spec and merging that pull request are the confirmation; there is no separate command to run. Prod holds no such data yet. Until that merges, old items stay in the dev database but nothing adds to them.
+- **Spec folders of replaced features stay** as a record of what was built, with a note. Only code, tests, fixtures, jobs, settings and data are removed.
 
 **Other assumptions:**
 
-- The contract-update feature in FR-043 is specified, approved and merged before this feature's storage code can be finished. The coordinator assigns its number. This feature's spec can be approved first.
+- Order of work: (1) the first contract-update feature adds the new shapes and merges; (2) this feature builds the new ingest on them, deletes the old code and switches the scheduled job; (3) the second contract-update feature drops the old tables and deletes the old data. User Story 4's database scenarios and FR-039, FR-040 and SC-009's database half are met when step 3 merges; everything else is met by this feature's own pull request.
+- Removing packages removes their coverage-floor entries. No floor is lowered for any code that remains (constitution VI).
 - The live stream of posts that the spike used may change; Bluesky describes it as not formally part of its protocol. That is why reading accounts directly is a required fallback (FR-003) and not an optimisation.
-- Bluesky publishes no numeric limit for its public reading service and calls its limits generous. A full pass is about 30 requests plus about 40 for count refreshes, far below any limit seen.
+- Bluesky publishes no numeric limit for its public reading service and calls its limits generous. A full pass is a handful of requests for a small list, plus batched count refreshes.
 - Bluesky's terms neither allow nor forbid showing its image addresses in another app (checked Dec 9). Chris chose to show them directly for now. If that changes, switching to stored copies is a separate feature.
 - Bluesky's developer guidelines say services must have a way to delete content a user asks to have deleted. Chris decided this does not apply to an app that links to outlets' public posts (decision 4). If Bluesky or an outlet asks for removal, Chris removes the item by hand.
 - The image address works in the client without sign-in. Allowing that image host in the client's security settings belongs to the UI feature that shows items.
 - Items have no publish time, so anything in the client that shows "published at" uses the feed time for these items. That is a UI concern for a later feature.
-- Readers follow sources exactly as today; nothing about reader settings or the per-reader feed rules changes.
+- Readers follow sources exactly as today. Because the old source list is cleared, any source selections made on dev so far are cleared with it.
 - The reader's-own-follows feature will read Bluesky posts too. Sharing the reading code with it is desirable but not required here.
 - The 10-minute schedule, 7-minute budget and scheduled-job hosting from feature 014 stay as they are.
 - Prod is not yet configured (its jobs fail on missing settings today). This feature defines the prod job but does not set prod up.
-- The spike's measurements are from one day and one week. Outlets change how they post (Houston Chronicle did on Dec 9), so per-account reporting matters more than fixed expectations.
+- Outlets change how they post (Houston Chronicle moved to photo posts on Dec 9), so per-account reporting matters more than fixed expectations.

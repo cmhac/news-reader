@@ -32,5 +32,5 @@
 ## Notes
 
 - The spec names existing features (009, 010, 012, 014), shortener hosts and account handles on purpose: this feature replaces merged work, and the scope is only testable if those are named. No language, library or table design is prescribed; storage shapes are left to the contract-update feature and the plan.
-- No [NEEDS CLARIFICATION] markers were used. Five open points have a chosen default listed first under Assumptions for Chris to confirm or overturn; `/speckit-clarify` should take them up.
-- Depends on a contract-update feature (FR-043) that the coordinator must assign.
+- No [NEEDS CLARIFICATION] markers were used. Five points have a chosen default listed first under Assumptions for Chris to confirm or overturn; `/speckit-clarify` should take them up.
+- Depends on two contract-update features (FR-044): additions before, removals and data deletion after.
