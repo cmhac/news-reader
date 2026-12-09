@@ -16,13 +16,13 @@ description: "Tasks for Google sign-in with Gmail access"
 ## Phase 1: Setup
 
 - [ ] T001 Add pinned `@supabase/supabase-js` to `apps/client/package.json` and install; commit the lockfile
-- [ ] T002 [P] Create the `packages/google-access` uv member: `pyproject.toml` (package `news-reader-google-access`, script `google-access`, httpx 0.28.1, worker-core), `src/news_reader_google_access/`, `tests/`; add to root `pyproject.toml` members, `[tool.uv.sources]`, `uv.lock` (merge, never overwrite siblings' entries)
-- [ ] T003 [P] Add the `google-access` floor to `tooling/coverage-floors.json` (lines 100, branches 100, functions 90)
+- [x] T002 [P] Create the `packages/google-access` uv member: `pyproject.toml` (package `news-reader-google-access`, script `google-access`, httpx 0.28.1, worker-core), `src/news_reader_google_access/`, `tests/`; add to root `pyproject.toml` members, `[tool.uv.sources]`, `uv.lock` (merge, never overwrite siblings' entries)
+- [x] T003 [P] Add the `google-access` floor to `tooling/coverage-floors.json` (lines 100, branches 100, functions 90)
 
 ## Phase 2: Foundational
 
 - [ ] T004 [P] Test then implement `apps/client/src/auth/supabase.ts`: client built from `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, clear error naming the missing variable only (`apps/client/src/auth/supabase.test.ts`)
-- [ ] T005 [P] Test then implement `src/news_reader_google_access/errors.py` and `settings.py`: `GoogleAccessError`, `GrantRevoked`, `NoStoredToken`, `GoogleUnavailable(retry_after_seconds)`, `SettingsError` naming variables only (`tests/test_ga_settings.py`, `tests/test_ga_errors.py`)
+- [x] T005 [P] Test then implement `src/news_reader_google_access/errors.py` and `settings.py`: `GoogleAccessError`, `GrantRevoked`, `NoStoredToken`, `GoogleUnavailable(retry_after_seconds)`, `SettingsError` naming variables only (`tests/test_ga_settings.py`, `tests/test_ga_errors.py`)
 
 ## Phase 3: User Story 1 - Google sign-in with Gmail access (P1) MVP
 
@@ -32,14 +32,14 @@ description: "Tasks for Google sign-in with Gmail access"
 
 - [ ] T006 [P] [US1] `apps/client/src/auth/google.test.ts`: sign-in requests scope `gmail.readonly` with `access_type=offline` and `prompt=consent`; callback with `provider_refresh_token` calls `connect_gmail(token, scopes, email)` once and drops the token; no token (declined or omitted) stores nothing and reports "Gmail not connected"; save failure reports not connected and leaves no state; token never in logs, storage or URL (spy on console, localStorage, history)
 - [ ] T007 [P] [US1] `apps/client/src/pages/pages.test.tsx` additions: signed-out state shows "Sign in with Google" and "Email me a link"; connected state shows the Gmail address and time; needs-reconnect state shown
-- [ ] T008 [P] [US1] `packages/google-access/tests/test_ga_exchange.py` with a faked Google transport and `FakeStorage`: success and caching until 60 s before expiry; `invalid_grant` gives `GrantRevoked`; missing token gives `NoStoredToken`; 429, 5xx and network errors give `GoogleUnavailable` with retry delay; reprs, errors and log lines contain no token or secret (FR-007, SC-002, SC-003)
+- [x] T008 [P] [US1] `packages/google-access/tests/test_ga_exchange.py` with a faked Google transport and `FakeStorage`: success and caching until 60 s before expiry; `invalid_grant` gives `GrantRevoked`; missing token gives `NoStoredToken`; 429, 5xx and network errors give `GoogleUnavailable` with retry delay; reprs, errors and log lines contain no token or secret (FR-007, SC-002, SC-003)
 
 ### Implementation
 
 - [ ] T009 [US1] `apps/client/src/auth/google.ts`: `signInWithGoogle`, `handleCallback`, typed `connect_gmail` wrapper (reader address from the Google identity email; `gmail_accounts.email` as defined in data-model.md)
 - [ ] T010 [US1] `apps/client/src/auth/useConnection.ts`: session and Gmail connection state (signed out, signed in, connected, needs reconnect, error)
 - [ ] T011 [US1] `apps/client/src/pages/SignIn.tsx` and `App.tsx` routes `/sign-in` and `/auth/callback`: bare unstyled controls and state, design-system primitives only
-- [ ] T012 [US1] `packages/google-access/src/news_reader_google_access/exchange.py` and `__init__.py`: `GoogleAccessExchange.from_env()` and `access_token(owner_id)` per contracts/google-access-api.md
+- [x] T012 [US1] `packages/google-access/src/news_reader_google_access/exchange.py` and `__init__.py`: `GoogleAccessExchange.from_env()` and `access_token(owner_id)` per contracts/google-access-api.md
 - [ ] T013 [US1] Visual QA for `/sign-in` per the `visual-qa` skill in light, dark and e-ink; Snug and axe; Playwright layout and a11y regression tests in `apps/client/tests/ui/`
 
 ## Phase 4: User Story 2 - Email link (P2)
@@ -56,10 +56,10 @@ description: "Tasks for Google sign-in with Gmail access"
 
 ## Phase 6: User Story 4 - Runbook and setup check (P1)
 
-- [ ] T020 [P] [US4] `packages/google-access/tests/test_ga_check.py`: each piece reports ready or missing; dummy-token refresh distinguishes `invalid_client` from `invalid_grant`; Supabase settings show Google provider on or off; storage call returns null for a random id; output prints variable names only, never values
-- [ ] T021 [US4] `packages/google-access/src/news_reader_google_access/check.py` and the `google-access` entry point
+- [x] T020 [P] [US4] `packages/google-access/tests/test_ga_check.py`: each piece reports ready or missing; dummy-token refresh distinguishes `invalid_client` from `invalid_grant`; Supabase settings show Google provider on or off; storage call returns null for a random id; output prints variable names only, never values
+- [x] T021 [US4] `packages/google-access/src/news_reader_google_access/check.py` and the `google-access` entry point
 - [ ] T022 [P] [US4] `specs/015-google-sign-in-gmail-access/runbook.md`: Google Cloud project, consent screen as External and published to Production (not Testing, to avoid 7-day token expiry), `gmail.readonly` scope, web OAuth client with the Supabase callback address, Supabase Google provider, manual linking on, redirect addresses (stable dev production address, never preview), Resend domain and SMTP, Vercel and Render variable names, the unverified-app warning and 100-user cap, and a confirm step for each
-- [ ] T023 [P] [US4] `packages/google-access/README.md`: usage, variable names, `check` command
+- [x] T023 [P] [US4] `packages/google-access/README.md`: usage, variable names, `check` command
 
 ## Phase 7: Static pages (FR-014)
 

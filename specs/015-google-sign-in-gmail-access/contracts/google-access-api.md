@@ -4,7 +4,7 @@
 class GoogleAccessExchange:
     @classmethod
     def from_env(cls) -> "GoogleAccessExchange": ...      # raises SettingsError naming missing variables only
-    def access_token(self, owner_id: str) -> str: ...      # cached until 60 s before expiry
+    async def access_token(self, owner_id: str) -> str: ...  # cached until 60 s before expiry
 
 class GoogleAccessError(Exception): ...
 class GrantRevoked(GoogleAccessError): ...                  # Google said invalid_grant

@@ -12,6 +12,7 @@ members = [
     "news-reader",
     "news-reader-contracts",
     "news-reader-enrichment",
+    "news-reader-google-access",
     "news-reader-news-fetchers",
     "news-reader-worker-core",
     "py-smoke",
@@ -983,6 +984,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "news-reader-contracts" },
     { name = "news-reader-enrichment" },
+    { name = "news-reader-google-access" },
     { name = "news-reader-news-fetchers" },
     { name = "news-reader-worker-core" },
     { name = "py-smoke" },
@@ -1007,6 +1009,7 @@ dev = [
 requires-dist = [
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
     { name = "news-reader-enrichment", editable = "services/enrichment" },
+    { name = "news-reader-google-access", editable = "packages/google-access" },
     { name = "news-reader-news-fetchers", editable = "services/news/fetchers" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
     { name = "py-smoke", editable = "packages/py-smoke" },
@@ -1052,6 +1055,21 @@ dependencies = [
 requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
+    { name = "news-reader-worker-core", editable = "packages/worker-core" },
+]
+
+[[package]]
+name = "news-reader-google-access"
+version = "0.1.0"
+source = { editable = "packages/google-access" }
+dependencies = [
+    { name = "httpx" },
+    { name = "news-reader-worker-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = "==0.28.1" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
 ]
 
