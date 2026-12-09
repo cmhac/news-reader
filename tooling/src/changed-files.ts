@@ -19,6 +19,20 @@ export function stagedFiles(cwd = '.'): string[] {
   return lines(git(cwd, ['diff', '--cached', '--name-only', '--diff-filter=ACMR']));
 }
 
+/**
+ * Staged files that this commit itself changes. While a merge is in progress, files whose staged
+ * content equals the merged-in commit's arrive from the other parent (for example main) and are
+ * not this branch's change; a file the branch edits, or a conflict it resolves differently, stays.
+ */
+export function stagedFilesOwnChange(cwd = '.'): string[] {
+  const staged = stagedFiles(cwd);
+  if (!git(cwd, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], true)) return staged;
+  const differs = new Set(
+    lines(git(cwd, ['diff', '--cached', '--name-only', '--diff-filter=ACMRD', 'MERGE_HEAD'])),
+  );
+  return staged.filter((f) => differs.has(f));
+}
+
 export function mergeBase(cwd = '.'): string {
   for (const ref of ['origin/main', 'main']) {
     const base = git(cwd, ['merge-base', 'HEAD', ref], true);
