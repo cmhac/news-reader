@@ -4,6 +4,10 @@
 # purpose: a workflow that sometimes does not start cannot be made a required check, so the job always starts
 # and the gate skips itself when no migration changed. To make a mismatch block merging, Chris adds the check
 # "Migration preview" to the main ruleset's required checks.
+#
+# The second job sends render.yaml to Render's own validator, which checks it against the workspace and so
+# needs RENDER_API_KEY. It changes nothing in Render, always starts, and skips itself when render.yaml did
+# not change or the key is not available (a fork).
 name: Migration preview
 
 on:
@@ -36,3 +40,18 @@ jobs:
           SUPABASE_ACCESS_TOKEN_DEV: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_ACCESS_TOKEN_DEV || '' }}
           SUPABASE_DB_PASSWORD_DEV: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SUPABASE_DB_PASSWORD_DEV || '' }}
         run: pnpm gate deploy-dev preview --target dev --base "$BASE" ${SAME_REPO:+--same-repo}
+
+  render:
+    name: Render blueprint validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Validate render.yaml with Render (only when it changed; changes nothing)
+        env:
+          BASE: origin/${{ github.base_ref }}
+          RENDER_API_KEY: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.RENDER_API_KEY || '' }}
+        run: pnpm gate deploy-dev render-validate --target dev --base "$BASE"

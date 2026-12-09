@@ -28,7 +28,7 @@ variables:
     phase: 1
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys.'
-    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed.
+    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. Pull requests skip Render's validation of render.yaml.
   - name: GOOGLE_OAUTH_CLIENT_ID_DEV
     kind: secret
     consumers: [github-actions]

@@ -25,7 +25,7 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
-| `RENDER_API_KEY` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys. | The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. |
+| `RENDER_API_KEY` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys. | The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. Pull requests skip Render's validation of render.yaml. |
 | `GOOGLE_OAUTH_CLIENT_ID_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client ID of the Google OAuth client used for dev sign-in (the same one entered in Supabase, Authentication, Providers, Google). | A dev auth config run fails and names it. |
 | `GOOGLE_OAUTH_CLIENT_SECRET_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client. | A dev auth config run fails and names it. |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
