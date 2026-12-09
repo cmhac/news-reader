@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import timedelta
+
+import pytest
+from gmail_fakes import (
+    NOW,
+    OWNER,
+    FakeGoogle,
+    FakeMail,
+    FakeStore,
+    make_raw,
+)
+from news_reader_gmail_newsletters.cli import main
+from news_reader_gmail_newsletters.store import GmailStore
+
+ENV = {
+    "SUPABASE_URL": "https://db.example.com",
+    "SUPABASE_SECRET_KEY": "service-secret-value",
+    "POLLER_CONTACT": "ops@example.com",
+}
+SUBSTACK = "Daily Letter <daily@news.substack.com>"
+
+
+def factory(store: FakeStore) -> Callable[[object], GmailStore]:
+    def make(settings: object) -> GmailStore:
+        return store
+
+    return make
+
+
+def test_invalid_configuration_exits_two_naming_variables_only(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["run"], {}) == 2
+    err = capsys.readouterr().err
+    assert "SUPABASE_URL" in err and "service-secret-value" not in err
+
+
+def test_run_without_the_token_exchange_exits_two(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([], ENV, storage_factory=factory(FakeStore())) == 2
+    assert "spec 015" in capsys.readouterr().err
+
+
+def test_run_prints_counts_only(capsys: pytest.CaptureFixture[str]) -> None:
+    store = FakeStore()
+    store.connect(OWNER, history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail = FakeMail()
+    mail.add(make_raw("m1", sender=SUBSTACK, subject="Private subject"))
+    code = main(
+        ["run"],
+        ENV,
+        google=FakeGoogle(),
+        storage_factory=factory(store),
+        gmail_factory=lambda token: mail,
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert out.strip() == ("readers=1 pending_senders=1 items_stored=0 messages_seen=1 problems=0")
+    assert "Private" not in out and "substack" not in out
+
+
+def test_senders_list_approve_reject(capsys: pytest.CaptureFixture[str]) -> None:
+    import asyncio
+
+    store = FakeStore()
+    sender = asyncio.run(store.add_pending_sender(OWNER, "a@news.example.com", "Name", "keyword"))
+
+    def run(*argv: str) -> int:
+        return main(list(argv), ENV, storage_factory=factory(store))
+
+    assert run("senders", "list", "--status", "pending", "--reader", OWNER) == 0
+    out = capsys.readouterr().out
+    assert sender.id in out and "a@news.example.com (Name)" in out and "pending" in out
+    assert run("senders", "approve", sender.id) == 0
+    assert store.senders[(OWNER, "a@news.example.com")].status == "approved"
+    assert run("senders", "reject", sender.id) == 0
+    assert store.senders[(OWNER, "a@news.example.com")].status == "rejected"
+    assert run("senders", "list") == 0
+    assert "rejected" in capsys.readouterr().out
+
+
+def test_unknown_sender_ids_exit_nonzero(capsys: pytest.CaptureFixture[str]) -> None:
+    store = FakeStore()
+    code = main(["senders", "approve", "nope"], ENV, storage_factory=factory(store))
+    assert code == 1 and "no such sender: nope" in capsys.readouterr().err
+
+
+def test_senders_without_a_nameless_sender_prints_no_parentheses(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import asyncio
+
+    store = FakeStore()
+    asyncio.run(store.add_pending_sender(OWNER, "b@news.example.com", None, "other"))
+    main(["senders", "list"], ENV, storage_factory=factory(store))
+    assert "(" not in capsys.readouterr().out
+
+
+def test_default_storage_and_missing_exchange(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for name, value in ENV.items():
+        monkeypatch.setenv(name, value)
+    assert main([]) == 2
+    assert "not installed" in capsys.readouterr().err
+
+
+def test_real_google_exchange_is_used_when_installed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+    import types
+
+    module = types.ModuleType("news_reader_google_access")
+    module.GoogleAccessExchange = type(  # type: ignore[attr-defined]
+        "GoogleAccessExchange", (), {"from_env": staticmethod(lambda: FakeGoogle())}
+    )
+    monkeypatch.setitem(sys.modules, "news_reader_google_access", module)
+    store = FakeStore()
+    assert main(["run"], ENV, storage_factory=factory(store)) == 0
+
+
+def test_python_dash_m_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    import runpy
+
+    for name in ENV:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr("sys.argv", ["gmail-newsletters", "run"])
+    with pytest.raises(SystemExit) as raised:
+        runpy.run_module("news_reader_gmail_newsletters", run_name="__main__")
+    assert raised.value.code == 2

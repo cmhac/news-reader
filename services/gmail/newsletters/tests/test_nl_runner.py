@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+import logging
+from datetime import timedelta
+
+import pytest
+from gmail_fakes import (
+    NOW,
+    OWNER,
+    OWNER2,
+    FakeGoogle,
+    FakeMail,
+    FakeStore,
+    make_raw,
+    make_settings,
+)
+from news_reader_gmail_newsletters.gmail import GmailRequestError
+from news_reader_gmail_newsletters.runner import run_pass
+from news_reader_worker_core import RunStatus
+
+SUBSTACK = "Daily Letter <daily@news.substack.com>"
+
+
+def world(*owners: str) -> tuple[FakeStore, dict[str, FakeMail], FakeGoogle]:
+    store, mails, google = FakeStore(), {}, FakeGoogle()
+    for owner in owners:
+        store.connect(owner, history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+        store.approve(owner, "daily@news.substack.com", decided_at=NOW - timedelta(days=40))
+        mail = FakeMail()
+        mail.add(make_raw(f"m-{owner[:2]}", sender=SUBSTACK))
+        mails[f"token-for-{owner[:4]}"] = mail
+    return store, mails, google
+
+
+async def go(store: FakeStore, mails: dict[str, FakeMail], google: FakeGoogle, **env: str):  # type: ignore[no-untyped-def]
+    return await run_pass(
+        make_settings(**env), store, google, lambda token: mails[token], now=lambda: NOW
+    )
+
+
+async def test_healthy_pass_logs_one_run() -> None:
+    store, mails, google = world(OWNER, OWNER2)
+    result = await go(store, mails, google)
+    assert result.status is RunStatus.success and result.exit_code == 0
+    assert (result.summary.items_seen, result.summary.items_written) == (2, 2)
+    assert result.summary.error_summary is None
+    [run] = store.runs.values()
+    assert run.service.value == "gmail" and run.status == "success"
+    assert all(m.closed for m in mails.values())
+
+
+async def test_revoked_reader_is_marked_and_others_finish() -> None:
+    store, mails, google = world(OWNER, OWNER2)
+    google.revoked.add(OWNER)
+    result = await go(store, mails, google)
+    assert result.exit_code == 0
+    assert store.accounts[OWNER].needs_reconnect_since == NOW
+    assert len(store.news_items) == 1 and (OWNER2, "m-22") in store.news_items
+    assert result.summary.error_summary == "reader 11111111: revoked"
+    again = await go(store, mails, google)
+    assert [o.status for o in again.outcomes] == ["skipped_marked", "ok"]
+    assert google.calls.count(OWNER) == 1  # no second call to Google for the marked reader
+
+
+async def test_google_outage_leaves_the_position_alone() -> None:
+    store, mails, google = world(OWNER, OWNER2)
+    google.unavailable.add(OWNER)
+    result = await go(store, mails, google)
+    assert [o.status for o in result.outcomes] == ["google_unavailable", "ok"]
+    assert store.accounts[OWNER].history_id == "50"
+    assert store.accounts[OWNER].needs_reconnect_since is None
+
+
+async def test_gmail_throttling_midway_is_an_outage_too() -> None:
+    from news_reader_gmail_newsletters.gmail import GoogleUnavailable
+
+    store, mails, google = world(OWNER)
+    next(iter(mails.values())).fail = GoogleUnavailable("429", 3)
+    result = await go(store, mails, google)
+    assert result.outcomes[0].status == "google_unavailable"
+
+
+async def test_unexpected_error_is_recorded_and_the_pass_continues() -> None:
+    store, mails, google = world(OWNER, OWNER2)
+    mails["token-for-1111"].fail = GmailRequestError("/messages returned 403")
+    result = await go(store, mails, google)
+    assert [o.status for o in result.outcomes] == ["error", "ok"]
+    assert result.exit_code == 0 and result.summary.items_written == 1
+    assert len(store.errors) == 1
+    assert "reader 11111111: error" in (result.summary.error_summary or "")
+
+
+async def test_a_reader_who_disconnected_is_skipped() -> None:
+    store, mails, google = world(OWNER)
+    accounts = await store.list_accounts()
+
+    async def stale() -> list:  # type: ignore[type-arg]
+        return accounts
+
+    del store.accounts[OWNER]
+    store.list_accounts = stale  # type: ignore[method-assign]
+    result = await go(store, mails, google)
+    assert result.outcomes[0].status == "skipped_marked" and google.calls == []
+
+
+async def test_whole_pass_failure_closes_the_run_as_failed() -> None:
+    store, mails, google = world(OWNER)
+    store.fail_on.add("list_accounts")
+    result = await go(store, mails, google)
+    assert result.status is RunStatus.error and result.exit_code == 1
+    assert result.summary.error_summary == "StorageError"
+    [run] = store.runs.values()
+    assert run.status == "error"
+
+
+async def test_run_that_cannot_start_returns_one_without_closing() -> None:
+    store, mails, google = world(OWNER)
+    store.fail_on.add("create_run")
+    result = await go(store, mails, google)
+    assert result.exit_code == 1 and not store.runs
+
+
+async def test_run_that_cannot_be_closed_returns_one() -> None:
+    store, mails, google = world(OWNER)
+    store.fail_on.add("finish_run")
+    result = await go(store, mails, google)
+    assert result.exit_code == 1
+
+
+async def test_deadline_stops_new_readers() -> None:
+    store, mails, google = world(OWNER, OWNER2)
+    ticks = iter([0.0, 0.0, 1000.0, 1000.0, 1000.0, 1000.0])
+    result = await run_pass(
+        make_settings(),
+        store,
+        google,
+        lambda token: mails[token],
+        now=lambda: NOW,
+        monotonic=lambda: next(ticks),
+    )
+    assert len(result.outcomes) == 1
+
+
+async def test_error_summary_is_capped() -> None:
+    store, mails, google = world(OWNER)
+    result = await go(store, mails, google)
+    assert result.summary.error_summary is None
+    google.revoked.add(OWNER)
+    store.accounts[OWNER] = store.accounts[OWNER].__class__(OWNER, "x@example.com", "50", NOW, None)
+    again = await go(store, mails, google)
+    assert len(again.summary.error_summary or "") <= 2000
+
+
+async def test_logs_hold_ids_and_counts_only(caplog: pytest.LogCaptureFixture) -> None:
+    store, mails, google = world(OWNER)
+    mails["token-for-1111"].messages["m-11"] = make_raw(
+        "m-11", sender=SUBSTACK, subject="Top secret subject", text="secret body text"
+    )
+    caplog.set_level(logging.DEBUG)
+    result = await go(store, mails, google)
+    blob = caplog.text + (result.summary.error_summary or "") + repr(result)
+    for forbidden in ("secret", "daily@news.substack.com", "token-for-1111"):
+        assert forbidden not in blob
+    assert "reader 11111111: ok seen=1 stored=1" in caplog.text

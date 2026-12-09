@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from gmail_fakes import make_raw
+from news_reader_gmail_newsletters.detect import detect, html_to_text
+from news_reader_gmail_newsletters.message import parse_message
+
+
+def check(**kwargs: Any) -> tuple[bool, str, int]:
+    d = detect(parse_message(make_raw("m", **kwargs)))
+    return d.is_candidate, d.detected_as, d.rule
+
+
+@pytest.mark.parametrize(
+    ("sender", "kind"),
+    [
+        ("Writer <w@mail.substack.com>", "substack"),
+        ("Writer <w@beehiiv.com>", "beehiiv"),
+        ("Writer <w@x.ghost.io>", "other"),
+        ("Writer <w@buttondown.email>", "other"),
+    ],
+)
+def test_platform_domains(sender: str, kind: str) -> None:
+    assert check(sender=sender, text="hi") == (True, kind, 1)
+
+
+def test_platform_in_return_path_or_sender_header() -> None:
+    assert check(
+        sender="W <w@custom.example.org>", headers={"Return-Path": "<bounce@mail.beehiiv.com>"}
+    ) == (True, "beehiiv", 1)
+    assert check(sender="W <w@custom.example.org>", headers={"Sender": "x@substack.com"})[1] == (
+        "substack"
+    )
+
+
+def test_list_id_header() -> None:
+    assert check(sender="W <w@example.org>", headers={"List-Id": "<weekly.example.org>"}) == (
+        True,
+        "other",
+        2,
+    )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"sender": "The Newsletter Team <t@example.org>"},
+        {"subject": "Our monthly Newsletter"},
+        {"headers": {"X-Campaign": "newsletter-42"}},
+    ],
+)
+def test_the_word_newsletter_in_sender_subject_or_headers(kwargs: dict[str, Any]) -> None:
+    kwargs = {"sender": "W <w@example.org>", **kwargs}
+    assert check(**kwargs) == (True, "keyword", 3)
+
+
+def test_body_markers_in_text_and_html() -> None:
+    base = {"sender": "W <w@example.org>"}
+    assert check(**base, text="Trouble reading? View in browser: x") == (True, "keyword", 4)
+    assert check(**base, text=None, html="<p>Please <a>view online</a></p>") == (True, "keyword", 4)
+    assert (
+        check(**base, text=None, html="<style>.a{}</style><script>newsletter()</script><p>x</p>")[0]
+        is False
+    )
+
+
+def test_unsubscribe_header_and_categories_are_not_signals() -> None:
+    headers = {
+        "List-Unsubscribe": "<https://example.org/newsletter/unsubscribe>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
+    assert check(sender="Shop <s@example.org>", headers=headers, text="50% off today")[0] is False
+
+
+def test_personal_mail_and_marker_free_receipt_are_not_candidates() -> None:
+    assert check(sender="Friend <f@example.org>", text="Lunch tomorrow?")[0] is False
+    assert check(sender="Shop <s@example.org>", subject="Your receipt", text="Total $5")[0] is False
+
+
+def test_html_to_text_handles_garbage() -> None:
+    assert html_to_text("") == ""
+    assert html_to_text("<p>a  <b>b</b></p>") == "a b"

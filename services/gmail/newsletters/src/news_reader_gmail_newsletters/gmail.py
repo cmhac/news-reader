@@ -1,0 +1,142 @@
+"""Gmail REST access over an injected transport, read-only (research D1)."""
+
+from __future__ import annotations
+
+import base64
+from collections.abc import Mapping
+from typing import Any, Protocol
+
+import httpx
+
+__all__ = [
+    "GmailClient",
+    "GmailRequestError",
+    "GoogleAccess",
+    "GoogleUnavailable",
+    "GrantRevoked",
+    "HistoryExpired",
+    "decode_base64url",
+]
+
+BASE_URL = "https://gmail.googleapis.com/gmail/v1/users/me"
+_PAGE = 500
+_MAX_IDS = 5000
+
+
+class GoogleAccess(Protocol):
+    """Turns a reader's stored credential into a short-lived access token (spec 015)."""
+
+    async def access_token(self, owner_id: str) -> str: ...
+
+
+class GrantRevoked(Exception):
+    """Google refused the stored credential as revoked or expired."""
+
+
+class GoogleUnavailable(Exception):
+    """Google could not be reached, or asked us to slow down."""
+
+    def __init__(self, message: str, retry_after_seconds: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+
+
+class HistoryExpired(Exception):
+    """Gmail no longer has history from the stored position (HTTP 404)."""
+
+
+class GmailRequestError(Exception):
+    """Any other refusal. The message holds the endpoint and status, never content."""
+
+
+def decode_base64url(data: str) -> bytes:
+    return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
+
+
+class GmailClient:
+    def __init__(
+        self,
+        token: str,
+        transport: httpx.AsyncBaseTransport | None = None,
+        timeout: float = 30,
+    ) -> None:
+        self._client = httpx.AsyncClient(
+            base_url=BASE_URL,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=timeout,
+            transport=transport,
+        )
+
+    async def close(self) -> None:
+        await self._client.aclose()
+
+    async def _get(self, endpoint: str, params: Mapping[str, str] | None = None) -> Any:
+        try:
+            response = await self._client.get(endpoint, params=params)
+        except httpx.HTTPError as error:
+            raise GoogleUnavailable(f"{endpoint} failed: {type(error).__name__}") from None
+        status = response.status_code
+        if status == 404 and endpoint == "/history":
+            raise HistoryExpired(endpoint)
+        if status == 429 or status >= 500:
+            retry = response.headers.get("Retry-After", "")
+            raise GoogleUnavailable(
+                f"{endpoint} returned {status}", float(retry) if retry.isdigit() else None
+            )
+        if status >= 400:
+            raise GmailRequestError(f"{endpoint} returned {status}")
+        return response.json()
+
+    async def profile(self) -> dict[str, str]:
+        data = await self._get("/profile")
+        return {"email": data["emailAddress"], "history_id": str(data["historyId"])}
+
+    async def list_messages(self, query: str) -> list[str]:
+        """Message ids matching the query, newest first as Gmail returns them."""
+        ids: list[str] = []
+        page: str | None = None
+        while len(ids) < _MAX_IDS:
+            params = {"q": query, "maxResults": str(_PAGE)}
+            if page:
+                params["pageToken"] = page
+            data = await self._get("/messages", params)
+            ids.extend(item["id"] for item in data.get("messages", []))
+            page = data.get("nextPageToken")
+            if not page:
+                break
+        return ids
+
+    async def list_history(self, start_history_id: str) -> tuple[list[str], str]:
+        """Ids of messages added since the position, oldest first, and the newest position."""
+        ids: list[str] = []
+        latest = start_history_id
+        page: str | None = None
+        while True:
+            params = {
+                "startHistoryId": start_history_id,
+                "historyTypes": "messageAdded",
+                "maxResults": str(_PAGE),
+            }
+            if page:
+                params["pageToken"] = page
+            data = await self._get("/history", params)
+            latest = str(data.get("historyId", latest))
+            for record in data.get("history", []):
+                ids.extend(added["message"]["id"] for added in record.get("messagesAdded", []))
+            page = data.get("nextPageToken")
+            if not page:
+                break
+        return list(dict.fromkeys(ids)), latest
+
+    async def get_message(self, message_id: str) -> dict[str, Any] | None:
+        """The full message, or None when it is gone (deleted since it was listed)."""
+        try:
+            return dict(await self._get(f"/messages/{message_id}", {"format": "full"}))
+        except GmailRequestError as error:
+            if "returned 404" in str(error):
+                return None
+            raise
+
+    async def get_attachment(self, message_id: str, attachment_id: str) -> bytes:
+        data = await self._get(f"/messages/{message_id}/attachments/{attachment_id}")
+        return decode_base64url(data["data"])
