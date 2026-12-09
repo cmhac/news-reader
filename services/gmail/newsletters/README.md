@@ -41,3 +41,7 @@ When Google refuses a reader's stored credential, the reader's `needs_reconnect_
 ## Position values
 
 `history_id` holds a Gmail history id (digits) or `w:<ms>` while working through a backlog.
+
+## Token exchange wiring
+
+The worker gets short-lived Gmail access through `news_reader_google_access` (spec 015) behind `ExchangeAdapter`, which maps that package's revoked, unavailable and other errors onto this worker's `GrantRevoked` and `GoogleUnavailable` with fixed messages. Until spec 015 is merged and added to this package's dependencies (convergence task T042), the command exits 2 and says the exchange is not installed.
