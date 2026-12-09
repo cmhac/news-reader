@@ -1,0 +1,227 @@
+"""One reader's sync: first run, history, expiry recovery, approved-sender backfill (research D2, D4, D10)."""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Protocol
+
+from news_reader_contracts.generated.item_schema import Item
+from news_reader_worker_core import ConversionError, ItemContext, to_item
+from pydantic import ValidationError
+
+from .build import body_html, build_raw
+from .detect import detect
+from .gmail import HistoryExpired
+from .message import MessageParseError, ParsedMessage, parse_message
+from .settings import GmailSettings
+from .store import Account, GmailStore, Sender
+
+__all__ = ["MailClient", "MailSource", "ReaderStats", "sync_reader"]
+
+log = logging.getLogger("news_reader_gmail_newsletters.sync")
+
+_ADDRESS = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+BASE_QUERY = "-in:spam -in:trash -in:sent -from:me"
+SLACK = timedelta(minutes=1)
+
+
+class MailSource(Protocol):
+    async def profile(self) -> dict[str, str]: ...
+    async def list_messages(self, query: str) -> list[str]: ...
+    async def list_history(self, start_history_id: str) -> tuple[list[str], str]: ...
+    async def get_message(self, message_id: str) -> dict[str, object] | None: ...
+    async def get_attachment(self, message_id: str, attachment_id: str) -> bytes: ...
+
+
+class MailClient(MailSource, Protocol):
+    async def close(self) -> None: ...
+
+
+@dataclass
+class ReaderStats:
+    seen: int = 0
+    stored: int = 0
+    pending_senders: int = 0
+    skipped: int = 0
+    images_skipped: int = 0
+    capped: bool = False
+    senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
+
+
+def _query_after(moment: datetime) -> str:
+    return f"{BASE_QUERY} after:{int(moment.timestamp())}"
+
+
+async def _store_message(
+    message: ParsedMessage,
+    sender: Sender,
+    mail: MailSource,
+    storage: GmailStore,
+    settings: GmailSettings,
+    stats: ReaderStats,
+    now: datetime,
+) -> None:
+    html = body_html(message, settings.max_html_bytes)
+    try:
+        raw = build_raw(message, html)
+        item: Item = to_item(
+            raw, ItemContext(now=now, owner_id=sender.owner_id, sender_id=sender.id)
+        )
+    except (ConversionError, ValidationError):
+        stats.skipped += 1
+        return
+    item_id = await storage.insert_newsletter_item(item)
+    if item_id is None:
+        return
+    stats.stored += 1
+    await storage.insert_body(item_id, sender.owner_id, html)
+    total = 0
+    number = 0
+    for attachment in message.attachments:
+        if attachment.size > settings.max_image_bytes or (
+            total + attachment.size > settings.max_images_bytes_per_mail
+        ):
+            stats.images_skipped += 1
+            continue
+        if attachment.data is not None:
+            data = attachment.data
+        else:
+            assert attachment.attachment_id is not None  # parse_message keeps one or the other
+            data = await mail.get_attachment(message.gmail_id, attachment.attachment_id)
+        if len(data) > settings.max_image_bytes:
+            stats.images_skipped += 1
+            continue
+        total += len(data)
+        number += 1
+        await storage.store_image(
+            item_id, sender.owner_id, number, data, attachment.content_type, attachment.content_id
+        )
+
+
+def _millis(raw: dict[str, object]) -> int | None:
+    value = raw.get("internalDate")
+    return int(str(value)) if value is not None else None
+
+
+async def process_message(
+    account: Account,
+    message_id: str,
+    mail: MailSource,
+    storage: GmailStore,
+    settings: GmailSettings,
+    stats: ReaderStats,
+    now: datetime,
+) -> int | None:
+    """Decide and store one message. Returns its received time in milliseconds, or None if gone."""
+    raw = await mail.get_message(message_id)
+    if raw is None:
+        return None
+    stats.seen += 1
+    received = _millis(raw)
+    try:
+        message = parse_message(raw)
+    except MessageParseError as error:
+        stats.skipped += 1
+        log.warning("skipped one message: %s", error)
+        return received
+    detection = detect(message)
+    if not detection.is_candidate:
+        return received
+    address = message.from_address
+    if not _ADDRESS.match(address):
+        stats.skipped += 1
+        return received
+    if address not in stats.senders:
+        sender = await storage.get_sender(account.owner_id, address)
+        if sender is None:
+            sender = await storage.add_pending_sender(
+                account.owner_id, address, message.from_name, detection.detected_as
+            )
+            stats.pending_senders += 1
+        stats.senders[address] = sender
+    sender = stats.senders[address]
+    if sender is not None and sender.status == "approved":
+        await _store_message(message, sender, mail, storage, settings, stats, now)
+    return received
+
+
+def _watermark(history_id: str | None) -> datetime | None:
+    if history_id and history_id.startswith("w:"):
+        return datetime.fromtimestamp(int(history_id[2:]) / 1000, UTC)
+    return None
+
+
+def _marker(moment: datetime) -> str:
+    return f"w:{int(moment.timestamp() * 1000)}"
+
+
+async def sync_reader(
+    account: Account,
+    mail: MailSource,
+    storage: GmailStore,
+    settings: GmailSettings,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    out_of_time: Callable[[], bool] = lambda: False,
+) -> ReaderStats:
+    """Sync one reader. The position is saved only after the messages it covers are stored.
+
+    The position is a Gmail history id, or `w:<milliseconds>` while a backlog is worked through
+    (research D2, D4): the next run then continues from that received time.
+    """
+    started = now()
+    stats = ReaderStats()
+    cap = settings.max_messages_per_reader
+    default_floor = started - timedelta(days=settings.lookback_days)
+    previous = account.last_sync_at
+    position = account.history_id
+    latest = (await mail.profile())["history_id"]  # read before listing, so nothing is missed
+
+    steady: list[str] | None = None
+    floor = _watermark(position) or default_floor
+    if position is not None and _watermark(position) is None:
+        try:
+            found, newest = await mail.list_history(position)
+        except HistoryExpired:
+            floor = (previous - SLACK) if previous else default_floor
+        else:
+            if len(found) <= cap:
+                steady, latest = found, newest
+            else:
+                floor = (previous - SLACK) if previous else default_floor
+    if steady is None:
+        listed = await mail.list_messages(_query_after(max(floor, default_floor)))
+        ids = list(reversed(listed))  # oldest first
+    else:
+        ids = steady
+
+    stats.capped = len(ids) > cap
+    last_ms: int | None = None
+    for message_id in ids[:cap]:
+        if out_of_time():
+            stats.capped = True
+            break
+        received = await process_message(
+            account, message_id, mail, storage, settings, stats, started
+        )
+        last_ms = received if received is not None else last_ms
+    if stats.capped:
+        base = datetime.fromtimestamp(last_ms / 1000, UTC) if last_ms else max(floor, default_floor)
+        new_position: str = _marker(base)
+    else:
+        new_position = latest
+
+    # Approved senders whose approval is newer than the previous run: import their last window.
+    if previous is not None and not stats.capped and not out_of_time():
+        for sender in await storage.approved_since(account.owner_id, previous):
+            stats.senders[sender.address] = sender
+            query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
+            for message_id in reversed(await mail.list_messages(query)):
+                await process_message(account, message_id, mail, storage, settings, stats, started)
+
+    await storage.save_position(account.owner_id, new_position, started)
+    return stats

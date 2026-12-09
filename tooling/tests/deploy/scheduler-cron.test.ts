@@ -15,7 +15,10 @@ const secretNames = loadRequiredEnv(REPO)
 
 describe('scheduler cron jobs in render.yaml (spec 014)', () => {
   for (const env of ['dev', 'prod']) {
-    const services = (environments.find((e) => e.name === env)?.services ?? []) as Loose[];
+    // Other worker features add their own cron jobs (spec 016: gmail-newsletters-*); this suite owns the scheduler's.
+    const services = ((environments.find((e) => e.name === env)?.services ?? []) as Loose[]).filter(
+      (s) => String(s.name).startsWith('news-'),
+    );
 
     it(`${env} has an ingest and an enrich cron job every 10 minutes`, () => {
       expect(services.map((s) => s.name).sort()).toEqual([

@@ -12,6 +12,7 @@ members = [
     "news-reader",
     "news-reader-contracts",
     "news-reader-enrichment",
+    "news-reader-gmail-newsletters",
     "news-reader-google-access",
     "news-reader-news-fetchers",
     "news-reader-scheduler",
@@ -985,6 +986,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "news-reader-contracts" },
     { name = "news-reader-enrichment" },
+    { name = "news-reader-gmail-newsletters" },
     { name = "news-reader-google-access" },
     { name = "news-reader-news-fetchers" },
     { name = "news-reader-scheduler" },
@@ -1011,6 +1013,7 @@ dev = [
 requires-dist = [
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
     { name = "news-reader-enrichment", editable = "services/enrichment" },
+    { name = "news-reader-gmail-newsletters", editable = "services/gmail/newsletters" },
     { name = "news-reader-google-access", editable = "packages/google-access" },
     { name = "news-reader-news-fetchers", editable = "services/news/fetchers" },
     { name = "news-reader-scheduler", editable = "services/scheduler" },
@@ -1058,6 +1061,27 @@ dependencies = [
 requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
+    { name = "news-reader-worker-core", editable = "packages/worker-core" },
+]
+
+[[package]]
+name = "news-reader-gmail-newsletters"
+version = "0.1.0"
+source = { editable = "services/gmail/newsletters" }
+dependencies = [
+    { name = "httpx" },
+    { name = "lxml" },
+    { name = "news-reader-contracts" },
+    { name = "news-reader-google-access" },
+    { name = "news-reader-worker-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = "==0.28.1" },
+    { name = "lxml", specifier = ">=5.3,<7" },
+    { name = "news-reader-contracts", editable = "packages/contracts-py" },
+    { name = "news-reader-google-access", editable = "packages/google-access" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
 ]
 

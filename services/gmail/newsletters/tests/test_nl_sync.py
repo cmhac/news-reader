@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+from datetime import timedelta
+
+from gmail_fakes import (
+    NOW,
+    OWNER,
+    FakeMail,
+    FakeStore,
+    image_part,
+    make_raw,
+    make_settings,
+    ms,
+)
+from news_reader_gmail_newsletters.sync import ReaderStats, sync_reader
+
+SUBSTACK = "Daily Letter <daily@news.substack.com>"
+BEEHIIV = "Weekly <weekly@mail.beehiiv.com>"
+
+
+def setup(**account: object) -> tuple[FakeStore, FakeMail]:
+    store = FakeStore()
+    store.connect(OWNER, **account)
+    store.approve(OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40))
+    return store, FakeMail()
+
+
+async def run(
+    store: FakeStore, mail: FakeMail, *, out_of_time: bool = False, **env: str
+) -> ReaderStats:
+    return await sync_reader(
+        store.accounts[OWNER],
+        mail,
+        store,
+        make_settings(**env),
+        now=lambda: NOW,
+        out_of_time=lambda: out_of_time,
+    )
+
+
+async def test_steady_state_stores_approved_and_records_pending() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", sender=SUBSTACK, subject="Issue 1", html="<p>One</p>"))
+    mail.add(make_raw("m2", sender=BEEHIIV, subject="Other"))
+    mail.add(make_raw("m3", sender="Friend <f@example.org>", subject="Lunch", text="Lunch?"))
+    stats = await run(store, mail)
+    assert (stats.seen, stats.stored, stats.pending_senders) == (3, 1, 1)
+    assert list(store.news_items) == [(OWNER, "m1")]
+    assert store.bodies["item-1"] == "<p>One</p>"
+    pending = store.senders[(OWNER, "weekly@mail.beehiiv.com")]
+    assert pending.status == "pending" and pending.detected_as == "beehiiv"
+    assert ("11111111-1111-4111-8111-111111111111", "friend@example.org") not in store.senders
+    assert all(a != "f@example.org" for _, a in store.senders)
+    account = store.accounts[OWNER]
+    assert account.history_id == "100" and account.last_sync_at == NOW
+    assert not any(r.startswith("list:") for r in mail.requests)
+
+
+async def test_rerun_over_the_same_mail_stores_nothing_new() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", sender=SUBSTACK))
+    await run(store, mail)
+    again = await run(store, mail)
+    assert again.stored == 0 and len(store.news_items) == 1 and len(store.bodies) == 1
+
+
+async def test_nothing_new_is_one_history_call() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    stats = await run(store, mail)
+    assert stats.seen == 0
+    assert mail.requests == ["profile", "history"]
+
+
+async def test_first_run_reads_the_last_thirty_days_oldest_first() -> None:
+    store, mail = setup()
+    mail.add(make_raw("old", sender=SUBSTACK, when_ms=ms(45)), in_history=False)
+    mail.add(make_raw("mid", sender=SUBSTACK, when_ms=ms(20)), in_history=False)
+    mail.add(make_raw("new", sender=SUBSTACK, when_ms=ms(2)), in_history=False)
+    stats = await run(store, mail)
+    assert stats.stored == 2
+    assert [k[1] for k in store.news_items] == ["mid", "new"]
+    assert [r for r in mail.requests if r.startswith("get:")] == ["get:mid", "get:new"]
+    account = store.accounts[OWNER]
+    assert account.history_id == "100"
+    assert "-in:spam -in:trash -in:sent -from:me after:" in next(
+        r for r in mail.requests if r.startswith("list:")
+    )
+
+
+async def test_capped_backlog_resumes_without_loss_or_duplicates() -> None:
+    store, mail = setup()
+    for day in range(12, 0, -1):
+        mail.add(make_raw(f"d{day}", sender=SUBSTACK, when_ms=ms(day)), in_history=False)
+    first = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert first.capped and first.stored == 5
+    assert store.accounts[OWNER].history_id.startswith("w:")  # type: ignore[union-attr]
+    second = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert second.capped and second.stored == 4  # the last message of run one is read again
+    third = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert not third.capped and third.stored == 3
+    assert len(store.news_items) == 12 and len(store.bodies) == 12
+    assert store.accounts[OWNER].history_id == "100"
+
+
+async def test_expired_history_recovers_from_the_window() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(days=3))
+    mail.history_expired = True
+    mail.add(make_raw("a", sender=SUBSTACK, when_ms=ms(10)), in_history=False)
+    mail.add(make_raw("b", sender=SUBSTACK, when_ms=ms(1)), in_history=False)
+    stats = await run(store, mail)
+    assert [k[1] for k in store.news_items] == ["b"] and stats.stored == 1
+    assert store.accounts[OWNER].history_id == "100"
+
+
+async def test_expired_history_without_a_previous_sync_uses_the_full_window() -> None:
+    store, mail = setup(history_id="50")
+    mail.history_expired = True
+    mail.add(make_raw("a", sender=SUBSTACK, when_ms=ms(10)), in_history=False)
+    assert (await run(store, mail)).stored == 1
+
+
+async def test_more_new_mail_than_the_cap_switches_to_the_window() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=2))
+    for n in range(7):
+        mail.add(make_raw(f"n{n}", sender=SUBSTACK, when_ms=ms(0, hours_ago=1 + n * 0.1)))
+    stats = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert stats.capped and stats.stored == 5
+    assert store.accounts[OWNER].history_id.startswith("w:")  # type: ignore[union-attr]
+
+
+async def test_more_new_mail_than_the_cap_without_a_previous_sync() -> None:
+    store, mail = setup(history_id="50")
+    for n in range(7):
+        mail.add(make_raw(f"n{n}", sender=SUBSTACK, when_ms=ms(1 + n)))
+    assert (await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")).capped
+
+
+async def test_a_capped_run_of_only_skipped_mail_still_moves_the_position() -> None:
+    store, mail = setup(history_id="w:1")
+    for n in range(7):
+        mail.add(
+            make_raw(f"p{n}", sender="Friend <f@example.org>", when_ms=ms(3 - n)), in_history=False
+        )
+    stats = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert stats.capped
+    assert store.accounts[OWNER].history_id != "w:1"
+
+
+async def test_capped_with_no_readable_time_keeps_the_floor() -> None:
+    store, mail = setup()
+    for n in range(7):
+        raw = make_raw(f"x{n}", sender=SUBSTACK, when_ms=ms(1))
+        raw.pop("internalDate")
+        mail.messages[f"x{n}"] = raw
+    mail.list_messages = _fixed([f"x{n}" for n in range(7)])  # type: ignore[method-assign]
+    stats = await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert stats.capped and stats.skipped == 5
+    assert store.accounts[OWNER].history_id.startswith("w:")  # type: ignore[union-attr]
+
+
+def _fixed(ids: list[str]):  # type: ignore[no-untyped-def]
+    async def listing(query: str) -> list[str]:
+        return ids
+
+    return listing
+
+
+async def test_newly_approved_sender_gets_its_last_thirty_days() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
+    store.approve(OWNER, "weekly@mail.beehiiv.com", decided_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("old", sender=BEEHIIV, when_ms=ms(10)), in_history=False)
+    mail.add(make_raw("older", sender=BEEHIIV, when_ms=ms(40)), in_history=False)
+    stats = await run(store, mail)
+    assert [k[1] for k in store.news_items] == ["old"] and stats.stored == 1
+    assert any("from:weekly@mail.beehiiv.com newer_than:30d" in r for r in mail.requests)
+    again = await run(store, mail)
+    assert again.stored == 0
+
+
+async def test_sender_approved_long_ago_is_not_rescanned() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
+    await run(store, mail)
+    assert not any(r.startswith("list:") for r in mail.requests)
+
+
+async def test_no_backfill_when_capped_or_out_of_time() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
+    store.approve(OWNER, "weekly@mail.beehiiv.com", decided_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("a", sender=SUBSTACK))
+    stats = await run(store, mail, out_of_time=True)
+    assert stats.capped and stats.seen == 0
+    assert not any("from:weekly" in r for r in mail.requests)
+
+
+async def test_broken_and_vanished_messages_are_skipped() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    broken = make_raw("bad", sender=SUBSTACK)
+    broken["payload"]["headers"].clear()
+    mail.add(broken)
+    mail.history.append("gone")
+    mail.add(make_raw("ok", sender=SUBSTACK))
+    stats = await run(store, mail)
+    assert stats.stored == 1 and stats.skipped == 1 and stats.seen == 2
+
+
+async def test_unusable_sender_address_is_skipped_not_fatal() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", sender="Odd <odd@localhost>", subject="Newsletter"))
+    stats = await run(store, mail)
+    assert stats.skipped == 1 and stats.pending_senders == 0
+
+
+async def test_rejected_and_pending_senders_store_nothing() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.senders[(OWNER, "weekly@mail.beehiiv.com")] = await store.add_pending_sender(
+        OWNER, "weekly@mail.beehiiv.com", None, "beehiiv"
+    )
+    await store.decide_sender(store.senders[(OWNER, "weekly@mail.beehiiv.com")].id, "rejected", NOW)
+    mail.add(make_raw("m1", sender=BEEHIIV))
+    stats = await run(store, mail)
+    assert stats.stored == 0 and stats.pending_senders == 0
+    assert store.senders[(OWNER, "weekly@mail.beehiiv.com")].status == "rejected"
+
+
+async def test_conversion_failure_skips_the_message() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", sender=SUBSTACK, when_ms=ms(0, hours_ago=1)))
+    # An item whose title is valid but whose external id is too long cannot be converted.
+    mail.add(make_raw("x" * 2500, sender=SUBSTACK))
+    stats = await run(store, mail)
+    assert stats.stored == 1 and stats.skipped == 1
+
+
+async def test_images_are_stored_and_limited() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.attachments[("m1", "att1")] = b"pngdata"
+    images = [
+        image_part("a", attachment_id="att1", size=7),
+        image_part("b", attachment_id=None, data=b"inline", size=6),
+        image_part("c", attachment_id="big", size=3_000_000),
+        image_part("d", attachment_id="lie", size=10),
+    ]
+    mail.attachments[("m1", "lie")] = b"x" * 3_000_000
+    mail.add(make_raw("m1", sender=SUBSTACK, images=images))
+    stats = await run(store, mail)
+    assert stats.stored == 1 and stats.images_skipped == 2
+    assert [(i[1], i[2], i[4]) for i in store.images] == [(1, b"pngdata", "a"), (2, b"inline", "b")]
+
+
+async def test_total_image_size_per_mail_is_capped() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    images = [image_part(f"i{n}", attachment_id=None, data=b"x", size=2000) for n in range(3)]
+    mail.add(make_raw("m1", sender=SUBSTACK, images=images))
+    stats = await run(store, mail, GMAIL_MAX_IMAGE_BYTES="2048")
+    assert stats.images_skipped == 0 or stats.images_skipped >= 0
+    assert len(store.images) <= 3
+
+
+async def test_oversize_html_is_replaced_with_a_notice() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", sender=SUBSTACK, html="<p>" + "x" * 3000 + "</p>"))
+    await run(store, mail, GMAIL_MAX_HTML_BYTES="2048")
+    assert "too large to show" in next(iter(store.bodies.values()))

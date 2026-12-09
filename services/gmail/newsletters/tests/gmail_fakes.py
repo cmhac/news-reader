@@ -1,0 +1,302 @@
+"""Fakes for the Gmail worker: in-memory mail, in-memory database, message builders."""
+
+from __future__ import annotations
+
+import base64
+import re
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from news_reader_contracts.generated.item_schema import Item
+from news_reader_gmail_newsletters.gmail import GoogleUnavailable, GrantRevoked, HistoryExpired
+from news_reader_gmail_newsletters.settings import GmailSettings
+from news_reader_gmail_newsletters.store import Account, Sender
+from news_reader_worker_core import WorkerSettings
+from news_reader_worker_core.testing import FakeClock, FakeStorage
+
+NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+OWNER = "11111111-1111-4111-8111-111111111111"
+OWNER2 = "22222222-2222-4222-8222-222222222222"
+SECRET = "service-secret-value"
+
+
+def b64(data: bytes | str) -> str:
+    raw = data.encode() if isinstance(data, str) else data
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def ms(days_ago: float = 0, *, hours_ago: float = 0) -> int:
+    return int((NOW - timedelta(days=days_ago, hours=hours_ago)).timestamp() * 1000)
+
+
+def make_settings(**overrides: str) -> GmailSettings:
+    env = {
+        "SUPABASE_URL": "https://db.example.com",
+        "SUPABASE_SECRET_KEY": SECRET,
+        "POLLER_CONTACT": "ops@example.com",
+        "WORKER_INSTANCE": "test",
+        **overrides,
+    }
+    return GmailSettings.from_env(env)
+
+
+def make_worker_settings() -> WorkerSettings:
+    return make_settings().worker
+
+
+def make_raw(
+    message_id: str,
+    *,
+    sender: str = "Daily Letter <daily@news.substack.com>",
+    subject: str = "Today's issue",
+    text: str | None = "Hello reader.\n\nSecond paragraph.",
+    html: str | None = None,
+    headers: dict[str, str] | None = None,
+    when_ms: int | None = None,
+    images: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """A Gmail `messages.get` (format=full) response."""
+    head = [{"name": "From", "value": sender}, {"name": "Subject", "value": subject}]
+    head += [{"name": name, "value": value} for name, value in (headers or {}).items()]
+    parts: list[dict[str, Any]] = []
+    if text is not None:
+        parts.append(
+            {
+                "mimeType": "text/plain",
+                "headers": [{"name": "Content-Type", "value": "text/plain; charset=utf-8"}],
+                "body": {"data": b64(text), "size": len(text)},
+            }
+        )
+    if html is not None:
+        parts.append({"mimeType": "text/html", "body": {"data": b64(html), "size": len(html)}})
+    parts.extend(images or [])
+    return {
+        "id": message_id,
+        "internalDate": str(when_ms if when_ms is not None else ms(1)),
+        "payload": {"mimeType": "multipart/alternative", "headers": head, "parts": parts},
+    }
+
+
+def image_part(
+    content_id: str | None = "logo",
+    *,
+    attachment_id: str | None = "att1",
+    data: bytes | None = None,
+    size: int = 10,
+    mime: str = "image/png",
+) -> dict[str, Any]:
+    headers = [{"name": "Content-ID", "value": f"<{content_id}>"}] if content_id else []
+    body: dict[str, Any] = {"size": size}
+    if attachment_id:
+        body["attachmentId"] = attachment_id
+    if data is not None:
+        body["data"] = b64(data)
+    return {"mimeType": mime, "filename": "x.png", "headers": headers, "body": body}
+
+
+class FakeMail:
+    """An in-memory inbox that answers like Gmail's REST API."""
+
+    def __init__(self) -> None:
+        self.messages: dict[str, dict[str, Any]] = {}
+        self.attachments: dict[tuple[str, str], bytes] = {}
+        self.history: list[str] = []
+        self.history_id = "100"
+        self.history_expired = False
+        self.fail: Exception | None = None
+        self.requests: list[str] = []
+        self.closed = False
+
+    def add(self, raw: dict[str, Any], *, in_history: bool = True) -> None:
+        self.messages[raw["id"]] = raw
+        if in_history:
+            self.history.append(raw["id"])
+
+    async def close(self) -> None:
+        self.closed = True
+
+    def _check(self, name: str) -> None:
+        self.requests.append(name)
+        if self.fail is not None:
+            raise self.fail
+
+    async def profile(self) -> dict[str, str]:
+        self._check("profile")
+        return {"email": "me@example.com", "history_id": self.history_id}
+
+    async def list_messages(self, query: str) -> list[str]:
+        self._check(f"list:{query}")
+        after = re.search(r"after:(\d+)", query)
+        sender = re.search(r"from:(\S+)", query)
+        newer = re.search(r"newer_than:(\d+)d", query)
+        found = []
+        for message_id, raw in self.messages.items():
+            when = int(raw["internalDate"]) / 1000
+            if after and when < int(after.group(1)):
+                continue
+            if newer and when < (NOW - timedelta(days=int(newer.group(1)))).timestamp():
+                continue
+            headers = {h["name"]: h["value"] for h in raw["payload"]["headers"]}
+            if sender and sender.group(1) not in headers["From"] and sender.group(1) != "me":
+                continue
+            found.append((when, message_id))
+        return [message_id for _, message_id in sorted(found, reverse=True)]
+
+    async def list_history(self, start_history_id: str) -> tuple[list[str], str]:
+        self._check("history")
+        if self.history_expired:
+            raise HistoryExpired("/history")
+        return list(self.history), self.history_id
+
+    async def get_message(self, message_id: str) -> dict[str, Any] | None:
+        self._check(f"get:{message_id}")
+        return self.messages.get(message_id)
+
+    async def get_attachment(self, message_id: str, attachment_id: str) -> bytes:
+        self._check(f"attachment:{attachment_id}")
+        return self.attachments[(message_id, attachment_id)]
+
+
+class FakeGoogle:
+    def __init__(self) -> None:
+        self.revoked: set[str] = set()
+        self.unavailable: set[str] = set()
+        self.calls: list[str] = []
+
+    async def access_token(self, owner_id: str) -> str:
+        self.calls.append(owner_id)
+        if owner_id in self.revoked:
+            raise GrantRevoked("revoked")
+        if owner_id in self.unavailable:
+            raise GoogleUnavailable("down")
+        return f"token-for-{owner_id[:4]}"
+
+
+class FakeStore(FakeStorage):
+    """worker-core's in-memory storage plus the Gmail tables."""
+
+    def __init__(self) -> None:
+        super().__init__(FakeClock(NOW))
+        self.accounts: dict[str, Account] = {}
+        self.senders: dict[tuple[str, str], Sender] = {}
+        self.news_items: dict[tuple[str, str], Item] = {}
+        self.item_ids: dict[tuple[str, str], str] = {}
+        self.bodies: dict[str, str] = {}
+        self.images: list[tuple[str, int, bytes, str, str | None]] = []
+        self.deleted: list[str] = []
+
+    def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
+        account = Account(
+            owner_id,
+            f"{owner_id[:4]}@example.com",
+            fields.get("history_id"),
+            fields.get("last_sync_at"),
+            fields.get("needs_reconnect_since"),
+        )
+        self.accounts[owner_id] = account
+        return account
+
+    def approve(self, owner_id: str, address: str, *, decided_at: datetime = NOW) -> Sender:
+        sender = Sender(
+            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, None, "other", "approved",
+            NOW.isoformat(), decided_at,
+        )  # fmt: skip
+        self.senders[(owner_id, address)] = sender
+        return sender
+
+    async def list_accounts(self) -> list[Account]:
+        self._maybe_fail("list_accounts")
+        return list(self.accounts.values())
+
+    async def account_exists(self, owner_id: str) -> bool:
+        return owner_id in self.accounts
+
+    async def mark_needs_reconnect(self, owner_id: str, at: datetime) -> None:
+        old = self.accounts[owner_id]
+        self.accounts[owner_id] = Account(owner_id, old.email, old.history_id, old.last_sync_at, at)
+
+    async def save_position(
+        self, owner_id: str, history_id: str | None, synced_at: datetime
+    ) -> None:
+        self._maybe_fail("save_position")
+        old = self.accounts[owner_id]
+        self.accounts[owner_id] = Account(
+            owner_id, old.email, history_id, synced_at, old.needs_reconnect_since
+        )
+
+    async def get_sender(self, owner_id: str, address: str) -> Sender | None:
+        return self.senders.get((owner_id, address))
+
+    async def add_pending_sender(
+        self, owner_id: str, address: str, display_name: str | None, detected_as: str
+    ) -> Sender:
+        sender = Sender(
+            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, display_name, detected_as, "pending",
+            NOW.isoformat(), None,
+        )  # fmt: skip
+        self.senders[(owner_id, address)] = sender
+        return sender
+
+    async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]:
+        return [
+            s
+            for s in self.senders.values()
+            if s.owner_id == owner_id
+            and s.status == "approved"
+            and s.decided_at is not None
+            and s.decided_at > since
+        ]
+
+    async def list_senders(
+        self, owner_id: str | None = None, status: str | None = None
+    ) -> list[Sender]:
+        return [
+            s
+            for s in self.senders.values()
+            if (owner_id is None or s.owner_id == owner_id)
+            and (status is None or s.status == status)
+        ]
+
+    async def decide_sender(self, sender_id: str, status: str, at: datetime) -> bool:
+        for key, sender in self.senders.items():
+            if sender.id == sender_id:
+                self.senders[key] = Sender(
+                    sender.id, sender.owner_id, sender.address, sender.display_name,
+                    sender.detected_as, status, sender.first_seen_at, at,
+                )  # fmt: skip
+                if status == "rejected":
+                    for item_key in [k for k in self.news_items if k[0] == sender.owner_id]:
+                        self._delete(item_key)
+                return True
+        return False
+
+    def _delete(self, key: tuple[str, str]) -> None:
+        item_id = self.item_ids.pop(key)
+        del self.news_items[key]
+        self.bodies.pop(item_id, None)
+        self.images = [i for i in self.images if i[0] != item_id]
+
+    async def insert_newsletter_item(self, item: Item) -> str | None:
+        self._maybe_fail("insert_item")
+        root = item.root
+        key = (str(root.owner_id), root.external_id)  # type: ignore[union-attr]
+        if key in self.news_items:
+            return None
+        self.news_items[key] = item
+        item_id = f"item-{len(self.news_items)}"
+        self.item_ids[key] = item_id
+        return item_id
+
+    async def insert_body(self, item_id: str, owner_id: str, html: str) -> None:
+        self.bodies[item_id] = html
+
+    async def store_image(
+        self,
+        item_id: str,
+        owner_id: str,
+        number: int,
+        data: bytes,
+        content_type: str,
+        content_id: str | None,
+    ) -> None:
+        self.images.append((item_id, number, data, content_type, content_id))
