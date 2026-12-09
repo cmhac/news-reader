@@ -36,6 +36,18 @@ The spike measured the alternative on the same day, over 7 days of posts from 30
 10. Like, repost, reply and quote counts are collected and stored now, although nothing displays them.
 11. The planned feature where readers see Bluesky accounts they follow stays in the plan and is not part of this feature.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Answered unattended by the thread, taking the recommended option each time, grounded in Chris's Dec 9 decisions above and the spike's measurements. Chris asked for the Spec Kit process to run through to implementation and reviews the pull request at the end; he can overturn any of these.
+
+- Q: Does a reply by an outlet's account become an item when it carries a link card? → A: Only a reply to the account's own post (a thread). A reply to anyone else is skipped under the reason "reply", because the spike's measurements excluded replies and a reply to a reader is conversation, not a story share.
+- Q: Are engagement counts stored per post only, or also as a total on the item? → A: Per post only. A story's total is the sum of its posts' counts, worked out by whichever later feature needs it; nothing is stored on the item.
+- Q: Are skipped posts stored individually? → A: No. Each pass stores only the number skipped per reason, per account, in its run record and report. The one exception is a post waiting for a short-link retry.
+- Q: How does Chris learn that an account has stopped working? → A: Every failed read raises the account's consecutive-failure count, shown by the admin tool's list. At 6 consecutive failures (about an hour) one entry goes to the pipeline error log, and not again until the account has succeeded once. A handle that changed identity is logged at once.
+- Q: Which time is an item's feed time when a post's own timestamp is wrong (posts state their own time)? → A: The post's stated time, unless it is in the future or more than 24 hours before the pass first saw the post; in those cases the time the pass first saw it. Feed time is never later than the moment the item is stored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - News items arrive from outlets' Bluesky accounts (Priority: P1)
@@ -51,7 +63,7 @@ Every 10 minutes a scheduled job looks at what the catalogue's official outlet a
 1. **Given** an active outlet account that posted a link card to a story on the outlet's own domain, **When** the job runs, **Then** one news item exists for that source with the canonical story link, the card's headline, the card's subhead and the card's image address, and its feed time is the time of the post.
 2. **Given** a post whose card link is a short link (for example bit.ly or nyti.ms), **When** the job runs, **Then** the item's link is the publisher's story address, found by asking only the shortener, and no request went to the publisher.
 3. **Given** a post with a photo or video and the link only in the text, **When** the job runs, **Then** no item is created and the post is counted as skipped for "no link card".
-4. **Given** a repost of another account's post, a post with no link, or a card whose link is not on the outlet's domains, **When** the job runs, **Then** no item is created and the post is counted as skipped with its reason.
+4. **Given** a repost of another account's post, a reply to another account, a post with no link, or a card whose link is not on the outlet's domains, **When** the job runs, **Then** no item is created and the post is counted as skipped with its reason.
 5. **Given** a card with an empty subhead, **When** the job runs, **Then** the item is stored with no description and nothing is fetched to fill it.
 6. **Given** the job ran 10 minutes ago, **When** it runs again, **Then** it handles only posts made since then and creates no duplicate items.
 7. **Given** one account cannot be read (suspended, renamed, or Bluesky returns an error for it), **When** the job runs, **Then** the other accounts are still handled, the failure is recorded against that account, and the job ends successfully.
@@ -165,7 +177,8 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **Subhead longer than the contract's limit**: cut at a word boundary within the limit.
 - **Card with no image**: the item has no image.
 - **A quote post**: handled only if it carries its own link card; the quoted post is ignored.
-- **A reply by the outlet to its own post** (threads): treated like any other post by the account.
+- **A reply by the outlet to its own post** (threads): treated like any other post by the account. A reply to anyone else is skipped as "reply".
+- **A post with a wrong timestamp** (in the future, or more than 24 hours before the pass first saw it): the time the pass first saw it is used.
 - **The same story under two sources that share a domain** (NYT and The Athletic are both on nytimes.com): each source keeps its own item; a link is accepted for whichever source's account shared it.
 - **Outlet's story link on a subdomain** (cooking.nytimes.com, varsity.startribune.com): accepted as the outlet's own domain.
 - **A post is deleted after ingest**: nothing happens to the item or the post record (decision 4). A count refresh that no longer finds the post leaves the last known counts.
@@ -186,13 +199,13 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **FR-003**: The pass MUST keep a saved reading position so that each run handles only what is new, MUST never move that position backwards, and MUST fall back to reading each account's recent posts directly when the saved position is missing, too old or the stream is unavailable. Both ways of reading MUST produce the same stored result for the same posts.
 - **FR-004**: On a first run or after an outage, the pass MUST go back a fixed window (default 24 hours, configurable) and no further. The same window applies to an account the first time it is read after being added.
 - **FR-005**: The pass MUST stop taking new work after 7 minutes and exit cleanly, leaving the rest for the next run, as the scheduler does today.
-- **FR-006**: A failure reading one account MUST NOT stop the others and MUST NOT make the job exit with failure. It MUST be recorded against the account with a failure count, and the account MUST be retried with backoff. Only an unexpected crash exits with failure.
+- **FR-006**: A failure reading one account MUST NOT stop the others and MUST NOT make the job exit with failure. It MUST be recorded against the account with a consecutive-failure count, and the account MUST be retried with backoff. At 6 consecutive failures one entry MUST be written to the pipeline error log, and not again until the account has succeeded once. Only an unexpected crash exits with failure.
 - **FR-007**: Requests to Bluesky MUST carry the app's identifiable user agent and contact address, MUST honour "slow down" responses and retry-after times, and MUST have a time limit and a response size cap.
 
 #### Which posts become items
 
-- **FR-008**: A post MUST become (or update) an item only when all of these hold: it was written by the listed account itself (not a repost of another account); it carries a link card; the card has a non-empty headline; and the card's link, after resolution, is a web address on the source's own domain or a subdomain of it.
-- **FR-009**: Every other post MUST be skipped and counted under exactly one reason: repost, no link, no link card, invalid card, off-domain, or unresolved link. Skipped posts MUST NOT be stored, except that a post waiting for a short-link retry may be remembered until it resolves or expires.
+- **FR-008**: A post MUST become (or update) an item only when all of these hold: it was written by the listed account itself (not a repost of another account); it is not a reply to another account's post (a reply to the account's own post is allowed); it carries a link card; the card has a non-empty headline; and the card's link, after resolution, is a web address on the source's own domain or a subdomain of it.
+- **FR-009**: Every other post MUST be skipped and counted under exactly one reason: repost, reply, no link, no link card, invalid card, off-domain, or unresolved link. Skipped posts MUST NOT be stored individually (the pass stores only counts per reason and account in its run record), except that a post waiting for a short-link retry may be remembered until it resolves or expires.
 - **FR-010**: The system MUST NOT use the post's text as a headline and MUST NOT fetch a link preview from anywhere to fill a missing card, headline, subhead or image.
 
 #### Links
@@ -206,7 +219,7 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 
 #### Items
 
-- **FR-017**: Each accepted post MUST produce exactly one news item per source and canonical link, with: the canonical link; the headline from the card; the subhead from the card as the description (empty when the card has none or when it equals the headline; cut at a word boundary to the contract's limit); the image address on Bluesky's image service when the card has an image; no publish time (Bluesky does not say when the story was published); and a feed time equal to the time of the first post that shared it.
+- **FR-017**: Each accepted post MUST produce exactly one news item per source and canonical link, with: the canonical link; the headline from the card; the subhead from the card as the description (empty when the card has none or when it equals the headline; cut at a word boundary to the contract's limit); the image address on Bluesky's image service when the card has an image; no publish time (Bluesky does not say when the story was published); and a feed time equal to the time of the first post that shared it. A post's time is its stated time, unless that is in the future or more than 24 hours before the pass first saw the post, in which case it is the time the pass first saw it; feed time is never later than the moment the item is stored.
 - **FR-018**: The system MUST store only the image's address. It MUST NOT download, copy or re-host the image.
 - **FR-019**: When a later post shares a story that already has an item, the system MUST record the post, MUST replace the item's headline, description and image with the newest card's non-empty values, and MUST NOT change the item's feed time, first-seen time or identity.
 - **FR-020**: Storing MUST be repeatable: handling the same post twice, in the same run, a later run or two overlapping runs, MUST NOT create a second item or a second post record.
@@ -216,7 +229,7 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 #### Posts and engagement
 
 - **FR-023**: For every accepted post the system MUST record: the post's permanent address on Bluesky, the account that made it, the item it shared, the time it was posted, and its text.
-- **FR-024**: For every recorded post the system MUST store the like, repost, reply and quote counts and the time they were last read. Counts MUST be read when the post is first recorded and refreshed at least once an hour while the post is younger than the refresh window (default 48 hours, configurable).
+- **FR-024**: For every recorded post the system MUST store the like, repost, reply and quote counts and the time they were last read. Counts MUST be read when the post is first recorded and refreshed at least once an hour while the post is younger than the refresh window (default 48 hours, configurable). Counts are stored per post only; no total is stored on the item.
 - **FR-025**: Count refreshes MUST be batched, MUST run after item ingest within the same time budget, and MUST NOT delay or fail item ingest.
 - **FR-026**: Engagement counts MUST NOT affect the order or content of any reader's feed in this feature.
 - **FR-027**: The system MUST NOT act on post deletions: a deleted post removes neither its record nor its item.
