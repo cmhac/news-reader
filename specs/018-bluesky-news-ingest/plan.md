@@ -10,7 +10,7 @@ A new Python package `services/news/bluesky` (`news_reader_news_bluesky`) with o
 
 The plan reads accounts directly and drops the live stream (Jetstream) that the spec first named as the preferred way to read (research R1). The spec was amended to match.
 
-Chris decided on Dec 9 (decision card, 4:30 PM ET) that this pull request edits the shared contract itself, once, instead of going through separate contract-update features. So this branch also: adds a one-off exception for itself to the contract guard; adds the new tables and functions and removes the old ones in one migration that also deletes all data the old version stored; removes the old schemas and bumps the contract to 2.0.0; and removes the fetch-and-poll machinery from worker-core. The database design is in [data-model.md](data-model.md) and [contracts/database.md](contracts/database.md).
+Chris decided on Dec 9 (decision card, 4:30 PM ET) that this pull request edits the shared contract itself, once, instead of going through separate contract-update features. So this branch also: adds a one-off exception for itself to the contract guard; adds the new tables and functions in one migration and removes the old ones, with all data the old version stored, in a second; removes the old schemas and bumps the contract to 2.0.0; and removes the fetch-and-poll machinery from worker-core. The database design is in [data-model.md](data-model.md) and [contracts/database.md](contracts/database.md).
 
 ## Technical Context
 
@@ -99,7 +99,8 @@ tooling/src/contract-guard.ts (+ test) # one-off exception for branch 018-bluesk
 packages/contracts/schemas/            # + source-account, item-post, account-run, short-link, pending-post, their enums;
                                        # - feed*, feed-run*, enrichment-*, raw-item-news, item-news.feed_id; VERSION 2.0.0
 packages/contracts/fixtures/, src/generated/, packages/contracts-py/.../generated/   # regenerated
-supabase/migrations/<ts>_bluesky_news_ingest.sql      # additions, then removals and data deletion
+supabase/migrations/<ts>_bluesky_news_ingest.sql      # additions and the trigger change
+supabase/migrations/<ts>_remove_feed_pipeline.sql     # removals and data deletion
 supabase/tests/database/                # new tests; tests of dropped objects removed or rewritten
 packages/worker-core/                   # Fetcher, FetchTarget, FetchResult, FeedRunEntry, run_pass and runner,
                                        # claim/update_target/insert_feed_run, PoliteClient (if unused) removed

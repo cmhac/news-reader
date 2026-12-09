@@ -284,7 +284,8 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **News item**: one story of one source, as today. Identity is the source plus the canonical story link. Headline, description and image now come from the newest link card; publish time is empty; feed time is the first share.
 - **Item post** (new): one Bluesky post that shared a news item. Post address, account, item, posted time, text, like/repost/reply/quote counts, counts-read time. An item has one or more.
 - **Read point** (new): per account, the time of the newest post the pass has handled, so the next run continues from there. Part of the source account.
-- **Short link** (new): a shortener address and what it resolved to, or that it is awaiting retry.
+- **Short link** (new): a shortener address and what it resolved to.
+- **Pending post** (new): a post whose short link could not be resolved yet, kept for retry for up to 24 hours.
 - **Enrichment queue entry** (removed): the table and its rows are deleted.
 - **Run and account outcome**: the existing run record and per-target outcome, now written per account.
 
@@ -300,7 +301,7 @@ Chris can run one pass by hand against the dev database, for all accounts or a f
 - **SC-006**: A normal 10-minute pass over all active accounts finishes in under 2 minutes, and a first run with the 24-hour backfill finishes within the 7-minute budget or completes over consecutive runs without losing posts.
 - **SC-007**: Running the service costs under $2 a month per environment in scheduled-job time, with no paid data source.
 - **SC-008**: Chris can add or remove an account with one command in under a minute, and the next scheduled run reflects it with no deploy. A deliberately changed handle is caught and skipped in tests.
-- **SC-009**: After the feature merges, a search of the repo finds no poller or enricher code, job, setting or table outside the historical spec folders, and the dev database holds zero items, feeds, feed runs or enrichment entries from the old version, with newsletter data and readers unchanged.
+- **SC-009**: After the feature merges, a search of the repo finds no poller or enricher code, job, setting or table outside the historical spec folders and the database migration history (which cannot be rewritten), and the dev database holds zero items, feeds, feed runs or enrichment entries from the old version, with newsletter data and readers unchanged.
 - **SC-010**: Chris can run one pass by hand for named sources and read, per account, how many posts were seen, how many items were created or updated, and why the rest were skipped.
 
 ## Assumptions

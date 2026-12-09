@@ -1,6 +1,6 @@
 # Data model: Bluesky news ingest
 
-All of this is made by this feature's own migration and schemas (plan, Complexity Tracking). JSON Schema in `packages/contracts/schemas` is written first; the tables below mirror it. Every new table has row-level security on and no grant to `anon` or `authenticated` (service role only), like `feeds` and the run tables today.
+All of this is made by this feature's own two migrations and schemas (plan, Complexity Tracking). JSON Schema in `packages/contracts/schemas` is written first; the tables below mirror it. Every new table has row-level security on and no grant to `anon` or `authenticated` (service role only), like `feeds` and the run tables today.
 
 ## Added
 
