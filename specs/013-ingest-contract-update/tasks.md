@@ -73,6 +73,8 @@ Tests come first in every story (constitution VI). `[P]` marks tasks in differen
 - [x] T026 [US5] Switch services/enrichment/src/news_reader_enrichment/store.py `claim` to `claim_due_enrichment` with updated tests in services/enrichment/tests/test_store.py (PR #15 had merged to main)
 - [x] T027 [US5] Regression tests and fix in packages/worker-core: mixed-key rows in one request (tests/test_postgrest.py, tests/test_integration.py) and a failed insert keeping old validators (src/news_reader_worker_core/runner.py, tests/test_runner.py)
 
+- [x] T028 [US6] connect_gmail: supabase/migrations/20261209140400_connect_gmail.sql with supabase/tests/database/12_connect_gmail.test.sql (requested by the sign-in thread, spec 015)
+
 ## Dependencies and order
 
 - T002 before any contract file edit (T003 onward touches `supabase/` guarded paths).

@@ -23,6 +23,7 @@ Answered by the thread with the recommended option while Chris is away; Chris re
 
 - Q: Should the preference be a simple on/off per sender, or a richer choice (never, ask, always)? → A: On/off. "Always for this sender" is the only choice the reader makes; off means the default of not loading remote images automatically.
 - Q: Should Gmail accounts record that Google has revoked access? → A: Yes. Requested by the sign-in spec (015) thread, which reports Chris approved it: a nullable "needs reconnect since" timestamp on Gmail accounts (field name `needs_reconnect_since`), set by the Gmail worker when Google refuses a refresh token as revoked or expired, cleared on reconnect. Added as user story 4 and FR-012.
+- Q: Should connecting Gmail be one database call? → A: Yes. The sign-in thread (spec 015) asked for `connect_gmail`, which replaces the stored token and upserts the reader's Gmail account in one transaction, so a failure cannot leave a new token with an old account row. Added as user story 6 and FR-013.
 - Q: If one item in a batch breaks a contract rule, should the call reject the whole batch or skip that item and store the rest? → A: Reject the whole batch with a clear error. Workers convert items before storing, so a bad item is a worker bug that should surface, not be silently dropped.
 - Q: Should the claim function recover entries abandoned by a crashed run on its own? → A: Yes, through a lease: an entry in progress becomes claimable again after the lease expires, so no separate cleanup job is needed.
 
@@ -123,6 +124,24 @@ Worker-core's storage, the enrichment worker and the news fetchers call the new 
 - Existing stored senders and fixtures gain the new field with the default, with no data migration needed.
 - Entries claimed but never finished (worker killed) must not stay stuck.
 
+### User Story 6 - Connect or reconnect Gmail in one step (Priority: P1)
+
+A signed-in reader connects or reconnects Gmail with one call that stores the new token and records the mailbox address together. Requested by the sign-in feature (015).
+
+**Why this priority**: The sign-in flow cannot finish connecting Gmail safely without it.
+
+**Independent Test**: Call it as a reader for a new connection, a same-address reconnect and a changed address, then with a bad address.
+
+**Acceptance Scenarios**:
+
+1. **Given** no Gmail account, **When** the reader connects, **Then** the token is stored and the account row exists with a connection time.
+2. **Given** a connected account marked as needing reconnection, **When** the reader reconnects with the same address, **Then** the mark is cleared and the sync position is kept.
+3. **Given** a connected account, **When** the reader connects a different address, **Then** the address changes and the sync position and watch are reset.
+4. **Given** an invalid address, **When** the call is made, **Then** it fails and the stored token is unchanged.
+5. **Given** an anonymous caller, **When** they call it, **Then** it is refused.
+
+---
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -136,6 +155,7 @@ Worker-core's storage, the enrichment worker and the news fetchers call the new 
 - **FR-007**: A claimed entry that is never completed MUST become claimable again after a lease period, so a crashed run cannot strand it.
 - **FR-008**: The claim function MUST be callable only by the service role.
 - **FR-009**: Newsletter senders MUST have an always-load-remote-images preference, off by default, that the owning reader (and only that reader) can change, using the same row-level rules as the sender's other reader-editable fields.
+- **FR-013**: The database MUST offer `connect_gmail(token, gmail_email, token_scopes)` for signed-in readers only; in one transaction it MUST replace the stored token (as `save_google_refresh_token` does) and upsert the caller's Gmail account: the address is set, `needs_reconnect_since` is cleared, and if the address changed `history_id`, `last_sync_at` and `watch_expires_at` are reset (a different mailbox starts fresh); `connected_at` is set on first insert only.
 - **FR-010**: The shared contract (JSON Schema, generated TypeScript and Python types, fixtures), the migrations and the database tests MUST all cover the three changes, with the contract version raised.
 - **FR-011**: Worker-core's storage, the enrichment worker and the news fetchers SHOULD use the new functions, removing the look-up-first and optimistic-claim workarounds, provided the change stays small; otherwise the remaining work MUST be recorded as a follow-up.
 - **FR-012**: Gmail accounts MUST have a nullable `needs_reconnect_since` timestamp, empty by default, writable only by the service role (and cleared when a new token is saved), readable by the owning reader.
