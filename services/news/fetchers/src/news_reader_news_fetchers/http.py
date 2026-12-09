@@ -91,6 +91,7 @@ class PoliteClient:
         self.policy = policy or FetchPolicy()
         self._transport = transport
         self._clock = clock
+        self.clock: Clock = clock
         self._sleep = sleep
         self._rand = rand
         self._hosts: dict[str, _Host] = {}
