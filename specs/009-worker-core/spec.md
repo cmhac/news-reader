@@ -199,7 +199,7 @@ The same worker code runs as a one-shot job under a scheduler (start, do one pas
 
 - **SC-001**: A new worker for any platform can be written by supplying a fetcher and a name, with no scheduling, leasing, backoff, run-logging or error-reporting code of its own.
 - **SC-002**: Two passes started at the same moment over 1,000 due feeds fetch every feed exactly once in total, with no feed taken twice.
-- **SC-003**: A feed that fails continuously is fetched at most 6 times in its first 24 hours and at most once an hour once its backoff reaches its cap.
+- **SC-003**: A feed with a 5-minute interval that fails continuously is fetched at most 10 times in its first 24 hours, and at most once per backoff cap (6 hours) once the cap is reached.
 - **SC-004**: Handling 1,000 repeats of the same failure leaves exactly one stored error with a count of 1,000 and causes at most one routine fire.
 - **SC-005**: In a simulated crash loop of 100 distinct new failures within an hour, exactly 5 routine fires are made.
 - **SC-006**: No test, log capture or stored record in the whole suite contains the routine URL or token.
