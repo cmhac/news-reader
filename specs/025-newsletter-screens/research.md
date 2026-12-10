@@ -20,7 +20,7 @@
 ## R4. Waiting count for the badge
 
 - **Decision**: `select id from newsletter_senders where status = 'pending'` with `count: 'exact', head: true`; refreshed every 2 minutes and when the window regains focus (same cadence as the feed, spec 023 FR-009), and set immediately from the senders screen after each decision and Undo.
-- **Rationale**: Cheap head request; one shared hook in the app shell so the tabs, sidebar and Settings row agree.
+- **Rationale**: Cheap head request; one shared hook in the app shell so the tabs, sidebar and Sources row agree.
 
 ## R5. Loading remote images safely
 
@@ -36,7 +36,7 @@
 
 ## R7. Settings file shared with spec 024
 
-- **Decision**: Spec 024 splits `Settings.tsx` into `SettingsAccount`, `SettingsDisplay` and `SettingsGmail` (a plain move). This feature edits only `SettingsGmail.tsx`. If 024 has not merged when 025 implements, 025 makes the same plain move itself (identical file name and export) so the later merge of main keeps both sides; the 024 thread agreed to this on Dec 10.
+- **Decision**: Spec 024 splits `Settings.tsx` into `SettingsAccount`, `SettingsDisplay` and `SettingsGmail` (a plain move). This feature edits only `SettingsGmail.tsx`. If 024 has not merged when 025 implements, 025 makes the same plain move itself (identical file name and export) so the later merge of main keeps both sides; the 024 thread agreed to this on Dec 10. Update Dec 10 (Chris): the senders row and screen move to Sources. 025 waits for PR 37 to merge (spec-check refuses a 025 PR that carries 024's spec), merges main in, then adds the row and the nested `/sources/senders` route to 024's `Sources.tsx`; the 024 thread agreed and adds nothing for senders.
 
 ## R8. Navigation badge in the design system
 

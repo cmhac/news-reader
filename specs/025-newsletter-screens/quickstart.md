@@ -6,7 +6,7 @@
 
 ## Local (sample data, no backend)
 
-1. `pnpm dev:web` and open http://localhost:5173/settings: the Settings tab or sidebar item shows a waiting count; the Gmail section has a "Newsletter senders" row.
+1. `pnpm dev:web` and open http://localhost:5173/sources: the Sources tab or sidebar item shows a waiting count; the Newsletters section starts with a "Newsletter senders" row.
 2. Open the row: Waiting lists sample senders newest first with name, address, reason and first-seen time.
 3. Approve one: it moves to Approved at once, the count drops, a message offers Undo; Undo brings it back.
 4. Reject all waiting: confirm names the count; afterwards Waiting is empty and Undo restores it.

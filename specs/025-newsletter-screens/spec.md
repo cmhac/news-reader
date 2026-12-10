@@ -28,7 +28,7 @@ Decisions this feature follows:
 
 - Newsletter mail is the reader's own and is stored only for approved senders, only for that reader; rejecting a sender or disconnecting Gmail deletes it (constitution VIII).
 - Kinds design system (spec 008, `packages/ui`): cobalt accent, never orange or coral; dark mode true black; e-ink pure black and white.
-- Navigation: bottom tabs on phone (Feed, Sources, Settings), left sidebar on desktop (spec 008). The parallel feature "sources and settings" (spec 024) owns the Sources screen and the Account and Display parts of Settings; this feature owns the Gmail part of Settings.
+- Navigation: bottom tabs on phone (Feed, Sources, Settings), left sidebar on desktop (spec 008). The parallel feature "sources and settings" (spec 024) owns the Sources screen and the Account and Display parts of Settings; this feature owns the Gmail part of Settings and the Newsletter senders row and screen inside Sources (moved there by Chris, Dec 10).
 
 ## Clarifications
 
@@ -36,7 +36,7 @@ Decisions this feature follows:
 
 Questions answered by the coordinator (UI-phase mandate from Chris, Dec 9, 2026, 10:03 PM ET).
 
-- Q: Where does the Newsletter senders screen live? → A: Under Settings > Gmail, with the waiting count as a badge on the Settings item in the phone tabs and desktop sidebar (FR-001, FR-012, FR-014). No Feed banner; Sources (spec 024) is unchanged.
+- Q: Where does the Newsletter senders screen live? → A: ~~Under Settings > Gmail~~ Superseded by Chris, Dec 10, 10:52 AM ET: under Sources, as the first row of its Newsletters section, with the waiting count as a badge on the Sources item in the phone tabs and desktop sidebar (FR-001, FR-012, FR-014). No Feed banner. Gmail connect, reconnect and disconnect stay in Settings.
 - Q: Should a waiting sender show more evidence than its name, address and detection reason, such as its latest subject or message count? → A: No. A subject from an unapproved sender is mail content the constitution says is never stored. Show the sender address beside the name (FR-003); no contract or worker change.
 - Q: Should there be a bulk "Reject all waiting"? → A: Yes, confirmed with the count, then Undo (FR-006). No checkboxes or bulk approve.
 - Q: Where do loaded images come from? → A: Straight from the senders' servers to the reader's device, with images of 2 px or less still dropped; no image proxy (FR-019, Assumptions).
@@ -101,15 +101,15 @@ The reader looks at the Approved and Rejected lists on the same screen. They rej
 
 ### User Story 4 - Notice new senders (Priority: P2)
 
-When new senders are waiting, the reader can see that without opening the screen: the Settings navigation item shows the waiting count, and the Gmail part of Settings shows a "Newsletter senders" row with the count that opens the screen.
+When new senders are waiting, the reader can see that without opening the screen: the Sources navigation item shows the waiting count, and the Newsletters section of Sources shows a "Newsletter senders" row with the count that opens the screen.
 
 **Why this priority**: The worker finds senders in the background; without a visible count, new newsletters sit unnoticed.
 
-**Independent Test**: With waiting senders, check the count on the Settings tab (phone) and sidebar item (desktop) and on the Settings row; decide about every waiting sender and check that the count disappears.
+**Independent Test**: With waiting senders, check the count on the Sources tab (phone) and sidebar item (desktop) and on the Sources row; decide about every waiting sender and check that the count disappears.
 
 **Acceptance Scenarios**:
 
-1. **Given** waiting senders, **When** the reader is anywhere in the app, **Then** the Settings navigation item shows the waiting count (shown as "99+" above 99), with an accessible label such as "Settings, 92 senders waiting".
+1. **Given** waiting senders, **When** the reader is anywhere in the app, **Then** the Sources navigation item shows the waiting count (shown as "99+" above 99), with an accessible name such as "Sources 92 senders waiting".
 2. **Given** no waiting senders, **Then** no count is shown.
 3. **Given** the reader decides about a sender, **Then** the navigation count updates at once; counts from the worker's background runs appear the next time the app checks for new items or regains focus.
 
@@ -149,7 +149,7 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 
 **Newsletter senders screen**
 
-- **FR-001**: The app MUST have a Newsletter senders screen, reached from the Gmail part of Settings, with its own address so it can be opened directly and survives a reload.
+- **FR-001**: The app MUST have a Newsletter senders screen, reached from the Newsletters section of Sources (with a back link to Sources), with its own address so it can be opened directly and survives a reload.
 - **FR-002**: The screen MUST show three groups: Waiting (pending), Approved and Rejected, each with its count. Waiting is first and open; on phone the groups are sections (or tabs) on one screen; on desktop the screen fits the content column beside the sidebar.
 - **FR-003**: Each sender row MUST show the display name (or the address when there is none) with the sender address beside or under it, and, for Waiting senders, a plain reason it was flagged, mapped from how the worker detected it (substack → "Substack", beehiiv → "beehiiv", address → "Newsletter address", keyword → "Says newsletter", other → "Mailing list"), and when it was first seen (relative, for example "2 days ago").
 - **FR-004**: Waiting rows MUST offer Approve and Reject directly on the row, each reachable by keyboard and at least 44 by 44 px on touch.
@@ -163,9 +163,9 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 
 **Navigation and Settings**
 
-- **FR-012**: The Settings item in the phone tab bar and the desktop sidebar MUST show the number of waiting senders when it is above zero ("99+" above 99), with an accessible name that includes the count.
+- **FR-012**: The Sources item in the phone tab bar and the desktop sidebar MUST show the number of waiting senders when it is above zero ("99+" above 99), with an accessible name that includes the count.
 - **FR-013**: The waiting count MUST update at once after a decision in the app and MUST refresh whenever the feed checks for new items (every 2 minutes and on focus, spec 023).
-- **FR-014**: The Gmail part of Settings MUST keep connect, reconnect and disconnect (spec 023) and add a "Newsletter senders" row showing the waiting count that opens the screen. The disconnect confirmation MUST say that stored newsletters and the sender list are removed.
+- **FR-014**: The Newsletters section of Sources MUST start with a "Newsletter senders" row showing the waiting count that opens the screen; the section shows whenever Gmail is connected or senders exist, even before any newsletter is stored. The Gmail part of Settings MUST keep connect, reconnect and disconnect (spec 023) and has no senders row. The disconnect confirmation MUST say that stored newsletters and the sender list are removed.
 
 **Load images**
 
@@ -187,7 +187,7 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 
 - **Newsletter sender**: one address a reader receives newsletter-like mail from. Has a display name, the address, how it was detected, a status (waiting, approved, rejected), when it was first seen and decided, and whether its remote images always load. Belongs to one reader.
 - **Stored newsletter**: one approved sender's email kept for that reader (subject, time, sanitized HTML). Deleted when its sender is rejected or Gmail is disconnected.
-- **Waiting count**: the number of the reader's senders in Waiting, shown in navigation and Settings.
+- **Waiting count**: the number of the reader's senders in Waiting, shown in navigation and Sources.
 
 ## Success Criteria *(mandatory)*
 
@@ -195,7 +195,7 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 
 - **SC-001**: A reader can approve or reject a waiting sender with one tap, and the change shows on screen in under 1 second.
 - **SC-002**: A reader with 90 waiting senders can clear the list (approve the few they want, reject the rest) in under 2 minutes.
-- **SC-003**: From any screen, a reader can tell that senders are waiting without opening Settings.
+- **SC-003**: From any screen, a reader can tell that senders are waiting without opening Sources.
 - **SC-004**: Opening a newsletter never loads a remote image unless the reader chose Load images for it or Always for its sender; this holds in 100% of automated checks with remote-image fixtures.
 - **SC-005**: With images loaded, automated checks show no script runs, no tracking pixel loads and no request other than images leaves the frame.
 - **SC-006**: Approving a sender that sent newsletters in the last 30 days puts them in the feed after the next Gmail run (within about 10 minutes on dev).
@@ -208,6 +208,6 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 - Mail from waiting senders is never stored (constitution VIII), so the screen cannot show a sample subject or preview for a waiting sender; the reader decides from name, address and reason.
 - Remote images load directly from the reader's device (no image proxy). Loading them can tell the sender that the newsletter was opened; the notice text explains the default but the reader chooses.
 - Tracking-pixel removal stays size-based (2 px or less), as in spec 023.
-- The parallel spec 024 splits Settings into section components; this feature changes only the Gmail section and the navigation badge, and coordinates with spec 024 on the shared shell.
+- The parallel spec 024 splits Settings into section components; this feature changes only the Gmail section, the navigation badge and (after spec 024 merges) the Newsletters section of its Sources screen, as agreed with the spec 024 thread on Dec 10.
 - Native shells are out of scope; this runs in the web client (phones use the same responsive web app until UI step 4).
 - Out of scope: per-newsletter delete, searching senders, sender grouping by domain, changing sender display names, and the reader's own Bluesky follows.

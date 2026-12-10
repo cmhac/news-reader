@@ -118,3 +118,13 @@ MVP first: Foundational + US1 lets the reader clear the 92 waiting senders. Then
 ## Phase 9: Convergence
 
 - [X] T038 Assert in `apps/client/tests/ui/letter.spec.ts` that after Load images every request the frame makes is an image (resource type `image`), per SC-005 (partial)
+
+## Phase 10: Convergence
+
+Chris moved Newsletter senders from Settings to Sources (Dec 10, 10:52 AM ET). Start after spec 024's PR 37 merges and main is merged in (spec 024 thread agreed).
+
+- [ ] T039 Move the senders screen to `/sources/senders` (nested beside `/sources/add` in `apps/client/src/pages/Sources.tsx`), make the back link read "Sources", store `/sources/senders` as AFTER_SIGN_IN, and redirect `/settings/senders` (keeping `?group=`) in `apps/client/src/App.tsx`, per FR-001 (contradicts)
+- [ ] T040 Move the waiting badge to the Sources item in `apps/client/src/shell/AppShell.tsx` (`badges={{ sources: count }}`, accessible name "Sources N senders waiting"), per FR-012 and US4/AC1 (contradicts)
+- [ ] T041 Add a "Newsletter senders · N waiting" row (`apps/client/src/pages/SendersRow.tsx`) as the first row of the Newsletters section in `apps/client/src/pages/Sources.tsx`, showing the section whenever Gmail is connected or senders exist, per FR-014 and US4 (missing)
+- [ ] T042 Remove the senders row from `apps/client/src/pages/SettingsGmail.tsx` (keep connect, reconnect, disconnect), per FR-014 (contradicts)
+- [ ] T043 Update unit tests, Playwright suites (`apps/client/tests/e2e/senders.spec.ts`, `apps/client/tests/ui/senders.spec.ts`), `tooling/src/routes.ts` KEY_ROUTES, the visual QA report and recordings for the new placement, per Constitution VII and quickstart (partial)

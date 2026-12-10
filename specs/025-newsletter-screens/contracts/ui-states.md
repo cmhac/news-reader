@@ -4,15 +4,17 @@
 
 | Path | Screen | Notes |
 | ---- | ------ | ----- |
-| `/settings/senders` | Newsletter senders, Waiting group | Settings nav item active; reload keeps it |
-| `/settings/senders?group=approved` / `?group=rejected` | Approved / Rejected group | Group kept in the URL |
-| `/settings` | Settings (Gmail section gains the senders row) | Spec 024 owns the other sections |
+| `/sources/senders` | Newsletter senders, Waiting group | Sources nav item active; back link to Sources; reload keeps it |
+| `/sources/senders?group=approved` / `?group=rejected` | Approved / Rejected group | Group kept in the URL |
+| `/sources` | Sources: its Newsletters section starts with the "Newsletter senders · N waiting" row, shown whenever Gmail is connected or senders exist | Spec 024 owns the rest of the screen |
+| `/settings` | Settings: Gmail section keeps connect, reconnect and disconnect, no senders row | Spec 024 owns the other sections |
+| `/settings/senders` | Redirects to `/sources/senders` (keeps `?group=`) | Old address from before the move |
 
-Connect Gmail from the senders screen stores `/settings/senders` as the after-sign-in path (`AFTER_SIGN_IN`).
+Connect Gmail from the senders screen stores `/sources/senders` as the after-sign-in path (`AFTER_SIGN_IN`).
 
 ## Navigation badge
 
-`NavTabs` and `NavSidebar` get `badges={{ settings: waiting }}`. Count 0 → no badge; 1–99 → the number; >99 → "99+". Accessible name: "Settings N senders waiting".
+`NavTabs` and `NavSidebar` get `badges={{ sources: waiting }}`. Count 0 → no badge; 1–99 → the number; >99 → "99+". Accessible name: "Sources N senders waiting".
 
 ## Senders screen states
 
