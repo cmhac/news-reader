@@ -1,6 +1,6 @@
 {
-  "hash": "b60e262b2178a5c8b8596ffd9587407170b67ce1baf33757858ae0d2d606119a",
-  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "hash": "4d91718c809e4607539218c868884713f5513716fbf2e2498ad8e5fb3cb4b264",
+  "commit": "71c8e2fc56f7d00b0628fcaf7b086b3c5f2e88db",
   "modes": [
     "light",
     "dark",
@@ -15,6 +15,7 @@
     "Re-checked after converge (T033, T034: return handling only, no visible change except the existing 'No connection' wording) and after merging PR 40's latest desktop smoke fix: desktop app-link smoke passes; screens unchanged.",
     "5d96c90: only apps/desktop/tests/smoke.spec.ts changed (second desktop launch now always runs with --no-sandbox and shows its stderr, after the Ubuntu 24.04 CI runner killed it). No screen changed; screens re-checked unchanged.",
     "bc592cf: the Android CI smoke never saw its app link. Cause: Android web views before Chrome 130 parse no host in a custom-scheme address, so parseAppLink ignored the link. Fixed by reading the part after the scheme as an https address; regression unit test added (appLink.test.ts). No screen changed.",
-    "Could not verify: the iOS smoke screenshot after simctl openurl shows the system prompt 'Open in News reader?' (the simulator asks before opening a link from outside), so the iOS check proves the link is registered but not the notice; the desktop and Android smoke tests check the notice itself."
+    "Could not verify: the iOS smoke screenshot after simctl openurl shows the system prompt 'Open in News reader?' (the simulator asks before opening a link from outside), so the iOS check proves the link is registered but not the notice; the desktop and Android smoke tests check the notice itself.",
+    "982e8f4: PR 40 merged to main; main merged in and the PR now targets main, so the report covers only this feature's frontend files. No screen changed; recordings redone on the merge."
   ]
 }
