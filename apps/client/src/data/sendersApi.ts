@@ -1,8 +1,8 @@
-import type { NewsletterSender } from '@news-reader/contracts';
+import type { NewsletterSender, SenderStatus } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { check, run } from './feedApi';
 
-export type SenderStatus = NonNullable<NewsletterSender['status']>;
+export type { SenderStatus };
 
 /** A sender as the screens read it: every field the list and the image prompt need. */
 export type Sender = Required<

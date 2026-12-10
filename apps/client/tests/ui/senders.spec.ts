@@ -99,3 +99,26 @@ for (const width of [390, 1280]) {
     });
   }
 }
+
+// Visual QA (Dec 10): the Settings senders row stuck out past the page edge on a phone
+// (width 100% plus padding and border).
+test('the Settings senders row stays inside the page on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await page.goto('/settings');
+  const row = page.getByRole('link', { name: 'Newsletter senders 12 waiting' });
+  const box = await row.boundingBox();
+  const pageBox = await page.locator('.nr-page').boundingBox();
+  expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(
+    (pageBox?.x ?? 0) + (pageBox?.width ?? 0),
+  );
+});
+
+// Visual QA (Dec 10): a long reason chip wrapped inside its own border on a phone.
+test('reason chips stay on one line on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await page.goto('/settings/senders');
+  const chip = page.locator('.nr-chip', { hasText: 'Newsletter address' }).first();
+  expect((await chip.boundingBox())?.height ?? 99).toBeLessThan(24);
+});

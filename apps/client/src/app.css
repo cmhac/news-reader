@@ -643,11 +643,9 @@ body,
 
 .nr-sender__address {
   margin: 0;
-  overflow: hidden;
   color: var(--nr-color-ink2);
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .nr-sender__meta {
@@ -661,6 +659,7 @@ body,
 }
 
 .nr-chip {
+  white-space: nowrap;
   padding: 0 var(--nr-space-1);
   border: var(--nr-border-width) solid var(--nr-color-line);
   color: var(--nr-color-ink2);
@@ -671,4 +670,18 @@ body,
 
 .nr-senders__note {
   margin-top: var(--nr-space-3);
+}
+
+/* Settings: the row that opens Newsletter senders, a bordered box as in the mockup. */
+.nr-linkrow {
+  box-sizing: border-box;
+  margin-top: var(--nr-space-3);
+  padding-inline: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  text-decoration: none;
+}
+
+.nr-linkrow:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: var(--nr-border-width);
 }

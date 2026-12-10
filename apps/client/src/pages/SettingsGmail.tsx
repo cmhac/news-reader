@@ -34,7 +34,7 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
               Google stopped the connection. Connect Gmail again to keep receiving newsletters.
             </p>
           ) : null}
-          <Link to="/settings/senders" className="nr-row">
+          <Link to="/settings/senders" className="nr-row nr-linkrow">
             <span className="nr-row__name">Newsletter senders</span>
             {count > 0 ? (
               <>

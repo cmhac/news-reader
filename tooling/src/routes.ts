@@ -1,9 +1,10 @@
-/** Key routes for the layout and accessibility gates (spec 023 screens; the demo backend serves them in dev). */
+/** Key routes for the layout and accessibility gates (spec 023 and 025 screens; the demo backend serves them in dev). */
 export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
   '/sources',
   '/settings',
+  '/settings/senders',
   '/sign-in',
 ] as const;
 export const MODES = ['', '?mode=eink'] as const;
