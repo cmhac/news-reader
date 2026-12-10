@@ -1,0 +1,33 @@
+.nr-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nr-space-3);
+  width: 100%;
+  min-height: calc(var(--nr-target) + var(--nr-space-1));
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-google-stroke);
+  background: var(--nr-google-fill);
+  color: var(--nr-google-text);
+  font: 500 var(--nr-text-dek) / 1.35 var(--nr-google-font);
+  cursor: pointer;
+}
+
+.nr-google__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nr-space-6);
+  height: var(--nr-space-6);
+  background: var(--nr-google-chip);
+}
+
+.nr-google:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.nr-google:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: var(--nr-border-width);
+}

@@ -47,17 +47,17 @@ const toSettings = async () => {
 describe('sign-in page', () => {
   it('waits for the session, then shows Google, the email link and the unverified-app note', async () => {
     start();
-    expect(screen.queryByRole('button', { name: 'Sign in with Google' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
     await signal('INITIAL_SESSION', null);
-    expect(screen.getByRole('heading', { name: /newest first/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Email me a link' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Email me a sign-in link' })).toBeInTheDocument();
     expect(screen.getByText(/unverified/)).toBeInTheDocument();
   });
 
   it('signs in with Google, saves the Gmail connection and goes to the feed', async () => {
     start();
     await signal('INITIAL_SESSION', null);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
     await waitFor(() => expect(fake.auth.signInWithOAuth).toHaveBeenCalled());
     fake.setRow({
       email: 'chris@gmail.com',
@@ -91,7 +91,7 @@ describe('sign-in page', () => {
   it('says Gmail was not connected when Google gave no token', async () => {
     start();
     await signal('INITIAL_SESSION', null);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
     await waitFor(() => expect(fake.auth.signInWithOAuth).toHaveBeenCalled());
     await signal('SIGNED_IN', googleSession({ provider_refresh_token: null }));
     await toSettings();
@@ -103,13 +103,12 @@ describe('sign-in page', () => {
   it('sends an email link and says to check email', async () => {
     start();
     await signal('INITIAL_SESSION', null);
-    fireEvent.change(screen.getByLabelText('Or get a sign-in link by email'), {
+    fireEvent.change(screen.getByLabelText('Email address'), {
       target: { value: 'a@b.co' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
-    await waitFor(() =>
-      expect(screen.getByText('Check your email for the sign-in link.')).toBeInTheDocument(),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Check your email'));
+    expect(screen.getByRole('status')).toHaveTextContent('a@b.co');
     expect(fake.auth.signInWithOtp).toHaveBeenCalled();
   });
 
@@ -117,14 +116,14 @@ describe('sign-in page', () => {
     fake.auth.signInWithOtp.mockResolvedValueOnce({ error: new Error('x') });
     start();
     await signal('INITIAL_SESSION', null);
-    fireEvent.change(screen.getByLabelText('Or get a sign-in link by email'), {
+    fireEvent.change(screen.getByLabelText('Email address'), {
       target: { value: 'a@b.co' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('Could not send the link'),
+      expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent.'),
     );
-    expect(screen.queryByText('Check your email for the sign-in link.')).toBeNull();
+    expect(screen.queryByText('Check your email')).toBeNull();
   });
 
   it('shows an expired link message and clears the address', async () => {

@@ -7,7 +7,7 @@ test('Sign in with Google asks for Gmail read access, offline and forced consent
   await stubSupabase(page);
   await page.goto('/sign-in');
   const authorize = page.waitForRequest((r) => r.url().includes('/auth/v1/authorize'));
-  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
   const url = new URL((await authorize).url());
   expect(url.searchParams.get('provider')).toBe('google');
   expect(url.searchParams.get('scopes')).toBe('https://www.googleapis.com/auth/gmail.readonly');
@@ -19,16 +19,16 @@ test('Sign in with Google asks for Gmail read access, offline and forced consent
 test('email link: says to check email', async ({ page }) => {
   await stubSupabase(page);
   await page.goto('/sign-in');
-  await page.getByLabel('Or get a sign-in link by email').fill('reader@example.com');
-  await page.getByRole('button', { name: 'Email me a link' }).click();
-  await expect(page.getByText('Check your email for the sign-in link.')).toBeVisible();
+  await page.getByLabel('Email address').fill('reader@example.com');
+  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await expect(page.getByRole('status')).toContainText('Check your email');
 });
 
 test('expired email link shows a plain message', async ({ page }) => {
   await stubSupabase(page);
   await page.goto('/sign-in#error=access_denied&error_code=otp_expired&error_description=expired');
   await expect(page.getByText('That link is no longer valid')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Email me a link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
 });
 
 test('declined Gmail permission says Gmail was not connected', async ({ page }) => {
@@ -58,7 +58,7 @@ test('connected reader can disconnect', async ({ page }) => {
 
 test('homepage and privacy page are static and linked', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Privacy policy' }).click();
+  await page.getByRole('link', { name: 'Privacy policy' }).first().click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(
     page.getByText('Remote images in newsletters stay hidden until you allow them.'),

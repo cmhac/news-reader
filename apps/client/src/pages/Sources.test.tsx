@@ -109,7 +109,7 @@ describe('SignIn without a live reader', () => {
       routes: <Route path="/sign-in" element={<SignIn />} />,
       demo: true,
     });
-    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
   });
 
   it('shows the configuration error', () => {

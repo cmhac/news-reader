@@ -1,0 +1,19 @@
+{
+  "hash": "e259fd168df86f640c7b934e0b3e3294245960a5a07b5d913d73d0cbc83046a4",
+  "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed / (landing), /sign-in, /privacy and /__ui/sign-in (all 10 sign-in block states) in light, dark and e-ink at 390 and 1280 px against the Design canvas https://claude.ai/artifact/Lk7LBZP1QfcwqCtGdeyqzg and specs/026-landing-page/design/png. Hierarchy, Google button themes (light in light and e-ink, dark in dark), example feed and footer match the mockups. Snug: 0 errors. axe: no violations on the three pages in every mode (public-pages.spec.ts). No console errors.",
+    "Fixed: /sign-in had a 24px gap above the sign-in block against the page's 16px gap (dek margin added to the flex gap). Regression test: 'the sign-in page keeps one even gap between the dek and the sign-in block'.",
+    "Fixed: /privacy headings had 28px above them against a 12px gap (h2 margin inside the flex gap); each heading and its text are now a section. Regression test: 'policy headings sit as close to their text as the page gap says'.",
+    "Fixed: at 1280 px the privacy policy started 32px left of the wordmark (header padding 64px, page padding 32px); the mockup aligns them. Regression test: 'the policy lines up with the wordmark at 390/800/1280 px'.",
+    "Explained Snug warning (kept): 'Privacy policy' appears in the header and the footer of / and /sign-in, as in the approved mockups; Google's OAuth branding check wants the privacy link prominent on the homepage.",
+    "Explained Snug warning (kept): /__ui/sign-in repeats the 'Check your email' heading because the snapshot page shows three confirmation states side by side on purpose.",
+    "Could not verify: real Google consent screen and a real emailed link in this sandbox (both stubbed in Playwright); Google Sans Flex rendering on devices without the bundled font load (fallback is the system sans).",
+    "Round 2 (coordinator review of recordings): /__ui/sign-in clips showed only 3 of 10 states because record:ui scrolled 300px once; it now walks the whole page a screenful at a time. The first frame was white before the app loaded; index.html now paints the ground colour (light, or black for a dark system setting) before the app's own mode takes over. Re-checked / at 390 and 1280: unchanged."
+  ]
+}

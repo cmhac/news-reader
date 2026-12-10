@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { chooseBackend, type Backend } from './data/backend';
 import { FeedScreen } from './pages/Feed';
-import { Home } from './pages/Home';
+import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
 import { OldSendersAddress, Senders } from './pages/Senders';
 import { Settings } from './pages/Settings';
@@ -39,7 +39,7 @@ export function App({ backend }: { backend?: Backend }) {
       <AppProvider backend={chosen}>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Landing />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/feed/*" element={reader(<FeedScreen />)} />

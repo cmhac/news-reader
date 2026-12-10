@@ -9,7 +9,7 @@ const CONNECTED = {
 };
 
 const states: [string, string, Stub, string][] = [
-  ['sign-in signed out', '/sign-in', {}, 'Sign in with Google'],
+  ['sign-in signed out', '/sign-in', {}, 'Continue with Google'],
   ['settings not connected', '/settings', { session: true }, 'Connect Gmail'],
   ['settings connected', '/settings', { session: true, row: CONNECTED }, 'Disconnect Gmail'],
   [
@@ -18,8 +18,6 @@ const states: [string, string, Stub, string][] = [
     { session: true, row: { ...CONNECTED, needs_reconnect_since: '2026-12-10T00:00:00Z' } },
     'Google stopped the connection',
   ],
-  ['homepage', '/', {}, 'Privacy policy'],
-  ['privacy', '/privacy', {}, 'What we read from Gmail'],
 ];
 
 async function noOverflow(page: Page) {
@@ -51,16 +49,4 @@ test('long address on a narrow screen does not push the page wider', async ({ pa
   await page.goto('/settings');
   await expect(page.getByText('Disconnect Gmail')).toBeVisible();
   await noOverflow(page);
-});
-
-test('content keeps a margin from the screen edge on a phone', async ({ page }) => {
-  await stubSupabase(page);
-  for (const route of ['/', '/privacy']) {
-    await page.goto(route);
-    const left = await page.locator('.bare').evaluate((el) => el.getBoundingClientRect().left);
-    const inner = await page
-      .locator('.bare > :first-child')
-      .evaluate((el) => el.getBoundingClientRect().left);
-    expect(inner - left).toBeGreaterThanOrEqual(12);
-  }
 });

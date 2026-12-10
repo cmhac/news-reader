@@ -89,3 +89,8 @@ body,
   margin-inline: auto;
   box-sizing: border-box;
 }
+
+.nr-snap__signin {
+  max-width: 26rem;
+  padding-block: var(--nr-space-4);
+}

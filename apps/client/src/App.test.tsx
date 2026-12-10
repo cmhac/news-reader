@@ -14,7 +14,9 @@ describe('App', () => {
   it('chooses the backend from the build when none is given', async () => {
     window.history.pushState({}, '', '/privacy');
     render(<App />);
-    expect(await screen.findByText('Privacy policy')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Privacy policy' }),
+    ).toBeInTheDocument();
   });
 
   it('serves the design system snapshot pages under /__ui/', async () => {
