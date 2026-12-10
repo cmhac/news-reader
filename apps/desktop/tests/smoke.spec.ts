@@ -59,13 +59,18 @@ test('an app link reaches the sign-in page, on start and from a second launch', 
 
     await page.getByRole('link', { name: 'Privacy policy' }).first().click();
     await expect(page).toHaveURL('app://news-reader/privacy');
-    // Chromium refuses to run as root without --no-sandbox (cloud threads run as root).
-    const root = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-    const second = spawn(electronBinary, [...root, main, `--user-data-dir=${userData}`, EXPIRED], {
-      stdio: 'ignore',
-    });
+    // The second launch only hands its link over and quits. It runs without Chromium's process
+    // sandbox: root (cloud threads) and Ubuntu 24.04 runners (no unprivileged user namespaces)
+    // refuse to start the sandbox, and the renderer's own sandbox is checked in the test above.
+    const second = spawn(
+      electronBinary,
+      ['--no-sandbox', main, `--user-data-dir=${userData}`, EXPIRED],
+      { stdio: ['ignore', 'ignore', 'pipe'] },
+    );
+    let errors = '';
+    second.stderr.on('data', (chunk: Buffer) => (errors += chunk.toString()));
     const code = await new Promise<number | null>((done) => second.on('exit', done));
-    expect(code).toBe(0);
+    expect(code, errors).toBe(0);
     await expect(page).toHaveURL('app://news-reader/sign-in', { timeout: 15_000 });
     await expect(page.getByText('That link is no longer valid.')).toBeVisible();
     expect(app.windows()).toHaveLength(1);
