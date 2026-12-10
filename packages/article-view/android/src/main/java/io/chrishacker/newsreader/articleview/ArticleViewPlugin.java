@@ -70,8 +70,9 @@ public class ArticleViewPlugin extends Plugin {
             .runOnUiThread(() -> {
                 removeView();
                 view = createView();
-                ViewGroup parent = (ViewGroup) getBridge().getWebView().getParent();
-                parent.addView(view, new FrameLayout.LayoutParams(0, 0));
+                // The app's web view sits in a CoordinatorLayout, which only takes its own layout
+                // params; the activity's content frame is a FrameLayout over everything.
+                content().addView(view, new FrameLayout.LayoutParams(0, 0));
                 place(call);
                 failed = false;
                 loading = true;
@@ -154,15 +155,22 @@ public class ArticleViewPlugin extends Plugin {
     private void place(PluginCall call) {
         if (view == null) return;
         float density = getActivity().getResources().getDisplayMetrics().density;
-        WebView app = getBridge().getWebView();
+        int[] app = new int[2];
+        int[] frame = new int[2];
+        getBridge().getWebView().getLocationInWindow(app);
+        content().getLocationInWindow(frame);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
             Math.round(call.getFloat("width", 0f) * density),
             Math.round(call.getFloat("height", 0f) * density)
         );
-        params.leftMargin = Math.round(app.getX() + call.getFloat("x", 0f) * density);
-        params.topMargin = Math.round(app.getY() + call.getFloat("y", 0f) * density);
+        params.leftMargin = app[0] - frame[0] + Math.round(call.getFloat("x", 0f) * density);
+        params.topMargin = app[1] - frame[1] + Math.round(call.getFloat("y", 0f) * density);
         view.setLayoutParams(params);
         view.setVisibility(Boolean.TRUE.equals(call.getBoolean("visible", true)) ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    private ViewGroup content() {
+        return getActivity().findViewById(android.R.id.content);
     }
 
     private void removeView() {

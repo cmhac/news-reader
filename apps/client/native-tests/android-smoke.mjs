@@ -62,6 +62,11 @@ await new Promise((resolve, reject) => {
 });
 let nextId = 0;
 const pending = new Map();
+// If the app's page goes away (the app crashed), fail with that instead of waiting forever.
+ws.onclose = () => {
+  for (const resolve of pending.values()) resolve({ error: { message: 'the app page closed' } });
+  pending.clear();
+};
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data);
   if (pending.has(msg.id)) {
@@ -94,9 +99,15 @@ try {
   );
 
   // Spec 029: the article view plugin opens a publisher page over the app and reports its state.
-  const evaluate = async (expression) =>
-    (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result
-      ?.result?.value;
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (r.error) throw new Error(`DevTools: ${r.error.message}`);
+    return r.result?.result?.value;
+  };
   const opened = await evaluate(`(async () => {
     const plugin = window.Capacitor?.Plugins?.ArticleView;
     if (!plugin) return 'ArticleView plugin is not registered';
