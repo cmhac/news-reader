@@ -42,7 +42,7 @@ description: "Task list for spec 026 landing page and sign-in"
 
 **Independent Test**: open `/` signed out at 390 and 1280 in three modes: header, headline, block, example feed, How it works, footer; no overflow, no axe violations.
 
-- [ ] T011 [P] [US1] Write Playwright tests in `apps/client/tests/ui/public-pages.spec.ts` for the landing page: content and privacy link, block and example feed above the fold at 1280 × 800, headline and Google button above the fold at 390 × 844, example labelled and not focusable, overflow and axe in light, dark and e-ink; move the homepage row out of `apps/client/tests/ui/auth-pages.spec.ts` and drop its `.bare` margin test for `/`
+- [ ] T011 [P] [US1] Write Playwright tests in `apps/client/tests/ui/public-pages.spec.ts` for the landing page: content and privacy link, block and example feed above the fold at 1280 × 800, headline and Google button above the fold at 390 × 844, example labelled and not focusable, overflow and axe in light, dark and e-ink, no horizontal scroll at 640 px wide (1280 at 200% zoom); move the homepage row out of `apps/client/tests/ui/auth-pages.spec.ts` and drop its `.bare` margin test for `/`
 - [ ] T012 [P] [US1] Write unit tests for `Landing`, `PublicPage` and `ExampleFeed` in `apps/client/src/pages/public.test.tsx`
 - [ ] T013 [US1] Implement `PublicPage` (header with wordmark link to `/` and Privacy policy, main, footer) in `apps/client/src/pages/PublicPage.tsx` and styles in `apps/client/src/pages/public.css`
 - [ ] T014 [US1] Implement `ExampleFeed` (four `FeedItem`s from fictional sources, inert list, caption "Example") in `apps/client/src/pages/ExampleFeed.tsx` (research R6)
@@ -55,7 +55,7 @@ description: "Task list for spec 026 landing page and sign-in"
 
 **Independent Test**: with stubbed Supabase, go through every state at both widths and in three modes.
 
-- [ ] T017 [P] [US2] Extend `apps/client/tests/support-supabase.ts` with an `otpStatus`/`otpError` option, and write Playwright tests in `apps/client/tests/ui/public-pages.spec.ts` for: Google busy, sending, sent names the address, Send again, Use a different email focuses the field, invalid address sends nothing, rate limit and offline reasons with the address kept, old-link return, cancelled return, status announced (role status); update the existing sign-in row in `auth-pages.spec.ts` to the new label
+- [ ] T017 [P] [US2] Extend `apps/client/tests/support-supabase.ts` with an `otpStatus`/`otpError` option, and write Playwright tests in `apps/client/tests/ui/public-pages.spec.ts` for: Google busy, sending, sent names the address, Send again, Use a different email focuses the field, invalid address sends nothing, rate limit and offline reasons with the address kept, old-link return, cancelled return, status announced (role status), a 120-character address wraps in the confirmation at 390 px without overflow; update the existing sign-in row in `auth-pages.spec.ts` to the new label
 - [ ] T018 [US2] Rewrite `apps/client/src/pages/SignIn.tsx` around `PublicPage`, `SignInPanel` and `useSignIn`; remove the old `.nr-signin` rules from `apps/client/src/app.css` once unused; update `apps/client/src/pages/auth.test.tsx` and `apps/client/tests/e2e/auth.spec.ts` for the new labels
 
 ## Phase 5: User Story 3 - Signed-in readers skip the front door (P1)

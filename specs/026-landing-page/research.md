@@ -41,5 +41,5 @@
 
 ## R8. Styles
 
-- **Decision**: A new `apps/client/src/pages/public.css` for the three pages; `app.css` is not edited except to remove nothing (the existing `.nr-signin` rules are deleted from it only if no other screen uses them). `bare.css`, `Page.tsx` and `Home.tsx` are deleted.
+- **Decision**: A new `apps/client/src/pages/public.css` for the three pages. The only `app.css` change is deleting the old `.nr-signin` rules once nothing uses them. `bare.css`, `Page.tsx` and `Home.tsx` are deleted.
 - **Rationale**: Parallel UI threads edit `app.css`; a separate file avoids conflicts.

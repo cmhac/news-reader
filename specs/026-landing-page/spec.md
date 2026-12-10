@@ -129,7 +129,7 @@ Anyone can open the privacy policy from the landing page and the sign-in page. I
 - The reader opens the emailed link on a different device or browser: the confirmation already told them to open it on this device; if they do not, they are simply signed in on the other device.
 - The reader asks for many links in a row: each "Send again" shows its result; a refusal from the sending limit is shown as a message with the address kept.
 - A very long email address: it wraps inside the confirmation without overflowing at 390px.
-- A reader with the e-ink mode: no grey, no colour meaning; busy, error and confirmation states are told apart by text and borders, not colour.
+- A reader with the e-ink mode: no grey, no colour meaning; busy, error and confirmation states are told apart by text and borders, not colour. The Google button is the one exception: Google's light theme with its colour logo (FR-010).
 - A reader with reduced motion: no animation is needed to understand any state.
 - Large text (browser zoom 200%): the pages reflow to one column without clipping or horizontal scrolling.
 - Search engines and Google's branding check fetch `/`: the page title and description name the app, and the privacy link is a plain link to `/privacy`.
