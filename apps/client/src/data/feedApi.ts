@@ -1,0 +1,204 @@
+import type { FeedEntry } from '@news-reader/contracts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+export const PAGE_SIZE = 30;
+
+/** Which part of the feed is shown, kept in the URL as ?source= or ?sender=. */
+export type Filter =
+  { kind: 'all' } | { kind: 'source'; id: string } | { kind: 'sender'; id: string };
+
+export interface Cursor {
+  feedTime: string;
+  id: string;
+}
+
+export interface FeedPage {
+  entries: FeedEntry[];
+  hasMore: boolean;
+}
+
+/** One row of the source filter and the Sources screen. */
+export interface SourceCount {
+  /** `source:<id>`, `sender:<id>` or `bluesky:<name>`. */
+  key: string;
+  filter: Filter;
+  name: string;
+  kind: FeedEntry['source_kind'];
+  unread: number;
+  /** Items from this source in the reader's feed, read or not (0 for an outlet with none yet). */
+  total: number;
+}
+
+/** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
+export interface FeedApi {
+  page(filter: Filter, after?: Cursor): Promise<FeedPage>;
+  /** How many entries are newer than the given feed time. */
+  newSince(filter: Filter, feedTime: string): Promise<number>;
+  unreadCounts(): Promise<SourceCount[]>;
+  setRead(id: string, read: boolean): Promise<void>;
+  /** Marks every unread entry up to the time read and returns the ids it marked. */
+  markAllRead(upTo: string, filter: Filter): Promise<string[]>;
+  markUnread(ids: string[]): Promise<void>;
+  entry(id: string): Promise<FeedEntry | null>;
+  /** The stored newsletter HTML (not yet sanitised), or null when it is gone. */
+  newsletterBody(id: string): Promise<string | null>;
+}
+
+export const filterKey = (filter: Filter): string =>
+  filter.kind === 'all' ? 'all' : `${filter.kind}:${filter.id}`;
+
+export const filterFromSearch = (search: string): Filter => {
+  const params = new URLSearchParams(search);
+  const source = params.get('source');
+  if (source) return { kind: 'source', id: source };
+  const sender = params.get('sender');
+  return sender ? { kind: 'sender', id: sender } : { kind: 'all' };
+};
+
+export const filterToSearch = (filter: Filter): string =>
+  filter.kind === 'all' ? '' : `?${filter.kind}=${encodeURIComponent(filter.id)}`;
+
+export const countKey = (row: {
+  source_id: string | null;
+  sender_id: string | null;
+  source_name: string;
+}): { key: string; filter: Filter } => {
+  if (row.source_id) {
+    return { key: `source:${row.source_id}`, filter: { kind: 'source', id: row.source_id } };
+  }
+  if (row.sender_id) {
+    return { key: `sender:${row.sender_id}`, filter: { kind: 'sender', id: row.sender_id } };
+  }
+  return { key: `bluesky:${row.source_name}`, filter: { kind: 'all' } };
+};
+
+/** A failed request. `offline` is true when the network, not the server, failed. */
+export class FeedError extends Error {
+  constructor(
+    message: string,
+    readonly offline: boolean,
+  ) {
+    super(message);
+  }
+}
+
+const isNetwork = (message: string) => /fetch|network|load failed/i.test(message);
+
+function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new FeedError(result.error.message, isNetwork(result.error.message));
+  return result.data;
+}
+
+interface CountRow {
+  source_id: string | null;
+  sender_id: string | null;
+  source_name: string;
+  source_kind: FeedEntry['source_kind'];
+  unread: number;
+  total: number;
+}
+
+/** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
+export function supabaseFeedApi(client: SupabaseClient): FeedApi {
+  const match = (filter: Filter): Record<string, string> => {
+    if (filter.kind === 'source') return { source_id: filter.id };
+    if (filter.kind === 'sender') return { sender_id: filter.id };
+    return {};
+  };
+  const toThrow = (error: unknown): never => {
+    const message = error instanceof Error ? error.message : String(error);
+    throw error instanceof FeedError ? error : new FeedError(message, isNetwork(message));
+  };
+  const run = async <T>(work: () => Promise<T>): Promise<T> => {
+    try {
+      return await work();
+    } catch (error) {
+      return toThrow(error);
+    }
+  };
+
+  return {
+    page: (filter, after) =>
+      run(async () => {
+        let query = client.from('feed_items').select('*').match(match(filter));
+        if (after) {
+          query = query.or(
+            `feed_time.lt."${after.feedTime}",and(feed_time.eq."${after.feedTime}",id.lt.${after.id})`,
+          );
+        }
+        const rows = check(
+          await query
+            .order('feed_time', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(PAGE_SIZE + 1),
+        ) as FeedEntry[];
+        return { entries: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+      }),
+    newSince: (filter, feedTime) =>
+      run(async () => {
+        const result = await client
+          .from('feed_items')
+          .select('id', { count: 'exact', head: true })
+          .match(match(filter))
+          .gt('feed_time', feedTime);
+        check(result);
+        return result.count ?? 0;
+      }),
+    unreadCounts: () =>
+      run(async () => {
+        const rows = check(await client.rpc('feed_unread_counts')) as CountRow[];
+        return rows.map((row) => ({
+          ...countKey(row),
+          name: row.source_name,
+          kind: row.source_kind,
+          unread: Number(row.unread),
+          total: Number(row.total),
+        }));
+      }),
+    setRead: (id, read) =>
+      run(async () => {
+        if (read) {
+          const { data } = await client.auth.getSession();
+          const owner = data.session?.user.id;
+          if (!owner) throw new FeedError('Not signed in', false);
+          check(
+            await client
+              .from('reader_item_state')
+              .upsert(
+                { owner_id: owner, item_id: id },
+                { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+              ),
+          );
+        } else {
+          check(await client.from('reader_item_state').delete().eq('item_id', id));
+        }
+      }),
+    markAllRead: (upTo, filter) =>
+      run(async () => {
+        const rows = check(
+          await client.rpc('mark_all_read', {
+            p_up_to: upTo,
+            p_source_id: filter.kind === 'source' ? filter.id : null,
+            p_sender_id: filter.kind === 'sender' ? filter.id : null,
+          }),
+        ) as string[];
+        return rows;
+      }),
+    markUnread: (ids) =>
+      run(async () => {
+        check(await client.rpc('mark_items_unread', { p_item_ids: ids }));
+      }),
+    entry: (id) =>
+      run(async () => {
+        const rows = check(await client.from('feed_items').select('*').eq('id', id)) as FeedEntry[];
+        return rows[0] ?? null;
+      }),
+    newsletterBody: (id) =>
+      run(async () => {
+        const rows = check(
+          await client.from('newsletter_bodies').select('html').eq('item_id', id),
+        ) as { html: string }[];
+        return rows[0]?.html ?? null;
+      }),
+  };
+}

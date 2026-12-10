@@ -1,5 +1,5 @@
 export { applyMode, readMode } from './tokens/mode';
-export { MODES, type Mode } from './tokens/tokens';
+export { MODES, WIDE_QUERY, type Mode } from './tokens/tokens';
 export { Button, type ButtonProps } from './components/Button/Button';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState/EmptyState';
 export { ErrorState, type ErrorStateProps } from './components/ErrorState/ErrorState';

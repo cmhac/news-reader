@@ -5,6 +5,7 @@ import {
   ENCODE_STEPS,
   buildManifest,
   clipName,
+  clipUrl,
   fitBudget,
   planClips,
   renderIndexHtml,
@@ -13,11 +14,24 @@ import {
 const MIB = 1024 * 1024;
 
 describe('planClips', () => {
-  it('records each route at desktop and phone, and e-ink variants', () => {
+  it('records each route at desktop and phone in light, dark and e-ink', () => {
     const clips = planClips(['/feed', '/settings']);
-    expect(clips).toHaveLength(2 * 2 * 2);
-    expect(clips[0]).toEqual({ route: '/feed', width: 1280, height: 800, mode: 'default' });
-    expect(clips.some((c) => c.mode === 'eink' && c.width === 390)).toBe(true);
+    expect(clips).toHaveLength(2 * 3 * 2);
+    expect(clips[0]).toEqual({ route: '/feed', width: 1280, height: 800, mode: 'light' });
+    for (const mode of ['light', 'dark', 'eink'])
+      for (const width of [1280, 390])
+        expect(clips.filter((c) => c.mode === mode && c.width === width)).toHaveLength(2);
+  });
+});
+
+describe('clipUrl', () => {
+  it('always names the mode, so the device setting never decides', () => {
+    expect(clipUrl({ route: '/feed', width: 390, height: 844, mode: 'dark' })).toBe(
+      'http://localhost:5173/feed?mode=dark',
+    );
+    expect(clipUrl({ route: '/feed?source=a', width: 390, height: 844, mode: 'light' })).toBe(
+      'http://localhost:5173/feed?source=a&mode=light',
+    );
   });
 });
 
@@ -32,11 +46,11 @@ describe('clipName', () => {
 describe('buildManifest', () => {
   it('names the commit and holds one file per clip, with no parts', () => {
     const m = buildManifest('abc', [
-      { name: 'feed-390-default', route: '/feed', width: 390, mode: 'default', file: 'a.mp4' },
+      { name: 'feed-390-light', route: '/feed', width: 390, mode: 'light', file: 'a.mp4' },
     ]);
     expect(m).toEqual({
       commit: 'abc',
-      clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'default' }],
+      clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'light' }],
     });
     expect(m.artifactLink).toBeUndefined();
   });
@@ -44,14 +58,14 @@ describe('buildManifest', () => {
 
 describe('renderIndexHtml', () => {
   const m = buildManifest('0123456789abcdef0123456789abcdef01234567', [
-    { name: 'a', route: '/feed', width: 390, mode: 'default', file: 'feed-390-default.mp4' },
+    { name: 'a', route: '/feed', width: 390, mode: 'light', file: 'feed-390-light.mp4' },
     { name: 'b', route: '/feed', width: 1280, mode: 'eink', file: 'feed-1280-eink.mp4' },
-    { name: 'c', route: '/a<b>', width: 390, mode: 'default', file: 'a-b-390-default.mp4' },
+    { name: 'c', route: '/a<b>', width: 390, mode: 'light', file: 'a-b-390-light.mp4' },
   ]);
   const html = renderIndexHtml(m, '2026-12-08');
   it('has one video per clip with relative paths and a caption', () => {
     expect(html.match(/<video /g)).toHaveLength(3);
-    expect(html).toContain('src="feed-390-default.mp4"');
+    expect(html).toContain('src="feed-390-light.mp4"');
     expect(html).toContain('/feed');
     expect(html).toContain('eink');
     expect(html).toContain('1280');

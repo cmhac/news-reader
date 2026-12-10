@@ -1,0 +1,75 @@
+import type { FeedEntry } from '@news-reader/contracts';
+import { describe, expect, it } from 'vitest';
+import { demoFeedApi } from './demoApi';
+import { PAGE_SIZE } from './feedApi';
+
+const NOW = new Date('2026-12-10T19:00:00Z');
+
+describe('demo feed', () => {
+  it('pages newest first, with mixed kinds labelled as samples', async () => {
+    const api = demoFeedApi(NOW);
+    const first = await api.page({ kind: 'all' });
+    expect(first.entries).toHaveLength(PAGE_SIZE);
+    expect(first.hasMore).toBe(true);
+    const times = first.entries.map((e) => e.feed_time);
+    expect([...times].sort().reverse()).toEqual(times);
+    expect(new Set(first.entries.map((e) => e.source_kind))).toEqual(
+      new Set(['outlet', 'newsletter']),
+    );
+    expect(first.entries.every((e) => e.item.title.startsWith('Sample'))).toBe(true);
+    const last = first.entries[PAGE_SIZE - 1]!;
+    const second = await api.page({ kind: 'all' }, { feedTime: last.feed_time, id: last.id });
+    expect(second.entries).toHaveLength(10);
+    expect(second.hasMore).toBe(false);
+  });
+
+  it('filters by outlet and sender and counts unread per source', async () => {
+    const api = demoFeedApi(NOW);
+    const outlet = await api.page({ kind: 'source', id: 'demo-outlet-1' });
+    expect(outlet.entries.every((e) => e.source_id === 'demo-outlet-1')).toBe(true);
+    const letters = await api.page({ kind: 'sender', id: 'demo-sender-1' });
+    expect(letters.entries.every((e) => e.sender_id === 'demo-sender-1')).toBe(true);
+    const counts = await api.unreadCounts();
+    expect(counts).toHaveLength(7);
+    const total = counts.reduce((n, c) => n + c.unread, 0);
+    const all = [
+      ...(await api.page({ kind: 'all' })).entries,
+      ...(await api.page({ kind: 'all' }, { feedTime: '0', id: '' })).entries,
+    ];
+    expect(total).toBeGreaterThan(0);
+    expect(all.length).toBeGreaterThan(0);
+  });
+
+  it('marks read, unread, all read and back', async () => {
+    const api = demoFeedApi(NOW);
+    await api.setRead('demo-news-1', true);
+    expect((await api.entry('demo-news-1'))?.is_read).toBe(true);
+    await api.setRead('demo-news-1', false);
+    expect((await api.entry('demo-news-1'))?.read_at).toBeNull();
+    await api.setRead('missing', true);
+    const marked = await api.markAllRead(NOW.toISOString(), { kind: 'all' });
+    expect(marked.length).toBeGreaterThan(0);
+    expect((await api.unreadCounts()).every((c) => c.unread === 0)).toBe(true);
+    await api.markUnread(marked);
+    expect((await api.entry(marked[0]!))?.is_read).toBe(false);
+    expect(await api.entry('missing')).toBeNull();
+  });
+
+  it('serves newsletter bodies and counts added entries as new', async () => {
+    const api = demoFeedApi(NOW);
+    expect(await api.newsletterBody('demo-letter-1')).toContain('<script>');
+    expect(await api.newsletterBody('demo-news-1')).toBeNull();
+    const newest = (await api.page({ kind: 'all' })).entries[0]!;
+    expect(await api.newSince({ kind: 'all' }, newest.feed_time)).toBe(0);
+    api.add({ ...newest, id: 'zz', feed_time: '2026-12-10T19:30:00.000Z' } as FeedEntry);
+    expect(await api.newSince({ kind: 'all' }, newest.feed_time)).toBe(1);
+    expect((await api.page({ kind: 'all' })).entries[0]!.id).toBe('zz');
+    api.add({ ...newest, id: 'zy', feed_time: '2026-12-10T19:30:00.000Z' } as FeedEntry);
+    const top = (await api.page({ kind: 'all' })).entries.map((e) => e.id);
+    expect(top.slice(0, 2)).toEqual(['zz', 'zy']);
+  });
+
+  it('defaults to the current time', async () => {
+    expect((await demoFeedApi().page({ kind: 'all' })).entries.length).toBe(PAGE_SIZE);
+  });
+});

@@ -212,14 +212,18 @@ async def test_a_whole_pass_against_the_local_database() -> None:
                 json={"id": reader_id, "email": f"{TAG}@example.test", "email_confirm": True},
             )
             created.raise_for_status()
-            await one(http, "reader_sources", {"owner_id": reader_id, "source_id": wapo_id})
+            # Spec 023: every reader sees every outlet's news, with no reader_sources rows.
             token = reader_token(STATUS["JWT_SECRET"], reader_id)
             async with httpx.AsyncClient(
                 base_url=f"{settings.supabase_url}/rest/v1",
                 headers={"apikey": STATUS["PUBLISHABLE_KEY"], "Authorization": f"Bearer {token}"},
             ) as reader:
                 feed = await rows(
-                    reader, "feed_items", select="feed_time,item", order="feed_time.desc,id.desc"
+                    reader,
+                    "feed_items",
+                    source_id=f"eq.{wapo_id}",
+                    select="feed_time,item",
+                    order="feed_time.desc,id.desc",
                 )
             assert [row["item"]["title"] for row in feed] == [
                 card["title"],

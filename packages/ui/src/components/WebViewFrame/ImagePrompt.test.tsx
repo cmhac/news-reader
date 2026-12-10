@@ -28,4 +28,10 @@ describe('ImagePrompt', () => {
       expect(container).toBeEmptyDOMElement();
     }
   });
+
+  it('shows a one-line notice with no buttons in the notice state', () => {
+    render(<ImagePrompt state="notice" />);
+    expect(screen.getByRole('note')).toHaveTextContent('Remote images and trackers are hidden.');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

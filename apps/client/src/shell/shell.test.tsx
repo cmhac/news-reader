@@ -1,0 +1,184 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeClient } from '../../tests/fakes';
+import { reader, renderAt, Where, where } from '../../tests/app';
+import { demoFeedApi } from '../data/demoApi';
+import { setWide } from '../test-setup';
+import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
+import { AppShell } from './AppShell';
+import { RequireReader } from './RequireReader';
+
+function Show() {
+  const app = useApp();
+  return (
+    <p>
+      {app.kind === 'ready'
+        ? `${app.demo ? 'demo' : 'live'} ${app.reader.signedInAs ?? 'out'} ${app.reader.message ?? ''}`
+        : `error ${app.message}`}
+    </p>
+  );
+}
+
+describe('AppProvider', () => {
+  it('gives the sample reader in demo mode, whose actions only leave a note', () => {
+    render(
+      <AppProvider backend={{ kind: 'demo', feed: demoFeedApi() }}>
+        <Show />
+        <Act />
+      </AppProvider>,
+    );
+    expect(screen.getByText(/^demo reader@example.com/)).toBeInTheDocument();
+    for (const name of ['google', 'connect', 'disconnect', 'link', 'out']) {
+      fireEvent.click(screen.getByRole('button', { name }));
+    }
+    expect(screen.getByText(/nothing was sent/)).toBeInTheDocument();
+  });
+
+  it('follows the Supabase session', async () => {
+    const fake = fakeClient();
+    render(
+      <AppProvider backend={{ kind: 'supabase', client: fake.client, feed: demoFeedApi() }}>
+        <Show />
+      </AppProvider>,
+    );
+    await act(async () => fake.emit('INITIAL_SESSION', null));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+    expect(screen.getByText(/^live out/)).toBeInTheDocument();
+  });
+
+  it('passes on a configuration error', () => {
+    render(
+      <AppProvider backend={{ kind: 'error', message: 'Missing configuration: X' }}>
+        <Show />
+      </AppProvider>,
+    );
+    expect(screen.getByText('error Missing configuration: X')).toBeInTheDocument();
+  });
+
+  it('has a safe default outside any provider', () => {
+    render(<Show />);
+    expect(screen.getByText('error No backend')).toBeInTheDocument();
+  });
+});
+
+function Act() {
+  const app = useApp();
+  if (app.kind !== 'ready') return null;
+  const r = app.reader;
+  return (
+    <>
+      <button onClick={r.signInWithGoogle}>google</button>
+      <button onClick={r.connect}>connect</button>
+      <button onClick={r.disconnect}>disconnect</button>
+      <button onClick={() => r.sendLink('a@b.c')}>link</button>
+      <button onClick={r.signOut}>out</button>
+    </>
+  );
+}
+
+describe('RequireReader', () => {
+  beforeEach(() => sessionStorage.clear());
+  const routes = (
+    <>
+      <Route
+        path="/feed"
+        element={
+          <RequireReader>
+            <p>inside</p>
+          </RequireReader>
+        }
+      />
+      <Route path="/sign-in" element={<p>sign in page</p>} />
+    </>
+  );
+
+  it('shows the screen to a signed-in reader', () => {
+    renderAt({ path: '/feed', routes });
+    expect(screen.getByText('inside')).toBeInTheDocument();
+  });
+
+  it('sends a signed-out reader to sign in and remembers where they were going', () => {
+    renderAt({ path: '/feed?source=s1', routes, reader: reader({ signedInAs: null }) });
+    expect(where()).toBe('/sign-in');
+    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/feed?source=s1');
+  });
+
+  it('waits while the session loads', () => {
+    renderAt({ path: '/feed', routes, reader: reader({ loading: true }) });
+    expect(screen.queryByText('inside')).toBeNull();
+    expect(where()).toBe('/feed');
+  });
+
+  it('shows the configuration error', () => {
+    render(
+      <AppStateProvider value={{ kind: 'error', message: 'Missing configuration: Y' }}>
+        <MemoryRouter initialEntries={['/feed']}>
+          <Routes>{routes}</Routes>
+        </MemoryRouter>
+      </AppStateProvider>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Missing configuration: Y');
+  });
+});
+
+describe('AppShell', () => {
+  const shell = (path: string, r = reader()) =>
+    renderAt({
+      path,
+      reader: r,
+      routes: (
+        <Route
+          path="*"
+          element={
+            <AppShell>
+              <p>screen</p>
+            </AppShell>
+          }
+        />
+      ),
+    });
+
+  it('uses bottom tabs on a phone and moves between places', () => {
+    shell('/feed');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveClass('nr-tabs');
+    fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
+    expect(where()).toBe('/sources');
+    expect(screen.getByRole('button', { name: 'Sources' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('hides the tabs while a newsletter is open on a phone', () => {
+    shell('/feed/letter/x');
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('uses the sidebar with sign-out at desktop width, and follows width changes', () => {
+    const r = reader();
+    shell('/feed', r);
+    setWide(true);
+    expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('nr-sidebar');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(r.signOut).toHaveBeenCalled();
+    setWide(false);
+    expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('nr-tabs');
+  });
+
+  it('draws no sign-out without a reader', () => {
+    setWide(true);
+    render(
+      <MemoryRouter>
+        <AppShell>
+          <p>screen</p>
+        </AppShell>
+        <Where />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+});

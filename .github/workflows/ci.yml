@@ -19,10 +19,13 @@ permissions:
 env:
   BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
 
+# Pinned to ubuntu-24.04: on the ubuntu-26.04 image (ubuntu-latest from Dec 2026) `playwright install
+# --with-deps` cannot find its font packages. Unpin once Playwright supports 26.04:
+# https://github.com/microsoft/playwright/issues/40117
 jobs:
   scopes:
     name: Which scopes changed
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read # paths-filter lists a pull request's files through the API
@@ -46,7 +49,7 @@ jobs:
   run-files:
     name: Formatting and linting (changed files)
     needs: scopes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +61,7 @@ jobs:
     name: Tooling gates
     needs: scopes
     if: needs.scopes.outputs.tooling == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,7 +89,7 @@ jobs:
     name: Spec checks
     needs: scopes
     if: needs.scopes.outputs.specs == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,7 +101,7 @@ jobs:
     name: Frontend gates
     needs: scopes
     if: needs.scopes.outputs.frontend == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       issues: read # the recording check reads pull request comments
@@ -136,7 +139,7 @@ jobs:
     name: Worker gates
     needs: scopes
     if: needs.scopes.outputs.workers == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,7 +151,7 @@ jobs:
     name: Contract gates
     needs: scopes
     if: needs.scopes.outputs.contracts == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,7 +163,7 @@ jobs:
     name: Database gates
     needs: scopes
     if: needs.scopes.outputs.database == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,7 +180,7 @@ jobs:
     name: Deploy config gates
     needs: scopes
     if: needs.scopes.outputs.deploy == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -204,7 +207,7 @@ jobs:
         run-deploy,
       ]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

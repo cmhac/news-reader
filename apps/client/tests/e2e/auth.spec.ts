@@ -19,7 +19,7 @@ test('Sign in with Google asks for Gmail read access, offline and forced consent
 test('email link: says to check email', async ({ page }) => {
   await stubSupabase(page);
   await page.goto('/sign-in');
-  await page.getByLabel('Email address').fill('reader@example.com');
+  await page.getByLabel('Or get a sign-in link by email').fill('reader@example.com');
   await page.getByRole('button', { name: 'Email me a link' }).click();
   await expect(page.getByText('Check your email for the sign-in link.')).toBeVisible();
 });
@@ -46,10 +46,10 @@ test('connected reader can disconnect', async ({ page }) => {
       needs_reconnect_since: null,
     },
   });
-  await page.goto('/sign-in');
-  await expect(page.getByText(/Gmail connected: reader@gmail.com/)).toBeVisible();
+  await page.goto('/settings');
+  await expect(page.getByText(/Connected: reader@gmail.com/)).toBeVisible();
   await page.getByRole('button', { name: 'Disconnect Gmail' }).click();
-  await expect(page.getByText('Gmail is not connected.')).toBeVisible();
+  await expect(page.getByText(/Gmail is not connected/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Connect Gmail' })).toBeVisible();
 });
 

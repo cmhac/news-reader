@@ -2,10 +2,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
   "title": "FeedEntry",
-  "x-version": "1.0.0",
-  "description": "One row of the per-reader feed view: the sort key, the item and the reader's read state.",
+  "x-version": "2.0.0",
+  "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
   "type": "object",
-  "required": ["id", "feed_time", "item", "is_read", "read_at"],
+  "required": [
+    "id",
+    "feed_time",
+    "item",
+    "is_read",
+    "read_at",
+    "source_id",
+    "sender_id",
+    "source_name",
+    "source_kind"
+  ],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -28,6 +38,28 @@
       "type": ["string", "null"],
       "maxLength": 40,
       "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "source_id": {
+      "type": ["string", "null"],
+      "maxLength": 36,
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "The outlet, for news items; null otherwise."
+    },
+    "sender_id": {
+      "type": ["string", "null"],
+      "maxLength": 36,
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "The newsletter sender, for newsletters; null otherwise."
+    },
+    "source_name": {
+      "type": "string",
+      "maxLength": 320,
+      "description": "Outlet name, sender display name (else address), or the Bluesky handle."
+    },
+    "source_kind": {
+      "type": "string",
+      "enum": ["outlet", "newsletter", "bluesky"],
+      "description": "Which kind of source the item comes from."
     }
   }
 }

@@ -1,14 +1,26 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { stubSupabase } from '../support-supabase';
 
-const routes = ['/feed', '/article/1', '/settings'];
-const modes = ['', '?mode=eink'];
+// Every client screen of spec 023 in the three modes: no axe violations, nothing wider than the screen.
+const screens: [string, boolean, string][] = [
+  ['/feed', true, 'Mark all read'],
+  ['/feed/letter/demo-letter-1', true, 'Remote images and trackers are hidden.'],
+  ['/sources', true, 'Outlets'],
+  ['/settings', true, 'Sign out'],
+  ['/sign-in', false, 'Sign in with Google'],
+];
 
-for (const route of routes) {
-  for (const mode of modes) {
-    test(`axe: ${route}${mode}`, async ({ page }) => {
-      await page.goto(`${route}${mode}`);
-      await page.locator('ion-title').first().waitFor();
+for (const [route, session, marker] of screens) {
+  for (const mode of ['light', 'dark', 'eink']) {
+    test(`axe: ${route} in ${mode}`, async ({ page }) => {
+      await stubSupabase(page, { session });
+      await page.goto(`${route}?mode=${mode}`);
+      await expect(page.getByText(marker).first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     });

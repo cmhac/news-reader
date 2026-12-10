@@ -15,6 +15,9 @@
 }
 
 .nr-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-gap-icon);
   min-height: var(--nr-target);
   padding: 0 var(--nr-space-3);
   border: 0;
@@ -24,6 +27,13 @@
   text-align: start;
   font: 500 var(--nr-text-body) / 1.35 var(--nr-font-sans);
   cursor: pointer;
+}
+
+.nr-sidebar__item .nr-icon {
+  flex-shrink: 0;
+  /* 20 px, as in the mockup's sidebar (smaller than the 22 px tab-bar icons). */
+  width: var(--nr-icon-sidebar);
+  height: var(--nr-icon-sidebar);
 }
 
 .nr-sidebar__item[aria-current='page'] {

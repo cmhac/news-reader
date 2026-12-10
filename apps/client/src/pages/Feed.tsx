@@ -1,23 +1,288 @@
-import { IonItem, IonLabel, IonList } from '@ionic/react';
-import { Link } from 'react-router-dom';
-import { items, newestFirst } from '../fixtures/items';
-import { Page } from './Page';
+import { Button, FeedItem } from '@news-reader/ui';
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
+import type { FeedItemView } from '../feed/model';
+import { shareItem } from '../feed/share';
+import { useFeed } from '../feed/useFeed';
+import { useApp } from '../shell/AppContext';
+import { useWide } from '../shell/useWide';
+import { FeedEmpty, FeedFailed, FeedSkeleton, FilteredEmpty, OfflineNotice } from './FeedStates';
+import { ItemMenu } from './ItemMenu';
+import { Letter } from './Letter';
+import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
+import { SourceFilter } from './SourceFilter';
 
-export function Feed() {
+/** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
+export const PULL_PX = 64;
+
+const updated = (date: Date) =>
+  date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+/** The feed, with the newsletter frame beside it (desktop) or over it (phone). */
+export function FeedScreen() {
+  const app = useApp();
+  if (app.kind !== 'ready') return null;
+  return <FeedView />;
+}
+
+function FeedView() {
+  const app = useApp() as Extract<ReturnType<typeof useApp>, { kind: 'ready' }>;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const wide = useWide();
+  const filter = useMemo(() => filterFromSearch(location.search), [location.search]);
+  const letterId = useMatch('/feed/letter/:id')?.params.id;
+  const feed = useFeed(app.feed, filter);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menu, setMenu] = useState<FeedItemView | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const savedScroll = useRef(0);
+  const pullStart = useRef<number | null>(null);
+  const [pull, setPull] = useState(0);
+  const search = filterToSearch(filter);
+  const key = filterKey(filter);
+  const name =
+    filter.kind === 'all' ? null : (feed.counts.find((c) => c.key === key)?.name ?? 'This source');
+  const listHidden = Boolean(letterId) && !wide;
+
+  // Back to Feed on a phone returns to the same place in the list.
+  useEffect(() => {
+    if (!listHidden && scroller.current) scroller.current.scrollTop = savedScroll.current;
+  }, [listHidden]);
+
+  // New items join at once when the reader is at the top; further down they wait behind the pill,
+  // so the list never moves under the reader.
+  const { newCount, showNew: addNew } = feed;
+  useEffect(() => {
+    if (newCount > 0 && !listHidden && (scroller.current as HTMLDivElement).scrollTop <= 0)
+      void addNew();
+  }, [newCount, listHidden, addNew]);
+
+  // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
+  const onTouchStart = (event: TouchEvent) => {
+    const atTop = (scroller.current as HTMLDivElement).scrollTop <= 0;
+    pullStart.current = atTop ? (event.touches[0] as Touch).clientY : null;
+  };
+  const onTouchMove = (event: TouchEvent) => {
+    if (pullStart.current === null) return;
+    setPull(Math.max(0, (event.touches[0] as Touch).clientY - pullStart.current));
+  };
+  const onTouchEnd = () => {
+    if (pull >= PULL_PX) void feed.refresh();
+    pullStart.current = null;
+    setPull(0);
+  };
+
+  // Older items load as the end of the list comes into view.
+  const { hasMore, loadMore } = feed;
+  useEffect(() => {
+    const target = sentinel.current;
+    if (!target || !hasMore || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((seen) => {
+      if (seen.some((s) => s.isIntersecting)) void loadMore();
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, loadMore, feed.items.length]);
+
+  const choose = (next: Filter) => {
+    setFilterOpen(false);
+    navigate(`/feed${filterToSearch(next)}`);
+  };
+
+  const open = (item: FeedItemView) => {
+    feed.setRead(item.id, true);
+    if (item.model.kind === 'newsletter') {
+      savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
+      navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`);
+    } else {
+      window.open(item.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const share = async (title: string, text: string, url: string) => {
+    const done = await shareItem({ title, text, url });
+    setNotice(
+      done === 'copied' ? 'Link copied.' : done === 'failed' ? 'Could not share the link.' : null,
+    );
+  };
+
+  const confirmMarkAll = async () => {
+    setConfirming(false);
+    try {
+      await feed.markAllRead();
+    } catch {
+      setNotice('Could not mark items read. Try again when you are back online.');
+    }
+  };
+
+  const showNew = async () => {
+    await feed.showNew();
+    (scroller.current as HTMLDivElement).scrollTop = 0;
+  };
+
+  let body;
+  if (feed.status === 'loading') body = <FeedSkeleton />;
+  else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
+  else if (feed.items.length === 0)
+    body = name ? (
+      <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
+    ) : (
+      <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
+    );
+  else {
+    let day: string | null = null;
+    body = (
+      <>
+        {feed.items.map((item) => {
+          const heading = item.day !== day && item.day !== null ? item.day : null;
+          day = item.day;
+          return (
+            <div key={item.id}>
+              {heading ? <h2 className="nr-feed__day">{heading}</h2> : null}
+              <FeedItem {...item.model} onOpen={() => open(item)} onMenu={() => setMenu(item)} />
+            </div>
+          );
+        })}
+        <div ref={sentinel} />
+        {feed.hasMore ? (
+          <div className="nr-feed__more">
+            <Button onClick={() => void feed.loadMore()} disabled={feed.loadingMore}>
+              {feed.loadingMore ? 'Loading…' : 'Show older items'}
+            </Button>
+          </div>
+        ) : (
+          <p className="nr-feed__end">That is everything.</p>
+        )}
+      </>
+    );
+  }
+
+  const list = (
+    <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
+      {feed.offline ? <OfflineNotice /> : null}
+      <header className="nr-feed__header">
+        <div className="nr-feed__row">
+          <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+          <Button aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
+            {name ? 'Source ▾' : 'All sources ▾'}
+          </Button>
+        </div>
+        <div className="nr-feed__row nr-feed__meta">
+          <span>
+            {feed.unread} unread
+            {feed.updatedAt ? ` · updated ${updated(feed.updatedAt)}` : ''}
+          </span>
+          {wide ? (
+            <button
+              type="button"
+              className="nr-linkbutton nr-feed__refresh"
+              disabled={feed.checking}
+              onClick={() => void feed.refresh()}
+            >
+              {feed.checking ? 'Checking…' : 'Refresh'}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="nr-linkbutton"
+            disabled={feed.unread === 0 || feed.items.length === 0}
+            onClick={() => setConfirming(true)}
+          >
+            Mark all read
+          </button>
+        </div>
+      </header>
+      {feed.newCount > 0 ? (
+        <button type="button" className="nr-pill" onClick={() => void showNew()}>
+          ↑ {feed.newCount} new
+        </button>
+      ) : null}
+      <div
+        className="nr-feed__scroll"
+        ref={scroller}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        {pull > 0 || (feed.checking && !wide) ? (
+          <p role="status" className="nr-feed__pull">
+            {feed.checking
+              ? 'Checking for new items…'
+              : pull >= PULL_PX
+                ? 'Release to check for new items'
+                : 'Pull to check for new items'}
+          </p>
+        ) : null}
+        {notice ? (
+          <p role="status" className="nr-message">
+            {notice}
+          </p>
+        ) : null}
+        {body}
+      </div>
+      {filterOpen ? (
+        <SourceFilter
+          filter={filter}
+          counts={feed.counts}
+          total={feed.counts.reduce((n, c) => n + c.unread, 0)}
+          onChoose={choose}
+          onClose={() => setFilterOpen(false)}
+        />
+      ) : null}
+      {menu ? (
+        <ItemMenu
+          item={menu}
+          onToggleRead={() => feed.setRead(menu.id, !menu.model.read)}
+          onOpen={() => open(menu)}
+          onShare={() => void share(menu.model.headline, menu.model.source, menu.url)}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
+      {confirming ? (
+        <ConfirmMarkAll
+          count={feed.unread}
+          scope={name ?? 'All sources'}
+          onConfirm={() => void confirmMarkAll()}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
+      {feed.undo ? (
+        <UndoBar count={feed.undo.ids.length} onUndo={() => void feed.undoMarkAll()} />
+      ) : null}
+    </section>
+  );
+
+  const letter = letterId ? (
+    <Letter
+      key={letterId}
+      id={letterId}
+      api={app.feed}
+      entry={feed.find(letterId)}
+      wide={wide}
+      onBack={() => navigate(`/feed${search}`)}
+      onMarkRead={(read) => feed.setRead(letterId, read)}
+    />
+  ) : null;
+
   return (
-    <Page title="Feed">
-      <IonList>
-        {newestFirst(items).map((i) => (
-          <IonItem key={i.id}>
-            <IonLabel>
-              <h2>
-                <Link to={`/article/${i.id}`}>{i.title}</Link>
-              </h2>
-              <p>{i.source}</p>
-            </IonLabel>
-          </IonItem>
-        ))}
-      </IonList>
-    </Page>
+    <main className="nr-feed">
+      {list}
+      {wide ? (
+        <div className="nr-feed__aside">
+          {letter ?? (
+            <p className="nr-feed__aside-empty">
+              Newsletters open here. News opens at the publisher in a new tab.
+            </p>
+          )}
+        </div>
+      ) : (
+        letter
+      )}
+    </main>
   );
 }

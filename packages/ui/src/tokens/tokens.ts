@@ -32,6 +32,8 @@ export const shared: TokenSet = {
   '--nr-target': '2.75rem',
   '--nr-thumb': '5.25rem',
   '--nr-icon': '1.375rem',
+  '--nr-icon-sidebar': '1.25rem',
+  '--nr-gap-icon': '0.625rem',
   '--nr-sidebar-width': '13rem',
   '--nr-pill-min': '8rem',
 };

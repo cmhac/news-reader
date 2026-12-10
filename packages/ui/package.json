@@ -38,6 +38,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./snapshots": "./src/snapshots/index.ts"
+    "./snapshots": "./src/snapshots/index.ts",
+    "./fonts.css": "./src/fonts.css",
+    "./tokens.css": "./src/tokens/tokens.css"
   }
 }

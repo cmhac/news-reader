@@ -3,11 +3,18 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import item_schema
+
+
+class SourceKind(Enum):
+    outlet = 'outlet'
+    newsletter = 'newsletter'
+    bluesky = 'bluesky'
 
 
 class FeedEntry(BaseModel):
@@ -36,4 +43,30 @@ class FeedEntry(BaseModel):
             max_length=40,
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),
+    ]
+    source_id: Annotated[
+        str | None,
+        Field(
+            description='The outlet, for news items; null otherwise.',
+            max_length=36,
+            pattern='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+        ),
+    ]
+    sender_id: Annotated[
+        str | None,
+        Field(
+            description='The newsletter sender, for newsletters; null otherwise.',
+            max_length=36,
+            pattern='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+        ),
+    ]
+    source_name: Annotated[
+        str,
+        Field(
+            description='Outlet name, sender display name (else address), or the Bluesky handle.',
+            max_length=320,
+        ),
+    ]
+    source_kind: Annotated[
+        SourceKind, Field(description='Which kind of source the item comes from.')
     ]
