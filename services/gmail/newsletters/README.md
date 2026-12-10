@@ -18,7 +18,7 @@ uv run gmail-newsletters senders reject <sender id> ...   # deletes that sender'
 
 ## How it decides what is a newsletter
 
-Any one of: the sender (or return path) is on the platform list in `detect.py` (Substack, beehiiv, Ghost, Buttondown, ConvertKit, Mailchimp campaigns); a `List-Id` header; the word "newsletter" in the sender name, subject or headers; or a body marker ("newsletter", "view in browser", "view online", "read online"). `List-Unsubscribe` and Gmail categories are not used. Change the list in `detect.py` through a reviewed change.
+Any one of these, checked in this order; the first that matches sets the sender's label (`detected_as`): (1) the sender (or return path) is on the platform list in `detect.py` (Substack → `substack`, beehiiv → `beehiiv`, Ghost, Buttondown, ConvertKit, Mailchimp campaigns → `other`); (2) the word "newsletter" anywhere in the From address → `address` (spec 020); (3) a `List-Id` header → `other`; (4) the word "newsletter" in the sender name, subject or headers → `keyword`; (5) a body marker ("newsletter", "view in browser", "view online", "read online") → `keyword`. `List-Unsubscribe` and Gmail categories are not used. Change the list in `detect.py` through a reviewed change.
 
 ## How it finds mail
 

@@ -34,8 +34,8 @@ description: "Task list for spec 020 sender-address-tagging"
 
 **Independent Test**: `newsletter@headlineclub.org` with a List-Id header gives (True, address, 2).
 
-- [ ] T006 [US1] Write failing tests in services/gmail/newsletters/tests/test_nl_detect.py: Headline Club regression (address + List-Id → address, rule 2), domain match `editor@newsletter.example.com`, `newsletter@substack.com` stays substack rule 1, `news@example.org` with plain body is not a candidate, the word in Return-Path/Sender only does not give `address`; renumber expectations for List-Id (3), header keyword (4), body markers (5) (contracts/detection-rules.md)
-- [ ] T007 [US1] Add rule 2 to services/gmail/newsletters/src/news_reader_gmail_newsletters/detect.py: `_WORD.search(message.from_address)` → `Detection(True, "address", 2)`; renumber later rules; update the module docstring (contracts/detection-rules.md)
+- [X] T006 [US1] Write failing tests in services/gmail/newsletters/tests/test_nl_detect.py: Headline Club regression (address + List-Id → address, rule 2), domain match `editor@newsletter.example.com`, `newsletter@substack.com` stays substack rule 1, `news@example.org` with plain body is not a candidate, the word in Return-Path/Sender only does not give `address`; renumber expectations for List-Id (3), header keyword (4), body markers (5) (contracts/detection-rules.md)
+- [X] T007 [US1] Add rule 2 to services/gmail/newsletters/src/news_reader_gmail_newsletters/detect.py: `_WORD.search(message.from_address)` → `Detection(True, "address", 2)`; renumber later rules; update the module docstring (contracts/detection-rules.md)
 
 ## Phase 4: User Story 2 - Address alone is enough (P2)
 
@@ -43,13 +43,13 @@ description: "Task list for spec 020 sender-address-tagging"
 
 **Independent Test**: `Newsletter@Example.org`, plain subject and body, no List-Id → (True, address, 2).
 
-- [ ] T008 [US2] Add the address-only and letter-case tests to services/gmail/newsletters/tests/test_nl_detect.py and confirm they pass with T007 (no further code expected)
+- [X] T008 [US2] Add the address-only and letter-case tests to services/gmail/newsletters/tests/test_nl_detect.py and confirm they pass with T007 (no further code expected)
 
-- [ ] T008a [US1] Test that `format_sender` in services/gmail/newsletters/src/news_reader_gmail_newsletters/senders.py prints a sender labelled `address` (spec FR-003a), in services/gmail/newsletters/tests/test_nl_cli.py
+- [X] T008a [US1] Test that `format_sender` in services/gmail/newsletters/src/news_reader_gmail_newsletters/senders.py prints a sender labelled `address` (spec FR-003a), in services/gmail/newsletters/tests/test_nl_cli.py
 
 ## Phase 5: Polish
 
-- [ ] T009 [P] Update "How it decides what is a newsletter" in services/gmail/newsletters/README.md with the rule order and the `address` label (spec 016 files stay unchanged as history)
+- [X] T009 [P] Update "How it decides what is a newsletter" in services/gmail/newsletters/README.md with the rule order and the `address` label (spec 016 files stay unchanged as history)
 - [ ] T010 Run quickstart.md steps 1-4, `pnpm lint`, `pnpm typecheck`, `pnpm test` for the changed scopes, then push and watch CI (watch-ci skill)
 
 ## Dependencies
