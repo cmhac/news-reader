@@ -5,6 +5,7 @@ type Loose = { type?: string; additionalProperties?: boolean; 'x-db'?: { table: 
 
 const TABLES = [
   'account_runs',
+  'admins',
   'bluesky_accounts',
   'bluesky_follows',
   'gmail_accounts',
@@ -16,6 +17,7 @@ const TABLES = [
   'newsletter_senders',
   'pending_posts',
   'pipeline_errors',
+  'reader_hidden_sources',
   'reader_item_state',
   'reader_settings',
   'reader_sources',
@@ -29,7 +31,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 20 tables of the contract', () => {
+  it('maps exactly the 22 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

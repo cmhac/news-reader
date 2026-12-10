@@ -40,6 +40,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/admin--extra-property.json",
+    "schema": "admin",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/admin--missing-user.json",
+    "schema": "admin",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/bluesky-account--bad-did.json",
     "schema": "bluesky-account",
     "expect": "invalid"
@@ -100,7 +110,17 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--hidden-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--is-read-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--missing-hidden.json",
     "schema": "feed-entry",
     "expect": "invalid"
   },
@@ -425,6 +445,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-hidden-source--bad-owner.json",
+    "schema": "reader-hidden-source",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-hidden-source--missing-source.json",
+    "schema": "reader-hidden-source",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/reader-item-state--bad-time.json",
     "schema": "reader-item-state",
     "expect": "invalid"
@@ -615,6 +645,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/admin--full.json",
+    "schema": "admin",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/admin.json",
+    "schema": "admin",
+    "expect": "valid"
+  },
+  {
     "file": "valid/bluesky-account--full.json",
     "schema": "bluesky-account",
     "expect": "valid"
@@ -647,6 +687,11 @@
   {
     "file": "valid/error-triage-status.json",
     "schema": "error-triage-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--hidden.json",
+    "schema": "feed-entry",
     "expect": "valid"
   },
   {
@@ -812,6 +857,16 @@
   {
     "file": "valid/raw-item-newsletter.json",
     "schema": "raw-item-newsletter",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-hidden-source--with-time.json",
+    "schema": "reader-hidden-source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-hidden-source.json",
+    "schema": "reader-hidden-source",
     "expect": "valid"
   },
   {

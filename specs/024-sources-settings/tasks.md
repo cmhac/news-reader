@@ -20,7 +20,7 @@ description: "Task list for spec 024 sources and settings"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the baseline: `pnpm test --filter @news-reader/client`, `pnpm --filter @news-reader/ui test`, and note coverage of apps/client and packages/ui before changes
+- [X] T001 Confirm the baseline: `pnpm test --filter @news-reader/client`, `pnpm --filter @news-reader/ui test`, and note coverage of apps/client and packages/ui before changes
 
 ---
 
@@ -28,16 +28,16 @@ description: "Task list for spec 024 sources and settings"
 
 **⚠️ CRITICAL**: Blocks every user story.
 
-- [ ] T002 [P] Write schemas `packages/contracts/schemas/admin.schema.json` (data-model.md `admins.user_id`, `admins.created_at`) and `packages/contracts/schemas/reader-hidden-source.schema.json` (data-model.md `reader_hidden_sources.owner_id`, `.source_id`, `.created_at`), each with `x-db.table`
-- [ ] T003 [P] Add required `hidden` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.hidden`), raise its `x-version` and `packages/contracts/VERSION` to 4.0.0; update every feed-entry fixture and add valid/invalid fixtures for the two new schemas in `packages/contracts/fixtures/`
-- [ ] T004 Regenerate types with `pnpm gate contracts --write` (packages/contracts/src/generated, packages/contracts-py generated) and fix the client compile (`hidden` in demo data and test fakes)
-- [ ] T005 Write pgTAP tests first in `supabase/tests/database/17_sources_settings.test.sql` per contracts/database.md (non-admin 42501 on every admin function, admin add existing/new outlet atomically, duplicate DID 23505, domain_handle off-domain 22023, pause/resume, remove keeps items and item_posts, update handle clears mismatch, hidden in view/counts per reader, unfiltered mark_all_read skips hidden, reader_hidden_sources owner-only, new outlet slug clash gets a numeric suffix); update any earlier test that pins the old view or function shapes
-- [ ] T006 Write migration `supabase/migrations/20261210150000_sources_settings.sql`: tables `admins` and `reader_hidden_sources` with RLS and grants (data-model.md `admins`, `reader_hidden_sources`), view `feed_items` + `hidden`, `feed_unread_counts` + `hidden` (drop and recreate), `mark_all_read` skipping hidden, `is_admin`, and the admin functions (data-model.md "Admin functions"; columns written limited to data-model.md `source_accounts` owned columns); run `supabase db reset --local && supabase test db`
-- [ ] T007 [P] Tests then code: `apps/client/src/data/bluesky.ts` (normalize, onDomain, evidenceFor, lookUp, resolve, handleOf; errors NotFound, NoNameBack, Unreachable) with cases mirroring `services/news/bluesky/tests` identity cases, fetch stubbed, only `https://public.api.bsky.app` contacted
-- [ ] T008 [P] Tests then code: `apps/client/src/data/catalogueApi.ts` (CatalogueApi interface + Supabase implementation over the RPCs and `reader_hidden_sources`) with error mapping (42501 → "Only an administrator can change sources", 23505 → "already listed", P0002 → "no longer listed")
-- [ ] T009 [P] Tests then code: `apps/client/src/data/settingsApi.ts` (theme read/upsert, data-model.md `reader_settings.theme`, account details from the session: email, provider google/email, created date)
-- [ ] T010 Extend the demo backend: `apps/client/src/data/demoData.ts` + `demoApi.ts` gain the demo catalogue (outlets and accounts in every health state from the mockups), a demo directory (a few sample handles, no network) and in-memory settings; demo reader is an administrator; tests in `demoApi.test.ts`
-- [ ] T011 Wire `apps/client/src/data/backend.ts` and `apps/client/src/shell/AppContext.tsx`: ready state gains `catalogue`, `settings`, `directory`, `admin` (from `is_admin()`); tests in `backend.test.ts`, `shell.test.tsx`
+- [X] T002 [P] Write schemas `packages/contracts/schemas/admin.schema.json` (data-model.md `admins.user_id`, `admins.created_at`) and `packages/contracts/schemas/reader-hidden-source.schema.json` (data-model.md `reader_hidden_sources.owner_id`, `.source_id`, `.created_at`), each with `x-db.table`
+- [X] T003 [P] Add required `hidden` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.hidden`), raise its `x-version` and `packages/contracts/VERSION` to 4.0.0; update every feed-entry fixture and add valid/invalid fixtures for the two new schemas in `packages/contracts/fixtures/`
+- [X] T004 Regenerate types with `pnpm gate contracts --write` (packages/contracts/src/generated, packages/contracts-py generated) and fix the client compile (`hidden` in demo data and test fakes)
+- [X] T005 Write pgTAP tests first in `supabase/tests/database/17_sources_settings.test.sql` per contracts/database.md (non-admin 42501 on every admin function, admin add existing/new outlet atomically, duplicate DID 23505, domain_handle off-domain 22023, pause/resume, remove keeps items and item_posts, update handle clears mismatch, hidden in view/counts per reader, unfiltered mark_all_read skips hidden, reader_hidden_sources owner-only, new outlet slug clash gets a numeric suffix); update any earlier test that pins the old view or function shapes
+- [X] T006 Write migration `supabase/migrations/20261210150000_sources_settings.sql`: tables `admins` and `reader_hidden_sources` with RLS and grants (data-model.md `admins`, `reader_hidden_sources`), view `feed_items` + `hidden`, `feed_unread_counts` + `hidden` (drop and recreate), `mark_all_read` skipping hidden, `is_admin`, and the admin functions (data-model.md "Admin functions"; columns written limited to data-model.md `source_accounts` owned columns); run `supabase db reset --local && supabase test db`
+- [X] T007 [P] Tests then code: `apps/client/src/data/bluesky.ts` (normalize, onDomain, evidenceFor, lookUp, resolve, handleOf; errors NotFound, NoNameBack, Unreachable) with cases mirroring `services/news/bluesky/tests` identity cases, fetch stubbed, only `https://public.api.bsky.app` contacted
+- [X] T008 [P] Tests then code: `apps/client/src/data/catalogueApi.ts` (CatalogueApi interface + Supabase implementation over the RPCs and `reader_hidden_sources`) with error mapping (42501 → "Only an administrator can change sources", 23505 → "already listed", P0002 → "no longer listed")
+- [X] T009 [P] Tests then code: `apps/client/src/data/settingsApi.ts` (theme read/upsert, data-model.md `reader_settings.theme`, account details from the session: email, provider google/email, created date)
+- [X] T010 Extend the demo backend: `apps/client/src/data/demoData.ts` + `demoApi.ts` gain the demo catalogue (outlets and accounts in every health state from the mockups), a demo directory (a few sample handles, no network) and in-memory settings; demo reader is an administrator; tests in `demoApi.test.ts`
+- [X] T011 Wire `apps/client/src/data/backend.ts` and `apps/client/src/shell/AppContext.tsx`: ready state gains `catalogue`, `settings`, `directory`, `admin` (from `is_admin()`); tests in `backend.test.ts`, `shell.test.tsx`
 - [ ] T012 [P] Add `Switch` (role=switch, label, checked, onChange) and `RadioRow` (radio input + label + description) to `packages/ui/src/components/` with tests and snapshot pages `/__ui/switch` and `/__ui/radio-row` in three modes (e-ink: black/white only), exported from `packages/ui/src/index.ts`; add both to `SNAPSHOT_ROUTES` in `tooling/src/routes.ts`
 - [ ] T013 Extend `apps/client/tests/support-supabase.ts` with stubs for the new RPCs, `reader_hidden_sources`, `reader_settings` and the `hidden` column
 
@@ -76,8 +76,8 @@ description: "Task list for spec 024 sources and settings"
 
 **Independent Test**: Choose e-ink; every screen is e-ink at once; reload starts in e-ink.
 
-- [ ] T024 [P] [US3] Unit tests first for `apps/client/src/settings/displayMode.ts`: precedence `?mode=` > chosen > device (research R4), cache in `localStorage` `nr.mode`, apply via `applyMode`, "system" clears the attribute
-- [ ] T025 [US3] Implement `displayMode.ts`; call it in `apps/client/src/main.tsx` before render; load the account's theme after sign-in and apply it (account wins)
+- [X] T024 [P] [US3] Unit tests first for `apps/client/src/settings/displayMode.ts`: precedence `?mode=` > chosen > device (research R4), cache in `localStorage` `nr.mode`, apply via `applyMode`, "system" clears the attribute
+- [X] T025 [US3] Implement `displayMode.ts`; call it in `apps/client/src/main.tsx` before render; load the account's theme after sign-in and apply it (account wins)
 - [ ] T026 [P] [US3] Unit tests first for `apps/client/src/pages/settings/SettingsDisplay.tsx`: radio group of four modes, applies at once, saves, failure note keeps the mode (FR-016)
 - [ ] T027 [US3] Implement `SettingsDisplay.tsx`
 
@@ -91,7 +91,7 @@ description: "Task list for spec 024 sources and settings"
 
 **Independent Test**: Turn off one outlet; feed and unread total drop it; turn it on and it returns.
 
-- [ ] T031 [P] [US5] Unit tests first in `apps/client/src/data/feedApi.test.ts`: unfiltered `page`/`newSince` ask for `hidden = false`, filtered do not; counts carry `hidden`
+- [X] T031 [P] [US5] Unit tests first in `apps/client/src/data/feedApi.test.ts`: unfiltered `page`/`newSince` ask for `hidden = false`, filtered do not; counts carry `hidden`
 - [ ] T032 [US5] Implement in `apps/client/src/data/feedApi.ts`; header total in `apps/client/src/feed/useFeed.ts` excludes hidden rows; source filter marks hidden outlets; filtered feed of a hidden outlet shows the note, and when every outlet is hidden the empty state says "All your outlets are hidden. Show some on Sources." (`apps/client/src/pages/Feed.tsx`)
 - [ ] T033 [US5] Switch on each outlet row (`OutletRow.tsx`), optimistic with rollback; "Hidden from your feed" text; e2e test in `apps/client/tests/e2e/sources-settings.spec.ts`
 

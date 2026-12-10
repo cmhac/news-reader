@@ -150,6 +150,33 @@ export const schemas = {
       }
     }
   },
+  "admin": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/admin.schema.json",
+    "title": "Admin",
+    "x-version": "1.0.0",
+    "description": "A reader allowed to change the shared catalogue (outlets and their Bluesky accounts). Rows are added by hand.",
+    "x-db": {
+      "table": "admins"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "user_id"
+    ],
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "bluesky-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/bluesky-account.schema.json",
@@ -338,7 +365,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "2.0.0",
+    "x-version": "3.0.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -350,7 +377,8 @@ export const schemas = {
       "source_id",
       "sender_id",
       "source_name",
-      "source_kind"
+      "source_kind",
+      "hidden"
     ],
     "additionalProperties": false,
     "properties": {
@@ -409,6 +437,10 @@ export const schemas = {
           "bluesky"
         ],
         "description": "Which kind of source the item comes from."
+      },
+      "hidden": {
+        "type": "boolean",
+        "description": "True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
       }
     }
   },
@@ -1566,6 +1598,38 @@ export const schemas = {
         "$ref": "raw-item-bluesky.schema.json"
       }
     ]
+  },
+  "reader-hidden-source": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-hidden-source.schema.json",
+    "title": "ReaderHiddenSource",
+    "x-version": "1.0.0",
+    "description": "An outlet a reader has hidden from their own feed. No row means shown.",
+    "x-db": {
+      "table": "reader_hidden_sources"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "source_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
   },
   "reader-item-state": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

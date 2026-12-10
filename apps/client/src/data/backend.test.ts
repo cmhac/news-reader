@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { chooseBackend } from './backend';
+import { chooseBackend, demoServices, supabaseServices } from './backend';
 
 const ok = () => ({}) as SupabaseClient;
 
@@ -28,5 +28,22 @@ describe('chooseBackend', () => {
 
   it('reads the build environment by default', () => {
     expect(['demo', 'supabase', 'error']).toContain(chooseBackend().kind);
+  });
+});
+
+describe('services', () => {
+  it('shares hidden outlets between the sample catalogue and feed', async () => {
+    const services = demoServices(new Date('2026-12-10T19:00:00Z'));
+    const [outlet] = await services.catalogue.outlets();
+    await services.catalogue.setHidden(outlet!.id, true);
+    const page = (await services.feed.page({ kind: 'all' })).entries;
+    expect(page.some((e) => e.source_id === outlet!.id)).toBe(false);
+    expect(await services.catalogue.isAdmin()).toBe(true);
+    expect(demoServices().directory).toBeDefined();
+  });
+
+  it('builds every Supabase service from one client', () => {
+    const services = supabaseServices(ok());
+    expect(Object.keys(services).sort()).toEqual(['catalogue', 'directory', 'feed', 'settings']);
   });
 });
