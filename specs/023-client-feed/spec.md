@@ -40,6 +40,7 @@ Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chr
 - Q: Does this feature build the newsletter "Load images" prompt? → A: No. Remote images and trackers stay hidden with a one-line notice; UI step 2 adds the prompt (FR-015).
 - Q: What happens with publishers that refuse to be framed? → A: On web every news item opens in a new browser tab and is marked read; the in-app frame on web is for newsletters. Checked Dec 10: latimes.com and nytimes.com send X-Frame-Options DENY and theatlantic.com SAMEORIGIN, and browsers block publisher sign-ins inside frames. The native web view (UI step 5) brings the frame to news (FR-016).
 - Q: What should the Sources and Settings tabs show before UI steps 2 and 3 build them? → A: Settings holds sign-out and the existing Gmail connect, reconnect and disconnect controls, restyled with the design system's buttons. Sources is a read-only list of the catalogue outlets and the reader's approved newsletter senders by name; choosing one opens the feed filtered to it. Steps 2 and 3 replace both (FR-023, FR-030, FR-031).
+- Q: How do new items reach an open feed, given the ingest adds news every 10 minutes? → A: The feed checks quietly every 2 minutes and when the app regains focus. If new items exist, a "N new" pill shows at the top and adds them when tapped, or at once when the reader is already at the top. Nothing jumps; order stays newest first (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -138,7 +139,7 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - An item's headline is very long, or a word is too long for the width: it wraps without overflow or clipping, at every supported width.
 - An item's image address no longer loads: the card shows without the image area, with no broken-image icon.
 - A newsletter has no stored HTML (it was removed when the reader rejected the sender or disconnected Gmail): it no longer appears in the feed; if it was open, the frame says it is no longer available.
-- New items arrive while the reader is reading: the list does not jump; new items show when the reader returns to the top or refreshes.
+- New items arrive while the reader is reading: the list does not jump; the "N new" pill appears, and new items are added when the reader taps it or is at the top.
 - The same item is marked read on two devices: read state is per reader, so both show it read.
 - The reader's session expires while the feed is open: the next request sends them to sign in, and after signing in they return to the feed.
 - A newsletter link inside the frame tries to open a page inside the app: it opens in a new tab instead.
@@ -159,7 +160,7 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - **FR-006**: Unread items MUST show the side bar, bold headline and accent-coloured time; read items MUST keep the same size and position with regular weight and no accent.
 - **FR-007**: The feed header MUST show the number of unread items in the current view (all sources or the chosen source).
 - **FR-008**: The feed MUST load in pages and load older items as the reader nears the end of the list, keeping the scroll position.
-- **FR-009**: The feed MUST show new items when the reader refreshes (pull to refresh on touch, a refresh control on desktop), without moving the reader while they read.
+- **FR-009**: The feed MUST check for new items every 2 minutes while open and whenever the app regains focus, and on manual refresh (pull to refresh on touch, a refresh control on desktop). When new items exist and the reader is not at the top, a "N new" pill MUST show at the top of the list and add them when tapped; when the reader is at the top they are added at once. The list MUST never move under the reader.
 
 **Opening and read state**
 
