@@ -25,7 +25,7 @@ Checked Dec 10, 2026.
 
 - **Decision**: `assembleRelease` with a `release` signing config read from environment variables set by the workflow: the keystore decoded from `ANDROID_KEYSTORE_BASE64` and its password from `ANDROID_KEYSTORE_PASSWORD`, alias `newsreader`, PKCS12 so the key password equals the store password (clarify Q1). Without the secrets, the workflow generates a one-off PKCS12 key with `keytool` in the runner's temp folder, and the file name and summary say `not-updatable`.
 - **Rationale**: Android installs a later APK as an update only when it is signed with the same key; a different key fails with a conflicting-signature error until the app is uninstalled (Android developers, "Sign your app"; Ionic and Kivy forum reports). A debug key differs per machine, so CI debug builds cannot update each other.
-- **Version**: `versionCode` = the workflow's run number (rises every run; Android requires a higher code for updates); `versionName` = `<version> (<short commit>)`, shown in App info.
+- **Version**: `versionCode` = the workflow's run number × 10 (rises every run; Android requires a higher code for updates; the CI update check uses × 10 + 1); `versionName` = `<version> (<short commit>)`, shown in App info.
 - **Check**: on the spec 027 emulator setup, `adb install` the APK, launch it, confirm the process runs, build a second APK with `versionCode + 1`, `adb install -r` it and require success.
 - **Web view debugging**: off, because the build uses `NR_RELEASE=1` (spec 027, FR-005).
 

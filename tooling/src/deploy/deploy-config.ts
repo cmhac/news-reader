@@ -302,7 +302,13 @@ export function checkAll(root = '.'): string[] {
       ? ['.github/workflows/migration-preview.yml is missing']
       : checkPreviewWorkflow(preview)),
   );
-  for (const file of ['deploy-dev.yml', 'release.yml', 'ci.yml', 'migration-preview.yml']) {
+  for (const file of [
+    'deploy-dev.yml',
+    'release.yml',
+    'ci.yml',
+    'migration-preview.yml',
+    'device-builds.yml',
+  ]) {
     const text = read(root, `.github/workflows/${file}`);
     if (text !== null) problems.push(...checkWorkflowSecrets(file, text, vars));
   }

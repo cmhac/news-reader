@@ -8,7 +8,7 @@ No database or contract changes. The feature's data is the build metadata passed
 |---|---|---|
 | `version` | string | Tag `vX.Y.Z[-pre]` → `X.Y.Z[-pre]` (must be valid semver); manual run → `0.0.0-dev.<run>` |
 | `prerelease` | boolean | true when `version` has a hyphen |
-| `buildNumber` | integer | the workflow run number, ≥ 1; Android `versionCode` and Mac `CFBundleVersion` |
+| `buildNumber` | integer | the workflow run number, ≥ 1; Mac `CFBundleVersion`, Windows build version; Android `versionCode` = `buildNumber × 10` (the CI update check installs `× 10 + 1`, still below the next run's code) |
 | `sha7` | string | first 7 hex characters of the commit |
 | `tag` | string or empty | the tag for tag runs, empty for manual runs |
 | `updatable` | boolean | true when both Android signing secrets are present |

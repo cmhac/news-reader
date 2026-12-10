@@ -47,6 +47,13 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | --- | --- | --- | --- | --- | --- |
 | `GOOGLE_PUBSUB_SERVICE_ACCOUNT` | secret | render-group | dev, prod | Render, the environment group of that environment. A Google service account key for Pub/Sub. | The Gmail worker cannot receive push notifications. |
 
+### Phase 3
+
+| Name | Kind | Stored in | Environments | Where to set it | If it is missing |
+| --- | --- | --- | --- | --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The Android signing key (PKCS12, alias newsreader) as base64, made once on your own computer; steps in docs/setup/install-on-devices.md. Keep the key file backed up. | Device builds sign the APK with a one-off key and name it not-updatable, so each new APK needs an uninstall first. |
+| `ANDROID_KEYSTORE_PASSWORD` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The password chosen when making the Android signing key (store and key password are the same). | Same as ANDROID_KEYSTORE_BASE64. |
+
 ### Phase 4
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
