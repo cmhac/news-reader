@@ -13,5 +13,9 @@
     "post_kind": "original"
   },
   "is_read": true,
-  "read_at": "2026-12-08T14:00:00Z"
+  "read_at": "2026-12-08T14:00:00Z",
+  "source_id": "11111111-1111-4111-8111-111111111111",
+  "sender_id": null,
+  "source_name": "Example News",
+  "source_kind": "outlet"
 }

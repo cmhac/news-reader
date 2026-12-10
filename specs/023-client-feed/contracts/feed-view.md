@@ -1,6 +1,6 @@
 # Contract: feed view and functions
 
-Owned by `packages/contracts/schemas/feed-entry.schema.json` (x-version 1.0.0 → 1.1.0, additive) and migration `supabase/migrations/20261210040000_client_feed.sql`. `packages/contracts/VERSION` 2.1.0 → 2.2.0.
+Owned by `packages/contracts/schemas/feed-entry.schema.json` (x-version 1.0.0 → 2.0.0, breaking: four new required fields) and migration `supabase/migrations/20261210040000_client_feed.sql`. `packages/contracts/VERSION` 2.1.0 → 3.0.0.
 
 ## `public.feed_items` (view, security invoker, select granted to `authenticated` only)
 

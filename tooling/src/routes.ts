@@ -1,5 +1,11 @@
-/** Key routes for the layout and accessibility gates. Placeholders until real screens exist. */
-export const KEY_ROUTES = ['/feed', '/article/1', '/settings', '/sign-in'] as const;
+/** Key routes for the layout and accessibility gates (spec 023 screens; the demo backend serves them in dev). */
+export const KEY_ROUTES = [
+  '/feed',
+  '/feed/letter/demo-letter-1',
+  '/sources',
+  '/settings',
+  '/sign-in',
+] as const;
 export const MODES = ['', '?mode=eink'] as const;
 export const WIDTHS = [
   { name: 'desktop', width: 1280, height: 800 },

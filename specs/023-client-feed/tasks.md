@@ -20,8 +20,8 @@ description: "Task list for spec 023 client feed"
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `dompurify` 3.5.1 (exact pin) to `apps/client/package.json` and update `pnpm-lock.yaml` (research R4)
-- [ ] T002 [P] Update key routes in `tooling/src/routes.ts` to `/feed`, `/feed/letter/demo-letter-1`, `/sources`, `/settings`, `/sign-in` and adjust `tooling/src/routes.test.ts` (or the test that pins the list) so the gates and `record:ui` cover the new screens (plan Complexity Tracking)
+- [X] T001 Add `dompurify` 3.5.1 (exact pin) to `apps/client/package.json` and update `pnpm-lock.yaml` (research R4)
+- [X] T002 [P] Update key routes in `tooling/src/routes.ts` to `/feed`, `/feed/letter/demo-letter-1`, `/sources`, `/settings`, `/sign-in` and adjust `tooling/src/routes.test.ts` (or the test that pins the list) so the gates and `record:ui` cover the new screens (plan Complexity Tracking)
 
 ---
 
@@ -29,9 +29,9 @@ description: "Task list for spec 023 client feed"
 
 **Contract and database first (constitution V), then the data layer every story uses.**
 
-- [ ] T003 Write failing pgTAP tests in `supabase/tests/database/16_client_feed.test.sql` for the view and the three functions as listed in `contracts/feed-view.md` (data-model.md `Feed entry.source_id`, `Feed entry.sender_id`, `Feed entry.source_name`, `Feed entry.source_kind`; functions `feed_unread_counts`, `mark_all_read`, `mark_items_unread`), and change the "reader with no selections" expectation in `supabase/tests/database/04_queues_feed.test.sql` to "sees every outlet's news"
-- [ ] T004 Add `source_id`, `sender_id`, `source_name`, `source_kind` to `packages/contracts/schemas/feed-entry.schema.json` (x-version 1.1.0), raise `packages/contracts/VERSION` to 2.2.0, add valid and invalid fixtures under `packages/contracts/fixtures/`, run `pnpm gate contracts --write` to regenerate types (data-model.md `Feed entry`)
-- [ ] T005 Write migration `supabase/migrations/20261210040000_client_feed.sql`: replace `public.feed_items` (security invoker, grants unchanged), add `feed_unread_counts()`, `mark_all_read(...)`, `mark_items_unread(...)` with `search_path = ''`, grants to `authenticated` only; run `supabase db reset --local && supabase test db` until T003 passes (FR-003)
+- [X] T003 Write failing pgTAP tests in `supabase/tests/database/16_client_feed.test.sql` for the view and the three functions as listed in `contracts/feed-view.md` (data-model.md `Feed entry.source_id`, `Feed entry.sender_id`, `Feed entry.source_name`, `Feed entry.source_kind`; functions `feed_unread_counts`, `mark_all_read`, `mark_items_unread`), and change the "reader with no selections" expectation in `supabase/tests/database/04_queues_feed.test.sql` to "sees every outlet's news"
+- [X] T004 Add `source_id`, `sender_id`, `source_name`, `source_kind` to `packages/contracts/schemas/feed-entry.schema.json` (x-version 2.0.0, major: new required fields), raise `packages/contracts/VERSION` to 3.0.0, add valid and invalid fixtures under `packages/contracts/fixtures/`, run `pnpm gate contracts --write` to regenerate types (data-model.md `Feed entry`)
+- [X] T005 Write migration `supabase/migrations/20261210040000_client_feed.sql`: replace `public.feed_items` (security invoker, grants unchanged), add `feed_unread_counts()`, `mark_all_read(...)`, `mark_items_unread(...)` with `search_path = ''`, grants to `authenticated` only; run `supabase db reset --local && supabase test db` until T003 passes (FR-003)
 - [ ] T006 [P] Write failing tests in `apps/client/src/feed/model.test.ts`, then implement `apps/client/src/feed/model.ts`: map a feed entry to the `FeedItemModel` of `@news-reader/ui` (news → article with lead/compact/no image, newsletter, Bluesky), clock time `2:41p`, day headings (Today none, "Yesterday", weekday and date), source key (data-model.md `FeedItemView`)
 - [ ] T007 [P] Write failing tests in `apps/client/src/data/feedApi.test.ts` (fake supabase client), then implement `apps/client/src/data/feedApi.ts`: `FeedApi` interface and Supabase implementation of page (keyset), newSince count, unreadCounts, markRead, markUnread, markAllRead, undoMarkAll, newsletterBody, session and auth actions (contracts/feed-view.md, research R2, R3)
 - [ ] T008 [P] Write failing tests in `apps/client/src/data/demoApi.test.ts`, then implement `apps/client/src/data/demoData.ts` (sample headlines labelled as samples, the five dev outlets, two newsletters, ids such as `demo-letter-1`) and `apps/client/src/data/demoApi.ts` implementing `FeedApi` in memory (research R6)

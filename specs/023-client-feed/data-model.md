@@ -1,6 +1,6 @@
 # Data model: Client feed
 
-## Feed entry (view `public.feed_items`, schema `feed-entry.schema.json` 1.1.0)
+## Feed entry (view `public.feed_items`, schema `feed-entry.schema.json` 2.0.0, breaking: new required fields)
 
 | Field | Type | Notes |
 | --- | --- | --- |

@@ -15,6 +15,7 @@
     "@ionic/react-router": "9.0.15",
     "@news-reader/ui": "workspace:*",
     "@supabase/supabase-js": "2.120.0",
+    "dompurify": "3.5.1",
     "ionicons": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

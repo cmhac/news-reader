@@ -70,7 +70,7 @@ specs/023-client-feed/
 ```text
 packages/contracts/
 ├── schemas/feed-entry.schema.json          # + source_id, sender_id, source_name, source_kind
-├── VERSION                                 # 2.1.0 -> 2.2.0
+├── VERSION                                 # 2.1.0 -> 3.0.0 (breaking: new required feed-entry fields)
 └── fixtures/valid|invalid/feed-entry.*     # new fixtures
 packages/contracts/src/generated/…          # regenerated (pnpm gate contracts --write)
 packages/contracts-py/src/news_reader_contracts/generated/…  # regenerated

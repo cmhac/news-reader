@@ -110,6 +110,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--missing-source-name.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--unknown-source-kind.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/gmail-account--bad-email.json",
     "schema": "gmail-account",
     "expect": "invalid"
@@ -830,12 +840,12 @@
     "expect": "valid"
   },
   {
-    "file": "valid/sender-detected-as.json",
+    "file": "valid/sender-detected-as--address.json",
     "schema": "sender-detected-as",
     "expect": "valid"
   },
   {
-    "file": "valid/sender-detected-as--address.json",
+    "file": "valid/sender-detected-as.json",
     "schema": "sender-detected-as",
     "expect": "valid"
   },

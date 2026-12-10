@@ -120,7 +120,7 @@ last_polled_at?: (string | null)
 consecutive_failures?: number
 }
 /**
- * One row of the per-reader feed view: the sort key, the item and the reader's read state.
+ * One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).
  */
 export interface FeedEntry {
 id: string
@@ -128,6 +128,22 @@ feed_time: string
 item: Item
 is_read: boolean
 read_at: (string | null)
+/**
+ * The outlet, for news items; null otherwise.
+ */
+source_id: (string | null)
+/**
+ * The newsletter sender, for newsletters; null otherwise.
+ */
+sender_id: (string | null)
+/**
+ * Outlet name, sender display name (else address), or the Bluesky handle.
+ */
+source_name: string
+/**
+ * Which kind of source the item comes from.
+ */
+source_kind: ("outlet" | "newsletter" | "bluesky")
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.

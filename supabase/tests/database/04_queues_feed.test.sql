@@ -39,11 +39,11 @@ insert into public.reader_item_state (owner_id, item_id) values ('00000000-0000-
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
 select results_eq($$select item->>'title' from public.feed_items order by feed_time desc, id desc$$,
-  $$values ('Issue'), ('Post one'), ('Followed 1')$$, 'feed has followed outlets, own mail and selected posts, newest first');
+  $$values ('Issue'), ('Post one'), ('Other 1'), ('Followed 1')$$, 'feed has every outlet''s news, own mail and selected posts, newest first');
 select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), true, 'read state is joined');
 select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000003'), false, 'unread is false');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000b2"}', true);
-select is((select count(*)::int from public.feed_items), 0, 'a reader with no selections sees an empty feed');
+select is((select count(*)::int from public.feed_items), 2, 'a reader with no selections still sees every outlet''s news');
 reset role;
 set local role anon;
 select throws_ok($$select * from public.feed_items$$, '42501', null, 'anon cannot read the feed');
