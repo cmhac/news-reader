@@ -38,7 +38,7 @@ With no filter, skips entries where `hidden`. With an outlet filter, behaves as 
 ## Existing, used as is
 
 - `public.reader_settings (owner_id, theme, updated_at)`: theme is `system | light | dark | eink`; the client upserts its own row.
-- `public.sources`: the outlet. Admin functions insert new outlets (`slug` made from the name, `name`, `homepage_url`, `domain`, `paywalled`, `active = true`); never update or delete.
+- `public.sources`: the outlet. Admin functions insert new outlets (`slug` made from the name: lower case, runs of other characters become `-`, trimmed to 100; on a clash `-2`, `-3`… is added; `name`, `homepage_url`, `domain`, `paywalled`, `active = true`); never update or delete.
 - `public.source_accounts`: admin functions write only `source_id`, `did`, `handle`, `active`, `evidence`, `checked_at`, `handle_mismatch_since` (the CLI's `OWNED` columns). Reading health stays the ingest's.
 
 ## Admin functions (all `security definer`, `search_path = ''`, call `is_admin()` first, raise `42501` otherwise)

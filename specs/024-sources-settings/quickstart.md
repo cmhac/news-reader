@@ -17,7 +17,7 @@
 - Add account → `latimes.com` → found with proof → Add → listed as Active.
 - Remove an account → confirm → gone; feed still shows its items.
 - Turn an outlet off → feed and header count drop its items; `/feed?source=<id>` still shows them with the note.
-- `/settings` → choose E-ink → every screen is e-ink; reload → still e-ink before data loads.
+- `/settings` → choose E-ink → every screen is e-ink at once (no reload); reload → still e-ink before data loads; open a second browser profile, sign in → it starts in e-ink once settings load.
 
 ## 3. Gates
 
