@@ -112,11 +112,12 @@ The per-reader log line and the run summary show how many messages were seen, st
 - **FR-002**: Recorded Gmail error details MUST NOT contain access or refresh tokens, or email subjects, senders, addresses or bodies; message ids may appear.
 - **FR-003**: The worker MUST treat HTTP 429, any 5xx, and 403 with reason `userRateLimitExceeded`, `rateLimitExceeded` or `dailyLimitExceeded` as "Google unavailable": it stops the reader for this run, does not skip the message, and does not retry within the run.
 - **FR-004**: Retrying within a run, backoff and request pacing are out of scope until the Dec 9 403 is diagnosed.
-- **FR-007**: A single-message fetch (message or attachment) that fails with any other 4xx except 404 MUST be skipped for good and counted, and the worker MUST continue with the next message. The log line MUST give the reader's short id, the Gmail message id, Google's detail, and the saved-position value that would make the next run start at that message.
+- **FR-007**: A single-message fetch (message or attachment) that fails with any other 4xx except 401 and 404 MUST be skipped for good and counted, and the worker MUST continue with the next message. The log line MUST give the reader's short id, the Gmail message id, Google's detail, and the saved-position value that would make the next run start at that message.
 - **FR-007a**: The feature MUST document the manual dev step that makes the worker reprocess a skipped message (set the reader's saved position to the logged value), and reprocessing MUST NOT duplicate stored items.
 - **FR-008**: A reader MUST stop for the run, with progress kept, after more than 20 messages are skipped for errors in that run (setting, default 20).
 - **FR-009**: When a reader's sync stops for any reason after handling messages, its saved position MUST move to after the last fully handled message, so the next run continues from there.
 - **FR-010**: The per-reader log line and the run summary MUST report the counts reached before a stop, together with the reader's final status.
+- **FR-010a**: A 401 from Gmail (the access token was refused) MUST stop the reader for the run with progress kept; it is never treated as a message-specific skip.
 - **FR-011**: The behaviour of revoked grants (mark needs-reconnect), deleted messages (404) and expired history (fall back to time-based listing) MUST stay as it is today.
 - **FR-012**: All Gmail behaviour in this feature MUST be tested against faked Gmail responses; no test calls Google.
 
