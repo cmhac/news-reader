@@ -2,7 +2,7 @@ import type { FeedEntry } from '@news-reader/contracts';
 import { EmptyState, WebViewFrame } from '@news-reader/ui';
 import { useEffect, useMemo, useState } from 'react';
 import type { FeedApi } from '../data/feedApi';
-import { sanitizeNewsletter } from '../feed/newsletterHtml';
+import { frameMode, sanitizeNewsletter } from '../feed/newsletterHtml';
 import { shareItem } from '../feed/share';
 import { FeedSkeleton } from './FeedStates';
 
@@ -15,6 +15,12 @@ export interface LetterProps {
   onBack: () => void;
   onMarkRead: (read: boolean) => void;
 }
+
+const LONG_DATE = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
 
 /** In-page back and forward stay disabled: links in a newsletter leave in a new tab. */
 const noop = Function.prototype as () => void;
@@ -56,7 +62,10 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
     };
   }, [api, id, reload]);
 
-  const clean = useMemo(() => (html ? sanitizeNewsletter(html) : null), [html]);
+  const clean = useMemo(
+    () => (html ? sanitizeNewsletter(html, { mode: frameMode(document.documentElement) }) : null),
+    [html],
+  );
   const read = shown ? shown.is_read : localRead;
   const sender = shown?.source_name ?? 'Newsletter';
   const subject = shown?.item.title ?? 'Newsletter';
@@ -79,12 +88,23 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
     );
   } else {
     content = (
-      <iframe
-        title={`Newsletter: ${subject}`}
-        className="nr-letter__frame"
-        sandbox="allow-popups allow-popups-to-escape-sandbox"
-        srcDoc={clean}
-      />
+      <div className="nr-letter__paper">
+        <header className="nr-letter__head">
+          <p className="nr-letter__sender">{sender}</p>
+          {shown ? (
+            <time className="nr-letter__date" dateTime={shown.feed_time}>
+              {LONG_DATE.format(new Date(shown.feed_time))}
+            </time>
+          ) : null}
+          <h1 className="nr-letter__subject">{subject}</h1>
+        </header>
+        <iframe
+          title={`Newsletter: ${subject}`}
+          className="nr-letter__frame"
+          sandbox="allow-popups allow-popups-to-escape-sandbox"
+          srcDoc={clean}
+        />
+      </div>
     );
   }
 

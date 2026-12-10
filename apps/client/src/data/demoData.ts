@@ -30,8 +30,8 @@ const HEADLINES = [
 ];
 
 const DEMO_LETTER_HTML = `<!doctype html><html><head><title>Sample</title>
-<style>body{font-family:Georgia,serif}</style><script>alert('never runs')</script></head>
-<body><p><b>Platformer</b></p><p>December 9, 2026</p><h1>Sample newsletter subject line</h1>
+<script>alert('never runs')</script></head>
+<body>
 <img src="https://images.example.test/hero.jpg" width="600" height="300" alt="Hero">
 <img src="https://track.example.test/open.gif" width="1" height="1">
 <p onclick="steal()">Sample newsletter text, shown from the email's cleaned HTML. Scripts never run here.</p>

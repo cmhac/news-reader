@@ -1,7 +1,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { KEY_ROUTES, MODES, WIDTHS } from './routes.js';
+import { KEY_ROUTES, WIDTHS } from './routes.js';
 import type { Manifest } from './recording-check.js';
 import { RECORDING_STEPS } from './recording-steps.js';
 
@@ -22,25 +22,28 @@ export const ENCODE_STEPS: readonly EncodeStep[] = [
   { crf: 44, fps: 15 },
 ];
 
+/** Every screen is recorded in all three modes, so a reviewer sees dark (true black) as well. */
+export const RECORD_MODES = ['light', 'dark', 'eink'] as const;
+export type RecordMode = (typeof RECORD_MODES)[number];
+
 export interface ClipPlan {
   route: string;
   width: number;
   height: number;
-  mode: 'default' | 'eink';
+  mode: RecordMode;
 }
 
 export function planClips(routes: readonly string[] = KEY_ROUTES): ClipPlan[] {
   return routes.flatMap((route) =>
-    MODES.flatMap((m) =>
-      WIDTHS.map((w) => ({
-        route,
-        width: w.width,
-        height: w.height,
-        mode: (m ? 'eink' : 'default') as 'default' | 'eink',
-      })),
+    RECORD_MODES.flatMap((mode) =>
+      WIDTHS.map((w) => ({ route, width: w.width, height: w.height, mode })),
     ),
   );
 }
+
+/** The address a clip records: the mode is always explicit, so the device setting never decides. */
+export const clipUrl = (c: ClipPlan): string =>
+  `http://localhost:5173${c.route}${c.route.includes('?') ? '&' : '?'}mode=${c.mode}`;
 
 export const clipName = (c: ClipPlan): string =>
   `${c.route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')}-${c.width}-${c.mode}`;
@@ -196,9 +199,7 @@ export async function main(args: string[]): Promise<number> {
       recordVideo: { dir: join(out, 'raw'), size: { width: plan.width, height: plan.height } },
     });
     const page = await ctx.newPage();
-    await page.goto(
-      `http://localhost:5173${plan.route}${plan.mode === 'eink' ? '?mode=eink' : ''}`,
-    );
+    await page.goto(clipUrl(plan));
     await page.waitForTimeout(1500);
     await page.mouse.wheel(0, 300);
     await page.waitForTimeout(800);

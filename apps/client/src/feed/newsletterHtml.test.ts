@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEWSLETTER_CSP, sanitizeNewsletter } from './newsletterHtml';
+import { NEWSLETTER_CSP, frameMode, sanitizeNewsletter } from './newsletterHtml';
 
 const body = (out: string) => new DOMParser().parseFromString(out, 'text/html');
 
@@ -50,5 +50,48 @@ describe('sanitizeNewsletter', () => {
       doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content'),
     ).toBe(NEWSLETTER_CSP);
     expect(doc.querySelector('base')?.getAttribute('target')).toBe('_blank');
+  });
+
+  it('puts the email on white paper with a sans default, or near-black paper in dark mode', () => {
+    const light = sanitizeNewsletter('<p>Hi</p>');
+    expect(light).toContain('background:#fff;color:#141815');
+    expect(light).toMatch(/font:15px\/1\.55 'Schibsted Grotesk',system-ui/);
+    expect(light).not.toContain('Georgia');
+    const dark = sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' });
+    expect(dark).toContain('background:#121212;color:#f2f2ef');
+    expect(dark).toContain('a{color:#7f9bff}');
+    const eink = sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' });
+    expect(eink).toContain('background:#fff;color:#000');
+    expect(eink).toContain('a{color:#000}');
+    expect(eink).toContain('border:1px dashed #000;color:#000');
+  });
+});
+
+describe('frameMode', () => {
+  const root = () => document.createElement('html');
+
+  it('follows data-mode when it is set', () => {
+    const r = root();
+    for (const [set, want] of [
+      ['dark', 'dark'],
+      ['eink', 'eink'],
+      ['light', 'light'],
+      ['other', 'light'],
+    ]) {
+      r.setAttribute('data-mode', set!);
+      expect(frameMode(r)).toBe(want);
+    }
+  });
+
+  it('follows the device when no mode is chosen', () => {
+    const was = globalThis.matchMedia;
+    globalThis.matchMedia = ((q: string) => ({ matches: q.includes('dark') })) as typeof matchMedia;
+    expect(frameMode(root())).toBe('dark');
+    globalThis.matchMedia = (() => ({ matches: false })) as unknown as typeof matchMedia;
+    expect(frameMode(root())).toBe('light');
+    // @ts-expect-error some test environments have no matchMedia
+    delete globalThis.matchMedia;
+    expect(frameMode(root())).toBe('light');
+    globalThis.matchMedia = was;
   });
 });

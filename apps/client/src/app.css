@@ -392,13 +392,67 @@ body,
   min-height: 0;
 }
 
+/* The email sits on paper: white in light and e-ink, #121212 in dark (mockup newsletter_body). */
+.nr-letter {
+  --nr-letter-paper: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) .nr-letter {
+    --nr-letter-paper: #121212;
+  }
+}
+
+:root[data-mode='dark'] .nr-letter {
+  --nr-letter-paper: #121212;
+}
+
+.nr-letter__paper {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--nr-letter-paper);
+  color: var(--nr-color-ink);
+}
+
+.nr-letter__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-3);
+  padding: 1.25rem 1.25rem 0.75rem;
+  font-family: var(--nr-font-sans);
+}
+
+.nr-letter__sender {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.nr-letter__date {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--nr-color-meta);
+}
+
+.nr-letter__subject {
+  margin: 0;
+  font-family: var(--nr-font-sans);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
 .nr-letter__frame {
   display: block;
+  flex: 1;
   width: 100%;
   height: 100%;
   min-height: 20rem;
   border: 0;
-  background: #fff;
+  background: var(--nr-letter-paper);
 }
 
 .nr-letter__state {

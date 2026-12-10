@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import { FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
 import { PLACES, type Place } from '../navItems';
 import './NavSidebar.css';
+
+const ICONS = { feed: FeedIcon, sources: SourcesIcon, settings: SettingsIcon };
 
 export interface NavSidebarProps {
   active: Place;
@@ -16,17 +19,21 @@ export function NavSidebar({ active, onChange, label = 'Main', children }: NavSi
   return (
     <nav aria-label={label} className="nr-sidebar">
       <div className="nr-sidebar__name">News reader</div>
-      {PLACES.map(({ id, label }) => (
-        <button
-          key={id}
-          type="button"
-          className="nr-sidebar__item"
-          aria-current={active === id ? 'page' : undefined}
-          onClick={() => onChange(id)}
-        >
-          {label}
-        </button>
-      ))}
+      {PLACES.map(({ id, label }) => {
+        const Icon = ICONS[id];
+        return (
+          <button
+            key={id}
+            type="button"
+            className="nr-sidebar__item"
+            aria-current={active === id ? 'page' : undefined}
+            onClick={() => onChange(id)}
+          >
+            <Icon />
+            {label}
+          </button>
+        );
+      })}
       {children ? <div className="nr-sidebar__extra">{children}</div> : null}
     </nav>
   );

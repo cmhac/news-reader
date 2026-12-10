@@ -7,12 +7,41 @@ export const NEWSLETTER_CSP =
 const REMOTE = /^(https?:)?\/\//i;
 const CSS_URL = /url\(\s*(['"]?)(?!data:)[^)]*\1\s*\)/gi;
 
-const FRAME_STYLE = `
-body{margin:0;padding:16px;background:#fff;color:#141815;font:16px/1.5 Georgia,serif;overflow-wrap:anywhere}
+export type FrameMode = 'light' | 'dark' | 'eink';
+
+/**
+ * The frame's paper and ink per mode: white paper in light and e-ink, #121212 in dark (the true
+ * black ground stays around it). E-ink is pure black on white, like the rest of the app.
+ */
+const PALETTE: Record<
+  FrameMode,
+  { paper: string; ink: string; link: string; meta: string; box: string }
+> = {
+  light: { paper: '#fff', ink: '#141815', link: '#2543b8', meta: '#5c645e', box: '#9a9a96' },
+  dark: { paper: '#121212', ink: '#f2f2ef', link: '#7f9bff', meta: '#9a9a96', box: '#9a9a96' },
+  eink: { paper: '#fff', ink: '#000', link: '#000', meta: '#000', box: '#000' },
+};
+
+const frameStyle = (mode: FrameMode) => {
+  const c = PALETTE[mode];
+  return `
+body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:${c.link}}
 img{max-width:100%;height:auto}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
-border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}`;
+border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}`;
+};
+
+/** The mode the page shows: chosen with data-mode, or dark or light from the device. */
+export function frameMode(root: HTMLElement): FrameMode {
+  const mode = root.getAttribute('data-mode');
+  if (mode === 'dark' || mode === 'eink') return mode;
+  if (mode) return 'light';
+  const dark =
+    typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+  return dark ? 'dark' : 'light';
+}
 
 const pixelSized = (img: Element) => {
   const w = Number(img.getAttribute('width'));
@@ -25,7 +54,10 @@ const pixelSized = (img: Element) => {
  * base; remote pictures become a "Remote image hidden" box; tracking pixels and remote CSS
  * images are dropped; every link opens in a new tab.
  */
-export function sanitizeNewsletter(html: string): string {
+export function sanitizeNewsletter(
+  html: string,
+  { mode = 'light' }: { mode?: FrameMode } = {},
+): string {
   const body = DOMPurify.sanitize(html, {
     FORCE_BODY: true,
     RETURN_DOM: true,
@@ -73,7 +105,7 @@ export function sanitizeNewsletter(html: string): string {
     '<!doctype html><html><head><meta charset="utf-8">',
     `<meta http-equiv="Content-Security-Policy" content="${NEWSLETTER_CSP}">`,
     '<base target="_blank">',
-    `<style>${FRAME_STYLE}</style>`,
+    `<style>${frameStyle(mode)}</style>`,
     `</head><body>${body.innerHTML}</body></html>`,
   ].join('');
 }

@@ -69,6 +69,29 @@ describe('feed', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0]!);
     expect(await screen.findByTitle(/Newsletter:/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Feed' })).toBeVisible();
+    const letter = screen.getByRole('region', { name: /^Newsletter from/ });
+    expect(
+      within(letter).getByRole('heading', { level: 1, name: 'Sample newsletter subject line' }),
+    ).toBeInTheDocument();
+    expect(letter.querySelector('time.nr-letter__date')?.textContent).toMatch(
+      /^[A-Z][a-z]+ \d{1,2}, \d{4}$/,
+    );
+  });
+
+  it('shows the sender and subject without a date while the entry is unknown', async () => {
+    const feed = demoFeedApi(NOW);
+    const noEntry: FeedApi = {
+      ...feed,
+      entry: () => Promise.reject(new Error('x')),
+      newsletterBody: () => Promise.resolve('<p>Hi</p>'),
+    };
+    start('/feed/letter/not-listed', noEntry);
+    const letter = await screen.findByRole('region', { name: 'Newsletter from Newsletter' });
+    expect(await within(letter).findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Newsletter',
+    );
+    expect(letter.querySelector('.nr-letter__sender')).toHaveTextContent('Newsletter');
+    expect(letter.querySelector('time')).toBeNull();
   });
 
   it('loads a newsletter opened by its address and marks it read', async () => {
