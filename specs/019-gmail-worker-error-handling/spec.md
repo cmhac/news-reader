@@ -77,7 +77,7 @@ Skipped messages are skipped for good: the worker never tries them again by itse
 
 **Acceptance Scenarios**:
 
-1. **Given** one message fetch returns 403 with a reason that is not a rate or daily limit, **When** the worker handles it, **Then** it skips that message for good, counts it as skipped, logs the Google detail together with the reader's short id, the Gmail message id and the message's place in the run, and continues.
+1. **Given** one message fetch returns 403 with a reason that is not a rate or daily limit, **When** the worker handles it, **Then** it skips that message for good, counts it as skipped, logs the Google detail together with the reader's short id, the Gmail message id and the saved-position value to use to reprocess it, and continues.
 2. **Given** a skipped message in the log, **When** a developer follows the documented manual step (moving the reader's saved position back to just before that message), **Then** the next run processes that message again, and messages already stored are not duplicated.
 3. **Given** a message fetch returns 404, **When** the worker handles it, **Then** it treats the message as gone, as today.
 4. **Given** more than a set number of messages in one run are skipped for errors (default 20), **When** the next one fails, **Then** the reader stops for this run with an error recorded and progress kept, so a broken credential or permission does not get "skipped" across a whole inbox.
@@ -112,6 +112,7 @@ The per-reader log line and the run summary show how many messages were seen, st
 - **FR-002**: Recorded Gmail error details MUST NOT contain access or refresh tokens, or email subjects, senders, addresses or bodies; message ids may appear.
 - **FR-003**: The worker MUST treat HTTP 429, any 5xx, and 403 with reason `userRateLimitExceeded`, `rateLimitExceeded` or `dailyLimitExceeded` as "Google unavailable": it stops the reader for this run, does not skip the message, and does not retry within the run.
 - **FR-004**: Retrying within a run, backoff and request pacing are out of scope until the Dec 9 403 is diagnosed.
+- FR-005 and FR-006 (retry rules) were removed by the Dec 9 clarification; IDs are not reused.
 - **FR-007**: A single-message fetch (message or attachment) that fails with any other 4xx except 401 and 404 MUST be skipped for good and counted, and the worker MUST continue with the next message. The log line MUST give the reader's short id, the Gmail message id, Google's detail, and the saved-position value that would make the next run start at that message.
 - **FR-007a**: The feature MUST document the manual dev step that makes the worker reprocess a skipped message (set the reader's saved position to the logged value), and reprocessing MUST NOT duplicate stored items.
 - **FR-008**: A reader MUST stop for the run, with progress kept, after more than 20 messages are skipped for errors in that run (setting, default 20).
