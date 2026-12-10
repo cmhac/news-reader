@@ -4,6 +4,20 @@ import DOMPurify from 'dompurify';
 export const NEWSLETTER_CSP =
   "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:";
 
+/** With images loaded, pictures (and nothing else) may come from the senders' servers. */
+export const NEWSLETTER_CSP_IMAGES =
+  "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:";
+
+export type ImageMode = 'hide' | 'load';
+
+export interface PreparedNewsletter {
+  html: string;
+  /** Remote pictures in the email (tracking pixels not counted). */
+  hiddenImages: number;
+  /** Their addresses, once each, for checking them before the frame is written. */
+  imageUrls: string[];
+}
+
 const REMOTE = /^(https?:)?\/\//i;
 const CSS_URL = /url\(\s*(['"]?)(?!data:)[^)]*\1\s*\)/gi;
 
@@ -27,7 +41,7 @@ const frameStyle = (mode: FrameMode) => {
   return `
 body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
-img{max-width:100%;height:auto}
+img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
 border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}`;
@@ -49,15 +63,30 @@ const pixelSized = (img: Element) => {
   return (w > 0 && w <= 2) || (h > 0 && h <= 2);
 };
 
+const absolute = (src: string) => (src.startsWith('//') ? `https:${src}` : src);
+
+/** Cleans a stored email for the sandboxed frame; see prepareNewsletter. */
+export function sanitizeNewsletter(html: string, options: PrepareOptions = {}): string {
+  return prepareNewsletter(html, options).html;
+}
+
+export interface PrepareOptions {
+  mode?: FrameMode;
+  /** hide (default): remote pictures become boxes. load: they load from the sender's server. */
+  images?: ImageMode;
+  /** Pictures that did not load: shown as their alt text, or left out. */
+  failed?: ReadonlySet<string>;
+}
+
 /**
  * Cleans a stored email for the sandboxed frame: no scripts, handlers, frames, forms, meta or
- * base; remote pictures become a "Remote image hidden" box; tracking pixels and remote CSS
- * images are dropped; every link opens in a new tab.
+ * base; remote pictures become a "Remote image hidden" box, or load when the reader chose so;
+ * tracking pixels and remote CSS images are always dropped; every link opens in a new tab.
  */
-export function sanitizeNewsletter(
+export function prepareNewsletter(
   html: string,
-  { mode = 'light' }: { mode?: FrameMode } = {},
-): string {
+  { mode = 'light', images = 'hide', failed = new Set() }: PrepareOptions = {},
+): PreparedNewsletter {
   const body = DOMPurify.sanitize(html, {
     FORCE_BODY: true,
     RETURN_DOM: true,
@@ -74,11 +103,34 @@ export function sanitizeNewsletter(
     ],
     FORBID_ATTR: ['srcset'],
   }) as HTMLElement;
+  const urls = new Set<string>();
+  let hiddenImages = 0;
   for (const img of Array.from(body.querySelectorAll('img'))) {
     const src = img.getAttribute('src') ?? '';
     if (src.startsWith('data:')) continue;
     if (pixelSized(img) || !REMOTE.test(src)) {
       img.remove();
+      continue;
+    }
+    hiddenImages += 1;
+    const url = absolute(src);
+    urls.add(url);
+    if (images === 'load') {
+      if (failed.has(url)) {
+        const alt = img.getAttribute('alt');
+        if (alt) {
+          const span = body.ownerDocument.createElement('span');
+          span.textContent = alt;
+          img.replaceWith(span);
+        } else {
+          img.remove();
+        }
+        continue;
+      }
+      img.setAttribute('src', url);
+      img.setAttribute('referrerpolicy', 'no-referrer');
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
       continue;
     }
     const box = body.ownerDocument.createElement('div');
@@ -101,11 +153,17 @@ export function sanitizeNewsletter(
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noopener noreferrer');
   }
-  return [
-    '<!doctype html><html><head><meta charset="utf-8">',
-    `<meta http-equiv="Content-Security-Policy" content="${NEWSLETTER_CSP}">`,
-    '<base target="_blank">',
-    `<style>${frameStyle(mode)}</style>`,
-    `</head><body>${body.innerHTML}</body></html>`,
-  ].join('');
+  const csp = images === 'load' ? NEWSLETTER_CSP_IMAGES : NEWSLETTER_CSP;
+  return {
+    html: [
+      '<!doctype html><html><head><meta charset="utf-8">',
+      `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
+      '<meta name="referrer" content="no-referrer">',
+      '<base target="_blank">',
+      `<style>${frameStyle(mode)}</style>`,
+      `</head><body>${body.innerHTML}</body></html>`,
+    ].join(''),
+    hiddenImages,
+    imageUrls: [...urls],
+  };
 }

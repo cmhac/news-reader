@@ -1,10 +1,11 @@
-/** Key routes for the layout and accessibility gates (spec 023 screens, spec 026 public pages; the demo backend serves them in dev). */
+/** Key routes for the layout and accessibility gates (spec 023 and 025 screens, spec 026 public pages; the demo backend serves them in dev). */
 export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
   '/sources',
   '/sources/request',
   '/settings',
+  '/sources/senders',
   '/sign-in',
   '/',
   '/privacy',

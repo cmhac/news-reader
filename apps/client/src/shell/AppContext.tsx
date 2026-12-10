@@ -120,6 +120,7 @@ const servicesOf = (backend: Services): Services => ({
   catalogue: backend.catalogue,
   settings: backend.settings,
   directory: backend.directory,
+  senders: backend.senders,
 });
 
 export function AppProvider({ backend, children }: { backend: Backend; children: ReactNode }) {
