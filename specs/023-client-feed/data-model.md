@@ -22,7 +22,7 @@ Row present = read. Insert to mark read (duplicates ignored), delete to mark unr
 
 ## Functions (new, security invoker, granted to `authenticated` only)
 
-- `feed_unread_counts()` → rows of `(source_id, sender_id, source_name, source_kind, unread)` for every source with at least one item in the caller's feed, unread may be 0. Total unread is the sum.
+- `feed_unread_counts()` → rows of `(source_id, sender_id, source_name, source_kind, unread)` for every active catalogue outlet, every approved sender of the caller and every source with an item in the caller's feed; unread may be 0. Total unread is the sum.
 - `mark_all_read(p_up_to timestamptz, p_source_id uuid default null, p_sender_id uuid default null)` → `setof uuid`: marks every unread feed entry with `feed_time <= p_up_to` (and the given source or sender when set) read, returns the ids it marked.
 - `mark_items_unread(p_item_ids uuid[])` → `integer`: deletes the caller's read rows for those ids, returns how many.
 

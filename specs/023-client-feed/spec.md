@@ -79,7 +79,7 @@ The reader taps an item and it opens in one step, and is marked read. On web a n
 2. **Given** a newsletter, **When** the reader taps it, **Then** its stored HTML opens in the frame with the sender in the pill, no scripts run in it, and remote images are hidden with a one-line notice.
 3. **Given** an open newsletter, **When** the reader taps "Mark unread", **Then** the item becomes unread again and shows as unread on return to the feed.
 4. **Given** an open newsletter, **When** the reader taps "Feed", **Then** the feed shows again at the same scroll position and filter, with read state up to date.
-5. **Given** an open newsletter, **When** the reader taps share, **Then** the device's share sheet offers the newsletter's subject and sender, or a confirmation shows where sharing is not available.
+5. **Given** an open newsletter, **When** the reader taps share, **Then** the device's share sheet offers the newsletter's subject, sender and its Gmail link, or a confirmation shows where sharing is not available.
 6. **Given** a link inside a newsletter, **When** the reader taps it, **Then** it opens in a new browser tab, never inside the app's own page.
 7. **Given** a news item the reader has read, **When** they want it unread again, **Then** a "Mark unread" action on the item in the feed makes it unread.
 
@@ -196,7 +196,7 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - **FR-026**: Every screen in this feature MUST follow the light, dark (true black) and e-ink modes of the design system.
 - **FR-027**: Navigation MUST follow the design system: bottom tabs on phone widths and a left sidebar on desktop widths, with Feed, Sources and Settings.
 
-- **FR-030**: Sources MUST list the catalogue outlets and the reader's approved newsletter senders by name, read-only, each with its unread count; choosing one MUST open the feed filtered to that source.
+- **FR-030**: Sources MUST list every active catalogue outlet (including outlets with no items yet) and the reader's approved newsletter senders by name, read-only, each with its unread count; choosing one MUST open the feed filtered to that source.
 - **FR-031**: Sources and Settings MUST follow the same modes, navigation, layout and accessibility rules as the feed.
 
 **Removal**

@@ -15,7 +15,7 @@ Client queries (PostgREST):
 
 ## `public.feed_unread_counts()`
 
-`returns table (source_id uuid, sender_id uuid, source_name text, source_kind text, unread bigint)`, stable, security invoker, `search_path = ''`. One row per source present in the caller's feed. `POST /rest/v1/rpc/feed_unread_counts`.
+`returns table (source_id uuid, sender_id uuid, source_name text, source_kind text, unread bigint)`, stable, security invoker, `search_path = ''`. One row per active catalogue outlet, per approved sender of the caller, and per other source present in the caller's feed (unread may be 0). `POST /rest/v1/rpc/feed_unread_counts`.
 
 ## `public.mark_all_read(p_up_to timestamptz, p_source_id uuid default null, p_sender_id uuid default null)`
 
