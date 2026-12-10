@@ -30,6 +30,18 @@ Decisions this feature follows:
 - Kinds design system (spec 008, `packages/ui`): cobalt accent, never orange or coral; dark mode true black; e-ink pure black and white.
 - Navigation: bottom tabs on phone (Feed, Sources, Settings), left sidebar on desktop (spec 008). The parallel feature "sources and settings" (spec 024) owns the Sources screen and the Account and Display parts of Settings; this feature owns the Gmail part of Settings.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Questions answered by the coordinator (UI-phase mandate from Chris, Dec 9, 2026, 10:03 PM ET).
+
+- Q: Where does the Newsletter senders screen live? → A: Under Settings > Gmail, with the waiting count as a badge on the Settings item in the phone tabs and desktop sidebar (FR-001, FR-012, FR-014). No Feed banner; Sources (spec 024) is unchanged.
+- Q: Should a waiting sender show more evidence than its name, address and detection reason, such as its latest subject or message count? → A: No. A subject from an unapproved sender is mail content the constitution says is never stored. Show the sender address beside the name (FR-003); no contract or worker change.
+- Q: Should there be a bulk "Reject all waiting"? → A: Yes, confirmed with the count, then Undo (FR-006). No checkboxes or bulk approve.
+- Q: Where do loaded images come from? → A: Straight from the senders' servers to the reader's device, with images of 2 px or less still dropped; no image proxy (FR-019, Assumptions).
+- Q: Rejecting an approved sender deletes its stored newsletters at once; should it offer Undo? → A: No. Confirm with the count, no Undo; the database rule is unchanged (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Approve or reject new senders (Priority: P1)
@@ -139,7 +151,7 @@ A reader who has not connected Gmail, or whose connection Google stopped, opens 
 
 - **FR-001**: The app MUST have a Newsletter senders screen, reached from the Gmail part of Settings, with its own address so it can be opened directly and survives a reload.
 - **FR-002**: The screen MUST show three groups: Waiting (pending), Approved and Rejected, each with its count. Waiting is first and open; on phone the groups are sections (or tabs) on one screen; on desktop the screen fits the content column beside the sidebar.
-- **FR-003**: Each sender row MUST show the display name (or the address when there is none), the address, and, for Waiting senders, a plain reason it was flagged, mapped from how the worker detected it (substack → "Substack", beehiiv → "beehiiv", address → "Newsletter address", keyword → "Says newsletter", other → "Mailing list"), and when it was first seen (relative, for example "2 days ago").
+- **FR-003**: Each sender row MUST show the display name (or the address when there is none) with the sender address beside or under it, and, for Waiting senders, a plain reason it was flagged, mapped from how the worker detected it (substack → "Substack", beehiiv → "beehiiv", address → "Newsletter address", keyword → "Says newsletter", other → "Mailing list"), and when it was first seen (relative, for example "2 days ago").
 - **FR-004**: Waiting rows MUST offer Approve and Reject directly on the row, each reachable by keyboard and at least 44 by 44 px on touch.
 - **FR-005**: Approving or rejecting a waiting sender MUST update the screen and the counts at once, save the new status, and show a short message with Undo for about 5 seconds; Undo restores the previous status. If saving fails, the row returns and an error message is shown.
 - **FR-006**: The screen MUST offer "Reject all waiting", which asks once to confirm with the count and then rejects every sender waiting at that moment, with Undo.
