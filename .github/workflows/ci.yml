@@ -207,6 +207,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - name: Summarize
         shell: bash
@@ -223,4 +225,4 @@ jobs:
         run: |
           SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s"}' \
             "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY")
-          pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

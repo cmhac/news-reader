@@ -1,5 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { main, parseCiRunArgs } from '../src/ci-run.js';
+import { ciCommand, main, parseCiRunArgs } from '../src/ci-run.js';
 import { parseJobs } from '../src/ci-jobs.js';
 
 const jobs = parseJobs(`
@@ -104,11 +106,33 @@ describe('ciCommand', () => {
     expect(ciCommand('pnpm gate contracts --check --base origin/main', 'origin/main')).toBe(
       'pnpm gate contracts --check --base origin/main',
     );
-    expect(ciCommand('pnpm gate contract-guard --all', 'origin/main')).toBe(
-      'pnpm gate contract-guard --base origin/main',
+    expect(ciCommand('pnpm gate migration-tests --base origin/main', 'origin/develop')).toBe(
+      'pnpm gate migration-tests --base origin/develop',
     );
-    expect(ciCommand('pnpm gate contract-guard --staged', 'origin/main')).toBe(
-      'pnpm gate contract-guard --base origin/main',
+    expect(ciCommand('pnpm gate migration-tests --base origin/main', "a b'c")).toBe(
+      "pnpm gate migration-tests --base 'a b'\\''c'",
+    );
+  });
+});
+
+describe('ciCommand on the real hook template', () => {
+  // Regression (PR 34): the base rewrite swallowed the closing quote of --reproduce "...--base origin/main"
+  // and CI's sh failed with 'Syntax error: "(" unexpected'.
+  it('keeps every rewritten job command valid shell', () => {
+    const real = parseJobs(
+      readFileSync(new URL('../lefthook.template.yml', import.meta.url), 'utf8'),
+    );
+    for (const job of real) {
+      const cmd = ciCommand(job.command, 'origin/main');
+      const r = spawnSync('sh', ['-n', '-c', cmd], { encoding: 'utf8' });
+      expect(r.status, `${job.name}: ${r.stderr}`).toBe(0);
+    }
+    const mt = real.find((j) => j.command.includes('pnpm gate migration-tests'))!;
+    expect(ciCommand(mt.command, 'origin/develop')).toContain(
+      '-- pnpm gate migration-tests --base origin/develop',
+    );
+    expect(ciCommand(mt.command, 'origin/develop')).toContain(
+      '--reproduce "pnpm gate migration-tests --base origin/develop"',
     );
   });
 });

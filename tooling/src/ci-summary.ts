@@ -1,3 +1,6 @@
+import { changedSince } from './changed-files.js';
+import { contractFiles } from './contract-paths.js';
+
 export interface NeedsEntry {
   result: string;
 }
@@ -51,11 +54,16 @@ export function evaluate(
   return v;
 }
 
-export function renderSummary(v: SummaryVerdict, runUrl: string): string {
+export function renderSummary(v: SummaryVerdict, runUrl: string, contract: string[] = []): string {
   const lines = [`## CI summary: ${v.ok ? 'passed' : 'FAILED'}`, ''];
   if (v.ran.length) lines.push(`Ran: ${v.ran.join(', ')}`);
   if (v.skipped.length)
     lines.push(`Skipped: ${v.skipped.map((s) => `${s.job} (${s.reason})`).join(', ')}`);
+  // Informational only: any feature may change the contract (spec 021); the reviewer should see it.
+  if (contract.length) {
+    lines.push('', '### This pull request changes the data contract', '');
+    for (const f of contract) lines.push(`- ${f}`);
+  }
   for (const f of v.failed) {
     lines.push('', `**${f.job}**: ${f.reason}`, `Reproduce: \`${f.reproduce}\``);
   }
@@ -68,7 +76,7 @@ const stdout = (s: string) => void process.stdout.write(s);
 
 export async function main(
   argv: string[],
-  io: { write: (s: string) => void } = { write: stdout },
+  io: { write: (s: string) => void; changedFiles?: (base: string) => string[] } = { write: stdout },
 ): Promise<number> {
   const get = (f: string) => {
     const i = argv.indexOf(f);
@@ -77,7 +85,9 @@ export async function main(
   const needsArg = get('--needs');
   const scopesArg = get('--scopes');
   if (!needsArg || !scopesArg) {
-    console.error('Usage: pnpm gate ci-summary --needs <json> --scopes <json> [--run-url <url>]');
+    console.error(
+      'Usage: pnpm gate ci-summary --needs <json> --scopes <json> [--run-url <url>] [--base <ref>]',
+    );
     return 2;
   }
   let needs: Record<string, NeedsEntry>;
@@ -90,6 +100,10 @@ export async function main(
     return 2;
   }
   const v = evaluate(needs, scopes);
-  io.write(renderSummary(v, get('--run-url') ?? ''));
+  const base = get('--base');
+  /* v8 ignore next */
+  const changed = io.changedFiles ?? ((b: string) => changedSince(b));
+  const contract = base ? contractFiles(changed(base)) : [];
+  io.write(renderSummary(v, get('--run-url') ?? '', contract));
   return v.ok ? 0 : 1;
 }

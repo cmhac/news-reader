@@ -51,9 +51,17 @@ describe('lefthook.yml', () => {
       'playwright ui, e2e and axe',
       'ui recording',
       'visual QA report',
+      'migration tests (a migration change needs a database test)',
       'database',
       'watch the pull request',
     ]);
+  });
+
+  it('has no branch-ownership guard for the data contract (spec 021)', () => {
+    for (const j of [...commit, ...push]) {
+      expect(j.name, j.name).not.toMatch(/contract guard/i);
+      expect(j.run ?? '', j.name).not.toMatch(/contract-guard/);
+    }
   });
 
   it('decides pre-push scopes with the merge base, not lefthook globs (no upstream means every file)', () => {

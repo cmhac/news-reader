@@ -121,13 +121,6 @@ pre-commit:
         -- sh -c 'pnpm --filter @news-reader/contracts exec vitest run tests/fixtures.test.ts
         && uv run pytest packages/contracts-py/tests/test_fixtures.py -q
         && pnpm gate contracts --check'
-    - name: contract guard (only contract features edit the contract)
-      run: >-
-        pnpm gate run --name "Contract guard"
-        --reproduce "pnpm gate contract-guard --staged"
-        --fix "Revert the contract files and request the change with the contract-change skill."
-        --do-not "rename the branch to get past the guard"
-        -- pnpm gate contract-guard --staged
 
 pre-push:
   parallel: false
@@ -158,6 +151,15 @@ pre-push:
       run: pnpm gate if-scope frontend -- pnpm gate recording-check
     - name: visual QA report
       run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
+    - name: migration tests (a migration change needs a database test)
+      run: >-
+        pnpm gate if-scope database --
+        pnpm gate run --name "Migration changes need a database test"
+        --reproduce "pnpm gate migration-tests --base origin/main"
+        --fix "Add or update a test in supabase/tests/database/ for the migration (db-migration skill)."
+        --fix "If origin/main is missing, run git fetch origin main."
+        --do-not "add an empty or unrelated test to get past this check"
+        -- pnpm gate migration-tests --base origin/main
     - name: database
       run: >-
         pnpm gate if-scope database --

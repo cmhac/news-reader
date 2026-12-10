@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { CI_EXAMPLES } from './ci-selftest.js';
 import { main as coverageMain } from './coverage-floor.js';
 import { main as contractsMain, type ContractsDeps } from './contracts.js';
-import { main as guardMain } from './contract-guard.js';
+import { main as migrationTestsMain } from './migration-tests.js';
 import { main as qaMain } from './qa-report.js';
 import { main as recordingMain } from './recording-check.js';
 import { chromePath, parseSnug, evaluateRun } from './snug-wrapper.js';
@@ -317,13 +317,12 @@ export const EXAMPLES: Example[] = [
     },
   },
   {
-    name: 'contract edit from another feature',
-    gate: 'contract guard',
+    name: 'migration without a database test',
+    gate: 'migration tests',
     run: async () => {
       const r = await captured(() =>
-        guardMain(['--base', 'origin/main'], {
-          branch: () => '008-worker-core',
-          files: () => ['packages/contracts/schemas/item.schema.json'],
+        migrationTestsMain(['--base', 'origin/main'], {
+          changedFiles: () => ['supabase/migrations/20261210000000_add_table.sql'],
         }),
       );
       return rejectedBy(r);

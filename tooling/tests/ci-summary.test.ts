@@ -128,6 +128,46 @@ describe('main', () => {
     const bad = JSON.stringify(needs({ scopes: 'success', 'run-files': 'failure' }));
     expect((await run(['--needs', bad, '--scopes', '{"files":"true"}'])).code).toBe(1);
   });
+  it('with --base, lists the contract files the pull request changes, without changing the verdict', async () => {
+    const out: string[] = [];
+    const changedFiles = (base: string) => {
+      expect(base).toBe('origin/main');
+      return [
+        'README.md',
+        'packages/contracts/schemas/item.schema.json',
+        'supabase/migrations/1_a.sql',
+      ];
+    };
+    const bad = JSON.stringify(needs({ scopes: 'success', 'run-files': 'failure' }));
+    const code = await main(
+      ['--needs', bad, '--scopes', '{"files":"true"}', '--base', 'origin/main'],
+      {
+        write: (s) => out.push(s),
+        changedFiles,
+      },
+    );
+    expect(code).toBe(1);
+    const md = out.join('');
+    expect(md).toContain('### This pull request changes the data contract');
+    expect(md).toContain('- packages/contracts/schemas/item.schema.json');
+    expect(md).toContain('- supabase/migrations/1_a.sql');
+    expect(md).not.toContain('- README.md');
+  });
+  it('shows no contract notice without --base or without a contract file', async () => {
+    const good = JSON.stringify(needs({ scopes: 'success', 'run-files': 'success' }));
+    const none = await run(['--needs', good, '--scopes', '{"files":"true"}']);
+    expect(none.out).not.toContain('data contract');
+    const out: string[] = [];
+    const code = await main(
+      ['--needs', good, '--scopes', '{"files":"true"}', '--base', 'origin/main'],
+      {
+        write: (s) => out.push(s),
+        changedFiles: () => ['tooling/src/gate.ts'],
+      },
+    );
+    expect(code).toBe(0);
+    expect(out.join('')).not.toContain('data contract');
+  });
   it('exits 2 on missing or malformed input (never a pass)', async () => {
     expect((await run([])).code).toBe(2);
     expect((await run(['--needs', '{', '--scopes', '{}'])).code).toBe(2);

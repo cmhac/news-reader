@@ -65,6 +65,16 @@ describe('CLAUDE.md', () => {
     }
   });
 
+  it('lets a feature change the contract in its own pull request (spec 021)', () => {
+    expect(md).not.toMatch(/Other features use the `contract-change` skill/);
+    expect(md).not.toMatch(/contract-change feature/);
+    expect(md).not.toMatch(
+      /data contract, migrations or another feature's files, ask the coordinator/,
+    );
+    const contract = md.slice(md.indexOf('## Contract'), md.indexOf('## Skills'));
+    expect(contract).toMatch(/own pull request/);
+  });
+
   it('lists the never-do rules', () => {
     for (const r of [
       '--no-verify',
