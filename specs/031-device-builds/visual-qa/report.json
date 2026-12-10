@@ -1,0 +1,16 @@
+{
+  "hash": "86b034a81f09e15bb63c5b82afca15632a29bc90f4a9ffe1cf70f4d83bb47e00",
+  "commit": "71c8e2fc56f7d00b0628fcaf7b086b3c5f2e88db",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Changed frontend files: apps/desktop (About entry, electron-builder config, packaged-build test, electron-builder dependency), apps/client/android/app/build.gradle (version and release signing from the workflow) and apps/client/native-tests (Android update check, iOS device script). No client page, component or style changed, so every web screen is identical to main; UI impact none (spec 031).",
+    "Reviewed the packaged desktop build (electron-builder --linux dir, version 0.0.0-dev.3, commit abc1234) under Xvfb at 1400x900: the window opens app://news-reader/ with the landing page in the light design (heading, Google button, email form, example feed), the bundled web build is in resources/web, and Help > About News reader shows 'Version 0.0.0-dev.3 / Commit abc1234' with an OK button.",
+    "Found and fixed: a packaged build's default menu has no Help menu on Windows and Linux, so About was never added. Fix: add a Help menu holding About when it is missing; unit test 'adds a Help menu with About when the menu has none (packaged builds)' in apps/desktop/src/about.test.ts covers it (this is native menu code, not a client layout, so no apps/client/tests/ui test applies).",
+    "Snug, axe and the Playwright UI suites run unchanged in the pre-push hook and CI; with no client changes their results match main.",
+    "Could not verify locally: the macOS About panel, the Windows About dialog, the Mac disk image and Windows installer, and the Android release APK on an emulator. The device-builds workflow checks each on real macOS, Windows and Linux runners (signature, silent install twice, packaged launch, emulator install and update); a v0.0.0-test tag run before ready covers them. Dark and e-ink modes are unaffected: the About entry is an operating-system dialog."
+  ]
+}
