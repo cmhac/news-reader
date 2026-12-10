@@ -94,14 +94,14 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 **Goal**: No exception list remains; PR 32 can drop its exception.
 
-- [ ] T028 [US3] `git fetch origin main` and check whether main gained a `ONE_OFF_EXCEPTIONS` entry (PR 32); if so, merge main in (no rebase), keep the deletion of tooling/src/contract-guard.ts, and rerun T020
-- [ ] T029 [US3] Tell the coordinator that spec 020 (PR 32) no longer needs a contract-guard exception once this merges
+- [X] T028 [US3] `git fetch origin main` and check whether main gained a `ONE_OFF_EXCEPTIONS` entry (PR 32); if so, merge main in (no rebase), keep the deletion of tooling/src/contract-guard.ts, and rerun T020
+- [X] T029 [US3] Tell the coordinator that spec 020 (PR 32) no longer needs a contract-guard exception once this merges
 
 ---
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T030 Run quickstart.md steps 1 to 8 and record the results in specs/021-contract-changes-in-any-pr/quickstart-results.md
+- [X] T030 Run quickstart.md steps 1 to 8 and record the results in specs/021-contract-changes-in-any-pr/quickstart-results.md
 - [ ] T031 Push (with the Supabase stack running for the database job), watch the PR's checks with the `watch-ci` skill until "CI summary" passes, and confirm the summary's contract notice lists exactly packages/contracts/tests/db-match.test.ts (the only contract-path file this PR changes)
 - [ ] T032 Update the PR 34 description: skills run, what changed, the new checks, and the reconciliation note for PR 32
 
