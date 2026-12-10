@@ -12,12 +12,14 @@ test('a newsletter opens in the frame with no remote requests and links in a new
   await stubSupabase(page, { session: true });
   await page.goto('/feed/letter/demo-letter-1');
   const frame = page.frameLocator('iframe[title^="Newsletter:"]');
-  await expect(frame.getByText('Remote image hidden: Hero')).toBeVisible();
+  await expect(frame.getByText('Remote image hidden: Sample newsletter picture')).toBeVisible();
   await expect(frame.getByRole('link', { name: 'read the full thread' })).toHaveAttribute(
     'target',
     '_blank',
   );
-  await expect(page.getByRole('note')).toHaveText('Remote images and trackers are hidden.');
+  await expect(
+    page.getByText('Remote images and trackers are hidden until you load them.'),
+  ).toBeVisible();
   expect(remote).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -64,3 +66,71 @@ for (const [mode, paper, body] of [
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+// Spec 025: the Load images prompt. Pictures load only after the reader asks, with no referrer,
+// tracking pixels never load, and a broken picture shows its alt text, not a broken icon.
+test('Load images fetches only the pictures, never the tracker, then Always and Stop save', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url()));
+  // SC-005: with images loaded, nothing but pictures leaves the newsletter frame.
+  const fromFrame: string[] = [];
+  page.on('request', (r) => {
+    if (r.frame() !== page.mainFrame()) fromFrame.push(r.resourceType());
+  });
+  const { rows } = await stubSupabase(page, { session: true });
+  rows.bodies!['demo-letter-1'] = [
+    '<p>Pictures below.</p>',
+    '<img src="http://localhost:5173/demo/newsletter-hero.svg" width="600" height="300" alt="Sample newsletter picture">',
+    '<img src="https://pictures.example.test/broken.png" alt="Broken chart">',
+    '<img src="https://track.example.test/open.gif" width="1" height="1">',
+  ].join('');
+  await page.route('https://pictures.example.test/**', (route) => route.fulfill({ status: 404 }));
+  await page.goto('/feed/letter/demo-letter-1');
+  const frame = page.frameLocator('iframe[title^="Newsletter:"]');
+  await expect(frame.getByText('Remote image hidden: Sample newsletter picture')).toBeVisible();
+  expect(requests.filter((u) => u.includes('newsletter-hero.svg'))).toEqual([]);
+  await page.getByRole('button', { name: 'Load images' }).click();
+  await expect(page.getByText('Images loaded for this newsletter.')).toBeVisible();
+  const hero = frame.locator('img[alt="Sample newsletter picture"]');
+  await expect(hero).toBeVisible();
+  expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(frame.getByText('Broken chart')).toBeVisible();
+  await expect(frame.locator('img[alt="Broken chart"]')).toHaveCount(0);
+  expect(requests.filter((u) => u.includes('track.example.test'))).toEqual([]);
+  expect(fromFrame.length).toBeGreaterThan(0);
+  expect(fromFrame.filter((t) => t !== 'image')).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Always for this sender' }).click();
+  await expect(page.getByText(/^Images always load from /)).toBeVisible();
+  expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
+  await page.getByRole('button', { name: /^Stop loading images from / }).click();
+  await expect(
+    page.getByText('Remote images and trackers are hidden until you load them.'),
+  ).toBeVisible();
+  expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: false });
+});
+
+test('a sender set to always load opens with images and the Stop line', async ({ page }) => {
+  await stubSupabase(page, { session: true });
+  // demo-letter-2 comes from the sample sender whose images always load.
+  await page.goto('/feed/letter/demo-letter-2');
+  await expect(page.getByText(/^Images always load from /)).toBeVisible();
+  await expect(
+    page
+      .frameLocator('iframe[title^="Newsletter:"]')
+      .locator('img[alt="Sample newsletter picture"]'),
+  ).toBeVisible();
+});
+
+// Coordinator visual QA (Dec 10): a loaded colour picture broke e-ink's black, white and grey.
+test('loaded pictures are grayscale in e-ink', async ({ page }) => {
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-2?mode=eink');
+  const img = page
+    .frameLocator('iframe[title^="Newsletter:"]')
+    .locator('img[alt="Sample newsletter picture"]');
+  await expect(img).toBeVisible();
+  await expect(img).toHaveCSS('filter', 'grayscale(1)');
+});

@@ -10,18 +10,20 @@ export function Settings() {
   if (app.kind !== 'ready') return null;
   const { reader } = app;
   return (
-    <main className="nr-app__body">
-      <div className="nr-page">
-        <h1 className="nr-page__title">Settings</h1>
-        {reader.message ? (
-          <p role="status" className="nr-message">
-            {reader.message}
-          </p>
-        ) : null}
-        <SettingsAccount settings={app.settings} reader={reader} />
-        <SettingsDisplay display={app.display} />
-        <SettingsGmail reader={reader} />
-      </div>
-    </main>
+    <div className="nr-screen">
+      <main className="nr-app__body">
+        <div className="nr-page">
+          <h1 className="nr-page__title">Settings</h1>
+          {reader.message ? (
+            <p role="status" className="nr-message">
+              {reader.message}
+            </p>
+          ) : null}
+          <SettingsAccount settings={app.settings} reader={reader} />
+          <SettingsDisplay display={app.display} />
+          <SettingsGmail reader={reader} />
+        </div>
+      </main>
+    </div>
   );
 }

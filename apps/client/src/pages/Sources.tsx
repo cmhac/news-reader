@@ -5,8 +5,10 @@ import { DirectoryError } from '../data/bluesky';
 import type { Account, Outlet } from '../data/catalogueApi';
 import { groupRequests, STATUS_LABEL, type RequestGroup } from '../data/outletRequest';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
+import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
+import { SendersRow } from './SendersRow';
 import { AccountCard } from './sources/AccountCard';
 import { AdminRequests } from './sources/AdminRequests';
 import { checkHandle, outcomeMessage } from './sources/checkHandle';
@@ -40,6 +42,9 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   const [removing, setRemoving] = useState<Account | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const { count: waiting } = useWaiting();
+  // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
+  const gmail = app.reader.connection !== null || waiting > 0;
   const [problem, setProblem] = useState<string | null>(null);
   const [requests, setRequests] = useState<RequestGroup[]>([]);
   const [answering, setAnswering] = useState<string | null>(null);
@@ -239,11 +244,12 @@ function SourcesScreen({ app }: { app: ReadyState }) {
             <span aria-hidden="true">›</span>
           </button>
         </section>
-        {letters.length > 0 ? (
+        {letters.length > 0 || gmail ? (
           <section aria-labelledby="nr-group-newsletter">
             <h2 className="nr-label" id="nr-group-newsletter">
               Newsletters
             </h2>
+            {gmail ? <SendersRow /> : null}
             {letters.map((row) => (
               <button
                 key={row.key}

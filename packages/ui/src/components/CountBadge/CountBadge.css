@@ -1,0 +1,14 @@
+.nr-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--nr-space-5);
+  height: var(--nr-space-5);
+  padding: 0 var(--nr-space-1);
+  box-sizing: border-box;
+  background: var(--nr-color-accent);
+  color: var(--nr-color-ground);
+  font: 700 var(--nr-text-label) / 1 var(--nr-font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
