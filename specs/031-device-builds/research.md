@@ -4,7 +4,7 @@ Checked Dec 10, 2026.
 
 ## R1. Packaging the desktop shell: electron-builder 26.18.0
 
-- **Decision**: Add `electron-builder` 26.18.0 (npm `latest`) to `apps/desktop` and package from its own config file. Mac target `dmg` with `arch: universal`; Windows target `nsis` x64.
+- **Decision**: Run `electron-builder` 26.18.0 (npm `latest`) pinned with `npx --yes electron-builder@26.18.0` in `apps/desktop` and package from its own config file (changed Dec 10: run with `npx --yes electron-builder@26.18.0`, as release.yml runs Vercel, instead of a workspace dev dependency; as a dependency it pulled optional peers into the lockfile that split vitest into two copies and broke the client's `rejects.toThrow` tests in CI). Mac target `dmg` with `arch: universal`; Windows target `nsis` x64.
 - **Rationale**: It produces a disk image and an NSIS installer from one config, signs ad-hoc on request and reads version and extra metadata from the command line. The shell has no runtime dependencies (only `electron` and Node built-ins), so pnpm's linked `node_modules` do not need bundling.
 - **Alternatives**: Electron Forge (more moving parts for two targets; its DMG and Squirrel makers add an update framework we do not want before signing); hand-rolled zips (no Windows installer, no Start menu entry).
 

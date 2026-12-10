@@ -121,7 +121,9 @@ jobs:
       - name: Check the signature
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs "$RUNNER_TEMP/out/$FILE_ANDROID" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          # Newer build-tools print "Signer (minSdkVersion=…) certificate DN" instead of "Signer #1".
+          "$apksigner" verify --print-certs "$RUNNER_TEMP/out/$FILE_ANDROID" | tee "$RUNNER_TEMP/apksigner.txt"
+          grep -E 'certificate (DN|SHA-256 digest)' "$RUNNER_TEMP/apksigner.txt"
       # Phase 0 findings (spec 005): the emulator needs disk space and KVM access on this runner.
       - name: Free disk space for the emulator
         run: |
@@ -181,7 +183,7 @@ jobs:
         working-directory: apps/desktop
         run: |
           pnpm build
-          pnpm exec electron-builder --mac --publish never \
+          npx --yes electron-builder@26.18.0 --mac --publish never \
             -c.extraMetadata.version="$VERSION" -c.extraMetadata.nrCommit="$SHA7" \
             -c.buildVersion="$BUILD_NUMBER" -c.mac.artifactName="$FILE_MAC"
       - name: Check the signature and the bundled web build
@@ -245,7 +247,7 @@ jobs:
         working-directory: apps/desktop
         run: |
           pnpm build
-          pnpm exec electron-builder --win --publish never \
+          npx --yes electron-builder@26.18.0 --win --publish never \
             -c.extraMetadata.version="$VERSION" -c.extraMetadata.nrCommit="$SHA7" \
             -c.buildVersion="$BUILD_NUMBER" -c.win.artifactName="$FILE_WINDOWS"
       - name: Install silently, twice (the second run updates in place)

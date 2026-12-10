@@ -12,7 +12,7 @@ Add a `device-builds.yml` workflow (`v*` tags and manual runs only) that builds 
 
 **Language/Version**: TypeScript 6 (tooling, desktop), Node 22 for the repo and Node 24 where the Capacitor CLI runs, Groovy Gradle (Android app module), Bash (workflow steps, iOS script)
 
-**Primary Dependencies**: electron-builder 26.18.0 (new dev dependency of `apps/desktop`), Electron 45 (from spec 027), Capacitor 9.1.1, Android Gradle Plugin from spec 027, `gh` CLI on runners for the release, Playwright `_electron` for packaged-app launch checks
+**Primary Dependencies**: electron-builder 26.18.0 (run pinned with `npx --yes`, not a workspace dependency; see research R1), Electron 45 (from spec 027), Capacitor 9.1.1, Android Gradle Plugin from spec 027, `gh` CLI on runners for the release, Playwright `_electron` for packaged-app launch checks
 
 **Storage**: N/A (release files on GitHub Releases and run artifacts)
 
@@ -78,7 +78,7 @@ tooling/tests/device-build/*.test.ts
 tooling/src/gate.ts                          # registers `device-build`
 apps/desktop/
 ├── electron-builder.yml                     # mac universal dmg (identity "-"), win nsis per-user
-├── package.json                             # electron-builder dev dep, `dist` scripts
+├── package.json                             # `dist` scripts
 ├── src/about.ts (+ about.test.ts)           # About panel / dialog with version and commit
 ├── src/shell.ts                             # wires the About menu item
 └── tests/packaged.spec.ts                   # launches an installed/packaged build

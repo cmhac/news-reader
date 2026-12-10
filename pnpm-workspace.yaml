@@ -28,7 +28,6 @@ minimumReleaseAgeExclude:
   - typescript-eslint@8.75.0
 allowBuilds:
   electron: true
-  electron-winstaller: false
   esbuild: true
   lefthook: true
   puppeteer: false

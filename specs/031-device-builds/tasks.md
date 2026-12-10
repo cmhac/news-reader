@@ -22,7 +22,7 @@ description: 'Task list for spec 031 device builds'
 ## Phase 1: Setup
 
 - [ ] T001 Merge `main` into `031-device-builds` once PR 40 (spec 027) has merged, and again as PRs 41 and 42 land (merge, never rebase); confirm `apps/desktop`, `apps/client/android` and `apps/client/ios` exist
-- [ ] T002 Add `electron-builder` 26.18.0 as a dev dependency of `apps/desktop/package.json` and update `pnpm-lock.yaml`
+- [ ] T002 Add `electron-builder` 26.18.0 as a dev dependency of `apps/desktop/package.json` and update `pnpm-lock.yaml` (changed Dec 10: run with `npx --yes electron-builder@26.18.0`, as release.yml runs Vercel, instead of a workspace dev dependency; as a dependency it pulled optional peers into the lockfile that split vitest into two copies and broke the client's `rejects.toThrow` tests in CI)
 
 ---
 
