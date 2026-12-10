@@ -1,4 +1,4 @@
-import { _electron as electron, expect, test } from '@playwright/test';
+import { _electron as electron, type ElectronApplication, expect, test } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -39,7 +39,7 @@ test('the desktop shell opens the landing page and keeps outside sites out', asy
     );
     await page.screenshot({ path: shot });
   } finally {
-    await app.close();
+    await closeApp(app);
   }
 });
 
@@ -71,6 +71,17 @@ test('an app link reaches the sign-in page, on start and from a second launch', 
     expect(app.windows()).toHaveLength(1);
     await page.screenshot({ path: join(here, '..', 'test-results', 'desktop-app-link.png') });
   } finally {
-    await app.close();
+    await closeApp(app);
   }
 });
+
+// On GitHub's Linux runners Electron sometimes never exits after quitting under xvfb (the test
+// body passed, then app.close() waited until the test timed out). Give it 10 s, then kill it.
+async function closeApp(app: ElectronApplication): Promise<void> {
+  const closed = app.close().then(() => true);
+  const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), 10_000));
+  if (!(await Promise.race([closed, late]))) {
+    console.warn('Electron did not exit within 10 s of quitting; killing it.');
+    app.process().kill('SIGKILL');
+  }
+}
