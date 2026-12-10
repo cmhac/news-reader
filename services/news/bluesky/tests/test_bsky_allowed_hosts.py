@@ -7,7 +7,7 @@ from typing import Any
 from uuid import uuid4
 
 import httpx
-from bsky_fakes import POSTS, REDIRECTS, SECRET, account, settings
+from bsky_fakes import NOW, POSTS, REDIRECTS, SECRET, account, settings
 from news_reader_news_bluesky.api import BlueskyClient, user_agent
 from news_reader_news_bluesky.ingest import Options, run_ingest
 from news_reader_news_bluesky.links import is_shortener
@@ -85,7 +85,9 @@ async def test_a_pass_contacts_only_bluesky_the_shorteners_and_the_database() ->
     store = PostgrestNewsStore(config, transport)
     bluesky = BlueskyClient(user_agent(config), transport=transport)
     resolver = Resolver(user_agent(config), transport, spacing=0)
-    report = await run_ingest(config, Options(), store=store, bluesky=bluesky, resolver=resolver)
+    report = await run_ingest(
+        config, Options(), store=store, bluesky=bluesky, resolver=resolver, now=lambda: NOW
+    )
     await resolver.aclose()
     await bluesky.aclose()
     await store.close()
@@ -140,7 +142,12 @@ async def test_a_dry_run_sends_only_reads_to_the_database() -> None:
     bluesky = BlueskyClient(user_agent(config), transport=transport)
     resolver = Resolver(user_agent(config), transport, spacing=0)
     report = await run_ingest(
-        config, Options(dry_run=True), store=store, bluesky=bluesky, resolver=resolver
+        config,
+        Options(dry_run=True),
+        store=store,
+        bluesky=bluesky,
+        resolver=resolver,
+        now=lambda: NOW,
     )
     await resolver.aclose()
     await bluesky.aclose()

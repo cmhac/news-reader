@@ -14,6 +14,13 @@ export interface SummaryVerdict {
 const JOB_PREFIX = 'run-';
 /** The per-file-type job (formatters, linters) always applies; it picks its own files. */
 const ALWAYS = 'files';
+/** The native shell checks (spec 027) are not hook scopes, so ci-run cannot replay them. */
+const NATIVE_REPRODUCE: Record<string, string> = {
+  android:
+    'pnpm native:android:build, then the emulator steps in specs/027-native-shells/quickstart.md',
+  desktop: 'pnpm native:desktop:smoke',
+  ios: 'pnpm native:ios:build, then the simulator steps in specs/027-native-shells/quickstart.md (Mac)',
+};
 
 /**
  * Turns the results of every CI job into one verdict. A skipped job passes only when its
@@ -29,7 +36,7 @@ export function evaluate(
     v.failed.push({
       job,
       reason,
-      reproduce: `pnpm gate ci-run --scope ${job} --base origin/main`,
+      reproduce: NATIVE_REPRODUCE[job] ?? `pnpm gate ci-run --scope ${job} --base origin/main`,
     });
   };
   const detect = needs['scopes']?.result;

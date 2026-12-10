@@ -16,3 +16,5 @@ docs/setup/manual-setup.md
 **/generated
 .contracts-results
 services/source-admin/seed/sources.yaml
+apps/client/android
+apps/client/ios

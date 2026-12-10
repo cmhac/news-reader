@@ -1,0 +1,18 @@
+# The iOS shell check outside pull requests (spec 027, plan decision of Dec 7): every v* tag,
+# Mondays 09:00 UTC on main, and by hand from the Actions tab. Pull requests use the ios label.
+name: Native iOS
+
+on:
+  push:
+    tags: ['v*']
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS shell
+    uses: ./.github/workflows/native-ios.yml
