@@ -142,3 +142,9 @@ description: "Task list for spec 023 client feed"
 ## Implementation strategy
 
 MVP = Phases 1 to 3 (live feed with the demo backend and the stubbed Supabase). Then US2 and US3 (P1), then US4 and US5. Visual QA runs at the end of each story, not only at the end.
+
+## Phase 9: Convergence
+
+- [X] T044 Add manual refresh to the feed: pull to refresh on touch and a refresh control in the feed header on desktop, both running the new-items check, with unit and Playwright tests, and add the control to the mockups (`apps/client/src/pages/Feed.tsx`, `apps/client/src/feed/useFeed.ts`) per FR-009 (partial)
+- [X] T045 Add new items at once, without the pill, when the reader is at the top of the list, keeping the list still when scrolled down (`apps/client/src/pages/Feed.tsx`) per FR-009 (partial)
+- [X] T046 List only sources that have items in the reader's feed in the source filter (outlets with no items stay on Sources only): return an item total from `feed_unread_counts` with a database test, and filter on it in `apps/client/src/pages/SourceFilter.tsx` per FR-019 (partial)

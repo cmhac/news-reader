@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(27);
 -- Spec 023: the feed shows every outlet's news, names each entry's source, and serves unread
 -- counts, "Mark all read" and its Undo. The local seed holds fake rows; start empty.
 delete from public.items;
@@ -50,6 +50,8 @@ select is((select sum(unread)::int from public.feed_unread_counts()), 5, 'everyt
 select is((select unread::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000001'), 2, 'unread per outlet');
 select is((select unread::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000003'), 0, 'an active outlet with no items is listed with 0');
 select is((select count(*)::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000004'), 0, 'a retired outlet with no items is not listed');
+select is((select total::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000001'), 2, 'total counts the outlet''s items');
+select is((select total::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000003'), 0, 'an outlet with no items has total 0');
 select is((select count(*)::int from public.feed_unread_counts() where sender_id = '50000000-0000-4000-8000-000000000003'), 0, 'another reader''s sender is not listed');
 select is((select source_kind from public.feed_unread_counts() where sender_id = '50000000-0000-4000-8000-000000000002'), 'newsletter', 'senders are listed as newsletters');
 

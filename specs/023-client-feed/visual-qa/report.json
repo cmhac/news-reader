@@ -1,5 +1,5 @@
 {
-  "hash": "3e644e0fa8b1a61a0484592ac1403481a6b031494f79a91b8163c920c8d3d0b2",
+  "hash": "91adebaa95799e025ebcbd857ae4779a4c2b05d3787ed6c9bd0064487472b377",
   "commit": "da677f085b435d94791b4ca364a415c672d27d44",
   "modes": [
     "light",
@@ -13,6 +13,7 @@
     "Fixed: the sample image was a flat grey block in dark mode and grey (not hatched) in e-ink; the demo image is now transparent so each mode's own image fill shows. Regression test: 'e-ink sample images let the hatched image fill show (no flat grey block)'.",
     "Fixed (Chris's mockup comment): the Gmail reconnect message and Connect Gmail button show only after Google stops the connection, in one row with Disconnect; mockup split into its own state frame. Unit test checks it stays hidden on a healthy connection.",
     "Fixed flake: the loading-state test dropped a delayed stub while it was still answering; it now unroutes with ignoreErrors (16/16 repeats pass).",
+    "Converge round (FR-009, FR-019): added a Refresh control beside Mark all read on desktop (Checking\u2026 while it runs) and pull to check on touch (status line: Pull / Release / Checking for new items); new items now join at once when the reader is at the top and wait behind the pill only when scrolled down; the source filter lists only sources with items (Sources still lists every outlet). Reviewed the desktop header in light, dark and e-ink against the updated mockup; Playwright tests for the pill and top cases, unit tests for refresh and pull.",
     "Snug aspect-ratio errors on img.nr-feed-item__thumb (16x9 picture in an 84x84 box) were false positives: the thumb crops with object-fit: cover and snug-cli 0.3.0 ignores object-fit. Per Chris (Dec 10, option A) the Snug wrapper now reads each flagged image's computed object-fit and reports cover/contain/scale-down images as a visible warning instead of an error; stretched images stay errors (tooling/tests/snug-wrapper.test.ts). pnpm gate snug: 0 errors.",
     "Snug warnings left, explained: the sidebar Sign out sits at the bottom on purpose (margin-top: auto, the 540px gap); the Sources intro and first row gaps and the Settings label/actions gaps are the page rhythm (heading, label, then rows), matching the mockups; the web-view-frame snapshot gap is unchanged from spec 008.",
     "Could not verify: real Supabase dev data in a browser (Playwright uses the stub, demo mode uses sample data), real newsletter HTML from Gmail beyond the samples, iOS/Android safe areas and the native web view (later UI steps), and the Google sign-in round trip."

@@ -24,9 +24,13 @@ export interface Feed {
   /** Unread entries in the current view (all sources or the chosen one). */
   unread: number;
   undo: PendingUndo | null;
+  /** A new-item check is running (timer, focus or the reader's refresh). */
+  checking: boolean;
   find: (id: string) => FeedEntry | undefined;
   loadMore: () => Promise<void>;
   showNew: () => Promise<void>;
+  /** Check for new items now (pull to refresh, the desktop Refresh control). */
+  refresh: () => Promise<void>;
   retry: () => void;
   setRead: (id: string, read: boolean) => void;
   markAllRead: () => Promise<number>;
@@ -55,6 +59,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const [counts, setCounts] = useState<SourceCount[]>([]);
   const [undo, setUndo] = useState<PendingUndo | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [checking, setChecking] = useState(false);
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
   const filterRef = useRef(filter);
@@ -97,6 +102,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   }, [api, key, attempt, failed]);
 
   const check = useCallback(async () => {
+    setChecking(true);
     try {
       await flushQueue(api);
       const top = entriesRef.current[0];
@@ -112,6 +118,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       setOffline(offlineNow());
     } catch (error) {
       failed(error);
+    } finally {
+      setChecking(false);
     }
   }, [api, loadCounts, failed]);
 
@@ -253,6 +261,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     find: (id) => entries.find((e) => e.id === id),
     loadMore,
     showNew,
+    refresh: check,
+    checking,
     retry: () => setAttempt((n) => n + 1),
     setRead,
     markAllRead,

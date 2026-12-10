@@ -181,6 +181,7 @@ async function feedRoute(
         source_name: o.name,
         source_kind: 'outlet',
         unread: unread((r) => r.source_id === o.id),
+        total: rows.filter((r) => r.source_id === o.id).length,
       })),
       ...DEMO_SENDERS.map((s) => ({
         source_id: null,
@@ -188,6 +189,7 @@ async function feedRoute(
         source_name: s.name,
         source_kind: 'newsletter',
         unread: unread((r) => r.sender_id === s.id),
+        total: rows.filter((r) => r.sender_id === s.id).length,
       })),
     ]);
   }

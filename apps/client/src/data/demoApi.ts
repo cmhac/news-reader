@@ -41,12 +41,14 @@ export function demoFeedApi(now: Date = new Date()): FeedApi & { add(entry: Feed
     async unreadCounts() {
       const unread = (key: (r: FeedEntry) => boolean) =>
         rows.filter((r) => key(r) && !r.is_read).length;
+      const total = (key: (r: FeedEntry) => boolean) => rows.filter(key).length;
       const outlets: SourceCount[] = DEMO_OUTLETS.map((o) => ({
         key: `source:${o.id}`,
         filter: { kind: 'source', id: o.id },
         name: o.name,
         kind: 'outlet',
         unread: unread((r) => r.source_id === o.id),
+        total: total((r) => r.source_id === o.id),
       }));
       const senders: SourceCount[] = DEMO_SENDERS.map((s) => ({
         key: `sender:${s.id}`,
@@ -54,6 +56,7 @@ export function demoFeedApi(now: Date = new Date()): FeedApi & { add(entry: Feed
         name: s.name,
         kind: 'newsletter',
         unread: unread((r) => r.sender_id === s.id),
+        total: total((r) => r.sender_id === s.id),
       }));
       return [...outlets, ...senders];
     },

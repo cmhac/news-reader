@@ -1,5 +1,5 @@
 import { Button, FeedItem } from '@news-reader/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
@@ -12,6 +12,9 @@ import { ItemMenu } from './ItemMenu';
 import { Letter } from './Letter';
 import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
 import { SourceFilter } from './SourceFilter';
+
+/** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
+export const PULL_PX = 64;
 
 const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -38,6 +41,8 @@ function FeedView() {
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const savedScroll = useRef(0);
+  const pullStart = useRef<number | null>(null);
+  const [pull, setPull] = useState(0);
   const search = filterToSearch(filter);
   const key = filterKey(filter);
   const name =
@@ -48,6 +53,29 @@ function FeedView() {
   useEffect(() => {
     if (!listHidden && scroller.current) scroller.current.scrollTop = savedScroll.current;
   }, [listHidden]);
+
+  // New items join at once when the reader is at the top; further down they wait behind the pill,
+  // so the list never moves under the reader.
+  const { newCount, showNew: addNew } = feed;
+  useEffect(() => {
+    if (newCount > 0 && !listHidden && (scroller.current as HTMLDivElement).scrollTop <= 0)
+      void addNew();
+  }, [newCount, listHidden, addNew]);
+
+  // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
+  const onTouchStart = (event: TouchEvent) => {
+    const atTop = (scroller.current as HTMLDivElement).scrollTop <= 0;
+    pullStart.current = atTop ? (event.touches[0] as Touch).clientY : null;
+  };
+  const onTouchMove = (event: TouchEvent) => {
+    if (pullStart.current === null) return;
+    setPull(Math.max(0, (event.touches[0] as Touch).clientY - pullStart.current));
+  };
+  const onTouchEnd = () => {
+    if (pull >= PULL_PX) void feed.refresh();
+    pullStart.current = null;
+    setPull(0);
+  };
 
   // Older items load as the end of the list comes into view.
   const { hasMore, loadMore } = feed;
@@ -149,6 +177,16 @@ function FeedView() {
             {feed.unread} unread
             {feed.updatedAt ? ` · updated ${updated(feed.updatedAt)}` : ''}
           </span>
+          {wide ? (
+            <button
+              type="button"
+              className="nr-linkbutton nr-feed__refresh"
+              disabled={feed.checking}
+              onClick={() => void feed.refresh()}
+            >
+              {feed.checking ? 'Checking…' : 'Refresh'}
+            </button>
+          ) : null}
           <button
             type="button"
             className="nr-linkbutton"
@@ -164,7 +202,22 @@ function FeedView() {
           ↑ {feed.newCount} new
         </button>
       ) : null}
-      <div className="nr-feed__scroll" ref={scroller}>
+      <div
+        className="nr-feed__scroll"
+        ref={scroller}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        {pull > 0 || (feed.checking && !wide) ? (
+          <p role="status" className="nr-feed__pull">
+            {feed.checking
+              ? 'Checking for new items…'
+              : pull >= PULL_PX
+                ? 'Release to check for new items'
+                : 'Pull to check for new items'}
+          </p>
+        ) : null}
         {notice ? (
           <p role="status" className="nr-message">
             {notice}

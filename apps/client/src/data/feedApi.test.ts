@@ -110,7 +110,14 @@ describe('supabaseFeedApi', () => {
     const { client } = fakeClient([
       {
         data: [
-          { source_id: 's', sender_id: null, source_name: 'S', source_kind: 'outlet', unread: '4' },
+          {
+            source_id: 's',
+            sender_id: null,
+            source_name: 'S',
+            source_kind: 'outlet',
+            unread: '4',
+            total: '9',
+          },
         ],
       },
     ]);
@@ -121,6 +128,7 @@ describe('supabaseFeedApi', () => {
         name: 'S',
         kind: 'outlet',
         unread: 4,
+        total: 9,
       },
     ]);
   });

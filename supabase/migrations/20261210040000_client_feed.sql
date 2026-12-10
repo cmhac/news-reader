@@ -34,22 +34,23 @@ grant select on public.feed_items to authenticated;
 -- Unread count per source: every active outlet, every approved sender of the caller, and any
 -- other source that has an entry in the caller's feed. Unread may be 0.
 create function public.feed_unread_counts()
-returns table (source_id uuid, sender_id uuid, source_name text, source_kind text, unread bigint)
+returns table (source_id uuid, sender_id uuid, source_name text, source_kind text, unread bigint, total bigint)
 language sql
 stable
 security invoker
 set search_path = ''
 as $$
-  select k.source_id, k.sender_id, max(k.source_name), k.source_kind, count(*) filter (where k.unread)
+  select k.source_id, k.sender_id, max(k.source_name), k.source_kind,
+    count(*) filter (where k.unread), count(*) filter (where k.item)
   from (
-    select f.source_id, f.sender_id, f.source_name, f.source_kind, not f.is_read as unread
+    select f.source_id, f.sender_id, f.source_name, f.source_kind, not f.is_read as unread, true as item
     from public.feed_items f
     union all
-    select s.id, null, s.name, 'outlet', false
+    select s.id, null, s.name, 'outlet', false, false
     from public.sources s
     where s.active
     union all
-    select null, ns.id, coalesce(ns.display_name, ns.address), 'newsletter', false
+    select null, ns.id, coalesce(ns.display_name, ns.address), 'newsletter', false, false
     from public.newsletter_senders ns
     where ns.owner_id = (select auth.uid()) and ns.status = 'approved'
   ) k

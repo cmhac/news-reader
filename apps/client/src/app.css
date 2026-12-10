@@ -189,6 +189,18 @@ body,
   padding: var(--nr-space-4) 0;
 }
 
+.nr-feed__refresh {
+  margin-inline-start: auto;
+}
+
+.nr-feed__pull {
+  margin: 0;
+  padding: var(--nr-space-3) 0;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  text-align: center;
+}
+
 .nr-feed__end {
   padding: var(--nr-space-5) 0;
   color: var(--nr-color-meta);

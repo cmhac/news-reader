@@ -25,6 +25,8 @@ export interface SourceCount {
   name: string;
   kind: FeedEntry['source_kind'];
   unread: number;
+  /** Items from this source in the reader's feed, read or not (0 for an outlet with none yet). */
+  total: number;
 }
 
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
@@ -93,6 +95,7 @@ interface CountRow {
   source_name: string;
   source_kind: FeedEntry['source_kind'];
   unread: number;
+  total: number;
 }
 
 /** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
@@ -149,6 +152,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           name: row.source_name,
           kind: row.source_kind,
           unread: Number(row.unread),
+          total: Number(row.total),
         }));
       }),
     setRead: (id, read) =>

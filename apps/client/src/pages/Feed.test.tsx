@@ -135,7 +135,7 @@ describe('feed', () => {
     await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
   });
 
-  it('filters by source from the list and shows the filtered empty state', async () => {
+  it('filters by source from the list, listing only sources with items', async () => {
     start();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
@@ -144,10 +144,27 @@ describe('feed', () => {
       'aria-selected',
       'true',
     );
-    fireEvent.keyDown(within(list).getByRole('option', { name: /Miami Herald/ }), { key: 'Enter' });
-    expect(where()).toBe('/feed?source=demo-outlet-3');
+    // Miami Herald has no items yet: it is on Sources but not in the filter (FR-019).
+    expect(within(list).queryByRole('option', { name: /Miami Herald/ })).toBeNull();
+    fireEvent.keyDown(within(list).getByRole('option', { name: /Los Angeles Times/ }), {
+      key: 'Enter',
+    });
+    expect(where()).toBe('/feed?source=demo-outlet-2');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Los Angeles Times' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the filtered empty state for a source with no items, and keeps it in the list', async () => {
+    start('/feed?source=demo-outlet-3');
     expect(await screen.findByText('Nothing from Miami Herald yet.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Miami Herald' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Source ▾' }));
+    expect(screen.getByRole('option', { name: /Miami Herald/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.keyDown(screen.getByRole('option', { name: /Miami Herald/ }), { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'All sources' }));
     expect(where()).toBe('/feed');
   });
@@ -304,10 +321,7 @@ describe('feed', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
-  it('shows new items behind a pill and puts them on top when asked', async () => {
-    const feed = demoFeedApi(NOW);
-    start('/feed', feed);
-    const [first] = await loaded();
+  const addFresh = async (feed: ReturnType<typeof demoFeedApi>) => {
     const top = (await feed.page({ kind: 'all' })).entries[0]!;
     feed.add({
       ...top,
@@ -315,10 +329,93 @@ describe('feed', () => {
       feed_time: '2026-12-10T19:30:00.000Z',
       item: { ...top.item, title: 'Fresh one' },
     });
+  };
+  const scrolledTo = (top: number) => {
+    const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
+    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: top });
+    return list;
+  };
+
+  it('shows new items behind a pill when scrolled down and puts them on top when asked', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', feed);
+    await loaded();
+    const list = scrolledTo(400);
+    await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
     fireEvent.click(await screen.findByRole('button', { name: '↑ 1 new' }));
     await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
-    expect(first).toBeTruthy();
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it('adds new items at once when the reader is at the top', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', feed);
+    await loaded();
+    scrolledTo(0);
+    await addFresh(feed);
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    expect(screen.queryByRole('button', { name: /new$/ })).toBeNull();
+  });
+
+  it('checks for new items with Refresh on a desktop', async () => {
+    setWide(true);
+    const feed = demoFeedApi(NOW);
+    let release: () => void = () => undefined;
+    const newSince = vi.fn(
+      (f: Parameters<typeof feed.newSince>[0], t: string) =>
+        new Promise<number>((resolve) => {
+          release = () => void feed.newSince(f, t).then(resolve);
+        }),
+    );
+    start('/feed', { ...feed, newSince });
+    await loaded();
+    await addFresh(feed);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('button', { name: 'Checking…' })).toBeDisabled();
+    act(() => release());
+    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+    expect(newSince).toHaveBeenCalledTimes(1);
+  });
+
+  it('pulls to refresh on touch from the top of the list only', async () => {
+    const feed = demoFeedApi(NOW);
+    let release: () => void = () => undefined;
+    const newSince = vi.fn(
+      (f: Parameters<typeof feed.newSince>[0], t: string) =>
+        new Promise<number>((resolve) => {
+          release = () => void feed.newSince(f, t).then(resolve);
+        }),
+    );
+    start('/feed', { ...feed, newSince });
+    await loaded();
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
+    const list = scrolledTo(300);
+    // Further down the list a drag just scrolls.
+    fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(list, { touches: [{ clientY: 300 }] });
+    fireEvent.touchEnd(list);
+    expect(newSince).not.toHaveBeenCalled();
+    scrolledTo(0);
+    // A short pull is let go without a check.
+    fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(list, { touches: [{ clientY: 120 }] });
+    expect(screen.getByText('Pull to check for new items')).toHaveAttribute('role', 'status');
+    fireEvent.touchMove(list, { touches: [{ clientY: 80 }] });
+    fireEvent.touchEnd(list);
+    expect(newSince).not.toHaveBeenCalled();
+    // A long pull checks.
+    await addFresh(feed);
+    fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(list, { touches: [{ clientY: 200 }] });
+    expect(screen.getByText('Release to check for new items')).toBeInTheDocument();
+    fireEvent.touchEnd(list);
+    expect(await screen.findByText('Checking for new items…')).toBeInTheDocument();
+    act(() => release());
+    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    expect(screen.queryByText(/check for new items|Checking for new/)).toBeNull();
   });
 
   it('shows the error state and tries again', async () => {

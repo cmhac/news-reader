@@ -23,20 +23,42 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await expect(page.getByText('That is everything.')).toBeVisible();
 });
 
-test('a new item waits behind the "N new" pill', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(30);
-  const top = rows.feed![0]!;
-  rows.feed!.push({
+const addFresh = (rows: { feed?: unknown[] }) => {
+  const feed = rows.feed as { id: string; feed_time: string; item: { title: string } }[];
+  const top = feed[0]!;
+  feed.push({
     ...top,
     id: 'fresh',
     feed_time: new Date(Date.now() + 60_000).toISOString(),
     item: { ...top.item, title: 'Sample fresh headline' },
   });
+};
+
+test('a new item waits behind the "N new" pill when scrolled down', async ({ page }) => {
+  const { rows } = await stubSupabase(page, { session: true });
+  await page.goto('/feed');
+  await expect(page.getByRole('article')).toHaveCount(30);
+  await page.locator('.nr-feed__scroll').evaluate((el) => (el.scrollTop = 600));
+  const before = await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  addFresh(rows);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await page.getByRole('button', { name: '↑ 1 new' }).click();
+  const pill = page.getByRole('button', { name: '↑ 1 new' });
+  await expect(pill).toBeVisible();
+  // The list stays where the reader is until they ask.
+  expect(await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop)).toBe(before);
+  await pill.click();
   await expect(page.getByRole('article').first()).toContainText('Sample fresh headline');
+});
+
+test('a new item joins at once when the reader is at the top', async ({ page }) => {
+  const { rows } = await stubSupabase(page, { session: true });
+  await page.goto('/feed');
+  await expect(page.getByRole('article')).toHaveCount(30);
+  addFresh(rows);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('article').first()).toContainText('Sample fresh headline');
+  await expect(page.getByRole('button', { name: /new$/ })).toHaveCount(0);
 });
 
 test('source filter, item menu and mark-all confirm have no axe violations', async ({ page }) => {
