@@ -46,7 +46,7 @@ export const clipUrl = (c: ClipPlan): string =>
   `http://localhost:5173${c.route}${c.route.includes('?') ? '&' : '?'}mode=${c.mode}`;
 
 export const clipName = (c: ClipPlan): string =>
-  `${c.route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')}-${c.width}-${c.mode}`;
+  `${c.route.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}-${c.width}-${c.mode}`;
 
 export interface BudgetResult {
   ok: boolean;
