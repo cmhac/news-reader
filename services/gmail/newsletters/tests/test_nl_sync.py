@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
+import pytest
 from gmail_fakes import (
     NOW,
     OWNER,
@@ -11,8 +13,14 @@ from gmail_fakes import (
     make_raw,
     make_settings,
     ms,
+    refused,
 )
-from news_reader_gmail_newsletters.sync import ReaderStats, sync_reader
+from news_reader_gmail_newsletters.gmail import (
+    GmailAuthRefused,
+    GmailErrorDetail,
+    GoogleUnavailable,
+)
+from news_reader_gmail_newsletters.sync import ReaderStats, SkipLimitReached, sync_reader
 
 SUBSTACK = "Daily Letter <daily@news.substack.com>"
 BEEHIIV = "Weekly <weekly@mail.beehiiv.com>"
@@ -261,3 +269,175 @@ async def test_oversize_html_is_replaced_with_a_notice() -> None:
     mail.add(make_raw("m1", sender=SUBSTACK, html="<p>" + "x" * 3000 + "</p>"))
     await run(store, mail, GMAIL_MAX_HTML_BYTES="2048")
     assert "too large to show" in next(iter(store.bodies.values()))
+
+
+# Spec 019: stops keep progress, refused messages are skipped for good.
+
+RATE = GoogleUnavailable(
+    "gmail message 403 userRateLimitExceeded: Quota exceeded",
+    None,
+    GmailErrorDetail("message", 403, "userRateLimitExceeded", "Quota exceeded"),
+)
+
+
+def backlog(mail: FakeMail, count: int = 10) -> list[int]:
+    """`count` approved newsletters, m0 oldest, none in history."""
+    times = [ms(count - n) for n in range(count)]
+    for n, when in enumerate(times):
+        mail.add(make_raw(f"m{n}", sender=SUBSTACK, when_ms=when), in_history=False)
+    return times
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        RATE,
+        GmailAuthRefused(GmailErrorDetail("message", 401, "authError", "Invalid Credentials")),
+        RuntimeError("database fell over"),
+    ],
+)
+async def test_a_stop_keeps_the_messages_already_handled(failure: Exception) -> None:
+    store, mail = setup()
+    times = backlog(mail)
+    mail.fail_on["get:m5"] = failure
+    stats = ReaderStats()
+    with pytest.raises(type(failure)):
+        await sync_reader(
+            store.accounts[OWNER], mail, store, make_settings(), now=lambda: NOW, stats=stats
+        )
+    assert (stats.seen, stats.stored) == (5, 5)
+    assert store.accounts[OWNER].history_id == f"w:{times[4]}"
+    assert store.accounts[OWNER].last_sync_at == NOW
+
+    del mail.fail_on["get:m5"]
+    mail.requests.clear()
+    again = await run(store, mail)
+    assert [r for r in mail.requests if r.startswith("get:")][1:] == [
+        f"get:m{n}" for n in range(5, 10)
+    ]
+    assert again.stored == 5 and len(store.news_items) == 10
+
+
+async def test_a_stop_before_any_message_saves_nothing() -> None:
+    store, mail = setup(history_id="w:123", last_sync_at=NOW - timedelta(hours=1))
+    backlog(mail, 3)
+    mail.fail_on["get:m0"] = RATE
+    with pytest.raises(GoogleUnavailable):
+        await run(store, mail)
+    assert store.accounts[OWNER].history_id == "w:123"
+    assert store.accounts[OWNER].last_sync_at == NOW - timedelta(hours=1)
+
+
+async def test_a_listing_failure_saves_nothing() -> None:
+    store, mail = setup()
+    backlog(mail, 3)
+
+    async def broken(query: str) -> list[str]:
+        raise RATE
+
+    mail.list_messages = broken  # type: ignore[method-assign]
+    with pytest.raises(GoogleUnavailable):
+        await run(store, mail)
+    assert store.accounts[OWNER].history_id is None
+
+
+async def test_the_position_never_moves_backward() -> None:
+    store, mail = setup(history_id=f"w:{ms(5)}", last_sync_at=NOW - timedelta(hours=1))
+    mail.add(make_raw("old", sender=SUBSTACK, when_ms=ms(20)), in_history=False)
+    mail.add(make_raw("next", sender=SUBSTACK, when_ms=ms(4)), in_history=False)
+    mail.list_messages = _fixed(["next", "old"])  # type: ignore[method-assign]
+    mail.fail_on["get:next"] = RATE
+    with pytest.raises(GoogleUnavailable):
+        await run(store, mail)
+    assert store.accounts[OWNER].history_id == f"w:{ms(5)}"
+
+
+async def test_a_stop_during_new_mail_from_history_saves_a_time_marker() -> None:
+    before = NOW - timedelta(minutes=10)
+    store, mail = setup(history_id="50", last_sync_at=before)
+    mail.add(make_raw("h1", sender=SUBSTACK, when_ms=ms(hours_ago=2)))
+    mail.add(make_raw("h2", sender=SUBSTACK, when_ms=ms(hours_ago=1)))
+    mail.fail_on["get:h2"] = RATE
+    with pytest.raises(GoogleUnavailable):
+        await run(store, mail)
+    account = store.accounts[OWNER]
+    assert account.history_id == f"w:{ms(hours_ago=2)}" and account.last_sync_at == before
+
+
+async def test_a_backfill_failure_keeps_the_new_position_and_retries_the_backfill() -> None:
+    before = NOW - timedelta(hours=1)
+    store, mail = setup(history_id="50", last_sync_at=before)
+    store.approve(OWNER, "weekly@mail.beehiiv.com", decided_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("new", sender=SUBSTACK))
+    mail.add(make_raw("old", sender=BEEHIIV, when_ms=ms(10)), in_history=False)
+    mail.fail_on["get:old"] = RATE
+    with pytest.raises(GoogleUnavailable):
+        await run(store, mail)
+    assert store.accounts[OWNER].history_id == "100"
+    assert store.accounts[OWNER].last_sync_at == before
+
+
+async def test_a_refused_message_is_skipped_for_good_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.WARNING)
+    store, mail = setup()
+    times = backlog(mail, 5)
+    mail.fail_on["get:m2"] = refused()
+    stats = await run(store, mail)
+    assert (stats.seen, stats.stored, stats.skipped_errors) == (4, 4, 1)
+    assert store.accounts[OWNER].history_id == "100"
+    [line] = [r.getMessage() for r in caplog.records if "skipped message" in r.getMessage()]
+    assert line == (
+        "skipped message m2 for reader 11111111: "
+        "gmail message 403 insufficientPermissions: Google says no; "
+        f"reprocess_position=w:{times[1]}"
+    )
+    assert "substack" not in line and "Today" not in line
+
+
+async def test_the_first_message_refused_points_back_to_the_run_floor(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.WARNING)
+    store, mail = setup(history_id=f"w:{ms(2)}", last_sync_at=NOW - timedelta(hours=1))
+    mail.add(make_raw("m0", sender=SUBSTACK, when_ms=ms(1)), in_history=False)
+    mail.fail_on["get:m0"] = refused(400, "failedPrecondition")
+    await run(store, mail)
+    assert any(r.getMessage().endswith(f"reprocess_position=w:{ms(2)}") for r in caplog.records)
+
+
+async def test_a_refused_image_skips_only_the_image(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.WARNING)
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.attachments[("m1", "att2")] = b"fine"
+    images = [image_part("a", attachment_id="att1"), image_part("b", attachment_id="att2")]
+    mail.add(make_raw("m1", sender=SUBSTACK, images=images))
+    mail.fail_on["attachment:att1"] = refused(kind="attachment")
+    stats = await run(store, mail)
+    assert (stats.stored, stats.images_skipped, stats.skipped_errors) == (1, 1, 1)
+    assert [i[2] for i in store.images] == [b"fine"]
+    assert (
+        "skipped an image in message m1 for reader 11111111: "
+        "gmail attachment 403 insufficientPermissions: Google says no; message stored without it"
+    ) in caplog.text
+
+
+async def test_too_many_refusals_stop_the_reader_with_progress_kept() -> None:
+    store, mail = setup()
+    times = backlog(mail, 5)
+    mail.fail_on["get:m1"] = refused()
+    mail.fail_on["get:m3"] = refused()
+    stats = ReaderStats()
+    with pytest.raises(SkipLimitReached) as raised:
+        await sync_reader(
+            store.accounts[OWNER],
+            mail,
+            store,
+            make_settings(GMAIL_MAX_SKIPPED_ERRORS="1"),
+            now=lambda: NOW,
+            stats=stats,
+        )
+    assert "insufficientPermissions" in str(raised.value)
+    assert stats.skipped_errors == 1 and stats.stored == 2
+    assert store.accounts[OWNER].history_id == f"w:{times[2]}"

@@ -39,6 +39,7 @@ class GmailSettings:
     max_html_bytes: int
     max_image_bytes: int
     max_images_bytes_per_mail: int
+    max_skipped_errors: int = 20
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> GmailSettings:
@@ -54,6 +55,7 @@ class GmailSettings:
         lookback = _int(source, "GMAIL_LOOKBACK_DAYS", 30, 1, 365, bad)
         html = _int(source, "GMAIL_MAX_HTML_BYTES", 2 * MIB, 1024, 50 * MIB, bad)
         image = _int(source, "GMAIL_MAX_IMAGE_BYTES", 2 * MIB, 1024, 50 * MIB, bad)
+        skips = _int(source, "GMAIL_MAX_SKIPPED_ERRORS", 20, 1, 1000, bad)
         if bad or worker is None:
             raise SettingsError(sorted(set(bad)))
-        return cls(worker, messages, deadline, lookback, html, image, 5 * image)
+        return cls(worker, messages, deadline, lookback, html, image, 5 * image, skips)

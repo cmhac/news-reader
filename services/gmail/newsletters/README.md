@@ -26,7 +26,7 @@ The reader's `gmail_accounts.history_id` is the position. First run: the last 30
 
 ## Configuration (names only; set in Render's settings, never in the repo)
 
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` (worker-core); `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (the token exchange from spec 015); optional `GMAIL_MAX_MESSAGES_PER_READER` (150, at least 5), `GMAIL_RUN_DEADLINE_SECONDS` (480), `GMAIL_LOOKBACK_DAYS` (30), `GMAIL_MAX_HTML_BYTES` and `GMAIL_MAX_IMAGE_BYTES` (2 MiB).
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` (worker-core); `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (the token exchange from spec 015); optional `GMAIL_MAX_MESSAGES_PER_READER` (150, at least 5), `GMAIL_RUN_DEADLINE_SECONDS` (480), `GMAIL_LOOKBACK_DAYS` (30), `GMAIL_MAX_HTML_BYTES` and `GMAIL_MAX_IMAGE_BYTES` (2 MiB), `GMAIL_MAX_SKIPPED_ERRORS` (20, 1 to 1000: refused messages one reader may skip in a run before it stops).
 
 Exit codes: 0 pass completed (even if some readers failed; see the run log), 1 pass aborted, 2 invalid configuration or the token exchange is not installed (names only).
 
@@ -38,9 +38,20 @@ Schedule `*/10 * * * *`, command `uv run gmail-newsletters run`, same environmen
 
 When Google refuses a reader's stored credential, the reader's `needs_reconnect_since` is set and the reader is skipped until it is cleared by reconnecting (spec 015). Other readers are unaffected.
 
+## When Gmail refuses a request (spec 019)
+
+Every refusal keeps Google's own detail, as one line in the log and in `pipeline_errors`: `gmail <kind> <status> <reason>: <message>`, at most 500 characters, never tokens or mail content.
+
+- Rate or daily limits (403 `userRateLimitExceeded`, `rateLimitExceeded`, `dailyLimitExceeded`), 429, 5xx and network failures stop the reader for this run as `google_unavailable`. There is no retry; the next run continues.
+- 401 stops the reader as an `error` (recorded), without asking the reader to reconnect.
+- Any other refusal of one message or image skips it for good, counted as `skipped_errors`, with a log line `skipped message <id> for reader <short>: <detail>; reprocess_position=w:<ms>`. After `GMAIL_MAX_SKIPPED_ERRORS` skips the reader stops as an `error`.
+- A stop keeps progress: the position becomes `w:<received time of the last handled message>` and never moves backward. The reader's last sync time is left as it was, so an approved-sender backfill that did not run yet still runs on the next run. A refused image is skipped while its message is stored; a position reset does not bring the image back. The per-reader log line keeps the real counts.
+
+To reprocess a skipped message on dev, set that reader's `gmail_accounts.history_id` to the logged `reprocess_position` by hand (with Chris's go-ahead). The next run lists mail from that time again; items already stored are not duplicated.
+
 ## Position values
 
-`history_id` holds a Gmail history id (digits) or `w:<ms>` while working through a backlog.
+`history_id` holds a Gmail history id (digits) or `w:<ms>` while working through a backlog or after a stop.
 
 ## Token exchange wiring
 
