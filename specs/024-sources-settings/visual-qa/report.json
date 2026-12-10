@@ -1,6 +1,6 @@
 {
-  "hash": "9fcac3aa7d0bb3fd7d7137f8d9ec0e5657a5de053f24a36ff86dbc3d1bc292f0",
-  "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
+  "hash": "fdbd06c9e9eb28d9345763e68c283c2afcbe43f293cdfbe86b6b98ca57637d7f",
+  "commit": "1e6bd47fdbd254a33c889af356f9c5d64368a2f5",
   "modes": [
     "light",
     "dark",
@@ -15,6 +15,7 @@
     "Snug warnings explained, not fixed: spacing-anomaly on p.nr-page__intro and p.nr-text (title-to-intro and label-to-text gaps are the type rhythm shared with spec 023 screens), div.nr-outlet:first (the label above the first row), div.nr-actions on Settings, and the sidebar's Sign out pushed to the bottom (margin-top: auto, existing). Feed-item link warnings on /__ui pages predate this feature.",
     "Remove confirmation and the no-proof confirmation have no URL of their own; they are covered by unit tests and the Playwright test 'the administrator pauses and removes an account'.",
     "Could not verify: real Bluesky answers in the browser (Playwright stubs public.api.bsky.app; the client was checked against recorded answers and CORS was confirmed on Dec 10), the administrator check against the dev database (needs Chris's admins row after merge), and native shells.",
-    "Scripted recordings (8d88236): coordinator asked for interaction states; added ?demo=reader|unsaved sample variants and scripted clips for account health, Check handle, paused/Resume, outlet with no accounts, Remove dialog, add found/new outlet/no proof/errors, reader hidden outlet, mode-not-saved notice. Reviewed final frames in light/dark at 390 and 1280: all render with Kinds tokens, nothing clipped."
+    "Scripted recordings (8d88236): coordinator asked for interaction states; added ?demo=reader|unsaved sample variants and scripted clips for account health, Check handle, paused/Resume, outlet with no accounts, Remove dialog, add found/new outlet/no proof/errors, reader hidden outlet, mode-not-saved notice. Reviewed final frames in light/dark at 390 and 1280: all render with Kinds tokens, nothing clipped.",
+    "Merge of main (spec 026 landing page, c414cc7): no change to Sources or Settings markup; re-recorded all 66 clips and re-checked final frames (Check handle fixed result in e-ink at 390, Sources dark at 1280): unchanged, nothing clipped."
   ]
 }
