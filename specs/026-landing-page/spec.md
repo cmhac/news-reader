@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9)
 
 **UI impact**: significant
 
@@ -36,6 +36,17 @@ Facts the landing page states, all already true of the product:
 3. One list, newest first, with no ranking, scoring or personalization (constitution VIII).
 4. Stories open at the publisher, where the reader's own subscriptions and sign-ins apply; the app never stores article text and never bypasses a paywall (constitution VIII).
 5. Sign-in is with Google or with a one-time link sent by email (spec 015; email delivery through Resend since Dec 10).
+
+## Clarifications
+
+### Session 2026-12-10
+
+Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chris, Dec 9, 2026, 10:03 PM ET).
+
+- Q: How should the Google button look, given Google's Sign in with Google branding guidelines (checked Dec 10: the "G" must be the standard full-colour logo on a white background, never monochrome; text "Sign in with Google", "Sign up with Google" or "Continue with Google"; light, dark and neutral themes; Google Sans Medium 14/20)? → A: Follow Google's guidelines as the one exception to the design tokens: the light theme in light mode, the dark theme in dark mode, and the light theme with the colour "G" in e-ink. All other controls stay Kinds (FR-010).
+- Q: Where do the sign-in actions live? → A: On the landing page itself (Google and the email form), as one sign-in block reused on `/sign-in`, which stays the target of reader-only redirects and of the Google and email-link returns (FR-003, FR-019).
+- Q: What illustrates the landing page? → A: An example feed drawn with the real feed item shapes (a news card, a newsletter, a Bluesky post and one read item), with invented headlines from clearly fictional outlets that are not real brands, labelled as an example (FR-005).
+- Q: Does this feature restyle `/privacy` and fix its stale disconnect instruction? → A: Yes: restyle it and change only the sentence that says to disconnect Gmail on the sign-in page, which now says Settings. No other policy change (FR-022, FR-023).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -133,7 +144,7 @@ Anyone can open the privacy policy from the landing page and the sign-in page. I
 - **FR-002**: The landing page MUST show the app name, the headline "Your outlets and newsletters, newest first." and a short explanation of what the app does.
 - **FR-003**: The landing page MUST offer both ways to sign in (Google, and a one-time link by email) on the page itself, using the same sign-in block as `/sign-in` (FR-010 to FR-018).
 - **FR-004**: The landing page MUST explain, in a few short points, the facts listed under Background 1 to 4: news from outlets' official Bluesky accounts; newsletters from the reader's own Gmail, read-only, only approved senders stored; one newest-first list with no ranking; stories open at the publisher with the reader's own subscriptions.
-- **FR-005**: The landing page MUST show an example of the feed drawn with the design system's real feed item shapes (one news card, one newsletter, one Bluesky post, at least one unread and one read), using sample content that is labelled as an example, names no real outlet as the source of a made-up story, and loads no remote images.
+- **FR-005**: The landing page MUST show an example of the feed drawn with the design system's real feed item shapes (one news card, one newsletter, one Bluesky post, at least one unread and one read), using sample content that is labelled as an example, comes from clearly fictional outlets that are not real brands, and loads no remote images.
 - **FR-006**: At 1280×800 the headline, explanation, sign-in block and example feed MUST be visible without scrolling. At 390×844 the headline and the Google sign-in button MUST be visible without scrolling.
 - **FR-007**: A signed-in reader who opens `/` MUST be sent to `/feed` (replacing `/` in history). While the session is being checked, `/` MUST show only the plain background (no landing content).
 - **FR-008**: The page MUST have a document title and description naming the app, one level-one heading, and landmark regions (header, main, footer).
@@ -141,7 +152,7 @@ Anyone can open the privacy policy from the landing page and the sign-in page. I
 
 **Sign-in block (on `/` and `/sign-in`)**
 
-- **FR-010**: The primary action MUST be "Continue with Google". Pressing it MUST show a busy state ("Opening Google…"), ignore further presses while busy, and start Google sign-in.
+- **FR-010**: The primary action MUST be "Continue with Google", drawn as Google's branding guidelines require: the standard full-colour "G" on white, Google's light theme in light mode and in e-ink and its dark theme in dark mode, Google Sans text, kept at its proportions. It is the only control that does not use the design tokens. Pressing it MUST show a busy state ("Opening Google…"), ignore further presses while busy, and start Google sign-in.
 - **FR-011**: Next to the Google action there MUST be a short note explaining that Google may say the app is unverified, that this is because Google has not reviewed it yet, and how to continue.
 - **FR-012**: The secondary way MUST be an email field with the action "Email me a sign-in link". The field MUST be labelled, use the email keyboard and autofill, and check the address format before sending.
 - **FR-013**: While a link is being requested, the action MUST show "Sending…" and ignore further presses.
@@ -165,7 +176,7 @@ Anyone can open the privacy policy from the landing page and the sign-in page. I
 
 **All three pages**
 
-- **FR-025**: The pages MUST use only design-system tokens and components (spec 008): Literata headlines, Schibsted Grotesk text, the cobalt accent (never orange, coral or vermilion), true-black dark mode and pure black-and-white e-ink, following the device's light or dark setting unless a mode is chosen.
+- **FR-025**: Apart from the Google button (FR-010), the pages MUST use only design-system tokens and components (spec 008): Literata headlines, Schibsted Grotesk text, the cobalt accent (never orange, coral or vermilion), true-black dark mode and pure black-and-white e-ink, following the device's light or dark setting unless a mode is chosen.
 - **FR-026**: The pages MUST lay out without overflow, overlap or clipping at 390px and 1280px in all three modes, pass the accessibility checks with no violations, meet WCAG AA contrast, and keep all touch targets at least 44px.
 - **FR-027**: The pages MUST NOT use the generic toolbar or system-colour styles of the old bare pages; the bare styles are removed once no page uses them.
 - **FR-028**: The landing page, sign-in page and privacy policy MUST be in the layout, accessibility and recording checks, in all three modes at both widths.
