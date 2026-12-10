@@ -47,7 +47,15 @@ public class ArticleViewPlugin extends Plugin {
         backCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
+                // Back in the page while it can; then back in the app (to the feed). Capacitor's
+                // core has no back handling of its own without @capacitor/app.
+                WebView app = getBridge().getWebView();
                 if (view != null && view.canGoBack()) view.goBack();
+                else if (app.canGoBack()) app.goBack();
+                else {
+                    setEnabled(false);
+                    getActivity().getOnBackPressedDispatcher().onBackPressed();
+                }
             }
         };
         getActivity().getOnBackPressedDispatcher().addCallback(getActivity(), backCallback);
@@ -74,6 +82,7 @@ public class ArticleViewPlugin extends Plugin {
                 // params; the activity's content frame is a FrameLayout over everything.
                 content().addView(view, new FrameLayout.LayoutParams(0, 0));
                 place(call);
+                backCallback.setEnabled(true);
                 failed = false;
                 loading = true;
                 view.loadUrl(url);
@@ -255,7 +264,7 @@ public class ArticleViewPlugin extends Plugin {
 
     private void emit() {
         if (view == null) return;
-        backCallback.setEnabled(view.canGoBack());
+        backCallback.setEnabled(true);
         JSObject state = new JSObject();
         String url = view.getUrl();
         state.put("url", url == null ? "" : url);
