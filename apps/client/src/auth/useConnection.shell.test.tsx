@@ -52,6 +52,9 @@ function setup(exchangeError: Error | null = null) {
   const fake = fakeClient();
   const exchange = vi.fn(async () => ({ data: {}, error: exchangeError }));
   (fake.auth as unknown as Record<string, unknown>).exchangeCodeForSession = exchange;
+  (fake.auth as unknown as Record<string, unknown>).getSession = async () => ({
+    data: { session: null },
+  });
   fake.auth.signInWithOAuth.mockResolvedValue({ data: { url: 'https://google' }, error: null });
   fake.auth.linkIdentity.mockResolvedValue({ data: { url: 'https://google' }, error: null });
   const hook = renderHook(() => useConnection(fake.client));

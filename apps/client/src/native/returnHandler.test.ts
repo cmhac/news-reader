@@ -1,13 +1,18 @@
-import { AuthPKCECodeVerifierMissingError, AuthApiError } from '@supabase/supabase-js';
+import {
+  AuthApiError,
+  AuthPKCECodeVerifierMissingError,
+  AuthRetryableFetchError,
+} from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { createReturnHandler } from './returnHandler';
+import { createReturnHandler, NO_CONNECTION } from './returnHandler';
 
-const client = (error: Error | null = null) => {
+const client = (error: Error | null = null, session: unknown = null) => {
   const exchangeCodeForSession = vi.fn(async () => ({ data: {}, error }));
+  const getSession = vi.fn(async () => ({ data: { session } }));
   return {
     exchange: exchangeCodeForSession,
-    client: { auth: { exchangeCodeForSession } } as unknown as SupabaseClient,
+    client: { auth: { exchangeCodeForSession, getSession } } as unknown as SupabaseClient,
   };
 };
 
@@ -47,6 +52,22 @@ describe('finishReturn', () => {
       'not-connected',
     );
     expect(c.exchange).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when a repeated return fails after sign-in already finished', async () => {
+    const c = client(new AuthPKCECodeVerifierMissingError(), { user: {} });
+    expect(await createReturnHandler(c.client)({ search: '?code=abc', hash: '' })).toBeNull();
+  });
+
+  it('says there is no connection and lets the same link be tried again', async () => {
+    const c = client(new AuthRetryableFetchError('offline', 0));
+    const finish = createReturnHandler(c.client);
+    expect(await finish({ search: '?code=abc', hash: '' })).toEqual({
+      kind: 'not-connected',
+      reason: NO_CONNECTION,
+    });
+    await finish({ search: '?code=abc', hash: '' });
+    expect(c.exchange).toHaveBeenCalledTimes(2);
   });
 
   it('does nothing without a code or error', async () => {

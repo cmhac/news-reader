@@ -61,9 +61,9 @@ description: "Tasks for spec 028 native sign-in"
 
 ## Phase 6: Polish
 
-- [ ] T029 Visual QA (`visual-qa` skill), `pnpm gate qa-report --write` → `specs/028-native-sign-in/visual-qa/report.json`
-- [ ] T030 `pnpm record:ui` incl. the waiting-notice states; publish as artifact; PR comment; `pnpm record:link`
-- [ ] T031 Update `CLAUDE.md` Commands section with the app link check commands and quickstart pointer
+- [x] T029 Visual QA (`visual-qa` skill), `pnpm gate qa-report --write` → `specs/028-native-sign-in/visual-qa/report.json`
+- [x] T030 `pnpm record:ui` incl. the waiting-notice states; publish as artifact; PR comment; `pnpm record:link`
+- [x] T031 Update `CLAUDE.md` Commands section with the app link check commands and quickstart pointer
 - [ ] T032 Push, watch CI (incl. iOS on the `ios` label) until CI summary passes; `/speckit-converge`
 
 ## Dependencies
@@ -78,3 +78,8 @@ Setup → Foundational → US1 → US2 (uses return handling and return address)
 ## Implementation strategy
 
 MVP is US1 (email link on all shells). US2 adds Google. Ship both in this PR today.
+
+## Phase 7: Convergence
+
+- [x] T033 Ignore a repeated sign-in return that fails after the reader is already signed in (desktop reloads the page for a second tap, so the per-page dedupe does not see it), instead of showing a sign-in error, in `apps/client/src/native/returnHandler.ts` per FR-004 (partial)
+- [x] T034 Show "No connection. Check your internet, then try again." when the code exchange fails for lack of network, and let the same link be tried again, in `apps/client/src/native/returnHandler.ts` and `apps/client/src/auth/useConnection.ts` per spec Edge Cases (no network) (partial)
