@@ -1,6 +1,6 @@
 {
-  "hash": "0ff35a272b6f7d640ceaf9006ec967a4a196e5a971654869cb82167058f7dabb",
-  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "hash": "5224c4feb20410a40e0d81a17edffea618d01c959e5435a25895c1d2a69e02f8",
+  "commit": "bc8e5a975767403172fef2ff09161480be1be2aa",
   "modes": [
     "light",
     "dark",
@@ -16,6 +16,7 @@
     "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png).",
     "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page.",
     "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches.",
-    "CI round 2: the Android emulator smoke caught a crash when the plugin added its view to the web view's CoordinatorLayout with FrameLayout params; the view now joins the activity's content frame, positioned from both views' window locations. No change to what the web screens show; re-recorded at 9d912a4 and reviewed."
+    "CI round 2: the Android emulator smoke caught a crash when the plugin added its view to the web view's CoordinatorLayout with FrameLayout params; the view now joins the activity's content frame, positioned from both views' window locations. No change to what the web screens show; re-recorded at 9d912a4 and reviewed.",
+    "Merged PR 40's latest (main's spec 025 newsletter screens and Sources badge). Conflicts in AppShell (kept 025's badges and waiting context with 029's rule that letter and article frames hide the phone tabs), backend.ts (both demo imports) and app.css (both blocks). Client 371 unit tests pass; re-recorded at 74862f2 and reviewed: the article frame, phone tabs and did-not-load state are unchanged."
   ]
 }
