@@ -18,3 +18,4 @@ docs/setup/manual-setup.md
 services/source-admin/seed/sources.yaml
 apps/client/android
 apps/client/ios
+apps/desktop/release

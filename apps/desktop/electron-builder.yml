@@ -1,0 +1,45 @@
+# Spec 031: installable desktop builds for Chris's own Mac and PC (no store, no paid signing).
+# Version, build number, commit and file names come from the device-build workflow
+# (`pnpm gate device-build info`) as -c.* overrides; see specs/031-device-builds.
+appId: io.chrishacker.newsreader
+productName: News reader
+# Electron names the profile folder after productName; without it the folder would be "desktop".
+extraMetadata:
+  productName: News reader
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+# The client's web build, served by the shell over app:// (rules.ts webRoot: resources/web).
+extraResources:
+  - from: ../client/dist
+    to: web
+# The sign-in app link (spec 028): registered in Info.plist on macOS and the registry on Windows.
+protocols:
+  - name: News reader sign-in
+    schemes: [io.chrishacker.newsreader]
+mac:
+  target:
+    - target: dmg
+      arch: universal
+  category: public.app-category.news
+  # Ad-hoc signature: Apple silicon refuses unsigned code. Not notarized (phase 4).
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: News-reader-${version}-mac-universal.${ext}
+dmg:
+  writeUpdateInfo: false
+win:
+  target:
+    - target: nsis
+      arch: x64
+  artifactName: News-reader-${version}-windows-x64-setup.${ext}
+nsis:
+  # Per-user one-click install under %LOCALAPPDATA%\Programs, no administrator prompt.
+  oneClick: true
+  perMachine: false
+  differentialPackage: false
+linux:
+  target: dir
+publish: null

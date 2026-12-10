@@ -1,0 +1,321 @@
+# Spec 031: installable builds for Chris's own devices, with no app store. Runs on v* tags (one
+# GitHub Release with every file) and by hand (run artifacts only), never on pull requests.
+# Builds use the dev environment's settings until phase 4. The prod steps in release.yml are
+# separate and unchanged. Install steps: docs/setup/install-on-devices.md.
+name: Device builds
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: device-builds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Version and dev web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      tag: ${{ steps.info.outputs.tag }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+      build_number: ${{ steps.info.outputs.build_number }}
+      sha7: ${{ steps.info.outputs.sha7 }}
+      updatable: ${{ steps.info.outputs.updatable }}
+      file_mac: ${{ steps.info.outputs.file_mac }}
+      file_windows: ${{ steps.info.outputs.file_windows }}
+      file_android: ${{ steps.info.outputs.file_android }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Work out the version, build number and file names
+        id: info
+        env:
+          HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+        run: >-
+          pnpm gate device-build info --ref "$GITHUB_REF" --sha "$GITHUB_SHA"
+          --run "$GITHUB_RUN_NUMBER" --updatable "$HAS_KEY" --github-output
+      - name: Read the dev web settings
+        env:
+          SUPABASE_ACCESS_TOKEN_DEV: ${{ secrets.SUPABASE_ACCESS_TOKEN_DEV }}
+        run: pnpm gate device-build web-env --github-env
+      - name: Build the web app (dev settings, release mode)
+        env:
+          NR_RELEASE: '1'
+        run: pnpm native:web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: apps/client/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  android:
+    name: Android APK
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FILE_ANDROID: ${{ needs.prepare.outputs.file_android }}
+      VERSION_NAME: ${{ needs.prepare.outputs.version }} (${{ needs.prepare.outputs.sha7 }})
+      # Room for a test update build (code + 1) between two runs.
+      VERSION_CODE: ${{ needs.prepare.outputs.build_number }}0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          node-version: '24' # the Capacitor CLI needs Node 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: apps/client/dist
+      - name: Copy the web build into the Android project
+        env:
+          NR_RELEASE: '1'
+        run: pnpm --filter client exec cap sync android
+      - name: Get the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          key="$RUNNER_TEMP/release.p12"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+            pass="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD is not set: signing with a one-off key, so this APK cannot update an earlier one."
+            pass="$(openssl rand -hex 24)"
+            echo "::add-mask::$pass"
+            keytool -genkeypair -storetype PKCS12 -keystore "$key" -alias newsreader \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass "$pass" \
+              -dname "CN=News reader one-off build" >/dev/null 2>&1
+          fi
+          {
+            echo "NR_KEYSTORE_FILE=$key"
+            echo "NR_KEYSTORE_PASSWORD=$pass"
+          } >> "$GITHUB_ENV"
+      - name: Build the release APK and a test update (version code + 1)
+        working-directory: apps/client/android
+        run: |
+          NR_VERSION_CODE="$VERSION_CODE" NR_VERSION_NAME="$VERSION_NAME" ./gradlew assembleRelease --no-daemon
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/$FILE_ANDROID"
+          NR_VERSION_CODE="$((VERSION_CODE + 1))" NR_VERSION_NAME="$VERSION_NAME" ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/update.apk"
+          rm -f "$NR_KEYSTORE_FILE"
+      - name: Check the signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "$RUNNER_TEMP/out/$FILE_ANDROID" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+      # Phase 0 findings (spec 005): the emulator needs disk space and KVM access on this runner.
+      - name: Free disk space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, launch and update on an emulator
+        uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        timeout-minutes: 12
+        env:
+          NATIVE_SHOTS: ${{ github.workspace }}/native-shots
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disk-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash apps/client/native-tests/android-update.sh "$RUNNER_TEMP/out/$FILE_ANDROID" "$RUNNER_TEMP/update.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: ${{ runner.temp }}/out/${{ needs.prepare.outputs.file_android }}
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-check
+          path: native-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  mac:
+    name: Mac disk image and iOS device compile
+    needs: prepare
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      FILE_MAC: ${{ needs.prepare.outputs.file_mac }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+      SHA7: ${{ needs.prepare.outputs.sha7 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          node-version: '24' # the Capacitor CLI needs Node 24 (iOS sync)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: apps/client/dist
+      - name: Package the universal disk image (ad-hoc signed)
+        working-directory: apps/desktop
+        run: |
+          pnpm build
+          pnpm exec electron-builder --mac --publish never \
+            -c.extraMetadata.version="$VERSION" -c.extraMetadata.nrCommit="$SHA7" \
+            -c.buildVersion="$BUILD_NUMBER" -c.mac.artifactName="$FILE_MAC"
+      - name: Check the signature and the bundled web build
+        working-directory: apps/desktop/release/mac-universal
+        run: |
+          app="News reader.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign.txt"
+          grep -q 'Signature=adhoc' "$RUNNER_TEMP/codesign.txt"
+          test -f "$app/Contents/Resources/web/index.html"
+          archs=$(lipo -archs "$app/Contents/MacOS/News reader")
+          echo "architectures: $archs"
+          grep -q x86_64 <<<"$archs" && grep -q arm64 <<<"$archs"
+          plutil -extract CFBundleURLTypes xml1 -o - "$app/Contents/Info.plist" | grep -q io.chrishacker.newsreader
+      - name: Launch the packaged app
+        working-directory: apps/desktop
+        env:
+          NR_PACKAGED_APP: ${{ github.workspace }}/apps/desktop/release/mac-universal/News reader.app/Contents/MacOS/News reader
+          NR_EXPECT_VERSION: ${{ needs.prepare.outputs.version }}
+          NR_SHOTS: ${{ github.workspace }}/native-shots
+        run: pnpm exec playwright test tests/packaged.spec.ts --trace off
+      - name: Compile the iOS app for a device (signing off)
+        env:
+          NR_WEB_PREBUILT: '1'
+        run: bash apps/client/native-tests/ios-device.sh --ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac
+          path: apps/desktop/release/${{ needs.prepare.outputs.file_mac }}
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-check
+          path: native-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  windows:
+    name: Windows installer
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      FILE_WINDOWS: ${{ needs.prepare.outputs.file_windows }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+      SHA7: ${{ needs.prepare.outputs.sha7 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: apps/client/dist
+      - name: Package the installer
+        working-directory: apps/desktop
+        run: |
+          pnpm build
+          pnpm exec electron-builder --win --publish never \
+            -c.extraMetadata.version="$VERSION" -c.extraMetadata.nrCommit="$SHA7" \
+            -c.buildVersion="$BUILD_NUMBER" -c.win.artifactName="$FILE_WINDOWS"
+      - name: Install silently, twice (the second run updates in place)
+        shell: pwsh
+        run: |
+          $installer = Join-Path "apps/desktop/release" $env:FILE_WINDOWS
+          foreach ($i in 1..2) {
+            $p = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "install $i exited with $($p.ExitCode)" }
+          }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'News reader.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'the installed News reader.exe was not found' }
+          if (-not (Test-Path (Join-Path $exe.DirectoryName 'resources\web\index.html'))) { throw 'the web build is not in the install' }
+          $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'News reader.lnk' | Select-Object -First 1
+          if (-not $link) { throw 'no Start menu shortcut' }
+          "NR_PACKAGED_APP=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Launch the installed app
+        working-directory: apps/desktop
+        env:
+          NR_EXPECT_VERSION: ${{ needs.prepare.outputs.version }}
+          NR_SHOTS: ${{ github.workspace }}/native-shots
+        run: pnpm exec playwright test tests/packaged.spec.ts --trace off
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: apps/desktop/release/${{ needs.prepare.outputs.file_windows }}
+          if-no-files-found: error
+          retention-days: 14
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-check
+          path: native-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: Release page and summary
+    needs: [prepare, android, mac, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+      UPDATABLE: ${{ needs.prepare.outputs.updatable }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{android,mac,windows}'
+          path: ${{ runner.temp }}/files
+          merge-multiple: true
+      - name: Write the notes and the run summary
+        run: |
+          pnpm --silent gate device-build notes --ref "$GITHUB_REF" --sha "$GITHUB_SHA" \
+            --run "$GITHUB_RUN_NUMBER" --updatable "$UPDATABLE" --repo "$GITHUB_REPOSITORY" \
+            > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          ls -l "$RUNNER_TEMP/files"
+          test "$(ls "$RUNNER_TEMP/files" | wc -l)" -eq 3
+      - name: Publish the release (tags only)
+        if: needs.prepare.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = 'true' ]; then flags+=(--prerelease); fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP"/files/* --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP"/files/* --title "News reader $VERSION" \
+              --notes-file "$RUNNER_TEMP/notes.md" --verify-tag "${flags[@]}"
+          fi
+          echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
