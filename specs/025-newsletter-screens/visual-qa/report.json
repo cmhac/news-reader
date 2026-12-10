@@ -1,0 +1,27 @@
+{
+  "hash": "9a8f0a3c6a62d40a3cf7cd671ca313b65166251cfc87af91bbc0285e9170329d",
+  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /settings/senders (Waiting, Approved, Rejected groups, Reject all waiting dialog, reject-approved deletion dialog, Undo and error messages, loading, error, not connected, Google stopped the connection), /settings (senders row, disconnect confirm), the nav badge on tabs and sidebar, and the newsletter image prompt (hidden, loaded, always) on /feed/letter/demo-letter-1 and -2, in light, dark and e-ink at 390 and 1280 px, against the Design canvas https://claude.ai/artifact/V4xXWsHDmyzZKivS86ZDWU and specs/025-newsletter-screens/design/png. Snug: no errors. axe: senders.spec.ts covers every state in three modes at both widths, plus a11y.spec.ts and auth-pages.spec.ts; all Playwright suites pass. No console errors from the app (one 404 was the dev server favicon).",
+    "Fixed: nav badge controls used an aria-label that did not contain their visible text (axe label-content-name-mismatch on Settings). The count now comes from visually hidden text, name 'Settings 12 senders waiting'. Covered by every axe check.",
+    "Fixed: the Settings senders row was a link with an aria-label that did not match its visible text (same axe rule); the row now reads its own text, 'Newsletter senders 12 waiting'.",
+    "Fixed: the Settings senders row stuck out past the page edge on a phone (width 100% plus padding and border); box-sizing border-box. Regression test in tests/ui/senders.spec.ts.",
+    "Fixed: the Settings senders row looked like underlined links; it is now the bordered box of the mockup.",
+    "Fixed: long reason chips ('Newsletter address') wrapped inside their own border on a phone; chips no longer wrap. Regression test in tests/ui/senders.spec.ts.",
+    "Changed from the mockup on purpose: long sender addresses wrap instead of ending in an ellipsis on a phone, so the full address is always readable and Snug reports no clipping.",
+    "Snug warnings explained: sibling-overlap svg.nr-icon on every app page is the count badge placed over the Settings tab icon, as designed in the mockup; spacing-anomaly on #nr-senders-panel and .nr-segments is the tab bar sitting flush on the list (mockup); the other warnings (sidebar extra gap, feed thumbnails cropped by object-fit, duplicate demo links) predate this feature.",
+    "Could not verify: real Gmail data on dev (demo and stubbed data only), real remote newsletter images from senders' servers on the deployed https site (mixed-content upgrade), native webviews.",
+    "Convergence (T038): added a test-only check that after Load images only image requests leave the frame; no screen changed, the review above still holds.",
+    "Fixed (coordinator visual QA, Dec 10): a loaded colour picture showed in colour in e-ink (letter 2 at 1280). In e-ink the frame now draws pictures with filter: grayscale(1). Regression test in tests/ui/letter.spec.ts; checked in the new e-ink clips.",
+    "Dec 10 (Chris moved senders from Settings to Sources): reviewed /sources (Newsletters section now opens with the Newsletter senders row and waiting badge), /sources/senders (back link Sources), /settings (Gmail only, no senders row) and the badge on the Sources tab and sidebar item, light, dark and e-ink at 390 and 1280, against the updated mockups. Fix: the row first kept the bordered box it had in Settings, unlike the mockup and the other rows; it is now a plain row with a semibold name (app.css .nr-linkrow). The row-width regression test now runs on /sources. Snug: no errors. New warnings explained: a.nr-row.nr-linkrow 7-8px gap below the Newsletters heading matches the first outlet row under Outlets (same heading margin); svg.nr-icon overlap at 390 is the tab badge sitting on the Sources icon corner by design (same as the earlier Settings badge).",
+    "After merging main (landing page PR 39): re-checked /sources, /sources/senders and /settings at 390 in light and e-ink; no change from the reviewed screens. The landing and sign-in pages belong to spec 026.",
+    "Re-checked after merging main with spec 024 (PR 37): Sources now shows Outlets with hide switches and a Request an outlet link, then Newsletters with the Newsletter senders row first (count badge, waiting, chevron), at 390 and 1280 in light, dark and e-ink. Main's Switch has no visible label, so approved sender cards now show the text Always load images beside it (aria-hidden; the switch keeps its own accessible name). Settings now shows Account, Display and Gmail; the Gmail section keeps connect and disconnect with no senders row.",
+    "Coordinator QA (Dec 10): approved senders showed a false '0 stored newsletters' before the counts loaded. Fixed: the row reads 'Counting stored newsletters\u2026' until the count arrives, the reject confirm omits the number while unknown, and the result says the stored newsletters were deleted. Unit tests cover all three. The light frame on reload in the dark and e-ink list-states clips comes from index.html's pre-app ground following the device scheme rather than ?mode= (main's file, spec 026); flagged to the coordinator as a follow-up.",
+    "CI race fixed in tests only (f25484b): 024's navigation test matched the Sources button by exact name, which fails once the waiting-senders badge loads. No screen changed; recordings re-made for the new head."
+  ]
+}

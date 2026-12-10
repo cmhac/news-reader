@@ -86,7 +86,7 @@ export class FeedError extends Error {
 
 const isNetwork = (message: string) => /fetch|network|load failed/i.test(message);
 
-function check<T>(result: { data: T; error: { message: string } | null }): T {
+export function check<T>(result: { data: T; error: { message: string } | null }): T {
   if (result.error) throw new FeedError(result.error.message, isNetwork(result.error.message));
   return result.data;
 }
@@ -101,6 +101,20 @@ interface CountRow {
   hidden?: boolean;
 }
 
+const toThrow = (error: unknown): never => {
+  const message = error instanceof Error ? error.message : String(error);
+  throw error instanceof FeedError ? error : new FeedError(message, isNetwork(message));
+};
+
+/** Runs one request and turns any failure into a FeedError (offline when the network failed). */
+export const run = async <T>(work: () => Promise<T>): Promise<T> => {
+  try {
+    return await work();
+  } catch (error) {
+    return toThrow(error);
+  }
+};
+
 /** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
 export function supabaseFeedApi(client: SupabaseClient): FeedApi {
   const match = (filter: Filter): Record<string, string | boolean> => {
@@ -108,17 +122,6 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     if (filter.kind === 'sender') return { sender_id: filter.id };
     // The whole feed leaves out outlets the reader hid; one outlet's feed shows it anyway.
     return { hidden: false };
-  };
-  const toThrow = (error: unknown): never => {
-    const message = error instanceof Error ? error.message : String(error);
-    throw error instanceof FeedError ? error : new FeedError(message, isNetwork(message));
-  };
-  const run = async <T>(work: () => Promise<T>): Promise<T> => {
-    try {
-      return await work();
-    } catch (error) {
-      return toThrow(error);
-    }
   };
 
   return {

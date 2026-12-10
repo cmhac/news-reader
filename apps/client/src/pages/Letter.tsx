@@ -1,14 +1,18 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { EmptyState, WebViewFrame } from '@news-reader/ui';
+import { EmptyState, WebViewFrame, type ImagePromptState } from '@news-reader/ui';
 import { useEffect, useMemo, useState } from 'react';
 import type { FeedApi } from '../data/feedApi';
-import { frameMode, sanitizeNewsletter } from '../feed/newsletterHtml';
+import type { NewsletterApi, Sender } from '../data/sendersApi';
+import { frameMode, prepareNewsletter } from '../feed/newsletterHtml';
+import { preloadImages } from '../feed/preloadImages';
+import { senderName } from '../senders/labels';
 import { shareItem } from '../feed/share';
 import { FeedSkeleton } from './FeedStates';
 
 export interface LetterProps {
   id: string;
   api: FeedApi;
+  senders: NewsletterApi;
   /** The entry when it is in the loaded list; otherwise it is fetched. */
   entry: FeedEntry | undefined;
   wide: boolean;
@@ -25,15 +29,26 @@ const LONG_DATE = new Intl.DateTimeFormat('en-US', {
 /** In-page back and forward stay disabled: links in a newsletter leave in a new tab. */
 const noop = Function.prototype as () => void;
 
+/** Images for this opening: hidden, loaded once, or loaded because the sender is set to always. */
+type Images = 'hide' | 'once' | 'always';
+
+export const IMAGES_NOT_SAVED =
+  'That setting was not saved. Try again; images load for this newsletter only.';
+
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
-export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps) {
+export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: LetterProps) {
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
   const [html, setHtml] = useState<string | null | undefined>(undefined);
   const [reload, setReload] = useState(0);
   const [localRead, setLocalRead] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [senderRow, setSenderRow] = useState<Sender | null>(null);
+  const [images, setImages] = useState<Images>('hide');
+  const [failed, setFailed] = useState<Set<string> | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
+  const senderId = shown?.sender_id ?? null;
 
   // Opened by its address (not from the list): load the entry and mark it read.
   useEffect(() => {
@@ -62,10 +77,68 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
     };
   }, [api, id, reload]);
 
-  const clean = useMemo(
-    () => (html ? sanitizeNewsletter(html, { mode: frameMode(document.documentElement) }) : null),
-    [html],
+  // The sender's setting decides whether images load at once.
+  useEffect(() => {
+    if (!senderId) return;
+    let live = true;
+    senders.sender(senderId).then(
+      (row) => {
+        if (!live || !row) return;
+        setSenderRow(row);
+        if (row.always_load_remote_images) setImages('always');
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [senders, senderId]);
+
+  const mode = images === 'hide' ? 'hide' : 'load';
+  const prepared = useMemo(
+    () =>
+      html
+        ? prepareNewsletter(html, {
+            mode: frameMode(document.documentElement),
+            images: mode === 'load' && failed ? 'load' : 'hide',
+            failed: failed ?? undefined,
+          })
+        : null,
+    [html, mode, failed],
   );
+  const urls = prepared?.imageUrls.join('\n') ?? '';
+
+  // Check each picture before the frame shows it, so a broken one shows its alt text instead.
+  useEffect(() => {
+    if (mode !== 'load' || !urls) return;
+    let live = true;
+    void preloadImages(urls.split('\n')).then((bad) => live && setFailed(bad));
+    return () => {
+      live = false;
+    };
+  }, [mode, urls]);
+
+  const clean = prepared?.html ?? null;
+  const always = (row: Sender, on: boolean) => {
+    setImageError(null);
+    setFailed(on ? failed : null);
+    setImages(on ? 'always' : 'hide');
+    senders.setAlwaysLoad(row.id, on).then(
+      () => setSenderRow({ ...row, always_load_remote_images: on }),
+      () => {
+        setImages(on ? 'once' : 'hide');
+        setImageError(IMAGES_NOT_SAVED);
+      },
+    );
+  };
+  const promptState: ImagePromptState =
+    !prepared || prepared.hiddenImages === 0
+      ? 'hidden'
+      : images === 'always'
+        ? 'always'
+        : images === 'once'
+          ? 'loaded'
+          : 'prompting';
   const read = shown ? shown.is_read : localRead;
   const sender = shown?.source_name ?? 'Newsletter';
   const subject = shown?.item.title ?? 'Newsletter';
@@ -112,6 +185,11 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
 
   return (
     <section className="nr-letter" aria-label={`Newsletter from ${sender}`}>
+      {imageError ? (
+        <p role="alert" className="nr-message nr-letter__alert">
+          {imageError}
+        </p>
+      ) : null}
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
@@ -138,7 +216,16 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
             (done) => setNotice(done === 'copied' ? 'Link copied.' : null),
           )
         }
-        imagePrompt={{ state: 'notice' }}
+        imagePrompt={{
+          state: promptState,
+          sender: senderRow ? senderName(senderRow) : sender,
+          onLoadImages: () => {
+            setImageError(null);
+            setImages('once');
+          },
+          onAlwaysForSender: senderRow ? () => always(senderRow, true) : undefined,
+          onStop: senderRow ? () => always(senderRow, false) : undefined,
+        }}
       >
         {content}
       </WebViewFrame>

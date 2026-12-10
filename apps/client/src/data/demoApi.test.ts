@@ -1,6 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import { demoFeedApi } from './demoApi';
+import { demoFeedApi, demoNewsletterApi } from './demoApi';
+import { DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
@@ -71,5 +72,55 @@ describe('demo feed', () => {
 
   it('defaults to the current time', async () => {
     expect((await demoFeedApi().page({ kind: 'all' })).entries.length).toBe(PAGE_SIZE);
+  });
+});
+
+describe('demo senders', () => {
+  const now = new Date('2026-12-10T19:00:00Z');
+
+  it('has waiting senders of every kind, two approved feed senders and one rejected', async () => {
+    const api = demoNewsletterApi(now);
+    const rows = await api.list();
+    const waiting = rows.filter((r) => r.status === 'pending');
+    expect(waiting).toHaveLength(12);
+    expect(new Set(waiting.map((r) => r.detected_as))).toEqual(
+      new Set(['substack', 'beehiiv', 'address', 'keyword', 'other']),
+    );
+    expect(rows.filter((r) => r.status === 'approved').map((r) => r.id)).toEqual(
+      DEMO_SENDERS.map((s) => s.id),
+    );
+    expect(await api.waitingCount()).toBe(12);
+    expect((await api.sender(DEMO_SENDERS[1].id))?.always_load_remote_images).toBe(true);
+    expect(await api.sender('nobody')).toBeNull();
+  });
+
+  it('decides, rejects all waiting, and drops a rejected sender’s letters from the feed', async () => {
+    const feed = demoFeedApi(now);
+    const api = demoNewsletterApi(now, feed);
+    const before = await api.storedCounts([DEMO_SENDERS[0].id, 'none']);
+    expect(before[DEMO_SENDERS[0].id]).toBeGreaterThan(0);
+    expect(before.none).toBe(0);
+
+    await api.decide(['demo-waiting-1'], 'approved');
+    expect((await api.sender('demo-waiting-1'))?.status).toBe('approved');
+    expect(await api.rejectAllWaiting(['demo-waiting-1', 'demo-waiting-2'])).toEqual([
+      'demo-waiting-2',
+    ]);
+    expect(await api.waitingCount()).toBe(10);
+
+    await api.decide([DEMO_SENDERS[0].id], 'rejected');
+    await api.decide([DEMO_SENDERS[0].id], 'rejected');
+    expect((await api.storedCounts([DEMO_SENDERS[0].id]))[DEMO_SENDERS[0].id]).toBe(0);
+    const page = await feed.page({ kind: 'all' });
+    expect(page.entries.some((e) => e.sender_id === DEMO_SENDERS[0].id)).toBe(false);
+
+    await api.setAlwaysLoad(DEMO_SENDERS[1].id, false);
+    await api.setAlwaysLoad('nobody', true);
+    expect((await api.sender(DEMO_SENDERS[1].id))?.always_load_remote_images).toBe(false);
+  });
+
+  it('builds its own feed when none is given', async () => {
+    const api = demoNewsletterApi();
+    expect(await api.waitingCount()).toBe(12);
   });
 });

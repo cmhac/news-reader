@@ -1,13 +1,17 @@
 import { Button } from '@news-reader/ui';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Confirm } from '../senders/Confirm';
 import type { ConnectionState } from '../auth/useConnection';
 import { AFTER_SIGN_IN } from '../shell/AppContext';
 
 const since = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-/** Gmail: connect, reconnect, disconnect. Owned by the newsletter screens (spec 025). */
+/** The Gmail section of Settings: connect, reconnect, disconnect. */
 export function SettingsGmail({ reader }: { reader: ConnectionState }) {
   const { connection } = reader;
+  const [asking, setAsking] = useState(false);
   // Google sends the reader back to the sign-in page; come back here afterwards.
   const connect = () => {
     sessionStorage.setItem(AFTER_SIGN_IN, '/settings');
@@ -33,8 +37,23 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
                 Connect Gmail
               </Button>
             ) : null}
-            <Button onClick={reader.disconnect}>Disconnect Gmail</Button>
+            <Button onClick={() => setAsking(true)}>Disconnect Gmail</Button>
           </div>
+          {asking
+            ? createPortal(
+                <Confirm
+                  title="Disconnect Gmail?"
+                  body="The app stops reading your Gmail and deletes your stored newsletters and your sender list. Your Gmail itself is not touched."
+                  confirm="Disconnect"
+                  onConfirm={() => {
+                    setAsking(false);
+                    reader.disconnect();
+                  }}
+                  onCancel={() => setAsking(false)}
+                />,
+                document.querySelector('.nr-screen') ?? document.body,
+              )
+            : null}
         </>
       ) : (
         <>

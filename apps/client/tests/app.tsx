@@ -5,9 +5,10 @@ import { vi } from 'vitest';
 import type { ConnectionState } from '../src/auth/useConnection';
 import type { Directory } from '../src/data/bluesky';
 import type { CatalogueApi } from '../src/data/catalogueApi';
-import { demoFeedApi } from '../src/data/demoApi';
+import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
 import { demoCatalogueApi, demoDirectory, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
+import type { NewsletterApi } from '../src/data/sendersApi';
 import type { SettingsApi } from '../src/data/settingsApi';
 import type { DisplayState } from '../src/settings/useDisplayMode';
 import { AppStateProvider } from '../src/shell/AppContext';
@@ -40,6 +41,7 @@ export interface Setup {
   path: string;
   routes: ReactNode;
   feed?: FeedApi;
+  senders?: NewsletterApi;
   reader?: ConnectionState;
   demo?: boolean;
   catalogue?: CatalogueApi;
@@ -57,6 +59,7 @@ export function renderAt({
   path,
   routes,
   feed = demoFeedApi(NOW),
+  senders = demoNewsletterApi(NOW),
   reader: r = reader(),
   demo = false,
   catalogue = demoCatalogueApi(NOW, new Set()),
@@ -68,6 +71,7 @@ export function renderAt({
   const value = {
     kind: 'ready' as const,
     feed,
+    senders,
     catalogue,
     settings,
     directory,
@@ -84,7 +88,7 @@ export function renderAt({
       </MemoryRouter>
     </AppStateProvider>,
   );
-  return { ...utils, feed, catalogue, settings, reader: r, display: d };
+  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d };
 }
 
 export const where = () => document.querySelector('[data-testid="where"]')?.textContent;
