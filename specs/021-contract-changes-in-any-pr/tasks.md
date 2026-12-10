@@ -102,7 +102,7 @@ description: "Task list for spec 021 contract changes in any pull request"
 ## Phase 7: Polish & cross-cutting
 
 - [X] T030 Run quickstart.md steps 1 to 8 and record the results in specs/021-contract-changes-in-any-pr/quickstart-results.md
-- [ ] T031 Push (with the Supabase stack running for the database job), watch the PR's checks with the `watch-ci` skill until "CI summary" passes, and confirm the summary's contract notice lists exactly packages/contracts/tests/db-match.test.ts (the only contract-path file this PR changes)
+- [X] T031 Push (with the Supabase stack running for the database job), watch the PR's checks with the `watch-ci` skill until "CI summary" passes, and confirm the summary's contract notice lists exactly packages/contracts/tests/db-match.test.ts (the only contract-path file this PR changes)
 - [X] T032 Update the PR 34 description: skills run, what changed, the new checks, and the reconciliation note for PR 32
 
 ---
