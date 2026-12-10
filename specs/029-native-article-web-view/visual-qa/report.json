@@ -1,5 +1,5 @@
 {
-  "hash": "80d9d1816a9428dd97e8ade96494e09fb5d68d51403120390dac9a2413838635",
+  "hash": "6bebf1f82fc07720da1624850d65f967802562e302951aaabaea0c17af1289c6",
   "commit": "71c8e2fc56f7d00b0628fcaf7b086b3c5f2e88db",
   "modes": [
     "light",
@@ -18,6 +18,7 @@
     "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches.",
     "CI round 2: the Android emulator smoke caught a crash when the plugin added its view to the web view's CoordinatorLayout with FrameLayout params; the view now joins the activity's content frame, positioned from both views' window locations. No change to what the web screens show; re-recorded at 9d912a4 and reviewed.",
     "Merged PR 40's latest (main's spec 025 newsletter screens and Sources badge). Conflicts in AppShell (kept 025's badges and waiting context with 029's rule that letter and article frames hide the phone tabs), backend.ts (both demo imports) and app.css (both blocks). Client 371 unit tests pass; re-recorded at 74862f2 and reviewed: the article frame, phone tabs and did-not-load state are unchanged.",
-    "PR 40 merged into main; PR 42 now targets main. Report rewritten against main (same frontend files as reviewed at 74862f2; the merge of main changed no files)."
+    "PR 40 merged into main; PR 42 now targets main. Report rewritten against main (same frontend files as reviewed at 74862f2; the merge of main changed no files).",
+    "Converge commit 134a2bc: Android hardware back now returns to the feed when the page has no history, and the Android smoke checks a publisher cookie survives an app restart. No visible change; re-recorded at 134a2bc (24 clips) and reviewed: matches the previous recording."
   ]
 }

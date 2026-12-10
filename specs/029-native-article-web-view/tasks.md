@@ -81,7 +81,7 @@ description: "Task list for spec 029 native article web view"
 - [x] T029 Visual QA (visual-qa skill): `pnpm gate snug`, screenshots vs `design/png`, fix findings with regression tests, `pnpm gate qa-report --write`, fill in `specs/029-native-article-web-view/visual-qa/report.json`
 - [x] T030 [P] `record:ui` clips for the frame states; publish the recording artifact, PR comment, `pnpm record:link`
 - [x] T031 [P] Update `CLAUDE.md` (Commands: the article smoke test and `NR_ARTICLE_TEST_ORIGIN`), `specs/027-native-shells/quickstart.md` is not touched; add `specs/029-native-article-web-view/quickstart.md` results
-- [ ] T032 Push, add the `ios` label, watch CI (watch-ci skill) until CI summary passes, including the iOS job; fix failures
+- [x] T032 Push, add the `ios` label, watch CI (watch-ci skill) until CI summary passes, including the iOS job; fix failures
 - [x] T033 `/speckit-converge` and implement any new tasks
 
 ## Dependencies & execution order
