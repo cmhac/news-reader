@@ -2,12 +2,13 @@
 
 import importlib
 import logging
+from datetime import datetime, tzinfo
 from typing import Any
 
 import httpx
 import pytest
-from bsky_fakes import SECRET, FakeResolver, World, account, settings
-from news_reader_news_bluesky import cli
+from bsky_fakes import NOW, SECRET, FakeResolver, World, account, settings
+from news_reader_news_bluesky import cli, ingest
 from news_reader_news_bluesky.api import BlueskyClient
 from news_reader_news_bluesky.ingest import Options
 from news_reader_news_bluesky.report import IngestReport
@@ -19,6 +20,19 @@ ENV = {
     "SUPABASE_SECRET_KEY": SECRET,
     "POLLER_CONTACT": "ops@reader.test",
 }
+
+
+class _FrozenDatetime(datetime):
+    """The fixtures' posts are dated relative to the fixed NOW, so the CLI's pass runs at NOW."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> "_FrozenDatetime":
+        return cls.fromtimestamp(NOW.timestamp(), tz)
+
+
+@pytest.fixture(autouse=True)
+def _frozen_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ingest, "datetime", _FrozenDatetime)
 
 
 def main(world: World, *argv: str, env: dict[str, str] | None = None) -> int:
