@@ -53,3 +53,13 @@ Run by `/speckit-analyze` over spec.md, plan.md, tasks.md and data-model.md. Rea
 - U1: data-model.md states the slug rule; T005 tests a clash.
 - U2: T018 names the outlet "Paused" label.
 - F1: T009 cites data-model.md `reader_settings.theme`.
+
+## Re-run after the Dec 10 update (/speckit-analyze)
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| U1 | Inconsistency | LOW | tasks.md T014–T017 | Done tasks for the withdrawn story 1 stay marked [X] | Keep as history; T039–T041 remove the code |
+| U2 | Coverage | — | FR-023–FR-029, SC-007 | All covered: T042–T047 (server rules in T043/T044, screens in T046, end-to-end in T047) | None |
+| U3 | Coverage | — | data-model.md `OutletRequest.*` | Every constrained field cited in T042, limits re-tested in T043 | None |
+
+No constitution conflicts; contract change stays in this PR (spec 021). 0 critical, 0 high. Proceed to implement.

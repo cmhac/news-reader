@@ -11,7 +11,7 @@ description: "Task list for spec 024 sources and settings"
 
 **Tests**: Required by the constitution (VI): every group writes its tests first, then the code.
 
-**Organization**: Tasks are grouped by user story (US1 to US6 in spec.md).
+**Organization**: Tasks are grouped by user story (US1 to US7 in spec.md). Phases 10 and 11 come from the Dec 10 spec update (Chris: no in-app Add account; outlet requests, US7); T001 to T038 were done before it.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -105,6 +105,35 @@ description: "Task list for spec 024 sources and settings"
 - [X] T037 Push, watch CI to green (`watch-ci` skill); quickstart steps 1 to 3 recorded in `quickstart.md`
 - [X] T038 `/speckit-converge` and implement every convergence task; mark PR 37 ready; tell the coordinator Chris must insert his `admins` row on dev after merge (quickstart prerequisites)
 
+## Phase 10: Withdraw in-app Add account (spec update Dec 10, FR-007 to FR-009 withdrawn)
+
+**Goal**: No way to add an outlet or account in the app, for anyone; Check handle, health, pause, resume and remove stay.
+
+**Independent Test**: As the administrator, Sources has no "Add account" and `/sources/add` shows the Sources list; `admin_add_account` does not exist in the database.
+
+- [ ] T039 Tests first: drop the add cases from `supabase/tests/database/17_sources_settings.test.sql` and assert `admin_add_account` does not exist; remove the add tests from `apps/client/src/pages/sources/Sources.admin.test.tsx`, `apps/client/tests/ui/sources-settings.spec.ts` and `apps/client/src/data/catalogueApi.test.ts`, and add an assertion that the administrator sees no "Add account"
+- [ ] T040 Remove `admin_add_account` from `supabase/migrations/20261210150000_sources_settings.sql`; remove `addAccount` from `apps/client/src/data/catalogueApi.ts`, `demoCatalogue.ts` and `apps/client/tests/support-supabase.ts`; delete `apps/client/src/pages/sources/AddAccount.tsx` and its route handling and header button in `apps/client/src/pages/Sources.tsx` and `sources.css`; keep `directory.lookUp` (Check handle)
+- [ ] T041 Replace `/sources/add` with `/sources/request` in `KEY_ROUTES` (`tooling/src/routes.ts`, `tooling/tests/routes.test.ts`); replace the `/sources/add?rec=*` scripts in `tooling/src/recording-scripts.ts` (and its test) with request scripts (T047)
+
+## Phase 11: User Story 7 - Reader requests an outlet (P2)
+
+**Goal**: Readers request missing outlets and see the status; the administrator answers them on Sources.
+
+**Independent Test**: As a reader, request houstonchronicle.com → Waiting; repeat → "already asked"; `latimes.com` → "already in the list". As the administrator, the Requests section lists it with the reader's email → Added → the reader sees Added.
+
+- [ ] T042 [US7] Contract: `packages/contracts/schemas/outlet-request.schema.json` for data-model.md `outlet_requests` (fields `OutletRequest.id`, `.owner_id`, `.name`, `.website`, `.domain`, `.note`, `.status`, `.created_at`, `.answered_at` as defined there), valid and invalid fixtures and `fixtures/manifest.json` entries, `pnpm gate contracts --write` (VERSION stays 4.0.0, unreleased)
+- [ ] T043 [US7] pgTAP first in `supabase/tests/database/17_sources_settings.test.sql`: `request_outlet` stores for the caller; refuses a listed domain (names the outlet), a repeat waiting domain, an 11th waiting request and bad input (data-model.md `OutletRequest.name`, `.website`, `.note` limits); readers see only their own rows and cannot insert, update or delete directly; non-admins get `42501` from `admin_outlet_requests` and `admin_answer_outlet_requests`; the admin sees emails and answering a domain answers every waiting request for it
+- [ ] T044 [US7] Migration: `outlet_requests` table, partial unique index, RLS select policy, `request_outlet`, `admin_outlet_requests`, `admin_answer_outlet_requests` in `supabase/migrations/20261210150000_sources_settings.sql`
+- [ ] T045 [P] [US7] Unit tests first, then `apps/client/src/data/outletRequest.ts` (bare-domain normalization matching the SQL, form checks) and the request methods in `catalogueApi.ts` (`requestOutlet`, `myRequests`, `adminRequests`, `answerRequests`, error codes to plain words), with demo versions in `demoCatalogue.ts` and stubs in `apps/client/tests/support-supabase.ts`
+- [ ] T046 [US7] Unit tests first, then `apps/client/src/pages/sources/RequestOutlet.tsx` at `/sources/request` (form, sent message, errors, keeps text on failure, Your requests with Waiting/Added/Not added) and `AdminRequests.tsx` (Requests section above the outlets, grouped by domain, Added / Not added) wired into `Sources.tsx`, plus the "Request an outlet" link after the outlets for everyone
+- [ ] T047 [US7] Playwright UI and e2e tests in `apps/client/tests/ui/sources-settings.spec.ts` and `tests/e2e/sources-settings.spec.ts` (request flow with axe in three modes at 390 and 1280; server refusal shown); recording scripts for the form, Your requests in each status and the admin Requests section in `tooling/src/recording-scripts.ts`
+
+## Phase 12: Polish for the update
+
+- [ ] T048 `visual-qa` on Sources, Request an outlet and the admin Requests section in three modes and two widths against `design/png`; Snug, axe, coverage; refresh `visual-qa/report.json`
+- [ ] T049 Record and publish (scripted clips), comment on PR 37, `pnpm record:link`; push and watch CI to green; update quickstart results
+- [ ] T050 `/speckit-analyze` and `/speckit-converge` for the update; implement any convergence tasks; mark PR 37 ready and message the coordinator with the recordings link and head SHA
+
 ---
 
 ## Dependencies & Execution Order
@@ -113,6 +142,7 @@ description: "Task list for spec 024 sources and settings"
 - US1 and US2 both depend on T008, T010, T011; US2's OutletRow is used by US1's success state, so do US2's T018–T019 before T015's expand-on-success (or stub it).
 - US6 depends on US1/US2 components. US3 and US4 are independent of Sources. US5 depends on T006 and OutletRow.
 - Polish after all stories.
+- Dec 10 update: Phase 10 (T039–T041) first, then US7 (T042 contract → T043 tests → T044 migration → T045 data → T046 screens → T047 end-to-end), then Phase 12.
 
 ## Parallel Examples
 

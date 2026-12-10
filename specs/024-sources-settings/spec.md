@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9). Updated Dec 10, 2026 from Chris's mockup comments (outlet requests, story 7); the update awaits approval.
+**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9). Updated Dec 10, 2026 from Chris's mockup comments and decision (outlet requests, story 7; no in-app Add account); update approved by the coordinator Dec 10, 12:03 PM ET.
 
 **UI impact**: significant
 
