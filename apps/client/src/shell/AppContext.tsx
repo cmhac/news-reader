@@ -1,19 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useConnection, type ConnectionState } from '../auth/useConnection';
-import type { Backend } from '../data/backend';
-import type { FeedApi } from '../data/feedApi';
-import type { NewsletterApi } from '../data/sendersApi';
+import type { Backend, Services } from '../data/backend';
+import { useDisplayMode, type DisplayState } from '../settings/useDisplayMode';
 
-export type AppState =
-  | {
-      kind: 'ready';
-      feed: FeedApi;
-      senders: NewsletterApi;
-      reader: ConnectionState;
-      demo: boolean;
-    }
-  | { kind: 'error'; message: string };
+export type ReadyState = Services & {
+  kind: 'ready';
+  reader: ConnectionState;
+  demo: boolean;
+  /** The signed-in reader may change the shared catalogue (the server checks again). */
+  admin: boolean;
+  display: DisplayState;
+};
+
+export type AppState = ReadyState | { kind: 'error'; message: string };
 
 const AppContext = createContext<AppState>({ kind: 'error', message: 'No backend' });
 
@@ -25,22 +25,58 @@ export const AppStateProvider = AppContext.Provider;
 /** Where to go after signing in: kept across the Google round trip. */
 export const AFTER_SIGN_IN = 'nr.afterSignIn';
 
+/** Asks the server once per signed-in reader whether they are an administrator. */
+export function useAdmin(services: Services, signedInAs: string | null): boolean {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    setAdmin(false);
+    if (!signedInAs) return;
+    let live = true;
+    services.catalogue.isAdmin().then(
+      (yes) => live && setAdmin(yes),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [services, signedInAs]);
+  return admin;
+}
+
+function Ready({
+  services,
+  reader,
+  demo,
+  children,
+}: {
+  services: Services;
+  reader: ConnectionState;
+  demo: boolean;
+  children: ReactNode;
+}) {
+  const admin = useAdmin(services, reader.signedInAs);
+  const display = useDisplayMode(services.settings, Boolean(reader.signedInAs));
+  return (
+    <AppContext.Provider value={{ kind: 'ready', ...services, reader, demo, admin, display }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
 function SupabaseApp({
   client,
-  feed,
-  senders,
+  services,
   children,
 }: {
   client: SupabaseClient;
-  feed: FeedApi;
-  senders: NewsletterApi;
+  services: Services;
   children: ReactNode;
 }) {
   const reader = useConnection(client);
   return (
-    <AppContext.Provider value={{ kind: 'ready', feed, senders, reader, demo: false }}>
+    <Ready services={services} reader={reader} demo={false}>
       {children}
-    </AppContext.Provider>
+    </Ready>
   );
 }
 
@@ -71,41 +107,39 @@ export function useDemoReader(): ConnectionState {
   };
 }
 
-function DemoApp({
-  feed,
-  senders,
-  children,
-}: {
-  feed: FeedApi;
-  senders: NewsletterApi;
-  children: ReactNode;
-}) {
+function DemoApp({ services, children }: { services: Services; children: ReactNode }) {
   const reader = useDemoReader();
   return (
-    <AppContext.Provider value={{ kind: 'ready', feed, senders, reader, demo: true }}>
+    <Ready services={services} reader={reader} demo>
       {children}
-    </AppContext.Provider>
+    </Ready>
   );
 }
+
+const servicesOf = (backend: Services): Services => ({
+  feed: backend.feed,
+  catalogue: backend.catalogue,
+  settings: backend.settings,
+  directory: backend.directory,
+  senders: backend.senders,
+});
 
 export function AppProvider({ backend, children }: { backend: Backend; children: ReactNode }) {
   const errorState = useMemo<AppState>(
     () => ({ kind: 'error', message: backend.kind === 'error' ? backend.message : '' }),
     [backend],
   );
-  if (backend.kind === 'supabase') {
+  const services = useMemo(
+    () => (backend.kind === 'error' ? null : servicesOf(backend)),
+    [backend],
+  );
+  if (backend.kind === 'supabase' && services) {
     return (
-      <SupabaseApp client={backend.client} feed={backend.feed} senders={backend.senders}>
+      <SupabaseApp client={backend.client} services={services}>
         {children}
       </SupabaseApp>
     );
   }
-  if (backend.kind === 'demo') {
-    return (
-      <DemoApp feed={backend.feed} senders={backend.senders}>
-        {children}
-      </DemoApp>
-    );
-  }
+  if (services) return <DemoApp services={services}>{children}</DemoApp>;
   return <AppContext.Provider value={errorState}>{children}</AppContext.Provider>;
 }

@@ -1,6 +1,9 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
 import { demoSenders } from '../src/data/demoApi';
+import type { Account } from '../src/data/catalogueApi';
+import { demoAccounts, demoRequests } from '../src/data/demoCatalogue';
+import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
 
@@ -31,6 +34,20 @@ export interface Stub {
   sendersStatus?: number;
   /** Every change sent to newsletter_senders: the query string and the body. */
   patches?: { query: string; body: unknown }[];
+  /** The reader is an administrator (spec 024). */
+  admin?: boolean;
+  /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
+  catalogueError?: { code: string; message: string };
+  /** Outlets this reader hid (spec 024). */
+  hidden?: string[];
+  /** The reader's saved theme (spec 024). */
+  theme?: string | null;
+  /** The administrator's accounts; defaults to the sample accounts. */
+  accounts?: Account[];
+  /** The reader's own outlet requests and other readers' waiting ones; default the samples. */
+  requests?: { mine: MyRequest[]; others: WaitingRequest[] };
+  /** Refuse the next outlet request with this PostgREST error (e.g. 23505 with a hint). */
+  requestError?: { code: string; message: string; hint?: string };
   /** Answer the email-link request with this status and error code (spec 026). */
   otp?: { status: number; code?: string };
   /** Delay before the email-link answer, in ms. */
@@ -108,6 +125,13 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
       return sendersRoute(route, url, state, json);
     }
+    const catalogue = catalogueRoute(
+      url,
+      request.method(),
+      request.postDataJSON.bind(request),
+      state,
+    );
+    if (catalogue) return catalogue(json, () => route.fulfill({ status: 204, headers: CORS }));
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
@@ -203,6 +227,7 @@ async function feedRoute(
         source_kind: 'outlet',
         unread: unread((r) => r.source_id === o.id),
         total: rows.filter((r) => r.source_id === o.id).length,
+        hidden: (state.hidden ?? []).includes(o.id),
       })),
       ...DEMO_SENDERS.map((s) => ({
         source_id: null,
@@ -211,6 +236,7 @@ async function feedRoute(
         source_kind: 'newsletter',
         unread: unread((r) => r.sender_id === s.id),
         total: rows.filter((r) => r.sender_id === s.id).length,
+        hidden: false,
       })),
     ]);
   }
@@ -296,4 +322,142 @@ async function sendersRoute(
     });
   }
   return json(200, found);
+}
+
+type Json = (status: number, body: unknown) => Promise<void>;
+
+/** Sources, settings and the administrator functions (spec 024), or null for other paths. */
+function catalogueRoute(
+  url: URL,
+  method: string,
+  body: () => unknown,
+  state: Stub,
+): ((json: Json, empty: () => Promise<void>) => Promise<void>) | null {
+  const path = url.pathname;
+  if (path === '/rest/v1/sources') {
+    return (json) =>
+      json(
+        200,
+        DEMO_OUTLETS.map((o) => ({ id: o.id, name: o.name, domain: o.host, active: true })),
+      );
+  }
+  if (path === '/rest/v1/rpc/is_admin') return (json) => json(200, state.admin ?? false);
+  const accounts = (state.accounts ??= demoAccounts(new Date()));
+  if (path === '/rest/v1/rpc/admin_accounts') {
+    return (json) =>
+      json(
+        200,
+        accounts.map((a) => ({
+          id: a.id,
+          source_id: a.sourceId,
+          source_name: a.sourceName,
+          source_domain: a.sourceDomain,
+          source_active: true,
+          did: a.did,
+          handle: a.handle,
+          active: a.active,
+          evidence: a.evidence,
+          checked_at: a.checkedAt,
+          last_success_at: a.lastSuccessAt,
+          last_item_at: a.lastItemAt,
+          consecutive_failures: a.consecutiveFailures,
+          handle_mismatch_since: a.handleMismatchSince,
+          item_count: a.itemCount,
+        })),
+      );
+  }
+  const requests = (state.requests ??= demoRequests(new Date()));
+  if (path === '/rest/v1/rpc/request_outlet') {
+    return (json) => {
+      if (state.requestError)
+        return json(409, { details: null, hint: null, ...state.requestError });
+      const args = body() as { p_name: string; p_website: string; p_note: string | null };
+      const id = `stub-request-${requests.mine.length + 1}`;
+      requests.mine.unshift({
+        id,
+        name: args.p_name,
+        website: args.p_website,
+        domain: args.p_website
+          .replace(/^https?:\/\//, '')
+          .replace(/^www\./, '')
+          .split('/')[0]!,
+        note: args.p_note,
+        status: 'waiting',
+        createdAt: new Date().toISOString(),
+        answeredAt: null,
+      });
+      return json(200, id);
+    };
+  }
+  if (path === '/rest/v1/outlet_requests') {
+    return (json) =>
+      json(
+        200,
+        requests.mine.map((r) => ({
+          id: r.id,
+          name: r.name,
+          website: r.website,
+          domain: r.domain,
+          note: r.note,
+          status: r.status,
+          created_at: r.createdAt,
+          answered_at: r.answeredAt,
+        })),
+      );
+  }
+  if (path === '/rest/v1/rpc/admin_outlet_requests') {
+    return (json) =>
+      json(
+        200,
+        requests.others.map((r) => ({
+          id: r.id,
+          domain: r.domain,
+          name: r.name,
+          website: r.website,
+          note: r.note,
+          owner_email: r.email,
+          created_at: r.createdAt,
+        })),
+      );
+  }
+  if (path === '/rest/v1/rpc/admin_answer_outlet_requests') {
+    return (json) => {
+      const { p_domain } = body() as { p_domain: string };
+      const before = requests.others.length;
+      requests.others = requests.others.filter((r) => r.domain !== p_domain);
+      return json(200, before - requests.others.length);
+    };
+  }
+  if (path.startsWith('/rest/v1/rpc/admin_')) {
+    return (json) => {
+      if (state.catalogueError) {
+        return json(403, { ...state.catalogueError, details: null, hint: null });
+      }
+      const args = body() as { p_id?: string; p_active?: boolean };
+      const at = accounts.findIndex((a) => a.id === args.p_id);
+      if (path.endsWith('set_account_active') && at >= 0) accounts[at]!.active = !!args.p_active;
+      if (path.endsWith('remove_account') && at >= 0) accounts.splice(at, 1);
+      return json(200, null);
+    };
+  }
+  if (path === '/rest/v1/reader_hidden_sources') {
+    return (json, empty) => {
+      const hidden = (state.hidden ??= []);
+      if (method === 'DELETE') {
+        const id = eq(url, 'source_id');
+        state.hidden = hidden.filter((h) => h !== id);
+        return empty();
+      }
+      hidden.push((body() as { source_id: string }).source_id);
+      return json(201, []);
+    };
+  }
+  if (path === '/rest/v1/reader_settings') {
+    return (json) => {
+      if (method === 'GET') return json(200, state.theme ? [{ theme: state.theme }] : []);
+      state.theme = (body() as { theme: string }).theme;
+      return json(201, []);
+    };
+  }
+  return null;
 }

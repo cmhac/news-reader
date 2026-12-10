@@ -3,10 +3,6 @@ import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from './demoData';
 import { PAGE_SIZE, type FeedApi, type Filter, type SourceCount } from './feedApi';
 import type { NewsletterApi, Sender, SenderStatus } from './sendersApi';
 
-const matches = (entry: FeedEntry, filter: Filter) =>
-  filter.kind === 'all' ||
-  (filter.kind === 'source' ? entry.source_id === filter.id : entry.sender_id === filter.id);
-
 const newestFirst = (a: FeedEntry, b: FeedEntry) =>
   b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id);
 
@@ -19,7 +15,10 @@ export type DemoFeedApi = FeedApi & {
   letterCounts(): Record<string, number>;
 };
 
-export function demoFeedApi(now: Date = new Date()): DemoFeedApi {
+export function demoFeedApi(
+  now: Date = new Date(),
+  hidden: ReadonlySet<string> = new Set(),
+): DemoFeedApi {
   const { entries, bodies } = demoEntries(now);
   const rows = entries.sort(newestFirst);
   const find = (id: string) => rows.find((r) => r.id === id);
@@ -27,7 +26,15 @@ export function demoFeedApi(now: Date = new Date()): DemoFeedApi {
     entry.is_read = read;
     entry.read_at = read ? new Date().toISOString() : null;
   };
-  const copy = (entry: FeedEntry): FeedEntry => ({ ...entry });
+  const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
+  const copy = (entry: FeedEntry): FeedEntry => ({ ...entry, hidden: isHidden(entry) });
+  // The whole feed leaves out hidden outlets; one outlet's feed shows it anyway.
+  const matches = (entry: FeedEntry, filter: Filter) =>
+    filter.kind === 'all'
+      ? !isHidden(entry)
+      : filter.kind === 'source'
+        ? entry.source_id === filter.id
+        : entry.sender_id === filter.id;
 
   return {
     add(entry) {
@@ -68,6 +75,7 @@ export function demoFeedApi(now: Date = new Date()): DemoFeedApi {
         kind: 'outlet',
         unread: unread((r) => r.source_id === o.id),
         total: total((r) => r.source_id === o.id),
+        hidden: hidden.has(o.id),
       }));
       const senders: SourceCount[] = DEMO_SENDERS.map((s) => ({
         key: `sender:${s.id}`,
@@ -76,6 +84,7 @@ export function demoFeedApi(now: Date = new Date()): DemoFeedApi {
         kind: 'newsletter',
         unread: unread((r) => r.sender_id === s.id),
         total: total((r) => r.sender_id === s.id),
+        hidden: false,
       }));
       return [...outlets, ...senders];
     },

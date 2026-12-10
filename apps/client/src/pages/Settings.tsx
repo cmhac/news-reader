@@ -1,8 +1,10 @@
-import { Button } from '@news-reader/ui';
 import { useApp } from '../shell/AppContext';
+import { SettingsAccount } from './settings/SettingsAccount';
+import { SettingsDisplay } from './settings/SettingsDisplay';
+import './settings/settings.css';
 import { SettingsGmail } from './SettingsGmail';
 
-/** Account and Gmail: sign out, connect, reconnect, disconnect. */
+/** Account, display mode and Gmail. */
 export function Settings() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -17,9 +19,8 @@ export function Settings() {
               {reader.message}
             </p>
           ) : null}
-          <h2 className="nr-label">Account</h2>
-          <p className="nr-text">Signed in as {reader.signedInAs}.</p>
-          <Button onClick={reader.signOut}>Sign out</Button>
+          <SettingsAccount settings={app.settings} reader={reader} />
+          <SettingsDisplay display={app.display} />
           <SettingsGmail reader={reader} />
         </div>
       </main>

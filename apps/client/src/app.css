@@ -583,7 +583,16 @@ body,
 
 .nr-sender__setting {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-3);
   margin-top: var(--nr-space-2);
+}
+
+.nr-sender__setting-text {
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-small) / 1.35 var(--nr-font-sans);
 }
 
 .nr-sender__name {

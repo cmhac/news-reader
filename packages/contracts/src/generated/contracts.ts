@@ -28,6 +28,7 @@ export interface ContractBundle {
 "account-evidence"?: AccountEvidence
 "account-run-status"?: AccountRunStatus
 "account-run"?: AccountRun
+admin?: Admin
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
@@ -45,6 +46,7 @@ item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-image"?: NewsletterImage
 "newsletter-sender"?: NewsletterSender
+"outlet-request"?: OutletRequest
 "pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
 platform?: Platform
@@ -52,6 +54,7 @@ platform?: Platform
 "raw-item-bluesky"?: RawItemBluesky
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
+"reader-hidden-source"?: ReaderHiddenSource
 "reader-item-state"?: ReaderItemState
 "reader-settings"?: ReaderSettings
 "reader-source"?: ReaderSource
@@ -93,6 +96,13 @@ unresolved_link?: number
 }
 latency_ms?: (number | null)
 error_message?: (string | null)
+}
+/**
+ * A reader allowed to change the shared catalogue (outlets and their Bluesky accounts). Rows are added by hand.
+ */
+export interface Admin {
+user_id: string
+created_at?: string
 }
 export interface BlueskyAccount {
 owner_id: string
@@ -144,6 +154,10 @@ source_name: string
  * Which kind of source the item comes from.
  */
 source_kind: ("outlet" | "newsletter" | "bluesky")
+/**
+ * True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts.
+ */
+hidden: boolean
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
@@ -294,6 +308,29 @@ decided_at?: (string | null)
 always_load_remote_images?: boolean
 }
 /**
+ * A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.
+ */
+export interface OutletRequest {
+id: string
+owner_id: string
+name: string
+/**
+ * What the reader typed.
+ */
+website: string
+/**
+ * The bare web domain of website: no scheme, www., port, path or trailing dot.
+ */
+domain: string
+note?: (string | null)
+status: ("waiting" | "added" | "not_added")
+created_at?: string
+/**
+ * Set when the administrator answers; null while waiting.
+ */
+answered_at?: (string | null)
+}
+/**
  * A post whose short link could not be resolved yet; retried for up to 24 hours.
  */
 export interface PendingPost {
@@ -346,6 +383,14 @@ image_url?: (string | null)
 published_at?: (string | null)
 sender_address: string
 html: string
+}
+/**
+ * An outlet a reader has hidden from their own feed. No row means shown.
+ */
+export interface ReaderHiddenSource {
+owner_id: string
+source_id: string
+created_at?: string
 }
 export interface ReaderItemState {
 owner_id: string

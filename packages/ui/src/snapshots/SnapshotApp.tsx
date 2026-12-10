@@ -7,6 +7,7 @@ import { ErrorState } from '../components/ErrorState/ErrorState';
 import { FeedItem } from '../components/FeedItem/FeedItem';
 import { NavSidebar } from '../components/NavSidebar/NavSidebar';
 import { NavTabs } from '../components/NavTabs/NavTabs';
+import { RadioRow } from '../components/RadioRow/RadioRow';
 import { SignInPanel } from '../components/SignInPanel/SignInPanel';
 import { SourceRow } from '../components/SourceRow/SourceRow';
 import { Switch } from '../components/Switch/Switch';
@@ -199,29 +200,23 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         <Section label="Bottom tabs (phone)">
           <NavTabs active="feed" onChange={noop} label="Main, tabs" />
         </Section>
-        <Section label="Bottom tabs with a count on Settings (phone)">
+        <Section label="Bottom tabs with a count on Sources (phone)">
           <NavTabs
-            active="settings"
+            active="sources"
             onChange={noop}
             label="Main, tabs with a count"
-            badges={{ settings: 92 }}
+            badges={{ sources: 92 }}
             badgeLabel={(_p, n) => `${n} senders waiting`}
           />
         </Section>
-        <Section label="Sidebar with a count on Settings (desktop)">
+        <Section label="Sidebar with a count on Sources (desktop)">
           <NavSidebar
             active="feed"
             onChange={noop}
             label="Main, sidebar with a count"
-            badges={{ settings: 120 }}
+            badges={{ sources: 120 }}
             badgeLabel={(_p, n) => `${n} senders waiting`}
           />
-        </Section>
-        <Section label="Switch, off and on">
-          <div className="nr-snap__padded">
-            <Switch checked={false} onChange={noop} label="Always load images" />
-            <Switch checked onChange={noop} label="Always load images" />
-          </div>
         </Section>
         <Section label="Sidebar with source filter (desktop)">
           <NavSidebar active="sources" onChange={noop} label="Main, sidebar">
@@ -240,6 +235,42 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         {sources.map((s) => (
           <SourceRow key={s.name} {...s} onToggle={noop} />
         ))}
+      </Section>
+    ),
+  },
+  switch: {
+    title: 'Switch',
+    body: () => (
+      <Section label="On, off, and disabled while saving" padded>
+        <Switch label="Show Chicago Tribune in your feed" checked onChange={noop} />
+        <Switch label="Show Tampa Bay Times in your feed" checked={false} onChange={noop} />
+        <Switch label="Show Newsday in your feed" checked disabled onChange={noop} />
+      </Section>
+    ),
+  },
+  'radio-row': {
+    title: 'Radio rows',
+    body: () => (
+      <Section label="Display mode" padded>
+        <div role="radiogroup" aria-label="Display mode">
+          <RadioRow
+            name="mode"
+            value="system"
+            checked={false}
+            onChange={noop}
+            title="Follow device"
+            description="Light or dark, as the device is set"
+          />
+          <RadioRow
+            name="mode"
+            value="light"
+            checked
+            onChange={noop}
+            title="Light"
+            description="Paper grey ground"
+          />
+          <RadioRow name="mode" value="eink" checked={false} onChange={noop} title="E-ink" />
+        </div>
       </Section>
     ),
   },

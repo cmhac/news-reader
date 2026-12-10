@@ -150,6 +150,33 @@ export const schemas = {
       }
     }
   },
+  "admin": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/admin.schema.json",
+    "title": "Admin",
+    "x-version": "1.0.0",
+    "description": "A reader allowed to change the shared catalogue (outlets and their Bluesky accounts). Rows are added by hand.",
+    "x-db": {
+      "table": "admins"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "user_id"
+    ],
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "bluesky-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/bluesky-account.schema.json",
@@ -338,7 +365,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "2.0.0",
+    "x-version": "3.0.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -350,7 +377,8 @@ export const schemas = {
       "source_id",
       "sender_id",
       "source_name",
-      "source_kind"
+      "source_kind",
+      "hidden"
     ],
     "additionalProperties": false,
     "properties": {
@@ -409,6 +437,10 @@ export const schemas = {
           "bluesky"
         ],
         "description": "Which kind of source the item comes from."
+      },
+      "hidden": {
+        "type": "boolean",
+        "description": "True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
       }
     }
   },
@@ -1226,6 +1258,84 @@ export const schemas = {
       }
     }
   },
+  "outlet-request": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/outlet-request.schema.json",
+    "title": "OutletRequest",
+    "x-version": "1.0.0",
+    "description": "A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.",
+    "x-db": {
+      "table": "outlet_requests"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "owner_id",
+      "name",
+      "website",
+      "domain",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "website": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "What the reader typed."
+      },
+      "domain": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+        "description": "The bare web domain of website: no scheme, www., port, path or trailing dot."
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 500
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "added",
+          "not_added"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "answered_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "Set when the administrator answers; null while waiting."
+      }
+    }
+  },
   "pending-post": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/pending-post.schema.json",
@@ -1566,6 +1676,38 @@ export const schemas = {
         "$ref": "raw-item-bluesky.schema.json"
       }
     ]
+  },
+  "reader-hidden-source": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-hidden-source.schema.json",
+    "title": "ReaderHiddenSource",
+    "x-version": "1.0.0",
+    "description": "An outlet a reader has hidden from their own feed. No row means shown.",
+    "x-db": {
+      "table": "reader_hidden_sources"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "source_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
   },
   "reader-item-state": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -248,6 +248,9 @@ function GroupPanel({
                 </Button>
               </div>
               <div className="nr-sender__setting" role="group" aria-label={senderName(s)}>
+                <span className="nr-sender__setting-text" aria-hidden="true">
+                  Always load images
+                </span>
                 <Switch
                   checked={s.always_load_remote_images}
                   label="Always load images"

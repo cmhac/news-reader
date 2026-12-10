@@ -6,6 +6,8 @@ const pages = [
   'web-view-frame',
   'nav',
   'source-row',
+  'switch',
+  'radio-row',
   'states',
   'feed',
   'sample-screen',

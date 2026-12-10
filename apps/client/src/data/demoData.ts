@@ -65,6 +65,7 @@ export function demoEntries(
         sender_id: sender.id,
         source_name: sender.name,
         source_kind: 'newsletter',
+        hidden: false,
         item: {
           id,
           platform: 'newsletter',
@@ -92,6 +93,7 @@ export function demoEntries(
       sender_id: null,
       source_name: outlet.name,
       source_kind: 'outlet',
+      hidden: false,
       item: {
         id,
         platform: 'news',

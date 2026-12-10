@@ -1,54 +1,60 @@
 .nr-switch {
   display: inline-flex;
   align-items: center;
-  gap: var(--nr-space-3);
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: var(--nr-target);
   min-height: var(--nr-target);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--nr-color-ink);
-  font: 400 var(--nr-text-small) / 1.35 var(--nr-font-sans);
-  text-align: start;
   cursor: pointer;
 }
 
 .nr-switch__track {
-  position: relative;
-  display: inline-block;
-  flex-shrink: 0;
-  width: calc(var(--nr-space-8) + var(--nr-space-3));
-  height: var(--nr-space-6);
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
-  border: var(--nr-border-width) solid var(--nr-color-ink2);
+  width: calc(var(--nr-icon) * 1.8);
+  height: var(--nr-icon);
+  padding: calc(var(--nr-border-width) * 2);
+  border: calc(var(--nr-border-width) * 2) solid var(--nr-color-meta);
+  border-radius: var(--nr-icon);
   background: transparent;
+  transition: background var(--nr-motion);
 }
 
 .nr-switch__knob {
-  position: absolute;
-  top: var(--nr-border-width);
-  inset-inline-start: var(--nr-border-width);
-  width: calc(var(--nr-space-6) - var(--nr-border-width) * 4);
-  height: calc(var(--nr-space-6) - var(--nr-border-width) * 4);
-  background: var(--nr-color-ink2);
-  transition: inset-inline-start var(--nr-motion);
+  width: calc(var(--nr-icon) - var(--nr-border-width) * 8);
+  height: calc(var(--nr-icon) - var(--nr-border-width) * 8);
+  border-radius: 50%;
+  background: var(--nr-color-meta);
+  transition: transform var(--nr-motion);
 }
 
-.nr-switch[aria-checked='true'] .nr-switch__track {
+.nr-switch--on .nr-switch__track {
   border-color: var(--nr-color-accent);
   background: var(--nr-color-accent);
 }
 
-.nr-switch[aria-checked='true'] .nr-switch__knob {
-  inset-inline-start: calc(100% - var(--nr-space-6) + var(--nr-border-width) * 3);
+.nr-switch--on .nr-switch__knob {
   background: var(--nr-color-ground);
+  transform: translateX(calc(var(--nr-icon) * 0.8));
+}
+
+[dir='rtl'] .nr-switch--on .nr-switch__knob {
+  transform: translateX(calc(var(--nr-icon) * -0.8));
 }
 
 .nr-switch:disabled {
   cursor: default;
-  opacity: 0.6;
+}
+
+.nr-switch:disabled .nr-switch__track {
+  border-style: dashed;
 }
 
 .nr-switch:focus-visible {
   outline: var(--nr-bar-width) solid var(--nr-color-accent);
-  outline-offset: var(--nr-border-width);
+  outline-offset: calc(var(--nr-border-width) * -2);
 }

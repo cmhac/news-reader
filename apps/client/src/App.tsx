@@ -43,7 +43,7 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
-            <Route path="/sources" element={reader(<Sources />)} />
+            <Route path="/sources/*" element={reader(<Sources />)} />
             <Route path="/settings" element={reader(<Settings />)} />
             <Route path="/sources/senders" element={reader(<Senders />)} />
             <Route path="/settings/senders" element={<OldSendersAddress />} />

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeClient, googleSession, type FakeClient } from '../../tests/fakes';
 import { App } from '../App';
-import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
+import { demoServices } from '../data/backend';
 import { AFTER_SIGN_IN } from '../shell/AppContext';
 
 // Sign-in and Gmail controls against a fake Supabase client, through the whole app.
@@ -23,16 +23,7 @@ beforeEach(() => {
 
 const start = (path = '/sign-in') => {
   window.history.replaceState({}, '', path);
-  return render(
-    <App
-      backend={{
-        kind: 'supabase',
-        client: fake.client,
-        feed: demoFeedApi(),
-        senders: demoNewsletterApi(),
-      }}
-    />,
-  );
+  return render(<App backend={{ kind: 'supabase', client: fake.client, ...demoServices() }} />);
 };
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
 const signal = async (event: string, session: ReturnType<typeof googleSession> | null) => {
@@ -72,7 +63,9 @@ describe('sign-in page', () => {
     expect(window.location.pathname).toBe('/feed');
     await toSettings();
     expect(screen.getByRole('status')).toHaveTextContent('Gmail connected: chris@gmail.com.');
-    expect(screen.getByText(/Signed in as chris@gmail.com/)).toBeInTheDocument();
+    expect(
+      screen.getByText('chris@gmail.com', { selector: '.nr-settings__email' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeInTheDocument();
     // The reconnect message and button show only after Google stops the connection.
     expect(screen.queryByRole('alert')).toBeNull();
@@ -148,7 +141,7 @@ describe('settings', () => {
       provider_refresh_token: null,
       user: { id: 'u', email: 'me@x.co' },
     } as never);
-    expect(screen.getByText(/Signed in as me@x.co/)).toBeInTheDocument();
+    expect(screen.getByText('me@x.co', { selector: '.nr-settings__email' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(fake.auth.linkIdentity).toHaveBeenCalled());
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/settings');

@@ -3,9 +3,14 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { ConnectionState } from '../src/auth/useConnection';
+import type { Directory } from '../src/data/bluesky';
+import type { CatalogueApi } from '../src/data/catalogueApi';
 import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
+import { demoCatalogueApi, demoDirectory, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
 import type { NewsletterApi } from '../src/data/sendersApi';
+import type { SettingsApi } from '../src/data/settingsApi';
+import type { DisplayState } from '../src/settings/useDisplayMode';
 import { AppStateProvider } from '../src/shell/AppContext';
 
 export const NOW = new Date('2026-12-10T19:00:00Z');
@@ -39,6 +44,15 @@ export interface Setup {
   senders?: NewsletterApi;
   reader?: ConnectionState;
   demo?: boolean;
+  catalogue?: CatalogueApi;
+  settings?: SettingsApi;
+  directory?: Directory;
+  admin?: boolean;
+  display?: DisplayState;
+}
+
+export function display(over: Partial<DisplayState> = {}): DisplayState {
+  return { theme: 'system', choose: vi.fn(), saveFailed: false, ...over };
 }
 
 export function renderAt({
@@ -48,16 +62,33 @@ export function renderAt({
   senders = demoNewsletterApi(NOW),
   reader: r = reader(),
   demo = false,
+  catalogue = demoCatalogueApi(NOW, new Set()),
+  settings = demoSettingsApi(),
+  directory = demoDirectory(),
+  admin = false,
+  display: d = display(),
 }: Setup) {
+  const value = {
+    kind: 'ready' as const,
+    feed,
+    senders,
+    catalogue,
+    settings,
+    directory,
+    reader: r,
+    demo,
+    admin,
+    display: d,
+  };
   const utils = render(
-    <AppStateProvider value={{ kind: 'ready', feed, senders, reader: r, demo }}>
+    <AppStateProvider value={value}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>{routes}</Routes>
         <Where />
       </MemoryRouter>
     </AppStateProvider>,
   );
-  return { ...utils, feed, senders, reader: r };
+  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d };
 }
 
 export const where = () => document.querySelector('[data-testid="where"]')?.textContent;

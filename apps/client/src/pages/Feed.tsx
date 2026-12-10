@@ -7,11 +7,19 @@ import { shareItem } from '../feed/share';
 import { useFeed } from '../feed/useFeed';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
-import { FeedEmpty, FeedFailed, FeedSkeleton, FilteredEmpty, OfflineNotice } from './FeedStates';
+import {
+  AllHidden,
+  FeedEmpty,
+  FeedFailed,
+  FeedSkeleton,
+  FilteredEmpty,
+  OfflineNotice,
+} from './FeedStates';
 import { ItemMenu } from './ItemMenu';
 import { Letter } from './Letter';
 import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
 import { SourceFilter } from './SourceFilter';
+import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
@@ -48,6 +56,9 @@ function FeedView() {
   const name =
     filter.kind === 'all' ? null : (feed.counts.find((c) => c.key === key)?.name ?? 'This source');
   const listHidden = Boolean(letterId) && !wide;
+  const outlets = feed.counts.filter((c) => c.kind === 'outlet');
+  const allHidden = outlets.length > 0 && outlets.every((c) => c.hidden);
+  const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
 
   // Back to Feed on a phone returns to the same place in the list.
   useEffect(() => {
@@ -131,6 +142,8 @@ function FeedView() {
   else if (feed.items.length === 0)
     body = name ? (
       <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
+    ) : allHidden ? (
+      <AllHidden onSources={() => navigate('/sources')} />
     ) : (
       <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
     );
@@ -197,6 +210,11 @@ function FeedView() {
           </button>
         </div>
       </header>
+      {hiddenHere ? (
+        <p className="nr-feed__note">
+          You hid {name} from your feed. Its items show only here; turn it back on in Sources.
+        </p>
+      ) : null}
       {feed.newCount > 0 ? (
         <button type="button" className="nr-pill" onClick={() => void showNew()}>
           ↑ {feed.newCount} new
@@ -229,7 +247,7 @@ function FeedView() {
         <SourceFilter
           filter={filter}
           counts={feed.counts}
-          total={feed.counts.reduce((n, c) => n + c.unread, 0)}
+          total={feed.counts.reduce((n, c) => n + (c.hidden ? 0 : c.unread), 0)}
           onChoose={choose}
           onClose={() => setFilterOpen(false)}
         />

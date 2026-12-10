@@ -3,7 +3,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeClient } from '../../tests/fakes';
 import { reader, renderAt, Where, where } from '../../tests/app';
-import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
+import { demoServices } from '../data/backend';
+import { demoNewsletterApi } from '../data/demoApi';
 import { setWide } from '../test-setup';
 import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
 import { AppShell } from './AppShell';
@@ -14,7 +15,7 @@ function Show() {
   return (
     <p>
       {app.kind === 'ready'
-        ? `${app.demo ? 'demo' : 'live'} ${app.reader.signedInAs ?? 'out'} ${app.reader.message ?? ''}`
+        ? `${app.demo ? 'demo' : 'live'} ${app.reader.signedInAs ?? 'out'} ${app.admin ? 'admin ' : ''}${app.reader.message ?? ''}`
         : `error ${app.message}`}
     </p>
   );
@@ -23,7 +24,7 @@ function Show() {
 describe('AppProvider', () => {
   it('gives the sample reader in demo mode, whose actions only leave a note', () => {
     render(
-      <AppProvider backend={{ kind: 'demo', feed: demoFeedApi(), senders: demoNewsletterApi() }}>
+      <AppProvider backend={{ kind: 'demo', ...demoServices() }}>
         <Show />
         <Act />
       </AppProvider>,
@@ -38,20 +39,34 @@ describe('AppProvider', () => {
   it('follows the Supabase session', async () => {
     const fake = fakeClient();
     render(
-      <AppProvider
-        backend={{
-          kind: 'supabase',
-          client: fake.client,
-          feed: demoFeedApi(),
-          senders: demoNewsletterApi(),
-        }}
-      >
+      <AppProvider backend={{ kind: 'supabase', client: fake.client, ...demoServices() }}>
         <Show />
       </AppProvider>,
     );
     await act(async () => fake.emit('INITIAL_SESSION', null));
     await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
     expect(screen.getByText(/^live out/)).toBeInTheDocument();
+  });
+
+  it('asks whether the signed-in sample reader is an administrator', async () => {
+    render(
+      <AppProvider backend={{ kind: 'demo', ...demoServices() }}>
+        <Show />
+      </AppProvider>,
+    );
+    expect(await screen.findByText(/^demo reader@example.com admin/)).toBeInTheDocument();
+  });
+
+  it('treats a failed administrator check as not an administrator', async () => {
+    const services = demoServices();
+    services.catalogue.isAdmin = () => Promise.reject(new Error('down'));
+    render(
+      <AppProvider backend={{ kind: 'demo', ...services }}>
+        <Show />
+      </AppProvider>,
+    );
+    await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+    expect(screen.getByText(/^demo reader@example.com$/)).toBeInTheDocument();
   });
 
   it('passes on a configuration error', () => {
@@ -191,7 +206,7 @@ describe('AppShell', () => {
 });
 
 describe('AppShell waiting badge', () => {
-  it('shows the waiting count on Settings, in the sidebar too, and names one sender', async () => {
+  it('shows the waiting count on Sources, in the sidebar too, and names one sender', async () => {
     const senders = demoNewsletterApi();
     const one = { ...senders, waitingCount: async () => 1 };
     renderAt({
