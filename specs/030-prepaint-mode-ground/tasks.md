@@ -45,8 +45,8 @@ None: no shared code changes.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T010 Run the visual-qa skill on the key routes in light, dark and e-ink, run `pnpm gate snug`, and write specs/030-prepaint-mode-ground/visual-qa/report.json with `pnpm gate qa-report --write`
-- [ ] T011 Record with `pnpm record:ui`, publish the recordings artifact, comment the link on the PR, and run `pnpm record:link`
+- [X] T010 Run the visual-qa skill on the key routes in light, dark and e-ink, run `pnpm gate snug`, and write specs/030-prepaint-mode-ground/visual-qa/report.json with `pnpm gate qa-report --write`
+- [X] T011 Record with `pnpm record:ui`, publish the recordings artifact, comment the link on the PR, and run `pnpm record:link`
 - [X] T012 Run quickstart.md steps 1-2 and confirm SC-002 (refused storage still loads) and SC-003 (no new request) in the Playwright test's request log
 
 ## Dependencies & Execution Order
