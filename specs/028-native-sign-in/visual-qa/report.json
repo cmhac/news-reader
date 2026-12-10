@@ -1,0 +1,16 @@
+{
+  "hash": "319bddce63d94589b77f1a8be6bbf8ebe68e5485f3c67597e3658dd3b996dd77",
+  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Changed screen: the sign-in block gains a 'browser' state for the native shells (Google button busy as 'Waiting for Google\u2026', a notice 'Continue in your browser\u2026' with a Cancel link). Browsers never show it. Reviewed on the /__ui/sign-in snapshot page (new state 'Waiting for the browser (app)') in light, dark and e-ink at 1280x800 and 390x844; no console errors.",
+    "Fixed during review: the notice text first used the dek size, larger than the existing return notice; it now uses the small notice size so both notices match. Cancel is a 44 px tall target in every mode and width (measured).",
+    "Desktop shell: screenshot of the sign-in page after an expired-link app link (desktop smoke test, apps/desktop/test-results/desktop-app-link.png) shows the existing 'That link is no longer valid.' notice in the Kinds layout; no other screen changed.",
+    "Snug: 0 errors; warnings are the pre-existing ones (duplicate 'Check your email' headings on the sign-in snapshot page, sample-screen spacing) also present on the base branch. axe runs in the Playwright suites on push.",
+    "Could not verify here: the waiting state inside a real phone shell with the Safari view / Custom Tab on top, and the iOS app link prompt; covered by the Android/iOS CI smoke screenshots and the manual quickstart."
+  ]
+}
