@@ -1,7 +1,8 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
 import type { Account } from '../src/data/catalogueApi';
-import { demoAccounts } from '../src/data/demoCatalogue';
+import { demoAccounts, demoRequests } from '../src/data/demoCatalogue';
+import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
@@ -35,6 +36,10 @@ export interface Stub {
   theme?: string | null;
   /** The administrator's accounts; defaults to the sample accounts. */
   accounts?: Account[];
+  /** The reader's own outlet requests and other readers' waiting ones; default the samples. */
+  requests?: { mine: MyRequest[]; others: WaitingRequest[] };
+  /** Refuse the next outlet request with this PostgREST error (e.g. 23505 with a hint). */
+  requestError?: { code: string; message: string; hint?: string };
   /** Answer the email-link request with this status and error code (spec 026). */
   otp?: { status: number; code?: string };
   /** Delay before the email-link answer, in ms. */
@@ -288,6 +293,68 @@ function catalogueRoute(
         })),
       );
   }
+  const requests = (state.requests ??= demoRequests(new Date()));
+  if (path === '/rest/v1/rpc/request_outlet') {
+    return (json) => {
+      if (state.requestError)
+        return json(409, { details: null, hint: null, ...state.requestError });
+      const args = body() as { p_name: string; p_website: string; p_note: string | null };
+      const id = `stub-request-${requests.mine.length + 1}`;
+      requests.mine.unshift({
+        id,
+        name: args.p_name,
+        website: args.p_website,
+        domain: args.p_website
+          .replace(/^https?:\/\//, '')
+          .replace(/^www\./, '')
+          .split('/')[0]!,
+        note: args.p_note,
+        status: 'waiting',
+        createdAt: new Date().toISOString(),
+        answeredAt: null,
+      });
+      return json(200, id);
+    };
+  }
+  if (path === '/rest/v1/outlet_requests') {
+    return (json) =>
+      json(
+        200,
+        requests.mine.map((r) => ({
+          id: r.id,
+          name: r.name,
+          website: r.website,
+          domain: r.domain,
+          note: r.note,
+          status: r.status,
+          created_at: r.createdAt,
+          answered_at: r.answeredAt,
+        })),
+      );
+  }
+  if (path === '/rest/v1/rpc/admin_outlet_requests') {
+    return (json) =>
+      json(
+        200,
+        requests.others.map((r) => ({
+          id: r.id,
+          domain: r.domain,
+          name: r.name,
+          website: r.website,
+          note: r.note,
+          owner_email: r.email,
+          created_at: r.createdAt,
+        })),
+      );
+  }
+  if (path === '/rest/v1/rpc/admin_answer_outlet_requests') {
+    return (json) => {
+      const { p_domain } = body() as { p_domain: string };
+      const before = requests.others.length;
+      requests.others = requests.others.filter((r) => r.domain !== p_domain);
+      return json(200, before - requests.others.length);
+    };
+  }
   if (path.startsWith('/rest/v1/rpc/admin_')) {
     return (json) => {
       if (state.catalogueError) {
@@ -297,7 +364,7 @@ function catalogueRoute(
       const at = accounts.findIndex((a) => a.id === args.p_id);
       if (path.endsWith('set_account_active') && at >= 0) accounts[at]!.active = !!args.p_active;
       if (path.endsWith('remove_account') && at >= 0) accounts.splice(at, 1);
-      return json(200, path.endsWith('add_account') ? 'stub-account' : null);
+      return json(200, null);
     };
   }
   if (path === '/rest/v1/reader_hidden_sources') {

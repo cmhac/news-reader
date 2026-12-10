@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { CatalogueError, explain, supabaseCatalogueApi } from './catalogueApi';
+import { CatalogueError, explain, explainRequest, supabaseCatalogueApi } from './catalogueApi';
 
 type Result = { data?: unknown; error?: { message: string; code?: string } | null };
 
@@ -72,6 +72,40 @@ describe('explain', () => {
   });
 });
 
+describe('explainRequest', () => {
+  it('says why a request was not sent', () => {
+    expect(explainRequest({ message: 'NetworkError when attempting to fetch' })).toBe(
+      'The request was not sent. Check your connection and try again; what you typed is kept.',
+    );
+    expect(
+      explainRequest({
+        code: '23505',
+        hint: 'listed',
+        message: 'Los Angeles Times is already in the list',
+      }),
+    ).toBe('Los Angeles Times is already in the list. Nothing was sent.');
+    expect(
+      explainRequest({
+        code: '23505',
+        hint: 'asked',
+        message: 'you already asked for latimes.com',
+      }),
+    ).toBe('You already asked for latimes.com. We’ll answer that one first.');
+    expect(explainRequest({ code: '54000', message: 'x' })).toBe(
+      'You have 10 requests waiting. Wait for an answer before asking for more.',
+    );
+    expect(explainRequest({ code: '22023', message: 'x' })).toBe(
+      'Type the outlet’s name and website, such as houstonchronicle.com.',
+    );
+    expect(explainRequest({ code: '42501', message: 'x' })).toBe(
+      'You are signed out. Sign in again.',
+    );
+    expect(explainRequest({ code: 'XX000', message: 'x' })).toBe(
+      'The request was not sent. Try again; what you typed is kept.',
+    );
+  });
+});
+
 describe('supabaseCatalogueApi', () => {
   it('asks whether the reader is an administrator', async () => {
     const { client, calls } = fakeClient([{ data: true }, { data: false }]);
@@ -107,45 +141,114 @@ describe('supabaseCatalogueApi', () => {
     ]);
   });
 
-  it('adds an account to an outlet or with a new outlet', async () => {
-    const { client, calls } = fakeClient([{ data: 'new-1' }, { data: 'new-2' }]);
+  it("sends an outlet request and reads the reader's own requests", async () => {
+    const { client, calls } = fakeClient([
+      { data: 'r1' },
+      { data: 'r2' },
+      {
+        data: [
+          {
+            id: 'r1',
+            name: 'Four Daily',
+            website: 'https://www.four.test/',
+            domain: 'four.test',
+            note: null,
+            status: 'added',
+            created_at: '2026-12-09T10:00:00Z',
+            answered_at: '2026-12-10T10:00:00Z',
+          },
+        ],
+      },
+    ]);
     const api = supabaseCatalogueApi(client);
-    const account = { did: 'did:plc:x', handle: 'x.one.test', evidence: 'domain_handle' as const };
-    expect(await api.addAccount({ sourceId: 's1' }, account)).toBe('new-1');
+    expect(await api.requestOutlet('Four Daily', 'four.test', 'please')).toBe('r1');
     expect(calls).toContainEqual([
       'rpc',
-      'admin_add_account',
-      {
-        p_source_id: 's1',
-        p_new_source: null,
-        p_did: 'did:plc:x',
-        p_handle: 'x.one.test',
-        p_evidence: 'domain_handle',
-      },
+      'request_outlet',
+      { p_name: 'Four Daily', p_website: 'four.test', p_note: 'please' },
     ]);
-    const newOutlet = {
-      name: 'Three',
-      domain: 'three.test',
-      homepageUrl: 'https://three.test/',
-      paywalled: true,
-    };
-    expect(await api.addAccount({ newOutlet }, account)).toBe('new-2');
+    expect(await api.requestOutlet('Five', 'five.test', '  ')).toBe('r2');
     expect(calls).toContainEqual([
       'rpc',
-      'admin_add_account',
+      'request_outlet',
+      { p_name: 'Five', p_website: 'five.test', p_note: null },
+    ]);
+    expect(await api.myRequests()).toEqual([
       {
-        p_source_id: null,
-        p_new_source: {
-          name: 'Three',
-          domain: 'three.test',
-          homepage_url: 'https://three.test/',
-          paywalled: true,
-        },
-        p_did: 'did:plc:x',
-        p_handle: 'x.one.test',
-        p_evidence: 'domain_handle',
+        id: 'r1',
+        name: 'Four Daily',
+        website: 'https://www.four.test/',
+        domain: 'four.test',
+        note: null,
+        status: 'added',
+        createdAt: '2026-12-09T10:00:00Z',
+        answeredAt: '2026-12-10T10:00:00Z',
       },
     ]);
+    expect(calls).toContainEqual(['from', 'outlet_requests']);
+    expect(calls).toContainEqual(['order', 'created_at', { ascending: false }]);
+  });
+
+  it('lists and answers waiting requests for the administrator', async () => {
+    const { client, calls } = fakeClient([
+      {
+        data: [
+          {
+            id: 'r1',
+            domain: 'four.test',
+            name: 'Four',
+            website: 'four.test',
+            note: 'hi',
+            owner_email: 'reader@example.test',
+            created_at: '2026-12-10T10:00:00Z',
+          },
+        ],
+      },
+      { data: 2 },
+    ]);
+    const api = supabaseCatalogueApi(client);
+    expect(await api.adminRequests()).toEqual([
+      {
+        id: 'r1',
+        domain: 'four.test',
+        name: 'Four',
+        website: 'four.test',
+        note: 'hi',
+        email: 'reader@example.test',
+        createdAt: '2026-12-10T10:00:00Z',
+      },
+    ]);
+    expect(await api.answerRequests('four.test', 'added')).toBe(2);
+    expect(calls).toContainEqual([
+      'rpc',
+      'admin_answer_outlet_requests',
+      { p_domain: 'four.test', p_status: 'added' },
+    ]);
+  });
+
+  it('turns a refused or failed request into plain words', async () => {
+    const { client } = fakeClient([
+      {
+        error: {
+          message: 'you already asked for four.test',
+          code: '23505',
+          hint: 'asked',
+        } as never,
+      },
+    ]);
+    await expect(
+      supabaseCatalogueApi(client).requestOutlet('Four', 'four.test', ''),
+    ).rejects.toThrow('You already asked for four.test. We’ll answer that one first.');
+    const thrower = {
+      rpc: () => Promise.reject(new TypeError('Failed to fetch')),
+    } as unknown as SupabaseClient;
+    await expect(
+      supabaseCatalogueApi(thrower).requestOutlet('Four', 'four.test', ''),
+    ).rejects.toThrow('The request was not sent. Check your connection');
+    const odd = { rpc: () => Promise.reject('boom') } as unknown as SupabaseClient;
+    await expect(supabaseCatalogueApi(odd).requestOutlet('Four', 'four.test', '')).rejects.toThrow(
+      'The request was not sent. Try again',
+    );
   });
 
   it('pauses, removes and stores a checked handle', async () => {

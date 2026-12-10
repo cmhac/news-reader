@@ -7,28 +7,6 @@ const axe = async (page: Page) => {
   expect(result.violations).toEqual([]);
 };
 
-/** Bluesky's public directory, answered from a table; nothing leaves the test. */
-async function stubBluesky(page: Page) {
-  await page.route('https://public.api.bsky.app/**', (route) => {
-    const url = new URL(route.request().url());
-    const value = [...url.searchParams.values()][0];
-    const known: Record<string, unknown> = {
-      'com.atproto.identity.resolveHandle:latimes.com': { did: 'did:plc:latimes' },
-      'app.bsky.actor.getProfile:did:plc:latimes': {
-        did: 'did:plc:latimes',
-        handle: 'latimes.com',
-        displayName: 'Los Angeles Times',
-      },
-    };
-    const body = known[`${url.pathname.replace('/xrpc/', '')}:${value}`];
-    return route.fulfill({
-      status: body ? 200 : 400,
-      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
-      body: JSON.stringify(body ?? { error: 'InvalidRequest' }),
-    });
-  });
-}
-
 for (const mode of ['light', 'dark', 'eink']) {
   test(`administrator Sources with account health (${mode})`, async ({ page }) => {
     await stubSupabase(page, { session: true, admin: true });
@@ -40,17 +18,34 @@ for (const mode of ['light', 'dark', 'eink']) {
     await axe(page);
   });
 
-  test(`add account sheet (${mode})`, async ({ page }) => {
-    await stubSupabase(page, { session: true, admin: true });
-    await stubBluesky(page);
-    await page.goto(`/sources/add?mode=${mode}`);
-    const dialog = page.getByRole('region', { name: 'Add account' });
-    await dialog.getByRole('textbox', { name: 'Bluesky handle' }).fill('latimes.com');
-    await dialog.getByRole('button', { name: 'Check' }).click();
-    await expect(dialog.getByText('Adds to: Los Angeles Times (matched by domain)')).toBeVisible();
+  test(`request an outlet (${mode})`, async ({ page }) => {
+    await stubSupabase(page, { session: true });
+    await page.goto(`/sources?mode=${mode}`);
+    await page.getByRole('button', { name: /^Request an outlet/ }).click();
+    const screen = page.getByRole('region', { name: 'Request an outlet' });
+    await expect(screen.getByRole('region', { name: 'Your requests' })).toContainText('Not added');
     await axe(page);
-    await dialog.getByRole('button', { name: 'Add account' }).click();
-    await expect(page.getByText('Added @latimes.com to Los Angeles Times.')).toBeVisible();
+    await screen.getByRole('textbox', { name: 'Outlet name' }).fill('Houston Chronicle');
+    await screen.getByRole('textbox', { name: 'Website' }).fill('houstonchronicle.com');
+    await screen.getByRole('textbox', { name: 'Note (optional)' }).fill('For Texas politics');
+    await screen.getByRole('button', { name: 'Send request' }).click();
+    await expect(page.getByText('Thanks. We’ll look at adding Houston Chronicle.')).toBeVisible();
+    await expect(screen.getByRole('listitem').first()).toContainText('Waiting');
+    await axe(page);
+  });
+
+  test(`administrator requests section (${mode})`, async ({ page }) => {
+    await stubSupabase(page, { session: true, admin: true });
+    await page.goto(`/sources?mode=${mode}`);
+    const section = page.getByRole('region', { name: 'Requests · 2 waiting' });
+    await expect(section.getByRole('group', { name: 'Request: Houston Chronicle' })).toBeVisible();
+    await axe(page);
+    await section
+      .getByRole('group', { name: 'Request: Axios Local' })
+      .getByRole('button', { name: 'Not added' })
+      .click();
+    await expect(page.getByText('axios.com: the request is marked Not added.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Requests · 1 waiting' })).toBeVisible();
   });
 
   test(`settings with display modes (${mode})`, async ({ page }) => {
@@ -109,31 +104,43 @@ test('account lines use proportional figures, so colons do not gap', async ({ pa
   expect(await line.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe('normal');
 });
 
-test('the add sheet keeps the reading width on desktop and paywall radios use the accent', async ({
+test('a refused request is explained and what was typed is kept', async ({ page }) => {
+  await stubSupabase(page, {
+    session: true,
+    requestError: {
+      code: '23505',
+      hint: 'listed',
+      message: 'Los Angeles Times is already in the list',
+    },
+  });
+  await page.goto('/sources/request');
+  await page.getByRole('textbox', { name: 'Outlet name' }).fill('LA Times');
+  await page.getByRole('textbox', { name: 'Website' }).fill('https://www.latimes.com/');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.getByRole('alert')).toContainText(
+    'Los Angeles Times is already in the list. Nothing was sent.',
+  );
+  await expect(page.getByRole('textbox', { name: 'Outlet name' })).toHaveValue('LA Times');
+  await page.getByRole('button', { name: 'Open Los Angeles Times' }).click();
+  await expect(page).toHaveURL(/\/feed\?source=demo-outlet-2$/);
+});
+
+test('the request screen keeps the reading width on desktop and fields have a visible border', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await stubSupabase(page, { session: true, admin: true });
-  await page.route('https://public.api.bsky.app/**', (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
-      body: JSON.stringify(
-        route.request().url().includes('resolveHandle')
-          ? { did: 'did:plc:hc' }
-          : { did: 'did:plc:hc', handle: 'houstonchronicle.com', displayName: 'Houston Chronicle' },
-      ),
-    }),
-  );
-  await page.goto('/sources/add?mode=eink');
-  // Its own screen, not a sheet over the list (Snug found the sheet overlapping the page).
-  await expect(page.getByRole('heading', { level: 1, name: 'Add account' })).toBeVisible();
+  await stubSupabase(page, { session: true });
+  await page.goto('/sources/request?mode=eink');
+  // Its own screen, not a sheet over the list (as the withdrawn add screen was).
+  await expect(page.getByRole('heading', { level: 1, name: 'Request an outlet' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Outlets' })).toHaveCount(0);
-  const field = page.getByRole('textbox', { name: 'Bluesky handle' });
-  await field.fill('houstonchronicle.com');
-  await page.getByRole('button', { name: 'Check' }).click();
-  await expect(page.getByRole('textbox', { name: 'Outlet name' })).toBeVisible();
+  const field = page.getByRole('textbox', { name: 'Website' });
   expect((await field.boundingBox())!.width).toBeLessThanOrEqual(640);
-  const radio = page.getByRole('radio', { name: 'No' });
-  expect(await radio.evaluate((el) => getComputedStyle(el).accentColor)).toBe('rgb(0, 0, 0)');
+  const style = await field.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { width: s.borderTopWidth, radius: s.borderTopLeftRadius, font: s.fontSize };
+  });
+  expect(style.width).not.toBe('0px');
+  expect(style.radius).toBe('0px');
+  expect(parseFloat(style.font)).toBeGreaterThanOrEqual(16);
 });

@@ -3,7 +3,7 @@ export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
   '/sources',
-  '/sources/add',
+  '/sources/request',
   '/settings',
   '/sign-in',
   '/',

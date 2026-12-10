@@ -7,14 +7,6 @@
   min-height: 0;
 }
 
-.nr-sources__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nr-space-2);
-}
-
 .nr-outlet {
   border-bottom: var(--nr-border-width) solid var(--nr-color-line);
 }
@@ -145,63 +137,157 @@
   font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
 }
 
-.nr-add .nr-input {
+.nr-request .nr-input {
   box-sizing: border-box;
   width: 100%;
+  min-height: calc(var(--nr-target) + var(--nr-space-1));
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-body) / 1.3 var(--nr-font-sans);
 }
 
-.nr-found {
-  box-sizing: border-box;
-  margin-top: var(--nr-space-3);
-  padding: var(--nr-space-3);
-  border: var(--nr-border-width) solid var(--nr-color-line);
+.nr-request .nr-request__note {
+  padding: var(--nr-space-2) var(--nr-space-3);
+  line-height: 1.4;
+  resize: vertical;
 }
 
-.nr-found p {
+.nr-request .nr-input:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-request__error {
   margin: 0;
+}
+
+.nr-request__error + .nr-button {
+  margin-top: var(--nr-space-2);
+}
+
+.nr-request__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-request__mine {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
+  min-height: var(--nr-target);
+  padding: var(--nr-space-1) 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-request__what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nr-request__name {
+  font: 500 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-request__meta {
+  color: var(--nr-color-meta);
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
   overflow-wrap: anywhere;
 }
 
-.nr-found .nr-found__name {
-  font: 600 var(--nr-text-small) / 1.35 var(--nr-font-sans);
+.nr-request__status {
+  flex-shrink: 0;
+  font: 600 var(--nr-text-label) / 1 var(--nr-font-sans);
 }
 
-.nr-found__handle,
-.nr-found__target {
+.nr-request__status--quiet {
   color: var(--nr-color-meta);
 }
 
-.nr-found .nr-found__proof {
-  margin-top: var(--nr-space-1);
-  font-weight: 600;
-}
-
-.nr-found__proof--none::before {
-  content: '✗ ';
-}
-
-.nr-newoutlet {
-  margin: var(--nr-space-2) 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.nr-newoutlet__paywall {
+/* Everyone: the way to ask for a missing outlet, after the outlet list. */
+.nr-request-link {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--nr-space-4);
-  margin-top: var(--nr-space-2);
-  font: 400 var(--nr-text-small) / 1.3 var(--nr-font-sans);
-}
-
-.nr-newoutlet__paywall label {
-  display: inline-flex;
-  align-items: center;
+  gap: var(--nr-space-2);
+  width: 100%;
   min-height: var(--nr-target);
+  padding: var(--nr-space-2) 0;
+  border: 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
 }
 
-.nr-newoutlet__paywall input {
-  accent-color: var(--nr-color-accent);
+.nr-request-link:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: calc(var(--nr-border-width) * -2);
+}
+
+.nr-request-link__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nr-request-link__title {
+  color: var(--nr-color-accent);
+  font: 600 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+:root[data-mode='eink'] .nr-request-link__title {
+  color: var(--nr-color-ink);
+}
+
+.nr-request-link__hint {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+/* Administrator: waiting requests, one block per website. */
+.nr-asked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  padding: var(--nr-space-3) 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-asked p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nr-asked__name {
+  font: 600 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+}
+
+.nr-asked__site,
+.nr-asked__note {
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-asked__who {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-asked .nr-actions {
+  margin-top: var(--nr-space-1);
+}
+
+.nr-asked__hint {
+  margin: var(--nr-space-2) 0 0;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
 }

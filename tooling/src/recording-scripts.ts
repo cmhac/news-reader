@@ -59,36 +59,39 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Show Chicago Tribune in your feed', role: 'switch' },
     { wait: 800 },
   ],
-  // Found with proof on an outlet's domain, then added.
-  '/sources/add?rec=found': [
-    { type: 'latimes.com', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
-    { click: 'Add account' },
-  ],
-  // Found, but the outlet is new: the new-outlet form.
-  '/sources/add?rec=new-outlet': [
-    { type: 'houstonchronicle.com', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
+  // A reader opens Request an outlet from the end of the list and sends one; Your
+  // requests then shows it Waiting beside the sample Added and Not added ones.
+  '/sources?demo=reader&rec=request': [
+    { click: 'Request an outlet', exact: false },
+    { type: 'Houston Chronicle', into: 'Outlet name' },
+    { type: 'https://www.houstonchronicle.com/', into: 'Website' },
+    { type: 'For Texas politics', into: 'Note (optional)' },
+    { click: 'Send request' },
     { scroll: 400 },
     { wait: 800 },
   ],
-  // No proof: choosing an outlet, then the second confirmation.
-  '/sources/add?rec=no-proof': [
-    { type: 'tribnews.bsky.social', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
-    { select: 'Chicago Tribune', in: 'Outlet' },
-    { click: 'Add account' },
-    { scroll: 300 },
-    { wait: 800 },
+  // The refusals: no name, an outlet already listed, asking twice, and no connection.
+  '/sources/request?demo=reader&rec=errors': [
+    { click: 'Send request' },
+    { type: 'LA Times', into: 'Outlet name' },
+    { type: 'latimes.com', into: 'Website' },
+    { click: 'Send request' },
+    { type: 'Houston Chronicle', into: 'Outlet name' },
+    { type: 'houstonchronicle.com', into: 'Website' },
+    { click: 'Send request' },
+    { type: 'Houston Chronicle', into: 'Outlet name' },
+    { type: 'houstonchronicle.com', into: 'Website' },
+    { click: 'Send request' },
+    { type: 'Offline Daily', into: 'Outlet name' },
+    { type: 'offline.example', into: 'Website' },
+    { click: 'Send request' },
   ],
-  // The errors: not found, already listed, Bluesky offline.
-  '/sources/add?rec=errors': [
-    { type: 'nosuchoutlet.bsky.social', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
-    { type: 'miamiherald.com', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
-    { type: 'offline.example', into: 'Bluesky handle' },
-    { click: 'Check', exact: false },
+  // The administrator's Requests section: who asked, then answering one website.
+  '/sources?rec=requests': [
+    { wait: 800 },
+    { click: 'Added', in: 'Request: Axios Local' },
+    { click: 'Not added', in: 'Request: Houston Chronicle' },
+    { wait: 800 },
   ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [

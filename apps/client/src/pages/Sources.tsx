@@ -1,23 +1,26 @@
-import { Button, ErrorState } from '@news-reader/ui';
+import { ErrorState } from '@news-reader/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DirectoryError } from '../data/bluesky';
 import type { Account, Outlet } from '../data/catalogueApi';
+import { groupRequests, STATUS_LABEL, type RequestGroup } from '../data/outletRequest';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
 import { AccountCard } from './sources/AccountCard';
-import { AddAccount } from './sources/AddAccount';
+import { AdminRequests } from './sources/AdminRequests';
 import { checkHandle, outcomeMessage } from './sources/checkHandle';
 import { countClass, OutletRow } from './sources/OutletRow';
 import { RemoveAccount } from './sources/RemoveAccount';
+import { RequestOutlet } from './sources/RequestOutlet';
 import './sources/sources.css';
 
 type Busy = { id: string; kind: 'pause' | 'resume' | 'check' } | null;
 
 const UNREACHABLE = 'Bluesky could not be reached. Nothing changed; try again in a minute.';
 
-/** Outlets (show or hide, open the filtered feed) and, for administrators, their accounts. */
+/** Outlets (show or hide, open the filtered feed), a way to request a missing outlet and, for
+ * administrators, the outlets' accounts and readers' waiting requests. */
 export function Sources() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -38,6 +41,8 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   const [removeBusy, setRemoveBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [requests, setRequests] = useState<RequestGroup[]>([]);
+  const [answering, setAnswering] = useState<string | null>(null);
 
   const loadCounts = useCallback(
     () => feed.unreadCounts().then(setCounts, () => undefined),
@@ -62,11 +67,26 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     [admin, catalogue],
   );
 
+  const loadRequests = useCallback(
+    () =>
+      admin
+        ? catalogue.adminRequests().then(
+            (rows) => setRequests(groupRequests(rows)),
+            () => undefined,
+          )
+        : Promise.resolve(),
+    [admin, catalogue],
+  );
+
+  const requesting = location.pathname === '/sources/request';
+
   useEffect(() => {
+    if (requesting) return;
     void loadOutlets();
     void loadCounts();
     void loadAccounts();
-  }, [loadOutlets, loadCounts, loadAccounts]);
+    void loadRequests();
+  }, [requesting, loadOutlets, loadCounts, loadAccounts, loadRequests]);
 
   const say = (message: string) => {
     setProblem(null);
@@ -140,16 +160,19 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     }
   };
 
-  const adding = admin && location.pathname === '/sources/add';
-  const closeAdd = () => navigate('/sources', { replace: true });
-  const added = async (accountId: string, message: string) => {
-    closeAdd();
-    say(message);
-    void loadOutlets();
-    void loadCounts();
-    const list = await loadAccounts();
-    const sources = list.filter((a) => a.id === accountId).map((a) => a.sourceId);
-    setExpanded((now) => new Set([...now, ...sources]));
+  const answer = async (group: RequestGroup, status: 'added' | 'not_added') => {
+    setAnswering(group.domain);
+    try {
+      const count = await catalogue.answerRequests(group.domain, status);
+      say(
+        `${group.domain}: ${count === 1 ? 'the request is' : `${count} requests are`} marked ${STATUS_LABEL[status]}.`,
+      );
+    } catch (error) {
+      fail(error);
+    } finally {
+      await loadRequests();
+      setAnswering(null);
+    }
   };
 
   let body;
@@ -163,6 +186,13 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     const letters = counts.filter((c) => c.kind === 'newsletter');
     body = (
       <>
+        {admin ? (
+          <AdminRequests
+            groups={requests}
+            busy={answering}
+            onAnswer={(group, status) => void answer(group, status)}
+          />
+        ) : null}
         <section aria-labelledby="nr-group-outlet">
           <h2 className="nr-label" id="nr-group-outlet">
             Outlets
@@ -197,6 +227,17 @@ function SourcesScreen({ app }: { app: ReadyState }) {
               </OutletRow>
             );
           })}
+          <button
+            type="button"
+            className="nr-request-link"
+            onClick={() => navigate('/sources/request')}
+          >
+            <span className="nr-request-link__text">
+              <span className="nr-request-link__title">Request an outlet</span>
+              <span className="nr-request-link__hint">Missing a news site? Ask us to add it.</span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </button>
         </section>
         {letters.length > 0 ? (
           <section aria-labelledby="nr-group-newsletter">
@@ -221,15 +262,16 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     );
   }
 
-  if (adding) {
+  if (requesting) {
     return (
       <main className="nr-app__body">
         <div className="nr-page">
-          <AddAccount
+          <RequestOutlet
             catalogue={catalogue}
-            directory={directory}
-            onAdded={(id, message) => void added(id, message)}
-            onCancel={closeAdd}
+            onOpenOutlet={(outlet) =>
+              navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`)
+            }
+            onBack={() => navigate('/sources', { replace: true })}
           />
         </div>
       </main>
@@ -240,14 +282,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     <div className="nr-sources">
       <main className="nr-app__body">
         <div className="nr-page">
-          <div className="nr-sources__head">
-            <h1 className="nr-page__title">Sources</h1>
-            {admin ? (
-              <Button variant="primary" onClick={() => navigate('/sources/add')}>
-                + Add account
-              </Button>
-            ) : null}
-          </div>
+          <h1 className="nr-page__title">Sources</h1>
           <p className="nr-page__intro">
             Turn an outlet off to hide it from your feed. Open one to see only its items.
           </p>
