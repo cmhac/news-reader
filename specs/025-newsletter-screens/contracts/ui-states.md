@@ -31,4 +31,4 @@ loading (skeleton) · error (Try again) · Gmail not connected (empty state + Co
 
 ## Newsletter frame rules (unchanged unless stated)
 
-Sandbox `allow-popups allow-popups-to-escape-sandbox`; CSP `default-src 'none'; style-src 'unsafe-inline'; font-src data:` plus `img-src data:` (hide) or `img-src data: https:` (load). Links `target=_blank rel=noopener noreferrer`. Removed in both modes: scripts, handlers, iframes, forms, meta, base, link, `srcset`, `background`, CSS `url()`, images ≤2 px.
+Sandbox `allow-popups allow-popups-to-escape-sandbox`; CSP `default-src 'none'; style-src 'unsafe-inline'; font-src data:` plus `img-src data:` (hide) or `img-src data: https: http:` (load, plus a no-referrer meta). Links `target=_blank rel=noopener noreferrer`. Removed in both modes: scripts, handlers, iframes, forms, meta, base, link, `srcset`, `background`, CSS `url()`, images ≤2 px.

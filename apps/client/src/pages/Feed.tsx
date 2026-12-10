@@ -262,6 +262,7 @@ function FeedView() {
       key={letterId}
       id={letterId}
       api={app.feed}
+      senders={app.senders}
       entry={feed.find(letterId)}
       wide={wide}
       onBack={() => navigate(`/feed${search}`)}

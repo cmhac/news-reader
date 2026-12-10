@@ -58,7 +58,9 @@ export function ImagePrompt({
       <span>Remote images and trackers are hidden until you load them.</span>
       <div className="nr-image-prompt__actions">
         <Button onClick={onLoadImages}>Load images</Button>
-        <Button onClick={onAlwaysForSender}>Always for this sender</Button>
+        {onAlwaysForSender ? (
+          <Button onClick={onAlwaysForSender}>Always for this sender</Button>
+        ) : null}
       </div>
     </div>
   );

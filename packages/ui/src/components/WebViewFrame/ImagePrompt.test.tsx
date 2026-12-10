@@ -20,6 +20,12 @@ describe('ImagePrompt', () => {
     expect(onAlwaysForSender).toHaveBeenCalledOnce();
   });
 
+  it('offers only Load images when the sender is unknown', () => {
+    render(<ImagePrompt state="prompting" onLoadImages={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Load images' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Always for this sender' })).toBeNull();
+  });
+
   it('renders nothing when there is nothing to hide', () => {
     const { container } = render(<ImagePrompt state="hidden" />);
     expect(container).toBeEmptyDOMElement();
