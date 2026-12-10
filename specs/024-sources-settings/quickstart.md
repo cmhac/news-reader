@@ -26,3 +26,10 @@
 ## 4. Dev (after merge and the admin insert)
 
 Sign in at news-reader-dev.vercel.app as Chris: Sources shows the 5 accounts with health; a second (non-admin) reader sees no account controls, and a direct `rpc('admin_remove_account')` returns 42501.
+
+## Results (Dec 10, 2026)
+
+- 1: `17_sources_settings.test.sql` passes in the pre-push database gate (local stack).
+- 2: every step checked on the demo backend; the scripted recordings (tooling/src/recording-scripts.ts, `?demo=reader` and `?demo=unsaved` variants) show each state: https://claude.ai/artifact/99nVY3jvctDEsWhgQqkD2C
+- 3: 236 client unit tests at 100% coverage, Playwright UI and e2e suites with axe pass, `pnpm gate snug` 0 errors.
+- 4: waits for the merge and Chris's `admins` insert.

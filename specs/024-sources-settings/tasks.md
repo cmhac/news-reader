@@ -101,7 +101,7 @@ description: "Task list for spec 024 sources and settings"
 
 - [X] T034 Run the `visual-qa` skill on every changed screen (light, dark, e-ink; 390 and 1280) against `design/png`; fix findings with a Playwright regression test each; update the Design artifact and PNGs where the built screens change what the mockups show
 - [X] T035 `pnpm gate snug`, Playwright suites with axe, coverage gates (90% floor, 100% changed lines); `pnpm gate qa-report --write` and fill `specs/024-sources-settings/visual-qa/report.json`
-- [ ] T036 `pnpm record:ui`, publish recordings as an artifact, comment the link on PR 37, `pnpm record:link`, message the coordinator with the link
+- [X] T036 `pnpm record:ui`, publish recordings as an artifact, comment the link on PR 37, `pnpm record:link`, message the coordinator with the link
 - [ ] T037 Push, watch CI to green (`watch-ci` skill); quickstart steps 1 to 3 recorded in `quickstart.md`
 - [ ] T038 `/speckit-converge` and implement every convergence task; mark PR 37 ready; tell the coordinator Chris must insert his `admins` row on dev after merge (quickstart prerequisites)
 

@@ -1,5 +1,5 @@
 {
-  "hash": "fd0205dc8a40827530f54d0c017dad408f0b8ef7e578588e927165a43de75a40",
+  "hash": "9fcac3aa7d0bb3fd7d7137f8d9ec0e5657a5de053f24a36ff86dbc3d1bc292f0",
   "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
   "modes": [
     "light",
@@ -14,6 +14,7 @@
     "Fixed (Snug errors): Add account was a sheet over the Sources list, which Snug reported as sibling overlap and occlusion at both widths. It is now its own screen at /sources/add (heading, short intro, form, Cancel back to Sources). The Design canvas and PNGs were redrawn to match. The same regression test checks the list is not drawn under it.",
     "Snug warnings explained, not fixed: spacing-anomaly on p.nr-page__intro and p.nr-text (title-to-intro and label-to-text gaps are the type rhythm shared with spec 023 screens), div.nr-outlet:first (the label above the first row), div.nr-actions on Settings, and the sidebar's Sign out pushed to the bottom (margin-top: auto, existing). Feed-item link warnings on /__ui pages predate this feature.",
     "Remove confirmation and the no-proof confirmation have no URL of their own; they are covered by unit tests and the Playwright test 'the administrator pauses and removes an account'.",
-    "Could not verify: real Bluesky answers in the browser (Playwright stubs public.api.bsky.app; the client was checked against recorded answers and CORS was confirmed on Dec 10), the administrator check against the dev database (needs Chris's admins row after merge), and native shells."
+    "Could not verify: real Bluesky answers in the browser (Playwright stubs public.api.bsky.app; the client was checked against recorded answers and CORS was confirmed on Dec 10), the administrator check against the dev database (needs Chris's admins row after merge), and native shells.",
+    "Scripted recordings (8d88236): coordinator asked for interaction states; added ?demo=reader|unsaved sample variants and scripted clips for account health, Check handle, paused/Resume, outlet with no accounts, Remove dialog, add found/new outlet/no proof/errors, reader hidden outlet, mode-not-saved notice. Reviewed final frames in light/dark at 390 and 1280: all render with Kinds tokens, nothing clipped."
   ]
 }
