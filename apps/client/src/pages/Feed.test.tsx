@@ -71,7 +71,7 @@ describe('feed', () => {
     expect(screen.getByRole('region', { name: 'Feed' })).toBeVisible();
     const letter = screen.getByRole('region', { name: /^Newsletter from/ });
     expect(
-      within(letter).getByRole('heading', { level: 1, name: 'Sample newsletter subject line' }),
+      within(letter).getByRole('heading', { level: 2, name: 'Sample newsletter subject line' }),
     ).toBeInTheDocument();
     expect(letter.querySelector('time.nr-letter__date')?.textContent).toMatch(
       /^[A-Z][a-z]+ \d{1,2}, \d{4}$/,

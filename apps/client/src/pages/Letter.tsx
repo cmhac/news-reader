@@ -69,6 +69,7 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
   const read = shown ? shown.is_read : localRead;
   const sender = shown?.source_name ?? 'Newsletter';
   const subject = shown?.item.title ?? 'Newsletter';
+  const Subject = wide ? 'h2' : 'h1';
 
   let content;
   if (html === undefined) {
@@ -89,15 +90,16 @@ export function Letter({ id, api, entry, wide, onBack, onMarkRead }: LetterProps
   } else {
     content = (
       <div className="nr-letter__paper">
-        <header className="nr-letter__head">
+        <div className="nr-letter__head">
           <p className="nr-letter__sender">{sender}</p>
           {shown ? (
             <time className="nr-letter__date" dateTime={shown.feed_time}>
               {LONG_DATE.format(new Date(shown.feed_time))}
             </time>
           ) : null}
-          <h1 className="nr-letter__subject">{subject}</h1>
-        </header>
+          {/* Beside the feed (desktop) the page's h1 is "Feed"; alone (phone) the subject is the h1. */}
+          <Subject className="nr-letter__subject">{subject}</Subject>
+        </div>
         <iframe
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
