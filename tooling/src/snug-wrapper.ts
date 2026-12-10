@@ -28,6 +28,26 @@ export interface Target {
   height: number;
 }
 export type Runner = (t: Target) => Promise<string>;
+/** Reads the computed object-fit of every element matching each selector on a target. */
+export type FitProbe = (t: Target, selectors: string[]) => Promise<Record<string, string[]>>;
+
+/** object-fit values that crop or letterbox the picture instead of stretching it. */
+const KEEPS_RATIO = new Set(['cover', 'contain', 'scale-down']);
+
+/**
+ * snug-cli 0.3.0 compares an image's natural and rendered ratios without reading object-fit,
+ * so a picture cropped with object-fit: cover is reported as distorted. Such an error is a
+ * false positive only when every element the selector matches keeps its ratio.
+ */
+export function keepsRatio(issue: Issue, fits: Record<string, string[]>): boolean {
+  const found = fits[issue.element];
+  return (
+    issue.type === 'aspect-ratio' &&
+    !!found &&
+    found.length > 0 &&
+    found.every((f) => KEEPS_RATIO.has(f))
+  );
+}
 
 export const SNUG_VERSION = '0.3.0';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -70,12 +90,32 @@ export function evaluateRun(
   };
 }
 
-export async function runAll(targets: Target[], baseline: BaselineEntry[], run: Runner) {
+export async function runAll(
+  targets: Target[],
+  baseline: BaselineEntry[],
+  run: Runner,
+  probe: FitProbe,
+) {
   const errors: Finding[] = [];
   const warnings: Finding[] = [];
   for (const t of targets) {
     const r = evaluateRun(parseSnug(await run(t)), t, baseline);
-    errors.push(...r.errors.map((i) => ({ ...i, route: t.route, width: t.width })));
+    const ratio = [
+      ...new Set(r.errors.filter((i) => i.type === 'aspect-ratio').map((i) => i.element)),
+    ];
+    const fits = ratio.length ? await probe(t, ratio) : {};
+    for (const i of r.errors) {
+      if (keepsRatio(i, fits)) {
+        // Shown, never hidden: the picture is cropped on purpose, not stretched.
+        warnings.push({
+          ...i,
+          severity: 'warning',
+          detail: `${i.detail} (not distorted: object-fit ${fits[i.element]![0]} crops it)`,
+          route: t.route,
+          width: t.width,
+        });
+      } else errors.push({ ...i, route: t.route, width: t.width });
+    }
     warnings.push(...r.warnings.map((i) => ({ ...i, route: t.route, width: t.width })));
   }
   return { errors, warnings };
@@ -127,6 +167,27 @@ export const liveRunner: Runner = async (t) => {
   return r.stdout;
 };
 
+export const liveProbe: FitProbe = async (t, selectors) => {
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch(chromePath() ? { executablePath: chromePath() } : {});
+  try {
+    const page = await browser.newPage({ viewport: { width: t.width, height: t.height } });
+    await page.goto(`${BASE_URL}${t.route}`, { waitUntil: 'networkidle' });
+    return await page.evaluate(
+      (list) =>
+        Object.fromEntries(
+          list.map((sel) => [
+            sel,
+            [...document.querySelectorAll(sel)].map((el) => getComputedStyle(el).objectFit),
+          ]),
+        ),
+      selectors,
+    );
+  } finally {
+    await browser.close();
+  }
+};
+
 async function serverUp(): Promise<boolean> {
   try {
     return (await fetch(BASE_URL)).ok;
@@ -148,7 +209,7 @@ export async function main(_args: string[]): Promise<number> {
   }
   try {
     const baseline = parseBaseline(readFileSync(BASELINE_FILE, 'utf8'));
-    const { errors, warnings } = await runAll(allTargets(), baseline, liveRunner);
+    const { errors, warnings } = await runAll(allTargets(), baseline, liveRunner, liveProbe);
     for (const w of warnings)
       console.warn(`snug warning ${w.route} @${w.width}: ${w.type} ${w.element}: ${w.detail}`);
     if (!errors.length) return 0;
