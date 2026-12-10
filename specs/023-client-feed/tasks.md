@@ -120,10 +120,10 @@ description: "Task list for spec 023 client feed"
 
 - [X] T038 Update `design/` mockups and PNGs if the built screens changed what a screen shows (Chris's rule), and tell the coordinator so Chris gets a push alert
 - [X] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; coverage floors and changed-line coverage pass
-- [ ] T040 Run `pnpm gate snug` (0 errors), the Playwright suites with axe, then `pnpm gate qa-report --write`, fill in findings in `specs/023-client-feed/visual-qa/report.json` and commit
-- [ ] T041 Run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on PR 36 via REST, run `pnpm record:link`; send the coordinator the link and the visual QA report
+- [X] T040 Run `pnpm gate snug` (0 errors), the Playwright suites with axe, then `pnpm gate qa-report --write`, fill in findings in `specs/023-client-feed/visual-qa/report.json` and commit
+- [X] T041 Run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on PR 36 via REST, run `pnpm record:link`; send the coordinator the link and the visual QA report
 - [ ] T042 Push, watch PR 36's checks with the watch-ci skill until CI summary passes on the head; then run `/speckit-converge`, do every convergence task, and mark the PR ready
-- [ ] T043 Walk through `quickstart.md` sections 1 to 4 and record results in it, including a timed first-screen load against the stubbed backend with a 300 ms server delay (SC-001)
+- [X] T043 Walk through `quickstart.md` sections 1 to 4 and record results in it, including a timed first-screen load against the stubbed backend with a 300 ms server delay (SC-001)
 
 ---
 
