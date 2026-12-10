@@ -1,5 +1,5 @@
 {
-  "hash": "4bb69ab9ba09bff5abd88a4d6fa4ef291c1bd31005c68189b264b96001dd9889",
+  "hash": "1b30adc379523a6d4f09faca9fcb2b5619ab664db3b261b99921e39c005fdf52",
   "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
   "modes": [
     "light",
@@ -15,6 +15,7 @@
     "Fixed: long reason chips ('Newsletter address') wrapped inside their own border on a phone; chips no longer wrap. Regression test in tests/ui/senders.spec.ts.",
     "Changed from the mockup on purpose: long sender addresses wrap instead of ending in an ellipsis on a phone, so the full address is always readable and Snug reports no clipping.",
     "Snug warnings explained: sibling-overlap svg.nr-icon on every app page is the count badge placed over the Settings tab icon, as designed in the mockup; spacing-anomaly on #nr-senders-panel and .nr-segments is the tab bar sitting flush on the list (mockup); the other warnings (sidebar extra gap, feed thumbnails cropped by object-fit, duplicate demo links) predate this feature.",
-    "Could not verify: real Gmail data on dev (demo and stubbed data only), real remote newsletter images from senders' servers on the deployed https site (mixed-content upgrade), native webviews."
+    "Could not verify: real Gmail data on dev (demo and stubbed data only), real remote newsletter images from senders' servers on the deployed https site (mixed-content upgrade), native webviews.",
+    "Convergence (T038): added a test-only check that after Load images only image requests leave the frame; no screen changed, the review above still holds."
   ]
 }
