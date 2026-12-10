@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9)
 
 **UI impact**: minor
 
@@ -31,6 +31,17 @@ The implementation plan's UI roadmap (Dec 10) puts this feature first in phase 3
 6. CI summary is the one check to read on a pull request (spec 002); it fails when a job that should have run was skipped, cancelled or failed.
 
 This feature does not make anything installable on Chris's devices and does not change what any screen looks like in the browser. It gives the later specs (article web view, device builds) native projects, a desktop shell and CI that already build and launch the app.
+
+## Clarifications
+
+### Session 2026-12-10
+
+Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chris, Dec 9, 2026, 10:03 PM ET).
+
+- Q: Which app identifier and display name do the iOS, Android and desktop shells share? → A: App identifier `io.chrishacker.newsreader`, display name "News reader" (FR-002).
+- Q: Should the shells load a built copy of the client bundled into the app, or the hosted dev web app's address? → A: A bundled copy of the client's web build, in every shell (FR-009).
+- Q: Is sign-in inside the shells part of this spec? → A: No. A separate native sign-in spec (email link through an app deep link, desktop through the system browser, then native Google) follows this one, in parallel with the article web view and before device builds. In the shells, this feature shows the public pages only (FR-025).
+- Q: May the `ios` label be added to this feature's own pull request so the iOS job runs on it and its real time is measured? → A: Yes; label the pull request and run the iOS job until it passes (FR-022).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -120,7 +131,7 @@ The agent that starts the article web view or device builds finds, in one place,
 **Native projects (phones)**
 
 - **FR-001**: The repository MUST contain an Android project and an iOS project that wrap the client's web build, created with the client's cross-platform runtime, committed under the client's folder.
-- **FR-002**: Both phone projects MUST use one app identifier and one display name, recorded in one configuration file [NEEDS CLARIFICATION: which app identifier (bundle id / application id) and display name? Store listings and device installs depend on it and it is hard to change later].
+- **FR-002**: Both phone projects MUST use one app identifier and one display name, recorded in one configuration file: app identifier `io.chrishacker.newsreader` and display name "News reader".
 - **FR-003**: There MUST be one documented command per platform that builds the client and copies it into the native project, and the native builds MUST use the copy from that command.
 - **FR-004**: The Android project MUST build a debug app on a Linux machine with no signing secrets; the iOS project MUST build a simulator app with code signing turned off.
 - **FR-005**: Web view inspection (remote debugging) MUST be on in test and debug builds and off in release builds, from one setting.
@@ -130,7 +141,7 @@ The agent that starts the article web view or device builds finds, in one place,
 **Desktop shell**
 
 - **FR-008**: The repository MUST contain a small hand-written desktop shell in its own package that opens one window showing the client's web build, titled with the app's display name.
-- **FR-009**: The desktop shell MUST load the client's web build from files packaged with it, not from a remote address [NEEDS CLARIFICATION: should the shells (desktop and phones) load a built copy of the client bundled with the app, or the hosted dev web app's address?].
+- **FR-009**: Every shell (desktop, Android, iOS) MUST load the client's web build from files packaged with it, never from a remote address.
 - **FR-010**: The desktop shell MUST follow the desktop framework's security checklist: no Node access in pages, isolated page context, sandboxed pages, no new windows, and navigation away from the app refused with outside links handed to the system browser.
 - **FR-011**: The desktop shell MUST start on Linux, Mac and Windows from the same code; making installable Mac and Windows builds is left to device builds.
 - **FR-012**: The desktop shell MUST have unit tests for its window, navigation and link rules, and count toward the repository's coverage floors like every package.
@@ -149,9 +160,13 @@ The agent that starts the article web view or device builds finds, in one place,
 
 **Handoff**
 
-- **FR-022**: The feature MUST record the measured iOS, Android and desktop job times from its first CI runs, compared with the phase 0 sample times, with the implied monthly iOS cost.
+- **FR-022**: The feature MUST record the measured iOS, Android and desktop job times from its first CI runs, compared with the phase 0 sample times, with the implied monthly iOS cost. The feature's own pull request carries the `ios` label so the iOS job runs on it until it passes.
 - **FR-023**: The feature MUST document, for the next specs, the steps that need Chris's hands (developer accounts, his Mac with Xcode, installing on his phones, unsigned desktop warnings) without performing any of them.
 - **FR-024**: `CLAUDE.md` MUST name the new commands and the iOS label policy, so agents run and request the native checks correctly.
+
+**Out of scope, stated so the shells behave predictably**
+
+- **FR-025**: Sign-in inside the shells is not built here. The shells show the public pages; the native sign-in spec adds sign-in. This feature MUST NOT add workarounds that open Google's sign-in inside a shell's web view.
 
 ### Key Entities
 

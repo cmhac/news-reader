@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - This feature is infrastructure: the runtime names (Capacitor, Electron, Node 24, CI runners) come from the constitution's technology constraints and the plan, so they appear in the spec as fixed constraints rather than design choices.
-- Two [NEEDS CLARIFICATION] markers (app identity, bundled build vs hosted address) plus sign-in inside shells go to the coordinator through /speckit-clarify.
+- Clarify (Dec 10): four questions answered by the coordinator; no markers remain.
