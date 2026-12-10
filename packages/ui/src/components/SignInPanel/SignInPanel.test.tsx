@@ -1,0 +1,115 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { SignInPanel, type SignInPanelProps } from './SignInPanel';
+
+const handlers = () => ({
+  onGoogle: vi.fn(),
+  onEmailChange: vi.fn(),
+  onSend: vi.fn(),
+  onSendAgain: vi.fn(),
+  onChangeEmail: vi.fn(),
+});
+
+const setup = (over: Partial<SignInPanelProps> = {}) => {
+  const h = handlers();
+  const props: SignInPanelProps = { phase: 'idle', email: '', ...h, ...over };
+  const view = render(<SignInPanel {...props} />);
+  return { ...h, view, props };
+};
+
+describe('SignInPanel', () => {
+  it('idle: Google first, the unverified note, then the labelled email form', () => {
+    const { onGoogle, onEmailChange, onSend } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
+    expect(onGoogle).toHaveBeenCalledOnce();
+    expect(screen.getByText(/Google may say the app is unverified/)).toBeInTheDocument();
+    const field = screen.getByLabelText('Email address');
+    expect(field).toHaveAttribute('type', 'email');
+    expect(field).toHaveAttribute('autocomplete', 'email');
+    expect(field).not.toHaveAttribute('aria-invalid');
+    fireEvent.change(field, { target: { value: 'a@b.co' } });
+    expect(onEmailChange).toHaveBeenCalledWith('a@b.co');
+    fireEvent.submit(field.closest('form') as HTMLFormElement);
+    expect(onSend).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('google: the Google button is busy', () => {
+    setup({ phase: 'google' });
+    expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
+  });
+
+  it('sending: the send button says Sending… and is disabled', () => {
+    setup({ phase: 'sending', email: 'reader@example.com' });
+    const b = screen.getByRole('button', { name: 'Sending…' });
+    expect(b).toBeDisabled();
+    expect(b).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByLabelText('Email address')).toHaveValue('reader@example.com');
+  });
+
+  it('invalid: the field shows what is wrong and is tied to the message', () => {
+    setup({ email: 'reader@example', invalid: true });
+    const field = screen.getByLabelText('Email address');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    const error = screen.getByText(/Enter a full email address/);
+    expect(field.getAttribute('aria-describedby')).toBe(error.id);
+  });
+
+  it('sent: a confirmation names the address and offers Send again and a different email', () => {
+    const { onSendAgain, onChangeEmail } = setup({ phase: 'sent', sentTo: 'reader@example.com' });
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('Check your email');
+    expect(status).toHaveTextContent('reader@example.com');
+    expect(status).toHaveTextContent('Open it on this device');
+    expect(status).not.toHaveTextContent('A new link was sent');
+    expect(screen.queryByLabelText('Email address')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
+    expect(onSendAgain).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));
+    expect(onChangeEmail).toHaveBeenCalledOnce();
+  });
+
+  it('sent again: says a new link went out', () => {
+    setup({ phase: 'sent', sentTo: 'reader@example.com', sentAgain: true });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'A new link was sent. Use the newest one.',
+    );
+  });
+
+  it('sending again from the confirmation keeps the confirmation, busy', () => {
+    setup({ phase: 'sending', sentTo: 'reader@example.com', email: 'reader@example.com' });
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Check your email');
+  });
+
+  it('failed: the reason shows under the form and the address is kept', () => {
+    setup({
+      phase: 'failed',
+      email: 'reader@example.com',
+      failure: { title: 'The link was not sent.', body: 'No connection.' },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent. No connection.');
+    expect(screen.getByLabelText('Email address')).toHaveValue('reader@example.com');
+  });
+
+  it('a message from a return shows above the actions', () => {
+    setup({
+      message: { title: 'That link is no longer valid.', body: 'Ask for a new one below.' },
+    });
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('That link is no longer valid. Ask for a new one below.');
+    const google = screen.getByRole('button', { name: 'Continue with Google' });
+    expect(status.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('puts focus in the empty field when the reader goes back from the confirmation', () => {
+    const { view, props } = setup({ phase: 'sent', sentTo: 'reader@example.com' });
+    view.rerender(<SignInPanel {...props} phase="idle" sentTo={undefined} email="" />);
+    expect(screen.getByLabelText('Email address')).toHaveFocus();
+  });
+
+  it('does not steal focus on first render', () => {
+    setup();
+    expect(screen.getByLabelText('Email address')).not.toHaveFocus();
+  });
+});

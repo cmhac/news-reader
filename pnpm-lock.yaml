@@ -322,6 +322,9 @@ importers:
       '@fontsource-variable/schibsted-grotesk':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/google-sans-flex':
+        specifier: 5.3.5
+        version: 5.3.5
     devDependencies:
       '@ionic/react':
         specifier: 9.0.15
@@ -659,6 +662,9 @@ packages:
 
   '@fontsource-variable/schibsted-grotesk@5.3.1':
     resolution: {integrity: sha512-DGwLap+tg8ssTRMU7ih/qbg9HKKWTe9AXGTbrJS9ikk/6YWUpSSiWPhTK0DpaQoTAuMlPoJEmn9RKP7fioBgSQ==}
+
+  '@fontsource/google-sans-flex@5.3.5':
+    resolution: {integrity: sha512-WjUqDaDoi3Vk+Cylb5FCmI5Ahjko7F/loBcEoiFWrKdm0STImWmj+/xDOVFuvbrmgKyEGkQeGnnRrbFxdnajVw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2656,6 +2662,8 @@ snapshots:
   '@fontsource-variable/literata@5.3.1': {}
 
   '@fontsource-variable/schibsted-grotesk@5.3.1': {}
+
+  '@fontsource/google-sans-flex@5.3.5': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

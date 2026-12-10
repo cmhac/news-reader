@@ -7,6 +7,7 @@ import { ErrorState } from '../components/ErrorState/ErrorState';
 import { FeedItem } from '../components/FeedItem/FeedItem';
 import { NavSidebar } from '../components/NavSidebar/NavSidebar';
 import { NavTabs } from '../components/NavTabs/NavTabs';
+import { SignInPanel } from '../components/SignInPanel/SignInPanel';
 import { SourceRow } from '../components/SourceRow/SourceRow';
 import { WebViewFrame, type WebViewFrameProps } from '../components/WebViewFrame/WebViewFrame';
 import { applyMode, readMode } from '../tokens/mode';
@@ -20,6 +21,7 @@ import {
   platformer,
   post,
   rtl,
+  signInStates,
   sources,
   wsj,
 } from './fixtures';
@@ -258,6 +260,27 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
           <FeedItem key={item.headline} {...item} onOpen={noop} />
         ))}
       </Section>
+    ),
+  },
+  'sign-in': {
+    title: 'Sign-in block (every state)',
+    body: () => (
+      <>
+        {signInStates.map(([label, state]) => (
+          <Section key={label} label={label} padded>
+            <div className="nr-snap__signin">
+              <SignInPanel
+                {...state}
+                onGoogle={noop}
+                onEmailChange={noop}
+                onSend={noop}
+                onSendAgain={noop}
+                onChangeEmail={noop}
+              />
+            </div>
+          </Section>
+        ))}
+      </>
     ),
   },
 };

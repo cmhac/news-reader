@@ -24,6 +24,7 @@ describe('snapshot pages', () => {
     ['states', 'Empty and error states'],
     ['sample-screen', 'Sample screen (built only from the system)'],
     ['feed', 'Feed list'],
+    ['sign-in', 'Sign-in block (every state)'],
   ];
 
   for (const [name, title] of pages) {
@@ -53,6 +54,17 @@ describe('snapshot pages', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Empty and error states' }),
     ).toBeInTheDocument();
+  });
+
+  it('shows every sign-in state', () => {
+    at('/__ui/sign-in');
+    render(<SnapshotApp />);
+    expect(screen.getAllByRole('button', { name: 'Continue with Google' }).length).toBeGreaterThan(
+      5,
+    );
+    expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
+    expect(screen.getAllByRole('heading', { name: 'Check your email' })).toHaveLength(3);
+    expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent.');
   });
 
   it('is the package snapshot entry', () => {

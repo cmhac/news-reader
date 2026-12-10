@@ -1,4 +1,5 @@
 import type { FeedItemModel } from '../components/FeedItem/FeedItem';
+import type { SignInPanelProps } from '../components/SignInPanel/SignInPanel';
 
 /** Realistic sample content for snapshot pages. Headlines are samples, not real articles. */
 export const atlantic: FeedItemModel = {
@@ -97,3 +98,59 @@ export const sources = [
 export const feed: FeedItemModel[] = [atlantic, post, platformer, bluesky, npr, wsj];
 
 export const noop = (): void => {};
+
+type SignInState = Pick<
+  SignInPanelProps,
+  'phase' | 'email' | 'invalid' | 'sentTo' | 'sentAgain' | 'message' | 'failure'
+>;
+
+/** Every state of the sign-in block (spec 026), as the snapshot page shows them. */
+export const signInStates: [string, SignInState][] = [
+  ['Ready', { phase: 'idle', email: '' }],
+  ['Opening Google', { phase: 'google', email: '' }],
+  ['Sending the link', { phase: 'sending', email: 'reader@example.com' }],
+  ['Link sent', { phase: 'sent', email: 'reader@example.com', sentTo: 'reader@example.com' }],
+  [
+    'Sent again',
+    { phase: 'sent', email: 'reader@example.com', sentTo: 'reader@example.com', sentAgain: true },
+  ],
+  ['Address not valid', { phase: 'idle', email: 'reader@example', invalid: true }],
+  [
+    'Not sent',
+    {
+      phase: 'failed',
+      email: 'reader@example.com',
+      failure: {
+        title: 'The link was not sent.',
+        body: 'Too many links were asked for. Wait a few minutes, then try again.',
+      },
+    },
+  ],
+  [
+    'Back from an old link',
+    {
+      phase: 'idle',
+      email: '',
+      message: { title: 'That link is no longer valid.', body: 'Ask for a new one below.' },
+    },
+  ],
+  [
+    'Cancelled at Google',
+    {
+      phase: 'idle',
+      email: '',
+      message: {
+        title: 'Sign-in did not complete.',
+        body: 'Nothing changed. Try again when you are ready.',
+      },
+    },
+  ],
+  [
+    'Very long address',
+    {
+      phase: 'sent',
+      email: '',
+      sentTo: `${'a'.repeat(48)}@${'b'.repeat(40)}.example.com`,
+    },
+  ],
+];

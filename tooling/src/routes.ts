@@ -1,10 +1,12 @@
-/** Key routes for the layout and accessibility gates (spec 023 screens; the demo backend serves them in dev). */
+/** Key routes for the layout and accessibility gates (spec 023 screens, spec 026 public pages; the demo backend serves them in dev). */
 export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
   '/sources',
   '/settings',
   '/sign-in',
+  '/',
+  '/privacy',
 ] as const;
 export const MODES = ['', '?mode=eink'] as const;
 export const WIDTHS = [
@@ -21,6 +23,7 @@ export const SNAPSHOT_ROUTES = [
   '/__ui/states',
   '/__ui/feed',
   '/__ui/sample-screen',
+  '/__ui/sign-in',
 ] as const;
 export const SNAPSHOT_MODES = ['?mode=light', '?mode=dark', '?mode=eink'] as const;
 
