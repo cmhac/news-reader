@@ -80,13 +80,13 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 **Independent Test**: the old-rule search in spec US2 finds nothing outside historical specs.
 
-- [ ] T021 [P] [US2] Update tooling/claude-hooks/tests/skills.test.ts first: `contract-change` must mention `pnpm gate contracts --write`, `x-version`, `VERSION`, fixtures, `db-migration` and the pull request description, and must not tell the reader to ask the coordinator or wait for a contract feature; `db-migration` must not route through a separate request
-- [ ] T022 [P] [US2] Update tooling/claude-hooks/tests/claude-md.test.ts first: CLAUDE.md does not contain "ask the coordinator" for contract changes, "contract-change feature" or "Other features use the `contract-change` skill"
-- [ ] T023 [US2] Amend .specify/memory/constitution.md: principle V without the ownership clause, version 3.0.0, Last Amended 2026-12-10, Sync Impact Report comment listing the change and the files updated
-- [ ] T024 [US2] Update CLAUDE.md: Workflow "Stay in your own feature's folders" line (contract changes ride in the feature's own PR; other features' files still go through the coordinator), Contract section's last sentence, the gate list (`contract-guard` out, `migration-tests` in), and the Skills table row for `contract-change`
-- [ ] T025 [US2] Rewrite .claude/skills/contract-change/SKILL.md as in-PR steps (schema first, `pnpm gate contracts --write`, raise `x-version` and `packages/contracts/VERSION`, fixtures, migration plus database test via `db-migration`, worker-core interfaces, say so in the PR description, handle a parallel PR's version clash by merging main in)
-- [ ] T026 [US2] Update .claude/skills/db-migration/SKILL.md so contract migrations are written in the same pull request as the schema change, and mention the `migration-tests` and table-has-schema checks
-- [ ] T027 [US2] Run `pnpm check:tooling` (claude-hooks tests included) and the old-rule search from spec US2 over the constitution, CLAUDE.md, .claude/skills and tooling/README.md
+- [X] T021 [P] [US2] Update tooling/claude-hooks/tests/skills.test.ts first: `contract-change` must mention `pnpm gate contracts --write`, `x-version`, `VERSION`, fixtures, `db-migration` and the pull request description, and must not tell the reader to ask the coordinator or wait for a contract feature; `db-migration` must not route through a separate request
+- [X] T022 [P] [US2] Update tooling/claude-hooks/tests/claude-md.test.ts first: CLAUDE.md does not contain "ask the coordinator" for contract changes, "contract-change feature" or "Other features use the `contract-change` skill"
+- [X] T023 [US2] Amend .specify/memory/constitution.md: principle V without the ownership clause, version 3.0.0, Last Amended 2026-12-10, Sync Impact Report (drafted by /speckit-constitution and, as that skill requires, removed before commit; its content is in the PR description)
+- [X] T024 [US2] Update CLAUDE.md: Workflow "Stay in your own feature's folders" line (contract changes ride in the feature's own PR; other features' files still go through the coordinator), Contract section's last sentence, the gate list (`contract-guard` out, `migration-tests` in), and the Skills table row for `contract-change`
+- [X] T025 [US2] Rewrite .claude/skills/contract-change/SKILL.md as in-PR steps (schema first, `pnpm gate contracts --write`, raise `x-version` and `packages/contracts/VERSION`, fixtures, migration plus database test via `db-migration`, worker-core interfaces, say so in the PR description, handle a parallel PR's version clash by merging main in)
+- [X] T026 [US2] Update .claude/skills/db-migration/SKILL.md so contract migrations are written in the same pull request as the schema change, and mention the `migration-tests` and table-has-schema checks
+- [X] T027 [US2] Run `pnpm check:tooling` (claude-hooks tests included) and the old-rule search from spec US2 over the constitution, CLAUDE.md, .claude/skills and tooling/README.md
 
 ---
 

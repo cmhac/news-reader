@@ -22,7 +22,7 @@ Every piece of work is a Spec Kit feature in `specs/NNN-slug/`. The coordinator 
 5. `/speckit-converge` and implement every convergence task until converged.
 6. Mark the pull request ready. Chris reviews and merges. You merge only when Chris has given explicit permission naming this pull request, and you say in your reply which permission you relied on.
 
-Stay in your own feature's folders. If you need a change to the data contract, migrations or another feature's files, ask the coordinator (see the `contract-change` skill) instead of making it.
+Stay in your own feature's folders. A change to the shared data contract (schemas, migrations, database tests, seed, worker-core interfaces) goes in your own pull request with the code that needs it (see the `contract-change` skill). For a change to another feature's files, ask the coordinator instead of making it.
 
 ## Spec Kit
 
@@ -89,7 +89,7 @@ The pre-push recording check needs a manifest for the latest frontend commit (st
 
 ## Contract
 
-The shared data contract lives in `packages/contracts/schemas` (JSON Schema, the single source of truth), with generated types in `packages/contracts/src/generated` and `packages/contracts-py/src/news_reader_contracts/generated`, the tables in `supabase/migrations`, and the worker interfaces in `packages/worker-core`. Never edit a generated file or write a copy of a contract type. After a schema change run `pnpm gate contracts --write`, raise the schema's `x-version` and `packages/contracts/VERSION`, and add fixtures. `pnpm gate contracts --check` is the check. Other features use the `contract-change` skill.
+The shared data contract lives in `packages/contracts/schemas` (JSON Schema, the single source of truth), with generated types in `packages/contracts/src/generated` and `packages/contracts-py/src/news_reader_contracts/generated`, the tables in `supabase/migrations`, and the worker interfaces in `packages/worker-core`. Never edit a generated file or write a copy of a contract type. After a schema change run `pnpm gate contracts --write`, raise the schema's `x-version` and `packages/contracts/VERSION`, and add fixtures. `pnpm gate contracts --check` is the check. Any feature may change the contract in its own pull request: follow the `contract-change` skill. Gates enforce the rest: every migration ships with a database test (`pnpm gate migration-tests`), every public table has a schema (the database job), and CI summary lists the contract files a pull request changes so Chris sees them.
 
 ## Skills
 
@@ -100,7 +100,7 @@ Project skills in `.claude/skills/` (besides the Spec Kit ones). Use them instea
 | `visual-qa`       | During every frontend change, after each fix, and before the pull request |
 | `design-mockups`  | A spec's UI impact is significant: mockups before any UI code             |
 | `watch-ci`        | After every push, and before saying work is done                          |
-| `contract-change` | A feature needs a new or changed contract field or table                  |
+| `contract-change` | Your feature changes a contract field, table or interface (in its own PR) |
 | `db-migration`    | Any schema change: migration, RLS policies and database tests             |
 
 ## Claude Code hooks

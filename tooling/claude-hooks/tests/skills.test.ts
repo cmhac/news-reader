@@ -107,11 +107,27 @@ describe('skill rules', () => {
     expect(t).toMatch(/Chris merges/);
     expect(t).toMatch(/gh api/);
   });
-  it('contract-change forbids editing the contract', () => {
+  it('contract-change gives the in-pull-request steps (spec 021)', () => {
     const t = read('contract-change');
-    expect(t).toMatch(/do not edit/i);
-    expect(t).toContain('packages/contracts');
-    expect(t).toMatch(/coordinator/);
+    for (const needle of [
+      'packages/contracts',
+      'pnpm gate contracts --write',
+      'x-version',
+      'packages/contracts/VERSION',
+      'fixtures',
+      'db-migration',
+      'pull request description',
+    ])
+      expect(t, needle).toContain(needle);
+    expect(t).toMatch(/never edit generated/i);
+    expect(t).not.toMatch(/coordinator/i);
+    expect(t).not.toMatch(/contract-change feature|contract feature/i);
+  });
+  it('db-migration does not route contract migrations through a separate request', () => {
+    const t = read('db-migration');
+    expect(t).not.toMatch(/goes through the contract-change skill first/);
+    expect(t).not.toMatch(/If it is not there, use the contract-change skill/);
+    expect(t).toContain('migration-tests');
   });
   it('db-migration forbids hosted projects', () => {
     const t = read('db-migration');
