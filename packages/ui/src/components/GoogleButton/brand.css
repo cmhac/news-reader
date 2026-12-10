@@ -1,0 +1,39 @@
+/*
+ * Google's published button themes (Sign in with Google branding guidelines, read Dec 10, 2026).
+ * The one place outside the design tokens, by decision (spec 026 clarify Q1). The raw-value guard
+ * allows this file by name. Light theme in light mode and e-ink, dark theme in dark mode.
+ */
+:root {
+  --nr-google-fill: #ffffff;
+  --nr-google-stroke: #747775;
+  --nr-google-text: #1f1f1f;
+  --nr-google-chip: #ffffff;
+  --nr-google-font: 'Google Sans Flex', 'Google Sans', Roboto, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --nr-google-fill: #131314;
+    --nr-google-stroke: #8e918f;
+    --nr-google-text: #e3e3e3;
+  }
+}
+
+:root[data-mode='dark'] {
+  --nr-google-fill: #131314;
+  --nr-google-stroke: #8e918f;
+  --nr-google-text: #e3e3e3;
+}
+
+.nr-google__logo {
+  width: 20px;
+  height: 20px;
+}
+
+.nr-google__chip {
+  border-radius: 2px;
+}
+
+.nr-google {
+  border-radius: 4px;
+}

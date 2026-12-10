@@ -8,7 +8,7 @@ const screens: [string, boolean, string][] = [
   ['/feed/letter/demo-letter-1', true, 'Remote images and trackers are hidden.'],
   ['/sources', true, 'Outlets'],
   ['/settings', true, 'Sign out'],
-  ['/sign-in', false, 'Sign in with Google'],
+  ['/sign-in', false, 'Continue with Google'],
 ];
 
 for (const [route, session, marker] of screens) {

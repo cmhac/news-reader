@@ -51,10 +51,13 @@ export function useDemoReader(): ConnectionState {
     },
     message,
     linkSent: false,
-    signInWithGoogle: note,
+    signInWithGoogle: async () => note(),
     connect: note,
     disconnect: note,
-    sendLink: note,
+    sendLink: async () => {
+      note();
+      return null;
+    },
     signOut: note,
   };
 }

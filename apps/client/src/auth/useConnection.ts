@@ -20,10 +20,12 @@ export interface ConnectionState {
   connection: Connection | null;
   message: string | null;
   linkSent: boolean;
-  signInWithGoogle: () => void;
+  /** Settles when Google could not be opened (the page leaves on success). */
+  signInWithGoogle: () => Promise<void>;
   connect: () => void;
   disconnect: () => void;
-  sendLink: (email: string) => void;
+  /** Settles with null when the link was sent, or why it was not. */
+  sendLink: (email: string) => Promise<string | null>;
   signOut: () => void;
 }
 
@@ -77,7 +79,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     connection,
     message,
     linkSent,
-    signInWithGoogle: () => void signInWithGoogle(client, origin).then(report),
+    signInWithGoogle: () => signInWithGoogle(client, origin).then(report),
     connect: () => void connectGmail(client, origin).then(report),
     disconnect: () =>
       void disconnectGmail(client).then(async (error) => {
@@ -85,9 +87,9 @@ export function useConnection(client: SupabaseClient): ConnectionState {
         await refresh();
       }),
     sendLink: (email: string) =>
-      void sendMagicLink(client, email, origin).then((error) => {
-        report(error);
+      sendMagicLink(client, email, origin).then((error) => {
         setLinkSent(error === null);
+        return error;
       }),
     signOut: () =>
       void signOut(client).then(() => {

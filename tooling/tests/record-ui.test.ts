@@ -41,6 +41,13 @@ describe('clipName', () => {
       'article-1-390-eink',
     );
   });
+
+  it('names the front page "home" and drops leading dashes (spec 026)', () => {
+    expect(clipName({ route: '/', width: 1280, height: 800, mode: 'dark' })).toBe('home-1280-dark');
+    expect(clipName({ route: '/__ui/sign-in', width: 390, height: 844, mode: 'light' })).toBe(
+      'ui-sign-in-390-light',
+    );
+  });
 });
 
 describe('buildManifest', () => {

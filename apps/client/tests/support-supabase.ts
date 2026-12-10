@@ -23,6 +23,10 @@ export interface Stub {
   feedStatus?: number;
   /** Delay before each feed answer, in ms. */
   delayMs?: number;
+  /** Answer the email-link request with this status and error code (spec 026). */
+  otp?: { status: number; code?: string };
+  /** Delay before the email-link answer, in ms. */
+  otpDelayMs?: number;
 }
 
 const USER = {
@@ -77,6 +81,10 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       return json(200, { ...USER, identities: state.identities });
     }
     if (url.pathname === '/auth/v1/otp') {
+      if (state.otpDelayMs) await new Promise((r) => setTimeout(r, state.otpDelayMs));
+      if (state.otp) {
+        return json(state.otp.status, { code: state.otp.code, msg: 'stub failure' });
+      }
       return json(200, {});
     }
     if (url.pathname === '/auth/v1/logout') {

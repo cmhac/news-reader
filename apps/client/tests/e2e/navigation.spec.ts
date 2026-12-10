@@ -5,7 +5,7 @@ test('old article addresses go to the feed; signed-out readers go to sign in', a
   await stubSupabase(page);
   await page.goto('/article/1');
   await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
 });
 
 test('a signed-in reader moves between Feed, Sources and Settings', async ({ page }) => {

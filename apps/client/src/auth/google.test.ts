@@ -81,10 +81,25 @@ describe('email link', () => {
     expect(takeIntent()).toBe(false);
   });
 
-  it('reports failure in words', async () => {
+  it.each([
+    [{ status: 429 }, 'Too many links were asked for. Wait a few minutes, then try again.'],
+    [
+      { code: 'over_email_send_rate_limit' },
+      'Too many links were asked for. Wait a few minutes, then try again.',
+    ],
+    [
+      { name: 'AuthRetryableFetchError', status: 0 },
+      'No connection. Check your internet, then try again.',
+    ],
+    [
+      { code: 'email_address_invalid' },
+      'That address can’t receive sign-in links. Try another address.',
+    ],
+    [{}, 'Check the address and try again.'],
+  ])('says why a link was not sent (%o)', async (fields, reason) => {
     const fake = fakeClient();
-    fake.auth.signInWithOtp.mockResolvedValueOnce({ error: new Error('x') });
-    expect(await sendMagicLink(fake.client, 'a@b.co', 'https://a')).toMatch(/Could not send/);
+    fake.auth.signInWithOtp.mockResolvedValueOnce({ error: Object.assign(new Error('x'), fields) });
+    expect(await sendMagicLink(fake.client, 'a@b.co', 'https://a')).toBe(reason);
   });
 });
 
