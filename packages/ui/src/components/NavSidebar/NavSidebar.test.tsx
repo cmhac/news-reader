@@ -39,11 +39,11 @@ describe('NavSidebar', () => {
         badgeLabel={(_place, n) => `${n} senders waiting`}
       />,
     );
-    const settings = screen.getByRole('button', { name: 'Settings, 120 senders waiting' });
+    const settings = screen.getByRole('button', { name: 'Settings 120 senders waiting' });
     expect(settings).toHaveTextContent('99+');
     rerender(<NavSidebar active="feed" onChange={() => {}} badges={{ settings: 3 }} />);
-    expect(screen.getByRole('button', { name: 'Settings, 3 new' })).toHaveTextContent('3');
+    expect(screen.getByRole('button', { name: 'Settings 3 new' })).toHaveTextContent('3');
     rerender(<NavSidebar active="feed" onChange={() => {}} badges={{ settings: 0 }} />);
-    expect(screen.getByRole('button', { name: 'Settings' })).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
 });

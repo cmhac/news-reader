@@ -23,7 +23,7 @@ const show = (count: number, r = reader({ connection: CONNECTED })) =>
 describe('SettingsGmail', () => {
   it('links to the senders screen with the waiting count', () => {
     show(92);
-    const row = screen.getByRole('link', { name: 'Newsletter senders, 92 waiting' });
+    const row = screen.getByRole('link', { name: 'Newsletter senders 92 waiting' });
     expect(row).toHaveAttribute('href', '/settings/senders');
     expect(row).toHaveTextContent('92');
   });

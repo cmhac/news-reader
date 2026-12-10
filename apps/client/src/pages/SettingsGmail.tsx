@@ -34,14 +34,14 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
               Google stopped the connection. Connect Gmail again to keep receiving newsletters.
             </p>
           ) : null}
-          <Link
-            to="/settings/senders"
-            className="nr-row"
-            aria-label={count > 0 ? `Newsletter senders, ${count} waiting` : 'Newsletter senders'}
-          >
+          <Link to="/settings/senders" className="nr-row">
             <span className="nr-row__name">Newsletter senders</span>
-            <CountBadge count={count} />
-            <span className="nr-count">{count > 0 ? 'waiting' : ''}</span>
+            {count > 0 ? (
+              <>
+                {' '}
+                <CountBadge count={count} announce /> <span className="nr-count">waiting</span>
+              </>
+            ) : null}
             <span aria-hidden="true">›</span>
           </Link>
           <div className="nr-actions">

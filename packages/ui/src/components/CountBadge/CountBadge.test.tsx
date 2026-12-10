@@ -16,6 +16,8 @@ describe('CountBadge', () => {
     const badge = container.querySelector('.nr-count-badge');
     expect(badge).toHaveTextContent('92');
     expect(badge).toHaveAttribute('aria-hidden', 'true');
+    rerender(<CountBadge count={5} announce />);
+    expect(container.querySelector('.nr-count-badge')).not.toHaveAttribute('aria-hidden');
     rerender(<CountBadge count={0} />);
     expect(container).toBeEmptyDOMElement();
   });

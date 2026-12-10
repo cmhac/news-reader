@@ -79,7 +79,7 @@ description: "Task list for spec 025 newsletter screens"
 
 - [ ] T026 [P] [US4] In `packages/ui`, write failing tests then add `badges?: Partial<Record<Place, number>>` and `badgeLabel?: (place, n) => string` to `NavTabs` and `NavSidebar` ("99+" above 99, nothing at 0, accessible name includes the label) in `packages/ui/src/components/NavTabs/*`, `packages/ui/src/components/NavSidebar/*`, plus snapshot sections
 - [ ] T027 [P] [US4] Write failing tests, then implement `useWaitingCount(api, { pollMs })` (initial load, every `POLL_MS`, on window focus, `set(n)` from the senders screen, errors keep the last count) in `apps/client/src/senders/useWaitingCount.ts` and `useWaitingCount.test.tsx`
-- [ ] T028 [US4] Provide the count from `AppShell` (context so `Senders` and `SettingsGmail` share it) and pass `badges={{ settings: n }}` with the label "Settings, N senders waiting" in `apps/client/src/shell/AppShell.tsx`; tests in `apps/client/src/shell/shell.test.tsx`
+- [ ] T028 [US4] Provide the count from `AppShell` (context so `Senders` and `SettingsGmail` share it) and pass `badges={{ settings: n }}` with the label "Settings N senders waiting" in `apps/client/src/shell/AppShell.tsx`; tests in `apps/client/src/shell/shell.test.tsx`
 - [ ] T029 [US4] Write failing tests, then add the "Newsletter senders" row with the waiting badge to `apps/client/src/pages/SettingsGmail.tsx` and the Disconnect Gmail confirmation that says stored newsletters and the sender list are removed (FR-014) in `apps/client/src/pages/pages.test.tsx`
 - [ ] T030 [P] [US4] Playwright UI with axe: Settings with the row and the badge on tabs and sidebar in three modes, and the disconnect dialog, in `apps/client/tests/ui/senders.spec.ts`
 

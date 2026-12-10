@@ -59,7 +59,7 @@ describe('Senders', () => {
     expect(rows[6]).toHaveTextContent('updates@render.com');
     expect(screen.getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/settings');
     expect(
-      await screen.findByRole('button', { name: 'Settings, 12 senders waiting' }),
+      await screen.findByRole('button', { name: 'Settings 12 senders waiting' }),
     ).toBeVisible();
   });
 
@@ -68,7 +68,7 @@ describe('Senders', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Approve Platformer Weekend' }));
     expect(message()).toHaveTextContent(/Platformer Weekend approved\. Its newsletters/);
     expect(screen.getByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Settings, 11 senders waiting' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Settings 11 senders waiting' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reject PBS' }));

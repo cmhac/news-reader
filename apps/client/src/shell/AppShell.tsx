@@ -1,4 +1,4 @@
-import { NavSidebar, NavTabs, type Place } from '@news-reader/ui';
+import { badgeText, NavSidebar, NavTabs, type Place } from '@news-reader/ui';
 import { useMemo, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useWaitingCount, WaitingContext } from '../senders/useWaitingCount';
@@ -9,7 +9,7 @@ const placeOf = (path: string): Place =>
   path.startsWith('/sources') ? 'sources' : path.startsWith('/settings') ? 'settings' : 'feed';
 
 const badgeLabel = (_place: Place, count: number) =>
-  `${count} ${count === 1 ? 'sender' : 'senders'} waiting`;
+  `${badgeText(count)} ${count === 1 ? 'sender' : 'senders'} waiting`;
 
 /** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Settings). */
 export function AppShell({ children }: { children: ReactNode }) {

@@ -12,7 +12,7 @@ Connect Gmail from the senders screen stores `/settings/senders` as the after-si
 
 ## Navigation badge
 
-`NavTabs` and `NavSidebar` get `badges={{ settings: waiting }}`. Count 0 → no badge; 1–99 → the number; >99 → "99+". Accessible name: "Settings, N senders waiting".
+`NavTabs` and `NavSidebar` get `badges={{ settings: waiting }}`. Count 0 → no badge; 1–99 → the number; >99 → "99+". Accessible name: "Settings N senders waiting".
 
 ## Senders screen states
 

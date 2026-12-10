@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
+import '../shared.css';
 import { CountBadge, badgeText } from '../CountBadge/CountBadge';
 import { PLACES, type Place } from '../navItems';
 import './NavSidebar.css';
 
 const ICONS = { feed: FeedIcon, sources: SourcesIcon, settings: SettingsIcon };
 
-const defaultBadgeLabel = (_place: Place, count: number) => `${count} new`;
+const defaultBadgeLabel = (_place: Place, count: number) => `${badgeText(count)} new`;
 
 export interface NavSidebarProps {
   active: Place;
@@ -36,19 +37,24 @@ export function NavSidebar({
       {PLACES.map(({ id, label }) => {
         const Icon = ICONS[id];
         const count = badges[id] ?? 0;
-        const named = badgeText(count) === null ? undefined : `${label}, ${badgeLabel(id, count)}`;
+        const named = badgeText(count) === null ? null : badgeLabel(id, count);
         return (
           <button
             key={id}
             type="button"
             className="nr-sidebar__item"
             aria-current={active === id ? 'page' : undefined}
-            aria-label={named}
             onClick={() => onChange(id)}
           >
             <Icon />
             {label}
             <CountBadge count={count} />
+            {named ? (
+              <>
+                {' '}
+                <span className="nr-sr-only">{named}</span>
+              </>
+            ) : null}
           </button>
         );
       })}

@@ -30,19 +30,21 @@ const HEADLINES = [
 ];
 
 /** A sample picture served by the dev server, so "Load images" has something real to load. */
-const heroUrl = () => `${window.location.origin}/demo/newsletter-hero.svg`;
-
-const demoLetterHtml = () => `<!doctype html><html><head><title>Sample</title>
+const demoLetterHtml = (origin: string) => `<!doctype html><html><head><title>Sample</title>
 <script>alert('never runs')</script></head>
 <body>
-<img src="${heroUrl()}" width="600" height="300" alt="Sample newsletter picture">
+<img src="${origin}/demo/newsletter-hero.svg" width="600" height="300" alt="Sample newsletter picture">
 <img src="https://track.example.test/open.gif" width="1" height="1">
 <p onclick="steal()">Sample newsletter text, shown from the email's cleaned HTML. Scripts never run here.</p>
 <p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in a new browser tab.</p>
 </body></html>`;
 
 /** Builds the sample feed relative to `now`: 40 entries over two days, the first five read state mixed. */
-export function demoEntries(now: Date): { entries: FeedEntry[]; bodies: Record<string, string> } {
+export function demoEntries(
+  now: Date,
+  /** Where the sample picture is served; tests outside a browser pass the dev server. */
+  origin: string = window.location.origin,
+): { entries: FeedEntry[]; bodies: Record<string, string> } {
   const entries: FeedEntry[] = [];
   const bodies: Record<string, string> = {};
   let letters = 0;
@@ -53,7 +55,7 @@ export function demoEntries(now: Date): { entries: FeedEntry[]; bodies: Record<s
       letters += 1;
       const sender = DEMO_SENDERS[letters % 2 === 1 ? 0 : 1];
       const id = `demo-letter-${letters}`;
-      bodies[id] = demoLetterHtml();
+      bodies[id] = demoLetterHtml(origin);
       entries.push({
         id,
         feed_time: time,

@@ -49,6 +49,9 @@ test('connected reader can disconnect', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByText(/Connected: reader@gmail.com/)).toBeVisible();
   await page.getByRole('button', { name: 'Disconnect Gmail' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Disconnect Gmail?' });
+  await expect(dialog).toContainText('stored newsletters and your sender list');
+  await dialog.getByRole('button', { name: 'Disconnect' }).click();
   await expect(page.getByText(/Gmail is not connected/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Connect Gmail' })).toBeVisible();
 });
