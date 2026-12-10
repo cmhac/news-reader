@@ -109,7 +109,12 @@ async def _store_message(
             except GmailRequestError as error:
                 _count_refusal(error, settings, stats)
                 stats.images_skipped += 1
-                log.warning("skipped an image in message %s: %s", message.gmail_id, error)
+                log.warning(
+                    "skipped an image in message %s for reader %s: %s; message stored without it",
+                    message.gmail_id,
+                    sender.owner_id[:8],
+                    error,
+                )
                 continue
         if len(data) > settings.max_image_bytes:
             stats.images_skipped += 1

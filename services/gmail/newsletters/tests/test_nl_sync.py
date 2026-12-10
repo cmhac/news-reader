@@ -407,7 +407,8 @@ async def test_the_first_message_refused_points_back_to_the_run_floor(
     assert any(r.getMessage().endswith(f"reprocess_position=w:{ms(2)}") for r in caplog.records)
 
 
-async def test_a_refused_image_skips_only_the_image() -> None:
+async def test_a_refused_image_skips_only_the_image(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.WARNING)
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.attachments[("m1", "att2")] = b"fine"
     images = [image_part("a", attachment_id="att1"), image_part("b", attachment_id="att2")]
@@ -416,6 +417,10 @@ async def test_a_refused_image_skips_only_the_image() -> None:
     stats = await run(store, mail)
     assert (stats.stored, stats.images_skipped, stats.skipped_errors) == (1, 1, 1)
     assert [i[2] for i in store.images] == [b"fine"]
+    assert (
+        "skipped an image in message m1 for reader 11111111: "
+        "gmail attachment 403 insufficientPermissions: Google says no; message stored without it"
+    ) in caplog.text
 
 
 async def test_too_many_refusals_stop_the_reader_with_progress_kept() -> None:

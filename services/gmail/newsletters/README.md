@@ -45,7 +45,7 @@ Every refusal keeps Google's own detail, as one line in the log and in `pipeline
 - Rate or daily limits (403 `userRateLimitExceeded`, `rateLimitExceeded`, `dailyLimitExceeded`), 429, 5xx and network failures stop the reader for this run as `google_unavailable`. There is no retry; the next run continues.
 - 401 stops the reader as an `error` (recorded), without asking the reader to reconnect.
 - Any other refusal of one message or image skips it for good, counted as `skipped_errors`, with a log line `skipped message <id> for reader <short>: <detail>; reprocess_position=w:<ms>`. After `GMAIL_MAX_SKIPPED_ERRORS` skips the reader stops as an `error`.
-- A stop keeps progress: the position becomes `w:<received time of the last handled message>` and never moves backward. The per-reader log line keeps the real counts.
+- A stop keeps progress: the position becomes `w:<received time of the last handled message>` and never moves backward. The reader's last sync time is left as it was, so an approved-sender backfill that did not run yet still runs on the next run. A refused image is skipped while its message is stored; a position reset does not bring the image back. The per-reader log line keeps the real counts.
 
 To reprocess a skipped message on dev, set that reader's `gmail_accounts.history_id` to the logged `reprocess_position` by hand (with Chris's go-ahead). The next run lists mail from that time again; items already stored are not duplicated.
 

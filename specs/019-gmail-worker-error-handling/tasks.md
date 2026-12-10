@@ -108,3 +108,8 @@ description: "Tasks for spec 019, Gmail worker error handling"
 ## Implementation strategy
 
 MVP is US1 plus US2 plus US3 (the P1 stories): the Dec 9 failure becomes visible and the import continues across runs. US4 and US5 follow in the same PR.
+
+## Phase 9: Convergence
+
+- [X] T024 Give the skipped-image log line the reader's short id, and say that the message itself was stored (so a position reset cannot bring the image back), with a test, in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py and services/gmail/newsletters/tests/test_nl_sync.py per FR-007 (partial)
+- [X] T025 Document in services/gmail/newsletters/README.md that a stop keeps the previous sync time, so a pending approved-sender backfill still runs on the next run per plan: progress on stop (unrequested)
