@@ -65,7 +65,13 @@ describe('recording scripts (spec 024)', () => {
 
   it('covers every state the coordinator asked to see, on routes the app serves', () => {
     const routes = Object.keys(RECORDING_SCRIPTS);
-    expect(routes.every((r) => r.startsWith('/sources') || r.startsWith('/settings'))).toBe(true);
+    expect(
+      routes.every(
+        (r) => r.startsWith('/sources') || r.startsWith('/settings') || r.includes('demo=article'),
+      ),
+    ).toBe(true);
+    expect(routes).toContain('/feed?demo=article&rec=open-article');
+    expect(routes).toContain('/feed/article/demo-news-1?demo=article&rec=frame');
     expect(routes).toContain('/sources?demo=reader&rec=hidden');
     expect(routes).toContain('/sources?demo=reader&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
