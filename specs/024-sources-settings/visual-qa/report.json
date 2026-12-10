@@ -1,5 +1,5 @@
 {
-  "hash": "fe6eada4b79d36e0feb21c07aca499b34b741d5022e4a3879b9d7d0fd164e0df",
+  "hash": "9b63aff26a7c18cfe0293adb877eec25396a72e649b20a18013e4381f66686ef",
   "commit": "1e6bd47fdbd254a33c889af356f9c5d64368a2f5",
   "modes": [
     "light",
@@ -19,6 +19,7 @@
     "Merge of main (spec 026 landing page, c414cc7): no change to Sources or Settings markup; re-recorded all 66 clips and re-checked final frames (Check handle fixed result in e-ink at 390, Sources dark at 1280): unchanged, nothing clipped.",
     "Dec 10 update (story 7, cd1c041): reviewed /sources as reader (Request an outlet link after the outlets) and administrator (Requests section above Outlets: name, site, note, who asked and when, Added / Not added, CLI hint), and /sources/request (form, sent message, listed-outlet refusal with Open button, Your requests with Waiting / Added / Not added) in light, dark and e-ink at 390 and 1280 against design/png. Matches the mockups; e-ink keeps the link black, statuses are words, not colour. No console errors. Snug 0 errors; Playwright sources suites 48 passed with axe.",
     "Fixed: the withdrawn Add account fields had browser-default inputs (no token border). Request inputs now use the sign-in panel's field style (token border, square, 16 px text, accent focus ring); checked by the width/border regression test.",
-    "Snug warnings on the new screens, explained not fixed: spacing-anomaly between label.nr-field and the field above (label margin 12 px vs hint 4 px is the intended form rhythm), div.nr-actions after the textarea (16 px gap before buttons), div.nr-asked siblings (0 px: blocks are separated by their own borders), nr-actions 7-8 px vs declared 4 px (Snug reads inline-flex button gaps). Same kinds as the warnings already explained in this report."
+    "Snug warnings on the new screens, explained not fixed: spacing-anomaly between label.nr-field and the field above (label margin 12 px vs hint 4 px is the intended form rhythm), div.nr-actions after the textarea (16 px gap before buttons), div.nr-asked siblings (0 px: blocks are separated by their own borders), nr-actions 7-8 px vs declared 4 px (Snug reads inline-flex button gaps). Same kinds as the warnings already explained in this report.",
+    "Converge T051: the unresolved Check handle message now ends 'with the command-line tool' (text only, same p.nr-message block); re-checked in the unit and Playwright tests, no layout change. Re-recorded all clips for this commit."
   ]
 }
