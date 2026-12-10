@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const APP_ID = 'io.chrishacker.newsreader';
 const HEADLINE = 'Your outlets and newsletters, newest first.';
-const LIMIT_MS = 90_000;
+const LIMIT_MS = 150_000;
 const here = dirname(fileURLToPath(import.meta.url));
 const apk = join(here, '..', 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 const out = process.env.NATIVE_SHOTS ?? join(here, '..', 'native-shots');
@@ -92,6 +92,30 @@ try {
   console.log(
     `Android shell OK in ${Math.round((Date.now() - started) / 1000)} s: ${target.url} "${text}"`,
   );
+
+  // Spec 029: the article view plugin opens a publisher page over the app and reports its state.
+  const evaluate = async (expression) =>
+    (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result
+      ?.result?.value;
+  const opened = await evaluate(`(async () => {
+    const plugin = window.Capacitor?.Plugins?.ArticleView;
+    if (!plugin) return 'ArticleView plugin is not registered';
+    window.__articleStates = [];
+    await plugin.addListener('state', (s) => window.__articleStates.push(s));
+    await plugin.open({ url: 'https://example.com/', x: 0, y: 120, width: innerWidth, height: innerHeight - 200, visible: true });
+    return 'ok';
+  })()`);
+  if (opened !== 'ok') throw new Error(`Opening the article view failed: ${opened}`);
+  const state = await untilAsync('the article view to load example.com', async () => {
+    const last = await evaluate('JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)');
+    const s = JSON.parse(last ?? 'null');
+    return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
+      ? s
+      : null;
+  });
+  writeFileSync(join(out, 'android-article.png'), adbBytes('exec-out', 'screencap', '-p'));
+  await evaluate('window.Capacitor.Plugins.ArticleView.close()');
+  console.log(`Android article view OK: ${state.url}`);
 } finally {
   ws.close();
 }
