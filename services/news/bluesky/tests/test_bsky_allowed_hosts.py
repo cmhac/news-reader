@@ -85,7 +85,6 @@ async def test_a_pass_contacts_only_bluesky_the_shorteners_and_the_database() ->
     store = PostgrestNewsStore(config, transport)
     bluesky = BlueskyClient(user_agent(config), transport=transport)
     resolver = Resolver(user_agent(config), transport, spacing=0)
-    # The fixtures' times are relative to the fixed NOW, so the pass must run at NOW too.
     report = await run_ingest(
         config, Options(), store=store, bluesky=bluesky, resolver=resolver, now=lambda: NOW
     )

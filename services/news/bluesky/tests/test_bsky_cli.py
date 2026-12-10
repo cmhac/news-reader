@@ -2,6 +2,7 @@
 
 import importlib
 import logging
+from collections.abc import Iterator
 from datetime import datetime, tzinfo
 from typing import Any
 
@@ -22,17 +23,19 @@ ENV = {
 }
 
 
-class _FrozenDatetime(datetime):
-    """The fixtures' posts are dated relative to the fixed NOW, so the CLI's pass runs at NOW."""
+class _FixedClock(datetime):
+    """`datetime` whose now() is the fakes' NOW, so the fixture posts stay inside the backfill."""
 
     @classmethod
-    def now(cls, tz: tzinfo | None = None) -> "_FrozenDatetime":
+    def now(cls, tz: tzinfo | None = None) -> "_FixedClock":
         return cls.fromtimestamp(NOW.timestamp(), tz)
 
 
 @pytest.fixture(autouse=True)
-def _frozen_clock(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ingest, "datetime", _FrozenDatetime)
+def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    # main() has no clock argument, so pin the one run_ingest reads by default.
+    monkeypatch.setattr(ingest, "datetime", _FixedClock)
+    yield
 
 
 def main(world: World, *argv: str, env: dict[str, str] | None = None) -> int:

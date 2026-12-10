@@ -7,6 +7,12 @@
   background: var(--nr-color-ground);
   color: var(--nr-color-ink);
   font-family: var(--nr-font-sans);
+  /* Spec 027: clear the status bar, notch and home indicator in the phone shells (0 in browsers). */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
 .nr-public__bar,

@@ -6,6 +6,43 @@ const needs = (o: Record<string, string>) =>
 const scopes = { frontend: 'true', workers: 'false', files: 'true' };
 
 describe('evaluate', () => {
+  it('counts the native shell checks (spec 027) and names how to reproduce them', () => {
+    const native = { files: 'true', android: 'true', desktop: 'true', ios: 'false' };
+    const v = evaluate(
+      needs({
+        scopes: 'success',
+        'run-files': 'success',
+        'run-android': 'failure',
+        'run-desktop': 'cancelled',
+        'run-ios': 'skipped',
+      }),
+      native,
+    );
+    expect(v.ok).toBe(false);
+    expect(v.skipped).toEqual([{ job: 'ios', reason: 'no change in scope' }]);
+    expect(v.failed).toEqual([
+      {
+        job: 'android',
+        reason: 'failure',
+        reproduce:
+          'pnpm native:android:build, then the emulator steps in specs/027-native-shells/quickstart.md',
+      },
+      { job: 'desktop', reason: 'cancelled', reproduce: 'pnpm native:desktop:smoke' },
+    ]);
+    const labelled = evaluate(
+      needs({ scopes: 'success', 'run-files': 'success', 'run-ios': 'skipped' }),
+      { files: 'true', ios: 'true' },
+    );
+    expect(labelled.failed).toEqual([
+      {
+        job: 'ios',
+        reason: 'skipped although its scope changed',
+        reproduce:
+          'pnpm native:ios:build, then the simulator steps in specs/027-native-shells/quickstart.md (Mac)',
+      },
+    ]);
+  });
+
   it('passes when every changed scope succeeded and the unchanged ones were skipped', () => {
     const v = evaluate(
       needs({

@@ -1,0 +1,35 @@
+# The iOS shell check (spec 027): build the app for the simulator, unsigned, launch it and take a
+# screenshot. Called from ci.yml for pull requests labelled ios, and from native-ios-scheduled.yml
+# for v* tags, the weekly run on main and runs by hand. macOS minutes cost about 10x Linux.
+name: Native iOS (reusable)
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS simulator smoke test
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          node-version: '24' # the Capacitor CLI needs Node 24
+      - name: Build the web app and the iOS simulator app
+        run: pnpm native:ios:build
+      - name: Boot a simulator and run the iOS smoke test
+        timeout-minutes: 10
+        env:
+          NATIVE_SHOTS: ${{ github.workspace }}/native-shots
+        run: bash apps/client/native-tests/ios-smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-ios
+          path: native-shots
+          if-no-files-found: ignore
+          retention-days: 7
