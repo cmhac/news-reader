@@ -1,5 +1,5 @@
 {
-  "hash": "3d9cb24697457b04ab6808f4c7806933965ae6de2be1023d425b87e3868d0796",
+  "hash": "0ff35a272b6f7d640ceaf9006ec967a4a196e5a971654869cb82167058f7dabb",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -15,6 +15,7 @@
     "pnpm gate snug: 0 errors. Warnings on /__ui/web-view-frame (spacing-anomaly in the pill and toolbar, duplicate link/heading from the sample newsletter shown twice) come from the spec 008/023 snapshot page, which this feature does not change (the progress line and Open in browser only render with loading/onOpenExternal, which that page does not pass); other warnings are the explained ones in spec 023's report.",
     "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png).",
     "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page.",
-    "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches."
+    "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches.",
+    "CI round 2: the Android emulator smoke caught a crash when the plugin added its view to the web view's CoordinatorLayout with FrameLayout params; the view now joins the activity's content frame, positioned from both views' window locations. No change to what the web screens show; re-recorded at 9d912a4 and reviewed."
   ]
 }
