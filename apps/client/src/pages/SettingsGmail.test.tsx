@@ -21,18 +21,10 @@ const show = (count: number, r = reader({ connection: CONNECTED })) =>
   );
 
 describe('SettingsGmail', () => {
-  it('links to the senders screen with the waiting count', () => {
+  it('keeps the senders row out of Settings (it lives in Sources)', () => {
     show(92);
-    const row = screen.getByRole('link', { name: 'Newsletter senders 92 waiting' });
-    expect(row).toHaveAttribute('href', '/settings/senders');
-    expect(row).toHaveTextContent('92');
-  });
-
-  it('names the row alone when nothing waits', () => {
-    show(0);
-    expect(screen.getByRole('link', { name: 'Newsletter senders' })).not.toHaveTextContent(
-      'waiting',
-    );
+    expect(screen.queryByRole('link', { name: /Newsletter senders/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeVisible();
   });
 
   it('asks before disconnecting, even outside a screen', () => {

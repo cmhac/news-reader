@@ -2,8 +2,10 @@ import { ErrorState } from '@news-reader/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
+import { useWaiting } from '../senders/useWaitingCount';
 import { useApp } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
+import { SendersRow } from './SendersRow';
 
 const GROUPS = [
   { kind: 'outlet', label: 'Outlets' },
@@ -15,6 +17,9 @@ export function Sources() {
   const app = useApp();
   const navigate = useNavigate();
   const [counts, setCounts] = useState<SourceCount[] | null | 'error'>(null);
+  const { count: waiting } = useWaiting();
+  // The Newsletters section opens with the senders row whenever Gmail is connected or senders wait.
+  const gmail = (app.kind === 'ready' && app.reader.connection !== null) || waiting > 0;
   const api = app.kind === 'ready' ? app.feed : null;
   useEffect(() => {
     if (!api) return;
@@ -37,12 +42,14 @@ export function Sources() {
   else
     body = GROUPS.map(({ kind, label }) => {
       const rows = counts.filter((c) => c.kind === kind);
-      if (rows.length === 0) return null;
+      const senders = kind === 'newsletter' && gmail;
+      if (rows.length === 0 && !senders) return null;
       return (
         <section key={kind} aria-labelledby={`nr-group-${kind}`}>
           <h2 className="nr-label" id={`nr-group-${kind}`}>
             {label}
           </h2>
+          {senders ? <SendersRow /> : null}
           {rows.map((row) => (
             <button
               key={row.key}

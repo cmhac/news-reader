@@ -9,12 +9,12 @@ const CONNECTED = {
 
 test('approve, reject and Undo save each change, and the badge follows', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings/senders');
+  await page.goto('/sources/senders');
   await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Settings 12 senders waiting' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
   await page.getByRole('button', { name: 'Approve Platformer Weekend' }).click();
   await expect(page.getByText(/^Platformer Weekend approved\./)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Settings 11 senders waiting' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sources 11 senders waiting' })).toBeVisible();
   await expect.poll(() => rows.patches?.length).toBe(1);
   expect(rows.patches?.[0]).toEqual({
     query: expect.stringContaining('id=in.%28demo-waiting-1%29'),
@@ -32,7 +32,7 @@ test('Reject all waiting asks, rejects only waiting senders and can be undone', 
   page,
 }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings/senders');
+  await page.goto('/sources/senders');
   await page.getByRole('button', { name: 'Reject all waiting' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Reject 12' }).click();
   await expect(page.getByText('No senders waiting.')).toBeVisible();
@@ -45,7 +45,7 @@ test('Reject all waiting asks, rejects only waiting senders and can be undone', 
 
 test('a failed change is put back with a message', async ({ page }) => {
   await stubSupabase(page, { session: true, row: CONNECTED, sendersStatus: 500 });
-  await page.goto('/settings/senders');
+  await page.goto('/sources/senders');
   await page.getByRole('button', { name: 'Approve PBS' }).click();
   await expect(page.getByRole('alert')).toHaveText('That change was not saved. Try again.');
   await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
@@ -55,7 +55,7 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
   page,
 }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings/senders?group=approved');
+  await page.goto('/sources/senders?group=approved');
   const stored = rows.feed!.filter((r) => r.sender_id === 'demo-sender-2').length;
   expect(stored).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Reject Money Stuff' }).click();
@@ -71,7 +71,7 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
 
 test('the image switch saves the sender setting', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings/senders?group=approved');
+  await page.goto('/sources/senders?group=approved');
   await page
     .getByRole('group', { name: 'Platformer' })
     .getByRole('switch', { name: 'Always load images' })
@@ -79,9 +79,13 @@ test('the image switch saves the sender setting', async ({ page }) => {
   await expect.poll(() => rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
 });
 
-test('Settings links to the senders screen with the count', async ({ page }) => {
+test('Sources links to the senders screen with the count; the old address still works', async ({
+  page,
+}) => {
   await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings');
+  await page.goto('/sources');
   await page.getByRole('link', { name: 'Newsletter senders 12 waiting' }).click();
-  await expect(page).toHaveURL(/\/settings\/senders$/);
+  await expect(page).toHaveURL(/\/sources\/senders$/);
+  await page.goto('/settings/senders?group=approved');
+  await expect(page).toHaveURL(/\/sources\/senders\?group=approved$/);
 });

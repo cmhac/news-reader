@@ -1,5 +1,5 @@
 {
-  "hash": "439afac8c1b9622aabf1724b76f18c985f244552fddf09cfe910aedf5d2b5ff8",
+  "hash": "29edcd74f06609636fd8bb20202b00ef93d23a5c4663116f81e83cae7c615df9",
   "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
   "modes": [
     "light",
@@ -17,6 +17,7 @@
     "Snug warnings explained: sibling-overlap svg.nr-icon on every app page is the count badge placed over the Settings tab icon, as designed in the mockup; spacing-anomaly on #nr-senders-panel and .nr-segments is the tab bar sitting flush on the list (mockup); the other warnings (sidebar extra gap, feed thumbnails cropped by object-fit, duplicate demo links) predate this feature.",
     "Could not verify: real Gmail data on dev (demo and stubbed data only), real remote newsletter images from senders' servers on the deployed https site (mixed-content upgrade), native webviews.",
     "Convergence (T038): added a test-only check that after Load images only image requests leave the frame; no screen changed, the review above still holds.",
-    "Fixed (coordinator visual QA, Dec 10): a loaded colour picture showed in colour in e-ink (letter 2 at 1280). In e-ink the frame now draws pictures with filter: grayscale(1). Regression test in tests/ui/letter.spec.ts; checked in the new e-ink clips."
+    "Fixed (coordinator visual QA, Dec 10): a loaded colour picture showed in colour in e-ink (letter 2 at 1280). In e-ink the frame now draws pictures with filter: grayscale(1). Regression test in tests/ui/letter.spec.ts; checked in the new e-ink clips.",
+    "Dec 10 (Chris moved senders from Settings to Sources): reviewed /sources (Newsletters section now opens with the Newsletter senders row and waiting badge), /sources/senders (back link Sources), /settings (Gmail only, no senders row) and the badge on the Sources tab and sidebar item, light, dark and e-ink at 390 and 1280, against the updated mockups. Fix: the row first kept the bordered box it had in Settings, unlike the mockup and the other rows; it is now a plain row with a semibold name (app.css .nr-linkrow). The row-width regression test now runs on /sources. Snug: no errors. New warnings explained: a.nr-row.nr-linkrow 7-8px gap below the Newsletters heading matches the first outlet row under Outlets (same heading margin); svg.nr-icon overlap at 390 is the tab badge sitting on the Sources icon corner by design (same as the earlier Settings badge)."
   ]
 }

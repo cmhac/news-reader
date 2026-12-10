@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
 import type { FeedApi } from '../data/feedApi';
+import { WaitingContext } from '../senders/useWaitingCount';
 import { AppStateProvider } from '../shell/AppContext';
 import { SignIn } from './SignIn';
 import { FeedScreen } from './Feed';
@@ -32,6 +33,46 @@ describe('Sources', () => {
     renderAt({ path: '/sources', routes, feed: outletsOnly });
     expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Newsletters' })).toBeNull();
+  });
+
+  it('opens Newsletters with the senders row when Gmail is connected, even with no newsletters yet', async () => {
+    const feed = demoFeedApi(NOW);
+    const outletsOnly: FeedApi = {
+      ...feed,
+      unreadCounts: async () => (await feed.unreadCounts()).filter((c) => c.kind === 'outlet'),
+    };
+    const connection = {
+      email: 'reader@example.com',
+      connectedAt: NOW.toISOString(),
+      needsReconnectSince: null,
+    };
+    renderAt({ path: '/sources', routes, feed: outletsOnly, reader: reader({ connection }) });
+    expect(await screen.findByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
+    const row = screen.getByRole('link', { name: 'Newsletter senders' });
+    expect(row).toHaveAttribute('href', '/sources/senders');
+    expect(row).not.toHaveTextContent('waiting');
+  });
+
+  it('shows the senders row first, with the waiting count, when senders wait', async () => {
+    renderAt({
+      path: '/sources',
+      routes: (
+        <Route
+          path="/sources"
+          element={
+            <WaitingContext.Provider value={{ count: 92, set: () => undefined }}>
+              <Sources />
+            </WaitingContext.Provider>
+          }
+        />
+      ),
+    });
+    const section = (await screen.findByRole('heading', { name: 'Newsletters' })).closest(
+      'section',
+    );
+    const first = section?.querySelector('a, button');
+    expect(first).toHaveAccessibleName('Newsletter senders 92 waiting');
+    expect(first).toHaveTextContent('92');
   });
 
   it('says when the list did not load, and ignores a late answer', async () => {

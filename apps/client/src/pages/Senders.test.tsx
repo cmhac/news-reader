@@ -9,8 +9,8 @@ import type { NewsletterApi } from '../data/sendersApi';
 import { AFTER_SIGN_IN, AppStateProvider } from '../shell/AppContext';
 import { AppShell } from '../shell/AppShell';
 import { setWide } from '../test-setup';
-import { Senders } from './Senders';
-import { Settings } from './Settings';
+import { OldSendersAddress, SENDERS_PATH, Senders } from './Senders';
+import { Sources } from './Sources';
 
 const CONNECTED = {
   email: 'reader@example.com',
@@ -21,19 +21,27 @@ const CONNECTED = {
 const routes = (
   <>
     <Route
-      path="/settings/senders"
+      path="/sources/senders"
       element={
         <AppShell>
           <Senders />
         </AppShell>
       }
     />
-    <Route path="/settings" element={<Settings />} />
+    <Route
+      path="/sources"
+      element={
+        <AppShell>
+          <Sources />
+        </AppShell>
+      }
+    />
+    <Route path="/settings/senders" element={<OldSendersAddress />} />
   </>
 );
 
 const open = (
-  path = '/settings/senders',
+  path = '/sources/senders',
   senders: NewsletterApi = demoNewsletterApi(NOW),
   r = reader({ connection: CONNECTED }),
 ) => renderAt({ path, routes, senders, reader: r });
@@ -57,10 +65,8 @@ describe('Senders', () => {
     expect(rows[0]).toHaveTextContent('casey@platformer-weekend.news');
     expect(rows[0]).toHaveTextContent('Substack');
     expect(rows[6]).toHaveTextContent('updates@render.com');
-    expect(screen.getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/settings');
-    expect(
-      await screen.findByRole('button', { name: 'Settings 12 senders waiting' }),
-    ).toBeVisible();
+    expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
+    expect(await screen.findByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
   });
 
   it('approves and rejects with Undo, and the badge follows at once', async () => {
@@ -68,7 +74,7 @@ describe('Senders', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Approve Platformer Weekend' }));
     expect(message()).toHaveTextContent(/Platformer Weekend approved\. Its newsletters/);
     expect(screen.getByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Settings 11 senders waiting' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sources 11 senders waiting' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reject PBS' }));
@@ -102,7 +108,7 @@ describe('Senders', () => {
       ...api,
       list: async () => (await api.list()).filter((s) => s.id === 'demo-waiting-1'),
     };
-    open('/settings/senders', one);
+    open('/sources/senders', one);
     fireEvent.click(await screen.findByRole('button', { name: 'Reject all waiting' }));
     expect(screen.getByRole('alertdialog', { name: 'Reject all 1 waiting sender?' })).toBeVisible();
   });
@@ -114,7 +120,7 @@ describe('Senders', () => {
       storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 7 }),
     };
     const save = vi.spyOn(counted, 'setAlwaysLoad');
-    open('/settings/senders?group=approved', counted);
+    open('/sources/senders?group=approved', counted);
     expect(await screen.findByRole('tab', { name: 'Approved 2' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -139,7 +145,7 @@ describe('Senders', () => {
 
   it('counts zero stored newsletters before the counts arrive', async () => {
     const api = demoNewsletterApi(NOW);
-    open('/settings/senders?group=approved', { ...api, storedCounts: () => new Promise(() => {}) });
+    open('/sources/senders?group=approved', { ...api, storedCounts: () => new Promise(() => {}) });
     expect(
       (await within(await screen.findByRole('tabpanel')).findAllByText('0 stored newsletters'))
         .length,
@@ -149,19 +155,19 @@ describe('Senders', () => {
   it('switches groups with the tabs, keeping the group in the address', async () => {
     open();
     fireEvent.click(await screen.findByRole('tab', { name: 'Rejected 1' }));
-    expect(where()).toBe('/settings/senders?group=rejected');
+    expect(where()).toBe('/sources/senders?group=rejected');
     expect(within(list()).getByText('Example Shop Deals')).toBeInTheDocument();
     expect(screen.getByText(/brings back its newsletters from the last 30 days/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Approve Example Shop Deals' }));
     expect(message()).toHaveTextContent('Example Shop Deals approved.');
     expect(await screen.findByText('No rejected senders.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Waiting 12' }));
-    expect(where()).toBe('/settings/senders');
+    expect(where()).toBe('/sources/senders');
   });
 
   it('says when a group is empty', async () => {
     const api = demoNewsletterApi(NOW);
-    open('/settings/senders?group=approved', { ...api, list: async () => [] });
+    open('/sources/senders?group=approved', { ...api, list: async () => [] });
     expect(await screen.findByText('No approved senders.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Waiting 0' }));
     expect(screen.getByText('No senders waiting.')).toBeInTheDocument();
@@ -175,7 +181,7 @@ describe('Senders', () => {
       .mockRejectedValueOnce(new FeedError('Failed to fetch', true))
       .mockRejectedValueOnce(new Error('boom'))
       .mockImplementation(() => api.list());
-    open('/settings/senders', { ...api, list });
+    open('/sources/senders', { ...api, list });
     expect(await screen.findByText('Senders did not load.')).toBeInTheDocument();
     expect(screen.getByText(/You are offline/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -186,7 +192,7 @@ describe('Senders', () => {
 
   it('says when a change was not saved', async () => {
     const api = demoNewsletterApi(NOW);
-    open('/settings/senders', { ...api, decide: () => Promise.reject(new Error('no')) });
+    open('/sources/senders', { ...api, decide: () => Promise.reject(new Error('no')) });
     fireEvent.click(await screen.findByRole('button', { name: 'Approve PBS' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That change was not saved.');
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
@@ -194,17 +200,17 @@ describe('Senders', () => {
 
   it('explains how to connect when Gmail is not connected, and comes back here', async () => {
     const r = reader();
-    open('/settings/senders', demoNewsletterApi(NOW), r);
+    open('/sources/senders', demoNewsletterApi(NOW), r);
     expect(screen.getByText('Newsletters come from your Gmail.')).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
-    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/settings/senders');
+    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/sources/senders');
     expect(r.connect).toHaveBeenCalled();
   });
 
   it('keeps the list when Google stopped the connection, with a way to reconnect', async () => {
     const r = reader({ connection: { ...CONNECTED, needsReconnectSince: '2026-12-10T10:00:00Z' } });
-    open('/settings/senders', demoNewsletterApi(NOW), r);
+    open('/sources/senders', demoNewsletterApi(NOW), r);
     expect(screen.getByRole('alert')).toHaveTextContent('Google stopped the Gmail connection.');
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
@@ -215,7 +221,24 @@ describe('Senders', () => {
     setWide(true);
     open();
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Settings/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Sources/ })).toBeNull();
+  });
+
+  it('sends the old Settings address to the new one, group kept', async () => {
+    open('/settings/senders?group=approved');
+    expect(await screen.findByRole('tab', { name: 'Approved 2' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(where()).toBe(`${SENDERS_PATH}?group=approved`);
+  });
+
+  it('goes back to Sources, where the senders row opens the screen again', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('link', { name: /Sources/ }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Newsletter senders 12 waiting' }));
+    expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
+    expect(where()).toBe(SENDERS_PATH);
   });
 
   it('shows nothing without a ready app', () => {

@@ -31,7 +31,7 @@ for (const width of [390, 1280]) {
       });
 
       test('waiting senders, the dialog and the Undo message pass axe', async ({ page }) => {
-        await open(page, '/settings/senders', mode);
+        await open(page, '/sources/senders', mode);
         await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
@@ -45,28 +45,32 @@ for (const width of [390, 1280]) {
       });
 
       test('approved and rejected groups and the deletion dialog pass axe', async ({ page }) => {
-        await open(page, '/settings/senders?group=approved', mode);
+        await open(page, '/sources/senders?group=approved', mode);
         await expect(page.getByRole('switch').first()).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
         await page.getByRole('button', { name: 'Reject Platformer' }).click();
         await expect(page.getByRole('alertdialog')).toBeVisible();
         await noViolations(page);
-        await page.goto(`/settings/senders?group=rejected&mode=${mode}`);
+        await page.goto(`/sources/senders?group=rejected&mode=${mode}`);
         await expect(page.getByText('Example Shop Deals')).toBeVisible();
         await noViolations(page);
       });
 
-      test('Settings shows the senders row and the badge, and the disconnect dialog', async ({
-        page,
-      }) => {
-        await open(page, '/settings', mode);
+      test('Sources shows the senders row and the badge', async ({ page }) => {
+        await open(page, '/sources', mode);
         await expect(
           page.getByRole('link', { name: 'Newsletter senders 12 waiting' }),
         ).toBeVisible();
         await expect(
-          page.getByRole('button', { name: 'Settings 12 senders waiting' }),
+          page.getByRole('button', { name: 'Sources 12 senders waiting' }),
         ).toBeVisible();
+        await noViolations(page);
+      });
+
+      test('Settings keeps Gmail connect and disconnect, with no senders row', async ({ page }) => {
+        await open(page, '/settings', mode);
+        await expect(page.getByRole('link', { name: /Newsletter senders/ })).toHaveCount(0);
         await noViolations(page);
         await page.getByRole('button', { name: 'Disconnect Gmail' }).click();
         await expect(page.getByRole('alertdialog')).toBeVisible();
@@ -74,10 +78,10 @@ for (const width of [390, 1280]) {
       });
 
       test('not connected, and Google stopped the connection', async ({ page }) => {
-        await open(page, '/settings/senders', mode, { row: null });
+        await open(page, '/sources/senders', mode, { row: null });
         await expect(page.getByText('Newsletters come from your Gmail.')).toBeVisible();
         await noViolations(page);
-        await open(page, '/settings/senders', mode, {
+        await open(page, '/sources/senders', mode, {
           row: { ...CONNECTED, needs_reconnect_since: '2026-12-10T10:00:00Z' },
         });
         await expect(page.getByRole('alert')).toContainText('Google stopped the Gmail connection');
@@ -100,12 +104,12 @@ for (const width of [390, 1280]) {
   }
 }
 
-// Visual QA (Dec 10): the Settings senders row stuck out past the page edge on a phone
+// Visual QA (Dec 10): the senders row stuck out past the page edge on a phone
 // (width 100% plus padding and border).
-test('the Settings senders row stays inside the page on a phone', async ({ page }) => {
+test('the senders row stays inside the page on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings');
+  await page.goto('/sources');
   const row = page.getByRole('link', { name: 'Newsletter senders 12 waiting' });
   const box = await row.boundingBox();
   const pageBox = await page.locator('.nr-page').boundingBox();
@@ -118,7 +122,7 @@ test('the Settings senders row stays inside the page on a phone', async ({ page 
 test('reason chips stay on one line on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true, row: CONNECTED });
-  await page.goto('/settings/senders');
+  await page.goto('/sources/senders');
   const chip = page.locator('.nr-chip', { hasText: 'Newsletter address' }).first();
   expect((await chip.boundingBox())?.height ?? 99).toBeLessThan(24);
 });

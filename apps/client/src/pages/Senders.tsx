@@ -1,6 +1,6 @@
 import { Button, EmptyState, ErrorState, Switch } from '@news-reader/ui';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { ConnectionState } from '../auth/useConnection';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
 import { Confirm } from '../senders/Confirm';
@@ -23,6 +23,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 type Asking = { kind: 'all'; count: number } | { kind: 'approved'; sender: Sender; count: number };
 
+/** Where the senders screen lives (moved from Settings to Sources, Dec 10). */
+export const SENDERS_PATH = '/sources/senders';
+
+/** The old address from before the move keeps working, group included. */
+export function OldSendersAddress() {
+  const { search } = useLocation();
+  return <Navigate to={`${SENDERS_PATH}${search}`} replace />;
+}
+
 /** Newsletter senders: decide about waiting senders and change past decisions. */
 export function Senders() {
   const app = useApp();
@@ -39,7 +48,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
   const [asking, setAsking] = useState<Asking | null>(null);
   const { connection } = reader;
   const connect = () => {
-    sessionStorage.setItem(AFTER_SIGN_IN, '/settings/senders');
+    sessionStorage.setItem(AFTER_SIGN_IN, SENDERS_PATH);
     reader.connect();
   };
   const choose = (next: Group) => setParams(next === 'waiting' ? {} : { group: next });
@@ -112,8 +121,8 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
       <main className="nr-app__body">
         <div className="nr-page">
           {wide ? null : (
-            <Link to="/settings" className="nr-back">
-              <span aria-hidden="true">‹</span> Settings
+            <Link to="/sources" className="nr-back">
+              <span aria-hidden="true">‹</span> Sources
             </Link>
           )}
           <h1 className="nr-page__title">Newsletter senders</h1>

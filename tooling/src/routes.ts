@@ -4,7 +4,7 @@ export const KEY_ROUTES = [
   '/feed/letter/demo-letter-1',
   '/sources',
   '/settings',
-  '/settings/senders',
+  '/sources/senders',
   '/sign-in',
 ] as const;
 export const MODES = ['', '?mode=eink'] as const;

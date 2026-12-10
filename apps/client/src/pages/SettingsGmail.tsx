@@ -1,9 +1,7 @@
-import { Button, CountBadge } from '@news-reader/ui';
+import { Button } from '@news-reader/ui';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { Confirm } from '../senders/Confirm';
-import { useWaiting } from '../senders/useWaitingCount';
 import type { ConnectionState } from '../auth/useConnection';
 import { AFTER_SIGN_IN } from '../shell/AppContext';
 
@@ -13,7 +11,6 @@ const since = (iso: string) =>
 /** The Gmail section of Settings: connect, reconnect, disconnect. */
 export function SettingsGmail({ reader }: { reader: ConnectionState }) {
   const { connection } = reader;
-  const { count } = useWaiting();
   const [asking, setAsking] = useState(false);
   // Google sends the reader back to the sign-in page; come back here afterwards.
   const connect = () => {
@@ -34,16 +31,6 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
               Google stopped the connection. Connect Gmail again to keep receiving newsletters.
             </p>
           ) : null}
-          <Link to="/settings/senders" className="nr-row nr-linkrow">
-            <span className="nr-row__name">Newsletter senders</span>
-            {count > 0 ? (
-              <>
-                {' '}
-                <CountBadge count={count} announce /> <span className="nr-count">waiting</span>
-              </>
-            ) : null}
-            <span aria-hidden="true">›</span>
-          </Link>
           <div className="nr-actions">
             {connection.needsReconnectSince ? (
               <Button variant="primary" onClick={connect}>

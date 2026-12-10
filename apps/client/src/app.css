@@ -673,12 +673,14 @@ body,
 }
 
 /* Settings: the row that opens Newsletter senders, a bordered box as in the mockup. */
+/* The senders row in the Sources Newsletters section: a plain row, its name stronger. */
 .nr-linkrow {
   box-sizing: border-box;
-  margin-top: var(--nr-space-3);
-  padding-inline: var(--nr-space-3);
-  border: var(--nr-border-width) solid var(--nr-color-ink);
   text-decoration: none;
+}
+
+.nr-linkrow .nr-row__name {
+  font-weight: 600;
 }
 
 .nr-linkrow:focus-visible {

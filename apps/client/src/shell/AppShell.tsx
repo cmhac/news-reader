@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const letterOpen = pathname.startsWith('/feed/letter/');
   const [count, setCount] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
   const waiting = useMemo(() => ({ count, set: setCount }), [count, setCount]);
-  const badges = { settings: count };
+  const badges = { sources: count };
   return (
     <WaitingContext.Provider value={waiting}>
       <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>

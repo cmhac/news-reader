@@ -208,8 +208,8 @@ describe('AppShell waiting badge', () => {
         />
       ),
     });
-    expect(await screen.findByRole('button', { name: 'Settings 1 sender waiting' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Sources 1 sender waiting' })).toBeVisible();
     setWide(true);
-    expect(screen.getByRole('button', { name: 'Settings 1 sender waiting' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sources 1 sender waiting' })).toBeVisible();
   });
 });

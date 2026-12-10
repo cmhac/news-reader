@@ -12,8 +12,8 @@ describe('routes', () => {
       '/sources?mode=eink',
       '/settings',
       '/settings?mode=eink',
-      '/settings/senders',
-      '/settings/senders?mode=eink',
+      '/sources/senders',
+      '/sources/senders?mode=eink',
       '/sign-in',
       '/sign-in?mode=eink',
     ]);
