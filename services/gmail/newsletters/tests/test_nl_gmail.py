@@ -4,9 +4,11 @@ import json
 
 import httpx
 import pytest
-from gmail_fakes import b64
+from gmail_fakes import b64, google_error_body
 from news_reader_gmail_newsletters.gmail import (
+    GmailAuthRefused,
     GmailClient,
+    GmailErrorDetail,
     GmailRequestError,
     GoogleUnavailable,
     HistoryExpired,
@@ -96,7 +98,8 @@ async def test_get_message_and_gone() -> None:
 async def test_get_message_other_errors_propagate() -> None:
     with pytest.raises(GmailRequestError) as raised:
         await client(lambda r: httpx.Response(403)).get_message("m")
-    assert "403" in str(raised.value)
+    assert raised.value.status == 403
+    assert str(raised.value) == "gmail message 403: no body"
 
 
 async def test_attachment_is_decoded() -> None:
@@ -121,3 +124,125 @@ async def test_network_failure_is_unavailable_without_details() -> None:
         await client(handler).profile()
     assert "secret" not in str(raised.value)
     assert json.dumps(str(raised.value))
+
+
+# Spec 019: Google's reason is kept, and answers are sorted by what they mean.
+
+
+async def refusal(status: int, body: object = None, *, text: str = "", call: str = "message"):  # type: ignore[no-untyped-def]
+    def handler(request: httpx.Request) -> httpx.Response:
+        if body is not None:
+            return httpx.Response(status, json=body)
+        return httpx.Response(status, text=text)
+
+    c = client(handler)
+    calls = {
+        "message": lambda: c.get_message("m1"),
+        "attachment": lambda: c.get_attachment("m1", "a1"),
+        "profile": c.profile,
+        "list": lambda: c.list_messages("q"),
+        "history": lambda: c.list_history("1"),
+    }
+    with pytest.raises(Exception) as raised:
+        await calls[call]()
+    return raised.value
+
+
+async def test_google_error_body_is_kept_in_the_error() -> None:
+    error = await refusal(
+        403, google_error_body(403, "insufficientPermissions", "Request had insufficient scopes.")
+    )
+    assert isinstance(error, GmailRequestError)
+    assert error.detail == GmailErrorDetail(
+        "message", 403, "insufficientPermissions", "Request had insufficient scopes."
+    )
+    assert str(error) == (
+        "gmail message 403 insufficientPermissions: Request had insufficient scopes."
+    )
+    assert "tok" not in str(error)
+
+
+@pytest.mark.parametrize(
+    ("body", "text", "reason", "message"),
+    [
+        (
+            {"error": {"status": "PERMISSION_DENIED", "message": "No."}},
+            "",
+            "PERMISSION_DENIED",
+            "No.",
+        ),
+        ({"error": {"errors": [], "message": "No."}}, "", "", "No."),
+        ({"error": {"errors": ["odd"], "status": "X"}}, "", "X", "no body"),
+        ({"error": "invalid_request"}, "", "", '{"error":"invalid_request"}'),
+        (None, "  <html>\n Forbidden  </html> ", "", "<html> Forbidden </html>"),
+        (None, "", "", "no body"),
+    ],
+)
+async def test_other_error_bodies(body: object, text: str, reason: str, message: str) -> None:
+    error = await refusal(400, body, text=text)
+    assert isinstance(error, GmailRequestError)
+    assert (error.detail.reason, error.detail.message) == (reason, message)
+
+
+async def test_detail_line_is_truncated() -> None:
+    error = await refusal(400, google_error_body(400, "badRequest", "x" * 2000))
+    assert len(str(error)) == 500
+    assert GmailErrorDetail("list", 400, "", "m").line() == "gmail list 400: m"
+
+
+@pytest.mark.parametrize(
+    ("call", "kind"),
+    [
+        ("message", "message"),
+        ("attachment", "attachment"),
+        ("profile", "profile"),
+        ("list", "list"),
+    ],
+)
+async def test_request_kind_is_named(call: str, kind: str) -> None:
+    error = await refusal(400, google_error_body(400, "badRequest"), call=call)
+    assert isinstance(error, GmailRequestError) and error.detail.kind == kind
+
+
+async def test_history_refusal_other_than_404_names_history() -> None:
+    error = await refusal(400, google_error_body(400, "badRequest"), call="history")
+    assert isinstance(error, GmailRequestError) and error.detail.kind == "history"
+
+
+@pytest.mark.parametrize(
+    "reason", ["userRateLimitExceeded", "rateLimitExceeded", "dailyLimitExceeded"]
+)
+async def test_403_rate_and_daily_limits_mean_unavailable(reason: str) -> None:
+    error = await refusal(403, google_error_body(403, reason, "Quota exceeded"))
+    assert isinstance(error, GoogleUnavailable)
+    assert error.detail is not None and error.detail.reason == reason
+    assert str(error) == f"gmail message 403 {reason}: Quota exceeded"
+
+
+@pytest.mark.parametrize("status", [429, 500, 503])
+async def test_throttling_and_outages_keep_the_detail(status: int) -> None:
+    error = await refusal(status, google_error_body(status, "backendError", "Try later"))
+    assert isinstance(error, GoogleUnavailable)
+    assert error.detail is not None and error.detail.status == status
+
+
+async def test_401_is_auth_refused_not_a_skip() -> None:
+    error = await refusal(401, google_error_body(401, "authError", "Invalid Credentials"))
+    assert isinstance(error, GmailAuthRefused)
+    assert not isinstance(error, GmailRequestError)
+    assert str(error) == "gmail message 401 authError: Invalid Credentials"
+
+
+@pytest.mark.parametrize("status", [400, 403])
+async def test_other_refusals_are_request_errors(status: int) -> None:
+    error = await refusal(status, google_error_body(status, "failedPrecondition"))
+    assert isinstance(error, GmailRequestError) and error.status == status
+
+
+async def test_network_failure_has_a_detail_with_status_zero() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow")
+
+    with pytest.raises(GoogleUnavailable) as raised:
+        await client(handler).get_message("m")
+    assert raised.value.detail == GmailErrorDetail("message", 0, "", "request failed: ReadTimeout")

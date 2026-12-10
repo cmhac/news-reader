@@ -15,12 +15,12 @@ from pydantic import ValidationError
 
 from .build import body_html, build_raw
 from .detect import detect
-from .gmail import HistoryExpired
+from .gmail import GmailRequestError, HistoryExpired
 from .message import MessageParseError, ParsedMessage, parse_message
 from .settings import GmailSettings
 from .store import Account, GmailStore, Sender
 
-__all__ = ["MailClient", "MailSource", "ReaderStats", "sync_reader"]
+__all__ = ["MailClient", "MailSource", "ReaderStats", "SkipLimitReached", "sync_reader"]
 
 log = logging.getLogger("news_reader_gmail_newsletters.sync")
 
@@ -48,8 +48,21 @@ class ReaderStats:
     pending_senders: int = 0
     skipped: int = 0
     images_skipped: int = 0
+    skipped_errors: int = 0  # messages or images Gmail refused, skipped for good
     capped: bool = False
     senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
+
+
+class SkipLimitReached(Exception):
+    """More refusals in one run than GMAIL_MAX_SKIPPED_ERRORS allows (research D5)."""
+
+
+def _count_refusal(error: GmailRequestError, settings: GmailSettings, stats: ReaderStats) -> None:
+    if stats.skipped_errors >= settings.max_skipped_errors:
+        raise SkipLimitReached(
+            f"more than {settings.max_skipped_errors} refusals in one run; last: {error}"
+        )
+    stats.skipped_errors += 1
 
 
 def _query_after(moment: datetime) -> str:
@@ -91,7 +104,13 @@ async def _store_message(
             data = attachment.data
         else:
             assert attachment.attachment_id is not None  # parse_message keeps one or the other
-            data = await mail.get_attachment(message.gmail_id, attachment.attachment_id)
+            try:
+                data = await mail.get_attachment(message.gmail_id, attachment.attachment_id)
+            except GmailRequestError as error:
+                _count_refusal(error, settings, stats)
+                stats.images_skipped += 1
+                log.warning("skipped an image in message %s: %s", message.gmail_id, error)
+                continue
         if len(data) > settings.max_image_bytes:
             stats.images_skipped += 1
             continue
@@ -167,61 +186,90 @@ async def sync_reader(
     *,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     out_of_time: Callable[[], bool] = lambda: False,
+    stats: ReaderStats | None = None,
 ) -> ReaderStats:
     """Sync one reader. The position is saved only after the messages it covers are stored.
 
     The position is a Gmail history id, or `w:<milliseconds>` while a backlog is worked through
-    (research D2, D4): the next run then continues from that received time.
+    (research D2, D4): the next run then continues from that received time. When the reader
+    stops part-way, the messages already handled are kept as a `w:` position (spec 019 D3).
     """
     started = now()
-    stats = ReaderStats()
+    stats = stats if stats is not None else ReaderStats()
+    short = account.owner_id[:8]
     cap = settings.max_messages_per_reader
     default_floor = started - timedelta(days=settings.lookback_days)
     previous = account.last_sync_at
     position = account.history_id
-    latest = (await mail.profile())["history_id"]  # read before listing, so nothing is missed
-
-    steady: list[str] | None = None
-    floor = _watermark(position) or default_floor
-    if position is not None and _watermark(position) is None:
-        try:
-            found, newest = await mail.list_history(position)
-        except HistoryExpired:
-            floor = (previous - SLACK) if previous else default_floor
-        else:
-            if len(found) <= cap:
-                steady, latest = found, newest
-            else:
-                floor = (previous - SLACK) if previous else default_floor
-    if steady is None:
-        listed = await mail.list_messages(_query_after(max(floor, default_floor)))
-        ids = list(reversed(listed))  # oldest first
-    else:
-        ids = steady
-
-    stats.capped = len(ids) > cap
+    synced_at = previous or started  # kept on a stop, so the approved-sender backfill still runs
     last_ms: int | None = None
-    for message_id in ids[:cap]:
-        if out_of_time():
-            stats.capped = True
-            break
-        received = await process_message(
-            account, message_id, mail, storage, settings, stats, started
-        )
-        last_ms = received if received is not None else last_ms
+    try:
+        latest = (await mail.profile())["history_id"]  # read before listing, so nothing is missed
+        steady: list[str] | None = None
+        floor = _watermark(position) or default_floor
+        if position is not None and _watermark(position) is None:
+            try:
+                found, newest = await mail.list_history(position)
+            except HistoryExpired:
+                floor = (previous - SLACK) if previous else default_floor
+            else:
+                if len(found) <= cap:
+                    steady, latest = found, newest
+                else:
+                    floor = (previous - SLACK) if previous else default_floor
+        start_floor = max(floor, default_floor)
+        if steady is None:
+            listed = await mail.list_messages(_query_after(start_floor))
+            ids = list(reversed(listed))  # oldest first
+        else:
+            ids = steady
+
+        stats.capped = len(ids) > cap
+        for message_id in ids[:cap]:
+            if out_of_time():
+                stats.capped = True
+                break
+            try:
+                received = await process_message(
+                    account, message_id, mail, storage, settings, stats, started
+                )
+            except GmailRequestError as error:
+                _count_refusal(error, settings, stats)
+                base = datetime.fromtimestamp(last_ms / 1000, UTC) if last_ms else start_floor
+                log.warning(
+                    "skipped message %s for reader %s: %s; reprocess_position=%s",
+                    message_id,
+                    short,
+                    error,
+                    _marker(base),
+                )
+                continue
+            last_ms = received if received is not None else last_ms
+    except Exception:
+        if last_ms is not None:
+            kept = _watermark(position)
+            if kept is None or kept.timestamp() * 1000 < last_ms:
+                await storage.save_position(account.owner_id, f"w:{last_ms}", synced_at)
+        raise
     if stats.capped:
-        base = datetime.fromtimestamp(last_ms / 1000, UTC) if last_ms else max(floor, default_floor)
+        base = datetime.fromtimestamp(last_ms / 1000, UTC) if last_ms else start_floor
         new_position: str = _marker(base)
     else:
         new_position = latest
 
     # Approved senders whose approval is newer than the previous run: import their last window.
     if previous is not None and not stats.capped and not out_of_time():
-        for sender in await storage.approved_since(account.owner_id, previous):
-            stats.senders[sender.address] = sender
-            query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
-            for message_id in reversed(await mail.list_messages(query)):
-                await process_message(account, message_id, mail, storage, settings, stats, started)
+        try:
+            for sender in await storage.approved_since(account.owner_id, previous):
+                stats.senders[sender.address] = sender
+                query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
+                for message_id in reversed(await mail.list_messages(query)):
+                    await process_message(
+                        account, message_id, mail, storage, settings, stats, started
+                    )
+        except Exception:
+            await storage.save_position(account.owner_id, new_position, previous)
+            raise
 
     await storage.save_position(account.owner_id, new_position, started)
     return stats

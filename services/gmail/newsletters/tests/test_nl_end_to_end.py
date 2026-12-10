@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
+from datetime import timedelta
 
 import pytest
 from gmail_fakes import (
+    NOW,
     OWNER,
     OWNER2,
     FakeGoogle,
@@ -15,6 +18,7 @@ from gmail_fakes import (
     image_part,
     make_raw,
     ms,
+    refused,
 )
 from news_reader_gmail_newsletters.cli import main
 from news_reader_gmail_newsletters.store import GmailStore
@@ -114,3 +118,75 @@ def test_pending_approve_store_rerun_reject(
         "token-for",
     ):
         assert forbidden not in out
+
+
+def _cli(store: FakeStore, mail: FakeMail) -> Callable[..., int]:
+    google = FakeGoogle()
+
+    def run(*argv: str) -> int:
+        return main(
+            list(argv),
+            ENV,
+            google=google,
+            storage_factory=lambda _: store,
+            gmail_factory=lambda token: mail,
+        )
+
+    return run
+
+
+def _approved_backlog(count: int) -> tuple[FakeStore, FakeMail]:
+    store, mail = FakeStore(), FakeMail()
+    store.connect(OWNER)
+    store.approve(OWNER, "hello@alpha.substack.com", decided_at=NOW - timedelta(days=40))
+    for n in range(count):
+        mail.add(
+            make_raw(
+                f"m{n}",
+                sender="Alpha Letter <hello@alpha.substack.com>",
+                when_ms=ms(count - n),
+            ),
+            in_history=False,
+        )
+    return store, mail
+
+
+def test_dec_9_failure_now_keeps_progress_and_counts(caplog: pytest.LogCaptureFixture) -> None:
+    """Regression: a 403 part-way through the first run used to drop everything (spec 019)."""
+    from news_reader_gmail_newsletters.gmail import GmailErrorDetail, GoogleUnavailable
+
+    caplog.set_level(logging.INFO)
+    store, mail = _approved_backlog(8)
+    detail = GmailErrorDetail("message", 403, "userRateLimitExceeded", "Quota exceeded")
+    mail.fail_on["get:m4"] = GoogleUnavailable(detail.line(), None, detail)
+    run = _cli(store, mail)
+    assert run("run") == 0
+    assert len(store.news_items) == 4
+    assert store.accounts[OWNER].history_id == f"w:{ms(5)}"  # m3, the last handled
+    assert "seen=4 stored=4" in caplog.text and "userRateLimitExceeded" in caplog.text
+    [run_row] = store.runs.values()
+    assert run_row.summary is not None
+    assert "reader 11111111: google_unavailable" in (run_row.summary.error_summary or "")
+
+    del mail.fail_on["get:m4"]
+    assert run("run") == 0
+    assert len(store.news_items) == 8
+
+
+def test_a_skipped_message_can_be_reprocessed_by_hand(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.WARNING)
+    store, mail = _approved_backlog(4)
+    mail.fail_on["get:m2"] = refused()
+    run = _cli(store, mail)
+    assert run("run") == 0
+    assert sorted(k[1] for k in store.news_items) == ["m0", "m1", "m3"]
+    found = re.search(r"skipped message m2 .*reprocess_position=(w:\d+)", caplog.text)
+    assert found is not None
+
+    # the dev reprocess step: set the reader's position to the logged value, then run again
+    del mail.fail_on["get:m2"]
+    account = store.accounts[OWNER]
+    store.connect(OWNER, history_id=found.group(1), last_sync_at=account.last_sync_at)
+    assert run("run") == 0
+    assert sorted(k[1] for k in store.news_items) == ["m0", "m1", "m2", "m3"]
+    assert len(store.bodies) == 4  # nothing stored twice

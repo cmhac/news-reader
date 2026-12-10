@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
 
 __all__ = [
+    "GmailAuthRefused",
     "GmailClient",
+    "GmailErrorDetail",
     "GmailRequestError",
     "GoogleAccess",
     "GoogleUnavailable",
@@ -21,6 +24,52 @@ __all__ = [
 BASE_URL = "https://gmail.googleapis.com/gmail/v1/users/me"
 _PAGE = 500
 _MAX_IDS = 5000
+_MAX_LINE = 500
+# 403 reasons that mean "slow down" rather than "not allowed" (research D2).
+RATE_REASONS = frozenset({"userRateLimitExceeded", "rateLimitExceeded", "dailyLimitExceeded"})
+
+
+@dataclass(frozen=True)
+class GmailErrorDetail:
+    """What Google said when it refused a request (data-model.md). Never tokens or mail content."""
+
+    kind: str  # profile, list, history, message, attachment
+    status: int  # HTTP status, 0 when the request never got an answer
+    reason: str
+    message: str
+
+    def line(self) -> str:
+        head = f"gmail {self.kind} {self.status}" + (f" {self.reason}" if self.reason else "")
+        return f"{head}: {self.message}"[:_MAX_LINE]
+
+
+def _kind(endpoint: str) -> str:
+    if endpoint == "/profile":
+        return "profile"
+    if endpoint == "/history":
+        return "history"
+    if endpoint == "/messages":
+        return "list"
+    return "attachment" if "/attachments/" in endpoint else "message"
+
+
+def _detail(kind: str, response: httpx.Response) -> GmailErrorDetail:
+    """Read Google's standard error body, or an excerpt of whatever came back (research D1)."""
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    error = data.get("error") if isinstance(data, dict) else None
+    reason = message = ""
+    if isinstance(error, dict):
+        errors = error.get("errors")
+        first = errors[0] if isinstance(errors, list) and errors else {}
+        reason = str(first.get("reason") or "") if isinstance(first, dict) else ""
+        reason = reason or str(error.get("status") or "")
+        message = str(error.get("message") or "")
+    else:
+        message = " ".join(response.text.split())
+    return GmailErrorDetail(kind, response.status_code, reason, message[:_MAX_LINE] or "no body")
 
 
 class GoogleAccess(Protocol):
@@ -36,9 +85,15 @@ class GrantRevoked(Exception):
 class GoogleUnavailable(Exception):
     """Google could not be reached, or asked us to slow down."""
 
-    def __init__(self, message: str, retry_after_seconds: float | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        retry_after_seconds: float | None = None,
+        detail: GmailErrorDetail | None = None,
+    ) -> None:
         super().__init__(message)
         self.retry_after_seconds = retry_after_seconds
+        self.detail = detail
 
 
 class HistoryExpired(Exception):
@@ -46,7 +101,20 @@ class HistoryExpired(Exception):
 
 
 class GmailRequestError(Exception):
-    """Any other refusal. The message holds the endpoint and status, never content."""
+    """Any other refusal. The text is Google's detail line, never content."""
+
+    def __init__(self, detail: GmailErrorDetail) -> None:
+        super().__init__(detail.line())
+        self.detail = detail
+        self.status = detail.status
+
+
+class GmailAuthRefused(Exception):
+    """Gmail answered 401: the access token was not accepted for this request."""
+
+    def __init__(self, detail: GmailErrorDetail) -> None:
+        super().__init__(detail.line())
+        self.detail = detail
 
 
 def decode_base64url(data: str) -> bytes:
@@ -71,21 +139,26 @@ class GmailClient:
         await self._client.aclose()
 
     async def _get(self, endpoint: str, params: Mapping[str, str] | None = None) -> Any:
+        kind = _kind(endpoint)
         try:
             response = await self._client.get(endpoint, params=params)
         except httpx.HTTPError as error:
-            raise GoogleUnavailable(f"{endpoint} failed: {type(error).__name__}") from None
+            failed = GmailErrorDetail(kind, 0, "", f"request failed: {type(error).__name__}")
+            raise GoogleUnavailable(failed.line(), detail=failed) from None
         status = response.status_code
+        if status < 400:
+            return response.json()
         if status == 404 and endpoint == "/history":
             raise HistoryExpired(endpoint)
-        if status == 429 or status >= 500:
+        detail = _detail(kind, response)
+        if status == 429 or status >= 500 or (status == 403 and detail.reason in RATE_REASONS):
             retry = response.headers.get("Retry-After", "")
             raise GoogleUnavailable(
-                f"{endpoint} returned {status}", float(retry) if retry.isdigit() else None
+                detail.line(), float(retry) if retry.isdigit() else None, detail
             )
-        if status >= 400:
-            raise GmailRequestError(f"{endpoint} returned {status}")
-        return response.json()
+        if status == 401:
+            raise GmailAuthRefused(detail)
+        raise GmailRequestError(detail)
 
     async def profile(self) -> dict[str, str]:
         data = await self._get("/profile")
@@ -133,7 +206,7 @@ class GmailClient:
         try:
             return dict(await self._get(f"/messages/{message_id}", {"format": "full"}))
         except GmailRequestError as error:
-            if "returned 404" in str(error):
+            if error.status == 404:
                 return None
             raise
 

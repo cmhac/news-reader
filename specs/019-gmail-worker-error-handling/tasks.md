@@ -17,15 +17,15 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the worker suite passes on the branch before changes: `uv run pytest -q` in services/gmail/newsletters
+- [X] T001 Confirm the worker suite passes on the branch before changes: `uv run pytest -q` in services/gmail/newsletters
 
 ---
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 [P] Test the new setting `GMAIL_MAX_SKIPPED_ERRORS` (default 20, range 1 to 1000, bad value reported by name) in services/gmail/newsletters/tests/test_nl_settings.py
-- [ ] T003 Add `max_skipped_errors` to `GmailSettings` (contracts/package-api.md, settings.py) in services/gmail/newsletters/src/news_reader_gmail_newsletters/settings.py
-- [ ] T004 [P] Add a fake-transport helper that answers a chosen request with a given status and Google error body to services/gmail/newsletters/tests/gmail_fakes.py, and let `FakeMail` raise a chosen exception on a chosen message id
+- [X] T002 [P] Test the new setting `GMAIL_MAX_SKIPPED_ERRORS` (default 20, range 1 to 1000, bad value reported by name) in services/gmail/newsletters/tests/test_nl_settings.py
+- [X] T003 Add `max_skipped_errors` to `GmailSettings` (contracts/package-api.md, settings.py) in services/gmail/newsletters/src/news_reader_gmail_newsletters/settings.py
+- [X] T004 [P] Add a fake-transport helper that answers a chosen request with a given status and Google error body to services/gmail/newsletters/tests/gmail_fakes.py, and let `FakeMail` raise a chosen exception on a chosen message id
 
 ---
 
@@ -35,9 +35,9 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 **Independent test**: a 403 `insufficientPermissions` answer produces an error whose text holds all four fields, with no token in it.
 
-- [ ] T005 [P] [US1] Tests for `GmailErrorDetail` parsing: Google JSON body (reason from `error.errors[0].reason`, falling back to `error.status`), non-JSON body excerpt, empty body ("no body"), 500-character truncation, and that the Authorization token never appears, in services/gmail/newsletters/tests/test_nl_gmail.py
-- [ ] T006 [US1] Implement `GmailErrorDetail` (data-model.md GmailErrorDetail.kind, GmailErrorDetail.status, GmailErrorDetail.reason, GmailErrorDetail.message) and attach it to `GmailRequestError`, `GoogleUnavailable` and the new `GmailAuthRefused`, with the request kind derived from the endpoint, in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py (research D1)
-- [ ] T007 [US1] Test that the pipeline error recorded through `DbErrorHandler` for a Gmail refusal holds the detail line, in services/gmail/newsletters/tests/test_nl_runner.py
+- [X] T005 [P] [US1] Tests for `GmailErrorDetail` parsing: Google JSON body (reason from `error.errors[0].reason`, falling back to `error.status`), non-JSON body excerpt, empty body ("no body"), 500-character truncation, and that the Authorization token never appears, in services/gmail/newsletters/tests/test_nl_gmail.py
+- [X] T006 [US1] Implement `GmailErrorDetail` (data-model.md GmailErrorDetail.kind, GmailErrorDetail.status, GmailErrorDetail.reason, GmailErrorDetail.message) and attach it to `GmailRequestError`, `GoogleUnavailable` and the new `GmailAuthRefused`, with the request kind derived from the endpoint, in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py (research D1)
+- [X] T007 [US1] Test that the pipeline error recorded through `DbErrorHandler` for a Gmail refusal holds the detail line, in services/gmail/newsletters/tests/test_nl_runner.py
 
 ---
 
@@ -47,10 +47,10 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 **Independent test**: 403 `userRateLimitExceeded` on message 4 of 6 ends the reader as `google_unavailable` with messages 1 to 3 handled and nothing skipped.
 
-- [ ] T008 [P] [US2] Classification tests: 429, 500, 503, 403 `userRateLimitExceeded` / `rateLimitExceeded` / `dailyLimitExceeded` raise `GoogleUnavailable` with detail; 401 raises `GmailAuthRefused`; other 403 and 400 raise `GmailRequestError`; 404 on a message returns None (decided by status) in services/gmail/newsletters/tests/test_nl_gmail.py
-- [ ] T009 [US2] Implement the classification table (research D2) in `GmailClient._get` and `get_message` in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py
-- [ ] T010 [US2] Runner tests: `GmailAuthRefused` ends the reader as `error` and records it, and does not mark the account needs-reconnect; `GoogleUnavailable` ends it as `google_unavailable` and logs the detail line, in services/gmail/newsletters/tests/test_nl_runner.py
-- [ ] T011 [US2] Handle `GmailAuthRefused` and log the stop detail line (contracts/package-api.md log lines) in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py
+- [X] T008 [P] [US2] Classification tests: 429, 500, 503, 403 `userRateLimitExceeded` / `rateLimitExceeded` / `dailyLimitExceeded` raise `GoogleUnavailable` with detail; 401 raises `GmailAuthRefused`; other 403 and 400 raise `GmailRequestError`; 404 on a message returns None (decided by status) in services/gmail/newsletters/tests/test_nl_gmail.py
+- [X] T009 [US2] Implement the classification table (research D2) in `GmailClient._get` and `get_message` in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py
+- [X] T010 [US2] Runner tests: `GmailAuthRefused` ends the reader as `error` and records it, and does not mark the account needs-reconnect; `GoogleUnavailable` ends it as `google_unavailable` and logs the detail line, in services/gmail/newsletters/tests/test_nl_runner.py
+- [X] T011 [US2] Handle `GmailAuthRefused` and log the stop detail line (contracts/package-api.md log lines) in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py
 
 ---
 
@@ -60,9 +60,9 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 **Independent test**: 10 messages with the 6th failing as an outage gives position `w:<ms of 5>`, and a second run starts at message 6.
 
-- [ ] T012 [P] [US3] Sync tests: progress saved on `GoogleUnavailable`, `GmailAuthRefused`, an unexpected exception and a listing failure; no save when nothing was handled; not moved backward past an existing newer `w:` marker; the second run continues at the failed message; the history (steady) path saves a marker too, in services/gmail/newsletters/tests/test_nl_sync.py
-- [ ] T013 [US3] Implement progress-on-stop in `sync_reader` (research D3; data-model.md Reader position) in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
-- [ ] T014 [US3] Regression test for the Dec 9 failure (reader stops part-way on a 403 message, position kept, counts reported) in services/gmail/newsletters/tests/test_nl_end_to_end.py
+- [X] T012 [P] [US3] Sync tests: progress saved on `GoogleUnavailable`, `GmailAuthRefused`, an unexpected exception and a listing failure; no save when nothing was handled; not moved backward past an existing newer `w:` marker; the second run continues at the failed message; the history (steady) path saves a marker too, in services/gmail/newsletters/tests/test_nl_sync.py
+- [X] T013 [US3] Implement progress-on-stop in `sync_reader` (research D3; data-model.md Reader position) in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
+- [X] T014 [US3] Regression test for the Dec 9 failure (reader stops part-way on a 403 message, position kept, counts reported) in services/gmail/newsletters/tests/test_nl_end_to_end.py
 
 ---
 
@@ -72,10 +72,10 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 **Independent test**: one of five messages returning 403 `insufficientPermissions` leaves four handled, skipped_errors 1, and a log line with the message id, detail and `reprocess_position`.
 
-- [ ] T015 [P] [US4] Sync tests: message skipped for good with log line format from contracts/package-api.md, including `reprocess_position` (last handled ms, or the run floor when none); attachment refusal skips only the image and stores the message; skip limit: the refusal after `max_skipped_errors` raises `SkipLimitReached` with progress kept; the log line has no subject, sender or address, in services/gmail/newsletters/tests/test_nl_sync.py
-- [ ] T016 [US4] Implement skip-for-good, `ReaderStats.skipped_errors` (data-model.md ReaderStats.skipped_errors), `SkipLimitReached` and the reprocess position (research D4, D5) in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
-- [ ] T017 [US4] Test that reprocessing works: after setting the position to the logged `reprocess_position`, the next run handles the message and does not duplicate stored items, in services/gmail/newsletters/tests/test_nl_end_to_end.py
-- [ ] T018 [US4] Runner: `SkipLimitReached` ends the reader as `error` and records it, with a test, in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/tests/test_nl_runner.py
+- [X] T015 [P] [US4] Sync tests: message skipped for good with log line format from contracts/package-api.md, including `reprocess_position` (last handled ms, or the run floor when none); attachment refusal skips only the image and stores the message; skip limit: the refusal after `max_skipped_errors` raises `SkipLimitReached` with progress kept; the log line has no subject, sender or address, in services/gmail/newsletters/tests/test_nl_sync.py
+- [X] T016 [US4] Implement skip-for-good, `ReaderStats.skipped_errors` (data-model.md ReaderStats.skipped_errors), `SkipLimitReached` and the reprocess position (research D4, D5) in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
+- [X] T017 [US4] Test that reprocessing works: after setting the position to the logged `reprocess_position`, the next run handles the message and does not duplicate stored items, in services/gmail/newsletters/tests/test_nl_end_to_end.py
+- [X] T018 [US4] Runner: `SkipLimitReached` ends the reader as `error` and records it, with a test, in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/tests/test_nl_runner.py
 
 ---
 
@@ -85,16 +85,16 @@ description: "Tasks for spec 019, Gmail worker error handling"
 
 **Independent test**: a reader that stops after 40 seen messages logs seen=40 and the run summary includes them.
 
-- [ ] T019 [P] [US5] Runner tests: counts reached before a stop appear in the per-reader log line (with `skipped_errors`) and in `items_seen` / `items_written`, in services/gmail/newsletters/tests/test_nl_runner.py
-- [ ] T020 [US5] Pass a runner-created `ReaderStats` into `sync_reader` and add `skipped_errors` to the log line, in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
+- [X] T019 [P] [US5] Runner tests: counts reached before a stop appear in the per-reader log line (with `skipped_errors`) and in `items_seen` / `items_written`, in services/gmail/newsletters/tests/test_nl_runner.py
+- [X] T020 [US5] Pass a runner-created `ReaderStats` into `sync_reader` and add `skipped_errors` to the log line, in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
 
 ---
 
 ## Phase 8: Polish
 
-- [ ] T021 [P] Document the new setting `GMAIL_MAX_SKIPPED_ERRORS` next to the other GMAIL_ settings, and the manual dev reprocess step (quickstart.md), in services/gmail/newsletters/README.md
-- [ ] T022 [P] Check that existing 016 behaviour (revoked grant marks needs-reconnect, 404 message gone, expired history fallback; FR-011) still passes unchanged in services/gmail/newsletters/tests/
-- [ ] T023 Run the full worker suite, lint, mypy, coverage and diff-coverage gates: `pnpm lint`, `pnpm typecheck`, `pnpm gate coverage`, `pnpm gate diff-coverage`
+- [X] T021 [P] Document the new setting `GMAIL_MAX_SKIPPED_ERRORS` next to the other GMAIL_ settings, and the manual dev reprocess step (quickstart.md), in services/gmail/newsletters/README.md
+- [X] T022 [P] Check that existing 016 behaviour (revoked grant marks needs-reconnect, 404 message gone, expired history fallback; FR-011) still passes unchanged in services/gmail/newsletters/tests/
+- [X] T023 Run the full worker suite, lint, mypy, coverage and diff-coverage gates: `pnpm lint`, `pnpm typecheck`, `pnpm gate coverage`, `pnpm gate diff-coverage`
 
 ## Dependencies
 

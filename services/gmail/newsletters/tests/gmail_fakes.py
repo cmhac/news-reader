@@ -8,7 +8,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from news_reader_contracts.generated.item_schema import Item
-from news_reader_gmail_newsletters.gmail import GoogleUnavailable, GrantRevoked, HistoryExpired
+from news_reader_gmail_newsletters.gmail import (
+    GmailErrorDetail,
+    GmailRequestError,
+    GoogleUnavailable,
+    GrantRevoked,
+    HistoryExpired,
+)
 from news_reader_gmail_newsletters.settings import GmailSettings
 from news_reader_gmail_newsletters.store import Account, Sender
 from news_reader_worker_core import WorkerSettings
@@ -104,6 +110,7 @@ class FakeMail:
         self.history_id = "100"
         self.history_expired = False
         self.fail: Exception | None = None
+        self.fail_on: dict[str, Exception] = {}
         self.requests: list[str] = []
         self.closed = False
 
@@ -119,6 +126,8 @@ class FakeMail:
         self.requests.append(name)
         if self.fail is not None:
             raise self.fail
+        if name in self.fail_on:
+            raise self.fail_on[name]
 
     async def profile(self) -> dict[str, str]:
         self._check("profile")
@@ -155,6 +164,27 @@ class FakeMail:
     async def get_attachment(self, message_id: str, attachment_id: str) -> bytes:
         self._check(f"attachment:{attachment_id}")
         return self.attachments[(message_id, attachment_id)]
+
+
+def refused(
+    status: int = 403, reason: str = "insufficientPermissions", kind: str = "message"
+) -> GmailRequestError:
+    """A Gmail refusal as the client raises it."""
+    return GmailRequestError(GmailErrorDetail(kind, status, reason, "Google says no"))
+
+
+def google_error_body(
+    status: int, reason: str, message: str = "Request had a problem"
+) -> dict[str, Any]:
+    """Google's standard JSON error body."""
+    return {
+        "error": {
+            "code": status,
+            "message": message,
+            "errors": [{"message": message, "domain": "global", "reason": reason}],
+            "status": "PERMISSION_DENIED",
+        }
+    }
 
 
 class FakeGoogle:

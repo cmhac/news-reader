@@ -34,6 +34,7 @@ class ReaderOutcome:
     reader: str  # short id, never an address
     status: str  # ok, revoked, skipped_marked, google_unavailable, error
     stats: ReaderStats = field(default_factory=ReaderStats)
+    detail: str | None = None  # why the reader stopped, for the log (spec 019)
 
 
 @dataclass
@@ -53,6 +54,7 @@ async def _one_reader(
     handler: DbErrorHandler,
     now: Callable[[], datetime],
     out_of_time: Callable[[], bool],
+    secrets: list[str],
 ) -> ReaderOutcome:
     outcome = ReaderOutcome(account.owner_id[:8], "ok")
     if account.needs_reconnect_since is not None:
@@ -65,16 +67,24 @@ async def _one_reader(
             return outcome
         token = await google.access_token(account.owner_id)
         client = gmail_factory(token)
-        outcome.stats = await sync_reader(
-            account, client, storage, settings, now=now, out_of_time=out_of_time
+        await sync_reader(
+            account,
+            client,
+            storage,
+            settings,
+            now=now,
+            out_of_time=out_of_time,
+            stats=outcome.stats,
         )
     except GrantRevoked:
         outcome.status = "revoked"
         await storage.mark_needs_reconnect(account.owner_id, now())
-    except GoogleUnavailable:
+    except GoogleUnavailable as error:
         outcome.status = "google_unavailable"
+        outcome.detail = redact(str(error), secrets)[:500]
     except Exception as error:  # noqa: BLE001 - one reader must never stop the pass
         outcome.status = "error"
+        outcome.detail = redact(f"{type(error).__name__}: {error}", secrets)[:500]
         await handler.handle(Service.gmail, error)
     finally:
         if client is not None:
@@ -109,7 +119,15 @@ async def run_pass(
             if out_of_time():
                 break
             outcome = await _one_reader(
-                account, storage, settings, google, gmail_factory, handler, now, out_of_time
+                account,
+                storage,
+                settings,
+                google,
+                gmail_factory,
+                handler,
+                now,
+                out_of_time,
+                secrets,
             )
             result.outcomes.append(outcome)
             summary.items_seen += outcome.stats.seen
@@ -127,14 +145,17 @@ async def run_pass(
         )
     for outcome in result.outcomes:
         log.info(
-            "reader %s: %s seen=%d stored=%d pending=%d skipped=%d",
+            "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d",
             outcome.reader,
             outcome.status,
             outcome.stats.seen,
             outcome.stats.stored,
             outcome.stats.pending_senders,
             outcome.stats.skipped,
+            outcome.stats.skipped_errors,
         )
+        if outcome.detail:
+            log.info("reader %s stopped: %s", outcome.reader, outcome.detail)
     if run_id is not None:
         try:
             await logger.finish_run(run_id, result.status, summary)
