@@ -1,5 +1,5 @@
 {
-  "hash": "90973dea0aa6aaa6f6cbb4be5628e1873ac854c542c2d3e2bf15fcf131bef345",
+  "hash": "b60e262b2178a5c8b8596ffd9587407170b67ce1baf33757858ae0d2d606119a",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -13,6 +13,8 @@
     "Snug: 0 errors; warnings are the pre-existing ones (duplicate 'Check your email' headings on the sign-in snapshot page, sample-screen spacing) also present on the base branch. axe runs in the Playwright suites on push.",
     "Could not verify here: the waiting state inside a real phone shell with the Safari view / Custom Tab on top, and the iOS app link prompt; covered by the Android/iOS CI smoke screenshots and the manual quickstart.",
     "Re-checked after converge (T033, T034: return handling only, no visible change except the existing 'No connection' wording) and after merging PR 40's latest desktop smoke fix: desktop app-link smoke passes; screens unchanged.",
-    "5d96c90: only apps/desktop/tests/smoke.spec.ts changed (second desktop launch now always runs with --no-sandbox and shows its stderr, after the Ubuntu 24.04 CI runner killed it). No screen changed; screens re-checked unchanged."
+    "5d96c90: only apps/desktop/tests/smoke.spec.ts changed (second desktop launch now always runs with --no-sandbox and shows its stderr, after the Ubuntu 24.04 CI runner killed it). No screen changed; screens re-checked unchanged.",
+    "bc592cf: the Android CI smoke never saw its app link. Cause: Android web views before Chrome 130 parse no host in a custom-scheme address, so parseAppLink ignored the link. Fixed by reading the part after the scheme as an https address; regression unit test added (appLink.test.ts). No screen changed.",
+    "Could not verify: the iOS smoke screenshot after simctl openurl shows the system prompt 'Open in News reader?' (the simulator asks before opening a link from outside), so the iOS check proves the link is registered but not the notice; the desktop and Android smoke tests check the notice itself."
   ]
 }
