@@ -55,7 +55,7 @@ description: "Task list for spec 023 client feed"
 - [X] T015 [P] [US1] Write failing tests in `apps/client/src/pages/Feed.test.tsx` for the header (title, unread count, updated time), item list with day headings, lead card, "N new" pill, infinite loading and an accessible name per item that includes read state (FR-004 to FR-008, FR-029)
 - [X] T016 [US1] Implement `apps/client/src/pages/Feed.tsx` (+ `Feed.css` using only `--nr-*` tokens) to pass T015, matching `design/png/Phone-*.png` and `Desktop-*.png`
 - [X] T017 [US1] Extend `apps/client/tests/support-supabase.ts` with `feed_items`, `rpc/feed_unread_counts`, `reader_item_state` stubs; write `apps/client/tests/ui/feed.spec.ts` (order, kinds, unread marks, pill, axe in three modes at both widths)
-- [ ] T018 [US1] Run the visual-qa skill on `/feed` in light, dark and e-ink at 390 and 1280 against the mockups; fix findings, each layout fix with a regression test in `apps/client/tests/ui/` (FR-026)
+- [X] T018 [US1] Run the visual-qa skill on `/feed` in light, dark and e-ink at 390 and 1280 against the mockups; fix findings, each layout fix with a regression test in `apps/client/tests/ui/` (FR-026)
 
 **Checkpoint**: MVP feed works with the demo backend and the stubbed Supabase.
 
@@ -75,7 +75,7 @@ description: "Task list for spec 023 client feed"
 - [X] T024 [US2] Write failing tests, then add the item menu (sheet on phone, menu on desktop: Mark read/unread, Open in new tab or Open, Share) in `apps/client/src/pages/ItemMenu.tsx` and wire it in `Feed.tsx` (FR-011a)
 - [X] T025 [US2] Write failing tests, then add "Mark all read" to the feed header with confirm naming the count, `mark_all_read` with `p_up_to` = newest shown feed time and the current filter, and an Undo status bar for 6 seconds calling `mark_items_unread` in `apps/client/src/pages/MarkAllRead.tsx` and `Feed.tsx` (FR-007a)
 - [X] T026 [US2] Extend the stubs with `rpc/mark_all_read`, `rpc/mark_items_unread`, `newsletter_bodies`; write `apps/client/tests/ui/letter.spec.ts` (frame, no remote request, links target a new tab, axe) and `apps/client/tests/e2e/feed.spec.ts` (open news → read, newsletter → frame → Mark unread → back keeps place, item menu, Mark all read + Undo)
-- [ ] T027 [US2] Run the visual-qa skill on `/feed/letter/demo-letter-1`, the item menu and the Mark all read sheet in three modes and both widths; fix with regression tests (FR-026)
+- [X] T027 [US2] Run the visual-qa skill on `/feed/letter/demo-letter-1`, the item menu and the Mark all read sheet in three modes and both widths; fix with regression tests (FR-026)
 
 ---
 
@@ -87,7 +87,7 @@ description: "Task list for spec 023 client feed"
 
 - [X] T028 [P] [US3] Write failing tests in `apps/client/src/pages/signin.test.tsx` for the styled page (Google button, email link form with label, unverified-app note, message after a failed or cancelled return, redirect when signed in), then rewrite `apps/client/src/pages/SignIn.tsx` (+ CSS on tokens), dropping `bare.css` use (FR-020 to FR-022)
 - [X] T029 [US3] Update `apps/client/tests/ui/auth-pages.spec.ts` and `apps/client/tests/e2e/auth.spec.ts` for the new sign-in and the redirects
-- [ ] T030 [US3] Run the visual-qa skill on `/sign-in` in three modes and both widths; fix with regression tests (FR-026)
+- [X] T030 [US3] Run the visual-qa skill on `/sign-in` in three modes and both widths; fix with regression tests (FR-026)
 
 ---
 
@@ -101,7 +101,7 @@ description: "Task list for spec 023 client feed"
 - [X] T032 [P] [US4] Write failing tests in `apps/client/src/pages/Sources.test.tsx`, then implement `apps/client/src/pages/Sources.tsx` (outlets and newsletters groups, unread counts, each row opens the filtered feed) (FR-030, FR-031)
 - [X] T033 [P] [US4] Write failing tests in `apps/client/src/pages/Settings.test.tsx`, then implement `apps/client/src/pages/Settings.tsx` with sign-out and the Gmail connect, reconnect and disconnect controls moved from the old sign-in page, using `Button` (FR-023, FR-031)
 - [X] T034 [US4] Cover the filter, Sources and Settings in Playwright with axe (done in `apps/client/tests/ui/feed.spec.ts`, `a11y.spec.ts`, `auth-pages.spec.ts` and `e2e/navigation.spec.ts` instead of a separate `sources-settings.spec.ts`)
-- [ ] T035 [US4] Run the visual-qa skill on the filter, `/sources` and `/settings` in three modes and both widths; fix with regression tests (FR-026)
+- [X] T035 [US4] Run the visual-qa skill on the filter, `/sources` and `/settings` in three modes and both widths; fix with regression tests (FR-026)
 
 ---
 
@@ -112,14 +112,14 @@ description: "Task list for spec 023 client feed"
 **Independent Test**: Force slow load, no items, filtered empty, server error, offline; check each in three modes.
 
 - [X] T036 [US5] Write failing tests in `apps/client/src/pages/FeedStates.test.tsx`, then implement loading skeleton, empty, filtered-empty, error with Try again and offline notice in `apps/client/src/pages/FeedStates.tsx` using `EmptyState` and `ErrorState`; no empty flash before the first load (FR-024, FR-025)
-- [ ] T037 [US5] Write the feed states test (in `apps/client/tests/ui/feed.spec.ts`, "loading, empty, filtered-empty and error states") (each state via stubs, axe) and run the visual-qa skill on the states; fix with regression tests (FR-026)
+- [X] T037 [US5] Write the feed states test (in `apps/client/tests/ui/feed.spec.ts`, "loading, empty, filtered-empty and error states") (each state via stubs, axe) and run the visual-qa skill on the states; fix with regression tests (FR-026)
 
 ---
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T038 Update `design/` mockups and PNGs if the built screens changed what a screen shows (Chris's rule), and tell the coordinator so Chris gets a push alert
-- [ ] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; coverage floors and changed-line coverage pass
+- [X] T038 Update `design/` mockups and PNGs if the built screens changed what a screen shows (Chris's rule), and tell the coordinator so Chris gets a push alert
+- [X] T039 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; coverage floors and changed-line coverage pass
 - [ ] T040 Run `pnpm gate snug` (0 errors), the Playwright suites with axe, then `pnpm gate qa-report --write`, fill in findings in `specs/023-client-feed/visual-qa/report.json` and commit
 - [ ] T041 Run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link and commit on PR 36 via REST, run `pnpm record:link`; send the coordinator the link and the visual QA report
 - [ ] T042 Push, watch PR 36's checks with the watch-ci skill until CI summary passes on the head; then run `/speckit-converge`, do every convergence task, and mark the PR ready

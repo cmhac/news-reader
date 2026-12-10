@@ -1,0 +1,20 @@
+{
+  "hash": "3e644e0fa8b1a61a0484592ac1403481a6b031494f79a91b8163c920c8d3d0b2",
+  "commit": "da677f085b435d94791b4ca364a415c672d27d44",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed, /feed/letter/demo-letter-1 (frame beside the list on desktop, over it on phone), the source filter, item menu, Mark all read confirm and Undo, loading/empty/filtered-empty/error/offline states, /sign-in, /sources and /settings in light, dark and e-ink at 390 and 1280 px, against the Design canvas https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV and specs/023-client-feed/design/png. Snug, axe on every screen and mode (196 Playwright checks pass), no console errors.",
+    "Fixed: the feed had no main landmark (axe landmark rule on /feed); the list is now in <main class=\"nr-feed\">. Covered by a11y.spec.ts.",
+    "Fixed: the source filter did not close on Escape when focus was outside the list and did not focus the chosen option; a document Escape listener and initial focus added. Covered by feed.spec.ts axe/filter test.",
+    "Fixed: the sample image was a flat grey block in dark mode and grey (not hatched) in e-ink; the demo image is now transparent so each mode's own image fill shows. Regression test: 'e-ink sample images let the hatched image fill show (no flat grey block)'.",
+    "Fixed (Chris's mockup comment): the Gmail reconnect message and Connect Gmail button show only after Google stops the connection, in one row with Disconnect; mockup split into its own state frame. Unit test checks it stays hidden on a healthy connection.",
+    "Fixed flake: the loading-state test dropped a delayed stub while it was still answering; it now unroutes with ignoreErrors (16/16 repeats pass).",
+    "Snug errors: aspect-ratio on img.nr-feed-item__thumb (16x9 image in an 84x84 box) are false positives because the thumb uses object-fit: cover (no distortion on screen); snug-cli ignores object-fit. Raised with Chris through the coordinator; not worked around.",
+    "Snug warnings left, explained: the sidebar Sign out sits at the bottom on purpose (margin-top: auto, the 540px gap); the Sources intro and first row gaps and the Settings label/actions gaps are the page rhythm (heading, label, then rows), matching the mockups; the web-view-frame snapshot gap is unchanged from spec 008.",
+    "Could not verify: real Supabase dev data in a browser (Playwright uses the stub, demo mode uses sample data), real newsletter HTML from Gmail beyond the samples, iOS/Android safe areas and the native web view (later UI steps), and the Google sign-in round trip."
+  ]
+}
