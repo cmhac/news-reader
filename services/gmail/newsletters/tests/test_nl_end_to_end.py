@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable
 from datetime import timedelta
 
+import httpx
 import pytest
 from gmail_fakes import (
     NOW,
@@ -15,12 +16,15 @@ from gmail_fakes import (
     FakeGoogle,
     FakeMail,
     FakeStore,
+    QuotaGmail,
+    TickClock,
     image_part,
     make_raw,
     ms,
     refused,
 )
 from news_reader_gmail_newsletters.cli import main
+from news_reader_gmail_newsletters.gmail import GmailClient
 from news_reader_gmail_newsletters.store import GmailStore
 
 ENV = {
@@ -190,3 +194,62 @@ def test_a_skipped_message_can_be_reprocessed_by_hand(caplog: pytest.LogCaptureF
     assert run("run") == 0
     assert sorted(k[1] for k in store.news_items) == ["m0", "m1", "m2", "m3"]
     assert len(store.bodies) == 4  # nothing stored twice
+
+
+# --- spec 022: pacing against a fake Gmail that enforces the per-minute quota ------------
+
+
+def _paced_cli(store: FakeStore, quota: QuotaGmail) -> Callable[..., int]:
+    def run(*argv: str) -> int:
+        return main(
+            list(argv),
+            ENV,
+            google=FakeGoogle(),
+            storage_factory=lambda _: store,
+            gmail_factory=quota.client,
+        )
+
+    return run
+
+
+def test_a_300_email_backlog_gets_no_refusal_and_handles_150(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """SC-001: the Dec 9 backlog, now paced, never trips Gmail's 6,000 units a minute."""
+    caplog.set_level(logging.INFO)
+    store, mail = _approved_backlog(300)
+    quota = QuotaGmail(mail, TickClock())
+    assert _paced_cli(store, quota)("run") == 0
+    assert quota.refusals == 0
+    assert quota.gets == 150 and len(store.news_items) == 150
+    assert store.accounts[OWNER].history_id is not None
+    waited = re.search(r"units=(\d+) waited=(\d+)s", caplog.text)
+    assert waited is not None
+    assert int(waited.group(1)) == 1 + 5 + 150 * 60
+    assert int(waited.group(2)) > 0
+
+
+def test_unpaced_the_same_backlog_is_refused() -> None:
+    """The control: without pacing the fake Gmail refuses, as the real one did on Dec 9."""
+    store, mail = _approved_backlog(300)
+    quota = QuotaGmail(mail, TickClock())
+    run = main(
+        ["run"],
+        ENV,
+        google=FakeGoogle(),
+        storage_factory=lambda _: store,
+        gmail_factory=lambda token: GmailClient(token, httpx.MockTransport(quota.handler)),
+    )
+    assert run == 0
+    assert quota.refusals == 1 and len(store.news_items) < 150
+
+
+def test_a_day_to_day_run_of_20_emails_waits_nothing(caplog: pytest.LogCaptureFixture) -> None:
+    """SC-002 / US2: ordinary runs are not slowed down."""
+    caplog.set_level(logging.INFO)
+    store, mail = _approved_backlog(20)
+    clock = TickClock()
+    quota = QuotaGmail(mail, clock)
+    assert _paced_cli(store, quota)("run") == 0
+    assert len(store.news_items) == 20 and clock.sleeps == []
+    assert "waited=0s" in caplog.text

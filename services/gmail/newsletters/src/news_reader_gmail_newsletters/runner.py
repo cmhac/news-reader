@@ -18,6 +18,7 @@ from news_reader_worker_core import (
 )
 
 from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
+from .pacing import PacingDeadline
 from .settings import GmailSettings
 from .store import Account, GmailStore
 from .sync import MailClient, ReaderStats, sync_reader
@@ -32,8 +33,10 @@ GmailFactory = Callable[[str], MailClient]
 @dataclass
 class ReaderOutcome:
     reader: str  # short id, never an address
-    status: str  # ok, revoked, skipped_marked, google_unavailable, error
+    status: str  # ok, revoked, skipped_marked, google_unavailable, out_of_time, error
     stats: ReaderStats = field(default_factory=ReaderStats)
+    units: int = 0  # Gmail quota units spent (spec 022)
+    waited: float = 0.0  # seconds waited for quota
     detail: str | None = None  # why the reader stopped, for the log (spec 019)
 
 
@@ -79,6 +82,8 @@ async def _one_reader(
     except GrantRevoked:
         outcome.status = "revoked"
         await storage.mark_needs_reconnect(account.owner_id, now())
+    except PacingDeadline:
+        outcome.status = "out_of_time"
     except GoogleUnavailable as error:
         outcome.status = "google_unavailable"
         outcome.detail = redact(str(error), secrets)[:500]
@@ -88,6 +93,7 @@ async def _one_reader(
         await handler.handle(Service.gmail, error)
     finally:
         if client is not None:
+            outcome.units, outcome.waited = client.units_spent, client.seconds_waited
             await client.close()
     return outcome
 
@@ -145,7 +151,8 @@ async def run_pass(
         )
     for outcome in result.outcomes:
         log.info(
-            "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d",
+            "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d"
+            " units=%d waited=%ds",
             outcome.reader,
             outcome.status,
             outcome.stats.seen,
@@ -153,6 +160,8 @@ async def run_pass(
             outcome.stats.pending_senders,
             outcome.stats.skipped,
             outcome.stats.skipped_errors,
+            outcome.units,
+            round(outcome.waited),
         )
         if outcome.detail:
             log.info("reader %s stopped: %s", outcome.reader, outcome.detail)

@@ -26,7 +26,7 @@ The reader's `gmail_accounts.history_id` is the position. First run: the last 30
 
 ## Configuration (names only; set in Render's settings, never in the repo)
 
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` (worker-core); `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (the token exchange from spec 015); optional `GMAIL_MAX_MESSAGES_PER_READER` (150, at least 5), `GMAIL_RUN_DEADLINE_SECONDS` (480), `GMAIL_LOOKBACK_DAYS` (30), `GMAIL_MAX_HTML_BYTES` and `GMAIL_MAX_IMAGE_BYTES` (2 MiB), `GMAIL_MAX_SKIPPED_ERRORS` (20, 1 to 1000: refused messages one reader may skip in a run before it stops).
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` (worker-core); `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (the token exchange from spec 015); optional `GMAIL_MAX_MESSAGES_PER_READER` (150, at least 5), `GMAIL_RUN_DEADLINE_SECONDS` (480), `GMAIL_LOOKBACK_DAYS` (30), `GMAIL_MAX_HTML_BYTES` and `GMAIL_MAX_IMAGE_BYTES` (2 MiB), `GMAIL_MAX_SKIPPED_ERRORS` (20, 1 to 1000: refused messages one reader may skip in a run before it stops), `GMAIL_QUOTA_UNITS_PER_MINUTE` (5000, 100 to 6000: the pacing budget per reader, see below).
 
 Exit codes: 0 pass completed (even if some readers failed; see the run log), 1 pass aborted, 2 invalid configuration or the token exchange is not installed (names only).
 
@@ -42,12 +42,18 @@ When Google refuses a reader's stored credential, the reader's `needs_reconnect_
 
 Every refusal keeps Google's own detail, as one line in the log and in `pipeline_errors`: `gmail <kind> <status> <reason>: <message>`, at most 500 characters, never tokens or mail content.
 
-- Rate or daily limits (403 `userRateLimitExceeded`, `rateLimitExceeded`, `dailyLimitExceeded`), 429, 5xx and network failures stop the reader for this run as `google_unavailable`. There is no retry; the next run continues.
+- The first 429 or 403 `userRateLimitExceeded` / `rateLimitExceeded` for a reader in a run waits one minute (or Google's `Retry-After`, if longer) and repeats the request once (spec 022). A second one, a `dailyLimitExceeded`, a 5xx or a network failure stops the reader for this run as `google_unavailable`; the next run continues.
 - 401 stops the reader as an `error` (recorded), without asking the reader to reconnect.
 - Any other refusal of one message or image skips it for good, counted as `skipped_errors`, with a log line `skipped message <id> for reader <short>: <detail>; reprocess_position=w:<ms>`. After `GMAIL_MAX_SKIPPED_ERRORS` skips the reader stops as an `error`.
 - A stop keeps progress: the position becomes `w:<received time of the last handled message>` and never moves backward. The reader's last sync time is left as it was, so an approved-sender backfill that did not run yet still runs on the next run. A refused image is skipped while its message is stored; a position reset does not bring the image back. The per-reader log line keeps the real counts.
 
 To reprocess a skipped message on dev, set that reader's `gmail_accounts.history_id` to the logged `reprocess_position` by hand (with Chris's go-ahead). The next run lists mail from that time again; items already stored are not duplicated.
+
+## Pacing (spec 022)
+
+Gmail allows each user 6,000 quota units a minute ([quota page](https://developers.google.com/workspace/gmail/api/reference/quota)); a full message read costs 60, so an unpaced backlog import is refused after about 100 reads. Each reader gets its own pacer that keeps the reader under `GMAIL_QUOTA_UNITS_PER_MINUTE` (default 5,000) in any rolling 60 seconds, charging profile 1, history page 2, list page 5, message 60 and attachment 20 before each request. When the budget is spent it waits only until the oldest charge is a minute old. A wait that would end after the run deadline is not taken: the reader stops as capped (or `out_of_time` outside the message loop) with progress kept, and the next run continues. Day-to-day runs stay far under the budget and never wait.
+
+The per-reader log line ends with `units=<quota units spent> waited=<whole seconds waited>s`.
 
 ## Position values
 
