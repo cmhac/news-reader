@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 10, 2026 (phase 3 mandate from Chris, Dec 10)
 
 **UI impact**: none
 
@@ -27,6 +27,17 @@ What the platforms allow without paid accounts (checked Dec 10, 2026):
 - **Windows.** An unsigned installer triggers Microsoft Defender SmartScreen's "Windows protected your PC" screen; More info then Run anyway lets it through, and an unsigned file starts with no reputation on every new version (Microsoft Learn, "SmartScreen reputation for Windows app developers").
 - **Android.** Any APK signed with any key installs once the reader allows installs from the source app. A later APK installs as an update only if it is signed with the same key; a build signed with a different key is refused until the old app is uninstalled (Android developer docs, "Sign your app"; widely reported "conflicting signature" errors).
 - **iOS.** A free Apple ID gives a Personal Team in Xcode: up to 3 devices and 3 apps per device, and the provisioning profile expires 7 days after it is issued, after which the app stops launching until it is rebuilt and reinstalled (Apple Developer, "Choosing a membership"; Apple Developer Forums). iOS 16 and later also require Developer Mode on the phone. A free Personal Team cannot sign a device build on a CI runner, so the iOS device build is made on Chris's Mac.
+
+## Clarifications
+
+### Session 2026-12-10
+
+Answered by the coordinator under Chris's phase 3 mandate (Dec 10).
+
+- Q: How does the Android APK get one stable signing key so later builds install as updates? → A: Chris creates a PKCS12 key on his Mac and adds two repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (alias `newsreader`, key password = store password). Until they exist the workflow ships a one-off-key APK labelled "not updatable".
+- Q: Where does CI read the dev Supabase address and publishable key? → A: From the Supabase management API, using the existing `SUPABASE_ACCESS_TOKEN_DEV` secret and the dev project ref already in the repo; no new setup.
+- Q: Should the version also show inside the app? → A: No. Only in operating-system places (desktop About window, Android App info, file names, release page). UI impact stays none.
+- Q: What shape is the Mac build? → A: One universal disk image that runs on Apple silicon and Intel Macs.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -101,7 +112,7 @@ Every build Chris can download is named with its version and short commit, a tag
 - A build is started from a branch that is not `main`: allowed for manual runs (useful for testing a pull request on a device); tag builds come from wherever the tag points, and the runbook tells Chris to tag `main`.
 - The Mac "Open Anyway" button is gone because more than an hour passed: the runbook says to open the app again to bring it back.
 - Windows SmartScreen shows no "Run anyway": the runbook gives the Properties > Unblock fallback.
-- Chris has an Intel Mac: the Mac build covers both Apple silicon and Intel.
+- Chris has an Intel Mac: the one universal Mac build covers both Apple silicon and Intel.
 - macOS runner minutes cost about ten times Linux minutes: the Mac build runs only on tags and manual runs, never on pull requests.
 - The dev web settings (Supabase address and publishable key) cannot be found by the workflow: the build fails with a message naming what is missing, rather than shipping an app that cannot sign in.
 
@@ -109,14 +120,14 @@ Every build Chris can download is named with its version and short commit, a tag
 
 ### Functional Requirements
 
-- **FR-001**: A build workflow MUST produce, from one commit: a Mac desktop build that runs on Apple silicon and Intel Macs, a Windows x64 desktop installer, and an Android APK.
+- **FR-001**: A build workflow MUST produce, from one commit: one universal Mac disk image that runs on Apple silicon and Intel Macs, a Windows x64 desktop installer, and an Android APK.
 - **FR-002**: The workflow MUST run on `v*` tags and by hand (choosing a branch); it MUST NOT run on pull requests or ordinary pushes.
 - **FR-003**: On a `v*` tag the workflow MUST publish one GitHub Release for that tag with all the files attached, marked pre-release when the tag contains a hyphen, with notes that link the install runbook and name the commit. On a manual run it MUST keep the files as run artifacts and create no release.
 - **FR-004**: The device-build workflow MUST be separate from the existing release workflow's prod steps and MUST NOT change their behaviour; the prod steps stay inert until prod secrets exist (spec 004).
-- **FR-005**: Every build MUST use the dev environment's settings (the dev web build pointing at the dev Supabase project) until phase 4 adds prod settings. The workflow MUST fail with a clear message if those settings are missing.
+- **FR-005**: Every build MUST use the dev environment's settings (the dev web build pointing at the dev Supabase project) until phase 4 adds prod settings. The workflow MUST read the dev publishable key from the Supabase management API with the existing `SUPABASE_ACCESS_TOKEN_DEV` secret, and MUST NOT print it in logs beyond what the built app already contains. The workflow MUST fail with a clear message if those settings are missing.
 - **FR-006**: The Mac app MUST carry an ad-hoc code signature so Apple silicon Macs report it as from an unidentified developer rather than damaged; it is not notarized.
 - **FR-007**: The Windows installer MUST install per user without administrator rights, add a Start menu entry, and install over an older version in place.
-- **FR-008**: The Android APK MUST be signed with one stable key held only in the repository's GitHub secrets (never in the repository), so every later build installs as an update. Without that key the workflow MUST still produce an APK signed with a one-off key and mark it "not updatable" (see Edge Cases).
+- **FR-008**: The Android APK MUST be signed with one stable key held only in the repository's GitHub secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (never in the repository), so every later build installs as an update. Without that key the workflow MUST still produce an APK signed with a one-off key and mark it "not updatable" (see Edge Cases).
 - **FR-009**: Each build MUST carry a version made from the tag (or, for manual runs, the app version plus a run number) and the short commit, visible in the operating system: the desktop About window, Android's App info, and the file names. Android builds MUST also get a build number that rises with every run.
 - **FR-010**: Installed builds MUST keep webview debugging off (spec 027's release mode) and MUST keep the article web view's publisher sign-ins and the reader's session across app restarts and updates.
 - **FR-011**: The workflow MUST check its own outputs before publishing: the Mac app's signature verifies, the Windows installer installs silently and the installed app launches, and the APK installs on an emulator, launches, and a second build installs over it as an update.
@@ -147,7 +158,7 @@ Every build Chris can download is named with its version and short commit, a tag
 
 - The work branches from `main` after spec 027 merges and takes in specs 028 and 029 as they merge; packaging uses the shells exactly as those specs leave them.
 - Chris installs on his own devices only; no other readers get these builds until phase 4's signed builds.
-- The dev Supabase address and publishable key are not secrets (the publishable key is shipped inside every web build), but they still are not written into the repository; the workflow reads them from where the dev deploy already keeps them.
+- The dev Supabase address and publishable key are not secrets (the publishable key is shipped inside every web build), but they still are not written into the repository; the workflow reads the key from the Supabase management API (clarification Q2).
 - The native sign-in app link (spec 028) is already on the dev auth allow-list, so installed apps can finish sign-in.
 - The desktop builds do not update themselves; Chris installs each new build by hand. Auto-update needs signed builds and belongs to phase 4.
 - macOS runner cost (about $0.062 a minute against $0.006 for Linux, GitHub billing docs, as quoted in the plan) is acceptable for tags and manual runs only.
