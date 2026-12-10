@@ -13,8 +13,9 @@ from gmail_fakes import (
     FakeStore,
     make_raw,
     make_settings,
+    ms,
+    refused,
 )
-from news_reader_gmail_newsletters.gmail import GmailRequestError
 from news_reader_gmail_newsletters.runner import run_pass
 from news_reader_worker_core import RunStatus
 
@@ -82,7 +83,7 @@ async def test_gmail_throttling_midway_is_an_outage_too() -> None:
 
 async def test_unexpected_error_is_recorded_and_the_pass_continues() -> None:
     store, mails, google = world(OWNER, OWNER2)
-    mails["token-for-1111"].fail = GmailRequestError("/messages returned 403")
+    mails["token-for-1111"].fail = refused(kind="profile")
     result = await go(store, mails, google)
     assert [o.status for o in result.outcomes] == ["error", "ok"]
     assert result.exit_code == 0 and result.summary.items_written == 1
@@ -162,3 +163,80 @@ async def test_logs_hold_ids_and_counts_only(caplog: pytest.LogCaptureFixture) -
     for forbidden in ("secret", "daily@news.substack.com", "token-for-1111"):
         assert forbidden not in blob
     assert "reader 11111111: ok seen=1 stored=1" in caplog.text
+
+
+# Spec 019: Google's detail reaches logs and pipeline errors; counts survive a stop.
+
+
+def backlog_world(count: int = 6) -> tuple[FakeStore, dict[str, FakeMail], FakeGoogle, FakeMail]:
+    store, mails, google = FakeStore(), {}, FakeGoogle()
+    store.connect(OWNER)
+    store.approve(OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40))
+    mail = FakeMail()
+    for n in range(count):
+        mail.add(make_raw(f"m{n}", sender=SUBSTACK, when_ms=ms(count - n)), in_history=False)
+    mails["token-for-1111"] = mail
+    return store, mails, google, mail
+
+
+async def test_rate_limit_stop_logs_google_detail_and_keeps_counts(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from news_reader_gmail_newsletters.gmail import GmailErrorDetail, GoogleUnavailable
+
+    caplog.set_level(logging.INFO)
+    store, mails, google, mail = backlog_world()
+    detail = GmailErrorDetail("message", 403, "userRateLimitExceeded", "Quota exceeded")
+    mail.fail_on["get:m3"] = GoogleUnavailable(detail.line(), None, detail)
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "google_unavailable"
+    assert (result.summary.items_seen, result.summary.items_written) == (3, 3)
+    messages = [r.getMessage() for r in caplog.records]
+    assert (
+        "reader 11111111: google_unavailable seen=3 stored=3 pending=0 skipped=0 skipped_errors=0"
+        in messages
+    )
+    assert (
+        "reader 11111111 stopped: gmail message 403 userRateLimitExceeded: Quota exceeded"
+        in messages
+    )
+    assert not store.errors  # an outage is not a bug
+
+
+async def test_auth_refusal_is_an_error_not_a_reconnect() -> None:
+    from news_reader_gmail_newsletters.gmail import GmailAuthRefused, GmailErrorDetail
+
+    store, mails, google, mail = backlog_world()
+    mail.fail_on["get:m2"] = GmailAuthRefused(
+        GmailErrorDetail("message", 401, "authError", "Invalid Credentials")
+    )
+    result = await go(store, mails, google)
+    assert result.outcomes[0].status == "error"
+    assert store.accounts[OWNER].needs_reconnect_since is None
+    [error] = store.errors.values()
+    assert "gmail message 401 authError: Invalid Credentials" in error.record.message
+    assert result.summary.items_written == 2
+
+
+async def test_pipeline_error_holds_google_detail_line() -> None:
+    store, mails, google, mail = backlog_world()
+    mail.fail = refused(kind="profile")
+    await go(store, mails, google)
+    [error] = store.errors.values()
+    assert error.record.message == "gmail profile 403 insufficientPermissions: Google says no"
+
+
+async def test_skip_limit_ends_the_reader_as_an_error(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google, mail = backlog_world()
+    mail.fail_on["get:m1"] = refused()
+    mail.fail_on["get:m2"] = refused()
+    result = await go(store, mails, google, GMAIL_MAX_SKIPPED_ERRORS="1")
+    assert result.outcomes[0].status == "error"
+    assert result.outcomes[0].stats.skipped_errors == 1
+    assert any(
+        r.getMessage().startswith("reader 11111111 stopped: SkipLimitReached: more than 1")
+        for r in caplog.records
+    )
+    assert len(store.errors) == 1

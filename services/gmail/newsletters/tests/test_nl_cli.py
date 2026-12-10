@@ -156,3 +156,17 @@ def test_python_dash_m_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SystemExit) as raised:
         runpy.run_module("news_reader_gmail_newsletters", run_name="__main__")
     assert raised.value.code == 2
+
+
+def test_senders_list_prints_the_address_label() -> None:
+    # Spec 020 FR-003a: a sender found by its address is listed with the new label.
+    from news_reader_gmail_newsletters.senders import format_sender
+    from news_reader_gmail_newsletters.store import Sender
+
+    sender = Sender(
+        "00000000-0000-4000-8000-000000000099", OWNER, "newsletter@example.org", "Club",
+        "address", "pending", NOW.isoformat(), None,
+    )  # fmt: skip
+    line = format_sender(sender)
+    assert "address " in line
+    assert line.endswith("newsletter@example.org (Club)")

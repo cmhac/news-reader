@@ -20,6 +20,7 @@ def test_defaults() -> None:
     assert s.max_html_bytes == 2 * 1024 * 1024
     assert s.max_image_bytes == 2 * 1024 * 1024
     assert s.max_images_bytes_per_mail == 10 * 1024 * 1024
+    assert s.max_skipped_errors == 20
 
 
 def test_overrides_and_empty_values() -> None:
@@ -49,3 +50,15 @@ def test_reads_the_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name, value in ENV.items():
         monkeypatch.setenv(name, value)
     assert GmailSettings.from_env().worker.supabase_url == "https://x.example.com"
+
+
+@pytest.mark.parametrize(("raw", "value"), [("1", 1), ("1000", 1000), ("", 20)])
+def test_max_skipped_errors(raw: str, value: int) -> None:
+    assert make_settings(GMAIL_MAX_SKIPPED_ERRORS=raw).max_skipped_errors == value
+
+
+@pytest.mark.parametrize("raw", ["0", "1001", "lots"])
+def test_bad_max_skipped_errors_is_named(raw: str) -> None:
+    with pytest.raises(SettingsError) as raised:
+        GmailSettings.from_env({**ENV, "GMAIL_MAX_SKIPPED_ERRORS": raw})
+    assert raised.value.names == ["GMAIL_MAX_SKIPPED_ERRORS"]
