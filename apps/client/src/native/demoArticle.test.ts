@@ -86,4 +86,19 @@ describe('demo article view', () => {
       canGoBack: false,
     });
   });
+
+  it('offline: every load reports failed, Try again included', async () => {
+    vi.useFakeTimers();
+    installDemoArticle(window, 100, true);
+    const bridge = bridgeOf();
+    const states: ArticleState[] = [];
+    bridge.onState((s) => states.push(s));
+    await bridge.open('https://www.tampabay.com/sample/1', rect);
+    vi.advanceTimersByTime(100);
+    expect(states.at(-1)).toMatchObject({ loading: false, failed: true });
+    await bridge.reload();
+    expect(states.at(-1)).toMatchObject({ loading: true, failed: false });
+    vi.advanceTimersByTime(100);
+    expect(states.at(-1)?.failed).toBe(true);
+  });
 });

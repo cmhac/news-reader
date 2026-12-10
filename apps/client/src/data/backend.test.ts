@@ -47,6 +47,7 @@ describe('services', () => {
     expect(demoVariant('?mode=dark&demo=unsaved')).toBe('unsaved');
     expect(demoVariant('?demo=root')).toBe('admin');
     expect(demoVariant('?demo=article')).toBe('article');
+    expect(demoVariant('?demo=article-offline')).toBe('article-offline');
     expect(chooseBackend({}, true, ok, '?demo=article').kind).toBe('demo');
     expect((window as { nrDesktop?: unknown }).nrDesktop).toBeDefined();
     delete (window as { nrDesktop?: unknown }).nrDesktop;

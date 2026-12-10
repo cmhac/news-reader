@@ -17,7 +17,12 @@ const PAGES = [
 
 const LOAD_MS = 900;
 
-export function installDemoArticle(win: BridgeWindow & Window, loadMs: number = LOAD_MS): void {
+/** `offline`: every load fails, to show the "did not load" state. */
+export function installDemoArticle(
+  win: BridgeWindow & Window,
+  loadMs: number = LOAD_MS,
+  offline = false,
+): void {
   const doc = win.document;
   let listener: ((s: ArticleState) => void) | null = null;
   let visited: string[] = [];
@@ -25,12 +30,12 @@ export function installDemoArticle(win: BridgeWindow & Window, loadMs: number = 
   let sheet: HTMLElement | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const state = (loading: boolean): ArticleState => ({
+  const state = (loading: boolean, failed = false): ArticleState => ({
     url: visited[at] as string,
     loading,
     canGoBack: at > 0,
     canGoForward: at < visited.length - 1,
-    failed: false,
+    failed,
   });
 
   const draw = () => {
@@ -53,6 +58,10 @@ export function installDemoArticle(win: BridgeWindow & Window, loadMs: number = 
     sheet.innerHTML = '';
     listener?.(state(true));
     timer = setTimeout(() => {
+      if (offline) {
+        listener?.(state(false, true));
+        return;
+      }
       draw();
       listener?.(state(false));
     }, loadMs);

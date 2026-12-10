@@ -111,6 +111,13 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Refresh' },
     { wait: 800 },
   ],
+  // Spec 029: the page does not load: the message with Try again (which fails again here) and
+  // Open in browser in the bar.
+  '/feed/article/demo-news-1?demo=article-offline&rec=failed': [
+    { wait: 1500 },
+    { click: 'Try again' },
+    { wait: 2000 },
+  ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },

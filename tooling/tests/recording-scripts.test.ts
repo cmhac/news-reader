@@ -72,6 +72,7 @@ describe('recording scripts (spec 024)', () => {
     ).toBe(true);
     expect(routes).toContain('/feed?demo=article&rec=open-article');
     expect(routes).toContain('/feed/article/demo-news-1?demo=article&rec=frame');
+    expect(routes).toContain('/feed/article/demo-news-1?demo=article-offline&rec=failed');
     expect(routes).toContain('/sources?demo=reader&rec=hidden');
     expect(routes).toContain('/sources?demo=reader&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
