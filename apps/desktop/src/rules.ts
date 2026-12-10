@@ -5,6 +5,9 @@ export const APP_SCHEME = 'app';
 export const APP_HOST = 'news-reader';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
+/** The sign-in app link shared with the phone shells (spec 028, contracts/app-link.md). */
+export const LINK_SCHEME = 'io.chrishacker.newsreader';
+
 const parse = (url: string): URL | null => {
   try {
     return new URL(url);
@@ -54,4 +57,20 @@ export function webRoot(
   if (env.NR_WEB_ROOT) return env.NR_WEB_ROOT;
   if (packaged) return join(resourcesPath, 'web');
   return join(dirname(dirname(here)), 'client', 'dist');
+}
+
+/**
+ * The app page an app link opens: `io.chrishacker.newsreader://sign-in?…#…` becomes
+ * `app://news-reader/sign-in?…#…`; anything else is null and ignored (spec 028 FR-006).
+ */
+export function appLinkToAppUrl(link: string): string | null {
+  const u = parse(link);
+  if (!u || u.protocol !== `${LINK_SCHEME}:` || u.host !== 'sign-in') return null;
+  if (u.pathname !== '' && u.pathname !== '/') return null;
+  return `${APP_ORIGIN}/sign-in${u.search}${u.hash}`;
+}
+
+/** The app link among a launch's arguments (the last one, as the OS appends it), or null. */
+export function findAppLink(argv: readonly string[]): string | null {
+  return [...argv].reverse().find((a) => a.startsWith(`${LINK_SCHEME}:`)) ?? null;
 }

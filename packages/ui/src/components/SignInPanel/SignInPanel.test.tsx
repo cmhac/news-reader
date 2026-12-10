@@ -39,6 +39,22 @@ describe('SignInPanel', () => {
     expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
   });
 
+  it('browser: says to continue in the browser, keeps Google busy, and offers Cancel', () => {
+    const onCancelGoogle = vi.fn();
+    setup({ phase: 'browser', onCancelGoogle });
+    expect(screen.getByRole('button', { name: 'Waiting for Google…' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Continue in your browser. Choose your Google account there, then come back to the app.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCancelGoogle).toHaveBeenCalledOnce();
+  });
+
+  it('browser without a cancel handler shows no Cancel', () => {
+    setup({ phase: 'browser' });
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+
   it('sending: the send button says Sending… and is disabled', () => {
     setup({ phase: 'sending', email: 'reader@example.com' });
     const b = screen.getByRole('button', { name: 'Sending…' });

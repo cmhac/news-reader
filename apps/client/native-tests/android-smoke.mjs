@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const APP_ID = 'io.chrishacker.newsreader';
 const HEADLINE = 'Your outlets and newsletters, newest first.';
 const LIMIT_MS = 90_000;
+const APP_LINK = 'io.chrishacker.newsreader://sign-in#error_code=otp_expired';
 const here = dirname(fileURLToPath(import.meta.url));
 const apk = join(here, '..', 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 const out = process.env.NATIVE_SHOTS ?? join(here, '..', 'native-shots');
@@ -56,6 +57,25 @@ try {
   if (text !== HEADLINE) throw new Error(`Landing headline was "${text}", expected "${HEADLINE}"`);
   await page.screenshot({ path: join(out, 'android-webview.png') });
   writeFileSync(join(out, 'android-screen.png'), adbBytes('exec-out', 'screencap', '-p'));
+
+  // Spec 028: the sign-in app link reaches the running app (an expired-link return needs no
+  // sign-in service). Quoted because adb runs the arguments through the device shell.
+  adb(
+    'shell',
+    'am',
+    'start',
+    '-W',
+    '-a',
+    'android.intent.action.VIEW',
+    '-d',
+    `'${APP_LINK}'`,
+    APP_ID,
+  );
+  await page
+    .getByText('That link is no longer valid.')
+    .waitFor({ timeout: Math.max(1000, LIMIT_MS - (Date.now() - started)) });
+  await page.screenshot({ path: join(out, 'android-app-link.png') });
+  console.log('Android app link OK');
   console.log(`Android shell OK in ${Math.round((Date.now() - started) / 1000)} s: ${page.url()}`);
 } finally {
   await browser.close().catch(() => undefined);

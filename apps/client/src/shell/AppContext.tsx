@@ -22,8 +22,7 @@ export const useApp = (): AppState => useContext(AppContext);
 /** Sets the app state directly; used by tests and by AppProvider. */
 export const AppStateProvider = AppContext.Provider;
 
-/** Where to go after signing in: kept across the Google round trip. */
-export const AFTER_SIGN_IN = 'nr.afterSignIn';
+export { AFTER_SIGN_IN } from './afterSignIn';
 
 /** Asks the server once per signed-in reader whether they are an administrator. */
 export function useAdmin(services: Services, signedInAs: string | null): boolean {

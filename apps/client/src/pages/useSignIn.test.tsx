@@ -148,6 +148,24 @@ describe('useSignIn (data-model.md, Sign-in block state)', () => {
   });
 });
 
+describe('useSignIn in a native shell (spec 028)', () => {
+  it('shows the waiting notice with Cancel while Google is open in the browser', async () => {
+    const cancelGoogle = vi.fn();
+    const r = reader({ waitingForBrowser: true, cancelGoogle });
+    const { result } = renderHook(() => useSignIn(r));
+    expect(result.current.phase).toBe('browser');
+    result.current.onCancelGoogle?.();
+    expect(cancelGoogle).toHaveBeenCalledOnce();
+    await act(async () => result.current.onGoogle());
+    expect(r.signInWithGoogle).not.toHaveBeenCalled();
+  });
+
+  it('offers no Cancel when not waiting', () => {
+    const { result } = renderHook(() => useSignIn(reader({ cancelGoogle: vi.fn() })));
+    expect(result.current.onCancelGoogle).toBeUndefined();
+  });
+});
+
 describe('toNotice', () => {
   it('splits the first sentence into a title', () => {
     expect(toNotice('Sign-in did not complete. Try again.')).toEqual({

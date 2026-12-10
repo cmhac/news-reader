@@ -35,4 +35,9 @@ describe('GoogleButton (Google branding guidelines)', () => {
     render(<GoogleButton label="Sign in with Google" onClick={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument();
   });
+
+  it('shows another busy text when given one', () => {
+    render(<GoogleButton busy busyLabel="Waiting for Google…" onClick={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Waiting for Google…' })).toBeDisabled();
+  });
 });

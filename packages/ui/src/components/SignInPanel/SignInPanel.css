@@ -151,3 +151,20 @@
   text-underline-offset: calc(var(--nr-border-width) * 3);
   cursor: pointer;
 }
+
+.nr-signin-panel__waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nr-space-2) var(--nr-space-4);
+  padding: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+}
+
+.nr-signin-panel__waiting .nr-signin-panel__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-small) / 1.45 var(--nr-font-sans);
+}

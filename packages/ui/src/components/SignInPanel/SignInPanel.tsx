@@ -3,7 +3,8 @@ import { Button } from '../Button/Button';
 import { GoogleButton } from '../GoogleButton/GoogleButton';
 import './SignInPanel.css';
 
-export type SignInPhase = 'idle' | 'google' | 'sending' | 'sent' | 'failed';
+/** `browser`: Google is open in the system or in-app browser of a native shell (spec 028). */
+export type SignInPhase = 'idle' | 'google' | 'browser' | 'sending' | 'sent' | 'failed';
 
 export interface SignInNotice {
   title: string;
@@ -28,6 +29,8 @@ export interface SignInPanelProps {
   onSend: () => void;
   onSendAgain: () => void;
   onChangeEmail: () => void;
+  /** Stops waiting for the browser (spec 028); without it, no Cancel shows. */
+  onCancelGoogle?: () => void;
 }
 
 /** The sign-in block of spec 026: Google, the unverified note, and the emailed link. */
@@ -38,6 +41,7 @@ export function SignInPanel(props: SignInPanelProps) {
   const hadConfirmation = useRef(false);
   const confirming = Boolean(sentTo);
   const sending = phase === 'sending';
+  const waiting = phase === 'browser';
 
   useEffect(() => {
     if (hadConfirmation.current && !confirming) field.current?.focus();
@@ -56,7 +60,24 @@ export function SignInPanel(props: SignInPanelProps) {
           <strong>{message.title}</strong> {message.body}
         </p>
       ) : null}
-      <GoogleButton busy={phase === 'google'} onClick={props.onGoogle} />
+      <GoogleButton
+        busy={phase === 'google' || waiting}
+        busyLabel={waiting ? 'Waiting for Google…' : undefined}
+        onClick={props.onGoogle}
+      />
+      {waiting ? (
+        <div role="status" className="nr-signin-panel__waiting">
+          <p className="nr-signin-panel__text">
+            <strong>Continue in your browser.</strong> Choose your Google account there, then come
+            back to the app.
+          </p>
+          {props.onCancelGoogle ? (
+            <button type="button" className="nr-signin-panel__link" onClick={props.onCancelGoogle}>
+              Cancel
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <p className="nr-signin-panel__note">
         Google may say the app is unverified: Google has not reviewed it yet. Choose{' '}
         <strong>Advanced</strong>, then continue to News reader.

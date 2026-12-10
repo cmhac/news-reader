@@ -25,6 +25,10 @@ for ((i = 0; i < LIMIT; i++)); do
     sleep 3 # let the landing page paint before the screenshot
     xcrun simctl io "$UDID" screenshot "$OUT/ios-screen.png"
     echo "iOS shell OK in ${i} s"
+    # Spec 028: open the sign-in app link in the running app, then screenshot the sign-in notice.
+    xcrun simctl openurl "$UDID" "io.chrishacker.newsreader://sign-in#error_code=otp_expired"
+    sleep 4
+    xcrun simctl io "$UDID" screenshot "$OUT/ios-app-link.png"
     kill "$LAUNCH" 2>/dev/null || true
     exit 0
   fi

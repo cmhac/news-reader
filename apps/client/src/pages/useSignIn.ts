@@ -15,8 +15,9 @@ export const toNotice = (text: string): SignInNotice => {
 
 type Props = Omit<
   SignInPanelProps,
-  'onChangeEmail' | 'onEmailChange' | 'onGoogle' | 'onSend' | 'onSendAgain'
+  'onChangeEmail' | 'onEmailChange' | 'onGoogle' | 'onSend' | 'onSendAgain' | 'onCancelGoogle'
 > & {
+  onCancelGoogle?: () => void;
   onGoogle: () => Promise<void>;
   onEmailChange: (value: string) => void;
   onSend: () => Promise<void>;
@@ -51,7 +52,9 @@ export function useSignIn(reader: ConnectionState): Props {
   };
 
   return {
-    phase,
+    // A shell waiting for Google in the browser (spec 028) shows the waiting notice.
+    phase: reader.waitingForBrowser ? 'browser' : phase,
+    onCancelGoogle: reader.waitingForBrowser ? reader.cancelGoogle : undefined,
     email,
     invalid,
     sentTo: sentTo ?? undefined,
@@ -59,7 +62,7 @@ export function useSignIn(reader: ConnectionState): Props {
     message: reader.message ? toNotice(reader.message) : undefined,
     failure,
     onGoogle: async () => {
-      if (phase === 'google') return;
+      if (phase === 'google' || reader.waitingForBrowser) return;
       setPhase('google');
       await reader.signInWithGoogle();
       setPhase('idle');
