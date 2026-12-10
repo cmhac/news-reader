@@ -1,4 +1,9 @@
-"""Newsletter candidate rules (spec FR-003, research D6). Pure, no I/O."""
+"""Newsletter candidate rules (spec 016 FR-003, research D6; spec 020 address rule). Pure, no I/O.
+
+Rules run in order and the first that fires sets ``detected_as``: 1 platform domain,
+2 "newsletter" in the From address, 3 List-Id, 4 "newsletter" in name, subject or headers,
+5 body markers.
+"""
 
 from __future__ import annotations
 
@@ -71,8 +76,10 @@ def detect(message: ParsedMessage) -> Detection:
             kind = kind or _domain_kind(parseaddr(value)[1])
     if kind is not None:
         return Detection(True, kind, 1)
+    if _WORD.search(message.from_address):
+        return Detection(True, "address", 2)
     if message.headers.get("list-id"):
-        return Detection(True, "other", 2)
+        return Detection(True, "other", 3)
     header_text = " ".join(
         [message.from_name or "", message.subject]
         + [
@@ -83,8 +90,8 @@ def detect(message: ParsedMessage) -> Detection:
         ]
     )
     if _WORD.search(header_text):
-        return Detection(True, "keyword", 3)
+        return Detection(True, "keyword", 4)
     body = (message.text + " " + (html_to_text(message.html) if message.html else "")).lower()
     if any(marker in body for marker in BODY_MARKERS):
-        return Detection(True, "keyword", 4)
+        return Detection(True, "keyword", 5)
     return Detection(False)

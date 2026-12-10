@@ -22,8 +22,12 @@ export function featureSlug(branch: string): string | null {
  * Branches Chris allowed to edit the contract once, by full `NNN-slug` name. Not a general rule:
  * each entry cites his decision, and the next contract feature should empty the list.
  * - 018-bluesky-news-ingest: "Let PR 31 edit the contract once" (decision card, Dec 9, 2026).
+ * - 020-sender-address-tagging: "this PR can have the contract change" (PR 32 thread, Dec 10, 2026).
  */
-export const ONE_OFF_EXCEPTIONS: readonly string[] = ['018-bluesky-news-ingest'];
+export const ONE_OFF_EXCEPTIONS: readonly string[] = [
+  '018-bluesky-news-ingest',
+  '020-sender-address-tagging',
+];
 
 export function mayEditContract(branch: string): boolean {
   const slug = featureSlug(branch);
