@@ -201,8 +201,20 @@ export async function main(args: string[]): Promise<number> {
     const page = await ctx.newPage();
     await page.goto(clipUrl(plan));
     await page.waitForTimeout(1500);
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(800);
+    // Walk down the whole page, pausing on each screenful, so long pages (such as a
+    // snapshot page with every state) are seen in full (spec 026 visual QA).
+    await page.mouse.move(plan.width / 2, plan.height / 2);
+    const scrolled = () =>
+      page.evaluate(() =>
+        Math.max(window.scrollY, ...[...document.querySelectorAll('*')].map((el) => el.scrollTop)),
+      );
+    for (let step = 0, last = -1; step < 30; step++) {
+      const now = await scrolled();
+      if (now === last) break;
+      last = now;
+      await page.mouse.wheel(0, Math.round(plan.height * 0.6));
+      await page.waitForTimeout(1200);
+    }
     const video = page.video();
     await ctx.close();
     const webm = join(out, 'raw', `${name}.webm`);
