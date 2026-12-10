@@ -140,3 +140,14 @@
 .nr-image-prompt--notice {
   flex-direction: row;
 }
+
+.nr-image-prompt--line {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nr-image-prompt__text {
+  flex: 1 1 var(--nr-sidebar-width);
+}

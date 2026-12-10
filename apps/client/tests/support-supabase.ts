@@ -1,9 +1,11 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
+import { demoSenders } from '../src/data/demoApi';
 import type { Account } from '../src/data/catalogueApi';
 import { demoAccounts, demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
+import type { Sender } from '../src/data/sendersApi';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
 
@@ -26,6 +28,12 @@ export interface Stub {
   feedStatus?: number;
   /** Delay before each feed answer, in ms. */
   delayMs?: number;
+  /** Newsletter sender rows; defaults to the sample senders. */
+  senders?: Sender[];
+  /** Fail every change to a sender with this HTTP status. */
+  sendersStatus?: number;
+  /** Every change sent to newsletter_senders: the query string and the body. */
+  patches?: { query: string; body: unknown }[];
   /** The reader is an administrator (spec 024). */
   admin?: boolean;
   /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
@@ -58,13 +66,15 @@ const USER = {
 
 /** Stubs the Supabase calls this feature makes, so tests never reach a real Google or Supabase. */
 export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows: Stub }> {
-  const sample = demoEntries(new Date());
+  const sample = demoEntries(new Date(), 'http://localhost:5173');
   const state: Stub = {
     session: false,
     row: null,
     identities: [],
     feed: sample.entries,
     bodies: sample.bodies,
+    senders: demoSenders(new Date()),
+    patches: [],
     ...stub,
   };
   if (state.session) {
@@ -111,6 +121,9 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       if (state.delayMs) await new Promise((r) => setTimeout(r, state.delayMs));
       if (state.feedStatus) return json(state.feedStatus, { message: 'stub failure' });
       return feedRoute(route, url, state, json);
+    }
+    if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
+      return sendersRoute(route, url, state, json);
     }
     const catalogue = catalogueRoute(
       url,
@@ -249,6 +262,66 @@ async function feedRoute(
   const ids = (request.postDataJSON() as { p_item_ids: string[] }).p_item_ids;
   rows.filter((r) => ids.includes(r.id)).forEach((r) => (r.is_read = false));
   return json(200, ids.length);
+}
+
+const inList = (url: URL, name: string) =>
+  url.searchParams
+    .get(name)
+    ?.match(/^in\.\((.*)\)$/)?.[1]
+    ?.split(',')
+    .map((v) => v.replace(/^"|"$/g, ''));
+
+/** A PostgREST stand-in for newsletter_senders and the stored-newsletter count (spec 025). */
+async function sendersRoute(
+  route: Route,
+  url: URL,
+  state: Stub,
+  json: (status: number, body: unknown) => Promise<void>,
+) {
+  const request = route.request();
+  const rows = (state.senders ??= []);
+  if (url.pathname === '/rest/v1/items') {
+    const ids = inList(url, 'sender_id') ?? [];
+    return json(
+      200,
+      (state.feed ?? [])
+        .filter((r) => r.sender_id && ids.includes(r.sender_id))
+        .map((r) => ({
+          sender_id: r.sender_id,
+        })),
+    );
+  }
+  const ids = inList(url, 'id') ?? (eq(url, 'id') ? [eq(url, 'id') as string] : null);
+  const status = eq(url, 'status');
+  const found = rows.filter(
+    (r) => (!ids || ids.includes(r.id)) && (!status || r.status === status),
+  );
+  if (request.method() === 'PATCH') {
+    const body = request.postDataJSON() as Partial<Sender>;
+    state.patches?.push({ query: url.search, body });
+    if (state.sendersStatus) return json(state.sendersStatus, { message: 'stub failure' });
+    for (const row of found) {
+      Object.assign(row, body);
+      if (body.status) {
+        row.decided_at = new Date().toISOString();
+        if (body.status === 'rejected' && state.feed) {
+          state.feed = state.feed.filter((r) => r.sender_id !== row.id);
+        }
+      }
+    }
+    return json(200, url.searchParams.get('select') ? found.map((r) => ({ id: r.id })) : []);
+  }
+  if (request.method() === 'HEAD') {
+    return route.fulfill({
+      status: 200,
+      headers: {
+        ...CORS,
+        'content-range': `*/${found.length}`,
+        'access-control-expose-headers': 'content-range',
+      },
+    });
+  }
+  return json(200, found);
 }
 
 type Json = (status: number, body: unknown) => Promise<void>;

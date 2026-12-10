@@ -52,3 +52,7 @@
   padding-top: var(--nr-space-3);
   border-top: var(--nr-border-width) solid var(--nr-color-line);
 }
+
+.nr-sidebar__item .nr-count-badge {
+  margin-inline-start: auto;
+}

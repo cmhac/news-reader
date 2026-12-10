@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { NEWSLETTER_CSP, frameMode, sanitizeNewsletter } from './newsletterHtml';
+import {
+  NEWSLETTER_CSP,
+  NEWSLETTER_CSP_IMAGES,
+  frameMode,
+  prepareNewsletter,
+  sanitizeNewsletter,
+} from './newsletterHtml';
 
 const body = (out: string) => new DOMParser().parseFromString(out, 'text/html');
 
@@ -64,6 +70,9 @@ describe('sanitizeNewsletter', () => {
     expect(eink).toContain('background:#fff;color:#000');
     expect(eink).toContain('a{color:#000}');
     expect(eink).toContain('border:1px dashed #000;color:#000');
+    // Coordinator review (Dec 10): loaded pictures are grey in e-ink, colour elsewhere.
+    expect(eink).toContain('img{max-width:100%;height:auto;filter:grayscale(1)}');
+    expect(sanitizeNewsletter('<p>Hi</p>')).toContain('img{max-width:100%;height:auto}');
   });
 });
 
@@ -93,5 +102,64 @@ describe('frameMode', () => {
     delete globalThis.matchMedia;
     expect(frameMode(root())).toBe('light');
     globalThis.matchMedia = was;
+  });
+});
+
+describe('prepareNewsletter', () => {
+  const email = [
+    '<p>Hi</p>',
+    '<img src="https://cdn.example.com/a.png" alt="Chart" width="600">',
+    '<img src="//cdn.example.com/b.png">',
+    '<img src="https://cdn.example.com/a.png">',
+    '<img src="https://t.example.com/p.gif" width="1" height="1">',
+    '<img src="data:image/png;base64,AAAA">',
+    '<img src="https://cdn.example.com/c.png" srcset="https://cdn.example.com/c2.png 2x">',
+    '<div style="background:url(https://t.example.com/bg.png)" background="https://t.example.com/x.png">x</div>',
+    '<script>alert(1)</script><a href="https://example.com">link</a>',
+  ].join('');
+
+  it('hides remote pictures by default and counts them, pixels left out', () => {
+    const out = prepareNewsletter(email);
+    expect(out.hiddenImages).toBe(4);
+    expect(out.imageUrls).toEqual([
+      'https://cdn.example.com/a.png',
+      'https://cdn.example.com/b.png',
+      'https://cdn.example.com/c.png',
+    ]);
+    expect(out.html).toContain(NEWSLETTER_CSP);
+    expect(out.html).toContain('Remote image hidden: Chart');
+    expect(out.html).not.toContain('cdn.example.com');
+  });
+
+  it('loads remote pictures with no referrer when asked, still dropping trackers and scripts', () => {
+    const out = prepareNewsletter(email, { images: 'load' });
+    const doc = new DOMParser().parseFromString(out.html, 'text/html');
+    expect(out.html).toContain(NEWSLETTER_CSP_IMAGES);
+    expect(out.html).toContain('<meta name="referrer" content="no-referrer">');
+    const imgs = Array.from(doc.querySelectorAll('img'));
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
+      'https://cdn.example.com/a.png',
+      'https://cdn.example.com/b.png',
+      'https://cdn.example.com/a.png',
+      'data:image/png;base64,AAAA',
+      'https://cdn.example.com/c.png',
+    ]);
+    expect(out.html).toContain(
+      '<img src="https://cdn.example.com/b.png" referrerpolicy="no-referrer" loading="lazy"',
+    );
+    expect(out.html).not.toContain('srcset');
+    expect(out.html).not.toContain('t.example.com');
+    expect(out.html).not.toContain('<script');
+    expect(doc.querySelector('a')?.getAttribute('target')).toBe('_blank');
+    expect(out.html).not.toContain('Remote image hidden');
+  });
+
+  it('shows the alt text of a picture that failed, or leaves it out', () => {
+    const failed = new Set(['https://cdn.example.com/a.png', 'https://cdn.example.com/b.png']);
+    const out = prepareNewsletter(email, { images: 'load', failed });
+    const doc = new DOMParser().parseFromString(out.html, 'text/html');
+    expect(doc.querySelectorAll('img')).toHaveLength(2);
+    expect(doc.body.textContent).toContain('Chart');
+    expect(out.hiddenImages).toBe(4);
   });
 });

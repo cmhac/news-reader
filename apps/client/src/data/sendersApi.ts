@@ -1,0 +1,88 @@
+import type { NewsletterSender, SenderStatus } from '@news-reader/contracts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { check, run } from './feedApi';
+
+export type { SenderStatus };
+
+/** A sender as the screens read it: every field the list and the image prompt need. */
+export type Sender = Required<
+  Pick<
+    NewsletterSender,
+    | 'id'
+    | 'address'
+    | 'display_name'
+    | 'detected_as'
+    | 'status'
+    | 'first_seen_at'
+    | 'decided_at'
+    | 'always_load_remote_images'
+  >
+>;
+
+/** Newsletter senders: list, decide, the image setting and counts (contracts/senders-api.md). */
+export interface NewsletterApi {
+  list(): Promise<Sender[]>;
+  waitingCount(): Promise<number>;
+  decide(ids: string[], status: SenderStatus): Promise<void>;
+  /** Rejects those of the given senders that are still waiting; returns the ids it rejected. */
+  rejectAllWaiting(ids: string[]): Promise<string[]>;
+  setAlwaysLoad(id: string, on: boolean): Promise<void>;
+  /** Stored newsletters per sender, for the given senders. */
+  storedCounts(ids: string[]): Promise<Record<string, number>>;
+  sender(id: string): Promise<Sender | null>;
+}
+
+export const SENDER_COLUMNS =
+  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images';
+
+/** Senders against Supabase (PostgREST). Row-level security limits every row to the reader's own. */
+export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
+  const senders = () => client.from('newsletter_senders');
+  return {
+    list: () => run(async () => check(await senders().select(SENDER_COLUMNS)) as Sender[]),
+    waitingCount: () =>
+      run(async () => {
+        const result = await senders()
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'pending');
+        check(result);
+        return result.count ?? 0;
+      }),
+    decide: (ids, status) =>
+      run(async () => {
+        if (ids.length === 0) return;
+        check(await senders().update({ status }).in('id', ids));
+      }),
+    rejectAllWaiting: (ids) =>
+      run(async () => {
+        if (ids.length === 0) return [];
+        const rows = check(
+          await senders()
+            .update({ status: 'rejected' })
+            .in('id', ids)
+            .eq('status', 'pending')
+            .select('id'),
+        ) as { id: string }[];
+        return rows.map((r) => r.id);
+      }),
+    setAlwaysLoad: (id, on) =>
+      run(async () => {
+        check(await senders().update({ always_load_remote_images: on }).eq('id', id));
+      }),
+    storedCounts: (ids) =>
+      run(async () => {
+        const counts: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
+        if (ids.length === 0) return counts;
+        const rows = check(await client.from('items').select('sender_id').in('sender_id', ids)) as {
+          sender_id: string;
+        }[];
+        for (const row of rows) counts[row.sender_id] = (counts[row.sender_id] ?? 0) + 1;
+        return counts;
+      }),
+    sender: (id) =>
+      run(async () => {
+        const rows = check(await senders().select(SENDER_COLUMNS).eq('id', id)) as Sender[];
+        return rows[0] ?? null;
+      }),
+  };
+}

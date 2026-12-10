@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeClient } from '../../tests/fakes';
 import { reader, renderAt, Where, where } from '../../tests/app';
 import { demoServices } from '../data/backend';
+import { demoNewsletterApi } from '../data/demoApi';
 import { setWide } from '../test-setup';
 import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
 import { AppShell } from './AppShell';
@@ -206,5 +207,29 @@ describe('AppShell', () => {
       </MemoryRouter>,
     );
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+});
+
+describe('AppShell waiting badge', () => {
+  it('shows the waiting count on Sources, in the sidebar too, and names one sender', async () => {
+    const senders = demoNewsletterApi();
+    const one = { ...senders, waitingCount: async () => 1 };
+    renderAt({
+      path: '/feed',
+      senders: one,
+      routes: (
+        <Route
+          path="*"
+          element={
+            <AppShell>
+              <p>screen</p>
+            </AppShell>
+          }
+        />
+      ),
+    });
+    expect(await screen.findByRole('button', { name: 'Sources 1 sender waiting' })).toBeVisible();
+    setWide(true);
+    expect(screen.getByRole('button', { name: 'Sources 1 sender waiting' })).toBeVisible();
   });
 });

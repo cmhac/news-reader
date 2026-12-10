@@ -2,12 +2,14 @@
 
 import importlib
 import logging
+from collections.abc import Iterator
+from datetime import datetime, tzinfo
 from typing import Any
 
 import httpx
 import pytest
-from bsky_fakes import SECRET, FakeResolver, World, account, settings
-from news_reader_news_bluesky import cli
+from bsky_fakes import NOW, SECRET, FakeResolver, World, account, settings
+from news_reader_news_bluesky import cli, ingest
 from news_reader_news_bluesky.api import BlueskyClient
 from news_reader_news_bluesky.ingest import Options
 from news_reader_news_bluesky.report import IngestReport
@@ -19,6 +21,21 @@ ENV = {
     "SUPABASE_SECRET_KEY": SECRET,
     "POLLER_CONTACT": "ops@reader.test",
 }
+
+
+class _FixedClock(datetime):
+    """`datetime` whose now() is the fakes' NOW, so the fixture posts stay inside the backfill."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> "_FixedClock":
+        return cls.fromtimestamp(NOW.timestamp(), tz)
+
+
+@pytest.fixture(autouse=True)
+def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    # main() has no clock argument, so pin the one run_ingest reads by default.
+    monkeypatch.setattr(ingest, "datetime", _FixedClock)
+    yield
 
 
 def main(world: World, *argv: str, env: dict[str, str] | None = None) -> int:

@@ -3,10 +3,11 @@ import { createAuthClient } from '../auth/supabase';
 import { blueskyDirectory, type Directory } from './bluesky';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { installDemoArticle } from '../native/demoArticle';
-import { demoFeedApi } from './demoApi';
+import { demoFeedApi, demoNewsletterApi } from './demoApi';
 import { demoCatalogueApi, demoDirectory, demoSettingsApi } from './demoCatalogue';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
+import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
 
 type Env = Record<string, string | undefined>;
 
@@ -16,6 +17,8 @@ export interface Services {
   catalogue: CatalogueApi;
   settings: SettingsApi;
   directory: Directory;
+  /** Newsletter senders and the image setting (spec 025). */
+  senders: NewsletterApi;
 }
 
 export type Backend =
@@ -44,8 +47,10 @@ export const demoVariant = (search: string): DemoVariant => {
 /** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
 export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
   const hidden = new Set<string>();
+  const feed = demoFeedApi(now, hidden);
   return {
-    feed: demoFeedApi(now, hidden),
+    feed,
+    senders: demoNewsletterApi(now, feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
     settings: demoSettingsApi(variant === 'unsaved'),
     directory: demoDirectory(),
@@ -55,6 +60,7 @@ export function demoServices(now: Date = new Date(), variant: DemoVariant = 'adm
 export function supabaseServices(client: SupabaseClient): Services {
   return {
     feed: supabaseFeedApi(client),
+    senders: supabaseNewsletterApi(client),
     catalogue: supabaseCatalogueApi(client),
     settings: supabaseSettingsApi(client),
     directory: blueskyDirectory(),

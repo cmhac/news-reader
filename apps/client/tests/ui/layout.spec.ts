@@ -28,7 +28,8 @@ test('the feed header keeps the filter and Mark all read on one line each at 320
 // 20 px icon before each label.
 test('the desktop sidebar shows a 20 px icon before each place', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await stubSupabase(page, { session: true });
+  // No senders waiting, so no count badge sits beside the Settings label.
+  await stubSupabase(page, { session: true, senders: [] });
   await page.goto('/feed');
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const name of ['Feed', 'Sources', 'Settings']) {

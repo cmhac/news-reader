@@ -52,7 +52,9 @@ describe('feed', () => {
     const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
     expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
-    expect(screen.getByRole('note')).toHaveTextContent('Remote images and trackers are hidden.');
+    expect(
+      await screen.findByText('Remote images and trackers are hidden until you load them.'),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
     expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
