@@ -32,3 +32,4 @@
 ## Notes
 
 - Informed defaults chosen for scope questions (administrator set by hand, per-reader outlet hiding included, outlet deletion and account deletion out of scope); /speckit-clarify confirms them with the coordinator.
+- Dec 10 update (story 7, outlet requests, FR-023 to FR-029, SC-007): Chris answered the one open question (no in-app Add account; story 1 and FR-007 to FR-009 withdrawn). All items re-checked and pass.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9)
+**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9). Updated Dec 10, 2026 from Chris's mockup comments (outlet requests, story 7); the update awaits approval.
 
 **UI impact**: significant
 
@@ -30,6 +30,7 @@ Decisions already made that this feature follows:
 3. Stored items are never deleted by a retention rule (constitution VIII). Removing an account stops reading it; what it already brought in stays.
 4. Light, dark and e-ink modes follow the Kinds design system (spec 008): cobalt accent, never orange, true black dark mode, pure black and white e-ink. The reader's chosen mode already has a place in the data contract (reader settings, "system", "light", "dark" or "eink"), but nothing reads or writes it yet.
 5. Spec 023 promised that choosing or hiding sources comes with this screen (spec 023 FR-003).
+6. The outlet list is a preset list that we decide (Chris, Dec 10, mockup comments). Readers never set up outlets or accounts. When the outlet they want is missing, they ask for it, and the administrator decides (story 7).
 
 ## Clarifications
 
@@ -43,24 +44,17 @@ Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chr
 - Q: Is the display mode saved to the reader's account or only on the device? → A: Saved to the account, and cached on the device so the app starts in the right mode (FR-015).
 - Q: When an account's handle changed (the ingest stops reading it), does the app offer the command-line tool's fix? → A: Yes. A "Check handle" action: if the account now uses a new handle with proof, store it and resume reading; if the old handle resolves to the account again, clear the problem; otherwise say to remove it or add the right account (FR-022).
 
+### Session 2026-12-10 (update from Chris's mockup comments)
+
+Chris commented on the mockups (Dec 10): "Add account" could make readers think they can set up news sites, not knowing the feed comes from Bluesky. The outlet list should be a preset list decided on our side, and readers who miss an outlet should be able to request it, not set it up themselves. Add account was already shown only to the administrator and refused by the server for anyone else; this update adds outlet requests (story 7, FR-023 to FR-029) and keeps readers away from any setup.
+
+- Q: Does the administrator keep the in-app Add account (seen only by the administrator), or are outlets added only with the command-line tool? → A: Removed (Chris, decision card, Dec 10, 12:00 PM ET). The app has no way to add an outlet or account for anyone; the administrator adds them with the command-line tool. Story 1 and FR-007 to FR-009 are withdrawn, and the earlier answers about creating an outlet in the same step (FR-009) and "Add account" at the top of Sources no longer apply.
+
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Administrator adds an outlet's Bluesky account (Priority: P1)
+### User Story 1 - Withdrawn: administrator adds an outlet's account in the app
 
-Chris finds a new outlet on Bluesky he wants in the feed. On the Sources screen he chooses "Add account", types the handle, and the app checks it with Bluesky. It shows the account's name and avatar, which outlet it will belong to (an existing outlet, or a new outlet whose name and web domain he confirms), and the proof found ("handle is on the outlet's domain", "verified by Bluesky", or "no proof"). He confirms, and the account appears in the list as active. The next ingest pass reads it.
-
-**Why this priority**: This is the reason for the feature: today adding an account needs a laptop and a terminal.
-
-**Independent Test**: Signed in as the administrator, add a handle on its outlet's domain; the account appears under its outlet as active with proof "handle on domain", and the catalogue holds the new account.
-
-**Acceptance Scenarios**:
-
-1. **Given** the administrator on Sources, **When** they add a handle whose domain matches an existing outlet, **Then** the app shows the account, the matched outlet and the proof, and after confirming lists the account as active under that outlet.
-2. **Given** a handle with no proof, **When** the administrator adds it, **Then** the app says no proof was found and asks again before storing it as unverified; cancelling stores nothing.
-3. **Given** a handle that does not exist on Bluesky or is already listed, **When** the administrator adds it, **Then** the app says so in plain words and stores nothing.
-4. **Given** a handle for an outlet not yet in the catalogue, **When** the administrator adds it, **Then** the app asks for the outlet's name, web domain and whether it has a paywall (prefilled from the account where it can), and creates the outlet and the account together, or neither.
-
----
+Withdrawn Dec 10 (Chris's decision card): outlets and accounts are added only with the command-line tool. Readers ask for missing outlets with story 7; the administrator reviews those requests on Sources and adds the outlet with the tool.
 
 ### User Story 2 - Administrator checks and fixes reading health (Priority: P1)
 
@@ -133,24 +127,44 @@ A reader who is not an administrator sees the outlets, their unread counts and t
 
 **Why this priority**: The catalogue is shared; only the administrator may change it.
 
-**Independent Test**: Signed in as a non-administrator, Sources shows no Add, Pause, Resume or Remove controls, and a direct attempt to change an account is refused by the server.
+**Independent Test**: Signed in as a non-administrator, Sources shows no Pause, Resume, Remove or Check handle controls and no Requests section, and a direct attempt to change an account is refused by the server.
 
 **Acceptance Scenarios**:
 
 1. **Given** a non-administrator, **When** they open Sources, **Then** they see outlets and counts, and no account management.
 2. **Given** a non-administrator, **When** they try to change the catalogue by any route, **Then** the server refuses and nothing changes.
 
+### User Story 7 - Reader requests an outlet that is not in the list (Priority: P2)
+
+A reader looks through Sources and the outlet they want is missing. At the end of the outlet list they choose "Request an outlet", type the outlet's name and website, optionally say why, and send it. The app thanks them and lists the request under "Your requests" as Waiting. When the administrator adds the outlet, the request shows Added; when the administrator decides not to, it shows Not added. The administrator sees every open request on Sources, with what was asked, who asked and when, and how many readers asked for the same website, and marks each one Added or Not added.
+
+**Why this priority**: The outlet list is preset (decision 6), so a request is the only way a reader can get a new outlet. It does not block reading.
+
+**Independent Test**: Signed in as a reader, send a request for an outlet with a website not in the list; it shows as Waiting. Signed in as the administrator, the request is listed with the reader's email and time; mark it Added; the reader now sees Added. A second request for the same website from the same reader is refused, and a request for a website already in the list points to that outlet instead.
+
+**Acceptance Scenarios**:
+
+1. **Given** a signed-in reader on Sources, **When** they open "Request an outlet", type a name and website and send, **Then** the app confirms it was sent and the request appears under "Your requests" as Waiting.
+2. **Given** a reader with a waiting request for a website, **When** they request the same website again, **Then** the app says they already asked and stores nothing new.
+3. **Given** a reader, **When** they request a website that belongs to an outlet already in the list, **Then** the app says the outlet is already there, names it, and stores nothing.
+4. **Given** open requests, **When** the administrator opens Sources, **Then** a Requests section lists each open request with outlet name, website, note, the asking reader's email, when it was sent and how many readers asked for that website, and offers Added and Not added.
+5. **Given** the administrator marks a request Added or Not added, **When** the asking reader opens Sources, **Then** that request shows the new status, and it leaves the administrator's open list.
+6. **Given** a reader who is not the administrator, **When** they try by any route to read other readers' requests or change a request's status, **Then** the server refuses.
+
 ### Edge Cases
 
 - Bluesky does not answer while checking a handle: the app says Bluesky could not be reached, stores nothing, and the administrator can try again.
-- A handle is typed with a leading "@", capitals, spaces or a full profile link: the app normalizes it the same way the command-line tool does.
-- Two administrators (or two tabs) add the same account at once: one succeeds, the other is told it is already listed.
 - The administrator removes the last account of an outlet: the outlet stays in the catalogue with its items and shows "no accounts"; the app does not delete outlets in this feature.
 - An outlet whose accounts are all paused: it shows as paused, and its old items stay in the feed.
 - An account was never read yet: health shows "not read yet" instead of a time.
 - The display mode stored for the account differs from the one cached on this device: the account's choice wins once loaded.
 - A reader hides every outlet: the feed shows newsletters only, or the empty state with a hint pointing to Sources.
 - The filtered feed is opened for a hidden outlet: it shows that outlet's items anyway, with a note that the outlet is hidden from the main feed.
+- A request's website is typed with "https://", "www.", a path or capitals: the app keeps the reader's text for display and compares on the bare web domain, so the same site is caught as a repeat.
+- A request has an empty name, an empty website, or a website that is not a web address: the app says what is missing and sends nothing.
+- A reader already has 10 waiting requests: the app asks them to wait until some are answered and stores nothing.
+- Several readers request the same website: each request is kept; the administrator sees them as one website with a count, and marking it Added or Not added answers all of them.
+- A request is sent while offline or the server fails: the app says it was not sent and keeps what the reader typed.
 
 ## Requirements *(mandatory)*
 
@@ -163,17 +177,25 @@ A reader who is not an administrator sees the outlets, their unread counts and t
 - **FR-003**: Each reader MUST be able to hide an outlet from their own feed and show it again (story 5). Hiding MUST affect only that reader's feed and counts, and outlets MUST be shown by default, including outlets added later.
 - **FR-004**: The server MUST keep hidden outlets out of the reader's feed and unread counts, except in the feed filtered to that outlet.
 
+**Sources: outlet requests**
+
+- **FR-023**: Every signed-in reader MUST be able to request an outlet from Sources with an outlet name (required, up to 120 characters), a website (required, a web address) and a note (optional, up to 500 characters). Readers MUST never be able to add or set up an outlet or account themselves.
+- **FR-024**: The system MUST refuse a request whose website's bare domain matches an outlet already in the catalogue (naming that outlet), or matches the same reader's own waiting request, and MUST refuse a new request from a reader who already has 10 waiting requests.
+- **FR-025**: Each reader MUST see their own requests under "Your requests" with the outlet name, website, when it was sent and its status: Waiting, Added or Not added.
+- **FR-026**: The administrator MUST see on Sources every waiting request, grouped by bare domain, with the names and notes given, each asking reader's email, when each was sent and how many readers asked.
+- **FR-027**: The administrator MUST be able to mark a website's waiting requests Added or Not added; the change applies to every waiting request for that domain and records when it was answered.
+- **FR-028**: The server MUST let a reader read and create only their own requests, MUST refuse any status change by a non-administrator, and MUST never let a reader see another reader's requests or email.
+- **FR-029**: Answering a request MUST NOT add an outlet by itself; the administrator adds the outlet separately with the command-line tool.
+
 **Sources: administrator**
 
 - **FR-005**: The system MUST know which signed-in readers are administrators. Chris is the only administrator; making someone an administrator is done by hand outside the app.
 - **FR-006**: For administrators, each outlet on Sources MUST show its Bluesky accounts: handle, active or paused, proof (on the outlet's domain, verified by Bluesky, or unverified), last successful read, last item brought in, and a problem line for repeated failures (consecutive failures with the last success time) or a handle change (with when it was noticed).
-- **FR-007**: Administrators MUST be able to add an account by handle. The system MUST check the handle with Bluesky, find the account's identity, decide the proof by the same rules as the command-line tool, refuse an account already listed, and show the result before storing anything.
-- **FR-008**: When the handle has no proof, the system MUST say so and require a second confirmation before storing it as unverified.
-- **FR-009**: When the account belongs to an outlet not yet in the catalogue, the administrator MUST be able to create the outlet in the same step (name, web domain, homepage, paywall yes or no), and the outlet and the account MUST be stored together or not at all.
+- **FR-007**, **FR-008**, **FR-009**: Withdrawn Dec 10 (Chris). The app MUST NOT offer any way to add an outlet or an account, for administrators or readers; the server MUST NOT expose a function that does.
 - **FR-010**: Administrators MUST be able to pause and resume an account, and remove an account after a confirmation that says its items stay. Removing MUST keep every item it brought in.
 - **FR-011**: The server MUST refuse every catalogue change from a reader who is not an administrator, whatever the client does.
 - **FR-012**: The app MUST write only the account and outlet details the command-line tool owns (identity, handle, active, proof, check time); reading health stays the ingest's to write.
-- **FR-021**: Account management MUST sit inline on Sources: for administrators each outlet expands to its accounts (health, Pause, Resume, Remove, and Check handle where a handle changed), with "Add account" at the top of the screen. Non-administrators see the plain outlet list with show/hide toggles.
+- **FR-021**: Account management MUST sit inline on Sources: for administrators each outlet expands to its accounts (health, Pause, Resume, Remove, and Check handle where a handle changed), with a Requests section (FR-026) above the outlets. Non-administrators see the plain outlet list with show/hide toggles.
 - **FR-022**: For an account whose handle changed, administrators MUST be able to run "Check handle": if the account now uses a new handle with proof, the new handle is stored and reading resumes; if the old handle resolves to the account again, the problem is cleared and reading resumes; otherwise the app says to remove it or add the right account, and nothing changes.
 - **FR-013**: Checking a handle MUST contact only Bluesky's public directory, never a publisher's site.
 
@@ -197,6 +219,7 @@ A reader who is not an administrator sees the outlets, their unread counts and t
 - **Administrator**: a reader allowed to change the catalogue. Set by hand outside the app.
 - **Reader settings**: one row per reader holding the chosen display mode (exists in the contract).
 - **Reader's hidden outlets**: the outlets a reader has turned off in their own feed.
+- **Outlet request**: a reader's request for a missing outlet: who asked, outlet name, website as typed, its bare domain, optional note, when it was sent, status (waiting, added, not added) and when it was answered.
 
 ### Contract changes
 
@@ -205,17 +228,19 @@ Named here so they are approved with the spec (details in `data-model.md`):
 - New table `admins` (reader id): who may change the catalogue. Filled by hand.
 - New table `reader_hidden_sources` (reader id, outlet id): the outlets a reader hid.
 - The feed entry gains a required `hidden` flag (major contract version), and the unread counts say which outlets are hidden; "Mark all read" on the whole feed skips hidden outlets.
-- New administrator-only database functions to list accounts with health, add an account (and a new outlet), pause or resume, remove, and store a checked handle.
+- New administrator-only database functions to list accounts with health, pause or resume, remove, and store a checked handle.
+- New table `outlet_requests` (story 7): readers create and read their own; the administrator lists waiting requests with the asking reader's email and answers them through administrator-only functions.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: The administrator can add an account for an existing outlet from the phone in under one minute, without a computer.
+- **SC-001**: The administrator can review every waiting outlet request and answer one from the phone in under one minute.
 - **SC-002**: An account with a problem (3 or more consecutive failures or a changed handle) is visible on Sources within one ingest pass, without opening logs.
 - **SC-003**: A display mode change takes effect on every screen in under half a second and is the starting mode on a second signed-in browser.
 - **SC-004**: 100% of catalogue changes attempted by non-administrators are refused by the server (tested directly against the server, not only the client).
 - **SC-005**: Hiding an outlet removes its items from that reader's feed and counts at the next refresh, and from no other reader's.
+- **SC-007**: A reader can send an outlet request in under 30 seconds, and 100% of attempts to read other readers' requests or change a request's status as a non-administrator are refused by the server.
 - **SC-006**: Sources and Settings pass the layout check with zero errors and the accessibility check with zero violations in all three modes at phone and desktop widths.
 
 ## Assumptions
@@ -226,4 +251,6 @@ Named here so they are approved with the spec (details in `data-model.md`):
 - The command-line tool stays and keeps working; the app is a second way to make the same changes with the same rules.
 - Deleting an outlet, editing an outlet's name or domain after creation, and deleting the reader's own account are out of scope.
 - Bluesky follows of the reader's own account, and any new ingest, are out of scope.
+- Nobody is emailed or pushed about outlet requests in v0: the administrator sees them on Sources, and the reader sees the status on their next visit.
+- Turning an answered request into an outlet is a separate step by the administrator; nothing is added automatically.
 - Newsletter sender management and the Gmail controls belong to the newsletter screens feature (UI step 2).
