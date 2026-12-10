@@ -1,5 +1,14 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -141,30 +150,41 @@ export const liveRunner: Runner = async (t) => {
     ...process.env,
     ...(chromePath() ? { PUPPETEER_EXECUTABLE_PATH: chromePath() } : {}),
   };
-  const r = spawnSync(
-    'pnpm',
-    [
-      'exec',
-      'snug',
-      'check',
-      '--url',
-      `${BASE_URL}${t.route}`,
-      '--width',
-      String(t.width),
-      '--height',
-      String(t.height),
-      '--keep-alive',
-      '0',
-    ],
-    { cwd: resolve(here, '..'), env, encoding: 'utf8' },
-  );
-  // Snug exits 1 whenever it reports issues, so the exit code says nothing; judge by the output.
-  if (/Could not find Chrome/.test(r.stderr) || !r.stdout.includes('viewport')) {
-    throw new Error(
-      `Snug could not run (${r.stderr.split('\n')[0] || 'no report on stdout'}). Install a browser: pnpm exec playwright install chromium`,
+  // Snug's report goes to a file, not a pipe: Node exits before a large report written to a
+  // pipe is flushed, which cut reports off mid-line (a feed with many images is ~180 KB).
+  const dir = mkdtempSync(join(tmpdir(), 'snug-'));
+  const file = join(dir, 'report.yaml');
+  const out = openSync(file, 'w');
+  try {
+    const r = spawnSync(
+      'pnpm',
+      [
+        'exec',
+        'snug',
+        'check',
+        '--url',
+        `${BASE_URL}${t.route}`,
+        '--width',
+        String(t.width),
+        '--height',
+        String(t.height),
+        '--keep-alive',
+        '0',
+      ],
+      { cwd: resolve(here, '..'), env, encoding: 'utf8', stdio: ['ignore', out, 'pipe'] },
     );
+    const stdout = readFileSync(file, 'utf8');
+    // Snug exits 1 whenever it reports issues, so the exit code says nothing; judge by the output.
+    if (/Could not find Chrome/.test(r.stderr) || !stdout.includes('viewport')) {
+      throw new Error(
+        `Snug could not run (${r.stderr.split('\n')[0] || 'no report on stdout'}). Install a browser: pnpm exec playwright install chromium`,
+      );
+    }
+    return stdout;
+  } finally {
+    closeSync(out);
+    rmSync(dir, { recursive: true, force: true });
   }
-  return r.stdout;
 };
 
 export const liveProbe: FitProbe = async (t, selectors) => {
