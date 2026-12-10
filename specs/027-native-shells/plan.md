@@ -12,7 +12,7 @@ Add Capacitor 9 Android and iOS projects to `apps/client` (app id `io.chrishacke
 
 **Language/Version**: TypeScript 6 (client, desktop, tooling); Node 22 for the repo, Node 24 for the Capacitor CLI steps; Java 21 (Gradle); Swift via Xcode on macOS runners (generated project only)
 
-**Primary Dependencies**: `@capacitor/core|cli|android|ios` 9.1.1, `electron` 45.x, Playwright 1.65.2 (`_electron`, `connectOverCDP`), Vitest 5
+**Primary Dependencies**: `@capacitor/core|cli|android|ios` 9.1.1, `electron` 45.x, Playwright 1.65.2 (`_electron`), raw CDP over WebSocket for the Android web view, Vitest 5
 
 **Storage**: N/A
 
