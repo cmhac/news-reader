@@ -20,7 +20,7 @@
     "native:web": "VITE_SUPABASE_URL=${VITE_SUPABASE_URL:-http://127.0.0.1:54321} VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY:-test-publishable-key} pnpm --filter client build",
     "native:android:build": "pnpm native:web && pnpm --filter client exec cap sync android && cd apps/client/android && ./gradlew assembleDebug --no-daemon",
     "native:ios:build": "pnpm native:web && pnpm --filter client exec cap sync ios && xcodebuild -project apps/client/ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath apps/client/ios/App/build CODE_SIGNING_ALLOWED=NO build",
-    "native:desktop:smoke": "pnpm native:web && if [ -z \"$DISPLAY\" ] && command -v xvfb-run >/dev/null; then xvfb-run -a pnpm --filter desktop smoke; else pnpm --filter desktop smoke; fi"
+    "native:desktop:smoke": "pnpm native:web && node apps/desktop/node_modules/electron/install.js && if [ -z \"$DISPLAY\" ] && command -v xvfb-run >/dev/null; then xvfb-run -a pnpm --filter desktop smoke; else pnpm --filter desktop smoke; fi"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
