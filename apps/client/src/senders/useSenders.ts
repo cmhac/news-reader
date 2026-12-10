@@ -175,13 +175,16 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
       }
       // Stored mail is deleted by the database at once: no Undo.
       const previous = new Map([[id, sender.status]]);
-      const count = stored[id] ?? 0;
+      const count = stored[id];
       apply(new Map([[id, 'rejected']]));
       api.decide([id], 'rejected').then(() => {
         setStored((s) => ({ ...s, [id]: 0 }));
         optionsRef.current.onSenderRejected?.(id);
         show({
-          text: `${name} rejected. ${count === 1 ? '1 newsletter' : `${count} newsletters`} deleted.`,
+          text:
+            count === undefined
+              ? `${name} rejected. Its stored newsletters were deleted.`
+              : `${name} rejected. ${count === 1 ? '1 newsletter' : `${count} newsletters`} deleted.`,
           error: false,
         });
       }, failed(previous));

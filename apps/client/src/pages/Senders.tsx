@@ -21,7 +21,8 @@ const groupOf = (value: string | null): Group =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-type Asking = { kind: 'all'; count: number } | { kind: 'approved'; sender: Sender; count: number };
+type Asking =
+  { kind: 'all'; count: number } | { kind: 'approved'; sender: Sender; count: number | null };
 
 /** Where the senders screen lives (moved from Settings to Sources, Dec 10). */
 export const SENDERS_PATH = '/sources/senders';
@@ -154,8 +155,9 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
               }
             : {
                 title: `Reject ${senderName(asking.sender)}?`,
-                body: `Its ${plural(asking.count, 'stored newsletter', 'stored newsletters')} will be deleted from your feed now. This cannot be undone. You can approve it again later; that brings back only the last 30 days.`,
-                confirm: `Reject and delete ${asking.count}`,
+                body: `${asking.count === null ? 'Its stored newsletters' : `Its ${plural(asking.count, 'stored newsletter', 'stored newsletters')}`} will be deleted from your feed now. This cannot be undone. You can approve it again later; that brings back only the last 30 days.`,
+                confirm:
+                  asking.count === null ? 'Reject and delete' : `Reject and delete ${asking.count}`,
               })}
           onConfirm={() => {
             if (asking.kind === 'all') senders.rejectAllWaiting();
@@ -233,11 +235,14 @@ function GroupPanel({
     return (
       <ul className="nr-senders__list">
         {list.map((s) => {
-          const count = senders.stored[s.id] ?? 0;
+          // Unknown until the counts arrive: never show a false "0 stored newsletters".
+          const count = senders.stored[s.id] ?? null;
           return (
             <SenderRow key={s.id} sender={s}>
               <p className="nr-sender__meta">
-                {plural(count, 'stored newsletter', 'stored newsletters')}
+                {count === null
+                  ? 'Counting stored newsletters…'
+                  : plural(count, 'stored newsletter', 'stored newsletters')}
               </p>
               <div className="nr-sender__actions">
                 <Button

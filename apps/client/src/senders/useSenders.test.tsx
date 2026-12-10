@@ -210,7 +210,7 @@ describe('useSenders', () => {
     );
   });
 
-  it('counts zero deleted when the count is unknown, and puts an approved sender back on failure', async () => {
+  it('says the stored newsletters were deleted when the count is unknown, and puts an approved sender back on failure', async () => {
     const decide = vi
       .fn<NewsletterApi['decide']>()
       .mockResolvedValueOnce(undefined)
@@ -220,7 +220,7 @@ describe('useSenders', () => {
     act(() => result.current.reject(PLATFORMER));
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[0].name} rejected. 0 newsletters deleted.`,
+        `${DEMO_SENDERS[0].name} rejected. Its stored newsletters were deleted.`,
       ),
     );
     act(() => result.current.reject(DEMO_SENDERS[1].id));

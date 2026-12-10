@@ -143,13 +143,16 @@ describe('Senders', () => {
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Its 1 stored newsletter will be');
   });
 
-  it('counts zero stored newsletters before the counts arrive', async () => {
+  it('shows Counting, never a false zero, before the counts arrive', async () => {
     const api = demoNewsletterApi(NOW);
     open('/sources/senders?group=approved', { ...api, storedCounts: () => new Promise(() => {}) });
-    expect(
-      (await within(await screen.findByRole('tabpanel')).findAllByText('0 stored newsletters'))
-        .length,
-    ).toBe(2);
+    const panel = await screen.findByRole('tabpanel');
+    expect((await within(panel).findAllByText('Counting stored newsletters…')).length).toBe(2);
+    expect(within(panel).queryByText('0 stored newsletters')).toBeNull();
+    fireEvent.click(within(panel).getByRole('button', { name: `Reject ${DEMO_SENDERS[0].name}` }));
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveTextContent('Its stored newsletters will be deleted');
+    expect(within(dialog).getByRole('button', { name: 'Reject and delete' })).toBeInTheDocument();
   });
 
   it('switches groups with the tabs, keeping the group in the address', async () => {
