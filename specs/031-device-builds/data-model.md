@@ -6,7 +6,8 @@ No database or contract changes. The feature's data is the build metadata passed
 
 | Field | Type | Rule |
 |---|---|---|
-| `version` | string | Tag `vX.Y.Z[-pre]` → `X.Y.Z[-pre]` (must be valid semver); manual run → `0.0.0-dev.<run>` |
+| `version` | string | Tag `vX.Y.Z[-pre]` → `X.Y.Z[-pre]` (must be valid semver); manual run → `0.0.0-run.<run>` |
+| `channel` | `release` \| `dev` \| `test` \| `manual` | plain tag → `release`; tag ending `-dev.N` → `dev`; other hyphenated tag → `test`; no tag → `manual` (FR-016) |
 | `prerelease` | boolean | true when `version` has a hyphen |
 | `buildNumber` | integer | the workflow run number, ≥ 1; Mac `CFBundleVersion`, Windows build version; Android `versionCode` = `buildNumber × 10` (the CI update check installs `× 10 + 1`, still below the next run's code) |
 | `sha7` | string | first 7 hex characters of the commit |

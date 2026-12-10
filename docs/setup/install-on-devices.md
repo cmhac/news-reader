@@ -4,7 +4,9 @@ Spec 031. These are private builds for Chris's own Mac, PC, Android devices and 
 
 Where builds come from:
 
-- **Tagged release** (push a `v*` tag on `main`, for example `v0.1.0`): one page with all three files at [Releases](https://github.com/cmhac/news-reader/releases). Tags with a hyphen (`v0.1.0-test.1`) are marked pre-release.
+- **Dev channel** (push a tag like `v0.3.0-dev.1` on `main`: `git tag v0.3.0-dev.1 && git push origin v0.3.0-dev.1`): a pre-release at [Releases](https://github.com/cmhac/news-reader/releases) with all three files, pointing at dev. Use it to try a build before a full release. Raise the last number for each new dev build.
+- **Full release** (push a plain tag like `v0.3.0` on `main`): a normal release with all three files. Only these tags start the prod deploy steps, which stay skipped until prod exists (phase 4); until then the builds still use the dev settings.
+- Both kinds of tag also run the iOS simulator check, the only place it runs besides **Run workflow** under [Actions › Native iOS](https://github.com/cmhac/news-reader/actions/workflows/native-ios-scheduled.yml). The release title shows the channel, for example `News reader 0.3.0-dev.1 (dev)`.
 - **Build by hand** (any branch): [Actions › Device builds › Run workflow](https://github.com/cmhac/news-reader/actions/workflows/device-builds.yml). When it finishes, the files are under **Artifacts** at the bottom of the run page (kept 14 days; GitHub delivers each as a zip with the file inside).
 
 The repository is private, so sign in to GitHub in the browser you download with, including on your phone.

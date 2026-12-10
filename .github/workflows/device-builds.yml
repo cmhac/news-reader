@@ -1,7 +1,8 @@
 # Spec 031: installable builds for Chris's own devices, with no app store. Runs on v* tags (one
 # GitHub Release with every file) and by hand (run artifacts only), never on pull requests.
-# Builds use the dev environment's settings until phase 4. The prod steps in release.yml are
-# separate and unchanged. Install steps: docs/setup/install-on-devices.md.
+# Two channels: vX.Y.Z-dev.N tags make a dev pre-release that points at dev and catches problems
+# early; plain vX.Y.Z tags are the full release (release.yml's prod steps run only for these).
+# Builds use the dev environment's settings until phase 4. Install steps: docs/setup/install-on-devices.md.
 name: Device builds
 
 on:
@@ -24,6 +25,7 @@ jobs:
     outputs:
       version: ${{ steps.info.outputs.version }}
       tag: ${{ steps.info.outputs.tag }}
+      channel: ${{ steps.info.outputs.channel }}
       prerelease: ${{ steps.info.outputs.prerelease }}
       build_number: ${{ steps.info.outputs.build_number }}
       sha7: ${{ steps.info.outputs.sha7 }}
@@ -287,6 +289,7 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       TAG: ${{ needs.prepare.outputs.tag }}
+      CHANNEL: ${{ needs.prepare.outputs.channel }}
       PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
       UPDATABLE: ${{ needs.prepare.outputs.updatable }}
     steps:
@@ -315,7 +318,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$RUNNER_TEMP"/files/* --clobber
           else
-            gh release create "$TAG" "$RUNNER_TEMP"/files/* --title "News reader $VERSION" \
+            gh release create "$TAG" "$RUNNER_TEMP"/files/* --title "News reader $VERSION ($CHANNEL)" \
               --notes-file "$RUNNER_TEMP/notes.md" --verify-tag "${flags[@]}"
           fi
           echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

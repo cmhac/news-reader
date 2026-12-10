@@ -9,6 +9,7 @@ describe('buildInfo', () => {
     expect(i).toMatchObject({
       version: '1.2.3',
       tag: 'v1.2.3',
+      channel: 'release',
       prerelease: false,
       buildNumber: 7,
       sha7: '0123456',
@@ -25,14 +26,24 @@ describe('buildInfo', () => {
     const i = buildInfo({ ref: 'refs/tags/v0.0.0-test.1', sha, run: 1, updatable: true });
     expect(i.version).toBe('0.0.0-test.1');
     expect(i.prerelease).toBe(true);
+    expect(i.channel).toBe('test');
   });
 
-  it('gives manual runs a dev version from the run number', () => {
+  it('puts a vX.Y.Z-dev.N tag in the dev channel', () => {
+    const i = buildInfo({ ref: 'refs/tags/v0.3.0-dev.2', sha, run: 9, updatable: true });
+    expect(i).toMatchObject({ version: '0.3.0-dev.2', channel: 'dev', prerelease: true });
+    expect(buildInfo({ ref: 'refs/tags/v0.3.0-dev', sha, run: 9, updatable: true }).channel).toBe(
+      'test',
+    );
+  });
+
+  it('gives manual runs a run version from the run number', () => {
     const i = buildInfo({ ref: 'refs/heads/main', sha, run: 42, updatable: false });
-    expect(i.version).toBe('0.0.0-dev.42');
+    expect(i.version).toBe('0.0.0-run.42');
     expect(i.tag).toBe('');
+    expect(i.channel).toBe('manual');
     expect(i.prerelease).toBe(true);
-    expect(i.files.android).toBe('News-reader-0.0.0-dev.42-0123456-android-not-updatable.apk');
+    expect(i.files.android).toBe('News-reader-0.0.0-run.42-0123456-android-not-updatable.apk');
   });
 
   it('rejects a tag that is not semver', () => {
@@ -60,5 +71,6 @@ describe('formatInfo', () => {
     expect(lines).toContain('file_mac=News-reader-1.0.0-0123456-mac-universal.dmg');
     expect(lines).toContain('prerelease=false');
     expect(lines).toContain('tag=v1.0.0');
+    expect(lines).toContain('channel=release');
   });
 });

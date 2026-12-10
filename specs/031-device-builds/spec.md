@@ -39,6 +39,10 @@ Answered by the coordinator under Chris's phase 3 mandate (Dec 10).
 - Q: Should the version also show inside the app? → A: No. Only in operating-system places (desktop About window, Android App info, file names, release page). UI impact stays none.
 - Q: What shape is the Mac build? → A: One universal disk image that runs on Apple silicon and Intel Macs.
 
+### Session 2026-12-10 (amendment, Chris via the coordinator, after implementation started)
+
+- Q: How often should the costly iOS check run, and how do releases catch problems before a full release? → A: The iOS check runs only on release tags and by hand: no pull request label trigger and no weekly run on main. Two channels: `vX.Y.Z-dev.N` tags make a dev pre-release that points at dev and catches problems early; plain `vX.Y.Z` tags are the full release. Prod deploy steps (release.yml) run only for plain tags and stay skipped until prod exists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Install the desktop app on Mac and Windows (Priority: P1)
@@ -103,7 +107,8 @@ Every build Chris can download is named with its version and short commit, a tag
 
 1. **Given** a `v*` tag is pushed, **When** the build workflow finishes, **Then** one GitHub Release for that tag holds the Mac build, the Windows installer and the APK, and its notes link the install runbook.
 2. **Given** the workflow is run by hand on any branch, **When** it finishes, **Then** the same files are available as workflow run artifacts and no release is created.
-3. **Given** the release workflow's prod steps (spec 004), **When** a tag is pushed, **Then** they behave exactly as before; device builds never wait for or block them.
+3. **Given** the release workflow's prod steps (spec 004), **When** a plain `vX.Y.Z` tag is pushed, **Then** they behave exactly as before (skipped until prod exists); device builds never wait for or block them. **When** a pre-release tag with a hyphen (such as `v0.3.0-dev.1`) is pushed, **Then** the prod steps do not run at all.
+4. **Given** a `vX.Y.Z-dev.N` tag, **When** the build workflow finishes, **Then** the release is marked pre-release, its title and notes name the dev channel, and the iOS check runs for that tag.
 
 ### Edge Cases
 
@@ -135,12 +140,15 @@ Every build Chris can download is named with its version and short commit, a tag
 - **FR-013**: The repository MUST contain an install runbook with exact, numbered steps per platform: where to download, how to clear each warning, how to update, how to reinstall iOS every 7 days, the USB install command, and how to tell which version is installed. It MUST list every one-time step that needs Chris's own hands (Mac prerequisites, Apple ID in Xcode, Developer Mode, Android install permission, the Android signing secret) in one checklist at the top.
 - **FR-014**: The new workflow MUST pin every action and tool version as the existing workflows do, and MUST report its result in the run summary with the version, commit and file names.
 - **FR-015**: No signing key, password or other secret MUST appear in the repository, in workflow logs or in release notes. Only the names of required secrets are documented.
+- **FR-016**: Every build MUST belong to one channel, shown in the release title and notes: `dev` for a `vX.Y.Z-dev.N` tag (pre-release, points at dev), `release` for a plain `vX.Y.Z` tag (full release; uses dev settings until prod exists), `test` for any other hyphenated tag, `manual` for a run by hand (version `0.0.0-run.<run>`).
+- **FR-017**: The iOS shell check (spec 027) MUST run only on `v*` tags (both channels) and by hand; it MUST NOT run on pull requests, from a label, or on a schedule. The prod release workflow (spec 004) MUST run only on plain `vX.Y.Z` tags, never on a tag with a hyphen.
 
 ### Key Entities
 
 - **Device build**: one installable file for one platform, named with the version and short commit.
 - **Build run**: one run of the workflow, from a tag or by hand, producing all device builds for one commit.
 - **Release**: the GitHub Release for a `v*` tag that holds a build run's files and links the runbook.
+- **Channel**: which kind of build a run is (`dev`, `release`, `test` or `manual`), decided by the tag (FR-016).
 - **Android signing key**: the one key that signs every APK so updates install; kept only in GitHub secrets and in Chris's own backup.
 
 ## Success Criteria *(mandatory)*
@@ -152,7 +160,7 @@ Every build Chris can download is named with its version and short commit, a tag
 - **SC-003**: Chris installs the Android app from his phone's browser in under 3 minutes, and every later build from the workflow installs as an update (0 uninstalls needed once the signing secret is set).
 - **SC-004**: The iOS reinstall every 7 days takes Chris under 5 minutes after the first setup.
 - **SC-005**: For any installed build, Chris can find its version and commit in under 30 seconds.
-- **SC-006**: A device-build run costs no more than about 20 macOS runner minutes, so tagged builds fit inside GitHub Free's monthly Actions credit alongside the weekly iOS check.
+- **SC-006**: A device-build run costs no more than about 20 macOS runner minutes, so tagged builds fit inside GitHub Free's monthly Actions credit; with the iOS check limited to tags (FR-017), no macOS minutes are spent on pull requests or on a schedule.
 
 ## Assumptions
 

@@ -245,8 +245,9 @@ export function checkReleaseWorkflow(text: string): string[] {
   const p = checkWorkflowCommon('release.yml', text, doc);
   const on = asObject(doc.on);
   const push = asObject(on.push);
-  if (JSON.stringify(push.tags) !== '["v*"]' || push.branches !== undefined)
-    p.push('release.yml: must run on v* tags only');
+  // Full-release tags only: pre-release tags (vX.Y.Z-dev.N, test tags) never reach prod (spec 031).
+  if (JSON.stringify(push.tags) !== '["v*","!v*-*"]' || push.branches !== undefined)
+    p.push('release.yml: must run on full-release v* tags only (tags: v*, !v*-*)');
   if (Object.keys(on).join() !== 'push') p.push('release.yml: only a tag push may trigger it');
   const jobs = asObject(doc.jobs);
   if (!jobs.preflight) p.push('release.yml: needs a preflight job');

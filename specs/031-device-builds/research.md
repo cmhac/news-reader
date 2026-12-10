@@ -42,7 +42,7 @@ Checked Dec 10, 2026.
 
 ## R7. Version and commit
 
-- **Decision**: one function maps the trigger to a version: tag `vX.Y.Z[-pre]` → `X.Y.Z[-pre]`; manual run → `0.0.0-dev.<run number>`. Short commit = first 7 characters of the SHA. File names: `News-reader-<version>-<sha7>-mac-universal.dmg`, `News-reader-<version>-<sha7>-windows-x64-setup.exe`, `News-reader-<version>-<sha7>-android[-not-updatable].apk`.
+- **Decision**: one function maps the trigger to a version: tag `vX.Y.Z[-pre]` → `X.Y.Z[-pre]`; manual run → `0.0.0-run.<run number>` (renamed from `0.0.0-dev.<run>` on Dec 10 so it cannot be mistaken for the dev channel). Short commit = first 7 characters of the SHA. File names: `News-reader-<version>-<sha7>-mac-universal.dmg`, `News-reader-<version>-<sha7>-windows-x64-setup.exe`, `News-reader-<version>-<sha7>-android[-not-updatable].apk`.
 - **Desktop About**: electron-builder `extraMetadata` writes `version` and `nrCommit` into the packaged `package.json`. On macOS `app.setAboutPanelOptions({ applicationVersion, version: commit })` (the `version` option is macOS-only, Electron `app` docs) fills the standard About item; on Windows and Linux a Help > About News reader menu item shows a message box with version and commit, because Electron documents no Windows about panel options for the build version.
 
 ## R8. Releases and cost

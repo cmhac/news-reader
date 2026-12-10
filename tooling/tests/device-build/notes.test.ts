@@ -18,6 +18,15 @@ describe('releaseNotes', () => {
     expect(md).toContain(info.files.android);
     expect(md).toContain('pnpm native:ios:device');
     expect(md).not.toContain('not updatable');
+    expect(md).toContain('Channel: **release**');
+  });
+
+  it('names the channel of every kind of build', () => {
+    const note = (ref: string) =>
+      releaseNotes(buildInfo({ ref, sha, run: 2, updatable: true }), sha, 'o/r');
+    expect(note('refs/tags/v0.3.0-dev.1')).toContain('Channel: **dev** (pre-release)');
+    expect(note('refs/tags/v0.0.0-test.1')).toContain('Channel: **test**');
+    expect(note('refs/heads/main')).toContain('Channel: **manual**');
   });
 
   it('warns when the APK cannot update', () => {

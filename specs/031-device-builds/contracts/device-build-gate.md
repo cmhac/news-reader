@@ -18,4 +18,4 @@ Needs `SUPABASE_ACCESS_TOKEN_DEV`. Prints `VITE_SUPABASE_URL=...` and `VITE_SUPA
 
 `pnpm gate device-build notes --version <v> --sha <sha> --updatable <true|false> --repo <owner/name>`
 
-Prints the release notes Markdown: version and commit, the three files, the runbook link (`docs/setup/install-on-devices.md` on the tagged commit), an "APK not updatable" warning when relevant, and the iOS note (build on the Mac with `pnpm native:ios:device`).
+Prints the release notes Markdown: version and commit, the channel line (FR-016), the three files, the runbook link (`docs/setup/install-on-devices.md` on the tagged commit), an "APK not updatable" warning when relevant, and the iOS note (build on the Mac with `pnpm native:ios:device`).

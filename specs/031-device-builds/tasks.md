@@ -96,8 +96,18 @@ description: 'Task list for spec 031 device builds'
 - [ ] T025 Write the runbook `docs/setup/install-on-devices.md`: one-time checklist of Chris's hands (Android key + 2 secrets, Xcode + Apple ID, Developer Mode, `.env.device`, install permissions), then numbered steps per platform (download, warning, update, iOS weekly reinstall, USB `adb install -r`, finding the version), troubleshooting (Open Anyway gone, no Run anyway, signature conflict), and a check-off list
 - [ ] T026 [P] Update `CLAUDE.md` (commands) and `tooling/README.md` (gate `device-build`) and `docs/setup/manual-setup.md` (the two Android secrets, names only)
 - [ ] T027 Run the visual-qa skill for the changed frontend paths (no screen changes; include a screenshot of the desktop About window), write `specs/031-device-builds/visual-qa/report.json`, record with `pnpm record:ui`, publish the recording artifact and comment it on the PR
-- [ ] T028 Push, watch CI (watch-ci skill) until CI summary is green; push tag `v0.0.0-test.1`, verify per quickstart.md, then delete the test release and tag
+- [ ] T028 Push, watch CI (watch-ci skill) until CI summary is green; push tag `v0.0.0-dev.1`, verify per quickstart.md, then delete the test release and tag
 - [ ] T029 Run `/speckit-converge` and implement every convergence task
+
+---
+
+## Phase 8: Amendment (Dec 10): release channels and tag-only iOS check (FR-016, FR-017)
+
+- [x] T030 [US4] Add `channel` to `BuildInfo` (data-model.md `BuildInfo.channel`) and `channel=` to `formatInfo` in `tooling/src/device-build/version.ts`; manual version `0.0.0-run.<run>`; tests in `tooling/tests/device-build/version.test.ts`
+- [x] T031 [US4] Name the channel in the release notes (`tooling/src/device-build/notes.ts`, test) and in the release title (`.github/workflows/device-builds.yml`, `prepare` output `channel`)
+- [x] T032 Run the iOS check only on `v*` tags and by hand: drop `run-ios`, the `labeled` trigger and the `ios` scope from `.github/workflows/ci.yml`, drop the schedule from `.github/workflows/native-ios-scheduled.yml`; update `tooling/tests/workflow-rules.test.ts`
+- [x] T033 Run `.github/workflows/release.yml` only on plain tags (`v*`, `!v*-*`) and enforce it in `tooling/src/deploy/deploy-config.ts` with a test
+- [x] T034 Update `CLAUDE.md` and `docs/setup/install-on-devices.md` for the two channels and the tag-only iOS check
 
 ---
 

@@ -9,11 +9,11 @@
 
 ## On GitHub (before ready)
 
-1. Push the tag `v0.0.0-test.1` at the branch head.
-2. In the Device builds run: `prepare`, `android`, `mac`, `windows` and `publish` are green; the summary lists version `0.0.0-test.1`, the commit and the file names.
-3. The release `v0.0.0-test.1` is a pre-release with the `.dmg`, the `-setup.exe` and the `.apk`.
+1. Push the dev-channel tag `v0.0.0-dev.1` at the branch head.
+2. In the Device builds run: `prepare`, `android`, `mac`, `windows` and `publish` are green; the summary lists version `0.0.0-dev.1`, channel dev, the commit and the file names.
+3. The release `v0.0.0-dev.1` is a pre-release titled `News reader 0.0.0-dev.1 (dev)` with the `.dmg`, the `-setup.exe` and the `.apk`.
 4. The `mac` log shows `Signature=adhoc` and `codesign --verify` passing; the `windows` log shows the installed exe launching; the `android` log shows the update install succeeding.
-5. `release.yml` for the same tag is green with every prod step skipped.
+5. `release.yml` does not run for the tag (pre-release tags never reach prod), and the Native iOS workflow runs for it.
 6. Delete the test release and tag.
 
 ## On Chris's devices (after merge)

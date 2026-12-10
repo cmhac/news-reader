@@ -92,21 +92,18 @@ describe('ci.yml', () => {
   it('runs on pull requests and on pushes to main only', () => {
     expect(Object.keys(ci?.doc.on ?? {}).sort()).toEqual(['pull_request', 'push']);
   });
-  it('runs the native shell checks (spec 027): Android and desktop on frontend changes, iOS only with the ios label', () => {
+  it('runs the native shell checks (spec 027): Android and desktop on frontend changes, never iOS (spec 031)', () => {
     type Job = { if?: string; uses?: string; 'timeout-minutes'?: number; steps?: unknown[] };
     const jobs = ci?.doc.jobs as Record<string, Job>;
     for (const j of ['run-android', 'run-desktop']) {
       expect(jobs[j]?.if, j).toBe("needs.scopes.outputs.frontend == 'true'");
       expect(jobs[j]?.['timeout-minutes'], j).toBeGreaterThan(0);
     }
-    expect(jobs['run-ios']?.if).toContain(
-      "contains(github.event.pull_request.labels.*.name, 'ios')",
-    );
-    expect(jobs['run-ios']?.uses).toBe('./.github/workflows/native-ios.yml');
-    expect((ci?.doc.on as { pull_request: { types: string[] } }).pull_request.types).toContain(
-      'labeled',
-    );
-    for (const key of ['android', 'desktop', 'ios']) expect(ci?.raw).toContain(`"${key}":"%s"`);
+    // iOS runs on release tags only (spec 031, Dec 10): no pull request job, no ios label trigger.
+    expect(jobs['run-ios']).toBeUndefined();
+    expect(ci?.raw).not.toContain('native-ios.yml');
+    expect(ci?.raw).not.toContain('labeled');
+    for (const key of ['android', 'desktop']) expect(ci?.raw).toContain(`"${key}":"%s"`);
   });
   it('gives every native job and every wait for a device a time limit', () => {
     const ios = workflows.find((w) => w.name === 'native-ios.yml');
@@ -131,11 +128,8 @@ describe('ci.yml', () => {
       }
     }
     const scheduled = workflows.find((w) => w.name === 'native-ios-scheduled.yml');
-    expect(scheduled?.doc.on).toEqual({
-      push: { tags: ['v*'] },
-      schedule: [{ cron: '0 9 * * 1' }],
-      workflow_dispatch: null,
-    });
+    // Both release channels (vX.Y.Z-dev.N and vX.Y.Z) and by hand; no weekly run (spec 031).
+    expect(scheduled?.doc.on).toEqual({ push: { tags: ['v*'] }, workflow_dispatch: null });
   });
   it('names its summary job "CI summary"', () => {
     expect(ci?.raw).toMatch(/ci-summary:\n\s+name: CI summary/);

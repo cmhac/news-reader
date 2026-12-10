@@ -1,10 +1,11 @@
-# Runs when Chris pushes a v* tag. Every prod step skips with a notice until its prod secrets exist,
+# Runs when Chris pushes a full-release tag vX.Y.Z. Pre-release tags with a hyphen (the dev channel
+# vX.Y.Z-dev.N, test tags) never reach prod (spec 031). Every prod step skips with a notice until its prod secrets exist,
 # so tagging before phase 4 changes nothing. Order: dev deploy passed, prod migrations, Render hooks, prod web.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '!v*-*']
 
 permissions:
   contents: read

@@ -1,4 +1,13 @@
-import type { BuildInfo } from './version.js';
+import type { BuildInfo, Channel } from './version.js';
+
+/** One line per channel for the notes (spec 031, Dec 10 amendment). */
+const CHANNEL_NOTE: Record<Channel, string> = {
+  release:
+    'Channel: **release** (full release). It uses the dev settings until the prod environment exists (phase 4).',
+  dev: 'Channel: **dev** (pre-release). It points at the dev environment and is for catching problems before a full release.',
+  test: 'Channel: **test** (pre-release, for trying the build workflow). It points at the dev environment.',
+  manual: 'Channel: **manual** (a run started by hand). It points at the dev environment.',
+};
 
 /** Release notes for a device-build release (spec 031, FR-003). */
 export function releaseNotes(info: BuildInfo, sha: string, repo: string): string {
@@ -7,6 +16,8 @@ export function releaseNotes(info: BuildInfo, sha: string, repo: string): string
     `## News reader ${info.version}`,
     '',
     `Built from commit \`${info.sha7}\` (build ${info.buildNumber}) with the dev environment's settings.`,
+    '',
+    CHANNEL_NOTE[info.channel],
     '',
     `Install steps for every device: [install runbook](${runbook}).`,
     '',
