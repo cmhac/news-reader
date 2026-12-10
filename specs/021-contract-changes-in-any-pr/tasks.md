@@ -103,7 +103,7 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 - [X] T030 Run quickstart.md steps 1 to 8 and record the results in specs/021-contract-changes-in-any-pr/quickstart-results.md
 - [ ] T031 Push (with the Supabase stack running for the database job), watch the PR's checks with the `watch-ci` skill until "CI summary" passes, and confirm the summary's contract notice lists exactly packages/contracts/tests/db-match.test.ts (the only contract-path file this PR changes)
-- [ ] T032 Update the PR 34 description: skills run, what changed, the new checks, and the reconciliation note for PR 32
+- [X] T032 Update the PR 34 description: skills run, what changed, the new checks, and the reconciliation note for PR 32
 
 ---
 
@@ -122,3 +122,7 @@ description: "Task list for spec 021 contract changes in any pull request"
 ## Implementation Strategy
 
 1. MVP = US4 + US1: the guard is replaced by the checks. 2. US2 makes the written rules match. 3. US3 reconciles with PR 32. Commit after each phase with hooks on.
+
+## Phase 8: Convergence
+
+- [X] T033 Put the constitution's Sync Impact Report (2.0.0 -> 3.0.0, principle V redefined, files updated) in the PR 34 description, since /speckit-constitution removes it from the committed file per FR-005 (partial)
