@@ -211,62 +211,6 @@ begin
 end;
 $$;
 
--- Adds an account under an outlet, or creates the outlet and the account together.
-create function public.admin_add_account(
-  p_source_id uuid, p_new_source jsonb, p_did text, p_handle text, p_evidence text
-)
-returns uuid
-language plpgsql
-volatile
-security definer
-set search_path = ''
-as $$
-declare
-  v_source public.sources;
-  v_listed text;
-  v_base text;
-  v_slug text;
-  v_n integer := 1;
-  v_id uuid;
-begin
-  perform public.require_admin();
-  select s.name into v_listed
-  from public.source_accounts a join public.sources s on s.id = a.source_id
-  where a.did = p_did;
-  if v_listed is not null then
-    raise exception 'that account is already listed under %', v_listed using errcode = '23505';
-  end if;
-  if p_source_id is not null then
-    select * into v_source from public.sources where id = p_source_id;
-    if not found then
-      raise exception 'no outlet with that id' using errcode = 'P0002';
-    end if;
-  elsif p_new_source is not null then
-    v_base := left(trim(both '-' from regexp_replace(lower(coalesce(p_new_source->>'name', '')), '[^a-z0-9]+', '-', 'g')), 90);
-    if v_base = '' then
-      v_base := 'outlet';
-    end if;
-    v_slug := v_base;
-    while exists (select 1 from public.sources where slug = v_slug) loop
-      v_n := v_n + 1;
-      v_slug := v_base || '-' || v_n;
-    end loop;
-    insert into public.sources (slug, name, homepage_url, domain, paywalled, active)
-    values (
-      v_slug, p_new_source->>'name', p_new_source->>'homepage_url',
-      lower(trim(p_new_source->>'domain')), (p_new_source->>'paywalled')::boolean, true)
-    returning * into v_source;
-  else
-    raise exception 'an outlet or a new outlet is required' using errcode = '22023';
-  end if;
-  perform public.check_account_proof(p_handle, p_evidence, v_source.domain);
-  insert into public.source_accounts (source_id, did, handle, active, evidence, checked_at)
-  values (v_source.id, p_did, p_handle, true, p_evidence, now())
-  returning source_accounts.id into v_id;
-  return v_id;
-end;
-$$;
-
 create function public.admin_set_account_active(p_id uuid, p_active boolean)
 returns void
 language plpgsql
@@ -330,13 +274,143 @@ revoke all on function public.require_admin() from public, anon, authenticated;
 revoke all on function public.handle_on_domain(text, text) from public, anon, authenticated;
 revoke all on function public.check_account_proof(text, text, text) from public, anon, authenticated;
 revoke all on function public.admin_accounts() from public, anon;
-revoke all on function public.admin_add_account(uuid, jsonb, text, text, text) from public, anon;
 revoke all on function public.admin_set_account_active(uuid, boolean) from public, anon;
 revoke all on function public.admin_remove_account(uuid) from public, anon;
 revoke all on function public.admin_update_account_handle(uuid, text, text) from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.admin_accounts() to authenticated;
-grant execute on function public.admin_add_account(uuid, jsonb, text, text, text) to authenticated;
 grant execute on function public.admin_set_account_active(uuid, boolean) to authenticated;
 grant execute on function public.admin_remove_account(uuid) to authenticated;
 grant execute on function public.admin_update_account_handle(uuid, text, text) to authenticated;
+
+-- Outlet requests (spec 024 update, story 7) ----------------------------------------------
+-- Readers never add outlets: they ask, and the administrator adds outlets with the CLI.
+
+create table public.outlet_requests (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name text not null check (length(name) between 1 and 120),
+  website text not null check (length(website) between 1 and 300),
+  domain text not null check (domain ~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$'),
+  note text check (note is null or length(note) <= 500),
+  status text not null default 'waiting' check (status in ('waiting', 'added', 'not_added')),
+  created_at timestamptz not null default now(),
+  answered_at timestamptz,
+  check ((status = 'waiting') = (answered_at is null))
+);
+create unique index outlet_requests_waiting_idx on public.outlet_requests (owner_id, domain)
+  where status = 'waiting';
+create index outlet_requests_domain_idx on public.outlet_requests (domain) where status = 'waiting';
+alter table public.outlet_requests enable row level security;
+revoke all on table public.outlet_requests from anon, authenticated;
+grant select on public.outlet_requests to authenticated;
+create policy outlet_requests_select on public.outlet_requests for select to authenticated
+  using (owner_id = (select auth.uid()));
+
+-- The bare web domain of what a reader typed: no scheme, www., port, path or trailing dot.
+create function public.bare_domain(p_website text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select rtrim(regexp_replace(split_part(split_part(split_part(split_part(
+    regexp_replace(lower(trim(coalesce(p_website, ''))), '^[a-z][a-z0-9+.-]*://', ''),
+    '/', 1), '?', 1), '#', 1), ':', 1), '^www\.', ''), '.');
+$$;
+
+-- Stores a waiting request for the caller after the checks a reader cannot make alone.
+create function public.request_outlet(p_name text, p_website text, p_note text default null)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := (select auth.uid());
+  v_name text := trim(coalesce(p_name, ''));
+  v_site text := trim(coalesce(p_website, ''));
+  v_note text := nullif(trim(coalesce(p_note, '')), '');
+  v_domain text := public.bare_domain(p_website);
+  v_listed text;
+  v_id uuid;
+begin
+  if v_me is null then
+    raise exception 'sign in to request an outlet' using errcode = '42501';
+  end if;
+  if length(v_name) not between 1 and 120 or length(v_site) not between 1 and 300
+    or coalesce(length(v_note), 0) > 500 or v_domain !~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$' then
+    raise exception 'the request needs a name and a website' using errcode = '22023';
+  end if;
+  select s.name into v_listed from public.sources s
+  where public.bare_domain(s.domain) = v_domain limit 1;
+  if v_listed is not null then
+    raise exception '% is already in the list', v_listed using errcode = '23505', hint = 'listed';
+  end if;
+  if exists (select 1 from public.outlet_requests r
+             where r.owner_id = v_me and r.domain = v_domain and r.status = 'waiting') then
+    raise exception 'you already asked for %', v_domain using errcode = '23505', hint = 'asked';
+  end if;
+  if (select count(*) from public.outlet_requests r
+      where r.owner_id = v_me and r.status = 'waiting') >= 10 then
+    raise exception 'you have 10 requests waiting' using errcode = '54000';
+  end if;
+  insert into public.outlet_requests (owner_id, name, website, domain, note)
+  values (v_me, v_name, v_site, v_domain, v_note)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Every waiting request, newest first, with the asking reader's email (administrator only).
+create function public.admin_outlet_requests()
+returns table (
+  id uuid, domain text, name text, website text, note text, owner_email text, created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_admin();
+  return query
+  select r.id, r.domain, r.name, r.website, r.note, u.email::text, r.created_at
+  from public.outlet_requests r
+  join auth.users u on u.id = r.owner_id
+  where r.status = 'waiting'
+  order by r.created_at desc;
+end;
+$$;
+
+-- Answers every waiting request for a domain; returns how many were answered.
+create function public.admin_answer_outlet_requests(p_domain text, p_status text)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  perform public.require_admin();
+  if p_status not in ('added', 'not_added') then
+    raise exception 'the answer must be added or not_added' using errcode = '22023';
+  end if;
+  update public.outlet_requests
+  set status = p_status, answered_at = now()
+  where domain = p_domain and status = 'waiting';
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+revoke all on function public.bare_domain(text) from public, anon, authenticated;
+revoke all on function public.request_outlet(text, text, text) from public, anon;
+revoke all on function public.admin_outlet_requests() from public, anon;
+revoke all on function public.admin_answer_outlet_requests(text, text) from public, anon;
+grant execute on function public.request_outlet(text, text, text) to authenticated;
+grant execute on function public.admin_outlet_requests() to authenticated;
+grant execute on function public.admin_answer_outlet_requests(text, text) to authenticated;

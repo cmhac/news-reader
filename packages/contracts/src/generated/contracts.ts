@@ -46,6 +46,7 @@ item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-image"?: NewsletterImage
 "newsletter-sender"?: NewsletterSender
+"outlet-request"?: OutletRequest
 "pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
 platform?: Platform
@@ -305,6 +306,29 @@ status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
 always_load_remote_images?: boolean
+}
+/**
+ * A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.
+ */
+export interface OutletRequest {
+id: string
+owner_id: string
+name: string
+/**
+ * What the reader typed.
+ */
+website: string
+/**
+ * The bare web domain of website: no scheme, www., port, path or trailing dot.
+ */
+domain: string
+note?: (string | null)
+status: ("waiting" | "added" | "not_added")
+created_at?: string
+/**
+ * Set when the administrator answers; null while waiting.
+ */
+answered_at?: (string | null)
 }
 /**
  * A post whose short link could not be resolved yet; retried for up to 24 hours.

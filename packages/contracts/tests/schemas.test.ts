@@ -15,6 +15,7 @@ const TABLES = [
   'newsletter_bodies',
   'newsletter_images',
   'newsletter_senders',
+  'outlet_requests',
   'pending_posts',
   'pipeline_errors',
   'reader_hidden_sources',
@@ -31,7 +32,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 22 tables of the contract', () => {
+  it('maps exactly the 23 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

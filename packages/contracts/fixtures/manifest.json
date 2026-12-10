@@ -355,6 +355,21 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/outlet-request--bad-status.json",
+    "schema": "outlet-request",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/outlet-request--domain-with-scheme.json",
+    "schema": "outlet-request",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/outlet-request--long-note.json",
+    "schema": "outlet-request",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/pending-post--missing-short-url.json",
     "schema": "pending-post",
     "expect": "invalid"
@@ -802,6 +817,16 @@
   {
     "file": "valid/newsletter-sender--minimal.json",
     "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/outlet-request--answered.json",
+    "schema": "outlet-request",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/outlet-request.json",
+    "schema": "outlet-request",
     "expect": "valid"
   },
   {
