@@ -11,7 +11,8 @@ from source_admin.directory import BlueskyDirectory
 from tests.fakes import FakeDirectory, catalogue_with_wapo
 from tests.test_seed import GOOD
 
-TODAY = dt.date(2026, 12, 10)
+# A fixed day far from any real one: the fake catalogue stamps accounts with the real clock.
+TODAY = dt.date(2031, 3, 4)
 
 
 def run(
@@ -164,9 +165,9 @@ def test_seed_export_and_verify(tmp_path: Path) -> None:
     )  # keeps the existing file's order
     code, out, _ = run("seed", "verify", "--file", str(file))
     assert (code, out) == (0, "ok       wapo  washingtonpost.com  (domain_handle)\n")
-    assert "2026-12-10" not in file.read_text()
+    assert "2031-03-04" not in file.read_text()
     assert run("seed", "verify", "--write", "--file", str(file))[1].endswith(f"wrote {file}\n")
-    assert "checked_on: '2026-12-10'" in file.read_text()
+    assert "checked_on: '2031-03-04'" in file.read_text()
     directory = FakeDirectory()
     directory.handles.clear()
     code, out, _ = run("seed", "verify", "--file", str(file), directory=directory)
