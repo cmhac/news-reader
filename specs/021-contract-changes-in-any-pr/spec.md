@@ -15,6 +15,7 @@
 ### Session 2026-12-10
 
 - Q: Rules alone don't stop an agent from bypassing the process, so what technical enforcement replaces the branch guard? → A: Replace it with new checks (Chris, Dec 10): keep every existing contract correctness check, and add (1) every public database table must have a contract schema, (2) a pull request that adds or changes a migration must also add or change a database test, (3) CI summary flags every pull request that changes the data contract and lists the files. If no such enforcement were possible, Chris would keep the current guard instead.
+- Q: What happens to the `contract-change` skill? → A: Rewrite it as the steps a feature follows to change the contract in its own pull request (Chris, Dec 10); it is not deleted.
 
 ## Background
 
@@ -120,7 +121,7 @@ Removing the branch guard must not leave a contract change unchecked. A migratio
 - **FR-004**: Constitution principle V MUST keep "the contract is the single source of truth" and "generated types derive from the contract and never the other way round", and MUST drop the limit on who may edit the contract and the instruction to request changes through the coordinator.
 - **FR-005**: The constitution amendment MUST follow its own governance: a major version bump (to 3.0.0), the Last Amended date, and an updated Sync Impact Report.
 - **FR-006**: `CLAUDE.md` MUST no longer tell agents to ask the coordinator for contract changes, and its Contract section and Skills table MUST describe the in-pull-request steps instead.
-- **FR-007**: The `contract-change` skill MUST be rewritten into the steps a feature follows to change the contract correctly in its own pull request (schema first, regenerate, raise versions, add fixtures, migration with RLS and database tests through the `db-migration` skill, update the worker-core interfaces if needed, and say in the pull request description that it changes the contract). The `db-migration` skill MUST no longer route contract migrations through a separate request.
+- **FR-007**: The `contract-change` skill MUST be kept and rewritten into the steps a feature follows to change the contract correctly in its own pull request (schema first, regenerate, raise versions, add fixtures, migration with RLS and database tests through the `db-migration` skill, update the worker-core interfaces if needed, and say in the pull request description that it changes the contract). The `db-migration` skill MUST no longer route contract migrations through a separate request.
 - **FR-008**: The contract guard gate's branch ownership rule, its one-off exception list, its pre-commit job, its self-test case, its CI command mapping, its README entry and its tests MUST be removed, since enforcing the ownership rule is their only purpose. The generated `lefthook.yml` MUST be regenerated from the template, not edited by hand.
 - **FR-009**: Tests that pin the wording of `CLAUDE.md` and the skills MUST be updated to the new wording, and MUST check that the old rule is not stated, so it cannot come back unnoticed.
 - **FR-010**: Historical spec folders of earlier features MUST NOT be edited.
