@@ -22,13 +22,25 @@ export type Backend =
   | ({ kind: 'demo' } & Services)
   | { kind: 'error'; message: string };
 
+/**
+ * Sample-app variants chosen with `?demo=` when the app starts, so recordings and checks can
+ * show states the default sample hides: `reader` signs in a reader who is not an administrator,
+ * `unsaved` makes saving the display mode fail.
+ */
+export type DemoVariant = 'admin' | 'reader' | 'unsaved';
+
+export const demoVariant = (search: string): DemoVariant => {
+  const value = new URLSearchParams(search).get('demo');
+  return value === 'reader' || value === 'unsaved' ? value : 'admin';
+};
+
 /** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
-export function demoServices(now: Date = new Date()): Services {
+export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
   const hidden = new Set<string>();
   return {
     feed: demoFeedApi(now, hidden),
-    catalogue: demoCatalogueApi(now, hidden),
-    settings: demoSettingsApi(),
+    catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
+    settings: demoSettingsApi(variant === 'unsaved'),
     directory: demoDirectory(),
   };
 }
@@ -51,9 +63,10 @@ export function chooseBackend(
   env: Env = import.meta.env as Env,
   dev: boolean = import.meta.env.DEV,
   make: (env: Env) => SupabaseClient = createAuthClient,
+  search: string = window.location.search,
 ): Backend {
   const configured = Boolean(env.VITE_SUPABASE_URL || env.VITE_SUPABASE_PUBLISHABLE_KEY);
-  if (!configured && dev) return { kind: 'demo', ...demoServices() };
+  if (!configured && dev) return { kind: 'demo', ...demoServices(new Date(), demoVariant(search)) };
   try {
     const client = make(env);
     return { kind: 'supabase', client, ...supabaseServices(client) };

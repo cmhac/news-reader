@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { chooseBackend, demoServices, supabaseServices } from './backend';
+import { chooseBackend, demoServices, demoVariant, supabaseServices } from './backend';
 
 const ok = () => ({}) as SupabaseClient;
 
@@ -40,6 +40,21 @@ describe('services', () => {
     expect(page.some((e) => e.source_id === outlet!.id)).toBe(false);
     expect(await services.catalogue.isAdmin()).toBe(true);
     expect(demoServices().directory).toBeDefined();
+  });
+
+  it('picks a sample variant from ?demo= (reader, unsaved; anything else is the administrator)', async () => {
+    expect(demoVariant('?demo=reader')).toBe('reader');
+    expect(demoVariant('?mode=dark&demo=unsaved')).toBe('unsaved');
+    expect(demoVariant('?demo=root')).toBe('admin');
+    expect(demoVariant('')).toBe('admin');
+    expect(chooseBackend({}, true, ok, '?demo=reader').kind).toBe('demo');
+    expect(await demoServices(new Date(), 'reader').catalogue.isAdmin()).toBe(false);
+    await expect(demoServices(new Date(), 'unsaved').settings.saveTheme('dark')).rejects.toThrow(
+      'refuse saves',
+    );
+    await expect(
+      demoServices(new Date(), 'admin').settings.saveTheme('dark'),
+    ).resolves.toBeUndefined();
   });
 
   it('builds every Supabase service from one client', () => {

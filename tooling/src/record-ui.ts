@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { KEY_ROUTES, WIDTHS } from './routes.js';
 import type { Manifest } from './recording-check.js';
 import { RECORDING_STEPS } from './recording-steps.js';
+import { runScript, scriptFor, type ScriptPage } from './recording-scripts.js';
 
 const MIB = 1024 * 1024;
 /** One artifact publish accepts 64 MiB and 32 MiB a file (phase 0 experiments); stay under with a margin. */
@@ -201,8 +202,13 @@ export async function main(args: string[]): Promise<number> {
     const page = await ctx.newPage();
     await page.goto(clipUrl(plan));
     await page.waitForTimeout(1500);
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(800);
+    const script = scriptFor(plan.route);
+    if (script) {
+      await runScript(page as unknown as ScriptPage, script);
+    } else {
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(800);
+    }
     const video = page.video();
     await ctx.close();
     const webm = join(out, 'raw', `${name}.webm`);

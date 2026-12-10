@@ -1,0 +1,131 @@
+/**
+ * Scripted recordings: a route listed here is not just opened and scrolled, it is driven
+ * through the states a reviewer needs to see (taps, typing, dialogs), so a clip shows
+ * more than the first screen. The route string is the key; extra query words such as
+ * `rec=` only name the script, and `demo=` picks a sample-app variant (apps/client
+ * data/backend.ts). Spec 024 visual QA.
+ */
+
+export type Step =
+  | { click: string; role?: string; in?: string; exact?: boolean }
+  | { type: string; into: string }
+  | { select: string; in: string }
+  | { key: string }
+  | { scroll: number }
+  | { wait: number };
+
+/** The few Playwright calls a script uses, so tests can drive a fake page. */
+export interface ScriptLocator {
+  first(): ScriptLocator;
+  getByRole(role: string, options: { name: string; exact?: boolean }): ScriptLocator;
+  click(): Promise<void>;
+  pressSequentially(text: string, options: { delay: number }): Promise<void>;
+  selectOption(option: { label: string }): Promise<unknown>;
+  scrollIntoViewIfNeeded(): Promise<void>;
+}
+
+export interface ScriptPage {
+  getByRole(role: string, options: { name: string; exact?: boolean }): ScriptLocator;
+  waitForTimeout(ms: number): Promise<void>;
+  keyboard: { press(key: string): Promise<void> };
+  mouse: { wheel(dx: number, dy: number): Promise<void> };
+}
+
+/** How long each step's result stays on screen before the next one. */
+export const PAUSE_MS = 1400;
+
+const expand = (outlet: string): Step => ({ click: `Accounts for ${outlet}` });
+
+export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Account health (failures, proof, last read), a paused account with Resume, an outlet
+  // with no accounts, and the Remove confirm dialog.
+  '/sources?rec=accounts': [
+    expand('Miami Herald'),
+    { scroll: 200 },
+    expand('The Washington Post'),
+    expand('Los Angeles Times'),
+    { click: 'Remove', in: '@miamiherald.com' },
+    { wait: 1200 },
+    { key: 'Escape' },
+  ],
+  // A changed handle, Check handle, and its fixed result.
+  '/sources?rec=check-handle': [
+    expand('Tampa Bay Times'),
+    { click: 'Check handle', in: '@tampabaytimes.bsky.social' },
+    { wait: 1200 },
+  ],
+  // A reader who is not an administrator hides an outlet.
+  '/sources?demo=reader&rec=hidden': [
+    { click: 'Show Chicago Tribune in your feed', role: 'switch' },
+    { wait: 800 },
+  ],
+  // Found with proof on an outlet's domain, then added.
+  '/sources/add?rec=found': [
+    { type: 'latimes.com', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+    { click: 'Add account' },
+  ],
+  // Found, but the outlet is new: the new-outlet form.
+  '/sources/add?rec=new-outlet': [
+    { type: 'houstonchronicle.com', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+    { scroll: 400 },
+    { wait: 800 },
+  ],
+  // No proof: choosing an outlet, then the second confirmation.
+  '/sources/add?rec=no-proof': [
+    { type: 'tribnews.bsky.social', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+    { select: 'Chicago Tribune', in: 'Outlet' },
+    { click: 'Add account' },
+    { scroll: 300 },
+    { wait: 800 },
+  ],
+  // The errors: not found, already listed, Bluesky offline.
+  '/sources/add?rec=errors': [
+    { type: 'nosuchoutlet.bsky.social', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+    { type: 'miamiherald.com', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+    { type: 'offline.example', into: 'Bluesky handle' },
+    { click: 'Check', exact: false },
+  ],
+  // Saving the display mode fails: the mode still applies, with the notice.
+  '/settings?demo=unsaved&rec=mode-not-saved': [
+    { click: 'Dark True black', role: 'radio' },
+    { wait: 800 },
+  ],
+};
+
+export const scriptFor = (route: string): readonly Step[] | undefined => RECORDING_SCRIPTS[route];
+
+/** Runs one script, pausing after each step so the clip shows every state. */
+export async function runScript(page: ScriptPage, steps: readonly Step[]): Promise<void> {
+  for (const step of steps) {
+    if ('click' in step) {
+      const scope = step.in ? page.getByRole('group', { name: step.in }) : page;
+      const target = scope
+        .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
+        .first();
+      await target.scrollIntoViewIfNeeded();
+      await target.click();
+    } else if ('type' in step) {
+      const field = page.getByRole('textbox', { name: step.into, exact: true });
+      await field.click();
+      await page.keyboard.press('ControlOrMeta+A');
+      await field.pressSequentially(step.type, { delay: 40 });
+    } else if ('select' in step) {
+      await page
+        .getByRole('combobox', { name: step.in, exact: true })
+        .selectOption({ label: step.select });
+    } else if ('key' in step) {
+      await page.keyboard.press(step.key);
+    } else if ('scroll' in step) {
+      await page.mouse.wheel(0, step.scroll);
+    } else {
+      await page.waitForTimeout(step.wait);
+      continue;
+    }
+    await page.waitForTimeout(PAUSE_MS);
+  }
+}

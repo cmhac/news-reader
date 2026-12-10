@@ -92,7 +92,7 @@ export function demoDirectory(): Directory {
 }
 
 /** The catalogue in memory. `hidden` is shared with the demo feed so hiding shows at once. */
-export function demoCatalogueApi(now: Date, hidden: Set<string>): CatalogueApi {
+export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): CatalogueApi {
   const outlets: Outlet[] = DEMO_OUTLETS.map((o) => ({
     id: o.id,
     name: o.name,
@@ -107,7 +107,7 @@ export function demoCatalogueApi(now: Date, hidden: Set<string>): CatalogueApi {
   };
   let made = 0;
   return {
-    isAdmin: async () => true,
+    isAdmin: async () => admin,
     outlets: async () => outlets.map((o) => ({ ...o })),
     accounts: async () => accounts.map((a) => ({ ...a })),
     async addAccount(target, account) {
@@ -178,12 +178,13 @@ export const DEMO_ACCOUNT: AccountDetails = {
   since: '2026-12-08T15:00:00Z',
 };
 
-/** Settings in memory for the sample app. */
-export function demoSettingsApi(): SettingsApi {
+/** Settings in memory for the sample app. With `failSave`, saving acts like a server error. */
+export function demoSettingsApi(failSave = false): SettingsApi {
   let theme: Theme | null = null;
   return {
     theme: async () => theme,
     async saveTheme(next) {
+      if (failSave) throw new Error('The sample server is set to refuse saves.');
       theme = next;
     },
     account: async () => DEMO_ACCOUNT,
