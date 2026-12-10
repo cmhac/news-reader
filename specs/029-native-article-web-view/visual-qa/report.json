@@ -1,5 +1,5 @@
 {
-  "hash": "dcfc1373eb7a1cd1fed3db877939fe02663079cf6c4739bfdad1931ba0490f9d",
+  "hash": "3d9cb24697457b04ab6808f4c7806933965ae6de2be1023d425b87e3868d0796",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -14,6 +14,7 @@
     "At 1280px the desktop toolbar shortens a long host with an ellipsis (www.chicagotribu\u2026); the mockup window is wider. Text-overflow ellipsis is the WebViewFrame pill's designed behaviour from spec 023, nothing is clipped without the ellipsis.",
     "pnpm gate snug: 0 errors. Warnings on /__ui/web-view-frame (spacing-anomaly in the pill and toolbar, duplicate link/heading from the sample newsletter shown twice) come from the spec 008/023 snapshot page, which this feature does not change (the progress line and Open in browser only render with loading/onOpenExternal, which that page does not pass); other warnings are the explained ones in spec 023's report.",
     "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png).",
-    "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page."
+    "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page.",
+    "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches."
   ]
 }
