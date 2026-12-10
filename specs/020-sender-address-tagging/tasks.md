@@ -50,7 +50,7 @@ description: "Task list for spec 020 sender-address-tagging"
 ## Phase 5: Polish
 
 - [X] T009 [P] Update "How it decides what is a newsletter" in services/gmail/newsletters/README.md with the rule order and the `address` label (spec 016 files stay unchanged as history)
-- [ ] T010 Run quickstart.md steps 1-4, `pnpm lint`, `pnpm typecheck`, `pnpm test` for the changed scopes, then push and watch CI (watch-ci skill)
+- [X] T010 Run quickstart.md steps 1-4, `pnpm lint`, `pnpm typecheck`, `pnpm test` for the changed scopes, then push and watch CI (watch-ci skill)
 
 ## Dependencies
 
