@@ -1658,11 +1658,12 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/sender-detected-as.schema.json",
     "title": "SenderDetectedAs",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "type": "string",
     "enum": [
       "substack",
       "beehiiv",
+      "address",
       "keyword",
       "other"
     ]

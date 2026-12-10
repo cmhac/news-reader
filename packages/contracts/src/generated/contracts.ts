@@ -12,7 +12,7 @@ export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "igno
  * Any item, discriminated by platform.
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
-export type SenderDetectedAs = ("substack" | "beehiiv" | "keyword" | "other")
+export type SenderDetectedAs = ("substack" | "beehiiv" | "address" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
 export type Service = ("news" | "gmail" | "bluesky" | "admin")
 export type Platform = ("news" | "newsletter" | "bluesky")

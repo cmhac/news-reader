@@ -21,10 +21,10 @@ description: "Task list for spec 020 sender-address-tagging"
 
 ## Phase 2: Foundational (contract value, blocks both stories)
 
-- [ ] T002 [P] Write a failing pgTAP test that the domain accepts `address` and still rejects an unknown value, in supabase/tests/database/15_sender_detected_as_address.test.sql (data-model.md SenderDetectedAs)
-- [ ] T003 [P] Add valid fixture packages/contracts/fixtures/valid/sender-detected-as--address.json and register it in packages/contracts/fixtures/manifest.json (data-model.md SenderDetectedAs)
-- [ ] T004 Add `address` to the enum in packages/contracts/schemas/sender-detected-as.schema.json, raise its x-version to 1.1.0 and packages/contracts/VERSION to 2.1.0, then run `pnpm gate contracts --write` to regenerate packages/contracts/src/generated and packages/contracts-py generated types (data-model.md SenderDetectedAs, research R3)
-- [ ] T005 Add migration supabase/migrations/20261210013000_sender_detected_as_address.sql replacing the `sender_detected_as_check` constraint with one that includes `address`; run `supabase db reset --local && supabase test db` (research R3)
+- [X] T002 [P] Write a failing pgTAP test that the domain accepts `address` and still rejects an unknown value, in supabase/tests/database/15_sender_detected_as_address.test.sql (data-model.md SenderDetectedAs)
+- [X] T003 [P] Add valid fixture packages/contracts/fixtures/valid/sender-detected-as--address.json and register it in packages/contracts/fixtures/manifest.json (data-model.md SenderDetectedAs)
+- [X] T004 Add `address` to the enum in packages/contracts/schemas/sender-detected-as.schema.json, raise its x-version to 1.1.0 and packages/contracts/VERSION to 2.1.0, then run `pnpm gate contracts --write` to regenerate packages/contracts/src/generated and packages/contracts-py generated types (data-model.md SenderDetectedAs, research R3)
+- [X] T005 Add migration supabase/migrations/20261210013000_sender_detected_as_address.sql replacing the `sender_detected_as_check` constraint with one that includes `address`; run `supabase db reset --local && supabase test db` (research R3)
 
 **Checkpoint**: `pnpm gate contracts --check` and the database tests pass.
 

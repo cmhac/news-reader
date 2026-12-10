@@ -9,5 +9,6 @@ from enum import Enum
 class SenderDetectedAs(Enum):
     substack = 'substack'
     beehiiv = 'beehiiv'
+    address = 'address'
     keyword = 'keyword'
     other = 'other'
