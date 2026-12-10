@@ -32,5 +32,5 @@ export function outcomeMessage(outcome: CheckOutcome): string {
     return `@${outcome.handle} leads to this account again. Reading resumes.`;
   if (outcome.kind === 'updated')
     return `The account now uses @${outcome.handle}. Stored, and reading resumes.`;
-  return 'The handle no longer leads to this account. Remove it, or add the right account.';
+  return 'The handle no longer leads to this account. Remove it, or add the right account with the command-line tool.';
 }

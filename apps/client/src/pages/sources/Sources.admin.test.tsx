@@ -181,7 +181,9 @@ describe('Sources for the administrator', () => {
     setup({ directory: { handleOf: async () => null } });
     const tampa = await expand('Tampa Bay Times');
     fireEvent.click(within(tampa).getByRole('button', { name: 'Check handle' }));
-    expect(await screen.findByText(/Remove it, or add the right account/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Remove it, or add the right account with the command-line tool\./),
+    ).toBeInTheDocument();
   });
 
   it('says Bluesky could not be reached during a handle check', async () => {

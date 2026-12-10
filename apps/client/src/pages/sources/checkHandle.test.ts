@@ -51,7 +51,9 @@ describe('checkHandle', () => {
       lookUp: () => Promise.reject(new DirectoryError('no_name_back')),
     });
     const outcome = await checkHandle(noName, tampa);
-    expect(outcomeMessage(outcome)).toMatch(/Remove it, or add the right account/);
+    expect(outcomeMessage(outcome)).toMatch(
+      /Remove it, or add the right account with the command-line tool\./,
+    );
   });
 
   it('passes on Bluesky being unreachable', async () => {

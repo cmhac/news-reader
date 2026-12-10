@@ -152,3 +152,7 @@ description: "Task list for spec 024 sources and settings"
 ## Implementation Strategy
 
 MVP = Phase 2 + US1 + US2 (the administrator can manage accounts without a terminal). Then US6, US3, US4, US5. One pull request (PR 37); push after each phase, and visual QA early (after the first Sources screen renders) and after each fix.
+
+## Phase 13: Convergence
+
+- [X] T051 Say where to add the right account now that the app cannot (the unresolved Check handle message in `apps/client/src/pages/sources/checkHandle.ts` and its tests: "add the right account with the command-line tool") per FR-022 with FR-007 to FR-009 withdrawn (contradicts)
