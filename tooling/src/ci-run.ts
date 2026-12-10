@@ -26,16 +26,19 @@ const real = (): CiRunDeps => ({
 
 /** CI cannot see the local recording manifest; there the recording evidence is an artifact link. */
 export function ciCommand(command: string, base: string): string {
-  return command
-    .replace(/pnpm gate recording-check\b/, `pnpm gate recording-link --base ${shellWord(base)}`)
-    .replace(
-      /pnpm gate contracts --check\b(?! --base)/,
-      `pnpm gate contracts --check --base ${shellWord(base)}`,
-    )
-    .replace(
-      /pnpm gate migration-tests --base \S+/,
-      `pnpm gate migration-tests --base ${shellWord(base)}`,
-    );
+  return (
+    command
+      .replace(/pnpm gate recording-check\b/, `pnpm gate recording-link --base ${shellWord(base)}`)
+      .replace(
+        /pnpm gate contracts --check\b(?! --base)/,
+        `pnpm gate contracts --check --base ${shellWord(base)}`,
+      )
+      // Every occurrence (the --reproduce text too), and never past a closing quote.
+      .replace(
+        /pnpm gate migration-tests --base [^\s"']+/g,
+        `pnpm gate migration-tests --base ${shellWord(base)}`,
+      )
+  );
 }
 const shellWord = (s: string) => (/^[\w./@:^~-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
 
