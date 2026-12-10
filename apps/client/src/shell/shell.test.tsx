@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeClient } from '../../tests/fakes';
 import { reader, renderAt, Where, where } from '../../tests/app';
-import { demoFeedApi } from '../data/demoApi';
+import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { setWide } from '../test-setup';
 import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
 import { AppShell } from './AppShell';
@@ -23,7 +23,7 @@ function Show() {
 describe('AppProvider', () => {
   it('gives the sample reader in demo mode, whose actions only leave a note', () => {
     render(
-      <AppProvider backend={{ kind: 'demo', feed: demoFeedApi() }}>
+      <AppProvider backend={{ kind: 'demo', feed: demoFeedApi(), senders: demoNewsletterApi() }}>
         <Show />
         <Act />
       </AppProvider>,
@@ -38,7 +38,14 @@ describe('AppProvider', () => {
   it('follows the Supabase session', async () => {
     const fake = fakeClient();
     render(
-      <AppProvider backend={{ kind: 'supabase', client: fake.client, feed: demoFeedApi() }}>
+      <AppProvider
+        backend={{
+          kind: 'supabase',
+          client: fake.client,
+          feed: demoFeedApi(),
+          senders: demoNewsletterApi(),
+        }}
+      >
         <Show />
       </AppProvider>,
     );

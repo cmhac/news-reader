@@ -1,6 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from './demoData';
 import { PAGE_SIZE, type FeedApi, type Filter, type SourceCount } from './feedApi';
+import type { NewsletterApi, Sender, SenderStatus } from './sendersApi';
 
 const matches = (entry: FeedEntry, filter: Filter) =>
   filter.kind === 'all' ||
@@ -10,7 +11,15 @@ const newestFirst = (a: FeedEntry, b: FeedEntry) =>
   b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id);
 
 /** The feed held in memory, for development builds with no backend. */
-export function demoFeedApi(now: Date = new Date()): FeedApi & { add(entry: FeedEntry): void } {
+export type DemoFeedApi = FeedApi & {
+  add(entry: FeedEntry): void;
+  /** Drops a rejected sender's newsletters, as the database rule does. */
+  removeSender(id: string): void;
+  /** Stored newsletters per sender. */
+  letterCounts(): Record<string, number>;
+};
+
+export function demoFeedApi(now: Date = new Date()): DemoFeedApi {
   const { entries, bodies } = demoEntries(now);
   const rows = entries.sort(newestFirst);
   const find = (id: string) => rows.find((r) => r.id === id);
@@ -24,6 +33,16 @@ export function demoFeedApi(now: Date = new Date()): FeedApi & { add(entry: Feed
     add(entry) {
       rows.push(entry);
       rows.sort(newestFirst);
+    },
+    removeSender(id) {
+      for (let i = rows.length - 1; i >= 0; i -= 1) {
+        if (rows[i]?.sender_id === id) rows.splice(i, 1);
+      }
+    },
+    letterCounts() {
+      const counts: Record<string, number> = {};
+      for (const r of rows) if (r.sender_id) counts[r.sender_id] = (counts[r.sender_id] ?? 0) + 1;
+      return counts;
     },
     async page(filter, after) {
       const shown = rows.filter(
@@ -78,6 +97,116 @@ export function demoFeedApi(now: Date = new Date()): FeedApi & { add(entry: Feed
     },
     async newsletterBody(id) {
       return bodies[id] ?? null;
+    },
+  };
+}
+
+const HOUR = 3_600_000;
+
+/** Sample senders: waiting ones of every kind, the two approved feed senders, one rejected. */
+export function demoSenders(now: Date): Sender[] {
+  const at = (hours: number) => new Date(now.getTime() - hours * HOUR).toISOString();
+  const waiting: [string, string | null, Sender['detected_as'], number][] = [
+    ['casey@platformer-weekend.news', 'Platformer Weekend', 'substack', 2],
+    ['newsletters@newsletters.pbs.org', 'PBS', 'address', 5],
+    ['photo@mystore.cvs.com', 'CVS Photo', 'keyword', 26],
+    ['news@5098814.mailchimpapp.com', 'Chicago Headline Club', 'other', 30],
+    ['hello@toast-restaurants.com', 'The Royal', 'keyword', 50],
+    ['team@sample.beehiiv.com', 'Sample Beehiiv Letter', 'beehiiv', 60],
+    ['updates@render.com', null, 'keyword', 98],
+    ['digest@city-council.example.org', 'City Council Digest', 'other', 120],
+    ['fantasy@espnmail.com', 'ESPN Fantasy Games', 'other', 150],
+    ['no-reply@photos.google.com', 'Google Photos', 'other', 200],
+    ['info@bagel-authority.example.com', 'Chicago Bagel Authority', 'keyword', 230],
+    ['farm@wombat-sanctuary.example.com.au', 'Hobby Farm & Sanctuary', 'address', 260],
+  ];
+  return [
+    ...waiting.map(([address, display_name, detected_as, hours], i) => ({
+      id: `demo-waiting-${i + 1}`,
+      address,
+      display_name,
+      detected_as,
+      status: 'pending' as const,
+      first_seen_at: at(hours),
+      decided_at: null,
+      always_load_remote_images: false,
+    })),
+    {
+      id: DEMO_SENDERS[0].id,
+      address: 'casey@platformer.news',
+      display_name: DEMO_SENDERS[0].name,
+      detected_as: 'substack',
+      status: 'approved',
+      first_seen_at: at(400),
+      decided_at: at(300),
+      always_load_remote_images: false,
+    },
+    {
+      id: DEMO_SENDERS[1].id,
+      address: 'noreply@mail.bloombergview.com',
+      display_name: DEMO_SENDERS[1].name,
+      detected_as: 'other',
+      status: 'approved',
+      first_seen_at: at(500),
+      decided_at: at(320),
+      always_load_remote_images: true,
+    },
+    {
+      id: 'demo-rejected-1',
+      address: 'deals@shop.example.com',
+      display_name: 'Example Shop Deals',
+      detected_as: 'keyword',
+      status: 'rejected',
+      first_seen_at: at(600),
+      decided_at: at(340),
+      always_load_remote_images: false,
+    },
+  ];
+}
+
+/** Senders held in memory for development builds with no backend. Rejecting drops feed letters. */
+export function demoNewsletterApi(
+  now: Date = new Date(),
+  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts'> = demoFeedApi(now),
+): NewsletterApi {
+  const rows = demoSenders(now);
+  const find = (id: string) => rows.find((r) => r.id === id);
+  const decide = (ids: string[], status: SenderStatus) => {
+    for (const row of rows.filter((r) => ids.includes(r.id))) {
+      if (status === 'rejected' && row.status !== 'rejected') feed.removeSender(row.id);
+      row.status = status;
+      row.decided_at = new Date().toISOString();
+    }
+  };
+  return {
+    async list() {
+      return rows.map((r) => ({ ...r }));
+    },
+    async waitingCount() {
+      return rows.filter((r) => r.status === 'pending').length;
+    },
+    async decide(ids, status) {
+      decide(ids, status);
+    },
+    async rejectAllWaiting(ids) {
+      const waiting = rows.filter((r) => ids.includes(r.id) && r.status === 'pending');
+      decide(
+        waiting.map((r) => r.id),
+        'rejected',
+      );
+      return waiting.map((r) => r.id);
+    },
+    async setAlwaysLoad(id, on) {
+      const row = find(id);
+      if (row) row.always_load_remote_images = on;
+    },
+    async storedCounts(ids) {
+      const counts = feed.letterCounts();
+      return Object.fromEntries(ids.map((id) => [id, counts[id] ?? 0]));
+    },
+    async sender(id) {
+      const row = find(id);
+      return row ? { ...row } : null;
     },
   };
 }

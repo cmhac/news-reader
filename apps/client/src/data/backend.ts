@@ -1,13 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAuthClient } from '../auth/supabase';
-import { demoFeedApi } from './demoApi';
+import { demoFeedApi, demoNewsletterApi } from './demoApi';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
+import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
 
 type Env = Record<string, string | undefined>;
 
 export type Backend =
-  | { kind: 'supabase'; client: SupabaseClient; feed: FeedApi }
-  | { kind: 'demo'; feed: FeedApi }
+  | { kind: 'supabase'; client: SupabaseClient; feed: FeedApi; senders: NewsletterApi }
+  | { kind: 'demo'; feed: FeedApi; senders: NewsletterApi }
   | { kind: 'error'; message: string };
 
 /**
@@ -21,10 +22,18 @@ export function chooseBackend(
   make: (env: Env) => SupabaseClient = createAuthClient,
 ): Backend {
   const configured = Boolean(env.VITE_SUPABASE_URL || env.VITE_SUPABASE_PUBLISHABLE_KEY);
-  if (!configured && dev) return { kind: 'demo', feed: demoFeedApi() };
+  if (!configured && dev) {
+    const feed = demoFeedApi();
+    return { kind: 'demo', feed, senders: demoNewsletterApi(new Date(), feed) };
+  }
   try {
     const client = make(env);
-    return { kind: 'supabase', client, feed: supabaseFeedApi(client) };
+    return {
+      kind: 'supabase',
+      client,
+      feed: supabaseFeedApi(client),
+      senders: supabaseNewsletterApi(client),
+    };
   } catch (error) {
     return { kind: 'error', message: (error as Error).message };
   }

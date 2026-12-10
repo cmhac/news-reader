@@ -1,0 +1,118 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it } from 'vitest';
+import { FeedError } from './feedApi';
+import { SENDER_COLUMNS, supabaseNewsletterApi } from './sendersApi';
+
+type Result = { data?: unknown; error?: { message: string } | null; count?: number | null };
+
+/** A chainable stand-in for supabase-js that records each call and resolves to the next result. */
+function fakeClient(results: Result[]) {
+  const calls: unknown[][] = [];
+  const next = () => {
+    const r = results.shift() ?? { data: [] };
+    return { data: r.data ?? null, error: r.error ?? null, count: r.count ?? null };
+  };
+  const builder = (): Record<string, unknown> => {
+    const b: Record<string, unknown> = {};
+    for (const name of ['select', 'eq', 'in', 'update']) {
+      b[name] = (...args: unknown[]) => {
+        calls.push([name, ...args]);
+        return b;
+      };
+    }
+    b.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+      Promise.resolve(next()).then(resolve, reject);
+    return b;
+  };
+  const client = {
+    from: (table: string) => {
+      calls.push(['from', table]);
+      return builder();
+    },
+  };
+  return { api: supabaseNewsletterApi(client as unknown as SupabaseClient), calls };
+}
+
+const sender = { id: 's1', address: 'a@b.co', status: 'pending' };
+
+describe('supabaseNewsletterApi', () => {
+  it('lists the reader’s senders with the columns the screens need, no owner filter of its own', async () => {
+    const { api, calls } = fakeClient([{ data: [sender] }]);
+    expect(await api.list()).toEqual([sender]);
+    expect(calls).toEqual([
+      ['from', 'newsletter_senders'],
+      ['select', SENDER_COLUMNS],
+    ]);
+  });
+
+  it('counts waiting senders with a head request', async () => {
+    const { api, calls } = fakeClient([{ count: 92 }, { count: null }]);
+    expect(await api.waitingCount()).toBe(92);
+    expect(calls).toContainEqual(['select', 'id', { count: 'exact', head: true }]);
+    expect(calls).toContainEqual(['eq', 'status', 'pending']);
+    expect(await api.waitingCount()).toBe(0);
+  });
+
+  it('saves a decision for the given senders and skips an empty list', async () => {
+    const { api, calls } = fakeClient([{}]);
+    await api.decide(['s1', 's2'], 'approved');
+    expect(calls).toEqual([
+      ['from', 'newsletter_senders'],
+      ['update', { status: 'approved' }],
+      ['in', 'id', ['s1', 's2']],
+    ]);
+    await api.decide([], 'rejected');
+    expect(calls).toHaveLength(3);
+  });
+
+  it('rejects only senders that are still waiting and returns those ids', async () => {
+    const { api, calls } = fakeClient([{ data: [{ id: 's1' }] }]);
+    expect(await api.rejectAllWaiting(['s1', 's2'])).toEqual(['s1']);
+    expect(calls).toEqual([
+      ['from', 'newsletter_senders'],
+      ['update', { status: 'rejected' }],
+      ['in', 'id', ['s1', 's2']],
+      ['eq', 'status', 'pending'],
+      ['select', 'id'],
+    ]);
+    expect(await api.rejectAllWaiting([])).toEqual([]);
+  });
+
+  it('sets the always-load-images setting for one sender', async () => {
+    const { api, calls } = fakeClient([{}]);
+    await api.setAlwaysLoad('s1', true);
+    expect(calls).toEqual([
+      ['from', 'newsletter_senders'],
+      ['update', { always_load_remote_images: true }],
+      ['eq', 'id', 's1'],
+    ]);
+  });
+
+  it('counts stored newsletters per sender, zero for none', async () => {
+    const { api, calls } = fakeClient([
+      { data: [{ sender_id: 's1' }, { sender_id: 's1' }, { sender_id: 's3' }] },
+    ]);
+    expect(await api.storedCounts(['s1', 's2'])).toEqual({ s1: 2, s2: 0, s3: 1 });
+    expect(calls).toContainEqual(['from', 'items']);
+    expect(calls).toContainEqual(['in', 'sender_id', ['s1', 's2']]);
+    expect(await api.storedCounts([])).toEqual({});
+  });
+
+  it('reads one sender, or null', async () => {
+    const { api } = fakeClient([{ data: [sender] }, { data: [] }]);
+    expect(await api.sender('s1')).toEqual(sender);
+    expect(await api.sender('gone')).toBeNull();
+  });
+
+  it('turns failures into FeedError, offline when the network failed', async () => {
+    const { api } = fakeClient([
+      { error: { message: 'TypeError: Failed to fetch' } },
+      { error: { message: 'permission denied' } },
+    ]);
+    const offline = await api.list().catch((e: unknown) => e);
+    expect(offline).toBeInstanceOf(FeedError);
+    expect((offline as FeedError).offline).toBe(true);
+    const server = await api.decide(['s1'], 'approved').catch((e: unknown) => e);
+    expect((server as FeedError).offline).toBe(false);
+  });
+});

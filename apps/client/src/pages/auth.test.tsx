@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeClient, googleSession, type FakeClient } from '../../tests/fakes';
 import { App } from '../App';
-import { demoFeedApi } from '../data/demoApi';
+import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { AFTER_SIGN_IN } from '../shell/AppContext';
 
 // Sign-in and Gmail controls against a fake Supabase client, through the whole app.
@@ -23,7 +23,16 @@ beforeEach(() => {
 
 const start = (path = '/sign-in') => {
   window.history.replaceState({}, '', path);
-  return render(<App backend={{ kind: 'supabase', client: fake.client, feed: demoFeedApi() }} />);
+  return render(
+    <App
+      backend={{
+        kind: 'supabase',
+        client: fake.client,
+        feed: demoFeedApi(),
+        senders: demoNewsletterApi(),
+      }}
+    />,
+  );
 };
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
 const signal = async (event: string, session: ReturnType<typeof googleSession> | null) => {

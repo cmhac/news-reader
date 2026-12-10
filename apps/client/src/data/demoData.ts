@@ -29,10 +29,13 @@ const HEADLINES = [
   'Sample headline on a museum reopening',
 ];
 
-const DEMO_LETTER_HTML = `<!doctype html><html><head><title>Sample</title>
+/** A sample picture served by the dev server, so "Load images" has something real to load. */
+const heroUrl = () => `${window.location.origin}/demo/newsletter-hero.svg`;
+
+const demoLetterHtml = () => `<!doctype html><html><head><title>Sample</title>
 <script>alert('never runs')</script></head>
 <body>
-<img src="https://images.example.test/hero.jpg" width="600" height="300" alt="Hero">
+<img src="${heroUrl()}" width="600" height="300" alt="Sample newsletter picture">
 <img src="https://track.example.test/open.gif" width="1" height="1">
 <p onclick="steal()">Sample newsletter text, shown from the email's cleaned HTML. Scripts never run here.</p>
 <p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in a new browser tab.</p>
@@ -50,7 +53,7 @@ export function demoEntries(now: Date): { entries: FeedEntry[]; bodies: Record<s
       letters += 1;
       const sender = DEMO_SENDERS[letters % 2 === 1 ? 0 : 1];
       const id = `demo-letter-${letters}`;
-      bodies[id] = DEMO_LETTER_HTML;
+      bodies[id] = demoLetterHtml();
       entries.push({
         id,
         feed_time: time,
