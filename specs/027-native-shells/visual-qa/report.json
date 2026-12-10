@@ -1,6 +1,6 @@
 {
-  "hash": "0cfb8c798f96241aa303d9e931c4f7d24fe302e60bf76214dc01279a4e842279",
-  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "hash": "ccb13d7862a223b06467446ea84d5a3a77cb9653aa5d3bc8d00025264cf4c77f",
+  "commit": "bc8e5a975767403172fef2ff09161480be1be2aa",
   "modes": [
     "light",
     "dark",
@@ -13,6 +13,7 @@
     "Regression test added: apps/client/tests/ui/safe-area.spec.ts checks both frames pad every side with the safe-area insets and use border-box (fails without the change).",
     "Could not verify here: real notch, status bar and home indicator insets on Android and iOS (no KVM, no Mac in a cloud thread). The CI Android job and the iOS job (PR labelled ios) save full-screen screenshots for that review. Known gap left to the reading/settings spec: status bar icon colour follows the device theme, not the app's chosen mode.",
     "Re-checked after c2612f7: that commit only changes the Android smoke script (apps/client/native-tests/android-smoke.mjs), which no screen renders, so the screens reviewed above are unchanged.",
-    "Re-checked after the smoke test fixes (Android raw CDP, desktop process cleanup, iOS launch retry): they change only test scripts, no screen. CI screenshots reviewed: iOS landing page sits below the Dynamic Island and status bar; Android landing page sits below the status bar and above the gesture bar; desktop matches the browser."
+    "Re-checked after the smoke test fixes (Android raw CDP, desktop process cleanup, iOS launch retry): they change only test scripts, no screen. CI screenshots reviewed: iOS landing page sits below the Dynamic Island and status bar; Android landing page sits below the status bar and above the gesture bar; desktop matches the browser.",
+    "After merging main (spec 025 newsletter senders, PR 38): the only 027 change to screens is still the safe-area padding on .nr-app and .nr-public, which is 0 in browsers. The senders screen's panels, backdrop and Undo bar are positioned inside .nr-screen, within the padded .nr-app frame, so on phones they stay clear of the system bars too. Merged screens were re-recorded (light, dark, e-ink); safe-area.spec.ts, Snug and the Playwright/axe suites re-ran on the merged code in the pre-push gates."
   ]
 }
