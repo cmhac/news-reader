@@ -74,6 +74,11 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
 }) => {
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
+  // SC-005: with images loaded, nothing but pictures leaves the newsletter frame.
+  const fromFrame: string[] = [];
+  page.on('request', (r) => {
+    if (r.frame() !== page.mainFrame()) fromFrame.push(r.resourceType());
+  });
   const { rows } = await stubSupabase(page, { session: true });
   rows.bodies!['demo-letter-1'] = [
     '<p>Pictures below.</p>',
@@ -94,6 +99,8 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   await expect(frame.getByText('Broken chart')).toBeVisible();
   await expect(frame.locator('img[alt="Broken chart"]')).toHaveCount(0);
   expect(requests.filter((u) => u.includes('track.example.test'))).toEqual([]);
+  expect(fromFrame.length).toBeGreaterThan(0);
+  expect(fromFrame.filter((t) => t !== 'image')).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Always for this sender' }).click();
   await expect(page.getByText(/^Images always load from /)).toBeVisible();
