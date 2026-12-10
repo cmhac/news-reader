@@ -6,11 +6,11 @@ Reference artifact: [Client feed mockups (spec 023)](https://claude.ai/artifact/
 
 | Screen | Artifact link | Image | What changed | Open questions |
 | ------ | ------------- | ----- | ------------ | -------------- |
-| Light, phone: sign in, feed (lead, unread, read, newsletter, no-image card, day heading), source filter, item actions without opening, newsletter in the in-app frame with images hidden, loading/empty/filtered/error/offline | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-light.png](png/Phone-light.png) | Dec 10: first draft | None |
+| Light, phone: sign in, feed (lead, unread, read, newsletter, no-image card, day heading), source filter, item actions without opening, newsletter in the in-app frame with images hidden, loading/empty/filtered/error/offline, Sources (read-only list), Settings (sign-out and Gmail) | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-light.png](png/Phone-light.png) | Dec 10: first draft; then Sources and Settings frames added (clarify Q4) | None |
 | Light, desktop: sidebar, feed, newsletter open beside it; sign in after a cancelled attempt | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Desktop-light.png](png/Desktop-light.png) | Dec 10: first draft | None |
-| Dark (true black), phone | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-dark.png](png/Phone-dark.png) | Dec 10: first draft | None |
+| Dark (true black), phone | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-dark.png](png/Phone-dark.png) | Dec 10: first draft; Sources and Settings added | None |
 | Dark (true black), desktop | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Desktop-dark.png](png/Desktop-dark.png) | Dec 10: first draft | None |
-| E-ink, phone (pure black and white, hatched images, thick bar) | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-eink.png](png/Phone-eink.png) | Dec 10: first draft | None |
+| E-ink, phone (pure black and white, hatched images, thick bar) | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Phone-eink.png](png/Phone-eink.png) | Dec 10: first draft; Sources and Settings added | None |
 | E-ink, desktop | [Client feed](https://claude.ai/artifact/1viwaDXisPkt5PNoPHYDjV) | [png/Desktop-eink.png](png/Desktop-eink.png) | Dec 10: first draft | None |
 
 ## Notes

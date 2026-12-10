@@ -39,6 +39,7 @@ Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chr
 - Q: No reader follows any source on dev (the per-reader feed showed news only for followed sources, so it showed none of the 311 news items). Which news does a reader see? → A: Every reader sees news from every catalogue source until the Sources screen (UI step 3) adds opting out. The per-reader feed changes in this pull request (FR-003).
 - Q: Does this feature build the newsletter "Load images" prompt? → A: No. Remote images and trackers stay hidden with a one-line notice; UI step 2 adds the prompt (FR-015).
 - Q: What happens with publishers that refuse to be framed? → A: On web every news item opens in a new browser tab and is marked read; the in-app frame on web is for newsletters. Checked Dec 10: latimes.com and nytimes.com send X-Frame-Options DENY and theatlantic.com SAMEORIGIN, and browsers block publisher sign-ins inside frames. The native web view (UI step 5) brings the frame to news (FR-016).
+- Q: What should the Sources and Settings tabs show before UI steps 2 and 3 build them? → A: Settings holds sign-out and the existing Gmail connect, reconnect and disconnect controls, restyled with the design system's buttons. Sources is a read-only list of the catalogue outlets and the reader's approved newsletter senders by name; choosing one opens the feed filtered to it. Steps 2 and 3 replace both (FR-023, FR-030, FR-031).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -182,7 +183,7 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - **FR-020**: Signed-out visitors MUST be sent to a sign-in page drawn with the design system, offering Google sign-in and the emailed sign-in link, with the existing note about Google's "unverified app" warning.
 - **FR-021**: After signing in, the reader MUST land on the feed; signed-in readers who open the sign-in page MUST be sent to the feed.
 - **FR-022**: A failed or cancelled sign-in MUST be explained on the sign-in page with a way to try again.
-- **FR-023**: Signing out and connecting, reconnecting or disconnecting Gmail MUST stay reachable (from Settings) until the newsletter and settings screens replace them.
+- **FR-023**: Settings MUST offer sign-out and the existing Gmail connect, reconnect and disconnect controls, styled with the design system, until the newsletter and settings screens (UI steps 2 and 3) replace them.
 
 **States and modes**
 
@@ -190,6 +191,9 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - **FR-025**: Read and unread changes made offline MUST be kept and saved when the connection returns.
 - **FR-026**: Every screen in this feature MUST follow the light, dark (true black) and e-ink modes of the design system.
 - **FR-027**: Navigation MUST follow the design system: bottom tabs on phone widths and a left sidebar on desktop widths, with Feed, Sources and Settings.
+
+- **FR-030**: Sources MUST list the catalogue outlets and the reader's approved newsletter senders by name, read-only, each with its unread count; choosing one MUST open the feed filtered to that source.
+- **FR-031**: Sources and Settings MUST follow the same modes, navigation, layout and accessibility rules as the feed.
 
 **Removal**
 
@@ -224,5 +228,4 @@ While the feed loads the reader sees a quiet loading state, not a blank screen. 
 - Items are never deleted from the feed by this feature, and there is no retention period (constitution VIII).
 - Engagement counts collected by the ingest are not shown.
 - Pages load about 30 items at a time; the exact number is a planning detail.
-- Sources and Settings tabs are shown. Sources gets a simple list until UI step 3; Settings holds sign-out and the existing Gmail controls until UI steps 2 and 3.
 - The visual target is the Kinds artifact and this feature's own mockups; where they and the built components in `packages/ui` differ, the built components win, as spec 008 says.
