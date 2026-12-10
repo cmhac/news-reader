@@ -1,18 +1,27 @@
 import { expect, test } from '@playwright/test';
+import { stubSupabase } from '../support-supabase';
 
-test('opens the feed and an article, newest first', async ({ page }) => {
-  await page.goto('/feed');
-  const links = page.locator('ion-item a');
-  await expect(links.first()).toHaveText('Placeholder story one');
-  await links.first().click();
-  await expect(page).toHaveURL(/\/article\/1$/);
-  await expect(page.getByRole('link', { name: /Open at the publisher/ })).toHaveAttribute(
-    'href',
-    'https://example.com/1',
-  );
+test('old article addresses go to the feed; signed-out readers go to sign in', async ({ page }) => {
+  await stubSupabase(page);
+  await page.goto('/article/1');
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+});
+
+test('a signed-in reader moves between Feed, Sources and Settings', async ({ page }) => {
+  await stubSupabase(page, { session: true });
+  await page.goto('/sign-in');
+  await expect(page).toHaveURL(/\/feed$/);
+  await page.getByRole('button', { name: 'Sources', exact: true }).click();
+  await page.getByRole('button', { name: /Chicago Tribune/ }).click();
+  await expect(page).toHaveURL(/\/feed\?source=demo-outlet-1$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Chicago Tribune' })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 });
 
 test('e-ink mode is reachable from the URL', async ({ page }) => {
+  await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=eink');
-  await expect(page.locator('html')).toHaveClass(/eink/);
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'eink');
 });

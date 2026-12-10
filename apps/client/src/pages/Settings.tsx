@@ -35,18 +35,16 @@ export function Settings() {
               also removes your stored newsletters.
             </p>
             {connection.needsReconnectSince ? (
-              <>
-                <p role="alert" className="nr-message">
-                  Google stopped the connection. Connect Gmail again to keep receiving newsletters.
-                </p>
-                <div className="nr-actions">
-                  <Button variant="primary" onClick={connect}>
-                    Connect Gmail
-                  </Button>
-                </div>
-              </>
+              <p role="alert" className="nr-message">
+                Google stopped the connection. Connect Gmail again to keep receiving newsletters.
+              </p>
             ) : null}
             <div className="nr-actions">
+              {connection.needsReconnectSince ? (
+                <Button variant="primary" onClick={connect}>
+                  Connect Gmail
+                </Button>
+              ) : null}
               <Button onClick={reader.disconnect}>Disconnect Gmail</Button>
             </div>
           </>

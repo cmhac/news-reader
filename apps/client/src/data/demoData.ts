@@ -14,9 +14,9 @@ export const DEMO_SENDERS = [
   { id: 'demo-sender-2', name: 'Money Stuff' },
 ] as const;
 
-/** A flat grey picture, so sample cards show an image area without loading anything. */
+/** An empty, transparent 16:9 picture: the image area shows the mode's own image fill (hatched in e-ink). */
 export const DEMO_IMAGE =
-  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="9"%3E%3Crect width="16" height="9" fill="%23d9ddd6"/%3E%3C/svg%3E';
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="9"%3E%3C/svg%3E';
 
 const HEADLINES = [
   'Sample lead headline about a city story, set in the serif',

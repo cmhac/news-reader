@@ -65,6 +65,9 @@ describe('sign-in page', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Gmail connected: chris@gmail.com.');
     expect(screen.getByText(/Signed in as chris@gmail.com/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeInTheDocument();
+    // The reconnect message and button show only after Google stops the connection.
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Connect Gmail' })).toBeNull();
   });
 
   it('returns to where the reader was headed', async () => {

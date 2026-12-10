@@ -217,7 +217,7 @@ function FeedView() {
   ) : null;
 
   return (
-    <div className="nr-feed">
+    <main className="nr-feed">
       {list}
       {wide ? (
         <div className="nr-feed__aside">
@@ -230,6 +230,6 @@ function FeedView() {
       ) : (
         letter
       )}
-    </div>
+    </main>
   );
 }

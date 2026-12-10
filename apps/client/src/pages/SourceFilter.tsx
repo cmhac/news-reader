@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { filterKey, type Filter, type SourceCount } from '../data/feedApi';
 
 const KIND_LABEL = { outlet: 'Outlet', newsletter: 'Newsletter', bluesky: 'Bluesky' } as const;
@@ -14,6 +14,18 @@ export interface SourceFilterProps {
 /** "Show in feed": All sources plus each source with its unread count. */
 export function SourceFilter({ filter, counts, total, onChoose, onClose }: SourceFilterProps) {
   const current = filterKey(filter);
+  const list = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // The chosen option takes focus, and Escape closes the list wherever focus is.
+  useEffect(() => {
+    list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') close.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   const options = [
     {
       key: 'all',
@@ -36,8 +48,6 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       choose();
-    } else if (event.key === 'Escape') {
-      onClose();
     }
   };
   return (
@@ -52,7 +62,7 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
         <p className="nr-label" id="nr-filter-label">
           Show in feed
         </p>
-        <div role="listbox" aria-labelledby="nr-filter-label">
+        <div role="listbox" aria-labelledby="nr-filter-label" ref={list}>
           {options.map((o) => {
             const selected = o.key === current;
             return (

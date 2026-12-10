@@ -1,4 +1,6 @@
+import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
+import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
 
@@ -14,6 +16,13 @@ export interface Stub {
   /** The Gmail account row, or null for none. */
   row?: { email: string; connected_at: string; needs_reconnect_since: string | null } | null;
   identities?: { provider: string }[];
+  /** Feed rows served by the stubbed feed view; defaults to the sample feed. */
+  feed?: FeedEntry[];
+  bodies?: Record<string, string>;
+  /** Fail every feed request with this HTTP status. */
+  feedStatus?: number;
+  /** Delay before each feed answer, in ms. */
+  delayMs?: number;
 }
 
 const USER = {
@@ -28,7 +37,15 @@ const USER = {
 
 /** Stubs the Supabase calls this feature makes, so tests never reach a real Google or Supabase. */
 export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows: Stub }> {
-  const state: Stub = { session: false, row: null, identities: [], ...stub };
+  const sample = demoEntries(new Date());
+  const state: Stub = {
+    session: false,
+    row: null,
+    identities: [],
+    feed: sample.entries,
+    bodies: sample.bodies,
+    ...stub,
+  };
   if (state.session) {
     await page.addInitScript((user) => {
       window.localStorage.setItem(
@@ -65,6 +82,11 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/auth/v1/logout') {
       return route.fulfill({ status: 204, headers: CORS });
     }
+    if (url.pathname.startsWith('/rest/v1/') && isFeed(url.pathname)) {
+      if (state.delayMs) await new Promise((r) => setTimeout(r, state.delayMs));
+      if (state.feedStatus) return json(state.feedStatus, { message: 'stub failure' });
+      return feedRoute(route, url, state, json);
+    }
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
@@ -79,4 +101,116 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     });
   });
   return { rows: state };
+}
+
+const FEED_PATHS = [
+  '/rest/v1/feed_items',
+  '/rest/v1/reader_item_state',
+  '/rest/v1/newsletter_bodies',
+  '/rest/v1/rpc/feed_unread_counts',
+  '/rest/v1/rpc/mark_all_read',
+  '/rest/v1/rpc/mark_items_unread',
+];
+const isFeed = (path: string) => FEED_PATHS.includes(path);
+
+const eq = (url: URL, name: string) => url.searchParams.get(name)?.replace(/^eq\./, '');
+
+/** A small PostgREST stand-in for the feed view and its functions (spec 023). */
+async function feedRoute(
+  route: Route,
+  url: URL,
+  state: Stub,
+  json: (status: number, body: unknown) => Promise<void>,
+) {
+  const request = route.request();
+  const rows = (state.feed ??= []);
+  const newest = () =>
+    rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
+  if (url.pathname === '/rest/v1/feed_items') {
+    let found = newest().filter((r) => {
+      const source = eq(url, 'source_id');
+      const sender = eq(url, 'sender_id');
+      const id = eq(url, 'id');
+      return (
+        (!source || r.source_id === source) &&
+        (!sender || r.sender_id === sender) &&
+        (!id || r.id === id)
+      );
+    });
+    const gt = url.searchParams.get('feed_time')?.replace(/^gt\./, '');
+    if (gt) found = found.filter((r) => r.feed_time > gt);
+    const or = url.searchParams.get('or');
+    const cursor = or?.match(/feed_time\.lt\."([^"]+)".*id\.lt\.([^)]+)\)/);
+    if (cursor) {
+      const [, time, id] = cursor as unknown as [string, string, string];
+      found = found.filter((r) => r.feed_time < time || (r.feed_time === time && r.id < id));
+    }
+    if (request.method() === 'HEAD') {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          ...CORS,
+          'content-range': `*/${found.length}`,
+          'access-control-expose-headers': 'content-range',
+        },
+      });
+    }
+    const limit = Number(url.searchParams.get('limit') ?? found.length);
+    return json(200, found.slice(0, limit));
+  }
+  if (url.pathname === '/rest/v1/reader_item_state') {
+    const id =
+      request.method() === 'DELETE'
+        ? eq(url, 'item_id')
+        : (request.postDataJSON() as { item_id: string }).item_id;
+    const row = rows.find((r) => r.id === id);
+    if (row) row.is_read = request.method() !== 'DELETE';
+    return route.fulfill({ status: request.method() === 'DELETE' ? 204 : 201, headers: CORS });
+  }
+  if (url.pathname === '/rest/v1/newsletter_bodies') {
+    const html = state.bodies?.[eq(url, 'item_id') ?? ''];
+    return json(200, html ? [{ html }] : []);
+  }
+  if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
+    const unread = (match: (r: FeedEntry) => boolean) =>
+      rows.filter((r) => match(r) && !r.is_read).length;
+    return json(200, [
+      ...DEMO_OUTLETS.map((o) => ({
+        source_id: o.id,
+        sender_id: null,
+        source_name: o.name,
+        source_kind: 'outlet',
+        unread: unread((r) => r.source_id === o.id),
+      })),
+      ...DEMO_SENDERS.map((s) => ({
+        source_id: null,
+        sender_id: s.id,
+        source_name: s.name,
+        source_kind: 'newsletter',
+        unread: unread((r) => r.sender_id === s.id),
+      })),
+    ]);
+  }
+  if (url.pathname === '/rest/v1/rpc/mark_all_read') {
+    const body = request.postDataJSON() as {
+      p_up_to: string;
+      p_source_id: string | null;
+      p_sender_id: string | null;
+    };
+    const marked = rows.filter(
+      (r) =>
+        !r.is_read &&
+        r.feed_time <= body.p_up_to &&
+        (!body.p_source_id || r.source_id === body.p_source_id) &&
+        (!body.p_sender_id || r.sender_id === body.p_sender_id),
+    );
+    marked.forEach((r) => (r.is_read = true));
+    return json(
+      200,
+      marked.map((r) => r.id),
+    );
+  }
+  const ids = (request.postDataJSON() as { p_item_ids: string[] }).p_item_ids;
+  rows.filter((r) => ids.includes(r.id)).forEach((r) => (r.is_read = false));
+  return json(200, ids.length);
 }
