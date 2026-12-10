@@ -5,6 +5,7 @@ import { chooseBackend, type Backend } from './data/backend';
 import { FeedScreen } from './pages/Feed';
 import { Home } from './pages/Home';
 import { Privacy } from './pages/Privacy';
+import { Senders } from './pages/Senders';
 import { Settings } from './pages/Settings';
 import { SignIn } from './pages/SignIn';
 import { Sources } from './pages/Sources';
@@ -44,6 +45,7 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
             <Route path="/sources" element={reader(<Sources />)} />
             <Route path="/settings" element={reader(<Settings />)} />
+            <Route path="/settings/senders" element={reader(<Senders />)} />
             <Route path="*" element={<Navigate to="/feed" replace />} />
           </Routes>
         </BrowserRouter>

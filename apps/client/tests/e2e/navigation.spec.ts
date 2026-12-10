@@ -16,7 +16,7 @@ test('a signed-in reader moves between Feed, Sources and Settings', async ({ pag
   await page.getByRole('button', { name: /Chicago Tribune/ }).click();
   await expect(page).toHaveURL(/\/feed\?source=demo-outlet-1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Chicago Tribune' })).toBeVisible();
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: /^Settings/ }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 });
 

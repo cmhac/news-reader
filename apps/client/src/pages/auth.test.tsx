@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeClient, googleSession, type FakeClient } from '../../tests/fakes';
 import { App } from '../App';
@@ -40,7 +40,7 @@ const signal = async (event: string, session: ReturnType<typeof googleSession> |
   await settle();
 };
 const toSettings = async () => {
-  fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Settings/ }));
   await settle();
 };
 
@@ -178,6 +178,13 @@ describe('settings', () => {
     expect(screen.getByText(/also removes your stored newsletters/)).toBeInTheDocument();
     fake.setRow(null);
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect Gmail' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Disconnect Gmail?' });
+    expect(dialog).toHaveTextContent(/stored newsletters and your sender list/);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(fake.rpc).not.toHaveBeenCalledWith('disconnect_gmail');
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect Gmail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Gmail disconnected'));
     expect(fake.rpc).toHaveBeenCalledWith('disconnect_gmail');
     await waitFor(() => expect(screen.getByText(/Gmail is not connected/)).toBeInTheDocument());

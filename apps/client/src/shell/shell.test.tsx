@@ -189,3 +189,27 @@ describe('AppShell', () => {
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 });
+
+describe('AppShell waiting badge', () => {
+  it('shows the waiting count on Settings, in the sidebar too, and names one sender', async () => {
+    const senders = demoNewsletterApi();
+    const one = { ...senders, waitingCount: async () => 1 };
+    renderAt({
+      path: '/feed',
+      senders: one,
+      routes: (
+        <Route
+          path="*"
+          element={
+            <AppShell>
+              <p>screen</p>
+            </AppShell>
+          }
+        />
+      ),
+    });
+    expect(await screen.findByRole('button', { name: 'Settings, 1 sender waiting' })).toBeVisible();
+    setWide(true);
+    expect(screen.getByRole('button', { name: 'Settings, 1 sender waiting' })).toBeVisible();
+  });
+});
