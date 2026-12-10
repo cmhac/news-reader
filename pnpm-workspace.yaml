@@ -27,6 +27,7 @@ minimumReleaseAgeExclude:
   - lefthook@2.3.2
   - typescript-eslint@8.75.0
 allowBuilds:
+  electron: true
   esbuild: true
   lefthook: true
   puppeteer: false

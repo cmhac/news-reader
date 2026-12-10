@@ -12,6 +12,8 @@ export default tseslint.config(
       '.claude/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      'apps/client/android/**',
+      'apps/client/ios/**',
     ],
   },
   js.configs.recommended,
