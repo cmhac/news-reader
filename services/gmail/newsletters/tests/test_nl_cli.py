@@ -183,3 +183,17 @@ def test_default_gmail_client_is_paced_per_reader(monkeypatch: pytest.MonkeyPatc
     assert all(p.budget == 3000 for p in pacers)
     assert all(before + 300 <= p.deadline <= time.monotonic() + 300 for p in pacers)
     assert pacers[0].deadline == pacers[1].deadline
+
+
+def test_senders_list_prints_the_address_label() -> None:
+    # Spec 020 FR-003a: a sender found by its address is listed with the new label.
+    from news_reader_gmail_newsletters.senders import format_sender
+    from news_reader_gmail_newsletters.store import Sender
+
+    sender = Sender(
+        "00000000-0000-4000-8000-000000000099", OWNER, "newsletter@example.org", "Club",
+        "address", "pending", NOW.isoformat(), None,
+    )  # fmt: skip
+    line = format_sender(sender)
+    assert "address " in line
+    assert line.endswith("newsletter@example.org (Club)")
