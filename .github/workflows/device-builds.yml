@@ -8,6 +8,9 @@ name: Device builds
 on:
   push:
     tags: ['v*']
+    # TEMPORARY (spec 031 T028): the cloud thread cannot push tags and a new workflow cannot be
+    # dispatched before it is on main, so one branch push tests the builds. Removed in the next commit.
+    branches: ['031-device-builds']
   workflow_dispatch:
 
 permissions:
