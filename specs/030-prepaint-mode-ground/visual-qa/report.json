@@ -1,0 +1,12 @@
+{
+  "hash": "6c87eb7a21002bafe510a30327cb8d3e53d48610ecd629303df4f8501584bc33",
+  "commit": "bc8e5a975767403172fef2ff09161480be1be2aa",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Only apps/client/index.html changed what a screen shows, and only before the app starts. With the app bundle blocked (tests/ui/prepaint.spec.ts), a stored Dark mode gives a black ground and data-mode=dark on a light device, E-ink gives white, Light on a dark device gives #F1F2EE, and nothing stored or 'system' follows the device unmarked; ?mode= beats the stored mode. With the app running, /feed at 390 in stored dark, eink and light looks exactly as before (screenshots reviewed). Snug: exit 0. Its only warnings are the existing duplicate 'Check your email' headings on the /__ui/sign-in snapshot page (spec 026's states board, by design), not from this change."
+  ]
+}
