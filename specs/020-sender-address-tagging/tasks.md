@@ -17,7 +17,7 @@ description: "Task list for spec 020 sender-address-tagging"
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `020-sender-address-tagging` to `ONE_OFF_EXCEPTIONS` with a comment citing Chris's Dec 10 message, test first in tooling/tests/contract-guard.test.ts, then tooling/src/contract-guard.ts (research R4)
+- [X] T001 Add `020-sender-address-tagging` to `ONE_OFF_EXCEPTIONS` with a comment citing Chris's Dec 10 message, test first in tooling/tests/contract-guard.test.ts, then tooling/src/contract-guard.ts (research R4)
 
 ## Phase 2: Foundational (contract value, blocks both stories)
 
@@ -44,6 +44,8 @@ description: "Task list for spec 020 sender-address-tagging"
 **Independent Test**: `Newsletter@Example.org`, plain subject and body, no List-Id → (True, address, 2).
 
 - [ ] T008 [US2] Add the address-only and letter-case tests to services/gmail/newsletters/tests/test_nl_detect.py and confirm they pass with T007 (no further code expected)
+
+- [ ] T008a [US1] Test that `format_sender` in services/gmail/newsletters/src/news_reader_gmail_newsletters/senders.py prints a sender labelled `address` (spec FR-003a), in services/gmail/newsletters/tests/test_nl_cli.py
 
 ## Phase 5: Polish
 

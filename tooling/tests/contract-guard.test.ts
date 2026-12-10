@@ -34,8 +34,13 @@ describe('mayEditContract', () => {
 });
 
 describe('one-off exceptions', () => {
-  it('holds only the branch Chris allowed on Dec 9, 2026', () => {
-    expect(ONE_OFF_EXCEPTIONS).toEqual(['018-bluesky-news-ingest']);
+  it('holds only the branches Chris allowed (Dec 9 and Dec 10, 2026)', () => {
+    expect(ONE_OFF_EXCEPTIONS).toEqual(['018-bluesky-news-ingest', '020-sender-address-tagging']);
+  });
+  it('lets 020-sender-address-tagging edit the contract', () => {
+    expect(mayEditContract('020-sender-address-tagging')).toBe(true);
+    expect(violations('020-sender-address-tagging', ['supabase/migrations/x.sql'])).toEqual([]);
+    expect(mayEditContract('020-sender-address-tagging-2')).toBe(false);
   });
   it('lets that branch edit the contract, with or without a namespace', () => {
     expect(mayEditContract('018-bluesky-news-ingest')).toBe(true);
