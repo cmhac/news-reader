@@ -3,6 +3,7 @@ export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
   '/sources',
+  '/sources/add',
   '/settings',
   '/sign-in',
 ] as const;
@@ -18,6 +19,8 @@ export const SNAPSHOT_ROUTES = [
   '/__ui/web-view-frame',
   '/__ui/nav',
   '/__ui/source-row',
+  '/__ui/switch',
+  '/__ui/radio-row',
   '/__ui/states',
   '/__ui/feed',
   '/__ui/sample-screen',

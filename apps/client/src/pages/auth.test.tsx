@@ -63,7 +63,9 @@ describe('sign-in page', () => {
     expect(window.location.pathname).toBe('/feed');
     await toSettings();
     expect(screen.getByRole('status')).toHaveTextContent('Gmail connected: chris@gmail.com.');
-    expect(screen.getByText(/Signed in as chris@gmail.com/)).toBeInTheDocument();
+    expect(
+      screen.getByText('chris@gmail.com', { selector: '.nr-settings__email' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeInTheDocument();
     // The reconnect message and button show only after Google stops the connection.
     expect(screen.queryByRole('alert')).toBeNull();
@@ -140,7 +142,7 @@ describe('settings', () => {
       provider_refresh_token: null,
       user: { id: 'u', email: 'me@x.co' },
     } as never);
-    expect(screen.getByText(/Signed in as me@x.co/)).toBeInTheDocument();
+    expect(screen.getByText('me@x.co', { selector: '.nr-settings__email' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(fake.auth.linkIdentity).toHaveBeenCalled());
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/settings');

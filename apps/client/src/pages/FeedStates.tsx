@@ -28,6 +28,16 @@ export function FeedEmpty({ since, onCheck }: { since: Date; onCheck: () => void
   );
 }
 
+export function AllHidden({ onSources }: { onSources: () => void }) {
+  return (
+    <EmptyState
+      title="All your outlets are hidden."
+      body="Show some on Sources to bring their news back into your feed."
+      actions={<Button onClick={onSources}>Sources</Button>}
+    />
+  );
+}
+
 export function FilteredEmpty({ name, onAll }: { name: string; onAll: () => void }) {
   return (
     <EmptyState

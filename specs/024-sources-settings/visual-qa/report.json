@@ -1,0 +1,19 @@
+{
+  "hash": "e8cfecd584e001cab16566b00059646c0b8ca1cb87d87febc829115fc16493f7",
+  "commit": "8ecf964760ab9588eabede9ad92d283fa5bf40d7",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: every outlet row, account card, action and form field on screen at 390 px with no clipping or overlap; switches and buttons at least 44 px; e-ink pure black and white with no colour-only meaning (Needs a look has a symbol and words, switch state has a filled track and knob position); dark on true black; hierarchy matches the Design canvas https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM.",
+    "Reviewed /sources (administrator, Miami Herald and Tampa Bay Times expanded; reader view), /sources/add (found with proof, new outlet form), /settings, the feed's hidden-outlet note, and the /__ui/switch and /__ui/radio-row snapshot pages, in light, dark and e-ink at 390 and 1280 px against specs/024-sources-settings/design/png. No console errors. Playwright 264 checks with axe pass; Snug has 0 errors.",
+    "Fixed: account lines used tabular figures, which gave Schibsted Grotesk wide colons ('Proof :', '11 : 51 AM'). Lines now use proportional figures. Regression test 'account lines use proportional figures, so colons do not gap'.",
+    "Fixed: at 1280 px the Add account fields ran the full window width; the form now keeps the 40rem page column. Paywall radios showed the browser's blue in e-ink; they now use the accent token (black in e-ink). Regression test 'the add sheet keeps the reading width on desktop and paywall radios use the accent'.",
+    "Fixed (Snug errors): Add account was a sheet over the Sources list, which Snug reported as sibling overlap and occlusion at both widths. It is now its own screen at /sources/add (heading, short intro, form, Cancel back to Sources). The Design canvas and PNGs were redrawn to match. The same regression test checks the list is not drawn under it.",
+    "Snug warnings explained, not fixed: spacing-anomaly on p.nr-page__intro and p.nr-text (title-to-intro and label-to-text gaps are the type rhythm shared with spec 023 screens), div.nr-outlet:first (the label above the first row), div.nr-actions on Settings, and the sidebar's Sign out pushed to the bottom (margin-top: auto, existing). Feed-item link warnings on /__ui pages predate this feature.",
+    "Remove confirmation and the no-proof confirmation have no URL of their own; they are covered by unit tests and the Playwright test 'the administrator pauses and removes an account'.",
+    "Could not verify: real Bluesky answers in the browser (Playwright stubs public.api.bsky.app; the client was checked against recorded answers and CORS was confirmed on Dec 10), the administrator check against the dev database (needs Chris's admins row after merge), and native shells."
+  ]
+}

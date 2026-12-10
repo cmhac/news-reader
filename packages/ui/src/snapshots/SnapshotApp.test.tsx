@@ -21,6 +21,8 @@ describe('snapshot pages', () => {
     ['web-view-frame', 'Web view frame'],
     ['nav', 'Navigation'],
     ['source-row', 'Source rows'],
+    ['switch', 'Switch'],
+    ['radio-row', 'Radio rows'],
     ['states', 'Empty and error states'],
     ['sample-screen', 'Sample screen (built only from the system)'],
     ['feed', 'Feed list'],

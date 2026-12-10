@@ -1,5 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
+import type { Account } from '../src/data/catalogueApi';
+import { demoAccounts } from '../src/data/demoCatalogue';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
@@ -23,6 +25,16 @@ export interface Stub {
   feedStatus?: number;
   /** Delay before each feed answer, in ms. */
   delayMs?: number;
+  /** The reader is an administrator (spec 024). */
+  admin?: boolean;
+  /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
+  catalogueError?: { code: string; message: string };
+  /** Outlets this reader hid (spec 024). */
+  hidden?: string[];
+  /** The reader's saved theme (spec 024). */
+  theme?: string | null;
+  /** The administrator's accounts; defaults to the sample accounts. */
+  accounts?: Account[];
 }
 
 const USER = {
@@ -87,6 +99,13 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       if (state.feedStatus) return json(state.feedStatus, { message: 'stub failure' });
       return feedRoute(route, url, state, json);
     }
+    const catalogue = catalogueRoute(
+      url,
+      request.method(),
+      request.postDataJSON.bind(request),
+      state,
+    );
+    if (catalogue) return catalogue(json, () => route.fulfill({ status: 204, headers: CORS }));
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
@@ -182,6 +201,7 @@ async function feedRoute(
         source_kind: 'outlet',
         unread: unread((r) => r.source_id === o.id),
         total: rows.filter((r) => r.source_id === o.id).length,
+        hidden: (state.hidden ?? []).includes(o.id),
       })),
       ...DEMO_SENDERS.map((s) => ({
         source_id: null,
@@ -190,6 +210,7 @@ async function feedRoute(
         source_kind: 'newsletter',
         unread: unread((r) => r.sender_id === s.id),
         total: rows.filter((r) => r.sender_id === s.id).length,
+        hidden: false,
       })),
     ]);
   }
@@ -215,4 +236,80 @@ async function feedRoute(
   const ids = (request.postDataJSON() as { p_item_ids: string[] }).p_item_ids;
   rows.filter((r) => ids.includes(r.id)).forEach((r) => (r.is_read = false));
   return json(200, ids.length);
+}
+
+type Json = (status: number, body: unknown) => Promise<void>;
+
+/** Sources, settings and the administrator functions (spec 024), or null for other paths. */
+function catalogueRoute(
+  url: URL,
+  method: string,
+  body: () => unknown,
+  state: Stub,
+): ((json: Json, empty: () => Promise<void>) => Promise<void>) | null {
+  const path = url.pathname;
+  if (path === '/rest/v1/sources') {
+    return (json) =>
+      json(
+        200,
+        DEMO_OUTLETS.map((o) => ({ id: o.id, name: o.name, domain: o.host, active: true })),
+      );
+  }
+  if (path === '/rest/v1/rpc/is_admin') return (json) => json(200, state.admin ?? false);
+  const accounts = (state.accounts ??= demoAccounts(new Date()));
+  if (path === '/rest/v1/rpc/admin_accounts') {
+    return (json) =>
+      json(
+        200,
+        accounts.map((a) => ({
+          id: a.id,
+          source_id: a.sourceId,
+          source_name: a.sourceName,
+          source_domain: a.sourceDomain,
+          source_active: true,
+          did: a.did,
+          handle: a.handle,
+          active: a.active,
+          evidence: a.evidence,
+          checked_at: a.checkedAt,
+          last_success_at: a.lastSuccessAt,
+          last_item_at: a.lastItemAt,
+          consecutive_failures: a.consecutiveFailures,
+          handle_mismatch_since: a.handleMismatchSince,
+          item_count: a.itemCount,
+        })),
+      );
+  }
+  if (path.startsWith('/rest/v1/rpc/admin_')) {
+    return (json) => {
+      if (state.catalogueError) {
+        return json(403, { ...state.catalogueError, details: null, hint: null });
+      }
+      const args = body() as { p_id?: string; p_active?: boolean };
+      const at = accounts.findIndex((a) => a.id === args.p_id);
+      if (path.endsWith('set_account_active') && at >= 0) accounts[at]!.active = !!args.p_active;
+      if (path.endsWith('remove_account') && at >= 0) accounts.splice(at, 1);
+      return json(200, path.endsWith('add_account') ? 'stub-account' : null);
+    };
+  }
+  if (path === '/rest/v1/reader_hidden_sources') {
+    return (json, empty) => {
+      const hidden = (state.hidden ??= []);
+      if (method === 'DELETE') {
+        const id = eq(url, 'source_id');
+        state.hidden = hidden.filter((h) => h !== id);
+        return empty();
+      }
+      hidden.push((body() as { source_id: string }).source_id);
+      return json(201, []);
+    };
+  }
+  if (path === '/rest/v1/reader_settings') {
+    return (json) => {
+      if (method === 'GET') return json(200, state.theme ? [{ theme: state.theme }] : []);
+      state.theme = (body() as { theme: string }).theme;
+      return json(201, []);
+    };
+  }
+  return null;
 }

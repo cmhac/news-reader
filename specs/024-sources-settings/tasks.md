@@ -38,8 +38,8 @@ description: "Task list for spec 024 sources and settings"
 - [X] T009 [P] Tests then code: `apps/client/src/data/settingsApi.ts` (theme read/upsert, data-model.md `reader_settings.theme`, account details from the session: email, provider google/email, created date)
 - [X] T010 Extend the demo backend: `apps/client/src/data/demoData.ts` + `demoApi.ts` gain the demo catalogue (outlets and accounts in every health state from the mockups), a demo directory (a few sample handles, no network) and in-memory settings; demo reader is an administrator; tests in `demoApi.test.ts`
 - [X] T011 Wire `apps/client/src/data/backend.ts` and `apps/client/src/shell/AppContext.tsx`: ready state gains `catalogue`, `settings`, `directory`, `admin` (from `is_admin()`); tests in `backend.test.ts`, `shell.test.tsx`
-- [ ] T012 [P] Add `Switch` (role=switch, label, checked, onChange) and `RadioRow` (radio input + label + description) to `packages/ui/src/components/` with tests and snapshot pages `/__ui/switch` and `/__ui/radio-row` in three modes (e-ink: black/white only), exported from `packages/ui/src/index.ts`; add both to `SNAPSHOT_ROUTES` in `tooling/src/routes.ts`
-- [ ] T013 Extend `apps/client/tests/support-supabase.ts` with stubs for the new RPCs, `reader_hidden_sources`, `reader_settings` and the `hidden` column
+- [X] T012 [P] Add `Switch` (role=switch, label, checked, onChange) and `RadioRow` (radio input + label + description) to `packages/ui/src/components/` with tests and snapshot pages `/__ui/switch` and `/__ui/radio-row` in three modes (e-ink: black/white only), exported from `packages/ui/src/index.ts`; add both to `SNAPSHOT_ROUTES` in `tooling/src/routes.ts`
+- [X] T013 Extend `apps/client/tests/support-supabase.ts` with stubs for the new RPCs, `reader_hidden_sources`, `reader_settings` and the `hidden` column
 
 **Checkpoint**: contract, database, data layer and components ready.
 
@@ -51,10 +51,10 @@ description: "Task list for spec 024 sources and settings"
 
 **Independent Test**: Signed in as the administrator, add `latimes.com`; it appears under its outlet as active with proof "handle on domain".
 
-- [ ] T014 [P] [US1] Unit tests first for `apps/client/src/pages/sources/AddAccount.tsx`: check, found card with proof, matched outlet by domain, choose outlet when not matched, new-outlet form (name, domain, homepage, paywall), no-proof second confirmation, errors (not found, no name back, listed, unreachable), nothing stored before the final button
-- [ ] T015 [US1] Implement `AddAccount.tsx` as a sheet at route `/sources/add` (App.tsx), non-admins redirected to `/sources`; on success return to `/sources` with the outlet expanded and a status message
-- [ ] T016 [US1] Add "Add account" to the Sources header for administrators in `apps/client/src/pages/Sources.tsx`; add `/sources/add` to `KEY_ROUTES` in `tooling/src/routes.ts`
-- [ ] T017 [US1] Playwright UI test in `apps/client/tests/ui/sources-settings.spec.ts`: add flow with axe in light, dark, e-ink at 390 and 1280
+- [X] T014 [P] [US1] Unit tests first for `apps/client/src/pages/sources/AddAccount.tsx`: check, found card with proof, matched outlet by domain, choose outlet when not matched, new-outlet form (name, domain, homepage, paywall), no-proof second confirmation, errors (not found, no name back, listed, unreachable), nothing stored before the final button
+- [X] T015 [US1] Implement `AddAccount.tsx` as a sheet at route `/sources/add` (App.tsx), non-admins redirected to `/sources`; on success return to `/sources` with the outlet expanded and a status message
+- [X] T016 [US1] Add "Add account" to the Sources header for administrators in `apps/client/src/pages/Sources.tsx`; add `/sources/add` to `KEY_ROUTES` in `tooling/src/routes.ts`
+- [X] T017 [US1] Playwright UI test in `apps/client/tests/ui/sources-settings.spec.ts`: add flow with axe in light, dark, e-ink at 390 and 1280
 
 ## Phase 4: User Story 2 - Administrator checks and fixes reading health (P1)
 
@@ -62,15 +62,15 @@ description: "Task list for spec 024 sources and settings"
 
 **Independent Test**: Healthy, failing, paused and handle-changed accounts show correctly; actions change the server state.
 
-- [ ] T018 [P] [US2] Unit tests first for `apps/client/src/pages/sources/OutletRow.tsx` and `AccountCard.tsx`: health lines (read time, last item, "not read yet"), outlet "Paused" label when every account is paused, problem line at 3+ failures, handle changed with Check handle, paused, "No accounts" text, expand/collapse with aria-expanded
-- [ ] T019 [US2] Implement `OutletRow.tsx` and `AccountCard.tsx`; pause/resume with progress and failure rollback (FR-020)
-- [ ] T020 [P] [US2] Unit tests first for `apps/client/src/pages/sources/RemoveAccount.tsx` (names handle and item count, items stay) and `apps/client/src/pages/sources/checkHandle.ts` (research R5 outcomes)
-- [ ] T021 [US2] Implement `RemoveAccount.tsx` and `checkHandle.ts`; wire into `AccountCard.tsx`
-- [ ] T022 [US2] Playwright UI tests for expand, pause, remove confirm, check handle in `apps/client/tests/ui/sources-settings.spec.ts`
+- [X] T018 [P] [US2] Unit tests first for `apps/client/src/pages/sources/OutletRow.tsx` and `AccountCard.tsx`: health lines (read time, last item, "not read yet"), outlet "Paused" label when every account is paused, problem line at 3+ failures, handle changed with Check handle, paused, "No accounts" text, expand/collapse with aria-expanded
+- [X] T019 [US2] Implement `OutletRow.tsx` and `AccountCard.tsx`; pause/resume with progress and failure rollback (FR-020)
+- [X] T020 [P] [US2] Unit tests first for `apps/client/src/pages/sources/RemoveAccount.tsx` (names handle and item count, items stay) and `apps/client/src/pages/sources/checkHandle.ts` (research R5 outcomes)
+- [X] T021 [US2] Implement `RemoveAccount.tsx` and `checkHandle.ts`; wire into `AccountCard.tsx`
+- [X] T022 [US2] Playwright UI tests for expand, pause, remove confirm, check handle in `apps/client/tests/ui/sources-settings.spec.ts`
 
 ## Phase 5: User Story 6 - Non-administrators see Sources read-only (P2)
 
-- [ ] T023 [US6] Unit test then code in `Sources.tsx`: no Add, no expand, no account controls when `admin` is false; e2e test in `apps/client/tests/e2e/sources-settings.spec.ts` that a stubbed 42501 is shown as a message (server refusal itself is proven by T005)
+- [X] T023 [US6] Unit test then code in `Sources.tsx`: no Add, no expand, no account controls when `admin` is false; e2e test in `apps/client/tests/e2e/sources-settings.spec.ts` that a stubbed 42501 is shown as a message (server refusal itself is proven by T005)
 
 ## Phase 6: User Story 3 - Reader chooses a display mode (P2)
 
@@ -78,29 +78,29 @@ description: "Task list for spec 024 sources and settings"
 
 - [X] T024 [P] [US3] Unit tests first for `apps/client/src/settings/displayMode.ts`: precedence `?mode=` > chosen > device (research R4), cache in `localStorage` `nr.mode`, apply via `applyMode`, "system" clears the attribute
 - [X] T025 [US3] Implement `displayMode.ts`; call it in `apps/client/src/main.tsx` before render; load the account's theme after sign-in and apply it (account wins)
-- [ ] T026 [P] [US3] Unit tests first for `apps/client/src/pages/settings/SettingsDisplay.tsx`: radio group of four modes, applies at once, saves, failure note keeps the mode (FR-016)
-- [ ] T027 [US3] Implement `SettingsDisplay.tsx`
+- [X] T026 [P] [US3] Unit tests first for `apps/client/src/pages/settings/SettingsDisplay.tsx`: radio group of four modes, applies at once, saves, failure note keeps the mode (FR-016)
+- [X] T027 [US3] Implement `SettingsDisplay.tsx`
 
 ## Phase 7: User Story 4 - Account details and sign out (P2)
 
-- [ ] T028 [P] [US4] Move today's Gmail block unchanged into `apps/client/src/pages/settings/SettingsGmail.tsx` (agreed with spec 025); keep its tests passing
-- [ ] T029 [US4] Unit tests first then `apps/client/src/pages/settings/SettingsAccount.tsx` (email, sign-in method and date, Sign out) and the new `apps/client/src/pages/Settings.tsx` layout (Account, Display, Gmail)
-- [ ] T030 [US4] Playwright UI test for Settings (mode switch changes `data-mode` without a reload, axe) in `apps/client/tests/ui/sources-settings.spec.ts`
+- [X] T028 [P] [US4] Move today's Gmail block unchanged into `apps/client/src/pages/settings/SettingsGmail.tsx` (agreed with spec 025); keep its tests passing
+- [X] T029 [US4] Unit tests first then `apps/client/src/pages/settings/SettingsAccount.tsx` (email, sign-in method and date, Sign out) and the new `apps/client/src/pages/Settings.tsx` layout (Account, Display, Gmail)
+- [X] T030 [US4] Playwright UI test for Settings (mode switch changes `data-mode` without a reload, axe) in `apps/client/tests/ui/sources-settings.spec.ts`
 
 ## Phase 8: User Story 5 - Reader hides outlets from their feed (P3)
 
 **Independent Test**: Turn off one outlet; feed and unread total drop it; turn it on and it returns.
 
 - [X] T031 [P] [US5] Unit tests first in `apps/client/src/data/feedApi.test.ts`: unfiltered `page`/`newSince` ask for `hidden = false`, filtered do not; counts carry `hidden`
-- [ ] T032 [US5] Implement in `apps/client/src/data/feedApi.ts`; header total in `apps/client/src/feed/useFeed.ts` excludes hidden rows; source filter marks hidden outlets; filtered feed of a hidden outlet shows the note, and when every outlet is hidden the empty state says "All your outlets are hidden. Show some on Sources." (`apps/client/src/pages/Feed.tsx`)
-- [ ] T033 [US5] Switch on each outlet row (`OutletRow.tsx`), optimistic with rollback; "Hidden from your feed" text; e2e test in `apps/client/tests/e2e/sources-settings.spec.ts`
+- [X] T032 [US5] Implement in `apps/client/src/data/feedApi.ts`; header total in `apps/client/src/feed/useFeed.ts` excludes hidden rows; source filter marks hidden outlets; filtered feed of a hidden outlet shows the note, and when every outlet is hidden the empty state says "All your outlets are hidden. Show some on Sources." (`apps/client/src/pages/Feed.tsx`)
+- [X] T033 [US5] Switch on each outlet row (`OutletRow.tsx`), optimistic with rollback; "Hidden from your feed" text; e2e test in `apps/client/tests/e2e/sources-settings.spec.ts`
 
 ---
 
 ## Phase 9: Polish & cross-cutting
 
-- [ ] T034 Run the `visual-qa` skill on every changed screen (light, dark, e-ink; 390 and 1280) against `design/png`; fix findings with a Playwright regression test each; update the Design artifact and PNGs where the built screens change what the mockups show
-- [ ] T035 `pnpm gate snug`, Playwright suites with axe, coverage gates (90% floor, 100% changed lines); `pnpm gate qa-report --write` and fill `specs/024-sources-settings/visual-qa/report.json`
+- [X] T034 Run the `visual-qa` skill on every changed screen (light, dark, e-ink; 390 and 1280) against `design/png`; fix findings with a Playwright regression test each; update the Design artifact and PNGs where the built screens change what the mockups show
+- [X] T035 `pnpm gate snug`, Playwright suites with axe, coverage gates (90% floor, 100% changed lines); `pnpm gate qa-report --write` and fill `specs/024-sources-settings/visual-qa/report.json`
 - [ ] T036 `pnpm record:ui`, publish recordings as an artifact, comment the link on PR 37, `pnpm record:link`, message the coordinator with the link
 - [ ] T037 Push, watch CI to green (`watch-ci` skill); quickstart steps 1 to 3 recorded in `quickstart.md`
 - [ ] T038 `/speckit-converge` and implement every convergence task; mark PR 37 ready; tell the coordinator Chris must insert his `admins` row on dev after merge (quickstart prerequisites)

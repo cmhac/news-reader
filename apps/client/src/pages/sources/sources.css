@@ -1,0 +1,207 @@
+/* Sources (spec 024). Only design-system tokens (--nr-*), so light, dark and e-ink follow. */
+.nr-sources {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nr-sources__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-2);
+}
+
+.nr-outlet {
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-outlet__row {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+}
+
+.nr-outlet__open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nr-space-1);
+  min-width: 0;
+  min-height: var(--nr-target);
+  padding: var(--nr-space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-outlet__name {
+  font: 600 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-outlet__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nr-space-2);
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-outlet__flag {
+  color: var(--nr-color-ink);
+  font-weight: 600;
+}
+
+.nr-outlet__flag::before {
+  content: '⚠ ';
+}
+
+.nr-outlet__expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  cursor: pointer;
+}
+
+.nr-outlet__chevron {
+  width: var(--nr-icon-sidebar);
+  height: var(--nr-icon-sidebar);
+}
+
+.nr-outlet--open .nr-outlet__chevron {
+  transform: rotate(180deg);
+}
+
+.nr-outlet__open:focus-visible,
+.nr-outlet__expand:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: calc(var(--nr-border-width) * -2);
+}
+
+.nr-outlet__accounts {
+  padding: 0 0 var(--nr-space-3) var(--nr-space-3);
+}
+
+.nr-account {
+  padding: var(--nr-space-3) 0;
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-account__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--nr-space-2);
+}
+
+.nr-account__handle {
+  font: 600 var(--nr-text-small) / 1.35 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-account__state {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.35 var(--nr-font-sans);
+}
+
+.nr-account__line {
+  margin: var(--nr-space-1) 0 0;
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-problem {
+  margin: var(--nr-space-2) 0 0;
+  padding: var(--nr-space-2) var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-field {
+  display: block;
+  margin: var(--nr-space-3) 0 var(--nr-space-1);
+  padding: 0;
+  font: 600 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-field__hint {
+  margin: var(--nr-space-1) 0 0;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-add .nr-input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.nr-found {
+  box-sizing: border-box;
+  margin-top: var(--nr-space-3);
+  padding: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-found p {
+  margin: 0;
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-found .nr-found__name {
+  font: 600 var(--nr-text-small) / 1.35 var(--nr-font-sans);
+}
+
+.nr-found__handle,
+.nr-found__target {
+  color: var(--nr-color-meta);
+}
+
+.nr-found .nr-found__proof {
+  margin-top: var(--nr-space-1);
+  font-weight: 600;
+}
+
+.nr-found__proof--none::before {
+  content: '✗ ';
+}
+
+.nr-newoutlet {
+  margin: var(--nr-space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.nr-newoutlet__paywall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nr-space-4);
+  margin-top: var(--nr-space-2);
+  font: 400 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-newoutlet__paywall label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nr-target);
+}
+
+.nr-newoutlet__paywall input {
+  accent-color: var(--nr-color-accent);
+}

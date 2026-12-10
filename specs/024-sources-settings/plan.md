@@ -28,7 +28,7 @@ Handle checks run in the browser against Bluesky's public directory (`public.api
 
 **Constraints**: The server, not the client, refuses non-administrators (SC-004); the app writes only the columns the CLI owns (FR-012); handle checks contact only `public.api.bsky.app` (FR-013); no new ingest; 90% coverage floor and 100% on changed lines; Snug and axe clean in light, dark and e-ink.
 
-**Scale/Scope**: One administrator, a handful of readers, tens of outlets. Screens: Sources (reader and administrator views, add/remove sheets), Settings.
+**Scale/Scope**: One administrator, a handful of readers, tens of outlets. Screens: Sources (reader and administrator views, Add account screen, remove sheet), Settings.
 
 ## Constitution Check
 
@@ -117,4 +117,4 @@ tooling/src/routes.ts        # KEY_ROUTES + /sources/add; SNAPSHOT_ROUTES + new 
 | --- | --- | --- |
 | Second copy of the identity rules (TypeScript port of `identity.py`) | The browser must check a handle before storing it, and there is no server-side runtime for the app besides Postgres | An Edge Function or Render endpoint adds a deployed service, secrets and a deploy path for one admin form; the database re-checks the domain proof itself, and shared test cases keep both copies in step |
 | `bluesky_verified` proof trusted from the administrator's browser | Postgres cannot ask Bluesky; only an administrator can call the write function | Same as above; the administrator is the trusted operator who today runs the CLI with the service key |
-| Edit to `tooling/src/routes.ts` | The gates and `record:ui` read routes from it; the add-account sheet needs its own route to be checked | Leaving it out would leave the sheet unchecked by Snug and axe |
+| Edit to `tooling/src/routes.ts` | The gates and `record:ui` read routes from it; the Add account screen needs its own route to be checked | Leaving it out would leave the screen unchecked by Snug and axe |

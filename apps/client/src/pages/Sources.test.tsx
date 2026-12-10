@@ -3,6 +3,7 @@ import { MemoryRouter, Route } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
+import { demoCatalogueApi } from '../data/demoCatalogue';
 import type { FeedApi } from '../data/feedApi';
 import { AppStateProvider } from '../shell/AppContext';
 import { SignIn } from './SignIn';
@@ -10,7 +11,7 @@ import { FeedScreen } from './Feed';
 import { Settings } from './Settings';
 import { Sources } from './Sources';
 
-const routes = <Route path="/sources" element={<Sources />} />;
+const routes = <Route path="/sources/*" element={<Sources />} />;
 
 describe('Sources', () => {
   it('lists outlets and newsletters with unread counts; a row opens the filtered feed', async () => {
@@ -19,7 +20,13 @@ describe('Sources', () => {
     expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Miami Herald\s*0 unread/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Chicago Tribune/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Platformer/ }));
+    expect(where()).toMatch(/^\/feed\?sender=/);
+  });
+
+  it('opens an outlet in the filtered feed', async () => {
+    renderAt({ path: '/sources', routes });
+    fireEvent.click(await screen.findByRole('button', { name: /^Chicago Tribune/ }));
     expect(where()).toBe('/feed?source=demo-outlet-1');
   });
 
@@ -35,15 +42,27 @@ describe('Sources', () => {
   });
 
   it('says when the list did not load, and ignores a late answer', async () => {
+    const catalogue = demoCatalogueApi(NOW, new Set());
+    renderAt({
+      path: '/sources',
+      routes,
+      catalogue: { ...catalogue, outlets: () => Promise.reject(new Error('x')) },
+    });
+    expect(await screen.findByText('Sources did not load.')).toBeInTheDocument();
+    const late = renderAt({ path: '/sources', routes });
+    late.unmount();
+  });
+
+  it('still lists outlets when the unread counts do not load', async () => {
     const feed = demoFeedApi(NOW);
     renderAt({
       path: '/sources',
       routes,
       feed: { ...feed, unreadCounts: () => Promise.reject(new Error('x')) },
     });
-    expect(await screen.findByText('Sources did not load.')).toBeInTheDocument();
-    const late = renderAt({ path: '/sources', routes, feed });
-    late.unmount();
+    expect(
+      await screen.findByRole('button', { name: /Chicago Tribune\s*0 unread/ }),
+    ).toBeInTheDocument();
   });
 
   it('draws nothing to fetch without a backend', () => {
@@ -56,7 +75,7 @@ describe('Sources', () => {
         </MemoryRouter>
       </AppStateProvider>,
     );
-    expect(screen.getByRole('heading', { name: 'Sources' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sources' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Settings' })).toBeNull();
   });
 });

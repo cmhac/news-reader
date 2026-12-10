@@ -36,5 +36,5 @@
 
 ## R7. Gates and the demo backend
 
-- **Decision**: The demo backend gains an in-memory catalogue (five sample outlets, accounts in each health state), a demo directory that answers a few sample handles without network, and in-memory settings; the demo reader is an administrator so gates and recordings see the admin screens. `/sources/add` is a route (the sheet over Sources) so Snug and axe check it; KEY_ROUTES gains it.
+- **Decision**: The demo backend gains an in-memory catalogue (five sample outlets, accounts in each health state), a demo directory that answers a few sample handles without network, and in-memory settings; the demo reader is an administrator so gates and recordings see the admin screens. `/sources/add` is a route (its own screen; a sheet over Sources failed Snug for overlap) so Snug and axe check it; KEY_ROUTES gains it.
 - **Rationale**: Same approach as spec 023; no credentials in CI.

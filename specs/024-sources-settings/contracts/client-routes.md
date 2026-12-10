@@ -3,7 +3,7 @@
 | Route | Screen | Signed out |
 | --- | --- | --- |
 | `/sources` | Outlets with show/hide switch and unread count (or "Hidden from your feed"); newsletter senders as spec 025 leaves them. Administrators: "Add account", and each outlet expands to its accounts | → `/sign-in` |
-| `/sources/add` | Sources with the Add account sheet open (administrators; others → `/sources`) | → `/sign-in` |
+| `/sources/add` | The Add account screen in place of the list (administrators; others see the Sources list). Built as a screen, not a sheet: Snug found a sheet over the list overlapping the page (Dec 10) | → `/sign-in` |
 | `/settings` | Account (email, sign-in method and date, Sign out), Display (Follow device, Light, Dark, E-ink), Gmail (spec 025's) | → `/sign-in` |
 
 All screens accept `?mode=light|dark|eink`, which overrides the reader's chosen mode.

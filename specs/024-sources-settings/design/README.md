@@ -6,12 +6,12 @@ Reference artifact: [Sources and settings (spec 024)](https://claude.ai/artifact
 
 | Screen | Artifact link | Image | What changed | Open questions |
 | ------ | ------------- | ----- | ------------ | -------------- |
-| Light, phone: Sources for the administrator (health, failures, handle changed with Check handle, paused, no accounts), Add account (found with proof, new outlet, no proof, errors), Remove confirm, Check handle fixed, Sources for a reader (show or hide outlets), Settings (account, display mode, Gmail), mode not saved | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-light.png](png/Phone-light.png) | Dec 10: first draft | None |
-| Light, desktop: Sources (administrator) and Settings in the window with the sidebar | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-light.png](png/Desktop-light.png) | Dec 10: first draft | None |
-| Dark (true black), phone | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-dark.png](png/Phone-dark.png) | Dec 10: first draft | None |
-| Dark (true black), desktop | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-dark.png](png/Desktop-dark.png) | Dec 10: first draft | None |
-| E-ink, phone (pure black and white; sheets cover without grey dimming) | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-eink.png](png/Phone-eink.png) | Dec 10: first draft | None |
-| E-ink, desktop | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-eink.png](png/Desktop-eink.png) | Dec 10: first draft | None |
+| Light, phone: Sources for the administrator (health, failures, handle changed with Check handle, paused, no accounts), Add account (found with proof, new outlet, no proof, errors), Remove confirm, Check handle fixed, Sources for a reader (show or hide outlets), Settings (account, display mode, Gmail), mode not saved | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-light.png](png/Phone-light.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
+| Light, desktop: Sources (administrator) and Settings in the window with the sidebar | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-light.png](png/Desktop-light.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
+| Dark (true black), phone | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-dark.png](png/Phone-dark.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
+| Dark (true black), desktop | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-dark.png](png/Desktop-dark.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
+| E-ink, phone (pure black and white; sheets cover without grey dimming) | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Phone-eink.png](png/Phone-eink.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
+| E-ink, desktop | [Sources and settings](https://claude.ai/artifact/5jigUj8A2GEF48Jx4qwdZM) | [png/Desktop-eink.png](png/Desktop-eink.png) | Dec 10: first draft; Add account frames redrawn as a screen (Snug) | None |
 
 ## Notes
 

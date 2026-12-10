@@ -243,7 +243,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   }, [entries]);
 
   const unread = useMemo(() => {
-    const shown = filter.kind === 'all' ? counts : counts.filter((c) => c.key === key);
+    const shown =
+      filter.kind === 'all' ? counts.filter((c) => !c.hidden) : counts.filter((c) => c.key === key);
     return shown.reduce((n, c) => n + c.unread, 0);
   }, [counts, filter.kind, key]);
 

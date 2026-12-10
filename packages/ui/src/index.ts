@@ -12,6 +12,7 @@ export {
 export { NavSidebar, type NavSidebarProps } from './components/NavSidebar/NavSidebar';
 export { NavTabs, type NavTabsProps } from './components/NavTabs/NavTabs';
 export { type Place } from './components/navItems';
+export { RadioRow, type RadioRowProps } from './components/RadioRow/RadioRow';
 export { SourceLabel, type SourceLabelProps } from './components/SourceLabel/SourceLabel';
 export { SourceRow, type SourceRowProps } from './components/SourceRow/SourceRow';
 export {
@@ -20,3 +21,4 @@ export {
   type ImagePromptState,
 } from './components/WebViewFrame/ImagePrompt';
 export { WebViewFrame, type WebViewFrameProps } from './components/WebViewFrame/WebViewFrame';
+export { Switch, type SwitchProps } from './components/Switch/Switch';
