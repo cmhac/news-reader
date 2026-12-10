@@ -31,14 +31,18 @@ const CODE = /^[A-Za-z0-9._-]{1,512}$/;
  * well-formed code or an error is accepted; anything else is null and ignored.
  */
 export function parseAppLink(url: string): AppLinkReturn | null {
+  const prefix = `${APP_LINK_SCHEME}://`;
+  if (url.slice(0, prefix.length).toLowerCase() !== prefix) return null;
+  // Web views before Chrome 130 (older Android system images) read no host in a custom-scheme
+  // address, so the rest is read as an https address, which every engine parses the same way.
   let u: URL;
   try {
-    u = new URL(url);
+    u = new URL(`https://${url.slice(prefix.length)}`);
   } catch {
     return null;
   }
-  if (u.protocol !== `${APP_LINK_SCHEME}:` || u.host !== 'sign-in') return null;
-  if (u.pathname !== '' && u.pathname !== '/') return null;
+  if (u.host !== 'sign-in' || u.username !== '' || u.password !== '') return null;
+  if (u.pathname !== '/') return null;
   const params = new URLSearchParams(u.search);
   new URLSearchParams(u.hash.replace(/^#/, '')).forEach((value, key) => params.set(key, value));
   const code = params.get('code');

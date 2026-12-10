@@ -34,8 +34,21 @@ describe('parseAppLink', () => {
     });
   });
 
+  it('reads the link the same way in older Android web views', () => {
+    // Before Chrome 130, a web view read no host in io.chrishacker.newsreader://sign-in, so the
+    // Android smoke test never saw its app link; the address is read as an https one instead.
+    expect(parseAppLink('IO.ChrisHacker.NewsReader://sign-in?code=abc')).toEqual({
+      search: '?code=abc',
+      hash: '',
+    });
+  });
+
   it.each([
     'not a url',
+    'io.chrishacker.newsreader:sign-in?code=abc',
+    'io.chrishacker.newsreader://',
+    'io.chrishacker.newsreader://user@sign-in?code=abc',
+    'io.chrishacker.newsreader://sign-in:8080?code=abc',
     'https://news-reader-dev.vercel.app/sign-in?code=abc',
     'other.app://sign-in?code=abc',
     'io.chrishacker.newsreader://settings?code=abc',
