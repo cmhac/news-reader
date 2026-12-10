@@ -198,6 +198,15 @@ A reader who is not an administrator sees the outlets, their unread counts and t
 - **Reader settings**: one row per reader holding the chosen display mode (exists in the contract).
 - **Reader's hidden outlets**: the outlets a reader has turned off in their own feed.
 
+### Contract changes
+
+Named here so they are approved with the spec (details in `data-model.md`):
+
+- New table `admins` (reader id): who may change the catalogue. Filled by hand.
+- New table `reader_hidden_sources` (reader id, outlet id): the outlets a reader hid.
+- The feed entry gains a required `hidden` flag (major contract version), and the unread counts say which outlets are hidden; "Mark all read" on the whole feed skips hidden outlets.
+- New administrator-only database functions to list accounts with health, add an account (and a new outlet), pause or resume, remove, and store a checked handle.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
