@@ -20,13 +20,31 @@ describe('ImagePrompt', () => {
     expect(onAlwaysForSender).toHaveBeenCalledOnce();
   });
 
-  it('renders nothing once images are loaded or when there is nothing to hide', () => {
-    for (const state of ['loaded', 'hidden'] as const) {
-      const { container } = render(
-        <ImagePrompt state={state} onLoadImages={() => {}} onAlwaysForSender={() => {}} />,
-      );
-      expect(container).toBeEmptyDOMElement();
-    }
+  it('renders nothing when there is nothing to hide', () => {
+    const { container } = render(<ImagePrompt state="hidden" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('says images are loaded and still offers Always for this sender', () => {
+    const onAlwaysForSender = vi.fn();
+    const { rerender } = render(
+      <ImagePrompt state="loaded" onAlwaysForSender={onAlwaysForSender} />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Images loaded for this newsletter.');
+    fireEvent.click(screen.getByRole('button', { name: 'Always for this sender' }));
+    expect(onAlwaysForSender).toHaveBeenCalledOnce();
+    rerender(<ImagePrompt state="loaded" />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('names the sender whose images always load and offers Stop', () => {
+    const onStop = vi.fn();
+    const { rerender } = render(<ImagePrompt state="always" sender="Platformer" onStop={onStop} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Images always load from Platformer.');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop loading images from Platformer' }));
+    expect(onStop).toHaveBeenCalledOnce();
+    rerender(<ImagePrompt state="always" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Images always load from this sender.');
   });
 
   it('shows a one-line notice with no buttons in the notice state', () => {

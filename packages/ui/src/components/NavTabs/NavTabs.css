@@ -41,3 +41,14 @@
   width: var(--nr-space-4);
   height: var(--nr-space-4);
 }
+
+.nr-tabs__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.nr-tabs__icon .nr-count-badge {
+  position: absolute;
+  top: calc(var(--nr-space-1) * -1);
+  inset-inline-start: calc(var(--nr-icon) - var(--nr-space-2));
+}

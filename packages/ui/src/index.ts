@@ -1,6 +1,7 @@
 export { applyMode, readMode } from './tokens/mode';
 export { MODES, WIDE_QUERY, type Mode } from './tokens/tokens';
 export { Button, type ButtonProps } from './components/Button/Button';
+export { badgeText, CountBadge, type CountBadgeProps } from './components/CountBadge/CountBadge';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState/EmptyState';
 export { ErrorState, type ErrorStateProps } from './components/ErrorState/ErrorState';
 export {
@@ -19,4 +20,5 @@ export {
   type ImagePromptProps,
   type ImagePromptState,
 } from './components/WebViewFrame/ImagePrompt';
+export { Switch, type SwitchProps } from './components/Switch/Switch';
 export { WebViewFrame, type WebViewFrameProps } from './components/WebViewFrame/WebViewFrame';

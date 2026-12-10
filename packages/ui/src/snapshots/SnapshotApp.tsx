@@ -8,6 +8,7 @@ import { FeedItem } from '../components/FeedItem/FeedItem';
 import { NavSidebar } from '../components/NavSidebar/NavSidebar';
 import { NavTabs } from '../components/NavTabs/NavTabs';
 import { SourceRow } from '../components/SourceRow/SourceRow';
+import { Switch } from '../components/Switch/Switch';
 import { WebViewFrame, type WebViewFrameProps } from '../components/WebViewFrame/WebViewFrame';
 import { applyMode, readMode } from '../tokens/mode';
 import {
@@ -64,10 +65,12 @@ const frame = (over: Partial<WebViewFrameProps> & { children: ReactNode }): WebV
   ...over,
 });
 
-const prompt = (state: 'prompting' | 'loaded' | 'hidden' | 'notice') => ({
+const prompt = (state: 'prompting' | 'loaded' | 'always' | 'hidden' | 'notice') => ({
   state,
+  sender: 'Platformer',
   onLoadImages: noop,
   onAlwaysForSender: noop,
+  onStop: noop,
 });
 
 const pages: Record<string, { title: string; body: () => ReactNode }> = {
@@ -142,6 +145,16 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             })}
           />
         </Section>
+        <Section label="Newsletter, sender set to always load images">
+          <WebViewFrame
+            {...frame({
+              kind: 'newsletter',
+              host: 'Platformer · newsletter',
+              imagePrompt: prompt('always'),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
+            })}
+          />
+        </Section>
         <Section label="Page that failed to load">
           <WebViewFrame
             {...frame({
@@ -183,6 +196,30 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
       <>
         <Section label="Bottom tabs (phone)">
           <NavTabs active="feed" onChange={noop} label="Main, tabs" />
+        </Section>
+        <Section label="Bottom tabs with a count on Settings (phone)">
+          <NavTabs
+            active="settings"
+            onChange={noop}
+            label="Main, tabs with a count"
+            badges={{ settings: 92 }}
+            badgeLabel={(_p, n) => `${n} senders waiting`}
+          />
+        </Section>
+        <Section label="Sidebar with a count on Settings (desktop)">
+          <NavSidebar
+            active="feed"
+            onChange={noop}
+            label="Main, sidebar with a count"
+            badges={{ settings: 120 }}
+            badgeLabel={(_p, n) => `${n} senders waiting`}
+          />
+        </Section>
+        <Section label="Switch, off and on">
+          <div className="nr-snap__padded">
+            <Switch checked={false} onChange={noop} label="Always load images" />
+            <Switch checked onChange={noop} label="Always load images" />
+          </div>
         </Section>
         <Section label="Sidebar with source filter (desktop)">
           <NavSidebar active="sources" onChange={noop} label="Main, sidebar">

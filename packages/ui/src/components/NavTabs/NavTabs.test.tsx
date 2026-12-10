@@ -26,4 +26,21 @@ describe('NavTabs', () => {
     render(<NavTabs active="feed" onChange={() => {}} label="Other" />);
     expect(screen.getByRole('navigation', { name: 'Other' })).toBeInTheDocument();
   });
+
+  it('shows a count on a place and adds it to the accessible name', () => {
+    const { rerender } = render(
+      <NavTabs
+        active="feed"
+        onChange={() => {}}
+        badges={{ settings: 120 }}
+        badgeLabel={(_place, n) => `${n} senders waiting`}
+      />,
+    );
+    const settings = screen.getByRole('button', { name: 'Settings, 120 senders waiting' });
+    expect(settings).toHaveTextContent('99+');
+    rerender(<NavTabs active="feed" onChange={() => {}} badges={{ settings: 3 }} />);
+    expect(screen.getByRole('button', { name: 'Settings, 3 new' })).toHaveTextContent('3');
+    rerender(<NavTabs active="feed" onChange={() => {}} badges={{ settings: 0 }} />);
+    expect(screen.getByRole('button', { name: 'Settings' })).not.toHaveAttribute('aria-label');
+  });
 });
