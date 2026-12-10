@@ -409,6 +409,11 @@ body,
   min-height: 0;
 }
 
+/* Visual QA (spec 029): messages in the frame sit on the frame's padding, as in the mockups. */
+.nr-article__message {
+  padding: var(--nr-space-4);
+}
+
 /* Newsletter frame */
 .nr-letter {
   display: flex;

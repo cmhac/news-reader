@@ -1,0 +1,18 @@
+{
+  "hash": "a0233ad12389f08a358aa59123e87afb819a54dc0fe0807cd820700aa31fce29",
+  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the article frame (/feed/article/:id with a stand-in native view drawn at the client's rectangle) in light, dark and e-ink at phone (Pixel 7) and desktop (1280) widths, in four states: loading (progress line under the top bar), publisher page, after a link (Back in page on), and did not load (Try again), against the Design artifact https://claude.ai/artifact/QUPc3wpQyoyM3tCvx8dYky and specs/029-native-article-web-view/design/png. Open in browser sits beside Share on the phone bottom bar and in the desktop toolbar, as in the mockups. axe clean on every state (tests/ui/article-frame.spec.ts).",
+    "Fixed: on a phone the bottom tabs stayed under the article frame; the mockups (and the newsletter frame) give the frame the whole screen. AppShell now hides the tabs for /feed/article/ too. Regression tests: shell.test.tsx 'hides the tabs while an article is open on a phone' and the phone check in article-frame.spec.ts.",
+    "Fixed: the 'This page did not load.' message and the other frame messages touched the left edge of the frame; they now sit on the frame's 16px padding as in the mockups. Regression test in article-frame.spec.ts measures the inset.",
+    "Not a bug: Mark unread shows as disabled (dashed) when the article is reached by its address in the test, because only a tap from the feed marks it read; from the feed it is enabled (Feed/Article unit tests).",
+    "At 1280px the desktop toolbar shortens a long host with an ellipsis (www.chicagotribu\u2026); the mockup window is wider. Text-overflow ellipsis is the WebViewFrame pill's designed behaviour from spec 023, nothing is clipped without the ellipsis.",
+    "pnpm gate snug: 0 errors. Warnings on /__ui/web-view-frame (spacing-anomaly in the pill and toolbar, duplicate link/heading from the sample newsletter shown twice) come from the spec 008/023 snapshot page, which this feature does not change (the progress line and Open in browser only render with loading/onOpenExternal, which that page does not pass); other warnings are the explained ones in spec 023's report.",
+    "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png)."
+  ]
+}

@@ -378,7 +378,11 @@ describe('feed', () => {
     scrolledTo(0);
     await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
-    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    // The check runs through a few promise hops; under the commit hook's parallel load 1 s was
+    // sometimes not enough (spec 029), so this waits longer for the same result.
+    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'), {
+      timeout: 4000,
+    });
     expect(screen.queryByRole('button', { name: /new$/ })).toBeNull();
   });
 

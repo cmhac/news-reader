@@ -185,7 +185,7 @@ export function Article({ id, api, entry, wide, bridge, onBack, onMarkRead }: Ar
         onOpenExternal={bridge ? () => void bridge.openExternal(current) : undefined}
       >
         <div ref={slot} className="nr-article__slot" data-testid="article-slot">
-          {content}
+          {content ? <div className="nr-article__message">{content}</div> : null}
         </div>
       </WebViewFrame>
     </section>

@@ -15,8 +15,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const active = placeOf(pathname);
   const go = (place: Place) => navigate(`/${place}`);
-  // On a phone the newsletter frame takes the whole screen.
-  const letterOpen = pathname.startsWith('/feed/letter/');
+  // On a phone the newsletter and article frames take the whole screen.
+  const frameOpen = /^\/feed\/(letter|article)\//.test(pathname);
   return (
     <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>
       {wide ? (
@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
       <div className="nr-app__main">
         {children}
-        {wide || letterOpen ? null : <NavTabs active={active} onChange={go} />}
+        {wide || frameOpen ? null : <NavTabs active={active} onChange={go} />}
       </div>
     </div>
   );
