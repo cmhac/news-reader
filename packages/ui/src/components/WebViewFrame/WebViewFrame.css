@@ -84,6 +84,31 @@
   flex: 1;
 }
 
+/* A short accent segment slides along the line; reduced motion keeps it still. */
+.nr-frame__progress {
+  height: var(--nr-bar-width);
+  background:
+    linear-gradient(var(--nr-color-accent), var(--nr-color-accent)) no-repeat,
+    var(--nr-color-line);
+  background-size: 38% 100%;
+  animation: nr-frame-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes nr-frame-progress {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-frame__progress {
+    animation: none;
+  }
+}
+
 .nr-frame__content {
   flex: 1;
   min-width: 0;

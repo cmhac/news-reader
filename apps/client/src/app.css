@@ -385,6 +385,30 @@ body,
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
 }
 
+/* Article frame (spec 029): the native web view is laid over the slot. */
+.nr-article {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nr-article .nr-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.nr-article .nr-frame__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nr-article__slot {
+  flex: 1;
+  min-height: 0;
+}
+
 /* Newsletter frame */
 .nr-letter {
   display: flex;

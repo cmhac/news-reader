@@ -34,6 +34,11 @@ export const Share = () => (
     <path d="M12 4v11M7 9l5-5 5 5M5 14v6h14v-6" />
   </Svg>
 );
+export const External = () => (
+  <Svg>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
+  </Svg>
+);
 export const Lock = () => (
   <Svg>
     <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z" />
