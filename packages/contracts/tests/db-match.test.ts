@@ -1,6 +1,6 @@
 // Checks that every contract schema with an `x-db.table` matches its Supabase table: each schema
 // property is a column, each required property is a column the database fills or demands, and
-// nullability agrees. Run with `pnpm --filter @news-reader/contracts test:db` against the local stack.
+// nullability agrees. In the other direction, every public table has a schema. Run with `pnpm --filter @news-reader/contracts test:db` against the local stack.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +47,17 @@ afterAll(async () => {
 describe('contract schemas match Supabase tables', () => {
   it('finds the table-backed schemas', () => {
     expect(schemas.length).toBeGreaterThanOrEqual(21);
+  });
+
+  // A migration must not add a table the contract does not describe (spec 021, FR-012).
+  it('every public table has a contract schema', async () => {
+    const { rows } = await client.query<{ table_name: string }>(
+      `select table_name from information_schema.tables
+       where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name`,
+    );
+    const described = new Set(schemas.map((s) => s.schema['x-db']!.table));
+    const missing = rows.map((r) => r.table_name).filter((t) => !described.has(t));
+    expect(missing, 'public tables with no contract schema (add one with x-db.table)').toEqual([]);
   });
 
   for (const { file, schema } of schemas) {

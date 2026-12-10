@@ -33,8 +33,8 @@ export function ciCommand(command: string, base: string): string {
       `pnpm gate contracts --check --base ${shellWord(base)}`,
     )
     .replace(
-      /pnpm gate contract-guard --(?:staged|all)\b/,
-      `pnpm gate contract-guard --base ${shellWord(base)}`,
+      /pnpm gate migration-tests --base \S+/,
+      `pnpm gate migration-tests --base ${shellWord(base)}`,
     );
 }
 const shellWord = (s: string) => (/^[\w./@:^~-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);

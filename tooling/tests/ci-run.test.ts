@@ -104,11 +104,11 @@ describe('ciCommand', () => {
     expect(ciCommand('pnpm gate contracts --check --base origin/main', 'origin/main')).toBe(
       'pnpm gate contracts --check --base origin/main',
     );
-    expect(ciCommand('pnpm gate contract-guard --all', 'origin/main')).toBe(
-      'pnpm gate contract-guard --base origin/main',
+    expect(ciCommand('pnpm gate migration-tests --base origin/main', 'origin/develop')).toBe(
+      'pnpm gate migration-tests --base origin/develop',
     );
-    expect(ciCommand('pnpm gate contract-guard --staged', 'origin/main')).toBe(
-      'pnpm gate contract-guard --base origin/main',
+    expect(ciCommand('pnpm gate migration-tests --base origin/main', "a b'c")).toBe(
+      "pnpm gate migration-tests --base 'a b'\\''c'",
     );
   });
 });

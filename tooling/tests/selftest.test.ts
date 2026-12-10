@@ -75,7 +75,7 @@ describe('the broken-change examples of the spec', () => {
       'force-push to main',
       'stale generated contract file',
       'breaking schema edit without a version bump',
-      'contract edit from another feature',
+      'migration without a database test',
     ]);
   });
 

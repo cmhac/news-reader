@@ -17,14 +17,14 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `pnpm install` ran, Lefthook hooks are installed (`.git/hooks/pre-commit`, `pre-push`), and `pnpm gate selftest` and `pnpm check:tooling` pass on the branch before any change
+- [X] T001 Confirm `pnpm install` ran, Lefthook hooks are installed (`.git/hooks/pre-commit`, `pre-push`), and `pnpm gate selftest` and `pnpm check:tooling` pass on the branch before any change
 
 ---
 
 ## Phase 2: Foundational (shared path list)
 
-- [ ] T002 [P] Write failing tests for `CONTRACT_PATHS` and `contractFiles()` (each path in data-model.md "Contract path" matches; unrelated paths and look-alikes such as `packages/contracts-extra/` or `supabase/config.jsonc` do not; order kept, duplicates dropped) in tooling/tests/contract-paths.test.ts
-- [ ] T003 Implement `CONTRACT_PATHS` and `contractFiles(files)` per data-model.md "Contract path" in tooling/src/contract-paths.ts
+- [X] T002 [P] Write failing tests for `CONTRACT_PATHS` and `contractFiles()` (each path in data-model.md "Contract path" matches; unrelated paths and look-alikes such as `packages/contracts-extra/` or `supabase/config.jsonc` do not; order kept, duplicates dropped) in tooling/tests/contract-paths.test.ts
+- [X] T003 Implement `CONTRACT_PATHS` and `contractFiles(files)` per data-model.md "Contract path" in tooling/src/contract-paths.ts
 
 **Checkpoint**: one definition of the contract paths exists for the new checks.
 
@@ -38,21 +38,21 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 ### Tests (write first, see them fail)
 
-- [ ] T004 [P] [US4] Write failing tests for the `migration-tests` gate per contracts/gates.md and data-model.md "Migration change": no migration changed passes; migration plus a `supabase/tests/` change passes; migration alone fails with exit 1 naming each migration and the four-part message; missing `--base` or an unknown flag exits 2, in tooling/tests/migration-tests.test.ts
-- [ ] T005 [P] [US4] Write failing tests in tooling/tests/ci-run.test.ts: `ciCommand('pnpm gate migration-tests --base origin/main', BASE)` uses BASE; a contract-guard command is no longer rewritten
-- [ ] T006 [P] [US4] Write failing tests in tooling/tests/ci-summary.test.ts: with `--base` and changed contract files the output contains "This pull request changes the data contract" and each file; with `--base` and no contract file, or without `--base`, it does not; the exit code is unchanged by the notice
-- [ ] T007 [P] [US4] Add the failing-direction test "every public table has a contract schema" per data-model.md "Table-backed schema" to packages/contracts/tests/db-match.test.ts (catalogue query on `information_schema.tables`, `table_schema = 'public'`, `table_type = 'BASE TABLE'`)
-- [ ] T008 [P] [US4] Write a failing self-test expectation for a case named "migration without a database test" in tooling/tests/selftest.test.ts
+- [X] T004 [P] [US4] Write failing tests for the `migration-tests` gate per contracts/gates.md and data-model.md "Migration change": no migration changed passes; migration plus a `supabase/tests/` change passes; migration alone fails with exit 1 naming each migration and the four-part message; missing `--base` or an unknown flag exits 2, in tooling/tests/migration-tests.test.ts
+- [X] T005 [P] [US4] Write failing tests in tooling/tests/ci-run.test.ts: `ciCommand('pnpm gate migration-tests --base origin/main', BASE)` uses BASE; a contract-guard command is no longer rewritten
+- [X] T006 [P] [US4] Write failing tests in tooling/tests/ci-summary.test.ts: with `--base` and changed contract files the output contains "This pull request changes the data contract" and each file; with `--base` and no contract file, or without `--base`, it does not; the exit code is unchanged by the notice
+- [X] T007 [P] [US4] Add the failing-direction test "every public table has a contract schema" per data-model.md "Table-backed schema" to packages/contracts/tests/db-match.test.ts (catalogue query on `information_schema.tables`, `table_schema = 'public'`, `table_type = 'BASE TABLE'`)
+- [X] T008 [P] [US4] Write a failing self-test expectation for a case named "migration without a database test" in tooling/tests/selftest.test.ts
 
 ### Implementation
 
-- [ ] T009 [US4] Implement the gate in tooling/src/migration-tests.ts (uses `changedSince` and `formatFailure`; dependencies injectable for tests) and register `'migration-tests'` in tooling/src/gate.ts
-- [ ] T010 [US4] Add the `migration-tests` base rewrite to `ciCommand` in tooling/src/ci-run.ts
-- [ ] T011 [US4] Add `--base` and the contract notice to tooling/src/ci-summary.ts using `contractFiles` from tooling/src/contract-paths.ts (changed-files dependency injectable)
-- [ ] T012 [US4] Add the "migration without a database test" case to tooling/src/selftest.ts
-- [ ] T013 [US4] Add the pre-push job from contracts/gates.md before `database` in tooling/lefthook.template.yml, then run `pnpm gate lefthook --write` (lefthook.yml) and `pnpm gate ci-filters --check`
-- [ ] T014 [US4] In .github/workflows/ci.yml, give the `ci-summary` job's checkout `fetch-depth: 0` and pass `--base "$BASE"` to `pnpm gate ci-summary`; check tooling/tests/workflow-rules.test.ts still passes
-- [ ] T015 [US4] Run the database job locally (`supabase db reset --local && supabase test db && pnpm --filter @news-reader/contracts test:db`) and confirm the new table test passes on the current migrations
+- [X] T009 [US4] Implement the gate in tooling/src/migration-tests.ts (uses `changedSince` and `formatFailure`; dependencies injectable for tests) and register `'migration-tests'` in tooling/src/gate.ts
+- [X] T010 [US4] Add the `migration-tests` base rewrite to `ciCommand` in tooling/src/ci-run.ts
+- [X] T011 [US4] Add `--base` and the contract notice to tooling/src/ci-summary.ts using `contractFiles` from tooling/src/contract-paths.ts (changed-files dependency injectable)
+- [X] T012 [US4] Add the "migration without a database test" case to tooling/src/selftest.ts
+- [X] T013 [US4] Add the pre-push job from contracts/gates.md before `database` in tooling/lefthook.template.yml, then run `pnpm gate lefthook --write` (lefthook.yml) and `pnpm gate ci-filters --check`
+- [X] T014 [US4] In .github/workflows/ci.yml, give the `ci-summary` job's checkout `fetch-depth: 0` and pass `--base "$BASE"` to `pnpm gate ci-summary`; check tooling/tests/workflow-rules.test.ts still passes
+- [X] T015 [US4] Run the database job locally (`supabase db reset --local && supabase test db && pnpm --filter @news-reader/contracts test:db`) and confirm the new table test passes on the current migrations
 
 **Checkpoint**: every new check works; the old guard still exists.
 
@@ -64,11 +64,11 @@ description: "Task list for spec 021 contract changes in any pull request"
 
 **Independent Test**: quickstart steps 1, 2 and 3.
 
-- [ ] T016 [US1] Delete tooling/src/contract-guard.ts and tooling/tests/contract-guard.test.ts; remove `'contract-guard'` from tooling/src/gate.ts; remove the guard rewrite from tooling/src/ci-run.ts and its lines in tooling/tests/ci-run.test.ts
-- [ ] T017 [US1] Remove the "contract edit from another feature" case and the `guardMain` import from tooling/src/selftest.ts and its name from tooling/tests/selftest.test.ts
-- [ ] T018 [US1] Remove the "contract guard" pre-commit job from tooling/lefthook.template.yml and regenerate lefthook.yml with `pnpm gate lefthook --write`
-- [ ] T019 [US1] Replace the `contract-guard` row with a `migration-tests --base REF` row in tooling/README.md, and mention the CI summary contract notice in the `ci-summary` row
-- [ ] T020 [US1] Run `pnpm check:tooling` and `pnpm gate selftest`; confirm the tooling coverage floor in tooling/coverage-floors.json is not lowered (FR-011)
+- [X] T016 [US1] Delete tooling/src/contract-guard.ts and tooling/tests/contract-guard.test.ts; remove `'contract-guard'` from tooling/src/gate.ts; remove the guard rewrite from tooling/src/ci-run.ts and its lines in tooling/tests/ci-run.test.ts
+- [X] T017 [US1] Remove the "contract edit from another feature" case and the `guardMain` import from tooling/src/selftest.ts and its name from tooling/tests/selftest.test.ts
+- [X] T018 [US1] Remove the "contract guard" pre-commit job from tooling/lefthook.template.yml and regenerate lefthook.yml with `pnpm gate lefthook --write`
+- [X] T019 [US1] Replace the `contract-guard` row with a `migration-tests --base REF` row in tooling/README.md, and mention the CI summary contract notice in the `ci-summary` row
+- [X] T020 [US1] Run `pnpm check:tooling` and `pnpm gate selftest`; confirm the tooling coverage floor in tooling/coverage-floors.json is not lowered (FR-011)
 
 **Checkpoint**: contract files can be committed from any branch; `pnpm gate contracts` still enforces versions.
 
