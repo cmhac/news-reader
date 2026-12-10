@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 10, 2026, under Chris's delegation of UI-phase Spec Kit work (Dec 9, 10:03 PM ET: "I'll let you coordinator do all of the speckit work yourself")
 
 **UI impact**: significant
 
