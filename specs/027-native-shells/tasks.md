@@ -74,15 +74,15 @@ description: "Tasks for spec 027 native shells"
 
 ## Phase 6: User Story 4 - Later specs can start at once (P2)
 
-- [ ] T027 [US4] Record measured Android, desktop and iOS job times from the PR 40 runs against phase 0, with implied monthly iOS cost, in specs/027-native-shells/results.md
+- [x] T027 [US4] Record measured Android, desktop and iOS job times from the PR 40 runs against phase 0, with implied monthly iOS cost, in specs/027-native-shells/results.md
 - [x] T028 [US4] Add the native commands, Node 24 note and the `ios` label policy to CLAUDE.md, and update the ci.yml header comment
-- [ ] T029 [US4] Verify specs/027-native-shells/quickstart.md commands as written in this thread (Android build, desktop smoke) and fix any drift
+- [x] T029 [US4] Verify specs/027-native-shells/quickstart.md commands as written in this thread (Android build, desktop smoke) and fix any drift
 
 ## Phase 7: Polish & cross-cutting
 
 - [x] T030 Run the visual-qa skill on the changed screens (landing, sign-in, privacy, feed frame) in light, dark and e-ink, plus the native screenshots; write and fill specs/027-native-shells/visual-qa/report.json
-- [ ] T031 Record UI clips (`pnpm record:ui`), publish them as an artifact, comment the link on PR 40, run `pnpm record:link`, and send the link to the coordinator
-- [ ] T032 Run lint, typecheck, tests and the tooling checks for the changed packages
+- [x] T031 Record UI clips (`pnpm record:ui`), publish them as an artifact, comment the link on PR 40, run `pnpm record:link`, and send the link to the coordinator
+- [x] T032 Run lint, typecheck, tests and the tooling checks for the changed packages
 
 ## Dependencies & Execution Order
 
