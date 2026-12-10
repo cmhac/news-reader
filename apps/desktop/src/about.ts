@@ -23,10 +23,10 @@ export interface AboutElectron {
     setAboutPanelOptions: (o: Record<string, string>) => void;
   };
   Menu: {
-    getApplicationMenu: () => { items: MenuItemLike[] } | null;
+    getApplicationMenu: () => { items: MenuItemLike[]; append: (item: unknown) => void } | null;
     setApplicationMenu: (menu: unknown) => void;
   };
-  MenuItem: new (o: { label: string; click: () => void }) => unknown;
+  MenuItem: new (o: Record<string, unknown>) => unknown;
   dialog: { showMessageBox: (o: Record<string, unknown>) => Promise<unknown> };
 }
 
@@ -75,20 +75,21 @@ export async function installAbout(
     return;
   }
   const menu = Menu.getApplicationMenu();
-  const help = menu?.items.find((i) => i.role === 'help')?.submenu;
-  if (!menu || !help) return;
-  help.append(
-    new MenuItem({
-      label: `About ${NAME}`,
-      click: () =>
-        void dialog.showMessageBox({
-          type: 'info',
-          title: `About ${NAME}`,
-          message: NAME,
-          detail: aboutText(meta).split('\n').slice(1).join('\n'),
-          buttons: ['OK'],
-        }),
-    }),
-  );
+  if (!menu) return;
+  const about = {
+    label: `About ${NAME}`,
+    click: () =>
+      void dialog.showMessageBox({
+        type: 'info',
+        title: `About ${NAME}`,
+        message: NAME,
+        detail: aboutText(meta).split('\n').slice(1).join('\n'),
+        buttons: ['OK'],
+      }),
+  };
+  // A packaged build's default menu has no Help menu, so add one when it is missing.
+  const help = menu.items.find((i) => i.role === 'help')?.submenu;
+  if (help) help.append(new MenuItem(about));
+  else menu.append(new MenuItem({ label: 'Help', role: 'help', submenu: [about] }));
   Menu.setApplicationMenu(menu);
 }

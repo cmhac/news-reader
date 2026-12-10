@@ -9,7 +9,9 @@ function fakeElectron(opts: { help?: boolean; menu?: boolean } = {}) {
   const helpSubmenu = {
     append: (item: { label: string; click: () => void }) => appended.push(item),
   };
+  const added: Record<string, unknown>[] = [];
   const menu = {
+    append: (item: Record<string, unknown>) => added.push(item),
     items: [
       { role: 'filemenu', submenu: { append: vi.fn() } },
       ...(opts.help === false ? [] : [{ role: 'help', submenu: helpSubmenu }]),
@@ -27,16 +29,13 @@ function fakeElectron(opts: { help?: boolean; menu?: boolean } = {}) {
       setApplicationMenu: vi.fn(),
     },
     MenuItem: class {
-      label: string;
-      click: () => void;
-      constructor(o: { label: string; click: () => void }) {
-        this.label = o.label;
-        this.click = o.click;
+      constructor(o: Record<string, unknown>) {
+        Object.assign(this, o);
       }
     },
     dialog: { showMessageBox: vi.fn(async () => ({ response: 0 })) },
   };
-  return { e: e as unknown as AboutElectron, raw: e, appended };
+  return { e: e as unknown as AboutElectron, raw: e, appended, added };
 }
 
 describe('buildMetadata', () => {
@@ -98,12 +97,23 @@ describe('installAbout', () => {
     });
   });
 
-  it('leaves the menu alone when there is no menu or no Help menu', async () => {
+  it('leaves things alone when there is no menu', async () => {
     const none = fakeElectron({ menu: false });
     await installAbout(none.e, 'linux', () => '{}');
     expect(none.raw.Menu.setApplicationMenu).not.toHaveBeenCalled();
-    const noHelp = fakeElectron({ help: false });
-    await installAbout(noHelp.e, 'linux', () => '{}');
-    expect(noHelp.raw.Menu.setApplicationMenu).not.toHaveBeenCalled();
+  });
+
+  it('adds a Help menu with About when the menu has none (packaged builds)', async () => {
+    const { e, raw, added } = fakeElectron({ help: false });
+    await installAbout(e, 'win32', () => '{}');
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ label: 'Help', role: 'help' });
+    const sub = added[0]?.submenu as { label: string; click: () => void }[];
+    expect(sub[0]?.label).toBe('About News reader');
+    sub[0]?.click();
+    expect(raw.dialog.showMessageBox).toHaveBeenCalledWith(
+      expect.objectContaining({ detail: 'Version 1.2.3\nCommit unknown' }),
+    );
+    expect(raw.Menu.setApplicationMenu).toHaveBeenCalled();
   });
 });
