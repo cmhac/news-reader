@@ -10,15 +10,12 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
-import httpx
-
 from . import ops
 from .catalogue import Catalogue, CatalogueError, ConfigError
-from .fetch import make_client
+from .directory import BlueskyDirectory, Directory
 from .ops import OpResult, OpsError
 from .postgrest import PostgrestCatalogue
 from .seed import (
-    DEFAULT_INTERVAL,
     SEED_PATH,
     SeedError,
     apply_import,
@@ -28,38 +25,41 @@ from .seed import (
     summarize,
     verify_seed,
 )
-from .validate import validate_feed
 
 OK, FAILED, USAGE = 0, 1, 2
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="source-admin", description="Manage the news source catalogue."
+        prog="source-admin",
+        description="Manage the news sources and the Bluesky accounts the news feed reads.",
     )
     sub = p.add_subparsers(dest="command", required=True)
 
-    v = sub.add_parser("validate", help="check a candidate feed URL (writes nothing)")
-    v.add_argument("url")
-    v.add_argument("--kind", choices=["rss", "atom", "sitemap"])
-    v.add_argument("--json", action="store_true")
+    acc = sub.add_parser("account", help="add, list, pause, resume, remove or check accounts")
+    asub = acc.add_subparsers(dest="account_command", required=True)
+    add = asub.add_parser("add", help="add an account, creating its source when it is new")
+    add.add_argument("handle")
+    add.add_argument("--source", required=True, metavar="SLUG")
+    add.add_argument("--name")
+    add.add_argument("--domain")
+    add.add_argument("--homepage", metavar="URL")
+    add.add_argument("--paywalled", action="store_true")
+    add.add_argument("--yes", action="store_true", help="add an account that has no proof")
+    al = asub.add_parser("list")
+    al.add_argument("--source", metavar="SLUG")
+    al.add_argument("--json", action="store_true")
+    for name in ("pause", "resume", "remove"):
+        asub.add_parser(name).add_argument("handle")
+    chk = asub.add_parser("check", help="ask Bluesky where the handles point now")
+    chk.add_argument("handle", nargs="?")
+    chk.add_argument("--fix", action="store_true")
 
-    a = sub.add_parser("add", help="add a source with its feeds")
-    a.add_argument("--slug", required=True)
-    a.add_argument("--name", required=True)
-    a.add_argument("--homepage", required=True)
-    a.add_argument("--domain", required=True)
-    a.add_argument("--paywalled", action="store_true")
-    a.add_argument("--feed", action="append", default=[], metavar="KIND=URL")
-    a.add_argument("--skip-validate", action="store_true")
-    a.add_argument("--interval", type=int, default=DEFAULT_INTERVAL, metavar="SECONDS")
-
-    ls = sub.add_parser("list", help="list sources, or failing feeds")
-    ls.add_argument("--failing", action="store_true")
+    ls = sub.add_parser("list", help="list sources")
     ls.add_argument("--inactive", action="store_true")
     ls.add_argument("--json", action="store_true")
 
-    i = sub.add_parser("inspect", help="show a source and its feeds' health")
+    i = sub.add_parser("inspect", help="show a source and its accounts' health")
     i.add_argument("slug")
     i.add_argument("--json", action="store_true")
 
@@ -71,28 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--paywalled", action=argparse.BooleanOptionalAction, default=None)
 
     for name in ("pause", "resume"):
-        x = sub.add_parser(name, help=f"{name} a source or one feed")
-        x.add_argument("slug")
-        x.add_argument("--feed", metavar="URL")
+        sub.add_parser(name, help=f"{name} a source").add_argument("slug")
 
-    f = sub.add_parser("feed", help="add, replace or remove one feed")
-    fsub = f.add_subparsers(dest="feed_command", required=True)
-    fa = fsub.add_parser("add")
-    fa.add_argument("slug")
-    fa.add_argument("feed", metavar="KIND=URL")
-    fa.add_argument("--skip-validate", action="store_true")
-    fa.add_argument("--interval", type=int, default=DEFAULT_INTERVAL, metavar="SECONDS")
-    fr = fsub.add_parser("replace")
-    fr.add_argument("slug")
-    fr.add_argument("old_url")
-    fr.add_argument("feed", metavar="KIND=URL")
-    fr.add_argument("--skip-validate", action="store_true")
-    fr.add_argument("--interval", type=int, metavar="SECONDS")
-    frm = fsub.add_parser("remove")
-    frm.add_argument("slug")
-    frm.add_argument("url")
-
-    r = sub.add_parser("remove", help="delete a source, its feeds and its items")
+    r = sub.add_parser("remove", help="delete a source, its accounts, items and posts")
     r.add_argument("slug")
     r.add_argument("--confirm-slug")
 
@@ -120,12 +101,17 @@ def _table(rows: list[dict[str, Any]]) -> str:
     return "\n".join([line(cols), *(line(r) for r in cells)])
 
 
+def _ask(question: str) -> bool:  # pragma: no cover - needs a terminal
+    return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
     catalogue: Catalogue | None = None,
-    client_factory: Callable[[], httpx.Client] = make_client,
+    directory_factory: Callable[[], Directory] = BlueskyDirectory,
     today: Callable[[], dt.date] = dt.date.today,
+    confirm: Callable[[str], bool] = _ask,
     out: TextIO | None = None,
     err: TextIO | None = None,
 ) -> int:
@@ -138,13 +124,13 @@ def main(
     def show(result: OpResult) -> int:
         for m in result.messages:
             say(m)
-        return OK
+        return FAILED if result.problems else OK
 
     def catalogue_or_env() -> Catalogue:
         return catalogue if catalogue is not None else PostgrestCatalogue.from_env()
 
     try:
-        return _run(args, say, show, catalogue_or_env, client_factory, today)
+        return _run(args, say, show, catalogue_or_env, directory_factory, today, confirm)
     except ConfigError as exc:
         print(f"configuration error: {exc}", file=err)
         return USAGE
@@ -160,35 +146,18 @@ def _run(
     say: Callable[[str], None],
     show: Callable[[OpResult], int],
     get_catalogue: Callable[[], Catalogue],
-    client_factory: Callable[[], httpx.Client],
+    directory_factory: Callable[[], Directory],
     today: Callable[[], dt.date],
+    confirm: Callable[[str], bool],
 ) -> int:
     cmd = args.command
-    if cmd == "validate":
-        report = validate_feed(client_factory(), args.url, args.kind)
-        say(json.dumps(report.to_dict(), indent=2) if args.json else report.render())
-        return OK if report.ok else FAILED
     if cmd == "seed":
-        return _seed(args, say, get_catalogue, client_factory, today)
+        return _seed(args, say, get_catalogue, directory_factory, today)
     cat = get_catalogue()
-    if cmd == "add":
-        feeds = [ops.parse_feed_arg(x) for x in args.feed]
-        client = None if args.skip_validate else client_factory()
-        return show(
-            ops.add_source(
-                cat,
-                client,
-                slug=args.slug,
-                name=args.name,
-                homepage=args.homepage,
-                domain=args.domain,
-                paywalled=args.paywalled,
-                feeds=feeds,
-                interval=args.interval,
-            )
-        )
+    if cmd == "account":
+        return _account(args, say, show, cat, directory_factory, confirm)
     if cmd == "list":
-        rows = ops.list_sources(cat, failing=args.failing, inactive=args.inactive)
+        rows = ops.list_sources(cat, inactive=args.inactive)
         say(json.dumps(rows, indent=2) if args.json else _table(rows))
         return OK
     if cmd == "inspect":
@@ -196,9 +165,9 @@ def _run(
         if args.json:
             say(json.dumps(info, indent=2))
         else:
-            feeds = info.pop("feeds")
+            accounts = info.pop("accounts")
             say("\n".join(f"{k}: {v}" for k, v in info.items()))
-            say(_table(feeds))
+            say(_table(accounts))
         return OK
     if cmd == "edit":
         return show(
@@ -212,41 +181,57 @@ def _run(
             )
         )
     if cmd in ("pause", "resume"):
-        return show(ops.set_active(cat, args.slug, cmd == "resume", args.feed))
-    if cmd == "feed":
-        return _feed(args, show, cat, client_factory)
+        return show(ops.set_active(cat, args.slug, cmd == "resume"))
     return show(ops.remove_source(cat, args.slug, args.confirm_slug))
 
 
-def _feed(
+def _account(
     args: argparse.Namespace,
+    say: Callable[[str], None],
     show: Callable[[OpResult], int],
     cat: Catalogue,
-    client_factory: Callable[[], httpx.Client],
+    directory_factory: Callable[[], Directory],
+    confirm: Callable[[str], bool],
 ) -> int:
-    sub = args.feed_command
-    if sub == "remove":
-        return show(ops.feed_remove(cat, args.slug, args.url))
-    kind, url = ops.parse_feed_arg(args.feed)
-    client = None if args.skip_validate else client_factory()
+    sub = args.account_command
     if sub == "add":
-        return show(ops.feed_add(cat, client, args.slug, kind, url, args.interval))
-    return show(ops.feed_replace(cat, client, args.slug, args.old_url, kind, url, args.interval))
+        return show(
+            ops.account_add(
+                cat,
+                directory_factory(),
+                args.handle,
+                args.source,
+                name=args.name,
+                domain=args.domain,
+                homepage=args.homepage,
+                paywalled=args.paywalled,
+                confirm=(lambda _: True) if args.yes else confirm,
+            )
+        )
+    if sub == "list":
+        rows = ops.account_list(cat, args.source)
+        say(json.dumps(rows, indent=2) if args.json else _table(rows))
+        return OK
+    if sub in ("pause", "resume"):
+        return show(ops.account_set_active(cat, args.handle, sub == "resume"))
+    if sub == "remove":
+        return show(ops.account_remove(cat, args.handle))
+    return show(ops.account_check(cat, directory_factory(), args.handle, fix=args.fix))
 
 
 def _seed(
     args: argparse.Namespace,
     say: Callable[[str], None],
     get_catalogue: Callable[[], Catalogue],
-    client_factory: Callable[[], httpx.Client],
+    directory_factory: Callable[[], Directory],
     today: Callable[[], dt.date],
 ) -> int:
     sub = args.seed_command
     if sub == "import":
         seed = load_seed(args.file)
         if args.offline:
-            feeds = sum(len(s.feeds) for s in seed.sources)
-            say(f"{args.file} is valid: {len(seed.sources)} sources, {feeds} feeds")
+            accounts = sum(len(s.accounts) for s in seed.sources)
+            say(f"{args.file} is valid: {len(seed.sources)} sources, {accounts} accounts")
             return OK
         say(summarize(apply_import(seed, get_catalogue(), dry_run=args.dry_run)))
         return OK
@@ -256,12 +241,10 @@ def _seed(
         say(f"wrote {args.file}")
         return OK
     seed = load_seed(args.file)
-    client = client_factory()
-    updated, results = verify_seed(seed, lambda k, u: validate_feed(client, u, k), today())
+    updated, results = verify_seed(seed, directory_factory(), today())
     for r in results:
-        mark = "changed" if r.before != r.after else "same   "
-        say(f"{mark}  {r.slug}  {r.url}  {r.before} -> {r.after}  ({r.detail})")
+        say(f"{'ok     ' if r.ok else 'problem'}  {r.slug}  {r.handle}  ({r.detail})")
     if args.write:
         args.file.write_text(dump_seed(updated), encoding="utf-8")
         say(f"wrote {args.file}")
-    return OK
+    return OK if all(r.ok for r in results) else FAILED

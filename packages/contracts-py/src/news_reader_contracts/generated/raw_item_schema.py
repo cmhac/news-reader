@@ -7,22 +7,20 @@ from typing import Annotated
 
 from pydantic import Field, RootModel
 
-from . import raw_item_bluesky_schema, raw_item_news_schema, raw_item_newsletter_schema
+from . import raw_item_bluesky_schema, raw_item_newsletter_schema
 
 
 class RawItem(
     RootModel[
-        raw_item_news_schema.RawItemNews
-        | raw_item_newsletter_schema.RawItemNewsletter
+        raw_item_newsletter_schema.RawItemNewsletter
         | raw_item_bluesky_schema.RawItemBluesky
     ]
 ):
     root: Annotated[
-        raw_item_news_schema.RawItemNews
-        | raw_item_newsletter_schema.RawItemNewsletter
+        raw_item_newsletter_schema.RawItemNewsletter
         | raw_item_bluesky_schema.RawItemBluesky,
         Field(
-            description='What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.',
+            description="What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.",
             title='RawItem',
         ),
     ]

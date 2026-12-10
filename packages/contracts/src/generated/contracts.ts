@@ -4,57 +4,52 @@
  * Run `pnpm gate contracts --write` to regenerate.
  */
 
+export type AccountEvidence = ("domain_handle" | "bluesky_verified" | "unverified")
+export type AccountRunStatus = ("ok" | "error" | "handle_mismatch")
 export type EmbedKind = ("external" | "images" | "record" | "video")
-export type EnrichmentKind = "open_graph"
-export type EnrichmentStatus = ("pending" | "processing" | "done" | "failed")
 export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
 /**
  * Any item, discriminated by platform.
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
-export type FeedKind = ("rss" | "atom" | "sitemap" | "api")
-export type FeedRunStatus = ("success" | "not_modified" | "error" | "timeout")
 export type SenderDetectedAs = ("substack" | "beehiiv" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
 export type Service = ("news" | "gmail" | "bluesky" | "admin")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
 /**
- * What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.
+ * What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.
  */
-export type RawItem = (RawItemNews | RawItemNewsletter | RawItemBluesky)
+export type RawItem = (RawItemNewsletter | RawItemBluesky)
 export type Theme = ("system" | "light" | "dark" | "eink")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
 export interface ContractBundle {
+"account-evidence"?: AccountEvidence
+"account-run-status"?: AccountRunStatus
+"account-run"?: AccountRun
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
 "embed-kind"?: EmbedKind
-"enrichment-kind"?: EnrichmentKind
-"enrichment-queue-entry"?: EnrichmentQueueEntry
-"enrichment-status"?: EnrichmentStatus
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
-"feed-kind"?: FeedKind
-"feed-run-status"?: FeedRunStatus
-"feed-run"?: FeedRun
-feed?: Feed
 "gmail-account"?: GmailAccount
 "google-token"?: GoogleToken
 "item-bluesky-repost"?: ItemBlueskyRepost
 "item-bluesky"?: ItemBluesky
 "item-news"?: ItemNews
 "item-newsletter"?: ItemNewsletter
+"item-post"?: ItemPost
 item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-image"?: NewsletterImage
 "newsletter-sender"?: NewsletterSender
+"pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
 platform?: Platform
 "post-kind"?: PostKind
 "raw-item-bluesky"?: RawItemBluesky
-"raw-item-news"?: RawItemNews
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
 "reader-item-state"?: ReaderItemState
@@ -64,11 +59,40 @@ platform?: Platform
 "sender-detected-as"?: SenderDetectedAs
 "sender-status"?: SenderStatus
 service?: Service
+"short-link"?: ShortLink
+"source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
 theme?: Theme
 "worker-run-status"?: WorkerRunStatus
 "worker-run"?: WorkerRun
+}
+/**
+ * One account's outcome in one ingest pass.
+ */
+export interface AccountRun {
+id?: string
+account_id: string
+worker_run_id?: (string | null)
+started_at: string
+finished_at: string
+status: AccountRunStatus
+http_status?: (number | null)
+posts_seen?: number
+items_created?: number
+items_updated?: number
+posts_recorded?: number
+skipped?: {
+repost?: number
+reply?: number
+no_link?: number
+no_link_card?: number
+invalid_card?: number
+off_domain?: number
+unresolved_link?: number
+}
+latency_ms?: (number | null)
+error_message?: (string | null)
 }
 export interface BlueskyAccount {
 owner_id: string
@@ -94,17 +118,6 @@ next_poll_at?: (string | null)
 last_post_at?: (string | null)
 last_polled_at?: (string | null)
 consecutive_failures?: number
-}
-export interface EnrichmentQueueEntry {
-id?: string
-item_id: string
-kind: EnrichmentKind
-domain: string
-status?: EnrichmentStatus
-attempts?: number
-next_attempt_at?: string
-last_error?: (string | null)
-created_at?: string
 }
 /**
  * One row of the per-reader feed view: the sort key, the item and the reader's read state.
@@ -132,7 +145,6 @@ first_seen_at: string
 feed_time: string
 created_at?: string
 source_id: string
-feed_id?: (string | null)
 }
 /**
  * A newsletter item. Belongs to one reader (owner_id) and one approved sender.
@@ -198,34 +210,6 @@ post_kind: "repost"
 reposter_did: string
 reposter_handle: string
 }
-export interface FeedRun {
-id?: string
-feed_id: string
-worker_run_id?: (string | null)
-started_at: string
-finished_at: string
-status: FeedRunStatus
-http_status?: (number | null)
-item_count: number
-new_item_count: number
-latency_ms: number
-error_message?: (string | null)
-}
-export interface Feed {
-id?: string
-source_id: string
-kind: FeedKind
-url: string
-active?: boolean
-poll_interval_seconds?: number
-next_poll_at?: (string | null)
-etag?: (string | null)
-last_modified?: (string | null)
-last_success_at?: (string | null)
-last_item_at?: (string | null)
-consecutive_failures?: number
-created_at?: string
-}
 export interface GmailAccount {
 owner_id: string
 email: string
@@ -247,6 +231,24 @@ vault_secret_id: string
 scopes: [string, ...(string)[]]
 created_at?: string
 updated_at?: string
+}
+/**
+ * A Bluesky post that shared a news item, with its engagement counts when last read.
+ */
+export interface ItemPost {
+id?: string
+item_id: string
+account_id?: (string | null)
+author_did: string
+uri: string
+posted_at: string
+text: string
+like_count?: number
+repost_count?: number
+reply_count?: number
+quote_count?: number
+counts_read_at: string
+created_at?: string
 }
 export interface NewsletterBody {
 item_id: string
@@ -274,6 +276,16 @@ status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
 always_load_remote_images?: boolean
+}
+/**
+ * A post whose short link could not be resolved yet; retried for up to 24 hours.
+ */
+export interface PendingPost {
+uri: string
+account_id: string
+short_url: string
+first_seen_at?: string
+attempts?: number
 }
 /**
  * fingerprint is the lowercase hex SHA-256 of service|error_type|top_frame, where top_frame is the first frame of our own code in the traceback without line numbers or values.
@@ -308,15 +320,6 @@ post_kind: PostKind
 reposter_did?: (string | null)
 reposter_handle?: (string | null)
 }
-export interface RawItemNews {
-platform: "news"
-external_id: string
-url: string
-title: string
-description?: (string | null)
-image_url?: (string | null)
-published_at?: (string | null)
-}
 export interface RawItemNewsletter {
 platform: "newsletter"
 external_id: string
@@ -350,6 +353,35 @@ export interface RunSummary {
 items_seen: number
 items_written: number
 error_summary: (string | null)
+}
+/**
+ * A link-shortener address and the first non-shortener address it leads to.
+ */
+export interface ShortLink {
+url: string
+resolved_url: string
+resolved_at?: string
+}
+/**
+ * A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.
+ */
+export interface SourceAccount {
+id?: string
+source_id: string
+did: string
+handle: string
+active?: boolean
+evidence: AccountEvidence
+checked_at: string
+handle_checked_at?: (string | null)
+handle_mismatch_since?: (string | null)
+read_through?: (string | null)
+next_read_at?: (string | null)
+last_success_at?: (string | null)
+last_item_at?: (string | null)
+consecutive_failures?: number
+failure_reported?: boolean
+created_at?: string
 }
 export interface Source {
 id?: string

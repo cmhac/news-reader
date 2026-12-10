@@ -11,11 +11,9 @@ resolution-markers = [
 members = [
     "news-reader",
     "news-reader-contracts",
-    "news-reader-enrichment",
     "news-reader-gmail-newsletters",
     "news-reader-google-access",
-    "news-reader-news-fetchers",
-    "news-reader-scheduler",
+    "news-reader-news-bluesky",
     "news-reader-worker-core",
     "py-smoke",
     "source-admin",
@@ -376,15 +374,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/83/24/871d4232959b097006a0fc074a91910083fedc103eb9fc8535823de2cb8f/datamodel_code_generator-0.108.0.tar.gz", hash = "sha256:48eb358c61bc6f7086e07339797fbcfe4a5eed4c555bf8a4ed2d6cbdf7d7df26", size = 14658133, upload-time = "2026-12-04T02:40:18.803Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1c/b2/eae336040667b088a54b4539b140e4cce2d7f31682fe3922acb8a0cbdba7/datamodel_code_generator-0.108.0-py3-none-any.whl", hash = "sha256:853fd1a0c5c94405962d3f954d4b5eacc1cf84e23c11b5695e6135168389748e", size = 2710127, upload-time = "2026-12-04T02:40:16.323Z" },
-]
-
-[[package]]
-name = "defusedxml"
-version = "0.7.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
 ]
 
 [[package]]
@@ -985,11 +974,9 @@ version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "news-reader-contracts" },
-    { name = "news-reader-enrichment" },
     { name = "news-reader-gmail-newsletters" },
     { name = "news-reader-google-access" },
-    { name = "news-reader-news-fetchers" },
-    { name = "news-reader-scheduler" },
+    { name = "news-reader-news-bluesky" },
     { name = "news-reader-worker-core" },
     { name = "py-smoke" },
     { name = "source-admin" },
@@ -1005,18 +992,15 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "ruff" },
-    { name = "types-defusedxml" },
     { name = "types-pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
-    { name = "news-reader-enrichment", editable = "services/enrichment" },
     { name = "news-reader-gmail-newsletters", editable = "services/gmail/newsletters" },
     { name = "news-reader-google-access", editable = "packages/google-access" },
-    { name = "news-reader-news-fetchers", editable = "services/news/fetchers" },
-    { name = "news-reader-scheduler", editable = "services/scheduler" },
+    { name = "news-reader-news-bluesky", editable = "services/news/bluesky" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
     { name = "py-smoke", editable = "packages/py-smoke" },
     { name = "source-admin", editable = "services/source-admin" },
@@ -1032,7 +1016,6 @@ dev = [
     { name = "pytest-asyncio", specifier = "==1.3.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "ruff", specifier = "==0.17.6" },
-    { name = "types-defusedxml", specifier = "==0.7.0.20260504" },
     { name = "types-pyyaml", specifier = "==6.0.12.20261206" },
 ]
 
@@ -1046,23 +1029,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = "==2.14.4" }]
-
-[[package]]
-name = "news-reader-enrichment"
-version = "0.1.0"
-source = { editable = "services/enrichment" }
-dependencies = [
-    { name = "httpx" },
-    { name = "news-reader-contracts" },
-    { name = "news-reader-worker-core" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = "==0.28.1" },
-    { name = "news-reader-contracts", editable = "packages/contracts-py" },
-    { name = "news-reader-worker-core", editable = "packages/worker-core" },
-]
 
 [[package]]
 name = "news-reader-gmail-newsletters"
@@ -1101,33 +1067,12 @@ requires-dist = [
 ]
 
 [[package]]
-name = "news-reader-news-fetchers"
+name = "news-reader-news-bluesky"
 version = "0.1.0"
-source = { editable = "services/news/fetchers" }
-dependencies = [
-    { name = "httpx" },
-    { name = "lxml" },
-    { name = "news-reader-contracts" },
-    { name = "news-reader-worker-core" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.28,<1" },
-    { name = "lxml", specifier = ">=5.3,<7" },
-    { name = "news-reader-contracts", editable = "packages/contracts-py" },
-    { name = "news-reader-worker-core", editable = "packages/worker-core" },
-]
-
-[[package]]
-name = "news-reader-scheduler"
-version = "0.1.0"
-source = { editable = "services/scheduler" }
+source = { editable = "services/news/bluesky" }
 dependencies = [
     { name = "httpx" },
     { name = "news-reader-contracts" },
-    { name = "news-reader-enrichment" },
-    { name = "news-reader-news-fetchers" },
     { name = "news-reader-worker-core" },
 ]
 
@@ -1135,8 +1080,6 @@ dependencies = [
 requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
-    { name = "news-reader-enrichment", editable = "services/enrichment" },
-    { name = "news-reader-news-fetchers", editable = "services/news/fetchers" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
 ]
 
@@ -1536,17 +1479,17 @@ name = "source-admin"
 version = "0.1.0"
 source = { editable = "services/source-admin" }
 dependencies = [
-    { name = "defusedxml" },
     { name = "httpx" },
     { name = "news-reader-contracts" },
+    { name = "news-reader-news-bluesky" },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "defusedxml", specifier = "==0.7.1" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
+    { name = "news-reader-news-bluesky", editable = "services/news/bluesky" },
     { name = "pyyaml", specifier = "==6.0.4" },
 ]
 
@@ -1560,15 +1503,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ae/ca/e9b1db4efec88d2d1ee8f0f6ba6319cec0ae1194762b6909c9cd7abcfafa/typeguard-4.7.0.tar.gz", hash = "sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c", size = 88483, upload-time = "2026-12-06T16:49:27.502Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl", hash = "sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674", size = 38022, upload-time = "2026-12-06T16:49:26.062Z" },
-]
-
-[[package]]
-name = "types-defusedxml"
-version = "0.7.0.20260504"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/da/d2/4553c8fa9cdebfe1e84b950cf790a4d2376a97fa016e43f7c65323fa6c7d/types_defusedxml-0.7.0.20260504.tar.gz", hash = "sha256:2ab2828a3f97111ba1c16cee273ad4124a831fc9198c41bf8368ff6ea48ad300", size = 10729, upload-time = "2026-05-04T05:22:50.192Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/bf/2d/8a4b5ba1d732b8bc691f0efbb1c6f77cb5f6f473b2afe181d83d910773c5/types_defusedxml-0.7.0.20260504-py3-none-any.whl", hash = "sha256:a959e3a0a43b93e464bd625d91ec9193a2703ddc10443bdd627792485fae0b10", size = 13467, upload-time = "2026-05-04T05:22:49.319Z" },
 ]
 
 [[package]]

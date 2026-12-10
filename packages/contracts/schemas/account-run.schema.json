@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/account-run.schema.json",
+  "title": "AccountRun",
+  "x-version": "1.0.0",
+  "description": "One account's outcome in one ingest pass.",
+  "x-db": {
+    "table": "account_runs"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["account_id", "started_at", "finished_at", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "account_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "worker_run_id": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "started_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "finished_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "status": {
+      "$ref": "account-run-status.schema.json"
+    },
+    "http_status": {
+      "type": ["integer", "null"],
+      "minimum": 100,
+      "maximum": 599
+    },
+    "posts_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items_created": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items_updated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "posts_recorded": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reply": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_link": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_link_card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "off_domain": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_link": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "error_message": {
+      "type": ["string", "null"],
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
+}

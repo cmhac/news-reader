@@ -395,6 +395,27 @@ describe('checkVersions', () => {
     expect(checkVersions({}, { b: v('1.0.0') }, '1.0.0', '1.1.0')).toEqual([]);
     expect(checkVersions({}, { b: v('1.0.0') }, '1.0.0', '1.0.0')).toHaveLength(1);
   });
+  it('accepts a removed schema only when the major version of VERSION rises', () => {
+    const removal = 'a.schema.json was removed, which is a breaking change';
+    expect(checkVersions({ a: v('1.0.0') }, {}, '1.1.0', '2.0.0')).toEqual([]);
+    expect(
+      checkVersions({ a: v('1.0.0'), b: v('1.0.0') }, { b: v('1.0.0') }, '1.1.0', '2.0.0'),
+    ).toEqual([]);
+    expect(checkVersions({ a: v('1.0.0') }, {}, '1.1.0', '1.2.0').map((p) => p.message)).toEqual([
+      removal,
+      'a breaking schema change needs a major bump of packages/contracts/VERSION',
+    ]);
+    // Without a readable base or head version nothing proves the major rose, so it stays reported.
+    expect(checkVersions({ a: v('1.0.0') }, {}, null, '2.0.0').map((p) => p.message)).toEqual([
+      removal,
+    ]);
+    expect(checkVersions({ a: v('1.0.0') }, {}, 'x', '2.0.0').map((p) => p.message)).toEqual([
+      removal,
+    ]);
+    expect(checkVersions({ a: v('1.0.0') }, {}, '1.1.0', 'x').map((p) => p.message)).toEqual([
+      removal,
+    ]);
+  });
   it('leaves bad versions to the schema check and tolerates a missing base version', () => {
     expect(checkVersions({ a: v('x') }, { a: v('1.0.0') }, null, '1.0.0')).toEqual([]);
     expect(

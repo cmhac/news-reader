@@ -11,33 +11,73 @@ const base = floors({
   client: { lines: 90, branches: 90 },
 });
 
+const manifests = ['tooling/package.json', 'apps/client/package.json'];
+
 describe('checkGuards', () => {
   it('passes when floors are unchanged or raised', () => {
     const raised = floors({
       tooling: { lines: 100, branches: 100 },
       client: { lines: 95, branches: 90 },
     });
-    expect(checkGuards({ baseFloors: base, headFloors: raised, changed: [], prBody: '' })).toEqual(
-      [],
-    );
-    expect(checkGuards({ baseFloors: base, headFloors: base, changed: [], prBody: '' })).toEqual(
-      [],
-    );
+    expect(
+      checkGuards({ baseFloors: base, headFloors: raised, changed: [], prBody: '', manifests }),
+    ).toEqual([]);
+    expect(
+      checkGuards({ baseFloors: base, headFloors: base, changed: [], prBody: '', manifests }),
+    ).toEqual([]);
   });
   it('fails when any floor is lowered', () => {
     const lowered = floors({
       tooling: { lines: 99, branches: 100 },
       client: { lines: 90, branches: 90 },
     });
-    const p = checkGuards({ baseFloors: base, headFloors: lowered, changed: [], prBody: '' });
+    const p = checkGuards({
+      baseFloors: base,
+      headFloors: lowered,
+      changed: [],
+      prBody: '',
+      manifests,
+    });
     expect(p).toHaveLength(1);
     expect(p[0]).toMatch(/tooling lines.*100.*99/);
   });
   it('fails when a package or metric is removed from the floors', () => {
     const removed = floors({ tooling: { lines: 100 } });
-    const p = checkGuards({ baseFloors: base, headFloors: removed, changed: [], prBody: '' });
+    const p = checkGuards({
+      baseFloors: base,
+      headFloors: removed,
+      changed: [],
+      prBody: '',
+      manifests,
+    });
     expect(p.join('\n')).toMatch(/tooling branches.*removed/);
     expect(p.join('\n')).toMatch(/client lines.*removed/);
+  });
+  it('allows a removed floor only when the package folder is gone too', () => {
+    const removed = floors({ tooling: { lines: 100, branches: 100 } });
+    const input = { baseFloors: base, headFloors: removed, changed: [], prBody: '' };
+    // client is deleted: no manifest of a folder named client is left in the tree.
+    expect(checkGuards({ ...input, manifests: ['tooling/package.json'] })).toEqual([]);
+    // A manifest in a folder of another name, or deeper in the folder, does not count either way.
+    expect(
+      checkGuards({
+        ...input,
+        manifests: ['tooling/package.json', 'apps/client-next/package.json'],
+      }),
+    ).toEqual([]);
+    // Still there, as a JavaScript or a Python package, at any depth: the floor must stay.
+    for (const left of ['apps/client/package.json', 'client/pyproject.toml']) {
+      const p = checkGuards({ ...input, manifests: ['tooling/package.json', left] });
+      expect(p).toEqual([
+        'coverage floor client lines was removed (was 90)',
+        'coverage floor client branches was removed (was 90)',
+      ]);
+    }
+    // One metric dropped from a package that still exists is never allowed.
+    const metric = floors({ tooling: { lines: 100 }, client: { lines: 90, branches: 90 } });
+    expect(
+      checkGuards({ ...input, headFloors: metric, manifests: ['apps/client/package.json'] }).join(),
+    ).toMatch(/tooling branches was removed/);
   });
   it('allows a new package', () => {
     const added = floors({
@@ -45,14 +85,14 @@ describe('checkGuards', () => {
       client: { lines: 90, branches: 90 },
       worker: { lines: 50 },
     });
-    expect(checkGuards({ baseFloors: base, headFloors: added, changed: [], prBody: '' })).toEqual(
-      [],
-    );
+    expect(
+      checkGuards({ baseFloors: base, headFloors: added, changed: [], prBody: '', manifests }),
+    ).toEqual([]);
   });
   it('requires an approval line in the PR body when the Snug baseline changed', () => {
     const changed = ['tooling/snug/baseline.yaml'];
     expect(
-      checkGuards({ baseFloors: base, headFloors: base, changed, prBody: 'nothing' }),
+      checkGuards({ baseFloors: base, headFloors: base, changed, prBody: 'nothing', manifests }),
     ).toHaveLength(1);
     expect(
       checkGuards({
@@ -60,6 +100,7 @@ describe('checkGuards', () => {
         headFloors: base,
         changed,
         prBody: 'x\nSnug-baseline-approved-by: cmhac\n',
+        manifests,
       }),
     ).toEqual([]);
     expect(
@@ -68,12 +109,13 @@ describe('checkGuards', () => {
         headFloors: base,
         changed,
         prBody: 'Snug-baseline-approved-by: someone-else',
+        manifests,
       }),
     ).toHaveLength(1);
   });
   it('does not mind the baseline when it did not change', () => {
     expect(
-      checkGuards({ baseFloors: base, headFloors: base, changed: ['a.ts'], prBody: '' }),
+      checkGuards({ baseFloors: base, headFloors: base, changed: ['a.ts'], prBody: '', manifests }),
     ).toEqual([]);
   });
 });
@@ -116,6 +158,22 @@ describe('main', () => {
     );
     r.git('commit', '-qam', 'lower');
     expect(await run(r.dir, ['--base', 'main', '--pr-body', r.body])).toBe(1);
+  });
+  it('lets a floor go only once the package folder is deleted in the branch', async () => {
+    const r = repo();
+    mkdirSync(join(r.dir, 'apps', 'client'), { recursive: true });
+    writeFileSync(join(r.dir, 'apps', 'client', 'package.json'), '{}');
+    r.git('add', '.');
+    r.git('commit', '-qm', 'client exists');
+    writeFileSync(
+      join(r.dir, 'tooling', 'coverage-floors.json'),
+      floors({ tooling: { lines: 100, branches: 100 } }),
+    );
+    r.git('commit', '-qam', 'floor removed, package kept');
+    expect(await run(r.dir, ['--base', 'main', '--pr-body', r.body])).toBe(1);
+    r.git('rm', '-qr', 'apps/client');
+    r.git('commit', '-qm', 'package deleted');
+    expect(await run(r.dir, ['--base', 'main', '--pr-body', r.body])).toBe(0);
   });
   it('fails when the branch edits the Snug baseline without the approval line', async () => {
     const r = repo();

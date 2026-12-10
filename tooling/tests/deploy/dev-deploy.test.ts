@@ -60,11 +60,11 @@ describe('deploy-dev command', () => {
   });
   it('validates render.yaml only when it changed against the base', async () => {
     const a = io();
-    const changed = fakeCtx({}, [
-      (c) => (c.cmd === 'git' ? { stdout: 'render.yaml\nREADME.md\n' } : { stdout: 'ok' }),
-    ]);
+    // No key (a fork): the changed file is noticed and the validation skips itself.
+    const changed = fakeCtx({}, [() => ({ stdout: 'render.yaml\nREADME.md\n' })]);
     expect(await main(['render-validate', '--base', 'origin/main'], changed.ctx, a.io)).toBe(0);
-    expect(changed.calls.map((c) => c.cmd)).toEqual(['git', 'render']);
+    expect(changed.calls.map((c) => c.cmd)).toEqual(['git']);
+    expect(a.out[0]).toContain('RENDER_API_KEY');
     const same = fakeCtx({}, [() => ({ stdout: 'README.md\n' })]);
     await main(['render-validate', '--base', 'origin/main'], same.ctx, a.io);
     expect(same.calls.map((c) => c.cmd)).toEqual(['git']);

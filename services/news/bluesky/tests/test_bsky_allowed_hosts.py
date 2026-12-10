@@ -1,0 +1,152 @@
+"""A whole pass with the real HTTP clients over one recording transport: every request goes to
+Bluesky's public API, a listed shortener or the database, and nothing else (FR-012, FR-018,
+FR-047). Stored fields hold only what the card and the post said (FR-022)."""
+
+import json
+from typing import Any
+from uuid import uuid4
+
+import httpx
+from bsky_fakes import POSTS, REDIRECTS, SECRET, account, settings
+from news_reader_news_bluesky.api import BlueskyClient, user_agent
+from news_reader_news_bluesky.ingest import Options, run_ingest
+from news_reader_news_bluesky.links import is_shortener
+from news_reader_news_bluesky.shortlinks import Resolver
+from news_reader_news_bluesky.store import PostgrestNewsStore
+from test_bsky_ingest import recent
+
+ALLOWED = {"public.api.bsky.app", "db.test"}
+
+
+class Internet:
+    def __init__(self) -> None:
+        self.requests: list[httpx.Request] = []
+        self.rows: list[dict[str, Any]] = []
+        self.accounts = [account("plain_card", "wapo"), account("short_bit_ly", "miami-herald")]
+        self.feeds = {
+            self.accounts[0].did: [recent("plain_card", 20), recent("photo_link_in_text", 10)],
+            self.accounts[1].did: [recent("short_bit_ly", 5)],
+        }
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        host, path = request.url.host, request.url.path
+        if host == "public.api.bsky.app":
+            if path.endswith("resolveHandle"):
+                handle = request.url.params["handle"]
+                did = next(a.did for a in self.accounts if a.handle == handle)
+                return httpx.Response(200, json={"did": did})
+            return httpx.Response(200, json={"feed": self.feeds[request.url.params["actor"]]})
+        if is_shortener(str(request.url)):
+            chain = {str(httpx.URL(hop[0])): hop for c in REDIRECTS.values() for hop in c}
+            _, status, location = chain[str(request.url)]
+            return httpx.Response(status, headers={"location": location})
+        assert host == "db.test", f"request to a host that is not allowed: {host}"
+        return self.database(request, path.removeprefix("/rest/v1"))
+
+    def database(self, request: httpx.Request, path: str) -> httpx.Response:
+        body: Any = json.loads(request.content) if request.content else None
+        if path == "/source_accounts" and request.method == "GET":
+            rows = [
+                {
+                    "id": a.id,
+                    "source_id": a.source_id,
+                    "did": a.did,
+                    "handle": a.handle,
+                    "sources": {"slug": a.source_slug, "domain": a.domain, "active": True},
+                }
+                for a in self.accounts
+            ]
+            return httpx.Response(200, json=rows)
+        if path == "/worker_runs" and request.method == "POST":
+            return httpx.Response(201, json=[{"id": str(uuid4())}])
+        if path == "/rpc/ingest_news_posts":
+            self.rows += body["rows"]
+            answer = [
+                {
+                    "post_uri": row["uri"],
+                    "news_item_id": str(uuid4()),
+                    "item_created": True,
+                    "item_updated": False,
+                    "post_created": True,
+                }
+                for row in body["rows"]
+            ]
+            return httpx.Response(200, json=answer)
+        if request.method == "GET":
+            return httpx.Response(200, json=[])
+        return httpx.Response(204)
+
+
+async def test_a_pass_contacts_only_bluesky_the_shorteners_and_the_database() -> None:
+    internet = Internet()
+    transport = httpx.MockTransport(internet)
+    config = settings()
+    store = PostgrestNewsStore(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
+    resolver = Resolver(user_agent(config), transport, spacing=0)
+    report = await run_ingest(config, Options(), store=store, bluesky=bluesky, resolver=resolver)
+    await resolver.aclose()
+    await bluesky.aclose()
+    await store.close()
+
+    assert report.aborted is None
+    assert [(a.status, a.items_created) for a in report.accounts] == [("ok", 1), ("ok", 1)]
+    hosts = {r.url.host for r in internet.requests}
+    assert hosts == {*ALLOWED, "bit.ly"}
+    for request in internet.requests:
+        assert request.url.host in ALLOWED or is_shortener(str(request.url))
+        if request.url.host != "db.test":  # the database key goes to the database only
+            assert SECRET not in str(request.headers)
+    # no publisher and no image host was ever asked for anything
+    assert not hosts & {"www.washingtonpost.com", "www.miamiherald.com", "cdn.bsky.app"}
+
+    by_source = {row["source_id"]: row for row in internet.rows}
+    card = POSTS["plain_card"]["post"]["embed"]["external"]
+    stored = by_source["src-wapo"]
+    assert set(stored) == {
+        "source_id",
+        "account_id",
+        "author_did",
+        "url",
+        "title",
+        "description",
+        "image_url",
+        "uri",
+        "posted_at",
+        "text",
+        "like_count",
+        "repost_count",
+        "reply_count",
+        "quote_count",
+        "counts_read_at",
+    }
+    assert (stored["title"], stored["description"], stored["image_url"]) == (
+        card["title"],
+        card["description"],
+        card["thumb"],
+    )
+    assert stored["text"] == POSTS["plain_card"]["post"]["record"]["text"]
+    assert by_source["src-miami-herald"]["url"] == (
+        "https://miamiherald.com/news/local/immigration/article318468759.html"
+    )
+
+
+async def test_a_dry_run_sends_only_reads_to_the_database() -> None:
+    internet = Internet()
+    transport = httpx.MockTransport(internet)
+    config = settings()
+    store = PostgrestNewsStore(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
+    resolver = Resolver(user_agent(config), transport, spacing=0)
+    report = await run_ingest(
+        config, Options(dry_run=True), store=store, bluesky=bluesky, resolver=resolver
+    )
+    await resolver.aclose()
+    await bluesky.aclose()
+    await store.close()
+    assert [a.items_created for a in report.accounts] == [1, 1]
+    database = [r for r in internet.requests if r.url.host == "db.test"]
+    assert database
+    assert {r.method for r in database} == {"GET"}
+    assert internet.rows == []

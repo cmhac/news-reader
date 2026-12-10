@@ -25,14 +25,14 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
-| `RENDER_API_KEY` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys. | The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. |
+| `RENDER_API_KEY` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys. | The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. Pull requests skip Render's validation of render.yaml. |
 | `GOOGLE_OAUTH_CLIENT_ID_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client ID of the Google OAuth client used for dev sign-in (the same one entered in Supabase, Authentication, Providers, Google). | A dev auth config run fails and names it. |
 | `GOOGLE_OAUTH_CLIENT_SECRET_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client. | A dev auth config run fails and names it. |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
 | `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Public project URL from Supabase, Project Settings, API. | Workers cannot reach the database. |
 | `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. | Workers cannot write to the database. |
-| `POLLER_USER_AGENT` | config | render-group | dev, prod | Render, the environment group of that environment. | The news worker cannot identify itself politely to publishers. |
-| `POLLER_CONTACT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact address for publishers. | The news worker cannot identify itself politely to publishers. |
+| `POLLER_USER_AGENT` | config | render-group | dev, prod | Render, the environment group of that environment. | The news worker cannot identify itself to Bluesky and the link shorteners it asks. |
+| `POLLER_CONTACT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact address or URL, sent in the user agent. | The news worker cannot identify itself to Bluesky and the link shorteners it asks. |
 | `CLAUDE_ROUTINE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment. Create the routine in Claude Code first. | Worker errors are not reported to the routine. |
 | `CLAUDE_ROUTINE_TOKEN` | secret | render-group | dev, prod | Render, the environment group of that environment. | Worker errors are not reported to the routine. |
 | `CLAUDE_ROUTINE_ENABLED` | config | render-group | dev, prod | Render, the environment group of that environment. Set to the exact value true to let workers fire the routine; anything else leaves direct firing off. | Direct firing stays off and errors wait for the hourly grouping routine. |
@@ -70,7 +70,7 @@ Merging to `main` brings the dev environment in line with the repository, by its
 | --- | --- | --- | --- |
 | Migrations | `supabase/migrations/**` | `supabase db push` to the dev project. Never repairs or resets history. | `SUPABASE_ACCESS_TOKEN_DEV` (and `SUPABASE_DB_PASSWORD_DEV` only as a fallback) |
 | Render | `render.yaml` | Render's own Auto Sync deploys the blueprint. The workflow reports what it did and which variables are still unset. | `RENDER_API_KEY` |
-| Source seed | `services/source-admin/seed/**` | Adds and updates sources after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN_DEV` |
+| Source seed | `services/source-admin/seed/**` | Adds and updates sources and their Bluesky accounts after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN_DEV` |
 | Auth settings | `supabase/config.jsonc` | Sends only the keys under `remotes.dev.auth` to the dev project's auth settings. | `SUPABASE_ACCESS_TOKEN_DEV`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
 
 A missing secret fails the run and names it. Each run ends with a summary per automation in the run's Summary tab.
@@ -87,20 +87,22 @@ One-time setup:
 ## What each step needs now
 
 1. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase.
-2. **Render** (cron jobs, spec 014): create the blueprint link above from `render.yaml`. It declares `news-ingest-dev` and `news-enrich-dev` (and the prod pair), each running every 10 minutes. In the `news-reader-dev-env` environment group enter `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` and, if you want, `POLLER_USER_AGENT`. Render reads `PYTHON_VERSION` from the blueprint; if Render rejects `3.12.8` on the first deploy, change it to a version it lists. Check the first runs in the Render dashboard (Events and Logs) and the `worker_runs` table. Spec 016 adds `gmail-newsletters-dev` (and `gmail-newsletters-prod`), also every 10 minutes; it needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the same group, the values of the Google OAuth web client (see `specs/015-google-sign-in-gmail-access/runbook.md`). Other worker secrets follow each worker's runbook.
+2. **Render** (cron jobs, specs 018 and 016): create the blueprint link above from `render.yaml`. It declares `news-ingest-dev` (and `news-ingest-prod`), which reads the outlets' Bluesky accounts every 10 minutes. In the `news-reader-dev-env` environment group enter `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` and, if you want, `POLLER_USER_AGENT`. Render reads `PYTHON_VERSION` from the blueprint; if Render rejects `3.12.8` on the first deploy, change it to a version it lists. Check the first runs in the Render dashboard (Events and Logs) and the `worker_runs` and `account_runs` tables. Spec 016 adds `gmail-newsletters-dev` (and `gmail-newsletters-prod`), also every 10 minutes; it needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the same group, the values of the Google OAuth web client (see `specs/015-google-sign-in-gmail-access/runbook.md`). Other worker secrets follow each worker's runbook.
+3. **Render, once, after spec 018 merges** (by you): delete the two enrichment cron jobs that spec 018 took out of `render.yaml` (one in dev and one in prod; their names have `enrich` where the ingest jobs have `ingest`). Render keeps a service whose block leaves the blueprint ("removing a definition from a Blueprint file does not delete the corresponding resource", [Render's Blueprint documentation](https://render.com/docs/infrastructure-as-code), read Dec 9, 2026). Wait for the blueprint sync that follows the merge, then delete each one in its own Settings page. The old jobs can do no harm in the meantime: their code and their database tables are gone, so a run only fails.
 
 ## Run one real ingest by hand
 
-Use this to see real items arrive in `news-reader-dev` before the cron jobs exist. It needs the seed from spec 011 loaded, and three variables in your shell: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `POLLER_CONTACT`. Never commit them.
+Use this to see real items arrive in `news-reader-dev`. It needs the seed's accounts loaded (the dev deploy does that after a merge) and three variables in your shell: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `POLLER_CONTACT`. Never commit them.
 
-1. Pick two or three sources from the `sources` table (their `slug`).
-2. Dry run, which fetches but writes nothing: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force --dry-run`
-3. Real run: `uv run python -m news_reader_scheduler ingest --sources slug1,slug2,slug3 --force`
-4. Run it again. It should report `new 0` and add no queue rows.
-5. Work through the enrichment queue once: `uv run python -m news_reader_scheduler enrich` (this drains the whole queue, not only the chosen sources).
-6. In Supabase check `items`, `enrichment_queue`, `worker_runs` and `feed_runs`.
+1. See the accounts: `uv run source-admin account list` (this command needs `SUPABASE_SERVICE_ROLE_KEY` in place of `SUPABASE_SECRET_KEY`).
+2. Dry run, which reads Bluesky but writes nothing: `uv run python -m news_reader_news_bluesky ingest --sources wapo,la-times --dry-run`
+3. Real run: the same without `--dry-run`.
+4. Run it again. It should report `items new 0`.
+5. In Supabase check `items` (headline, most with a description and an image address on `cdn.bsky.app`), `item_posts` (the posts, with like, repost, reply and quote counts), `account_runs` and `worker_runs`.
 
-`once` runs steps 3 and 5 together. `--budget SECONDS` changes the 7-minute stop. Details: `specs/014-news-scheduler-cron/contracts/cli.md`.
+`--force` reads the chosen accounts even while they are backing off after failures. `--budget SECONDS` changes the 7-minute stop. Details: `specs/018-bluesky-news-ingest/contracts/cli.md` and `specs/018-bluesky-news-ingest/quickstart.md`.
+
+To add or remove an outlet's account: `uv run source-admin account add <handle> --source <slug>` and `uv run source-admin account remove <handle>` (see `services/source-admin/README.md`), or edit the `source_accounts` table directly.
 
 ## Prod (phase 4)
 

@@ -29,22 +29,7 @@
     "branches": 100,
     "functions": 90
   },
-  "fetchers": {
-    "lines": 100,
-    "branches": 100,
-    "functions": 90
-  },
-  "enrichment": {
-    "lines": 100,
-    "branches": 100,
-    "functions": 90
-  },
   "source-admin": {
-    "lines": 100,
-    "branches": 100,
-    "functions": 90
-  },
-  "scheduler": {
     "lines": 100,
     "branches": 100,
     "functions": 90
@@ -63,5 +48,10 @@
     "lines": 100,
     "branches": 100,
     "functions": 100
+  },
+  "bluesky": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
   }
 }

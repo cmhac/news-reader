@@ -1,9 +1,9 @@
 [project]
 name = "source-admin"
 version = "0.1.0"
-description = "Local operator tool for the news source catalogue and seed list"
+description = "Local operator tool for the news sources, their Bluesky accounts and the seed list"
 requires-python = ">=3.11"
-dependencies = ["news-reader-contracts", "httpx==0.28.1", "defusedxml==0.7.1", "PyYAML==6.0.4"]
+dependencies = ["news-reader-contracts", "news-reader-news-bluesky", "httpx==0.28.1", "PyYAML==6.0.4"]
 
 [project.scripts]
 source-admin = "source_admin.cli:main"
@@ -17,3 +17,4 @@ packages = ["src/source_admin"]
 
 [tool.uv.sources]
 news-reader-contracts = { workspace = true }
+news-reader-news-bluesky = { workspace = true }

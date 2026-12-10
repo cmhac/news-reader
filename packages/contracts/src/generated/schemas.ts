@@ -4,6 +4,152 @@
  * Run `pnpm gate contracts --write` to regenerate.
  */
 export const schemas = {
+  "account-evidence": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/account-evidence.schema.json",
+    "title": "AccountEvidence",
+    "x-version": "1.0.0",
+    "type": "string",
+    "enum": [
+      "domain_handle",
+      "bluesky_verified",
+      "unverified"
+    ]
+  },
+  "account-run-status": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/account-run-status.schema.json",
+    "title": "AccountRunStatus",
+    "x-version": "1.0.0",
+    "type": "string",
+    "enum": [
+      "ok",
+      "error",
+      "handle_mismatch"
+    ]
+  },
+  "account-run": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/account-run.schema.json",
+    "title": "AccountRun",
+    "x-version": "1.0.0",
+    "description": "One account's outcome in one ingest pass.",
+    "x-db": {
+      "table": "account_runs"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id",
+      "started_at",
+      "finished_at",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "account_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "worker_run_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "started_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "finished_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "status": {
+        "$ref": "account-run-status.schema.json"
+      },
+      "http_status": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 100,
+        "maximum": 599
+      },
+      "posts_seen": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "items_created": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "items_updated": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "posts_recorded": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "skipped": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repost": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reply": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "no_link": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "no_link_card": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid_card": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "off_domain": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unresolved_link": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "latency_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "error_message": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 0,
+        "maxLength": 2000
+      }
+    }
+  },
   "bluesky-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/bluesky-account.schema.json",
@@ -173,90 +319,6 @@ export const schemas = {
       "video"
     ]
   },
-  "enrichment-kind": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-kind.schema.json",
-    "title": "EnrichmentKind",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "open_graph"
-    ]
-  },
-  "enrichment-queue-entry": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-queue-entry.schema.json",
-    "title": "EnrichmentQueueEntry",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "enrichment_queue"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "item_id",
-      "kind",
-      "domain"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "item_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "kind": {
-        "$ref": "enrichment-kind.schema.json"
-      },
-      "domain": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 253
-      },
-      "status": {
-        "$ref": "enrichment-status.schema.json"
-      },
-      "attempts": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "next_attempt_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "last_error": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 2000
-      },
-      "created_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "readOnly": true
-      }
-    }
-  },
-  "enrichment-status": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/enrichment-status.schema.json",
-    "title": "EnrichmentStatus",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "pending",
-      "processing",
-      "done",
-      "failed"
-    ]
-  },
   "error-triage-status": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/error-triage-status.schema.json",
@@ -311,201 +373,6 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      }
-    }
-  },
-  "feed-kind": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-kind.schema.json",
-    "title": "FeedKind",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "rss",
-      "atom",
-      "sitemap",
-      "api"
-    ]
-  },
-  "feed-run-status": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-run-status.schema.json",
-    "title": "FeedRunStatus",
-    "x-version": "1.0.0",
-    "type": "string",
-    "enum": [
-      "success",
-      "not_modified",
-      "error",
-      "timeout"
-    ]
-  },
-  "feed-run": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed-run.schema.json",
-    "title": "FeedRun",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "feed_runs"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "feed_id",
-      "started_at",
-      "finished_at",
-      "status",
-      "item_count",
-      "new_item_count",
-      "latency_ms"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "feed_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "worker_run_id": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "started_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "finished_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "status": {
-        "$ref": "feed-run-status.schema.json"
-      },
-      "http_status": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 100,
-        "maximum": 599
-      },
-      "item_count": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "new_item_count": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "latency_ms": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "error_message": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 2000
-      }
-    }
-  },
-  "feed": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/feed.schema.json",
-    "title": "Feed",
-    "x-version": "1.0.0",
-    "x-db": {
-      "table": "feeds"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "source_id",
-      "kind",
-      "url"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-        "readOnly": true
-      },
-      "source_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "kind": {
-        "$ref": "feed-kind.schema.json"
-      },
-      "url": {
-        "type": "string",
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "active": {
-        "type": "boolean"
-      },
-      "poll_interval_seconds": {
-        "type": "integer",
-        "minimum": 60
-      },
-      "next_poll_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "etag": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0
-      },
-      "last_modified": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0
-      },
-      "last_success_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "last_item_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "consecutive_failures": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "created_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "readOnly": true
       }
     }
   },
@@ -878,7 +745,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/item-news.schema.json",
     "title": "ItemNews",
-    "x-version": "1.0.0",
+    "x-version": "2.0.0",
     "description": "A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.",
     "x-db": {
       "table": "items"
@@ -960,13 +827,6 @@ export const schemas = {
       },
       "source_id": {
         "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "feed_id": {
-        "type": [
-          "string",
-          "null"
-        ],
         "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
       }
     }
@@ -1063,6 +923,91 @@ export const schemas = {
       "sender_id": {
         "type": "string",
         "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      }
+    }
+  },
+  "item-post": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/item-post.schema.json",
+    "title": "ItemPost",
+    "x-version": "1.0.0",
+    "description": "A Bluesky post that shared a news item, with its engagement counts when last read.",
+    "x-db": {
+      "table": "item_posts"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "author_did",
+      "uri",
+      "posted_at",
+      "text",
+      "counts_read_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "account_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "author_did": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^did:[a-z0-9]+:.+"
+      },
+      "uri": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^at://did:[a-z0-9]+:[^/\\s]+/app\\.bsky\\.feed\\.post/[^/\\s]+$"
+      },
+      "posted_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 3000
+      },
+      "like_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "repost_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "reply_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "quote_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "counts_read_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
       }
     }
   },
@@ -1242,6 +1187,48 @@ export const schemas = {
       },
       "always_load_remote_images": {
         "type": "boolean"
+      }
+    }
+  },
+  "pending-post": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/pending-post.schema.json",
+    "title": "PendingPost",
+    "x-version": "1.0.0",
+    "description": "A post whose short link could not be resolved yet; retried for up to 24 hours.",
+    "x-db": {
+      "table": "pending_posts"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "uri",
+      "account_id",
+      "short_url"
+    ],
+    "properties": {
+      "uri": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^at://did:[a-z0-9]+:[^/\\s]+/app\\.bsky\\.feed\\.post/[^/\\s]+$"
+      },
+      "account_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "short_url": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$"
+      },
+      "first_seen_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "attempts": {
+        "type": "integer",
+        "minimum": 1
       }
     }
   },
@@ -1460,64 +1447,6 @@ export const schemas = {
       }
     }
   },
-  "raw-item-news": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/raw-item-news.schema.json",
-    "title": "RawItemNews",
-    "x-version": "1.0.0",
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "platform",
-      "external_id",
-      "url",
-      "title"
-    ],
-    "properties": {
-      "platform": {
-        "const": "news"
-      },
-      "external_id": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 2000
-      },
-      "url": {
-        "type": "string",
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "title": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 3000
-      },
-      "description": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "minLength": 0,
-        "maxLength": 1000
-      },
-      "image_url": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 2000,
-        "pattern": "^https?://\\S+$"
-      },
-      "published_at": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      }
-    }
-  },
   "raw-item-newsletter": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/raw-item-newsletter.schema.json",
@@ -1591,12 +1520,9 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/raw-item.schema.json",
     "title": "RawItem",
-    "x-version": "1.0.0",
-    "description": "What a fetcher returns before the item is stored. No ids, owner or times set by the pipeline.",
+    "x-version": "2.0.0",
+    "description": "What a worker builds before the item is stored (a newsletter or a post from a reader's own follows). No ids, owner or times set by the pipeline. News items are stored by the Bluesky ingest pass through item posts, not as raw items.",
     "oneOf": [
-      {
-        "$ref": "raw-item-news.schema.json"
-      },
       {
         "$ref": "raw-item-newsletter.schema.json"
       },
@@ -1765,6 +1691,152 @@ export const schemas = {
       "bluesky",
       "admin"
     ]
+  },
+  "short-link": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/short-link.schema.json",
+    "title": "ShortLink",
+    "x-version": "1.0.0",
+    "description": "A link-shortener address and the first non-shortener address it leads to.",
+    "x-db": {
+      "table": "short_links"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "url",
+      "resolved_url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$"
+      },
+      "resolved_url": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$"
+      },
+      "resolved_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "source-account": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/source-account.schema.json",
+    "title": "SourceAccount",
+    "x-version": "1.0.0",
+    "description": "A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.",
+    "x-db": {
+      "table": "source_accounts"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id",
+      "did",
+      "handle",
+      "evidence",
+      "checked_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "did": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^did:[a-z0-9]+:.+"
+      },
+      "handle": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "pattern": "^[a-z0-9.-]+$"
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "evidence": {
+        "$ref": "account-evidence.schema.json"
+      },
+      "checked_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "handle_checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "handle_mismatch_since": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "read_through": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "next_read_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "last_success_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "last_item_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "consecutive_failures": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "failure_reported": {
+        "type": "boolean"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
   },
   "source": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

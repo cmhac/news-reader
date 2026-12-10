@@ -1,0 +1,785 @@
+{
+  "card_no_image": {
+    "account": "newyorker.com",
+    "post": {
+      "author": {
+        "did": "did:plc:t2dfq4ktezmwjdnjjaygw4bl",
+        "handle": "newyorker.com"
+      },
+      "cid": "bafyreidfxxoj5id5s555rv3z7eah25jy5qo66iqnas7cylmm3b36emfeyi",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "See today’s Daily Cartoon.",
+          "title": "Daily Cartoon: Wednesday, December 9th",
+          "uri": "https://www.newyorker.com/cartoons/daily-cartoon/wednesday-december-9th-hibernation-prep"
+        }
+      },
+      "indexedAt": "2026-12-09T19:01:17.843Z",
+      "likeCount": 2,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T19:01:13.781084Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://www.newyorker.com/cartoons/daily-cartoon/wednesday-december-9th-hibernation-prep"
+              }
+            ],
+            "index": {
+              "byteEnd": 62,
+              "byteStart": 29
+            }
+          }
+        ],
+        "text": "See today’s Daily Cartoon. www.newyorker.com/cartoons/dai..."
+      },
+      "replyCount": 0,
+      "repostCount": 0,
+      "uri": "at://did:plc:t2dfq4ktezmwjdnjjaygw4bl/app.bsky.feed.post/3n4b2er3fip2c"
+    },
+    "source_domain": "newyorker.com"
+  },
+  "card_no_subhead": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "cid": "bafyreifwk6avuxovqu5ivfepqfimdku6q3igbktdae7f4hrp6vij4w4h5m",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:k5nskatzhyxersjilvtnz4lh/bafkreiek32egwkxws2t2c3cilkcnslp5crr5qxcgdyuncy5ahahez5rcim",
+          "title": "Iran declares public holiday to save gas and thwart flu outbreak",
+          "uri": "https://www.washingtonpost.com/world/2026/12/09/iran-declares-public-holiday-save-gas-thwart-flu-outbreak/?utm_campaign=wp_main&utm_source=bluesky&utm_medium=social"
+        }
+      },
+      "indexedAt": "2026-12-09T20:15:05.658Z",
+      "likeCount": 15,
+      "quoteCount": 2,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T20:15:05.049944866Z",
+        "text": "Iran shut government offices and ordered schools nationwide to hold online classes Wednesday to prevent the spread of a flu virus and conserve energy, the latest sign of the impact of mounting U.S. economic pressure."
+      },
+      "replyCount": 1,
+      "repostCount": 4,
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.post/3n4b6ipfapc2i"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "card_subhead_equals_title": {
+    "account": "theatlantic.com",
+    "post": {
+      "author": {
+        "did": "did:plc:nyxviptfyic2lvuorkr5yy3y",
+        "handle": "theatlantic.com"
+      },
+      "cid": "bafyreieoacxahuxfda646kitdnb7s4rrdsofgrg7tdiry7s5zoyfkijvpa",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Day 9 of the 2026 Space Telescope Advent Calendar: Spirals in a Halo",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:nyxviptfyic2lvuorkr5yy3y/bafkreiajg6lm2h4onudl5tgq7eymtswwfc57uxtl5usksxoepojinkbvcu",
+          "title": "Day 9 of the 2026 Space Telescope Advent Calendar: Spirals in a Halo",
+          "uri": "https://bit.ly/4tLlljn"
+        }
+      },
+      "indexedAt": "2026-12-09T20:15:05.641Z",
+      "likeCount": 18,
+      "quoteCount": 2,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T20:15:04Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#mention",
+                "did": "did:plc:u5aphlyws5arjjp5upnxdvqh"
+              }
+            ],
+            "index": {
+              "byteEnd": 225,
+              "byteStart": 204
+            }
+          }
+        ],
+        "text": "Day 9 of the 2026 Space Telescope Advent Calendar: See a broad view of the lenticular galaxy NGC 7722, about 187 million light-years away, and check back each day for more images curated by senior editor @kokogiak.bsky.social."
+      },
+      "replyCount": 0,
+      "repostCount": 4,
+      "uri": "at://did:plc:nyxviptfyic2lvuorkr5yy3y/app.bsky.feed.post/3n4b6ipdsrc2b"
+    },
+    "source_domain": "theatlantic.com"
+  },
+  "photo_link_in_text": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "cid": "bafyreicndgcrj2dk5mvkdikceex4t6r3hjyv7uipudketyshknxfox6fzu",
+      "embed": {
+        "$type": "app.bsky.embed.images#view",
+        "images": [
+          {
+            "alt": "A person wearing glasses and a protective gown is petting a black dog while seat"
+          }
+        ]
+      },
+      "indexedAt": "2026-12-09T13:00:19.150Z",
+      "likeCount": 58,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T13:00:18.356813335Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "did": null,
+                "tag": null,
+                "uri": "https://wapo.st/3Xf3GV6"
+              }
+            ],
+            "index": {
+              "byteEnd": 284,
+              "byteStart": 261
+            }
+          }
+        ],
+        "text": "Helen Anderson, who was diagnosed with ovarian cancer nearly 20 years ago, volunteers at an animal shelter four days a week, even if she is in pain.\n\n“It has helped my mental health so much to just focus on them instead of focusing on my health,” she said. https://wapo.st/3Xf3GV6"
+      },
+      "replyCount": 3,
+      "repostCount": 5,
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.post/3n4ag7b6k4a2b"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "photo_link_in_text_no_facet": {
+    "account": "theatlantic.com",
+    "post": {
+      "author": {
+        "did": "did:plc:nyxviptfyic2lvuorkr5yy3y",
+        "handle": "theatlantic.com"
+      },
+      "cid": "bafyreiesycqxj4dwunfdt2np4op3ox3e5hfvc6h526akbp6dj2vav2t7wa",
+      "embed": {
+        "$type": "app.bsky.embed.images#view",
+        "images": [
+          {
+            "alt": ""
+          }
+        ]
+      },
+      "indexedAt": "2026-12-08T16:15:04.849Z",
+      "likeCount": 3,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-08T16:15:04Z",
+        "text": "Start today’s Rabbithole with this question inspired by a recent Atlantic story arguing that Hollywood needs a new Pixar.theatln.tc/ryFhat57"
+      },
+      "replyCount": 1,
+      "repostCount": 0,
+      "uri": "at://did:plc:nyxviptfyic2lvuorkr5yy3y/app.bsky.feed.post/3n46amm46pt2f"
+    },
+    "source_domain": "theatlantic.com"
+  },
+  "plain_card": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "cid": "bafyreif4ivhszaobbqkxk5qcslejee3xijxogh5soovdg55d5brxorgh5y",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Two progressive groups announced Wednesday they would back a presidential bid from Rep. Ro Khanna after Rep. Alexandria Ocasio-Cortez said she is running for Senate in 2028.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:k5nskatzhyxersjilvtnz4lh/bafkreie3icur3nsxkbvxnkf7fxdextylcnhpogn6kpv5tetq56apyptf74",
+          "title": "Some progressive activists pivot to Ro Khanna in 2028 as AOC eyes Senate",
+          "uri": "https://www.washingtonpost.com/politics/2026/12/09/ro-khanna-gains-2028-support-progressive-groups-aoc-eyes-senate/?utm_campaign=wp_main&utm_source=bluesky&utm_medium=social"
+        }
+      },
+      "indexedAt": "2026-12-09T21:30:06.447Z",
+      "likeCount": 7,
+      "quoteCount": 19,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T21:30:05.502632685Z",
+        "text": "Rep. Ro Khanna, the California Democrat who represents Silicon Valley, could be progressives’ Plan B for the 2028 presidential election.\n\nMany coalesced around Khanna after Rep. Alexandria Ocasio-Cortez’s (D-New York) Senate announcement."
+      },
+      "replyCount": 27,
+      "repostCount": 0,
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.post/3n4bcote7qg2j"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "quote_no_card": {
+    "account": "postopinions.bsky.social",
+    "post": {
+      "author": {
+        "did": "did:plc:ptdyhb37nf4rzedlghzuh3li",
+        "handle": "postopinions.bsky.social"
+      },
+      "cid": "bafyreibdmvio7lyf4j7lii3n6kkkkppeoavys3hb3cvibxuit6ez4w4fvq",
+      "embed": {
+        "$type": "app.bsky.embed.record#view",
+        "record": {
+          "$type": "app.bsky.embed.record#viewRecord",
+          "author": {
+            "did": "did:plc:e6lj2crcl3jnokessrpyo3un",
+            "handle": "drtedj.bsky.social"
+          },
+          "uri": "at://did:plc:e6lj2crcl3jnokessrpyo3un/app.bsky.feed.post/3n4aj5c3z322g"
+        }
+      },
+      "indexedAt": "2026-12-09T18:52:25.446Z",
+      "likeCount": 1,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T18:52:25.105Z",
+        "facets": [
+          {
+            "$type": "app.bsky.richtext.facet",
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#mention",
+                "did": "did:plc:e6lj2crcl3jnokessrpyo3un"
+              }
+            ],
+            "index": {
+              "byteEnd": 35,
+              "byteStart": 16
+            }
+          }
+        ],
+        "text": "The latest from @drtedj.bsky.social:"
+      },
+      "replyCount": 0,
+      "repostCount": 0,
+      "uri": "at://did:plc:ptdyhb37nf4rzedlghzuh3li/app.bsky.feed.post/3n4azuv73nc2j"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "repost": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:tvjuavmdyparfxkub5gb4wq6",
+        "handle": "corenspondent.bsky.social"
+      },
+      "cid": "bafyreifjbd6dhh6oybucqnslyezzordue6pgdschiprhprkxsl5lxdhzm4",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Learn what to repurpose or replace in your kitchen to avoid chemicals that migrate from plastic into our bodies — and why the foods you eat matter.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:tvjuavmdyparfxkub5gb4wq6/bafkreigk7x5k6mkraufhz3uwb6a6csabrjqm2zssftdmkx5fachvpm7bza",
+          "title": "Column | I tried to banish plastic from my kitchen. Here’s what was the biggest threat.",
+          "uri": "https://wapo.st/4CL3htC"
+        }
+      },
+      "indexedAt": "2026-12-09T01:30:53.646Z",
+      "likeCount": 22,
+      "quoteCount": 4,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T01:30:51.823Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://wapo.st/4CL3htC"
+              }
+            ],
+            "index": {
+              "byteEnd": 266,
+              "byteStart": 251
+            }
+          }
+        ],
+        "text": "I spent a year purging plastic from my kitchen. Turns out the containers weren't likely the big source of chemicals in my food. Swapping kitchenware barely moved the needle. Changing the food did.\n\nHere's how it went. Gift link to the latest column:\n\nwapo.st/4CL3htC"
+      },
+      "replyCount": 2,
+      "repostCount": 5,
+      "uri": "at://did:plc:tvjuavmdyparfxkub5gb4wq6/app.bsky.feed.post/3n477ogxhws2q"
+    },
+    "reason": {
+      "$type": "app.bsky.feed.defs#reasonRepost",
+      "by": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "indexedAt": "2026-12-09T18:06:33.847Z",
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.repost/3n4axcvcwlb2r"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "reshare_changed_headline": {
+    "account": "latimes.com",
+    "post": {
+      "author": {
+        "did": "did:plc:d2jith367s6ybc3ldsusgdae",
+        "handle": "latimes.com"
+      },
+      "cid": "bafyreihkxa34dauh5ctp2hjhntmgqccpwgucygxjb4nw3i4v5qv6klnhlq",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "The magnitude 5 quake on Nov. 28 caused the strongest shaking the South Bay had felt since the 1994 Northridge earthquake.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:d2jith367s6ybc3ldsusgdae/bafkreialj7mgip3fiivg6d6stg72gsacdnim6fqxdp6yaxj4dxudw6f2au",
+          "title": "Magnitude 3.7 and 3.1 quakes jar South Bay as aftershocks continue to pile up",
+          "uri": "https://www.latimes.com/california/story/2026-12-07/magnitude-3-7-jars-south-bay-as-aftershocks-continue-to-pile-up"
+        }
+      },
+      "indexedAt": "2026-12-08T10:00:12.446Z",
+      "likeCount": 7,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-08T10:00:12.213Z",
+        "text": "Magnitude 3.7 and 3.1 quakes jar South Bay as aftershocks continue to pile up"
+      },
+      "replyCount": 0,
+      "repostCount": 4,
+      "uri": "at://did:plc:d2jith367s6ybc3ldsusgdae/app.bsky.feed.post/3n45loc7a3z2j"
+    },
+    "source_domain": "latimes.com"
+  },
+  "reshare_first": {
+    "account": "latimes.com",
+    "post": {
+      "author": {
+        "did": "did:plc:d2jith367s6ybc3ldsusgdae",
+        "handle": "latimes.com"
+      },
+      "cid": "bafyreihmv7ebyo364yw4o2t7cc2awcblds6pxqiokuxb6jlphkjheb4wlu",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "A magnitude 3.7 earthquake jolted Southern California on Monday afternoon, the latest sizable aftershock as temblors have rattled the South Bay for about a week and a half. ",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:d2jith367s6ybc3ldsusgdae/bafkreialj7mgip3fiivg6d6stg72gsacdnim6fqxdp6yaxj4dxudw6f2au",
+          "title": "Magnitude 3.7 quake jars South Bay as aftershocks continue to pile up",
+          "uri": "https://www.latimes.com/california/story/2026-12-07/magnitude-3-7-jars-south-bay-as-aftershocks-continue-to-pile-up"
+        }
+      },
+      "indexedAt": "2026-12-07T23:52:05.340Z",
+      "likeCount": 7,
+      "quoteCount": 3,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-07T23:52:04.803Z",
+        "text": "Magnitude 3.7 jars South Bay as aftershocks continue to pile up"
+      },
+      "replyCount": 0,
+      "repostCount": 3,
+      "uri": "at://did:plc:d2jith367s6ybc3ldsusgdae/app.bsky.feed.post/3n44jov36em2q"
+    },
+    "source_domain": "latimes.com"
+  },
+  "self_reply_card": {
+    "account": "latimes.com",
+    "post": {
+      "author": {
+        "did": "did:plc:d2jith367s6ybc3ldsusgdae",
+        "handle": "latimes.com"
+      },
+      "cid": "bafyreiazmatd3b77l4ar3rgio2pzadovzqww2dldrtalnv4w7pwwp27kae",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Frank Miller, the accomplished comic book creator whose work often jumped from page to screen with films 'Sin City' and '300,' has died. He died Sunday in New York at age 69.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:d2jith367s6ybc3ldsusgdae/bafkreifc5kmdgigbv4udgph4amf3ewdlrfzeh3tjxyeojbk2s6njmjvkjq",
+          "title": "Frank Miller, a comic book writer and artist, has died.",
+          "uri": "https://www.latimes.com/entertainment-arts/story/2026-12-08/frank-miller-dead"
+        }
+      },
+      "indexedAt": "2026-12-08T18:01:09.145Z",
+      "likeCount": 9,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-08T18:01:08.462062+00:00",
+        "facets": [
+          {
+            "$type": "app.bsky.richtext.facet",
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://www.latimes.com/entertainment-arts/story/2026-12-08/frank-miller-dead"
+              }
+            ],
+            "index": {
+              "$type": "app.bsky.richtext.facet#byteSlice",
+              "byteEnd": 207,
+              "byteStart": 177
+            }
+          }
+        ],
+        "reply": {
+          "$type": "app.bsky.feed.post#replyRef",
+          "parent": {
+            "$type": "com.atproto.repo.strongRef",
+            "cid": "bafyreih3agbpku7kggkdol7hcrgauz32d4uzq4k74o3s2itjsp2uvtkxca",
+            "uri": "at://did:plc:d2jith367s6ybc3ldsusgdae/app.bsky.feed.post/3n46gkafhhl2k"
+          },
+          "root": {
+            "$type": "com.atproto.repo.strongRef",
+            "cid": "bafyreih3agbpku7kggkdol7hcrgauz32d4uzq4k74o3s2itjsp2uvtkxca",
+            "uri": "at://did:plc:d2jith367s6ybc3ldsusgdae/app.bsky.feed.post/3n46gkafhhl2k"
+          }
+        },
+        "text": "Miller also worked in Hollywood, including co-directing “Sin City” and “Sin City: A Dame to Kill For” with Robert Rodriguez, both based on his Dark Horse Comics series.\nwww.latimes.com/entertainme..."
+      },
+      "replyCount": 0,
+      "repostCount": 1,
+      "uri": "at://did:plc:d2jith367s6ybc3ldsusgdae/app.bsky.feed.post/3n46gkbnzb72m"
+    },
+    "source_domain": "latimes.com"
+  },
+  "short_bit_ly": {
+    "account": "miamiherald.com",
+    "post": {
+      "author": {
+        "did": "did:plc:7blh5fitc6pgieykmlugwtxo",
+        "handle": "miamiherald.com"
+      },
+      "cid": "bafyreifsjirukpasiry32y7yfetts35iya6bzy2oeiytu74bj7gbzdmpaa",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Could Venezuelans regain TPS protections on Decembe. 15? Miami lawyers explain the ruling and the uncertainty ahead.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:7blh5fitc6pgieykmlugwtxo/bafkreih7rjl6ptamn2ummd623dllhbtm6ldftz76zxjeoxpceddseaam5q",
+          "title": "Venezuelans win another TPS legal battle. Will deportation protections return?",
+          "uri": "https://bit.ly/4k6BrAF"
+        }
+      },
+      "indexedAt": "2026-12-09T21:30:22.844Z",
+      "likeCount": 0,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T21:30:21Z",
+        "text": "Could Venezuelans regain TPS protections on Decembe. 15? Miami lawyers explain the ruling and the uncertainty ahead."
+      },
+      "replyCount": 0,
+      "repostCount": 0,
+      "uri": "at://did:plc:7blh5fitc6pgieykmlugwtxo/app.bsky.feed.post/3n4bcpd3jct26"
+    },
+    "source_domain": "miamiherald.com"
+  },
+  "short_bloom_bg": {
+    "account": "bloomberg.com",
+    "post": {
+      "author": {
+        "did": "did:plc:uewxgchsjy4kmtu7dcxa77us",
+        "handle": "bloomberg.com"
+      },
+      "cid": "bafyreihtry4d6teimmk2tyfamapwlwctj6sxln3xgcs3txyqdkwsijgiru",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Fearing a Dec. 11 federal ban, consumers who rely on CBD for epilepsy and chronic pain are buying up years of supply",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:uewxgchsjy4kmtu7dcxa77us/bafkreify3ylbibujbthrjv2p7ureb55x7iwzmxtdzuxszzcoyjpifblszu",
+          "title": "Americans Stockpile CBD Ahead of Ban That May Wipe Out Multibillion-Dollar Market",
+          "uri": "https://bloom.bg/4CYQfZN"
+        }
+      },
+      "indexedAt": "2026-12-09T21:30:13.443Z",
+      "likeCount": 4,
+      "quoteCount": 1,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T21:30:12Z",
+        "text": "Ahead of a Dec. 11 federal hemp ban, desperate consumers are stockpiling thousands of dollars in CBD treatments as President Trump and Congress remain deadlocked on a possible deal."
+      },
+      "replyCount": 0,
+      "repostCount": 2,
+      "uri": "at://did:plc:uewxgchsjy4kmtu7dcxa77us/app.bsky.feed.post/3n4bcozyb352q"
+    },
+    "source_domain": "bloomberg.com"
+  },
+  "short_newyorkermag_visitlink_me": {
+    "account": "newyorker.com",
+    "post": {
+      "author": {
+        "did": "did:plc:t2dfq4ktezmwjdnjjaygw4bl",
+        "handle": "newyorker.com"
+      },
+      "cid": "bafyreiexqxxgxnvjtk3i5ui4xtt6ycltu2tdqvmfh4btjn7kc2ln7bse6a",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "The singer and rapper is one of pop’s great misfits, always toying with the question of who she is.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:t2dfq4ktezmwjdnjjaygw4bl/bafkreidujr6rjjtv4mvmipqvudbzbw7xxjbmwsuxiivy4kkiyeoxwl6i7a",
+          "title": "Does Doja Cat Want to Be Popular or Polarizing?",
+          "uri": "https://newyorkermag.visitlink.me/MxDkff"
+        }
+      },
+      "indexedAt": "2026-12-09T20:30:03.051Z",
+      "likeCount": 4,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T20:30:01.619635Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://newyorkermag.visitlink.me/MxDkff"
+              }
+            ],
+            "index": {
+              "byteEnd": 204,
+              "byteStart": 172
+            }
+          }
+        ],
+        "text": "Doja Cat is always toying with the question of who she is. Once you start looking for it, you can see this preoccupation with identity just about everywhere in her career. newyorkermag.visitlink.me/MxDkff"
+      },
+      "replyCount": 1,
+      "repostCount": 0,
+      "uri": "at://did:plc:t2dfq4ktezmwjdnjjaygw4bl/app.bsky.feed.post/3n4b7dhiqll23"
+    },
+    "source_domain": "newyorker.com"
+  },
+  "short_nyti_ms": {
+    "account": "nytimes.com",
+    "post": {
+      "author": {
+        "did": "did:plc:eclio37ymobqex2ncko63h4r",
+        "handle": "nytimes.com"
+      },
+      "cid": "bafyreifxl7nnqljjb2icampkhwhiyqpkxa23ewdetnepmtsa5adkhvjgkq",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Trump and his aides post a steady stream of images that depict Trump as superheroes, royalty, movie characters, even Jesus Christ. It’s worth looking closely.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:eclio37ymobqex2ncko63h4r/bafkreidqjqqikhxe63f22kpxitveou56gs5dm5q6er34nd5ymf4mjlp4r4",
+          "title": "Opinion | The Six Recent Memes That Help Explain Trump’s Psyche",
+          "uri": "https://nyti.ms/4AzIR5c"
+        }
+      },
+      "indexedAt": "2026-12-09T20:20:05.345Z",
+      "likeCount": 26,
+      "quoteCount": 3,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T20:20:04.622758Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#mention",
+                "did": "did:plc:yllqcfu4oy424rlfpnzj32ka"
+              }
+            ],
+            "index": {
+              "byteEnd": 26,
+              "byteStart": 3
+            }
+          }
+        ],
+        "text": "In @nytopinion.nytimes.com \n\nThe A.I.-generated memes and “cyberselfies” that President Trump posts online “are real, in much the way that dreams are real: as symbolic, wish-fulfilling messages,” Rhonda Garelick writes. “They are fantasies of splendor, vigor and omnipotence.”"
+      },
+      "replyCount": 11,
+      "repostCount": 6,
+      "uri": "at://did:plc:eclio37ymobqex2ncko63h4r/app.bsky.feed.post/3n4b6rn6p5t26"
+    },
+    "source_domain": "nytimes.com"
+  },
+  "short_on_wsj_com": {
+    "account": "wsj.com",
+    "post": {
+      "author": {
+        "did": "did:plc:i3fhjvvkbmirhyu4aeihhrnv",
+        "handle": "wsj.com"
+      },
+      "cid": "bafyreib5csfofckbgku3frlksmepwrmwyftx7t6e5henh6azdun3ldvfoe",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "The advantages of workplace proximity include increased collaboration and collegiality. Remote work, however, may reduce attrition.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:i3fhjvvkbmirhyu4aeihhrnv/bafkreificekqmssji2epkxfwa6okeakwug4ukqyjc2zl7ytzcnvfvzzazq",
+          "title": "‘In Person’ Review: How to Make the Office Work",
+          "uri": "https://on.wsj.com/4AiofOb"
+        }
+      },
+      "indexedAt": "2026-12-09T20:49:31.943Z",
+      "likeCount": 3,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T20:49:31.011018Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "uri": "https://on.wsj.com/4AiofOb"
+              }
+            ],
+            "index": {
+              "byteEnd": 150,
+              "byteStart": 132
+            }
+          }
+        ],
+        "text": "The advantages of workplace proximity include increased collaboration and collegiality. Remote work, however, may reduce attrition. on.wsj.com/4AiofOb"
+      },
+      "replyCount": 2,
+      "repostCount": 0,
+      "uri": "at://did:plc:i3fhjvvkbmirhyu4aeihhrnv/app.bsky.feed.post/3n4bagbvukc2k"
+    },
+    "source_domain": "wsj.com"
+  },
+  "short_trib_al": {
+    "account": "nytimes.com",
+    "post": {
+      "author": {
+        "did": "did:plc:eclio37ymobqex2ncko63h4r",
+        "handle": "nytimes.com"
+      },
+      "cid": "bafyreifrie26s2e4ixm6u4wle6c2la3zaug2z5oox5wwq5xng2bhcf74gu",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "The Berkshires mansion was a complete loss, the authorities said. The singer, reared in North Carolina, has deep ties in the area.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:eclio37ymobqex2ncko63h4r/bafkreihcnz3el2mljknxkuqujnwiyx54f34hkyqy7t6p6n2vouee6wglmu",
+          "title": "House of Singer James Taylor Destroyed by Fire in Massachusetts",
+          "uri": "https://trib.al/PtkOj06"
+        }
+      },
+      "indexedAt": "2026-12-08T15:27:23.943Z",
+      "likeCount": 61,
+      "quoteCount": 11,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-08T15:27:23.234607Z",
+        "text": "Breaking News: The home of James Taylor burned down overnight in western Massachusetts. Nobody was at the property, and no injuries were reported, officials said."
+      },
+      "replyCount": 8,
+      "repostCount": 17,
+      "uri": "at://did:plc:eclio37ymobqex2ncko63h4r/app.bsky.feed.post/3n465xdsmec2s"
+    },
+    "source_domain": "nytimes.com"
+  },
+  "short_vanityfair_visitlink_me": {
+    "account": "vanityfair.com",
+    "post": {
+      "author": {
+        "did": "did:plc:hkams7ev6zrn3oiwxd7qhodc",
+        "handle": "vanityfair.com"
+      },
+      "cid": "bafyreihl5ahyblwaot4b3ibfzcmxfw5koe3nfaz6pflkcq4xd7r2op7lau",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "She was married with a daughter. He was married, also had a daughter, and was already having an affair with another woman, actor Anna Magnani. But when Bergman sent Rossellini an admiring letter, both of their lives would change forever.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:hkams7ev6zrn3oiwxd7qhodc/bafkreih3m3meu432tdfdt4avgozjhk477cnthzbth57wz554urvmdwacn4",
+          "title": "Ingrid Bergman and Roberto Rossellini: The Affair That Outraged America",
+          "uri": "https://vanityfair.visitlink.me/P5TOe5"
+        }
+      },
+      "indexedAt": "2026-11-28T14:59:06.145Z",
+      "likeCount": 12,
+      "quoteCount": 0,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-11-28T14:59:04.576Z",
+        "text": "The romance between Ingrid Bergman and Roberto Rossellini was one of the great scandals of the 20th century. The scenario of two married people who fell in love was nothing new, but something about their particular situation sparked a wave of international outrage with a rare intensity."
+      },
+      "replyCount": 0,
+      "repostCount": 1,
+      "uri": "at://did:plc:hkams7ev6zrn3oiwxd7qhodc/app.bsky.feed.post/3n3expj6l2s2d"
+    },
+    "source_domain": "vanityfair.com"
+  },
+  "short_wapo_st": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "cid": "bafyreidxrpt5htell4xauhenwnjlw4kwjxp6w6rukdugvltqc64m5bsiua",
+      "embed": {
+        "$type": "app.bsky.embed.external#view",
+        "external": {
+          "description": "Before overindulging and regretting it during the holidays, here are some known — and less known — ways to stop drinking.",
+          "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:k5nskatzhyxersjilvtnz4lh/bafkreid4fzya62ewwxidlqi7ntdpb2yyrnerbu7dk3egyt7vnjbzddi3wm",
+          "title": "Guest Column | I was addicted to alcohol. Here are 12 tips that can help you quit.",
+          "uri": "https://wapo.st/4AblAWr"
+        }
+      },
+      "indexedAt": "2026-12-07T23:15:02.944Z",
+      "likeCount": 9,
+      "quoteCount": 1,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-07T23:15:02.253166235Z",
+        "text": "More than 240 million people worldwide have alcohol use disorder.\n\nHere are some known — and less known — ways to stop drinking:  "
+      },
+      "replyCount": 5,
+      "repostCount": 3,
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.post/3n44hmni4yy2p"
+    },
+    "source_domain": "washingtonpost.com"
+  },
+  "video_link_in_text": {
+    "account": "washingtonpost.com",
+    "post": {
+      "author": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com"
+      },
+      "cid": "bafyreih5bjb6phagjlrrtkzk2ekpxpfqb6idv7xh35lelgkji5l3pvk6mu",
+      "embed": {
+        "$type": "app.bsky.embed.video#view",
+        "cid": "bafkreidjlr2tgpnoilu4hcrfzzp6abeot4zq7p6nbxkdn4jh5qsgi2lsai"
+      },
+      "indexedAt": "2026-12-09T13:55:44.251Z",
+      "likeCount": 36,
+      "quoteCount": 3,
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "createdAt": "2026-12-09T13:55:43.147051281Z",
+        "facets": [
+          {
+            "features": [
+              {
+                "$type": "app.bsky.richtext.facet#link",
+                "did": null,
+                "tag": null,
+                "uri": "https://wapo.st/4AcCG6a"
+              }
+            ],
+            "index": {
+              "byteEnd": 269,
+              "byteStart": 246
+            }
+          }
+        ],
+        "text": "Rep. Nancy Pelosi, the first woman to serve as House speaker, delivered her farewell address, capping nearly 40 years in Congress.\n\nThe California Democrat urged her colleagues to use their elected positions to improve government for the people. https://wapo.st/4AcCG6a"
+      },
+      "replyCount": 7,
+      "repostCount": 6,
+      "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.feed.post/3n4ajcdxrtq2i"
+    },
+    "source_domain": "washingtonpost.com"
+  }
+}

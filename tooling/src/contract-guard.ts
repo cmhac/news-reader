@@ -18,13 +18,22 @@ export function featureSlug(branch: string): string | null {
   return m ? (m[1] as string) : null;
 }
 
+/**
+ * Branches Chris allowed to edit the contract once, by full `NNN-slug` name. Not a general rule:
+ * each entry cites his decision, and the next contract feature should empty the list.
+ * - 018-bluesky-news-ingest: "Let PR 31 edit the contract once" (decision card, Dec 9, 2026).
+ */
+export const ONE_OFF_EXCEPTIONS: readonly string[] = ['018-bluesky-news-ingest'];
+
 export function mayEditContract(branch: string): boolean {
   const slug = featureSlug(branch);
+  if (slug === null) return false;
+  const name = branch.slice(branch.lastIndexOf('/') + 1);
   return (
-    slug !== null &&
-    (slug === 'data-contract' ||
-      slug.startsWith('contract-change') ||
-      slug.endsWith('-contract-update'))
+    slug === 'data-contract' ||
+    slug.startsWith('contract-change') ||
+    slug.endsWith('-contract-update') ||
+    ONE_OFF_EXCEPTIONS.includes(name)
   );
 }
 

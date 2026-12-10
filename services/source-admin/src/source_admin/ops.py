@@ -2,19 +2,25 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlparse
 
-import httpx
-from news_reader_contracts.generated.feed_kind_schema import FeedKind
-from news_reader_contracts.generated.feed_schema import Feed
+from news_reader_contracts.generated.account_evidence_schema import AccountEvidence
+from news_reader_contracts.generated.source_account_schema import SourceAccount
 from news_reader_contracts.generated.source_schema import Source
+from news_reader_news_bluesky.identity import normalize
 from pydantic import ValidationError
 
-from .catalogue import Catalogue, CatalogueError
-from .seed import DEFAULT_INTERVAL, PLACEHOLDER_ID, SUPPORTED_KINDS
-from .validate import validate_feed
+from .catalogue import Catalogue, CatalogueError, now_iso
+from .directory import Directory, DirectoryError, IdentityError
+from .seed import PLACEHOLDER_ID
+
+PROOF = {
+    "domain_handle": "the handle is on the source's own domain",
+    "bluesky_verified": "Bluesky shows a valid verification for the account",
+}
 
 
 class OpsError(Exception):
@@ -24,29 +30,7 @@ class OpsError(Exception):
 @dataclass
 class OpResult:
     messages: list[str] = field(default_factory=list)
-
-
-def _kind(value: str) -> FeedKind:
-    if value not in SUPPORTED_KINDS:
-        raise OpsError(f"feed kind {value!r} is not supported (use sitemap, rss or atom)")
-    return FeedKind(value)
-
-
-def parse_feed_arg(arg: str) -> tuple[str, str]:
-    kind, sep, url = arg.partition("=")
-    if not sep or not url:
-        raise OpsError(f"feed {arg!r} must look like KIND=URL, for example sitemap=https://...")
-    _kind(kind)
-    return kind, url
-
-
-def _check_feed(client: httpx.Client | None, kind: str, url: str, result: OpResult) -> None:
-    if client is None:
-        return
-    report = validate_feed(client, url, kind)
-    if not report.ok:
-        raise OpsError(f"feed {url} did not validate: {report.error}")
-    result.messages += [f"warning: {url}: {p}" for p in report.problems]
+    problems: int = 0
 
 
 def _domain_warning(homepage: str, domain: str) -> str | None:
@@ -63,45 +47,20 @@ def _require(cat: Catalogue, slug: str) -> Source:
     return source
 
 
-def _build_feed(source_id: str, kind: str, url: str, interval: int = DEFAULT_INTERVAL) -> Feed:
-    try:
-        return Feed(
-            source_id=source_id,
-            kind=_kind(kind),
-            url=url,
-            active=True,
-            poll_interval_seconds=interval,
-        )
-    except ValidationError as exc:
-        raise OpsError(f"feed {url}: {exc.errors()[0]['msg']}") from exc
+def _account(cat: Catalogue, handle: str) -> SourceAccount:
+    name = normalize(handle)
+    found = next((a for a in cat.list_accounts() if a.handle == name), None)
+    if found is None:
+        raise OpsError(f"no account with handle {name!r}; run `source-admin account list`")
+    return found
 
 
-def add_source(
-    cat: Catalogue,
-    client: httpx.Client | None,
-    *,
-    slug: str,
-    name: str,
-    homepage: str,
-    domain: str,
-    paywalled: bool,
-    feeds: list[tuple[str, str]],
-    interval: int = DEFAULT_INTERVAL,
-) -> OpResult:
-    """Validate every feed, then create the source and its feeds, all or none."""
-    result = OpResult()
-    if not feeds:
-        raise OpsError("add at least one feed with --feed KIND=URL")
-    if cat.get_source(slug):
-        raise OpsError(f"source {slug!r} already exists; use `feed add` to add feeds to it")
-    urls = [u for _, u in feeds]
-    if len(set(urls)) != len(urls):
-        raise OpsError("the same feed URL was given twice")
+def _new_source(slug: str, name: str, domain: str, homepage: str | None, paywalled: bool) -> Source:
     try:
-        source = Source(
+        return Source(
             slug=slug,
             name=name,
-            homepage_url=homepage,
+            homepage_url=homepage or f"https://{domain}/",
             domain=domain,
             paywalled=paywalled,
             active=True,
@@ -109,53 +68,159 @@ def add_source(
     except ValidationError as exc:
         e = exc.errors()[0]
         raise OpsError(f"source {e['loc'][0]}: {e['msg']}") from exc
-    drafts = [_build_feed(PLACEHOLDER_ID, kind, url, interval) for kind, url in feeds]
-    warning = _domain_warning(homepage, domain)
-    if warning:
-        result.messages.append(warning)
-    for kind, url in feeds:
-        _check_feed(client, kind, url, result)
-    kinds = [k for k, _ in feeds]
-    if "sitemap" not in kinds:
-        result.messages.append("note: no sitemap feed; a sitemap is preferred when one exists")
-    elif kinds[0] != "sitemap":
-        result.messages.append("note: list the sitemap first; it is the preferred feed")
-    stored = cat.upsert_source(source)
+
+
+def account_add(
+    cat: Catalogue,
+    directory: Directory,
+    handle: str,
+    slug: str,
+    *,
+    name: str | None = None,
+    domain: str | None = None,
+    homepage: str | None = None,
+    paywalled: bool = False,
+    confirm: Callable[[str], bool] = lambda _: False,
+) -> OpResult:
+    """Check the handle with Bluesky, then store the account; create the source first when it
+    is new. All or nothing."""
+    result = OpResult()
+    source = cat.get_source(slug)
+    draft: Source | None = None
+    if source is None:
+        if not name or not domain:
+            raise OpsError(
+                f"no source with slug {slug!r}; pass --name and --domain to create it with "
+                "this account"
+            )
+        draft = _new_source(slug, name, domain, homepage, paywalled)
+        warning = _domain_warning(draft.homepage_url, draft.domain)
+        if warning:
+            result.messages.append(warning)
     try:
-        for d in drafts:
-            cat.upsert_feed(d.model_copy(update={"source_id": stored.id}))
-    except CatalogueError:
-        cat.delete_source(stored.id or "")
-        raise
-    result.messages.append(f"added source {slug} with {len(drafts)} feed(s)")
+        found = directory.look_up(handle, (source or draft).domain)  # type: ignore[union-attr]
+    except (IdentityError, DirectoryError) as exc:
+        raise OpsError(f"{exc}; nothing was added") from exc
+    listed = next((a for a in cat.list_accounts() if a.did == found.did), None)
+    if listed is not None:
+        raise OpsError(f"that account is already listed as {listed.handle}; nothing was added")
+    if found.evidence in PROOF:
+        result.messages.append(f"proof: {PROOF[found.evidence]}")
+    else:
+        question = (
+            f"No proof that {found.handle} is the outlet's official account (the handle is not "
+            "on its domain and Bluesky shows no verification). Add it as unverified?"
+        )
+        if not confirm(question):
+            raise OpsError("not confirmed; nothing was added (repeat with --yes to add it)")
+        result.messages.append("no proof found; stored as unverified")
+    stored = source or cat.upsert_source(draft)  # type: ignore[arg-type]
+    try:
+        cat.insert_account(
+            SourceAccount(
+                source_id=stored.id or PLACEHOLDER_ID,
+                did=found.did,
+                handle=found.handle,
+                active=True,
+                evidence=AccountEvidence(found.evidence),
+                checked_at=now_iso(),
+            )
+        )
+    except (CatalogueError, ValidationError) as exc:
+        if source is None:
+            cat.delete_source(stored.id or "")
+        raise OpsError(f"could not store the account ({exc}); nothing was added") from exc
+    made = f"created source {slug} and " if source is None else ""
+    result.messages.append(f"{made}added account {found.handle} to {slug}")
     return result
 
 
-def feed_health(f: Feed) -> dict[str, Any]:
+def account_health(a: SourceAccount, slug: str) -> dict[str, Any]:
     return {
-        "kind": f.kind.value,
-        "url": f.url,
-        "active": True if f.active is None else f.active,
-        "poll_interval_seconds": f.poll_interval_seconds,
-        "last_success_at": f.last_success_at,
-        "last_item_at": f.last_item_at,
-        "consecutive_failures": f.consecutive_failures or 0,
-        "next_poll_at": f.next_poll_at,
+        "handle": a.handle,
+        "source": slug,
+        "active": True if a.active is None else a.active,
+        "evidence": a.evidence.value,
+        "checked": a.checked_at[:10],
+        "last_success_at": a.last_success_at,
+        "last_item_at": a.last_item_at,
+        "consecutive_failures": a.consecutive_failures or 0,
+        "handle_mismatch_since": a.handle_mismatch_since,
     }
 
 
-def list_sources(
-    cat: Catalogue, *, failing: bool = False, inactive: bool = False
-) -> list[dict[str, Any]]:
+def account_list(cat: Catalogue, slug: str | None = None) -> list[dict[str, Any]]:
+    slugs = {s.id: s.slug for s in cat.list_sources()}
+    only = _require(cat, slug).id if slug else None
+    return [account_health(a, slugs.get(a.source_id, "?")) for a in cat.list_accounts(only)]
+
+
+def account_set_active(cat: Catalogue, handle: str, active: bool) -> OpResult:
+    account = _account(cat, handle)
+    cat.update_account(account.id or "", {"active": active})
+    return OpResult([f"{'resumed' if active else 'paused'} account {account.handle}"])
+
+
+def account_remove(cat: Catalogue, handle: str) -> OpResult:
+    account = _account(cat, handle)
+    cat.delete_account(account.id or "")
+    return OpResult([f"removed account {account.handle}; its items and post records stay"])
+
+
+def account_check(
+    cat: Catalogue, directory: Directory, handle: str | None = None, *, fix: bool = False
+) -> OpResult:
+    """Ask Bluesky where each handle points now. `fix` clears a mismatch that has gone away
+    and follows an account that changed its handle to one that still has proof."""
+    result = OpResult()
+    domains = {s.id: s.domain for s in cat.list_sources()}
+    accounts = [_account(cat, handle)] if handle else cat.list_accounts()
+    for a in accounts:
+        try:
+            line = _check_one(cat, directory, a, domains.get(a.source_id, ""), fix)
+        except (DirectoryError, IdentityError) as exc:
+            line = f"problem  {a.handle}: {exc}"
+        result.problems += line.startswith("problem")
+        result.messages.append(line)
+    return result
+
+
+def _check_one(
+    cat: Catalogue, directory: Directory, a: SourceAccount, domain: str, fix: bool
+) -> str:
+    did = directory.resolve(a.handle)
+    if did == a.did:
+        if a.handle_mismatch_since is None:
+            return f"ok       {a.handle}"
+        if not fix:
+            return f"problem  {a.handle}: resolves correctly again; run with --fix to resume it"
+        cat.update_account(a.id or "", {"handle_mismatch_since": None})
+        return f"fixed    {a.handle}: the mismatch is cleared and reading resumes"
+    what = "no longer resolves" if did is None else "now points at a different account"
+    if not fix:
+        return f"problem  {a.handle}: {what}"
+    current = directory.handle_of(a.did)
+    if current is None or current == a.handle:
+        return f"problem  {a.handle}: {what}; remove it or add the right account"
+    found = directory.look_up(current, domain)
+    if found.did != a.did or found.evidence not in PROOF:
+        return f"problem  {a.handle}: the account now uses {current}, which has no proof"
+    cat.update_account(
+        a.id or "",
+        {
+            "handle": current,
+            "evidence": AccountEvidence(found.evidence),
+            "checked_at": now_iso(),
+            "handle_mismatch_since": None,
+        },
+    )
+    return f"fixed    {a.handle}: the account now uses {current}; stored"
+
+
+def list_sources(cat: Catalogue, *, inactive: bool = False) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for s in cat.list_sources():
         active = True if s.active is None else s.active
-        feeds = [feed_health(f) for f in cat.list_feeds(s.id or "")]
-        if failing:
-            bad = [f for f in feeds if f["consecutive_failures"] > 0]
-            if bad:
-                rows += [{"slug": s.slug, "name": s.name, **f} for f in bad]
-            continue
         if inactive and active:
             continue
         rows.append(
@@ -165,11 +230,9 @@ def list_sources(
                 "domain": s.domain,
                 "paywalled": s.paywalled,
                 "active": active,
-                "feeds": len(feeds),
+                "accounts": len(cat.list_accounts(s.id or "")),
             }
         )
-    if failing:
-        rows.sort(key=lambda r: (-r["consecutive_failures"], r["slug"], r["url"]))
     return rows
 
 
@@ -182,7 +245,7 @@ def inspect_source(cat: Catalogue, slug: str) -> dict[str, Any]:
         "domain": s.domain,
         "paywalled": s.paywalled,
         "active": True if s.active is None else s.active,
-        "feeds": [feed_health(f) for f in cat.list_feeds(s.id or "")],
+        "accounts": [account_health(a, s.slug) for a in cat.list_accounts(s.id or "")],
     }
 
 
@@ -207,7 +270,10 @@ def edit_source(
         e = exc.errors()[0]
         raise OpsError(f"source {e['loc'][0]}: {e['msg']}") from exc
     if domain and domain != s.domain:
-        result.messages.append(f"warning: domain changed from {s.domain} to {domain}")
+        result.messages.append(
+            f"warning: domain changed from {s.domain} to {domain}; only links on the new "
+            "domain become items from now on"
+        )
     warning = _domain_warning(edited.homepage_url, edited.domain)
     if warning:
         result.messages.append(warning)
@@ -216,84 +282,22 @@ def edit_source(
     return result
 
 
-def set_active(cat: Catalogue, slug: str, active: bool, feed_url: str | None = None) -> OpResult:
-    """Pause or resume a source (and all its feeds) or one feed. No data is deleted."""
+def set_active(cat: Catalogue, slug: str, active: bool) -> OpResult:
+    """Pause or resume a source: none of its accounts is read while it is paused."""
     s = _require(cat, slug)
-    feeds = cat.list_feeds(s.id or "")
-    verb = "resumed" if active else "paused"
-    if feed_url:
-        target = next((f for f in feeds if f.url == feed_url), None)
-        if target is None:
-            raise OpsError(f"source {slug!r} has no feed {feed_url}")
-        cat.upsert_feed(target.model_copy(update={"active": active}))
-        return OpResult([f"{verb} feed {feed_url}"])
     cat.upsert_source(s.model_copy(update={"active": active}))
-    for f in feeds:
-        cat.upsert_feed(f.model_copy(update={"active": active}))
-    return OpResult([f"{verb} source {slug} and its {len(feeds)} feed(s)"])
-
-
-def feed_add(
-    cat: Catalogue,
-    client: httpx.Client | None,
-    slug: str,
-    kind: str,
-    url: str,
-    interval: int = DEFAULT_INTERVAL,
-) -> OpResult:
-    s = _require(cat, slug)
-    if any(f.url == url for f in cat.list_feeds(s.id or "")):
-        raise OpsError(f"source {slug!r} already has feed {url}")
-    draft = _build_feed(s.id or "", kind, url, interval)
-    result = OpResult()
-    _check_feed(client, kind, url, result)
-    cat.upsert_feed(draft)
-    result.messages.append(f"added feed {url} to {slug}")
-    return result
-
-
-def feed_replace(
-    cat: Catalogue,
-    client: httpx.Client | None,
-    slug: str,
-    old_url: str,
-    kind: str,
-    new_url: str,
-    interval: int | None = None,
-) -> OpResult:
-    s = _require(cat, slug)
-    old = next((f for f in cat.list_feeds(s.id or "") if f.url == old_url), None)
-    if old is None:
-        raise OpsError(f"source {slug!r} has no feed {old_url}")
-    keep = old.poll_interval_seconds or DEFAULT_INTERVAL
-    draft = _build_feed(s.id or "", kind, new_url, interval or keep)
-    result = OpResult()
-    _check_feed(client, kind, new_url, result)
-    cat.delete_feed(old.id or "")
-    cat.upsert_feed(draft)
-    result.messages.append(
-        f"replaced {old_url} with {new_url}; poll state of the old feed is dropped"
-    )
-    return result
-
-
-def feed_remove(cat: Catalogue, slug: str, url: str) -> OpResult:
-    s = _require(cat, slug)
-    target = next((f for f in cat.list_feeds(s.id or "") if f.url == url), None)
-    if target is None:
-        raise OpsError(f"source {slug!r} has no feed {url}")
-    cat.delete_feed(target.id or "")
-    return OpResult([f"removed feed {url} from {slug}"])
+    return OpResult([f"{'resumed' if active else 'paused'} source {slug}"])
 
 
 def remove_source(cat: Catalogue, slug: str, confirm_slug: str | None) -> OpResult:
     s = _require(cat, slug)
-    feeds = len(cat.list_feeds(s.id or ""))
+    accounts = len(cat.list_accounts(s.id or ""))
     items = cat.count_items(s.id or "")
     if confirm_slug != slug:
         raise OpsError(
-            f"removing {slug!r} deletes its {feeds} feed(s) and {items} stored item(s) for good. "
-            f"Pause it instead to keep them, or repeat with --confirm-slug {slug}"
+            f"removing {slug!r} deletes its {accounts} account(s) and {items} stored item(s) "
+            f"with their post records for good. Pause it instead to keep them, or repeat with "
+            f"--confirm-slug {slug}"
         )
     cat.delete_source(s.id or "")
-    return OpResult([f"removed source {slug}: {feeds} feed(s) and {items} item(s) deleted"])
+    return OpResult([f"removed source {slug}: {accounts} account(s) and {items} item(s) deleted"])

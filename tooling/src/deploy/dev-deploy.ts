@@ -74,7 +74,7 @@ export async function run(args: string[], ctx: Ctx, io: Io): Promise<number> {
         const names = ctx.run('git', ['diff', '--name-only', `${base}...HEAD`]).stdout.split('\n');
         if (!names.includes('render.yaml')) return finish(skipRender(t, 'validation'), ctx, io);
       }
-      return finish(validate(ctx, t), ctx, io);
+      return finish(await validate(ctx, t), ctx, io);
     }
     case 'render':
       return finish(await report(ctx, t), ctx, io);

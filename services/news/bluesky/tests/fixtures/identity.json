@@ -1,0 +1,185 @@
+{
+  "chicagotribune.com": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:jszy2fvtipwprnjhe7pxytfv",
+        "handle": "chicagotribune.com",
+        "verification": {
+          "trustedVerifierStatus": "none",
+          "verifications": [
+            {
+              "createdAt": "2025-07-23T20:53:07.194Z",
+              "isValid": true,
+              "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+              "issuerDisplayName": "Bluesky",
+              "issuerHandle": "bsky.app",
+              "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lunvmpssux2z"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:jszy2fvtipwprnjhe7pxytfv"
+      },
+      "status": 200
+    }
+  },
+  "latimes.com": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:d2jith367s6ybc3ldsusgdae",
+        "handle": "latimes.com",
+        "verification": {
+          "trustedVerifierStatus": "valid",
+          "verifications": [
+            {
+              "createdAt": "2025-05-22T16:44:13.210Z",
+              "isValid": true,
+              "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+              "issuerDisplayName": "Bluesky",
+              "issuerHandle": "bsky.app",
+              "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lprkskzouv2i"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:d2jith367s6ybc3ldsusgdae"
+      },
+      "status": 200
+    }
+  },
+  "miamiherald.com": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:7blh5fitc6pgieykmlugwtxo",
+        "handle": "miamiherald.com",
+        "verification": {
+          "trustedVerifierStatus": "none",
+          "verifications": [
+            {
+              "createdAt": "2025-08-06T23:18:43.781Z",
+              "isValid": true,
+              "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+              "issuerDisplayName": "Bluesky",
+              "issuerHandle": "bsky.app",
+              "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lvrebxzql52m"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:7blh5fitc6pgieykmlugwtxo"
+      },
+      "status": 200
+    }
+  },
+  "no-such-handle-zzz.example.test": {
+    "resolveHandle": {
+      "body": {
+        "error": "InvalidRequest",
+        "message": "Unable to resolve handle"
+      },
+      "status": 400
+    }
+  },
+  "postopinions.bsky.social": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:ptdyhb37nf4rzedlghzuh3li",
+        "handle": "postopinions.bsky.social",
+        "verification": {
+          "trustedVerifierStatus": "none",
+          "verifications": [
+            {
+              "createdAt": "2025-06-11T16:12:15.268Z",
+              "isValid": true,
+              "issuer": "did:plc:k5nskatzhyxersjilvtnz4lh",
+              "issuerDisplayName": "The Washington Post",
+              "issuerHandle": "washingtonpost.com",
+              "uri": "at://did:plc:k5nskatzhyxersjilvtnz4lh/app.bsky.graph.verification/3lrdsdsxuwi2p"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:ptdyhb37nf4rzedlghzuh3li"
+      },
+      "status": 200
+    }
+  },
+  "tampabaytimes.bsky.social": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:4dgnxskrhxcuarkyb4wk5tfd",
+        "handle": "tampabaytimes.bsky.social",
+        "verification": {
+          "trustedVerifierStatus": "none",
+          "verifications": [
+            {
+              "createdAt": "2026-10-23T20:09:12.771Z",
+              "isValid": true,
+              "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+              "issuerDisplayName": "Bluesky",
+              "issuerHandle": "bsky.app",
+              "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3mykyawv7r425"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:4dgnxskrhxcuarkyb4wk5tfd"
+      },
+      "status": 200
+    }
+  },
+  "washingtonpost.com": {
+    "getProfile": {
+      "body": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh",
+        "handle": "washingtonpost.com",
+        "verification": {
+          "trustedVerifierStatus": "valid",
+          "verifications": [
+            {
+              "createdAt": "2025-04-21T10:46:45.929Z",
+              "isValid": true,
+              "issuer": "did:plc:z72i7hdynmk6r22z27h6tvur",
+              "issuerDisplayName": "Bluesky",
+              "issuerHandle": "bsky.app",
+              "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.verification/3lndptujdit2e"
+            }
+          ],
+          "verifiedStatus": "valid"
+        }
+      },
+      "status": 200
+    },
+    "resolveHandle": {
+      "body": {
+        "did": "did:plc:k5nskatzhyxersjilvtnz4lh"
+      },
+      "status": 200
+    }
+  }
+}

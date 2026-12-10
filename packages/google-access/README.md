@@ -4,7 +4,7 @@ Worker-side Google access (spec 015). Turns a reader's stored Google refresh tok
 
 ```python
 exchange = GoogleAccessExchange.from_env()
-token = await exchange.access_token(owner_id)   # cached until 60 s before expiry
+token = await exchange.access_token(owner_id)  # cached until 60 s before expiry
 ```
 
 - `GrantRevoked` (and `NoStoredToken`, its subclass): Google said `invalid_grant`, or nothing is stored. The worker should set `gmail_accounts.needs_reconnect_since`.

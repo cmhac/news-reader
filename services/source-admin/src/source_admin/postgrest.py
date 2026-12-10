@@ -1,7 +1,7 @@
 """The real catalogue: Supabase PostgREST with the operator's service key.
 
-The key comes only from the environment and never appears in messages. Upserts send only
-the columns this tool owns, so PostgREST leaves poll state untouched on conflict.
+The key comes only from the environment and never appears in messages. Writes send only
+the columns this tool owns, so the ingest pass's reading health is never touched.
 """
 
 from __future__ import annotations
@@ -11,10 +11,10 @@ from collections.abc import Mapping
 from typing import Any
 
 import httpx
-from news_reader_contracts.generated.feed_schema import Feed
+from news_reader_contracts.generated.source_account_schema import SourceAccount
 from news_reader_contracts.generated.source_schema import Source
 
-from .catalogue import CatalogueError, ConfigError
+from .catalogue import CatalogueError, ConfigError, owned
 
 URL_VAR = "SUPABASE_URL"
 KEY_VAR = "SUPABASE_SERVICE_ROLE_KEY"
@@ -100,28 +100,31 @@ class PostgrestCatalogue:
         # Content-Range looks like "0-0/42" or "*/0".
         return int(response.headers.get("content-range", "*/0").rsplit("/", 1)[-1])
 
-    def list_feeds(self, source_id: str) -> list[Feed]:
-        rows = self._call(
-            "GET", "feeds", params={"select": "*", "source_id": f"eq.{source_id}", "order": "url"}
-        ).json()
-        return [Feed.model_validate(r) for r in rows]
+    def list_accounts(self, source_id: str | None = None) -> list[SourceAccount]:
+        params = {"select": "*", "order": "handle"}
+        if source_id is not None:
+            params["source_id"] = f"eq.{source_id}"
+        rows = self._call("GET", "source_accounts", params=params).json()
+        return [SourceAccount.model_validate(r) for r in rows]
 
-    def upsert_feed(self, feed: Feed) -> Feed:
+    def insert_account(self, account: SourceAccount) -> SourceAccount:
         body = {
-            "source_id": feed.source_id,
-            "kind": feed.kind.value,
-            "url": feed.url,
-            "active": True if feed.active is None else feed.active,
-            "poll_interval_seconds": feed.poll_interval_seconds or 300,
+            "source_id": account.source_id,
+            "did": account.did,
+            "handle": account.handle,
+            "active": True if account.active is None else account.active,
+            "evidence": account.evidence.value,
+            "checked_at": account.checked_at,
         }
         rows = self._call(
-            "POST",
-            "feeds",
-            params={"on_conflict": "source_id,url"},
-            body=body,
-            prefer="resolution=merge-duplicates,return=representation",
+            "POST", "source_accounts", body=body, prefer="return=representation"
         ).json()
-        return Feed.model_validate(rows[0])
+        return SourceAccount.model_validate(rows[0])
 
-    def delete_feed(self, feed_id: str) -> None:
-        self._call("DELETE", "feeds", params={"id": f"eq.{feed_id}"})
+    def update_account(self, account_id: str, changes: dict[str, Any]) -> None:
+        self._call(
+            "PATCH", "source_accounts", params={"id": f"eq.{account_id}"}, body=owned(changes)
+        )
+
+    def delete_account(self, account_id: str) -> None:
+        self._call("DELETE", "source_accounts", params={"id": f"eq.{account_id}"})

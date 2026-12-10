@@ -251,11 +251,16 @@ export function checkVersions(
   const add = (message: string) => problems.push({ check: 'versions', message });
   let changed = false;
   let breaking = false;
+  // Removing a schema is a breaking change. It is allowed only with a major bump of VERSION
+  // (spec 007 gates, check 5); without proof that the major rose, the removal is reported.
+  const baseSemver = baseVersion ? parseSemver(baseVersion) : null;
+  const headSemver = parseSemver(headVersion);
+  const majorRose = !!baseSemver && !!headSemver && headSemver[0] > baseSemver[0];
   for (const [name, old] of Object.entries(base)) {
     const next = head[name];
     if (!next) {
       changed = breaking = true;
-      add(`${name}.schema.json was removed, which is a breaking change`);
+      if (!majorRose) add(`${name}.schema.json was removed, which is a breaking change`);
       continue;
     }
     if (sameJson(old, next)) continue;

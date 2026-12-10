@@ -1,6 +1,6 @@
 # News reader
 
-A custom news reader app (web, iOS, Android, desktop) with a Python feed pipeline. This file is the only agent instruction file in the repo; there is no AGENTS.md and there must never be one.
+A custom news reader app (web, iOS, Android, desktop) with a Python ingest pipeline. This file is the only agent instruction file in the repo; there is no AGENTS.md and there must never be one.
 
 ## Start here
 

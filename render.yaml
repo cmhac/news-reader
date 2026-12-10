@@ -1,6 +1,6 @@
 # Render blueprint for the news reader: one project, a dev and a prod environment.
 # Each worker feature adds its own service block under the matching environment, named <worker>-dev or <worker>-prod.
-# Cron jobs (spec 014): news-ingest and news-enrich run every 10 minutes in each environment.
+# Cron job (spec 018): news-ingest reads the outlets' Bluesky accounts every 10 minutes in each environment.
 # Cron job (spec 016): gmail-newsletters reads approved newsletters from each connected Gmail every 10 minutes.
 # Secrets are never written here. Environment group values are set by hand in the Render dashboard.
 projects:
@@ -16,19 +16,8 @@ projects:
             runtime: python
             plan: starter
             schedule: '*/10 * * * *'
-            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-scheduler
-            startCommand: .venv/bin/python -m news_reader_scheduler ingest
-            envVars:
-              - key: PYTHON_VERSION
-                value: 3.12.8
-              - fromGroup: news-reader-dev-env
-          - type: cron
-            name: news-enrich-dev
-            runtime: python
-            plan: starter
-            schedule: '*/10 * * * *'
-            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-scheduler
-            startCommand: .venv/bin/python -m news_reader_scheduler enrich
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-news-bluesky
+            startCommand: .venv/bin/python -m news_reader_news_bluesky ingest
             envVars:
               - key: PYTHON_VERSION
                 value: 3.12.8
@@ -54,19 +43,8 @@ projects:
             runtime: python
             plan: starter
             schedule: '*/10 * * * *'
-            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-scheduler
-            startCommand: .venv/bin/python -m news_reader_scheduler ingest
-            envVars:
-              - key: PYTHON_VERSION
-                value: 3.12.8
-              - fromGroup: news-reader-prod-env
-          - type: cron
-            name: news-enrich-prod
-            runtime: python
-            plan: starter
-            schedule: '*/10 * * * *'
-            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-scheduler
-            startCommand: .venv/bin/python -m news_reader_scheduler enrich
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-news-bluesky
+            startCommand: .venv/bin/python -m news_reader_news_bluesky ingest
             envVars:
               - key: PYTHON_VERSION
                 value: 3.12.8

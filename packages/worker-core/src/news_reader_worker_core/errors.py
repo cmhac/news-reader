@@ -13,7 +13,7 @@ from .fingerprint import fingerprint
 from .interfaces import PipelineErrorRecord, Service
 from .redact import redact
 from .settings import WorkerSettings
-from .storage import Storage
+from .storage import RunStorage
 
 __all__ = ["MAX_FIRES_PER_HOUR", "DbErrorHandler", "HttpRoutine", "Routine"]
 
@@ -47,7 +47,7 @@ class DbErrorHandler:
 
     def __init__(
         self,
-        storage: Storage,
+        storage: RunStorage,
         settings: WorkerSettings,
         routine: Routine | None = None,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),

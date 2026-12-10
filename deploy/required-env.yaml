@@ -28,7 +28,7 @@ variables:
     phase: 1
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. Create the API key in Render, Account Settings, API Keys.'
-    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed.
+    failure_if_missing: The dev deploy cannot report the Render blueprint sync and fails the run when render.yaml changed. Pull requests skip Render's validation of render.yaml.
   - name: GOOGLE_OAUTH_CLIENT_ID_DEV
     kind: secret
     consumers: [github-actions]
@@ -100,7 +100,7 @@ variables:
     phase: 1
     example_in: [services/.env.example]
     where: 'Render, the environment group of that environment.'
-    failure_if_missing: The news worker cannot identify itself politely to publishers.
+    failure_if_missing: The news worker cannot identify itself to Bluesky and the link shorteners it asks.
   - name: POLLER_CONTACT
     kind: config
     consumers: [workers]
@@ -108,8 +108,8 @@ variables:
     environments: [dev, prod]
     phase: 1
     example_in: [services/.env.example]
-    where: 'Render, the environment group of that environment. A contact address for publishers.'
-    failure_if_missing: The news worker cannot identify itself politely to publishers.
+    where: 'Render, the environment group of that environment. A contact address or URL, sent in the user agent.'
+    failure_if_missing: The news worker cannot identify itself to Bluesky and the link shorteners it asks.
   - name: CLAUDE_ROUTINE_URL
     kind: secret
     consumers: [workers]

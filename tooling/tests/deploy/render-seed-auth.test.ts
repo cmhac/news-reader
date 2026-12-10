@@ -13,14 +13,101 @@ const fx = (n: string) => readFileSync(join(import.meta.dirname, 'fixtures', n),
 const t = target('dev');
 
 describe('render', () => {
-  it('validates the blueprint and fails with the CLI message', () => {
-    expect(validate(fakeCtx({}).ctx, t).status).toBe('up to date');
-    const bad = validate(
-      fakeCtx({}, [() => ({ code: 1, stderr: 'line 3: unknown field' })]).ctx,
-      t,
-    );
-    expect(bad.status).toBe('failed');
-    expect(bad.reason).toContain('unknown field');
+  describe("validation with Render's own validator", () => {
+    const KEY = { RENDER_API_KEY: 'rnd_test_key' };
+    const file = [() => ({ stdout: 'services: []\n' })];
+    const owned =
+      '[{"service":{"id":"srv-1","ownerId":"tea-1","repo":"https://github.com/cmhac/news-reader"}}]';
+    const answers =
+      (verdict: { status: number; text: string }, services = owned) =>
+      (url: string) =>
+        url.includes('/blueprints/validate') ? verdict : { status: 200, text: services };
+    it('skips with a notice when the key is not available (a pull request from a fork)', async () => {
+      const a = fakeCtx({});
+      const r = await validate(a.ctx, t);
+      expect(r.status).toBe('skipped');
+      expect(r.reason).toContain('RENDER_API_KEY');
+      expect(a.https).toEqual([]);
+    });
+    it("sends render.yaml from the commit to the workspace that owns this repository's services", async () => {
+      const a = fakeCtx(
+        KEY,
+        file,
+        answers({ status: 200, text: '{"valid":true,"plan":{"totalActions":3}}' }),
+      );
+      const r = await validate(a.ctx, t);
+      expect(r.status).toBe('up to date');
+      expect(r.details.join()).toContain('3');
+      expect(a.calls[0]).toMatchObject({ cmd: 'git', args: ['show', 'HEAD:render.yaml'] });
+      const post = a.https[1]!;
+      expect(post.url).toBe('https://api.render.com/v1/blueprints/validate');
+      expect(post.method).toBe('POST');
+      expect(post.body).toContain('name="ownerId"\r\n\r\ntea-1\r\n');
+      expect(post.body).toContain('name="file"; filename="render.yaml"');
+      expect(post.body).toContain('services: []');
+      expect(a.masks).toContain('rnd_test_key');
+      const bare = await validate(
+        fakeCtx(KEY, file, answers({ status: 200, text: '{"valid":true}' })).ctx,
+        t,
+      );
+      expect(bare.details).toEqual(['render.yaml is valid']);
+    });
+    it("fails with Render's errors, with their place in the file when given", async () => {
+      const text = JSON.stringify({
+        valid: false,
+        errors: [
+          { error: 'unknown field', path: 'services[0].x', line: 3 },
+          { error: 'bad plan' },
+          7,
+        ],
+      });
+      const r = await validate(fakeCtx(KEY, file, answers({ status: 200, text })).ctx, t);
+      expect(r.status).toBe('failed');
+      expect(r.reason).toBe('services[0].x line 3: unknown field | bad plan | (no message)');
+      expect(r.fix).toMatch(/fix render.yaml/);
+      const none = await validate(
+        fakeCtx(KEY, file, answers({ status: 200, text: '{"valid":false}' })).ctx,
+        t,
+      );
+      expect(none.reason).toBe('Render said the file is not valid and gave no reason');
+    });
+    it('fails clearly when the key may not validate, or nothing tells it the workspace', async () => {
+      const denied = await validate(fakeCtx(KEY, file, answers({ status: 403, text: '' })).ctx, t);
+      expect(denied.status).toBe('failed');
+      expect(denied.reason).toContain('403');
+      expect(denied.fix).toMatch(/RENDER_API_KEY/);
+      for (const services of [
+        '[]',
+        '[{"service":{"repo":"https://github.com/someone/else","ownerId":"tea-9"}}]',
+        '[{"id":"srv-2","repo":"https://github.com/cmhac/news-reader"}]',
+      ]) {
+        const r = await validate(
+          fakeCtx(KEY, file, answers({ status: 200, text: '{}' }, services)).ctx,
+          t,
+        );
+        expect(r.status).toBe('failed');
+        expect(r.reason).toMatch(/no Render service of cmhac\/news-reader/);
+      }
+      const flat =
+        '[{"id":"srv-2","ownerId":"tea-2","repo":"https://github.com/cmhac/news-reader"}]';
+      const ok = fakeCtx(KEY, file, answers({ status: 200, text: '{"valid":true}' }, flat));
+      expect((await validate(ok.ctx, t)).status).toBe('up to date');
+      expect(ok.https[1]!.body).toContain('tea-2');
+    });
+    it('fails when the file cannot be read or Render cannot be reached, never printing the key', async () => {
+      const unread = await validate(
+        fakeCtx(KEY, [() => ({ code: 128, stderr: 'fatal: path' })]).ctx,
+        t,
+      );
+      expect(unread.status).toBe('failed');
+      expect(unread.reason).toMatch(/render.yaml could not be read/);
+      const down = fakeCtx(KEY, file, () => {
+        throw new Error('connect refused with rnd_test_key');
+      });
+      const r = await validate(down.ctx, t);
+      expect(r.status).toBe('failed');
+      expect(renderResult(r, down.ctx.masked)).not.toContain('rnd_test_key');
+    });
   });
   it('says render was untouched when the file did not change', () => {
     expect(skipRender(t).status).toBe('skipped');
@@ -145,7 +232,7 @@ describe('seed', () => {
     expect(r.status).toBe('applied');
     expect(r.details).toEqual([
       'add       source nyt',
-      'add       feed   https://example.com/sitemap.xml',
+      'add       account example.com',
       'update    source wapo',
       'added 2, updated 1, unchanged 22',
     ]);

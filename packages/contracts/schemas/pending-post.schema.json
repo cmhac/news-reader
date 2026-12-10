@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/pending-post.schema.json",
+  "title": "PendingPost",
+  "x-version": "1.0.0",
+  "description": "A post whose short link could not be resolved yet; retried for up to 24 hours.",
+  "x-db": {
+    "table": "pending_posts"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uri", "account_id", "short_url"],
+  "properties": {
+    "uri": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^at://did:[a-z0-9]+:[^/\\s]+/app\\.bsky\\.feed\\.post/[^/\\s]+$"
+    },
+    "account_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "short_url": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^https?://\\S+$"
+    },
+    "first_seen_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

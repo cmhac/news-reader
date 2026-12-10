@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(15);
 -- The local seed holds fake rows; these tests run on an empty database inside the transaction.
 delete from public.items;
 delete from public.sources;
@@ -10,17 +10,13 @@ insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'b@example.test');
 insert into public.sources (id, slug, name, homepage_url, domain, paywalled)
   values ('10000000-0000-4000-8000-000000000001', 'example', 'Example', 'https://example.test', 'example.test', false);
-insert into public.feeds (id, source_id, kind, url)
-  values ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'rss', 'https://example.test/rss');
 
 -- catalogue is read by any signed-in reader and written by nobody but the service
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
 select is((select count(*)::int from public.sources), 1, 'reader reads sources');
-select is((select count(*)::int from public.feeds), 1, 'reader reads feeds');
 select throws_ok($$insert into public.sources (slug, name, homepage_url, domain, paywalled) values ('x','X','https://x.test','x.test',false)$$,
   '42501', null, 'reader cannot write sources');
-select throws_ok($$update public.feeds set active = false$$, '42501', null, 'reader cannot write feeds');
 reset role;
 set local role anon;
 select throws_ok($$select 1 from public.sources$$, '42501', null, 'anon cannot read sources');
