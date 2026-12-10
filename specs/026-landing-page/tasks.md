@@ -81,9 +81,9 @@ description: "Task list for spec 026 landing page and sign-in"
 - [X] T023 Run the visual-qa skill on `/`, `/sign-in`, `/privacy` and `/__ui/sign-in` in light, dark and e-ink at 390 and 1280 against `design/png`; fix findings, each layout fix with a Playwright regression test in `apps/client/tests/ui/`; write `specs/026-landing-page/visual-qa/report.json` with `pnpm gate qa-report --write`
 - [X] T024 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate snug`; fix every failure
 - [X] T025 Update the mockups (artifact and `design/png`) if the built pages differ from them in anything a reviewer would notice, and say what changed in `design/README.md`
-- [ ] T026 Record with `pnpm record:ui / /sign-in /privacy /__ui/sign-in`, publish `.recordings/` as an artifact, comment the link and commit on PR 39, `pnpm record:link <link>`
-- [ ] T027 Push, watch CI until "CI summary" passes (watch-ci skill), then run `/speckit-converge` and do every convergence task
-- [ ] T028 Walk `quickstart.md` local checks; mark PR 39 ready
+- [X] T026 Record with `pnpm record:ui / /sign-in /privacy /__ui/sign-in`, publish `.recordings/` as an artifact, comment the link and commit on PR 39, `pnpm record:link <link>`
+- [X] T027 Push, watch CI until "CI summary" passes (watch-ci skill), then run `/speckit-converge` and do every convergence task
+- [X] T028 Walk `quickstart.md` local checks; mark PR 39 ready
 
 ## Dependencies & Execution Order
 
