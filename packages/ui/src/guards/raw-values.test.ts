@@ -6,7 +6,8 @@ import { findRawValues } from './scan';
 const root = join(process.cwd(), 'src');
 const GUARDED = /\.(css|tsx)$/;
 const SKIP =
-  /\.test\.|shared\.css|tokens[/\\]|snapshots[/\\](?!SampleScreen)|guards[/\\]|fonts\.css$/;
+  /\.test\.|shared\.css|tokens[/\\]|snapshots[/\\](?!SampleScreen)|guards[/\\]|fonts\.css$|GoogleButton[/\\](?:brand\.css|GoogleLogo\.tsx)$/;
+// GoogleButton brand.css and GoogleLogo.tsx hold Google's published button colours (spec 026 clarify Q1).
 
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {

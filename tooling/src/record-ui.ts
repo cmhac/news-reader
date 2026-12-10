@@ -47,7 +47,7 @@ export const clipUrl = (c: ClipPlan): string =>
   `http://localhost:5173${c.route}${c.route.includes('?') ? '&' : '?'}mode=${c.mode}`;
 
 export const clipName = (c: ClipPlan): string =>
-  `${c.route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')}-${c.width}-${c.mode}`;
+  `${c.route.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}-${c.width}-${c.mode}`;
 
 export interface BudgetResult {
   ok: boolean;
@@ -206,8 +206,23 @@ export async function main(args: string[]): Promise<number> {
     if (script) {
       await runScript(page as unknown as ScriptPage, script);
     } else {
-      await page.mouse.wheel(0, 300);
-      await page.waitForTimeout(800);
+      // Walk down the whole page, pausing on each screenful, so long pages (such as a
+      // snapshot page with every state) are seen in full (spec 026 visual QA).
+      await page.mouse.move(plan.width / 2, plan.height / 2);
+      const scrolled = () =>
+        page.evaluate(() =>
+          Math.max(
+            window.scrollY,
+            ...[...document.querySelectorAll('*')].map((el) => el.scrollTop),
+          ),
+        );
+      for (let step = 0, last = -1; step < 30; step++) {
+        const now = await scrolled();
+        if (now === last) break;
+        last = now;
+        await page.mouse.wheel(0, Math.round(plan.height * 0.6));
+        await page.waitForTimeout(1200);
+      }
     }
     const video = page.video();
     await ctx.close();

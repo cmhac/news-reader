@@ -3,7 +3,7 @@ import { routeVariants, SNAPSHOT_MODES, SNAPSHOT_ROUTES, WIDTHS } from '../src/r
 
 describe('routes', () => {
   it('covers each key route in normal and e-ink mode', () => {
-    expect(routeVariants().slice(0, 12)).toEqual([
+    expect(routeVariants().slice(0, 16)).toEqual([
       '/feed',
       '/feed?mode=eink',
       '/feed/letter/demo-letter-1',
@@ -16,13 +16,18 @@ describe('routes', () => {
       '/settings?mode=eink',
       '/sign-in',
       '/sign-in?mode=eink',
+      '/',
+      '/?mode=eink',
+      '/privacy',
+      '/privacy?mode=eink',
     ]);
   });
   it('covers each design system snapshot page in light, dark and e-ink', () => {
-    const rest = routeVariants().slice(12);
+    const rest = routeVariants().slice(16);
     expect(rest).toHaveLength(SNAPSHOT_ROUTES.length * SNAPSHOT_MODES.length);
     expect(rest).toContain('/__ui/web-view-frame?mode=eink');
     expect(rest).toContain('/__ui/feed-item?mode=dark');
+    expect(rest).toContain('/__ui/sign-in?mode=eink');
     expect(SNAPSHOT_MODES).toEqual(['?mode=light', '?mode=dark', '?mode=eink']);
   });
   it('checks desktop and phone widths', () => {

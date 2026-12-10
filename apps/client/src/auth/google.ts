@@ -75,7 +75,27 @@ export async function sendMagicLink(
     email,
     options: { emailRedirectTo: returnUrl(origin) },
   });
-  return error ? 'Could not send the link. Check the address and try again.' : null;
+  return error ? linkFailure(error) : null;
+}
+
+interface AuthFailure {
+  name?: string;
+  status?: number;
+  code?: string;
+}
+
+/** Why a link was not sent, in plain words (spec 026 FR-015; Supabase auth error codes). */
+function linkFailure({ name, status, code }: AuthFailure): string {
+  if (status === 429 || code === 'over_email_send_rate_limit') {
+    return 'Too many links were asked for. Wait a few minutes, then try again.';
+  }
+  if (name === 'AuthRetryableFetchError' && status === 0) {
+    return 'No connection. Check your internet, then try again.';
+  }
+  if (code === 'email_address_invalid') {
+    return 'That address can’t receive sign-in links. Try another address.';
+  }
+  return 'Check the address and try again.';
 }
 
 export async function disconnectGmail(client: SupabaseClient): Promise<string | null> {
