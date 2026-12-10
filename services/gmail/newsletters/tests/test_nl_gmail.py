@@ -4,7 +4,7 @@ import json
 
 import httpx
 import pytest
-from gmail_fakes import b64, google_error_body
+from gmail_fakes import TickClock, b64, google_error_body
 from news_reader_gmail_newsletters.gmail import (
     GmailAuthRefused,
     GmailClient,
@@ -246,3 +246,163 @@ async def test_network_failure_has_a_detail_with_status_zero() -> None:
     with pytest.raises(GoogleUnavailable) as raised:
         await client(handler).get_message("m")
     assert raised.value.detail == GmailErrorDetail("message", 0, "", "request failed: ReadTimeout")
+
+
+# --- spec 022: pacing and one wait after a rate-limit refusal ---------------------------
+
+
+def paced(
+    handler: object, clock: TickClock, budget: int = 5000, deadline: float = 480
+) -> GmailClient:
+    return GmailClient(
+        "tok",
+        httpx.MockTransport(handler),  # type: ignore[arg-type]
+        pacer=clock.pacer(budget, deadline),
+    )
+
+
+def ok(request: httpx.Request) -> httpx.Response:
+    path = request.url.path
+    if path.endswith("/profile"):
+        return httpx.Response(200, json={"emailAddress": "e@x.c", "historyId": 1})
+    if path.endswith("/history"):
+        if "pageToken" in request.url.params:
+            return httpx.Response(200, json={"historyId": "3"})
+        return httpx.Response(200, json={"historyId": "2", "nextPageToken": "n"})
+    if path.endswith("/messages"):
+        if "pageToken" in request.url.params:
+            return httpx.Response(200, json={"messages": [{"id": "b"}]})
+        return httpx.Response(200, json={"messages": [{"id": "a"}], "nextPageToken": "p"})
+    if "/attachments/" in path:
+        return httpx.Response(200, json={"data": b64("x")})
+    return httpx.Response(200, json={"id": "a"})
+
+
+async def test_every_request_is_charged_its_cost_pages_included() -> None:
+    clock = TickClock()
+    c = paced(ok, clock)
+    await c.profile()
+    assert c.units_spent == 1
+    await c.list_history("1")  # two pages
+    assert c.units_spent == 1 + 2 * 2
+    await c.list_messages("q")  # two pages
+    assert c.units_spent == 5 + 2 * 5
+    await c.get_message("a")
+    assert c.units_spent == 15 + 60
+    await c.get_attachment("a", "x")
+    assert c.units_spent == 75 + 20
+    assert c.seconds_waited == 0
+    await c.close()
+
+
+async def test_without_a_pacer_nothing_is_charged() -> None:
+    c = client(ok)
+    await c.get_message("a")
+    assert c.units_spent == 0 and c.seconds_waited == 0
+
+
+async def test_a_paced_client_waits_when_the_budget_is_spent() -> None:
+    clock = TickClock()
+    c = paced(ok, clock, budget=120)
+    await c.get_message("a")
+    await c.get_message("a")
+    await c.get_message("a")
+    assert clock.sleeps == [60]
+    assert c.seconds_waited == 60
+
+
+def refusing(responses: list[httpx.Response]) -> tuple[object, list[str]]:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        return responses.pop(0) if responses else httpx.Response(200, json={"id": "a"})
+
+    return handler, calls
+
+
+@pytest.mark.parametrize(
+    ("response", "wait"),
+    [
+        (httpx.Response(429, json=google_error_body(429, "rateLimitExceeded")), 60),
+        (httpx.Response(429, headers={"Retry-After": "90"}), 90),
+        (httpx.Response(403, json=google_error_body(403, "userRateLimitExceeded")), 60),
+        (httpx.Response(403, json=google_error_body(403, "rateLimitExceeded")), 60),
+    ],
+)
+async def test_first_rate_limit_refusal_waits_once_and_repeats(
+    response: httpx.Response, wait: float, caplog: pytest.LogCaptureFixture
+) -> None:
+    clock = TickClock()
+    handler, calls = refusing([response])
+    c = paced(handler, clock)
+    assert await c.get_message("a") == {"id": "a"}
+    assert len(calls) == 2
+    assert clock.sleeps == [wait]
+    assert c.seconds_waited == wait
+    assert "waiting" in caplog.text and "gmail message 4" in caplog.text
+
+
+async def test_a_second_refusal_stops_the_reader() -> None:
+    clock = TickClock()
+    refusal = google_error_body(403, "userRateLimitExceeded")
+    handler, calls = refusing([httpx.Response(403, json=refusal) for _ in range(3)])
+    c = paced(handler, clock)
+    with pytest.raises(GoogleUnavailable):
+        await c.get_message("a")
+    assert len(calls) == 2
+    # the one wait is spent for this reader: the next refusal is not repeated
+    with pytest.raises(GoogleUnavailable):
+        await c.get_message("b")
+    assert len(calls) == 3
+    assert clock.sleeps == [60]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(403, json=google_error_body(403, "dailyLimitExceeded")),
+        httpx.Response(503),
+        httpx.Response(500, json=google_error_body(500, "backendError")),
+    ],
+)
+async def test_daily_limits_and_outages_are_not_repeated(response: httpx.Response) -> None:
+    clock = TickClock()
+    handler, calls = refusing([response])
+    with pytest.raises(GoogleUnavailable):
+        await paced(handler, clock).get_message("a")
+    assert len(calls) == 1 and clock.sleeps == []
+
+
+async def test_network_failures_are_not_repeated() -> None:
+    clock = TickClock()
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append("x")
+        raise httpx.ConnectError("down")
+
+    with pytest.raises(GoogleUnavailable):
+        await paced(handler, clock).get_message("a")
+    assert len(calls) == 1 and clock.sleeps == []
+
+
+async def test_without_a_pacer_a_refusal_is_not_repeated() -> None:
+    handler, calls = refusing(
+        [httpx.Response(403, json=google_error_body(403, "userRateLimitExceeded"))]
+    )
+    with pytest.raises(GoogleUnavailable):
+        await client(handler).get_message("a")
+    assert len(calls) == 1
+
+
+async def test_a_wait_past_the_deadline_reraises_the_refusal() -> None:
+    clock = TickClock()
+    handler, calls = refusing(
+        [httpx.Response(403, json=google_error_body(403, "userRateLimitExceeded"))]
+    )
+    with pytest.raises(GoogleUnavailable) as raised:
+        await paced(handler, clock, deadline=30).get_message("a")
+    assert raised.value.detail is not None
+    assert raised.value.detail.reason == "userRateLimitExceeded"
+    assert len(calls) == 1 and clock.sleeps == []

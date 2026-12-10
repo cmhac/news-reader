@@ -62,3 +62,20 @@ def test_bad_max_skipped_errors_is_named(raw: str) -> None:
     with pytest.raises(SettingsError) as raised:
         GmailSettings.from_env({**ENV, "GMAIL_MAX_SKIPPED_ERRORS": raw})
     assert raised.value.names == ["GMAIL_MAX_SKIPPED_ERRORS"]
+
+
+@pytest.mark.parametrize(("raw", "value"), [("100", 100), ("6000", 6000), ("", 5000)])
+def test_quota_units_per_minute(raw: str, value: int) -> None:
+    assert make_settings(GMAIL_QUOTA_UNITS_PER_MINUTE=raw).quota_units_per_minute == value
+
+
+def test_quota_default() -> None:
+    assert make_settings().quota_units_per_minute == 5000
+
+
+@pytest.mark.parametrize("raw", ["99", "6001", "lots"])
+def test_bad_quota_is_named(raw: str) -> None:
+    with pytest.raises(SettingsError) as raised:
+        GmailSettings.from_env({**ENV, "GMAIL_QUOTA_UNITS_PER_MINUTE": raw})
+    assert raised.value.names == ["GMAIL_QUOTA_UNITS_PER_MINUTE"]
+    assert raw not in str(raised.value)

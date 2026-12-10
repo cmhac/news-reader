@@ -7,6 +7,7 @@ import asyncio
 import importlib
 import logging
 import sys
+import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -14,6 +15,7 @@ from news_reader_worker_core import RedactingFilter, SettingsError
 
 from .gmail import GmailClient, GoogleAccess
 from .google_adapter import ExchangeAdapter
+from .pacing import Pacer
 from .runner import run_pass
 from .senders import decide, list_senders
 from .settings import GmailSettings
@@ -56,7 +58,7 @@ def main(
     *,
     google: GoogleAccess | None = None,
     storage_factory: Callable[[GmailSettings], GmailStore] | None = None,
-    gmail_factory: Callable[[str], MailClient] = GmailClient,
+    gmail_factory: Callable[[str], MailClient] | None = None,
 ) -> int:
     """Exit codes: 0 completed, 1 aborted, 2 invalid configuration or missing dependency."""
     args = _parser().parse_args(argv)
@@ -85,14 +87,25 @@ def main(
     return asyncio.run(_run(settings, make(settings), access, gmail_factory))
 
 
+def _paced_gmail(settings: GmailSettings) -> Callable[[str], MailClient]:
+    deadline = time.monotonic() + settings.run_deadline_seconds
+
+    def make(token: str) -> MailClient:
+        # A new pacer for each reader: Gmail's quota is per user (spec 022).
+        return GmailClient(token, pacer=Pacer(settings.quota_units_per_minute, deadline))
+
+    return make
+
+
 async def _run(
     settings: GmailSettings,
     storage: GmailStore,
     google: GoogleAccess,
-    gmail_factory: Callable[[str], MailClient],
+    gmail_factory: Callable[[str], MailClient] | None,
 ) -> int:
     try:
-        result = await run_pass(settings, storage, google, gmail_factory)
+        factory = gmail_factory or _paced_gmail(settings)
+        result = await run_pass(settings, storage, google, factory)
         counts = {
             "readers": len(result.outcomes),
             "pending_senders": sum(o.stats.pending_senders for o in result.outcomes),

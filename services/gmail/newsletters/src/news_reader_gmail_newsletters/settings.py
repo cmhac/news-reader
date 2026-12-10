@@ -40,6 +40,7 @@ class GmailSettings:
     max_image_bytes: int
     max_images_bytes_per_mail: int
     max_skipped_errors: int = 20
+    quota_units_per_minute: int = 5000
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> GmailSettings:
@@ -56,6 +57,7 @@ class GmailSettings:
         html = _int(source, "GMAIL_MAX_HTML_BYTES", 2 * MIB, 1024, 50 * MIB, bad)
         image = _int(source, "GMAIL_MAX_IMAGE_BYTES", 2 * MIB, 1024, 50 * MIB, bad)
         skips = _int(source, "GMAIL_MAX_SKIPPED_ERRORS", 20, 1, 1000, bad)
+        quota = _int(source, "GMAIL_QUOTA_UNITS_PER_MINUTE", 5000, 100, 6000, bad)
         if bad or worker is None:
             raise SettingsError(sorted(set(bad)))
-        return cls(worker, messages, deadline, lookback, html, image, 5 * image, skips)
+        return cls(worker, messages, deadline, lookback, html, image, 5 * image, skips, quota)

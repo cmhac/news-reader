@@ -9,6 +9,7 @@ import pytest
 from gmail_fakes import (
     NOW,
     OWNER,
+    OWNER2,
     FakeGoogle,
     FakeMail,
     FakeStore,
@@ -156,3 +157,29 @@ def test_python_dash_m_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SystemExit) as raised:
         runpy.run_module("news_reader_gmail_newsletters", run_name="__main__")
     assert raised.value.code == 2
+
+
+def test_default_gmail_client_is_paced_per_reader(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Spec 022 FR-004: each reader gets its own pacer with the run deadline."""
+    import time
+
+    from news_reader_gmail_newsletters import cli
+    from news_reader_gmail_newsletters.pacing import Pacer
+
+    pacers: list[Pacer] = []
+
+    def fake_client(token: str, *, pacer: Pacer) -> FakeMail:
+        pacers.append(pacer)
+        return FakeMail()
+
+    monkeypatch.setattr(cli, "GmailClient", fake_client)
+    store = FakeStore()
+    store.connect(OWNER, history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.connect(OWNER2, history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    before = time.monotonic()
+    env = {**ENV, "GMAIL_QUOTA_UNITS_PER_MINUTE": "3000", "GMAIL_RUN_DEADLINE_SECONDS": "300"}
+    assert main(["run"], env, google=FakeGoogle(), storage_factory=factory(store)) == 0
+    assert len(pacers) == 2 and pacers[0] is not pacers[1]
+    assert all(p.budget == 3000 for p in pacers)
+    assert all(before + 300 <= p.deadline <= time.monotonic() + 300 for p in pacers)
+    assert pacers[0].deadline == pacers[1].deadline

@@ -195,7 +195,7 @@ async def test_rate_limit_stop_logs_google_detail_and_keeps_counts(
     messages = [r.getMessage() for r in caplog.records]
     assert (
         "reader 11111111: google_unavailable seen=3 stored=3 pending=0 skipped=0 skipped_errors=0"
-        in messages
+        " units=0 waited=0s" in messages
     )
     assert (
         "reader 11111111 stopped: gmail message 403 userRateLimitExceeded: Quota exceeded"
@@ -240,3 +240,35 @@ async def test_skip_limit_ends_the_reader_as_an_error(caplog: pytest.LogCaptureF
         for r in caplog.records
     )
     assert len(store.errors) == 1
+
+
+# --- spec 022 ------------------------------------------------------------------------------
+
+
+async def test_out_of_time_for_quota_outside_the_loop_is_not_an_error(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from news_reader_gmail_newsletters.pacing import PacingDeadline
+
+    caplog.set_level(logging.INFO)
+    store, mails, google = world(OWNER)
+    mail = mails["token-for-1111"]
+    mail.fail = PacingDeadline("no time")
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "out_of_time" and outcome.detail is None
+    assert not store.errors
+    assert store.accounts[OWNER].history_id == "50"
+    assert mail.closed
+
+
+async def test_the_reader_line_reports_units_and_whole_seconds_waited(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = world(OWNER)
+    mail = mails["token-for-1111"]
+    mail.units_spent, mail.seconds_waited = 1234, 61.4
+    result = await go(store, mails, google)
+    assert (result.outcomes[0].units, result.outcomes[0].waited) == (1234, 61.4)
+    assert "units=1234 waited=61s" in caplog.text

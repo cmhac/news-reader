@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import base64
+import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
+
+from .pacing import COSTS, Pacer, PacingDeadline
 
 __all__ = [
     "GmailAuthRefused",
@@ -21,12 +24,17 @@ __all__ = [
     "decode_base64url",
 ]
 
+log = logging.getLogger("news_reader_gmail_newsletters.gmail")
+
 BASE_URL = "https://gmail.googleapis.com/gmail/v1/users/me"
 _PAGE = 500
 _MAX_IDS = 5000
 _MAX_LINE = 500
 # 403 reasons that mean "slow down" rather than "not allowed" (research D2).
 RATE_REASONS = frozenset({"userRateLimitExceeded", "rateLimitExceeded", "dailyLimitExceeded"})
+# Refusals that a short wait can clear: worth one wait and repeat per reader (spec 022 D5).
+_RETRY_REASONS = frozenset({"userRateLimitExceeded", "rateLimitExceeded"})
+_RETRY_WAIT_SECONDS = 60.0
 
 
 @dataclass(frozen=True)
@@ -117,6 +125,13 @@ class GmailAuthRefused(Exception):
         self.detail = detail
 
 
+def _worth_one_wait(error: GoogleUnavailable) -> bool:
+    detail = error.detail
+    return detail is not None and (
+        detail.status == 429 or (detail.status == 403 and detail.reason in _RETRY_REASONS)
+    )
+
+
 def decode_base64url(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
 
@@ -127,7 +142,10 @@ class GmailClient:
         token: str,
         transport: httpx.AsyncBaseTransport | None = None,
         timeout: float = 30,
+        pacer: Pacer | None = None,
     ) -> None:
+        self._pacer = pacer
+        self._retried = False
         self._client = httpx.AsyncClient(
             base_url=BASE_URL,
             headers={"Authorization": f"Bearer {token}"},
@@ -138,8 +156,33 @@ class GmailClient:
     async def close(self) -> None:
         await self._client.aclose()
 
+    @property
+    def units_spent(self) -> int:
+        return self._pacer.units_spent if self._pacer else 0
+
+    @property
+    def seconds_waited(self) -> float:
+        return self._pacer.seconds_waited if self._pacer else 0.0
+
     async def _get(self, endpoint: str, params: Mapping[str, str] | None = None) -> Any:
+        try:
+            return await self._paced_get(endpoint, params)
+        except GoogleUnavailable as error:
+            if self._pacer is None or self._retried or not _worth_one_wait(error):
+                raise
+            self._retried = True
+            wait = max(_RETRY_WAIT_SECONDS, error.retry_after_seconds or 0)
+            log.warning("gmail asked to slow down, waiting %.0fs once: %s", wait, error)
+            try:
+                await self._pacer.pause(wait)
+            except PacingDeadline:
+                raise error from None
+            return await self._paced_get(endpoint, params)
+
+    async def _paced_get(self, endpoint: str, params: Mapping[str, str] | None) -> Any:
         kind = _kind(endpoint)
+        if self._pacer is not None:
+            await self._pacer.charge(COSTS[kind])
         try:
             response = await self._client.get(endpoint, params=params)
         except httpx.HTTPError as error:

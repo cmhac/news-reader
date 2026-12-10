@@ -7,14 +7,17 @@ import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import httpx
 from news_reader_contracts.generated.item_schema import Item
 from news_reader_gmail_newsletters.gmail import (
+    GmailClient,
     GmailErrorDetail,
     GmailRequestError,
     GoogleUnavailable,
     GrantRevoked,
     HistoryExpired,
 )
+from news_reader_gmail_newsletters.pacing import COSTS, Pacer
 from news_reader_gmail_newsletters.settings import GmailSettings
 from news_reader_gmail_newsletters.store import Account, Sender
 from news_reader_worker_core import WorkerSettings
@@ -113,6 +116,8 @@ class FakeMail:
         self.fail_on: dict[str, Exception] = {}
         self.requests: list[str] = []
         self.closed = False
+        self.units_spent = 0
+        self.seconds_waited = 0.0
 
     def add(self, raw: dict[str, Any], *, in_history: bool = True) -> None:
         self.messages[raw["id"]] = raw
@@ -330,3 +335,73 @@ class FakeStore(FakeStorage):
         content_id: str | None,
     ) -> None:
         self.images.append((item_id, number, data, content_type, content_id))
+
+
+class TickClock:
+    """A monotonic clock in seconds whose async sleep only moves the clock forward (spec 022)."""
+
+    def __init__(self, start: float = 1000.0) -> None:
+        self.now = start
+        self.sleeps: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def pacer(self, budget: int = 5000, deadline: float = 480.0) -> Pacer:
+        return Pacer(budget, self.now + deadline, clock=self, sleep=self.sleep)
+
+
+class QuotaGmail:
+    """Gmail's REST API over an in-memory inbox that refuses above a per-minute quota.
+
+    Costs follow Google's quota page; the window uses the shared fake clock.
+    """
+
+    def __init__(self, mail: FakeMail, clock: TickClock, limit: int = 6000) -> None:
+        self.mail = mail
+        self.clock = clock
+        self.limit = limit
+        self.spent: list[tuple[float, int]] = []
+        self.refusals = 0
+        self.gets = 0
+
+    def _cost(self, path: str) -> int:
+        if path.endswith("/profile"):
+            return COSTS["profile"]
+        if path.endswith("/history"):
+            return COSTS["history"]
+        if path.endswith("/messages"):
+            return COSTS["list"]
+        if "/attachments/" in path:
+            return COSTS["attachment"]
+        return COSTS["message"]
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        cost = self._cost(path)
+        now = self.clock()
+        used = sum(units for at, units in self.spent if at > now - 60)
+        if used + cost > self.limit:
+            self.refusals += 1
+            return httpx.Response(403, json=google_error_body(403, "userRateLimitExceeded"))
+        self.spent.append((now, cost))
+        if path.endswith("/profile"):
+            return httpx.Response(200, json={"emailAddress": "me@example.com", "historyId": 100})
+        if path.endswith("/messages"):
+            ids = sorted(
+                self.mail.messages, key=lambda i: -int(self.mail.messages[i]["internalDate"])
+            )
+            return httpx.Response(200, json={"messages": [{"id": i} for i in ids]})
+        if path.endswith("/history"):
+            added = [{"messagesAdded": [{"message": {"id": i}}]} for i in self.mail.history]
+            return httpx.Response(200, json={"history": added, "historyId": self.mail.history_id})
+        message_id = path.rsplit("/", 1)[-1]
+        self.gets += 1
+        return httpx.Response(200, json=self.mail.messages[message_id])
+
+    def client(self, token: str, budget: int = 5000) -> GmailClient:
+        return GmailClient(token, httpx.MockTransport(self.handler), pacer=self.clock.pacer(budget))

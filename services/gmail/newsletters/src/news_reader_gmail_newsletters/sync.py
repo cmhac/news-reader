@@ -17,6 +17,7 @@ from .build import body_html, build_raw
 from .detect import detect
 from .gmail import GmailRequestError, HistoryExpired
 from .message import MessageParseError, ParsedMessage, parse_message
+from .pacing import PacingDeadline
 from .settings import GmailSettings
 from .store import Account, GmailStore, Sender
 
@@ -38,6 +39,10 @@ class MailSource(Protocol):
 
 
 class MailClient(MailSource, Protocol):
+    @property
+    def units_spent(self) -> int: ...
+    @property
+    def seconds_waited(self) -> float: ...
     async def close(self) -> None: ...
 
 
@@ -106,6 +111,9 @@ async def _store_message(
             assert attachment.attachment_id is not None  # parse_message keeps one or the other
             try:
                 data = await mail.get_attachment(message.gmail_id, attachment.attachment_id)
+            except PacingDeadline:
+                stats.capped = True  # out of time while waiting for quota (spec 022)
+                break
             except GmailRequestError as error:
                 _count_refusal(error, settings, stats)
                 stats.images_skipped += 1
@@ -238,6 +246,9 @@ async def sync_reader(
                 received = await process_message(
                     account, message_id, mail, storage, settings, stats, started
                 )
+            except PacingDeadline:
+                stats.capped = True  # out of time while waiting for quota (spec 022)
+                break
             except GmailRequestError as error:
                 _count_refusal(error, settings, stats)
                 base = datetime.fromtimestamp(last_ms / 1000, UTC) if last_ms else start_floor
@@ -272,6 +283,9 @@ async def sync_reader(
                     await process_message(
                         account, message_id, mail, storage, settings, stats, started
                     )
+        except PacingDeadline:  # out of time; keep the old sync time so the backfill runs again
+            await storage.save_position(account.owner_id, new_position, previous)
+            return stats
         except Exception:
             await storage.save_position(account.owner_id, new_position, previous)
             raise

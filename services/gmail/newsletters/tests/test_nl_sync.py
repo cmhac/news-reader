@@ -20,6 +20,7 @@ from news_reader_gmail_newsletters.gmail import (
     GmailErrorDetail,
     GoogleUnavailable,
 )
+from news_reader_gmail_newsletters.pacing import PacingDeadline
 from news_reader_gmail_newsletters.sync import ReaderStats, SkipLimitReached, sync_reader
 
 SUBSTACK = "Daily Letter <daily@news.substack.com>"
@@ -441,3 +442,39 @@ async def test_too_many_refusals_stop_the_reader_with_progress_kept() -> None:
     assert "insufficientPermissions" in str(raised.value)
     assert stats.skipped_errors == 1 and stats.stored == 2
     assert store.accounts[OWNER].history_id == f"w:{times[2]}"
+
+
+# --- spec 022: out of time while waiting for quota ---------------------------------------
+
+
+async def test_out_of_time_for_quota_caps_the_reader_and_keeps_progress() -> None:
+    store, mail = setup()
+    times = backlog(mail)
+    mail.fail_on["get:m5"] = PacingDeadline("a 40s wait would pass the run deadline")
+    stats = await run(store, mail)
+    assert stats.capped and (stats.seen, stats.stored) == (5, 5)
+    assert store.accounts[OWNER].history_id == f"w:{times[4]}"
+
+
+async def test_out_of_time_for_quota_during_the_backfill_retries_it_next_run() -> None:
+    before = NOW - timedelta(hours=1)
+    store, mail = setup(history_id="50", last_sync_at=before)
+    store.approve(OWNER, "weekly@mail.beehiiv.com", decided_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("new", sender=SUBSTACK))
+    mail.add(make_raw("old", sender=BEEHIIV, when_ms=ms(10)), in_history=False)
+    mail.fail_on["get:old"] = PacingDeadline("no time")
+    stats = await run(store, mail)
+    assert stats.stored == 1
+    assert store.accounts[OWNER].history_id == "100"
+    assert store.accounts[OWNER].last_sync_at == before
+
+
+async def test_out_of_time_for_quota_on_an_image_keeps_the_message() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(
+        make_raw("m1", sender=SUBSTACK, images=[image_part("a", attachment_id="att1", size=7)])
+    )
+    mail.fail_on["attachment:att1"] = PacingDeadline("no time")
+    stats = await run(store, mail)
+    assert stats.stored == 1 and stats.capped
+    assert list(store.news_items) == [(OWNER, "m1")] and store.images == []
