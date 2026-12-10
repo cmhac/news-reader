@@ -29,7 +29,7 @@ Sign in at news-reader-dev.vercel.app as Chris: Sources shows the 5 accounts wit
 
 ## Results (Dec 10, 2026)
 
-- 1: `17_sources_settings.test.sql` passes in the pre-push database gate (local stack).
+- 1: `17_sources_settings.test.sql` (55 checks, incl. outlet requests and no `admin_add_account`) passes on the local stack; all 17 database test files, 307 checks.
 - 2: every step checked on the demo backend; the scripted recordings (tooling/src/recording-scripts.ts, `?demo=reader` and `?demo=unsaved` variants) show each state: https://claude.ai/artifact/99nVY3jvctDEsWhgQqkD2C
-- 3: 236 client unit tests at 100% coverage, Playwright UI and e2e suites with axe pass, `pnpm gate snug` 0 errors.
+- 3: 265 client unit tests at 100% coverage (after the Dec 10 update), Playwright UI and e2e suites with axe pass, `pnpm gate snug` 0 errors.
 - 4: waits for the merge and Chris's `admins` insert.
