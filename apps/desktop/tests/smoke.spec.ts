@@ -1,4 +1,4 @@
-import { _electron as electron, expect, test } from '@playwright/test';
+import { _electron as electron, type ElectronApplication, expect, test } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -35,6 +35,20 @@ test('the desktop shell opens the landing page and keeps outside sites out', asy
     );
     await page.screenshot({ path: shot });
   } finally {
-    await app.close();
+    await closeApp(app);
   }
 });
+
+// On GitHub's Linux runners Electron sometimes never exits after quitting under xvfb (the test
+// body passed, then app.close() waited until the test timed out). Give it 10 s, then kill it and its helpers.
+async function closeApp(app: ElectronApplication): Promise<void> {
+  const closed = app.close().then(() => true);
+  const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), 10_000));
+  if (!(await Promise.race([closed, late]))) {
+    // Kill the whole process group (Playwright starts Electron detached), so its helper
+    // processes do not hold the worker open either.
+    const pid = app.process().pid;
+    console.warn(`Electron did not exit within 10 s of quitting; killing process group ${pid}.`);
+    if (pid) process.kill(-pid, 'SIGKILL');
+  }
+}

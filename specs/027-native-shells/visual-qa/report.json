@@ -1,5 +1,5 @@
 {
-  "hash": "b34d1d9cb22deb1ddb0883d6c3005153ef45a8f31d9195cb6e77fbfa5f6986dd",
+  "hash": "0cfb8c798f96241aa303d9e931c4f7d24fe302e60bf76214dc01279a4e842279",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -12,6 +12,7 @@
     "Desktop shell (Electron, Linux, xvfb): landing page at 1280x800 matches the browser rendering; title 'News reader', in-app navigation to /privacy and back stays in the window, window.open to an outside site creates no window, no Node access in the page (apps/desktop/tests/smoke.spec.ts).",
     "Regression test added: apps/client/tests/ui/safe-area.spec.ts checks both frames pad every side with the safe-area insets and use border-box (fails without the change).",
     "Could not verify here: real notch, status bar and home indicator insets on Android and iOS (no KVM, no Mac in a cloud thread). The CI Android job and the iOS job (PR labelled ios) save full-screen screenshots for that review. Known gap left to the reading/settings spec: status bar icon colour follows the device theme, not the app's chosen mode.",
-    "Re-checked after c2612f7: that commit only changes the Android smoke script (apps/client/native-tests/android-smoke.mjs), which no screen renders, so the screens reviewed above are unchanged."
+    "Re-checked after c2612f7: that commit only changes the Android smoke script (apps/client/native-tests/android-smoke.mjs), which no screen renders, so the screens reviewed above are unchanged.",
+    "Re-checked after the smoke test fixes (Android raw CDP, desktop process cleanup, iOS launch retry): they change only test scripts, no screen. CI screenshots reviewed: iOS landing page sits below the Dynamic Island and status bar; Android landing page sits below the status bar and above the gesture bar; desktop matches the browser."
   ]
 }
