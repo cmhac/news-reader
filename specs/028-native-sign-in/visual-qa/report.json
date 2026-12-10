@@ -1,5 +1,5 @@
 {
-  "hash": "319bddce63d94589b77f1a8be6bbf8ebe68e5485f3c67597e3658dd3b996dd77",
+  "hash": "8113de5f8e2e6bf41576e02babfe2558e45bbf5d176d99562ac5fae57d2d302c",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -11,6 +11,7 @@
     "Fixed during review: the notice text first used the dek size, larger than the existing return notice; it now uses the small notice size so both notices match. Cancel is a 44 px tall target in every mode and width (measured).",
     "Desktop shell: screenshot of the sign-in page after an expired-link app link (desktop smoke test, apps/desktop/test-results/desktop-app-link.png) shows the existing 'That link is no longer valid.' notice in the Kinds layout; no other screen changed.",
     "Snug: 0 errors; warnings are the pre-existing ones (duplicate 'Check your email' headings on the sign-in snapshot page, sample-screen spacing) also present on the base branch. axe runs in the Playwright suites on push.",
-    "Could not verify here: the waiting state inside a real phone shell with the Safari view / Custom Tab on top, and the iOS app link prompt; covered by the Android/iOS CI smoke screenshots and the manual quickstart."
+    "Could not verify here: the waiting state inside a real phone shell with the Safari view / Custom Tab on top, and the iOS app link prompt; covered by the Android/iOS CI smoke screenshots and the manual quickstart.",
+    "Re-checked after converge (T033, T034: return handling only, no visible change except the existing 'No connection' wording) and after merging PR 40's latest desktop smoke fix: desktop app-link smoke passes; screens unchanged."
   ]
 }
