@@ -64,7 +64,7 @@ const frame = (over: Partial<WebViewFrameProps> & { children: ReactNode }): WebV
   ...over,
 });
 
-const prompt = (state: 'prompting' | 'loaded' | 'hidden') => ({
+const prompt = (state: 'prompting' | 'loaded' | 'hidden' | 'notice') => ({
   state,
   onLoadImages: noop,
   onAlwaysForSender: noop,
@@ -113,6 +113,16 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
               kind: 'newsletter',
               host: 'Platformer · newsletter',
               imagePrompt: prompt('prompting'),
+              children: <NewsletterPage />,
+            })}
+          />
+        </Section>
+        <Section label="Newsletter, images hidden with a notice only">
+          <WebViewFrame
+            {...frame({
+              kind: 'newsletter',
+              host: 'Platformer · newsletter',
+              imagePrompt: prompt('notice'),
               children: <NewsletterPage />,
             })}
           />

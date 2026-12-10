@@ -1,0 +1,106 @@
+import type { FeedEntry } from '@news-reader/contracts';
+
+/** Sample content for development builds with no backend (gates and recordings). Not real articles. */
+export const DEMO_OUTLETS = [
+  { id: 'demo-outlet-1', name: 'Chicago Tribune', host: 'chicagotribune.com' },
+  { id: 'demo-outlet-2', name: 'Los Angeles Times', host: 'latimes.com' },
+  { id: 'demo-outlet-3', name: 'Miami Herald', host: 'miamiherald.com' },
+  { id: 'demo-outlet-4', name: 'Tampa Bay Times', host: 'tampabay.com' },
+  { id: 'demo-outlet-5', name: 'The Washington Post', host: 'washingtonpost.com' },
+] as const;
+
+export const DEMO_SENDERS = [
+  { id: 'demo-sender-1', name: 'Platformer' },
+  { id: 'demo-sender-2', name: 'Money Stuff' },
+] as const;
+
+/** A flat grey picture, so sample cards show an image area without loading anything. */
+export const DEMO_IMAGE =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="9"%3E%3Crect width="16" height="9" fill="%23d9ddd6"/%3E%3C/svg%3E';
+
+const HEADLINES = [
+  'Sample lead headline about a city story, set in the serif',
+  'Sample headline for a second story with a thumbnail',
+  'Sample story without an image keeps the same card, no empty box',
+  'Sample headline about a council vote on bus lanes',
+  'Sample story on a school board budget that runs two lines',
+  'Sample headline about a stadium lease',
+  'Sample story about a heat record at the airport',
+  'Sample headline on a museum reopening',
+];
+
+const DEMO_LETTER_HTML = `<!doctype html><html><head><title>Sample</title>
+<style>body{font-family:Georgia,serif}</style><script>alert('never runs')</script></head>
+<body><p><b>Platformer</b></p><p>December 9, 2026</p><h1>Sample newsletter subject line</h1>
+<img src="https://images.example.test/hero.jpg" width="600" height="300" alt="Hero">
+<img src="https://track.example.test/open.gif" width="1" height="1">
+<p onclick="steal()">Sample newsletter text, shown from the email's cleaned HTML. Scripts never run here.</p>
+<p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in a new browser tab.</p>
+</body></html>`;
+
+/** Builds the sample feed relative to `now`: 40 entries over two days, the first five read state mixed. */
+export function demoEntries(now: Date): { entries: FeedEntry[]; bodies: Record<string, string> } {
+  const entries: FeedEntry[] = [];
+  const bodies: Record<string, string> = {};
+  let letters = 0;
+  for (let i = 0; i < 40; i += 1) {
+    const time = new Date(now.getTime() - (19 + i * 41) * 60_000).toISOString();
+    const read = i >= 4 && i % 3 === 0;
+    if (i % 5 === 2) {
+      letters += 1;
+      const sender = DEMO_SENDERS[letters % 2 === 1 ? 0 : 1];
+      const id = `demo-letter-${letters}`;
+      bodies[id] = DEMO_LETTER_HTML;
+      entries.push({
+        id,
+        feed_time: time,
+        is_read: read,
+        read_at: read ? time : null,
+        source_id: null,
+        sender_id: sender.id,
+        source_name: sender.name,
+        source_kind: 'newsletter',
+        item: {
+          id,
+          platform: 'newsletter',
+          external_id: id,
+          url: `https://mail.google.com/mail/u/0/#all/${id}`,
+          title:
+            letters === 1 ? 'Sample newsletter subject line' : `Sample newsletter issue ${letters}`,
+          description: 'The first line of the email, as a one-line preview.',
+          first_seen_at: time,
+          feed_time: time,
+          owner_id: 'demo-reader',
+          sender_id: sender.id,
+        },
+      });
+      continue;
+    }
+    const outlet = DEMO_OUTLETS[i % DEMO_OUTLETS.length] as (typeof DEMO_OUTLETS)[number];
+    const id = `demo-news-${i + 1}`;
+    entries.push({
+      id,
+      feed_time: time,
+      is_read: read,
+      read_at: read ? time : null,
+      source_id: outlet.id,
+      sender_id: null,
+      source_name: outlet.name,
+      source_kind: 'outlet',
+      item: {
+        id,
+        platform: 'news',
+        external_id: id,
+        url: `https://www.${outlet.host}/sample/${i + 1}`,
+        title: HEADLINES[i % HEADLINES.length] as string,
+        description:
+          i % 4 === 0 ? "A one-line subhead from the outlet's link card sits here." : null,
+        image_url: i % 4 === 2 ? null : DEMO_IMAGE,
+        first_seen_at: time,
+        feed_time: time,
+        source_id: outlet.id,
+      },
+    });
+  }
+  return { entries, bodies };
+}

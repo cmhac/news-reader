@@ -1,0 +1,209 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it } from 'vitest';
+import {
+  countKey,
+  FeedError,
+  filterFromSearch,
+  filterKey,
+  filterToSearch,
+  PAGE_SIZE,
+  supabaseFeedApi,
+} from './feedApi';
+
+type Result = { data?: unknown; error?: { message: string } | null; count?: number | null };
+
+/** A chainable stand-in for supabase-js that records each call and resolves to the next result. */
+function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }) {
+  const calls: unknown[][] = [];
+  const next = () => {
+    const r = results.shift() ?? { data: [] };
+    return { data: r.data ?? null, error: r.error ?? null, count: r.count ?? null };
+  };
+  const builder = (): Record<string, unknown> => {
+    const b: Record<string, unknown> = {};
+    for (const name of [
+      'select',
+      'match',
+      'or',
+      'order',
+      'limit',
+      'gt',
+      'eq',
+      'upsert',
+      'delete',
+    ]) {
+      b[name] = (...args: unknown[]) => {
+        calls.push([name, ...args]);
+        return b;
+      };
+    }
+    b.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+      Promise.resolve(next()).then(resolve, reject);
+    return b;
+  };
+  const client = {
+    from: (table: string) => {
+      calls.push(['from', table]);
+      return builder();
+    },
+    rpc: (name: string, args?: unknown) => {
+      calls.push(['rpc', name, args]);
+      return Promise.resolve(next());
+    },
+    auth: { getSession: () => Promise.resolve({ data: { session } }) },
+  };
+  return { client: client as unknown as SupabaseClient, calls };
+}
+
+const entry = (id: string) => ({ id, feed_time: '2026-12-10T14:00:00Z' });
+
+describe('filters', () => {
+  it('round-trips through the URL and has a stable key', () => {
+    expect(filterFromSearch('')).toEqual({ kind: 'all' });
+    expect(filterFromSearch('?source=s1')).toEqual({ kind: 'source', id: 's1' });
+    expect(filterFromSearch('?sender=n1')).toEqual({ kind: 'sender', id: 'n1' });
+    expect(filterToSearch({ kind: 'all' })).toBe('');
+    expect(filterToSearch({ kind: 'sender', id: 'a b' })).toBe('?sender=a%20b');
+    expect(filterKey({ kind: 'all' })).toBe('all');
+    expect(filterKey({ kind: 'source', id: 's1' })).toBe('source:s1');
+  });
+
+  it('keys counts by outlet, sender or Bluesky name', () => {
+    expect(countKey({ source_id: 's', sender_id: null, source_name: 'S' }).key).toBe('source:s');
+    expect(countKey({ source_id: null, sender_id: 'n', source_name: 'N' }).filter).toEqual({
+      kind: 'sender',
+      id: 'n',
+    });
+    expect(countKey({ source_id: null, sender_id: null, source_name: '@x' })).toEqual({
+      key: 'bluesky:@x',
+      filter: { kind: 'all' },
+    });
+  });
+});
+
+describe('supabaseFeedApi', () => {
+  it('pages newest first with a keyset cursor and reports whether more exist', async () => {
+    const rows = Array.from({ length: PAGE_SIZE + 1 }, (_, i) => entry(`i${i}`));
+    const { client, calls } = fakeClient([{ data: rows }, { data: [entry('a')] }]);
+    const api = supabaseFeedApi(client);
+    const first = await api.page({ kind: 'source', id: 's1' });
+    expect(first.entries).toHaveLength(PAGE_SIZE);
+    expect(first.hasMore).toBe(true);
+    expect(calls).toContainEqual(['match', { source_id: 's1' }]);
+    expect(calls).toContainEqual(['limit', PAGE_SIZE + 1]);
+    const second = await api.page({ kind: 'sender', id: 'n1' }, { feedTime: 'T', id: 'I' });
+    expect(second).toEqual({ entries: [entry('a')], hasMore: false });
+    expect(calls).toContainEqual(['match', { sender_id: 'n1' }]);
+    expect(calls).toContainEqual(['or', 'feed_time.lt."T",and(feed_time.eq."T",id.lt.I)']);
+  });
+
+  it('counts new entries with a head request', async () => {
+    const { client, calls } = fakeClient([{ count: 3 }, { count: null }]);
+    const api = supabaseFeedApi(client);
+    expect(await api.newSince({ kind: 'all' }, 'T')).toBe(3);
+    expect(await api.newSince({ kind: 'all' }, 'T')).toBe(0);
+    expect(calls).toContainEqual(['gt', 'feed_time', 'T']);
+    expect(calls).toContainEqual(['match', {}]);
+  });
+
+  it('maps unread counts', async () => {
+    const { client } = fakeClient([
+      {
+        data: [
+          { source_id: 's', sender_id: null, source_name: 'S', source_kind: 'outlet', unread: '4' },
+        ],
+      },
+    ]);
+    expect(await supabaseFeedApi(client).unreadCounts()).toEqual([
+      {
+        key: 'source:s',
+        filter: { kind: 'source', id: 's' },
+        name: 'S',
+        kind: 'outlet',
+        unread: 4,
+      },
+    ]);
+  });
+
+  it('marks read with the reader as owner and unread by deleting', async () => {
+    const { client, calls } = fakeClient([{}, {}]);
+    const api = supabaseFeedApi(client);
+    await api.setRead('x', true);
+    expect(calls).toContainEqual([
+      'upsert',
+      { owner_id: 'me', item_id: 'x' },
+      { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+    ]);
+    await api.setRead('x', false);
+    expect(calls).toContainEqual(['delete']);
+    expect(calls).toContainEqual(['eq', 'item_id', 'x']);
+  });
+
+  it('refuses to mark read without a session', async () => {
+    const { client } = fakeClient([], null);
+    await expect(supabaseFeedApi(client).setRead('x', true)).rejects.toThrow('Not signed in');
+  });
+
+  it('marks all read with the filter and undoes by id', async () => {
+    const { client, calls } = fakeClient([{ data: ['a', 'b'] }, { data: [] }, { data: 2 }]);
+    const api = supabaseFeedApi(client);
+    expect(await api.markAllRead('T', { kind: 'source', id: 's' })).toEqual(['a', 'b']);
+    expect(calls).toContainEqual([
+      'rpc',
+      'mark_all_read',
+      { p_up_to: 'T', p_source_id: 's', p_sender_id: null },
+    ]);
+    await api.markAllRead('T', { kind: 'sender', id: 'n' });
+    expect(calls).toContainEqual([
+      'rpc',
+      'mark_all_read',
+      { p_up_to: 'T', p_source_id: null, p_sender_id: 'n' },
+    ]);
+    await api.markUnread(['a']);
+    expect(calls).toContainEqual(['rpc', 'mark_items_unread', { p_item_ids: ['a'] }]);
+  });
+
+  it('reads one entry and a newsletter body, or null when gone', async () => {
+    const { client } = fakeClient([
+      { data: [entry('e')] },
+      { data: [] },
+      { data: [{ html: '<p>x</p>' }] },
+      { data: [] },
+    ]);
+    const api = supabaseFeedApi(client);
+    expect(await api.entry('e')).toEqual(entry('e'));
+    expect(await api.entry('z')).toBeNull();
+    expect(await api.newsletterBody('e')).toBe('<p>x</p>');
+    expect(await api.newsletterBody('z')).toBeNull();
+  });
+
+  it('turns failures into FeedErrors that say whether the network failed', async () => {
+    const { client } = fakeClient([
+      { error: { message: 'TypeError: Failed to fetch' } },
+      { error: { message: 'permission denied' } },
+    ]);
+    const api = supabaseFeedApi(client);
+    const offline = await api.page({ kind: 'all' }).catch((e: unknown) => e);
+    expect(offline).toBeInstanceOf(FeedError);
+    expect((offline as FeedError).offline).toBe(true);
+    const server = await api.unreadCounts().catch((e: unknown) => e);
+    expect((server as FeedError).offline).toBe(false);
+  });
+
+  it('wraps thrown errors and non-errors too', async () => {
+    const throwing = {
+      from: () => {
+        throw new Error('Load failed');
+      },
+      rpc: () => {
+        throw 'boom';
+      },
+    } as unknown as SupabaseClient;
+    const api = supabaseFeedApi(throwing);
+    const a = await api.entry('x').catch((e: unknown) => e);
+    expect(a).toBeInstanceOf(FeedError);
+    expect((a as FeedError).offline).toBe(true);
+    const b = await api.markUnread(['x']).catch((e: unknown) => e);
+    expect((b as FeedError).message).toBe('boom');
+  });
+});

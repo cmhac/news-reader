@@ -111,3 +111,7 @@
   outline: var(--nr-bar-width) solid var(--nr-color-accent);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }
+
+.nr-image-prompt--notice {
+  flex-direction: row;
+}

@@ -1,0 +1,93 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { NOW, reader, renderAt, where } from '../../tests/app';
+import { demoFeedApi } from '../data/demoApi';
+import type { FeedApi } from '../data/feedApi';
+import { AppStateProvider } from '../shell/AppContext';
+import { SignIn } from './SignIn';
+import { FeedScreen } from './Feed';
+import { Settings } from './Settings';
+import { Sources } from './Sources';
+
+const routes = <Route path="/sources" element={<Sources />} />;
+
+describe('Sources', () => {
+  it('lists outlets and newsletters with unread counts; a row opens the filtered feed', async () => {
+    renderAt({ path: '/sources', routes });
+    expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Miami Herald\s*0 unread/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Chicago Tribune/ }));
+    expect(where()).toBe('/feed?source=demo-outlet-1');
+  });
+
+  it('leaves out an empty group', async () => {
+    const feed = demoFeedApi(NOW);
+    const outletsOnly: FeedApi = {
+      ...feed,
+      unreadCounts: async () => (await feed.unreadCounts()).filter((c) => c.kind === 'outlet'),
+    };
+    renderAt({ path: '/sources', routes, feed: outletsOnly });
+    expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Newsletters' })).toBeNull();
+  });
+
+  it('says when the list did not load, and ignores a late answer', async () => {
+    const feed = demoFeedApi(NOW);
+    renderAt({
+      path: '/sources',
+      routes,
+      feed: { ...feed, unreadCounts: () => Promise.reject(new Error('x')) },
+    });
+    expect(await screen.findByText('Sources did not load.')).toBeInTheDocument();
+    const late = renderAt({ path: '/sources', routes, feed });
+    late.unmount();
+  });
+
+  it('draws nothing to fetch without a backend', () => {
+    render(
+      <AppStateProvider value={{ kind: 'error', message: 'x' }}>
+        <MemoryRouter>
+          <Sources />
+          <Settings />
+          <FeedScreen />
+        </MemoryRouter>
+      </AppStateProvider>,
+    );
+    expect(screen.getByRole('heading', { name: 'Sources' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Settings' })).toBeNull();
+  });
+});
+
+describe('SignIn without a live reader', () => {
+  it('stays on the page in the sample app, so it can be checked', () => {
+    renderAt({
+      path: '/sign-in',
+      routes: <Route path="/sign-in" element={<SignIn />} />,
+      demo: true,
+    });
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument();
+  });
+
+  it('shows the configuration error', () => {
+    render(
+      <AppStateProvider value={{ kind: 'error', message: 'Missing configuration: Z' }}>
+        <MemoryRouter>
+          <SignIn />
+        </MemoryRouter>
+      </AppStateProvider>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Missing configuration: Z');
+  });
+
+  it('waits while the session loads', () => {
+    renderAt({
+      path: '/sign-in',
+      routes: <Route path="/sign-in" element={<SignIn />} />,
+      reader: reader({ loading: true, signedInAs: null }),
+    });
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

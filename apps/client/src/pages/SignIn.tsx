@@ -1,98 +1,62 @@
+import { Button } from '@news-reader/ui';
 import { useState, type FormEvent } from 'react';
-import { useConnection } from '../auth/useConnection';
-import { getClient } from '../auth/supabase';
-import { Page } from './Page';
-import './bare.css';
+import { Navigate } from 'react-router-dom';
+import { ConfigError } from '../shell/ConfigError';
+import { AFTER_SIGN_IN, useApp } from '../shell/AppContext';
 
-/** Bare connect page: not the designed sign-in screens. */
+/** The styled sign-in page. Signed-in readers go on to where they were headed. */
 export function SignIn() {
-  let configError: string | null = null;
-  let client: ReturnType<typeof getClient> | null = null;
-  try {
-    client = getClient();
-  } catch (error) {
-    configError = (error as Error).message;
-  }
-  return (
-    <Page title="Sign in">
-      {client ? <Controls client={client} /> : <p role="alert">{configError}</p>}
-    </Page>
-  );
-}
-
-function Controls({ client }: { client: ReturnType<typeof getClient> }) {
-  const state = useConnection(client);
+  const app = useApp();
   const [email, setEmail] = useState('');
+  if (app.kind === 'error') return <ConfigError message={app.message} />;
+  const { reader, demo } = app;
+  if (reader.loading) return <main className="nr-signin" aria-busy="true" />;
+  // The sample app stays on this page so the layout checks can see it.
+  if (reader.signedInAs !== null && !demo) {
+    const target = sessionStorage.getItem(AFTER_SIGN_IN) ?? '/feed';
+    sessionStorage.removeItem(AFTER_SIGN_IN);
+    return <Navigate to={target} replace />;
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    state.sendLink(email);
+    reader.sendLink(email);
   };
-
-  if (state.loading) {
-    return <p>Loading…</p>;
-  }
-  const { connection } = state;
   return (
-    <div className="bare">
-      {state.message && <p role="status">{state.message}</p>}
-      {state.signedInAs === null ? (
-        <>
-          <p>Gmail is not connected. Sign in to begin.</p>
-          <p>
-            Google may show an “unverified app” warning. This app has not been through Google’s
-            review yet; choose Advanced, then continue.
+    <main className="nr-signin">
+      <p className="nr-label">News reader</p>
+      <h1 className="nr-signin__title">Your outlets and newsletters, newest first.</h1>
+      <p className="nr-text">Sign in to see your feed.</p>
+      {reader.message ? (
+        <p role="status" className="nr-message">
+          {reader.message}
+        </p>
+      ) : null}
+      <Button variant="primary" onClick={reader.signInWithGoogle}>
+        Sign in with Google
+      </Button>
+      <p className="nr-signin__note">
+        Google may warn that the app is unverified. It has not been through Google’s review yet:
+        choose Advanced, then continue.
+      </p>
+      <form onSubmit={submit}>
+        <label htmlFor="email">Or get a sign-in link by email</label>
+        <input
+          id="email"
+          className="nr-input"
+          type="email"
+          required
+          placeholder="you@example.com"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Button type="submit">Email me a link</Button>
+        {reader.linkSent ? (
+          <p role="status" className="nr-text">
+            Check your email for the sign-in link.
           </p>
-          <button type="button" className="primary" onClick={state.signInWithGoogle}>
-            Sign in with Google
-          </button>
-          <form onSubmit={submit}>
-            <label htmlFor="email">Email address</label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <button type="submit">Email me a link</button>
-          </form>
-          {state.linkSent && <p role="status">Check your email for the sign-in link.</p>}
-        </>
-      ) : (
-        <>
-          <p>Signed in as {state.signedInAs}.</p>
-          {connection ? (
-            <>
-              <p>
-                Gmail connected: {connection.email}, since{' '}
-                {new Date(connection.connectedAt).toLocaleString()}.
-              </p>
-              {connection.needsReconnectSince && (
-                <p role="alert">Google stopped the connection. Connect Gmail again.</p>
-              )}
-              {connection.needsReconnectSince && (
-                <button type="button" className="primary" onClick={state.connect}>
-                  Connect Gmail
-                </button>
-              )}
-              <button type="button" onClick={state.disconnect}>
-                Disconnect Gmail
-              </button>
-              <p>Disconnecting also removes your stored newsletters.</p>
-            </>
-          ) : (
-            <>
-              <p>Gmail is not connected.</p>
-              <button type="button" className="primary" onClick={state.connect}>
-                Connect Gmail
-              </button>
-            </>
-          )}
-          <button type="button" onClick={state.signOut}>
-            Sign out
-          </button>
-        </>
-      )}
-    </div>
+        ) : null}
+      </form>
+    </main>
   );
 }

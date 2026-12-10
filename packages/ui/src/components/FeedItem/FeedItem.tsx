@@ -1,3 +1,4 @@
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
 import '../shared.css';
 import './FeedItem.css';
@@ -26,6 +27,8 @@ export interface FeedItemModel {
 
 export interface FeedItemProps extends FeedItemModel {
   onOpen: () => void;
+  /** Item actions without opening: right click, long press (contextmenu), the menu key or Shift+F10. */
+  onMenu?: () => void;
   /** Text direction of the headline, for right-to-left languages. */
   dir?: 'ltr' | 'rtl';
 }
@@ -50,7 +53,7 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
   return { source, suffix: readMinutes ? `· ${readMinutes} min` : undefined };
 }
 
-export function FeedItem({ onOpen, dir, ...item }: FeedItemProps) {
+export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
   const { kind, read, time, headline, dek, image, link } = item;
   const lead = kind === 'article' && item.variant === 'lead';
   const thumb = kind === 'article' && !lead && image;
@@ -61,7 +64,29 @@ export function FeedItem({ onOpen, dir, ...item }: FeedItemProps) {
       data-kind={kind}
       data-read={read}
     >
-      <button type="button" className="nr-feed-item__open" onClick={onOpen}>
+      <button
+        type="button"
+        className="nr-feed-item__open"
+        onClick={onOpen}
+        onContextMenu={
+          onMenu
+            ? (e: MouseEvent) => {
+                e.preventDefault();
+                onMenu();
+              }
+            : undefined
+        }
+        onKeyDown={
+          onMenu
+            ? (e: KeyboardEvent) => {
+                if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+                  e.preventDefault();
+                  onMenu();
+                }
+              }
+            : undefined
+        }
+      >
         {lead && image ? <Picture image={image} className="nr-feed-item__lead-image" /> : null}
         <span className="nr-feed-item__body">
           {read ? null : <span className="nr-sr-only">Unread</span>}

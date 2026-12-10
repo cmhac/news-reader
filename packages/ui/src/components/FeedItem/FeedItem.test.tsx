@@ -114,4 +114,24 @@ describe('FeedItem', () => {
     render(<FeedItem {...newsletter} headline="عنوان طويل" dir="rtl" onOpen={() => {}} />);
     expect(screen.getByText('عنوان طويل')).toHaveAttribute('dir', 'rtl');
   });
+
+  it('opens the item menu on right click, the menu key and Shift+F10, but not other keys', () => {
+    const onMenu = vi.fn();
+    const onOpen = vi.fn();
+    render(<FeedItem {...newsletter} onOpen={onOpen} onMenu={onMenu} />);
+    const button = screen.getByRole('button');
+    fireEvent.contextMenu(button);
+    fireEvent.keyDown(button, { key: 'ContextMenu' });
+    fireEvent.keyDown(button, { key: 'F10', shiftKey: true });
+    fireEvent.keyDown(button, { key: 'F10' });
+    fireEvent.keyDown(button, { key: 'a' });
+    expect(onMenu).toHaveBeenCalledTimes(3);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('leaves the browser menu alone without onMenu', () => {
+    render(<FeedItem {...newsletter} onOpen={() => {}} />);
+    const button = screen.getByRole('button');
+    expect(fireEvent.contextMenu(button)).toBe(true);
+  });
 });

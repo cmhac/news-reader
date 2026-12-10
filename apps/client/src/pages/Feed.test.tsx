@@ -1,0 +1,347 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Route } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NOW, renderAt, where } from '../../tests/app';
+import { demoFeedApi } from '../data/demoApi';
+import { FeedError, type FeedApi } from '../data/feedApi';
+import { setWide } from '../test-setup';
+import { FeedScreen } from './Feed';
+
+const routes = <Route path="/feed/*" element={<FeedScreen />} />;
+const start = (path = '/feed', feed: FeedApi = demoFeedApi(NOW)) =>
+  renderAt({ path, routes, feed });
+const loaded = () => screen.findAllByRole('article');
+const headline = /Sample lead headline/;
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('open', vi.fn());
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('feed', () => {
+  it('shows a skeleton, then items newest first with the unread count and update time', async () => {
+    start();
+    expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
+    const items = await loaded();
+    expect(items).toHaveLength(30);
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+    expect(screen.getByText(/\d+ unread · updated/)).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
+    expect(items[0]).toHaveTextContent(/Unread/);
+  });
+
+  it('opens news in a new tab and marks it read', async () => {
+    const { feed } = start();
+    await loaded();
+    fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
+    expect(window.open).toHaveBeenCalledWith(
+      expect.stringContaining('chicagotribune.com'),
+      '_blank',
+      'noopener,noreferrer',
+    );
+    await waitFor(async () => expect((await feed.entry('demo-news-1'))?.is_read).toBe(true));
+  });
+
+  it('opens a newsletter in the frame on a phone, then goes back with the filter kept', async () => {
+    start('/feed?sender=demo-sender-1');
+    await loaded();
+    fireEvent.click(screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0]!);
+    expect(where()).toBe('/feed/letter/demo-letter-1?sender=demo-sender-1');
+    expect(document.querySelector('.nr-feed__list')).not.toBeVisible();
+    const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
+    expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+    expect(frame.getAttribute('srcdoc')).not.toContain('<script');
+    expect(screen.getByRole('note')).toHaveTextContent('Remote images and trackers are hidden.');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
+    expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await screen.findByTitle('Newsletter: Sample newsletter subject line');
+    fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
+    expect(where()).toBe('/feed?sender=demo-sender-1');
+  });
+
+  it('opens a newsletter beside the list on a desktop and says where items open otherwise', async () => {
+    setWide(true);
+    start();
+    await loaded();
+    expect(screen.getByText(/Newsletters open here/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0]!);
+    expect(await screen.findByTitle(/Newsletter:/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Feed' })).toBeVisible();
+  });
+
+  it('loads a newsletter opened by its address and marks it read', async () => {
+    const feed = demoFeedApi(NOW);
+    const setRead = vi.spyOn(feed, 'setRead');
+    start('/feed/letter/demo-letter-3', feed);
+    expect(
+      await screen.findByRole('region', { name: 'Newsletter from Platformer' }),
+    ).toBeInTheDocument();
+    expect(setRead).toHaveBeenCalledWith('demo-letter-3', true);
+  });
+
+  it('says when a newsletter is gone, and survives failed loads', async () => {
+    const feed = demoFeedApi(NOW);
+    const broken: FeedApi = {
+      ...feed,
+      entry: () => Promise.reject(new Error('x')),
+      newsletterBody: () => Promise.reject(new Error('x')),
+    };
+    start('/feed/letter/nope', broken);
+    expect(await screen.findByText('This newsletter is no longer available.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Newsletter from Newsletter' })).toBeInTheDocument();
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+  });
+
+  it('ignores loads that finish after the frame closed', async () => {
+    const feed = demoFeedApi(NOW);
+    let finish: () => void = () => {};
+    const slow: FeedApi = {
+      ...feed,
+      entry: (id) => new Promise((r) => (finish = () => void feed.entry(id).then(r))),
+      newsletterBody: (id) =>
+        new Promise((r) => void feed.newsletterBody(id).then((b) => setTimeout(() => r(b), 20))),
+    };
+    const failing: FeedApi = {
+      ...slow,
+      entry: () => new Promise((_, no) => setTimeout(() => no(new Error('x')), 10)),
+      newsletterBody: () => new Promise((_, no) => setTimeout(() => no(new Error('x')), 10)),
+    };
+    const one = start('/feed/letter/demo-letter-1', slow);
+    one.unmount();
+    finish();
+    const two = start('/feed/letter/demo-letter-1', failing);
+    two.unmount();
+    await act(async () => void (await new Promise((r) => setTimeout(r, 40))));
+  });
+
+  it('shares a newsletter, confirming a copied link', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    start('/feed/letter/demo-letter-1');
+    await screen.findByTitle(/Newsletter:/);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockResolvedValue(undefined) });
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
+  });
+
+  it('filters by source from the list and shows the filtered empty state', async () => {
+    start();
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    const list = screen.getByRole('listbox');
+    expect(within(list).getByRole('option', { name: /All sources/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    fireEvent.keyDown(within(list).getByRole('option', { name: /Miami Herald/ }), { key: 'Enter' });
+    expect(where()).toBe('/feed?source=demo-outlet-3');
+    expect(await screen.findByText('Nothing from Miami Herald yet.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Miami Herald' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All sources' }));
+    expect(where()).toBe('/feed');
+  });
+
+  it('closes the source list with Escape, the backdrop, or a choice by Space or click', async () => {
+    start();
+    await loaded();
+    const toggle = screen.getByRole('button', { name: 'All sources ▾' });
+    fireEvent.click(toggle);
+    fireEvent.keyDown(screen.getAllByRole('option')[0]!, { key: 'a' });
+    fireEvent.keyDown(screen.getAllByRole('option')[0]!, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Close the source list' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(toggle);
+    fireEvent.keyDown(screen.getByRole('option', { name: /Platformer/ }), { key: ' ' });
+    expect(where()).toBe('/feed?sender=demo-sender-1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Source ▾' }));
+    fireEvent.click(screen.getByRole('option', { name: /All sources/ }));
+    expect(where()).toBe('/feed');
+  });
+
+  it('names an unknown source plainly', async () => {
+    start('/feed?source=gone');
+    expect(await screen.findByText('Nothing from This source yet.')).toBeInTheDocument();
+  });
+
+  it('offers item actions without opening: read state, open, share', async () => {
+    const { feed } = start();
+    await loaded();
+    const lead = screen.getAllByRole('button', { name: headline })[0]!;
+    fireEvent.contextMenu(lead);
+    const menu = screen.getByRole('dialog', { name: /Actions for Sample lead headline/ });
+    fireEvent.click(within(menu).getByRole('button', { name: 'Mark read' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(async () => expect((await feed.entry('demo-news-1'))?.is_read).toBe(true));
+    fireEvent.contextMenu(lead);
+    fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
+    fireEvent.contextMenu(lead);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in new tab' }));
+    expect(window.open).toHaveBeenCalled();
+    fireEvent.contextMenu(lead);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'x' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.contextMenu(lead);
+    fireEvent.click(screen.getByRole('button', { name: 'Close the menu' }));
+    fireEvent.contextMenu(
+      screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0]!,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(where()).toBe('/feed/letter/demo-letter-1');
+  });
+
+  it('shares from the item menu and reports when it could not', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('no')) },
+    });
+    start();
+    await loaded();
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText('Could not share the link.')).toBeInTheDocument();
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockResolvedValue(undefined) });
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
+  });
+
+  it('marks all read after a confirm naming the count, then undoes', async () => {
+    start();
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveTextContent(/Mark \d+ items as read\?/);
+    expect(dialog).toHaveTextContent('Everything in All sources up to now.');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'x' });
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mark \d+ read$/ }));
+    expect(await screen.findByText(/\d+ items marked read/)).toBeInTheDocument();
+    expect(screen.getByText(/^0 unread/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.queryByText(/marked read/)).toBeNull());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Mark all read' })).toBeEnabled(),
+    );
+  });
+
+  it('uses the singular for one item and the source name as scope', async () => {
+    const feed = demoFeedApi(NOW);
+    await feed.markAllRead(NOW.toISOString(), { kind: 'all' });
+    await feed.setRead('demo-news-1', false);
+    start('/feed?source=demo-outlet-1', feed);
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Mark 1 item as read?');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Everything in Chicago Tribune');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark 1 read' }));
+    expect(await screen.findByText('1 item marked read')).toBeInTheDocument();
+  });
+
+  it('says when mark all read failed', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', { ...feed, markAllRead: () => Promise.reject(new FeedError('fetch', true)) });
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mark \d+ read$/ }));
+    expect(await screen.findByText(/Could not mark items read/)).toBeInTheDocument();
+  });
+
+  it('loads older items with the button and says when everything is shown', async () => {
+    start();
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40));
+    expect(screen.getByText('That is everything.')).toBeInTheDocument();
+  });
+
+  it('loads older items as the end comes into view', async () => {
+    let fire: (seen: { isIntersecting: boolean }[]) => void = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof fire) {
+          fire = cb;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    start();
+    await loaded();
+    act(() => fire([{ isIntersecting: false }]));
+    act(() => fire([{ isIntersecting: true }]));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40));
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('shows new items behind a pill and puts them on top when asked', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', feed);
+    const [first] = await loaded();
+    const top = (await feed.page({ kind: 'all' })).entries[0]!;
+    feed.add({
+      ...top,
+      id: 'fresh',
+      feed_time: '2026-12-10T19:30:00.000Z',
+      item: { ...top.item, title: 'Fresh one' },
+    });
+    act(() => void window.dispatchEvent(new Event('focus')));
+    fireEvent.click(await screen.findByRole('button', { name: '↑ 1 new' }));
+    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    expect(first).toBeTruthy();
+  });
+
+  it('shows the error state and tries again', async () => {
+    const feed = demoFeedApi(NOW);
+    let fail = true;
+    start('/feed', {
+      ...feed,
+      page: (f, a) => (fail ? Promise.reject(new Error('500')) : feed.page(f, a)),
+    });
+    expect(await screen.findByText('The feed did not load.')).toBeInTheDocument();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await loaded();
+  });
+
+  it('shows the empty state with a check button, and the offline notice', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', { ...feed, page: () => Promise.resolve({ entries: [], hasMore: false }) });
+    expect(await screen.findByText('That is everything.')).toBeInTheDocument();
+    expect(screen.getByText(/Nothing has come in since/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    act(() => void window.dispatchEvent(new Event('offline')));
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+  });
+});

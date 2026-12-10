@@ -1,13 +1,16 @@
-import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
-import { IonReactRouter } from '@ionic/react-router';
-import { lazy, Suspense } from 'react';
-import { Navigate, Route } from 'react-router-dom';
-import { Article } from './pages/Article';
-import { Feed } from './pages/Feed';
+import { IonApp, setupIonicReact } from '@ionic/react';
+import { lazy, Suspense, useMemo } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { chooseBackend, type Backend } from './data/backend';
+import { FeedScreen } from './pages/Feed';
 import { Home } from './pages/Home';
 import { Privacy } from './pages/Privacy';
 import { Settings } from './pages/Settings';
 import { SignIn } from './pages/SignIn';
+import { Sources } from './pages/Sources';
+import { AppProvider } from './shell/AppContext';
+import { AppShell } from './shell/AppShell';
+import { RequireReader } from './shell/RequireReader';
 
 setupIonicReact();
 
@@ -15,7 +18,14 @@ setupIonicReact();
 const Snapshots = lazy(() => import('@news-reader/ui/snapshots'));
 const SNAPSHOT_PREFIX = '/__ui/';
 
-export function App() {
+const reader = (screen: React.ReactNode) => (
+  <RequireReader>
+    <AppShell>{screen}</AppShell>
+  </RequireReader>
+);
+
+export function App({ backend }: { backend?: Backend }) {
+  const chosen = useMemo(() => backend ?? chooseBackend(), [backend]);
   if (window.location.pathname.startsWith(SNAPSHOT_PREFIX)) {
     return (
       <Suspense fallback={null}>
@@ -25,17 +35,19 @@ export function App() {
   }
   return (
     <IonApp>
-      <IonReactRouter>
-        <IonRouterOutlet>
-          <Route path="/" element={<Home />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/feed" element={<Feed />} />
-          <Route path="/article/:id" element={<Article />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/sign-in" element={<SignIn />} />
-          <Route path="*" element={<Navigate to="/feed" replace />} />
-        </IonRouterOutlet>
-      </IonReactRouter>
+      <AppProvider backend={chosen}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/sign-in" element={<SignIn />} />
+            <Route path="/feed/*" element={reader(<FeedScreen />)} />
+            <Route path="/sources" element={reader(<Sources />)} />
+            <Route path="/settings" element={reader(<Settings />)} />
+            <Route path="*" element={<Navigate to="/feed" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AppProvider>
     </IonApp>
   );
 }

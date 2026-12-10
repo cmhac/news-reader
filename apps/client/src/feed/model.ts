@@ -1,0 +1,90 @@
+import type { FeedEntry } from '@news-reader/contracts';
+import type { FeedItemModel } from '@news-reader/ui';
+
+/** A feed entry ready to draw: the design system's item model plus what the screens need. */
+export interface FeedItemView {
+  id: string;
+  feedTime: string;
+  url: string;
+  /** Matches `SourceCount.key`. */
+  sourceKey: string;
+  /** "Yesterday" or "Monday, December 8"; null for today. */
+  day: string | null;
+  model: FeedItemModel;
+}
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/** Clock time as the feed shows it, such as "2:41p" or "10:05a". */
+export function clockTime(date: Date): string {
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours % 12 || 12}:${minutes}${hours < 12 ? 'a' : 'p'}`;
+}
+
+export function dayLabel(date: Date, now: Date): string | null {
+  if (sameDay(date, now)) return null;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (sameDay(date, yesterday)) return 'Yesterday';
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+export function sourceKey(entry: FeedEntry): string {
+  if (entry.source_id) return `source:${entry.source_id}`;
+  if (entry.sender_id) return `sender:${entry.sender_id}`;
+  return `bluesky:${entry.source_name}`;
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+/** Maps one row of the feed view to what the feed draws. `first` makes an article with an image the lead card. */
+export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView {
+  const item = entry.item;
+  const when = new Date(entry.feed_time);
+  const base = {
+    read: entry.is_read,
+    time: clockTime(when),
+    source: entry.source_name,
+    headline: item.title,
+    dek: item.description ?? undefined,
+  };
+  let model: FeedItemModel;
+  if (item.platform === 'news') {
+    const image = item.image_url ? { src: item.image_url, alt: '' } : undefined;
+    model = {
+      ...base,
+      kind: 'article',
+      image,
+      variant: first && image ? 'lead' : 'compact',
+    };
+  } else if (item.platform === 'newsletter') {
+    model = { ...base, kind: 'newsletter' };
+  } else {
+    const embed = item.embed;
+    model = {
+      ...base,
+      kind: 'bluesky',
+      dek: undefined,
+      handle: `@${item.author_handle}`,
+      link: embed?.title ? { host: hostOf(embed.uri), title: embed.title } : undefined,
+    };
+  }
+  return {
+    id: entry.id,
+    feedTime: entry.feed_time,
+    url: item.url,
+    sourceKey: sourceKey(entry),
+    day: dayLabel(when, now),
+    model,
+  };
+}
