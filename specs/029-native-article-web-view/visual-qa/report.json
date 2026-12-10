@@ -1,5 +1,5 @@
 {
-  "hash": "79e30e98b726549fa6b2277feecb0d353da9dbc017fb711e7c9f278a586bcf49",
+  "hash": "dcfc1373eb7a1cd1fed3db877939fe02663079cf6c4739bfdad1931ba0490f9d",
   "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
   "modes": [
     "light",
@@ -13,6 +13,7 @@
     "Not a bug: Mark unread shows as disabled (dashed) when the article is reached by its address in the test, because only a tap from the feed marks it read; from the feed it is enabled (Feed/Article unit tests).",
     "At 1280px the desktop toolbar shortens a long host with an ellipsis (www.chicagotribu\u2026); the mockup window is wider. Text-overflow ellipsis is the WebViewFrame pill's designed behaviour from spec 023, nothing is clipped without the ellipsis.",
     "pnpm gate snug: 0 errors. Warnings on /__ui/web-view-frame (spacing-anomaly in the pill and toolbar, duplicate link/heading from the sample newsletter shown twice) come from the spec 008/023 snapshot page, which this feature does not change (the progress line and Open in browser only render with loading/onOpenExternal, which that page does not pass); other warnings are the explained ones in spec 023's report.",
-    "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png)."
+    "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png).",
+    "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page."
   ]
 }
