@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - Google's request costs are named because they are the measurable basis of the budget, not an implementation choice.
-- Two clarifications open (FR-006 message cap, FR-007 behaviour on a refusal despite pacing), put to Chris.
+- Two clarifications (FR-006 message cap, FR-007 behaviour on a refusal despite pacing) answered by Chris on Dec 10.
