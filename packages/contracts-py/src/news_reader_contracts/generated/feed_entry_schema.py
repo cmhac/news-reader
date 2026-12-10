@@ -70,3 +70,9 @@ class FeedEntry(BaseModel):
     source_kind: Annotated[
         SourceKind, Field(description='Which kind of source the item comes from.')
     ]
+    hidden: Annotated[
+        bool,
+        Field(
+            description="True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
+        ),
+    ]

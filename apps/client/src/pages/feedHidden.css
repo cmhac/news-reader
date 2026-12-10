@@ -1,0 +1,8 @@
+/* The note on a hidden outlet's own feed (spec 024). Tokens only. */
+.nr-feed__note {
+  margin: 0 var(--nr-space-4) var(--nr-space-2);
+  padding: var(--nr-space-2) var(--nr-space-3);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { KEY_ROUTES, WIDTHS } from './routes.js';
 import type { Manifest } from './recording-check.js';
 import { RECORDING_STEPS } from './recording-steps.js';
+import { runScript, scriptFor, type ScriptPage } from './recording-scripts.js';
 
 const MIB = 1024 * 1024;
 /** One artifact publish accepts 64 MiB and 32 MiB a file (phase 0 experiments); stay under with a margin. */
@@ -201,19 +202,27 @@ export async function main(args: string[]): Promise<number> {
     const page = await ctx.newPage();
     await page.goto(clipUrl(plan));
     await page.waitForTimeout(1500);
-    // Walk down the whole page, pausing on each screenful, so long pages (such as a
-    // snapshot page with every state) are seen in full (spec 026 visual QA).
-    await page.mouse.move(plan.width / 2, plan.height / 2);
-    const scrolled = () =>
-      page.evaluate(() =>
-        Math.max(window.scrollY, ...[...document.querySelectorAll('*')].map((el) => el.scrollTop)),
-      );
-    for (let step = 0, last = -1; step < 30; step++) {
-      const now = await scrolled();
-      if (now === last) break;
-      last = now;
-      await page.mouse.wheel(0, Math.round(plan.height * 0.6));
-      await page.waitForTimeout(1200);
+    const script = scriptFor(plan.route);
+    if (script) {
+      await runScript(page as unknown as ScriptPage, script);
+    } else {
+      // Walk down the whole page, pausing on each screenful, so long pages (such as a
+      // snapshot page with every state) are seen in full (spec 026 visual QA).
+      await page.mouse.move(plan.width / 2, plan.height / 2);
+      const scrolled = () =>
+        page.evaluate(() =>
+          Math.max(
+            window.scrollY,
+            ...[...document.querySelectorAll('*')].map((el) => el.scrollTop),
+          ),
+        );
+      for (let step = 0, last = -1; step < 30; step++) {
+        const now = await scrolled();
+        if (now === last) break;
+        last = now;
+        await page.mouse.wheel(0, Math.round(plan.height * 0.6));
+        await page.waitForTimeout(1200);
+      }
     }
     const video = page.video();
     await ctx.close();

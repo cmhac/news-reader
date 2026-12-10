@@ -2,8 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeClient, googleSession, type FakeClient } from '../../tests/fakes';
 import { App } from '../App';
-import type { Backend } from '../data/backend';
-import { demoFeedApi } from '../data/demoApi';
+import { demoServices, type Backend } from '../data/backend';
 import { EXAMPLE_ITEMS, ignore } from './ExampleFeed';
 
 // The public pages of spec 026, through the whole app.
@@ -21,7 +20,7 @@ beforeEach(() => {
 const start = (path: string, backend?: Backend) => {
   window.history.replaceState({}, '', path);
   return render(
-    <App backend={backend ?? { kind: 'supabase', client: fake.client, feed: demoFeedApi() }} />,
+    <App backend={backend ?? { kind: 'supabase', client: fake.client, ...demoServices() }} />,
   );
 };
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
@@ -80,7 +79,7 @@ describe('landing page (US1)', () => {
   });
 
   it('stays on the landing page in the sample app, so it can be checked', () => {
-    start('/', { kind: 'demo', feed: demoFeedApi() });
+    start('/', { kind: 'demo', ...demoServices() });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('newest first');
   });
 });
@@ -135,7 +134,7 @@ describe('sign-in page (US2)', () => {
 
 describe('privacy policy (US4)', () => {
   it('keeps every section, names Settings for disconnecting and links back', () => {
-    start('/privacy', { kind: 'demo', feed: demoFeedApi() });
+    start('/privacy', { kind: 'demo', ...demoServices() });
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/read-only access/);
     expect(text).toMatch(/Only\s+newsletters from senders you approve are stored/);

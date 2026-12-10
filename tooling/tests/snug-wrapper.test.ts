@@ -142,7 +142,7 @@ describe('allTargets', () => {
   it('pairs every route variant with desktop and phone', () => {
     const t = allTargets();
     expect(t).toHaveLength(routeVariants().length * 2);
-    expect(t).toHaveLength(76);
+    expect(t).toHaveLength(92);
     expect(t[0]).toEqual({ route: '/feed', width: 1280, height: 800 });
     expect(t[1]).toEqual({ route: '/feed', width: 390, height: 844 });
   });

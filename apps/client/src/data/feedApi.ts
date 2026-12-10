@@ -27,6 +27,8 @@ export interface SourceCount {
   unread: number;
   /** Items from this source in the reader's feed, read or not (0 for an outlet with none yet). */
   total: number;
+  /** The reader hid this outlet from the whole feed (always false for senders). */
+  hidden: boolean;
 }
 
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
@@ -96,14 +98,16 @@ interface CountRow {
   source_kind: FeedEntry['source_kind'];
   unread: number;
   total: number;
+  hidden?: boolean;
 }
 
 /** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
 export function supabaseFeedApi(client: SupabaseClient): FeedApi {
-  const match = (filter: Filter): Record<string, string> => {
+  const match = (filter: Filter): Record<string, string | boolean> => {
     if (filter.kind === 'source') return { source_id: filter.id };
     if (filter.kind === 'sender') return { sender_id: filter.id };
-    return {};
+    // The whole feed leaves out outlets the reader hid; one outlet's feed shows it anyway.
+    return { hidden: false };
   };
   const toThrow = (error: unknown): never => {
     const message = error instanceof Error ? error.message : String(error);
@@ -153,6 +157,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           kind: row.source_kind,
           unread: Number(row.unread),
           total: Number(row.total),
+          hidden: row.hidden === true,
         }));
       }),
     setRead: (id, read) =>

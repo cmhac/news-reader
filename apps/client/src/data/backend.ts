@@ -1,30 +1,75 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAuthClient } from '../auth/supabase';
+import { blueskyDirectory, type Directory } from './bluesky';
+import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { demoFeedApi } from './demoApi';
+import { demoCatalogueApi, demoDirectory, demoSettingsApi } from './demoCatalogue';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
+import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
 
 type Env = Record<string, string | undefined>;
 
+/** Everything the screens read and change. */
+export interface Services {
+  feed: FeedApi;
+  catalogue: CatalogueApi;
+  settings: SettingsApi;
+  directory: Directory;
+}
+
 export type Backend =
-  | { kind: 'supabase'; client: SupabaseClient; feed: FeedApi }
-  | { kind: 'demo'; feed: FeedApi }
+  | ({ kind: 'supabase'; client: SupabaseClient } & Services)
+  | ({ kind: 'demo' } & Services)
   | { kind: 'error'; message: string };
 
 /**
+ * Sample-app variants chosen with `?demo=` when the app starts, so recordings and checks can
+ * show states the default sample hides: `reader` signs in a reader who is not an administrator,
+ * `unsaved` makes saving the display mode fail.
+ */
+export type DemoVariant = 'admin' | 'reader' | 'unsaved';
+
+export const demoVariant = (search: string): DemoVariant => {
+  const value = new URLSearchParams(search).get('demo');
+  return value === 'reader' || value === 'unsaved' ? value : 'admin';
+};
+
+/** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
+export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
+  const hidden = new Set<string>();
+  return {
+    feed: demoFeedApi(now, hidden),
+    catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
+    settings: demoSettingsApi(variant === 'unsaved'),
+    directory: demoDirectory(),
+  };
+}
+
+export function supabaseServices(client: SupabaseClient): Services {
+  return {
+    feed: supabaseFeedApi(client),
+    catalogue: supabaseCatalogueApi(client),
+    settings: supabaseSettingsApi(client),
+    directory: blueskyDirectory(),
+  };
+}
+
+/**
  * Supabase when it is configured. A development build with no configuration gets the in-memory
- * sample feed, so the layout gates and recordings have screens to check; a production build
+ * sample app, so the layout gates and recordings have screens to check; a production build
  * says which setting is missing.
  */
 export function chooseBackend(
   env: Env = import.meta.env as Env,
   dev: boolean = import.meta.env.DEV,
   make: (env: Env) => SupabaseClient = createAuthClient,
+  search: string = window.location.search,
 ): Backend {
   const configured = Boolean(env.VITE_SUPABASE_URL || env.VITE_SUPABASE_PUBLISHABLE_KEY);
-  if (!configured && dev) return { kind: 'demo', feed: demoFeedApi() };
+  if (!configured && dev) return { kind: 'demo', ...demoServices(new Date(), demoVariant(search)) };
   try {
     const client = make(env);
-    return { kind: 'supabase', client, feed: supabaseFeedApi(client) };
+    return { kind: 'supabase', client, ...supabaseServices(client) };
   } catch (error) {
     return { kind: 'error', message: (error as Error).message };
   }

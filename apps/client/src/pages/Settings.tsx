@@ -1,20 +1,14 @@
-import { Button } from '@news-reader/ui';
-import { AFTER_SIGN_IN, useApp } from '../shell/AppContext';
+import { useApp } from '../shell/AppContext';
+import { SettingsAccount } from './settings/SettingsAccount';
+import { SettingsDisplay } from './settings/SettingsDisplay';
+import './settings/settings.css';
+import { SettingsGmail } from './SettingsGmail';
 
-const since = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-
-/** Account and Gmail: sign out, connect, reconnect, disconnect. */
+/** Account, display mode and Gmail. */
 export function Settings() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
   const { reader } = app;
-  const { connection } = reader;
-  // Google sends the reader back to the sign-in page; come back here afterwards.
-  const connect = () => {
-    sessionStorage.setItem(AFTER_SIGN_IN, '/settings');
-    reader.connect();
-  };
   return (
     <main className="nr-app__body">
       <div className="nr-page">
@@ -24,40 +18,9 @@ export function Settings() {
             {reader.message}
           </p>
         ) : null}
-        <h2 className="nr-label">Account</h2>
-        <p className="nr-text">Signed in as {reader.signedInAs}.</p>
-        <Button onClick={reader.signOut}>Sign out</Button>
-        <h2 className="nr-label">Gmail</h2>
-        {connection ? (
-          <>
-            <p className="nr-text">
-              Connected: {connection.email}, since {since(connection.connectedAt)}. Disconnecting
-              also removes your stored newsletters.
-            </p>
-            {connection.needsReconnectSince ? (
-              <p role="alert" className="nr-message">
-                Google stopped the connection. Connect Gmail again to keep receiving newsletters.
-              </p>
-            ) : null}
-            <div className="nr-actions">
-              {connection.needsReconnectSince ? (
-                <Button variant="primary" onClick={connect}>
-                  Connect Gmail
-                </Button>
-              ) : null}
-              <Button onClick={reader.disconnect}>Disconnect Gmail</Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="nr-text">
-              Gmail is not connected. Connect it to bring approved newsletters into your feed.
-            </p>
-            <Button variant="primary" onClick={connect}>
-              Connect Gmail
-            </Button>
-          </>
-        )}
+        <SettingsAccount settings={app.settings} reader={reader} />
+        <SettingsDisplay display={app.display} />
+        <SettingsGmail reader={reader} />
       </div>
     </main>
   );

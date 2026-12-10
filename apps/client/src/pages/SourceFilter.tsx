@@ -40,7 +40,7 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
       .map((c) => ({
         key: c.key,
         name: c.name,
-        kind: KIND_LABEL[c.kind],
+        kind: c.hidden ? `${KIND_LABEL[c.kind]} · hidden from your feed` : KIND_LABEL[c.kind],
         unread: c.unread,
         filter: c.filter,
       })),

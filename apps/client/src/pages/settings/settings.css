@@ -1,0 +1,6 @@
+.nr-settings__email {
+  margin: 0 0 var(--nr-space-1);
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-body) / 1.35 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}

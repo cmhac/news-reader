@@ -103,7 +103,19 @@ describe('supabaseFeedApi', () => {
     expect(await api.newSince({ kind: 'all' }, 'T')).toBe(3);
     expect(await api.newSince({ kind: 'all' }, 'T')).toBe(0);
     expect(calls).toContainEqual(['gt', 'feed_time', 'T']);
-    expect(calls).toContainEqual(['match', {}]);
+    expect(calls).toContainEqual(['match', { hidden: false }]);
+  });
+
+  it('leaves hidden outlets out of the whole feed but not out of one outlet', async () => {
+    const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
+    const api = supabaseFeedApi(client);
+    await api.page({ kind: 'all' });
+    expect(calls).toContainEqual(['match', { hidden: false }]);
+    await api.page({ kind: 'source', id: 's1' });
+    expect(calls.filter((c) => c[0] === 'match')).toEqual([
+      ['match', { hidden: false }],
+      ['match', { source_id: 's1' }],
+    ]);
   });
 
   it('maps unread counts', async () => {
@@ -117,6 +129,15 @@ describe('supabaseFeedApi', () => {
             source_kind: 'outlet',
             unread: '4',
             total: '9',
+            hidden: true,
+          },
+          {
+            source_id: null,
+            sender_id: 'n',
+            source_name: 'N',
+            source_kind: 'newsletter',
+            unread: 0,
+            total: 1,
           },
         ],
       },
@@ -129,6 +150,16 @@ describe('supabaseFeedApi', () => {
         kind: 'outlet',
         unread: 4,
         total: 9,
+        hidden: true,
+      },
+      {
+        key: 'sender:n',
+        filter: { kind: 'sender', id: 'n' },
+        name: 'N',
+        kind: 'newsletter',
+        unread: 0,
+        total: 1,
+        hidden: false,
       },
     ]);
   });

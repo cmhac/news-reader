@@ -7,8 +7,10 @@ import { ErrorState } from '../components/ErrorState/ErrorState';
 import { FeedItem } from '../components/FeedItem/FeedItem';
 import { NavSidebar } from '../components/NavSidebar/NavSidebar';
 import { NavTabs } from '../components/NavTabs/NavTabs';
+import { RadioRow } from '../components/RadioRow/RadioRow';
 import { SignInPanel } from '../components/SignInPanel/SignInPanel';
 import { SourceRow } from '../components/SourceRow/SourceRow';
+import { Switch } from '../components/Switch/Switch';
 import { WebViewFrame, type WebViewFrameProps } from '../components/WebViewFrame/WebViewFrame';
 import { applyMode, readMode } from '../tokens/mode';
 import {
@@ -203,6 +205,42 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         {sources.map((s) => (
           <SourceRow key={s.name} {...s} onToggle={noop} />
         ))}
+      </Section>
+    ),
+  },
+  switch: {
+    title: 'Switch',
+    body: () => (
+      <Section label="On, off, and disabled while saving" padded>
+        <Switch label="Show Chicago Tribune in your feed" checked onChange={noop} />
+        <Switch label="Show Tampa Bay Times in your feed" checked={false} onChange={noop} />
+        <Switch label="Show Newsday in your feed" checked disabled onChange={noop} />
+      </Section>
+    ),
+  },
+  'radio-row': {
+    title: 'Radio rows',
+    body: () => (
+      <Section label="Display mode" padded>
+        <div role="radiogroup" aria-label="Display mode">
+          <RadioRow
+            name="mode"
+            value="system"
+            checked={false}
+            onChange={noop}
+            title="Follow device"
+            description="Light or dark, as the device is set"
+          />
+          <RadioRow
+            name="mode"
+            value="light"
+            checked
+            onChange={noop}
+            title="Light"
+            description="Paper grey ground"
+          />
+          <RadioRow name="mode" value="eink" checked={false} onChange={noop} title="E-ink" />
+        </div>
       </Section>
     ),
   },

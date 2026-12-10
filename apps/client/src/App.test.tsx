@@ -1,12 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
-import { demoFeedApi } from './data/demoApi';
+import { demoServices } from './data/backend';
 
 describe('App', () => {
   it('sends unknown and old article paths to the feed', async () => {
     window.history.pushState({}, '', '/article/1');
-    render(<App backend={{ kind: 'demo', feed: demoFeedApi() }} />);
+    render(<App backend={{ kind: 'demo', ...demoServices() }} />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/feed');
   });
