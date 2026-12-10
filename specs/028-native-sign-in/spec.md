@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 10, 2026 (UI-phase mandate from Chris, Dec 9)
 
 **UI impact**: minor
 
@@ -28,6 +28,17 @@ Facts this spec builds on:
 3. The shells (spec 027) load a bundled copy of the web app under an app-only address, so a link that points at the hosted web app's sign-in page cannot finish sign-in inside the app: it opens the system browser, which signs the reader in on the website instead.
 4. The shells share one app identifier, `io.chrishacker.newsreader`, which can name an app link that the operating system hands to the app.
 5. The sign-in service only sends readers back to addresses on its allow-list, which is kept as code for the dev project and applied on merge (spec 017).
+
+## Clarifications
+
+### Session 2026-12-10
+
+Answered by the coordinator, who owns Spec Kit decisions for UI-phase specs (Chris, Dec 9, 2026, 10:03 PM ET). No separate mockup round; the waiting notice states go in the recordings.
+
+- Q: What happens when an emailed link is opened on a different device than the one that asked for it? → A: It only finishes on the device that asked (the link carries a code that needs a secret kept on that device); on another device the app shows "Open the link on the device where you asked for it." (FR-013, FR-019).
+- Q: Which browser opens Google's pages on phones? → A: The platform's secure in-app browser sheet, closed automatically when the app link returns (FR-007, FR-011).
+- Q: Should the iOS CI job run on this feature's pull request? → A: Yes; the pull request carries the `ios` label and the iOS job runs until it passes (FR-020).
+- Q: Should the web app's sign-in also switch to the code-based flow? → A: No; the web app stays exactly as it is (FR-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,7 +96,7 @@ The app link only ever finishes a sign-in the app itself started or an emailed l
 
 ### Edge Cases
 
-- The reader asks for a link on the phone but opens the email on a computer: the link opens the app on the computer if it is installed. Whether that finishes sign-in there is decided in clarify; either way the reader sees a clear message, never a silent failure.
+- The reader asks for a link on the phone but opens the email on a computer: if the app is installed there it opens on the sign-in panel with "Open the link on the device where you asked for it." (FR-019); never a silent failure.
 - The app link arrives before the app has finished starting (cold start): the app keeps it and finishes sign-in once it is ready.
 - Two links arrive quickly (the reader taps twice): the second does not undo the first; the reader ends up signed in once.
 - The desktop app is not registered as the handler yet (development runs, or a first start): the shell registers itself on start; the quickstart says what a development run needs on Linux, Mac and Windows.
@@ -108,7 +119,7 @@ The app link only ever finishes a sign-in the app itself started or an emailed l
 
 **Google outside the web view**
 
-- **FR-007**: In the shells, Google's sign-in and consent pages MUST open in the system browser or the platform's secure in-app browser (on phones the in-app one, so the reader stays in the app), never in the app's web view.
+- **FR-007**: In the shells, Google's sign-in and consent pages MUST open outside the app's web view: on phones in the platform's secure in-app browser sheet, on desktop in the system browser.
 - **FR-008**: While waiting for the browser, the sign-in panel MUST show a short notice that sign-in continues in the browser, with a cancel action that returns the panel to its normal state.
 - **FR-009**: When the reader returns from the browser without finishing (closed or declined), the app MUST show the same message the web app shows for a sign-in that did not connect, and store nothing.
 - **FR-010**: Saving the Gmail grant after a Google sign-in in a shell MUST follow the same rules as the web app (spec 015): verify the read-only Gmail permission was granted, store the grant once, never log it or put it in storage or an address.
@@ -125,6 +136,8 @@ The app link only ever finishes a sign-in the app itself started or an emailed l
 - **FR-015**: The app-link handling, the return-address choice and the desktop single-instance and link rules MUST have unit tests, and the Android and desktop CI smoke checks from spec 027 MUST keep passing.
 - **FR-016**: At least one automated check per shell family (desktop, Android) MUST open an app link into the running app and see it reach the sign-in finish (against a stubbed sign-in service).
 - **FR-017**: The feature's quickstart MUST describe a manual end-to-end check per platform against dev (real email link and real Google sign-in), marking which steps need a person, and what device builds will need for app links on Chris's devices.
+- **FR-019**: When a return code cannot be finished because this device holds no matching secret (link opened on another device), the app MUST show "Open the link on the device where you asked for it." on the sign-in panel.
+- **FR-020**: The feature's pull request MUST carry the `ios` label so the iOS CI job builds the iOS project with its app link registration and passes.
 - **FR-018**: The waiting notice and any changed sign-in panel state MUST pass the visual QA review in light, dark and e-ink with the Kinds design system and be shown in the pull request's recording.
 
 ### Key Entities
