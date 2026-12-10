@@ -41,7 +41,7 @@ const frameStyle = (mode: FrameMode) => {
   return `
 body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
-img{max-width:100%;height:auto}
+img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
 border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}`;

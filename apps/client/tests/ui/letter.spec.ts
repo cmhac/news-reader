@@ -123,3 +123,14 @@ test('a sender set to always load opens with images and the Stop line', async ({
       .locator('img[alt="Sample newsletter picture"]'),
   ).toBeVisible();
 });
+
+// Coordinator visual QA (Dec 10): a loaded colour picture broke e-ink's black, white and grey.
+test('loaded pictures are grayscale in e-ink', async ({ page }) => {
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-2?mode=eink');
+  const img = page
+    .frameLocator('iframe[title^="Newsletter:"]')
+    .locator('img[alt="Sample newsletter picture"]');
+  await expect(img).toBeVisible();
+  await expect(img).toHaveCSS('filter', 'grayscale(1)');
+});

@@ -70,6 +70,9 @@ describe('sanitizeNewsletter', () => {
     expect(eink).toContain('background:#fff;color:#000');
     expect(eink).toContain('a{color:#000}');
     expect(eink).toContain('border:1px dashed #000;color:#000');
+    // Coordinator review (Dec 10): loaded pictures are grey in e-ink, colour elsewhere.
+    expect(eink).toContain('img{max-width:100%;height:auto;filter:grayscale(1)}');
+    expect(sanitizeNewsletter('<p>Hi</p>')).toContain('img{max-width:100%;height:auto}');
   });
 });
 
