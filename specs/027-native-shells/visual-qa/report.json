@@ -1,0 +1,16 @@
+{
+  "hash": "2379ccb34deddda0671582c9c40c75fbd416fbf1ea00b4b536d292231887b4c2",
+  "commit": "c4888c9217f8cf398256eef10c476396bb0b2689",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Changed screens: every client page frame (public pages / , /sign-in, /privacy via .nr-public; reader pages /feed, /sources, /settings via .nr-app) gained safe-area padding (env(safe-area-inset-*)), which browsers report as 0. No mockups: UI impact minor, no new screen.",
+    "Reviewed /, /sign-in and /privacy in light, dark and e-ink at 1280x800 and 390x844 before and after the change: all 18 screenshots are byte-identical (the padding is 0 in browsers). Snug: 0 errors; its warnings are the same pre-existing ones as on main (sign-in snapshot duplicate headings, cropped feed thumbnails explained in spec 023).",
+    "Desktop shell (Electron, Linux, xvfb): landing page at 1280x800 matches the browser rendering; title 'News reader', in-app navigation to /privacy and back stays in the window, window.open to an outside site creates no window, no Node access in the page (apps/desktop/tests/smoke.spec.ts).",
+    "Regression test added: apps/client/tests/ui/safe-area.spec.ts checks both frames pad every side with the safe-area insets and use border-box (fails without the change).",
+    "Could not verify here: real notch, status bar and home indicator insets on Android and iOS (no KVM, no Mac in a cloud thread). The CI Android job and the iOS job (PR labelled ios) save full-screen screenshots for that review. Known gap left to the reading/settings spec: status bar icon colour follows the device theme, not the app's chosen mode."
+  ]
+}
