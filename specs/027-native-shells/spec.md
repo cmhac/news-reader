@@ -119,7 +119,7 @@ The agent that starts the article web view or device builds finds, in one place,
 - The Android emulator runs out of disk or never boots: the job frees disk first and has a time limit (phase 0 findings).
 - The iOS job is triggered on a pull request without the label (for example by a push): it does not run, and CI summary does not count it as missing.
 - A label is added after CI already ran: the iOS job runs on the label event and its result is visible on the pull request.
-- No Supabase settings are present in a CI build: the shells still start and show the public landing page (the client's existing behaviour without settings), so the smoke tests need no secrets.
+- No real Supabase settings are present in a CI build: a production build with no settings shows the configuration error screen, so smoke builds use the same public test values the browser tests use; the landing page renders without any network call and the smoke tests need no secrets (research R8).
 - The desktop shell is asked to open a new window or navigate to an outside site: the request is refused in the app and the link goes to the system browser.
 - Sign-in inside a shell: Google blocks its sign-in pages inside embedded web views, and an emailed sign-in link opens the system browser, not the app. Sign-in inside the shells is not part of this feature (see Clarifications).
 - Generated native files that hold machine-specific paths or build outputs are not committed.
@@ -189,7 +189,7 @@ The agent that starts the article web view or device builds finds, in one place,
 ## Assumptions
 
 - Capacitor 9 for the phone projects and Electron for the desktop shell, as the plan and constitution name them; exact versions are chosen in the plan from what is current today.
-- The shells load the same client build as the web app, built without Supabase settings in CI, so the smoke tests show the public landing page and need no secrets.
+- The shells load the same client build as the web app; CI builds it with public test settings, so the smoke tests show the public landing page and need no secrets.
 - Chris's hands are not needed for anything in this feature: no signing, no developer accounts, no devices. They will be needed for device builds, and the coordinator is told early.
 - The Electron and Android checks use the tools the plan names (Playwright's Electron and Android support, falling back to the emulator's own command-line tools for Android if Playwright's experimental Android support fails); the iOS check uses the simulator's command-line tools for the smoke test. The fuller key-flow tests the plan describes come with the article web view and device builds, once there is something native to drive.
 - The plan's release tags are `v*` tags as used by the release workflow (spec 004).
