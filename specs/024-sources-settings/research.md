@@ -36,5 +36,16 @@
 
 ## R7. Gates and the demo backend
 
-- **Decision**: The demo backend gains an in-memory catalogue (five sample outlets, accounts in each health state), a demo directory that answers a few sample handles without network, and in-memory settings; the demo reader is an administrator so gates and recordings see the admin screens. `/sources/add` is a route (its own screen; a sheet over Sources failed Snug for overlap) so Snug and axe check it; KEY_ROUTES gains it.
+- **Decision**: The demo backend gains an in-memory catalogue (five sample outlets, accounts in each health state), a demo directory that answers a few sample handles without network, and in-memory settings; the demo reader is an administrator so gates and recordings see the admin screens. `/sources/request` is a route (its own screen, like the withdrawn `/sources/add`, since a sheet over Sources failed Snug for overlap) so Snug and axe check it; KEY_ROUTES gains it.
 - **Rationale**: Same approach as spec 023; no credentials in CI.
+
+## R8. Outlet requests (Dec 10 update, story 7)
+
+- **Decision**: New table `public.outlet_requests`. Readers write only through `request_outlet(p_name, p_website, p_note)` (`security definer`), which computes the bare domain in SQL (lower case; strips scheme, `www.`, port, path, query), refuses a domain already in `sources.domain` (`23505`, message names the outlet), the same reader's waiting request for that domain (`23505`) and an 11th waiting request (`54000`), and checks lengths (`22023`). Readers read their own rows through an owner `select` policy; no direct insert, update or delete grant. The administrator reads waiting rows with each reader's email through `admin_outlet_requests()` (joins `auth.users`, only reachable via `security definer`) and answers a whole domain with `admin_answer_outlet_requests(p_domain, p_status)`.
+- **Rationale**: The duplicate-against-catalogue check and the per-reader limit need data the reader may not read directly, so a function is simpler than RLS checks. Emails stay server-side and reach only the administrator (FR-028).
+- **Alternatives considered**: An insert policy with a trigger (harder to give the reader a plain message naming the outlet); emailing Chris on each request (out of scope, no mail sending in v0).
+
+## R9. Withdrawing in-app Add account (Dec 10, Chris's decision)
+
+- **Decision**: Remove `/sources/add`, `AddAccount.tsx`, `catalogue.addAccount` and the `admin_add_account` function (it is in the same unmerged migration, so it is simply not created). The TypeScript identity port and `directory.lookUp` stay for Check handle. The CLI remains the only way to add outlets and accounts.
+- **Rationale**: Chris chose "CLI only" on the decision card. Fewer write paths, and nothing for a reader to mistake for setting up a news site.

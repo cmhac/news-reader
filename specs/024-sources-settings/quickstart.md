@@ -8,13 +8,13 @@
 
 ## 1. Database
 
-`supabase db reset --local && supabase test db` → `17_sources_settings.test.sql` passes (non-admin refused, admin add/pause/resume/remove/update, hide rules).
+`supabase db reset --local && supabase test db` → `17_sources_settings.test.sql` passes (non-admin refused, admin pause/resume/remove/update, hide rules, outlet requests).
 
 ## 2. Client against the demo backend
 
 `pnpm dev:web`, open `/sources` (demo reader is an administrator):
 - Expand Miami Herald → problem line "4 reads in a row failed"; Tampa Bay Times → "Handle changed" with Check handle → fixed.
-- Add account → `latimes.com` → found with proof → Add → listed as Active.
+- Request an outlet → name "Houston Chronicle", website `https://www.houstonchronicle.com/` → sent, Waiting under Your requests; again → "already asked"; website `latimes.com` → "already in the list". As the administrator, the Requests section lists it with the reader's email → Added → the reader sees Added.
 - Remove an account → confirm → gone; feed still shows its items.
 - Turn an outlet off → feed and header count drop its items; `/feed?source=<id>` still shows them with the note.
 - `/settings` → choose E-ink → every screen is e-ink at once (no reload); reload → still e-ink before data loads; open a second browser profile, sign in → it starts in e-ink once settings load.
