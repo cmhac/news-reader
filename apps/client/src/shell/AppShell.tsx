@@ -19,8 +19,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const active = placeOf(pathname);
   const go = (place: Place) => navigate(`/${place}`);
-  // On a phone the newsletter frame takes the whole screen.
-  const letterOpen = pathname.startsWith('/feed/letter/');
+  // On a phone the newsletter and article frames take the whole screen.
+  const frameOpen = /^\/feed\/(letter|article)\//.test(pathname);
   const [count, setCount] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
   const waiting = useMemo(() => ({ count, set: setCount }), [count, setCount]);
   const badges = { sources: count };
@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
         <div className="nr-app__main">
           {children}
-          {wide || letterOpen ? null : (
+          {wide || frameOpen ? null : (
             <NavTabs active={active} onChange={go} badges={badges} badgeLabel={badgeLabel} />
           )}
         </div>

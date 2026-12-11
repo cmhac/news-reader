@@ -8,6 +8,29 @@
       name="description"
       content="News reader: the news outlets you follow and the newsletters you choose, in one list, newest first. Stories open at the publisher."
     />
+    <script>
+      // Spec 030: pick the display mode before first paint, by the app's own rules (effectiveMode):
+      // a known ?mode= first, then the mode chosen on this device (spec 024); "system" means none.
+      // prePaint.test.ts holds this to those rules. Never throws: on any error the device scheme applies.
+      try {
+        (function () {
+          var known = function (v) {
+            return v === 'light' || v === 'dark' || v === 'eink';
+          };
+          var mode = new URLSearchParams(window.location.search).get('mode');
+          if (!known(mode)) {
+            try {
+              mode = window.localStorage.getItem('nr.mode');
+            } catch (e) {
+              mode = null;
+            }
+          }
+          if (known(mode)) document.documentElement.setAttribute('data-mode', mode);
+        })();
+      } catch (e) {
+        // Keep the device-scheme ground below.
+      }
+    </script>
     <style>
       /* The ground colour before the app loads (spec 026), so no white flash; the app's own modes take over. */
       html {
@@ -17,6 +40,16 @@
         html {
           background: #000;
         }
+      }
+      /* A chosen mode wins over the device scheme (spec 030); the design system's ground colours. */
+      html[data-mode='light'] {
+        background: #f1f2ee;
+      }
+      html[data-mode='dark'] {
+        background: #000000;
+      }
+      html[data-mode='eink'] {
+        background: #ffffff;
       }
     </style>
   </head>

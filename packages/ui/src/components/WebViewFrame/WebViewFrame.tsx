@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '../Button/Button';
-import { ChevronLeft, ChevronRight, Lock, Mail, Refresh, Share } from '../icons';
+import { ChevronLeft, ChevronRight, External, Lock, Mail, Refresh, Share } from '../icons';
 import '../shared.css';
 import { ImagePrompt, type ImagePromptProps } from './ImagePrompt';
 import './WebViewFrame.css';
@@ -23,6 +23,10 @@ export interface WebViewFrameProps {
   onMarkUnread: () => void;
   onShare: () => void;
   imagePrompt?: ImagePromptProps;
+  /** Opens the current page in the system browser (spec 029). Offered for pages only. */
+  onOpenExternal?: () => void;
+  /** A page is loading: a thin line shows under the top bar (spec 029). */
+  loading?: boolean;
   /** The publisher's page or the newsletter's sanitised HTML, shown as is. */
   children: ReactNode;
 }
@@ -91,6 +95,15 @@ export function WebViewFrame(props: WebViewFrameProps) {
       <Share />
     </IconButton>
   );
+  const openExternal =
+    kind === 'page' && props.onOpenExternal ? (
+      <IconButton label="Open in browser" onClick={props.onOpenExternal}>
+        <External />
+      </IconButton>
+    ) : null;
+  const progress = props.loading ? (
+    <div className="nr-frame__progress" role="progressbar" aria-label="Loading page" />
+  ) : null;
   const backToFeed = (
     <button type="button" className="nr-frame__back" onClick={props.onBackToFeed}>
       <ChevronLeft />
@@ -110,8 +123,10 @@ export function WebViewFrame(props: WebViewFrameProps) {
           {refresh}
           {pill}
           {markUnread}
+          {openExternal}
           {share}
         </div>
+        {progress}
         {prompt}
         <div className="nr-frame__content">{children}</div>
       </div>
@@ -124,6 +139,7 @@ export function WebViewFrame(props: WebViewFrameProps) {
         {pill}
         {refresh}
       </div>
+      {progress}
       {prompt}
       <div className="nr-frame__content">{children}</div>
       <div className="nr-frame__bar nr-frame__bar--bottom">
@@ -131,6 +147,7 @@ export function WebViewFrame(props: WebViewFrameProps) {
         {pageForward}
         <span className="nr-frame__spacer" />
         {markUnread}
+        {openExternal}
         {share}
       </div>
     </div>
