@@ -155,6 +155,10 @@ source_name: string
  */
 source_kind: ("outlet" | "newsletter" | "bluesky")
 /**
+ * The outlet's logo: its oldest active Bluesky account's profile picture; null for newsletters, Bluesky posts and outlets without one (spec 038).
+ */
+source_avatar_url?: (string | null)
+/**
  * True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts.
  */
 hidden: boolean
@@ -431,6 +435,10 @@ id?: string
 source_id: string
 did: string
 handle: string
+/**
+ * The account's Bluesky profile picture (spec 038), written by the news worker; null when it has none or none was seen yet.
+ */
+avatar_url?: (string | null)
 active?: boolean
 evidence: AccountEvidence
 checked_at: string

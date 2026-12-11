@@ -28,7 +28,7 @@ from .api import BlueskyError, RateLimited
 from .links import canonical, host_of, is_shortener, on_domain
 from .posts import Candidate, Skip, entry_time, parse_entry, parse_post
 from .report import AccountReport, IngestReport
-from .store import Account, DryRunStore, NewsStore, Pending
+from .store import UNSEEN, Account, DryRunStore, NewsStore, Pending
 
 __all__ = ["HandleMismatch", "Options", "RepeatedFailure", "SelectionError", "run_ingest", "select"]
 
@@ -311,7 +311,9 @@ class _Pass:
             if url is not None:
                 rows.append(self._row(account, post, url))
         created = await self._store(rows, report) or created
-        await self.store.account_read(account.id, at, newest, at if created else None)
+        await self.store.account_read(
+            account.id, at, newest, at if created else None, avatar=own_avatar(entries, account.did)
+        )
 
     async def _failed(
         self, account: Account, report: AccountReport, retry_after: float | None
@@ -400,6 +402,19 @@ class _Pass:
                 return
             except (BlueskyError, StorageError):
                 self.report.counts_failed += len(chunk)
+
+
+def own_avatar(entries: Sequence[dict[str, Any]], did: str) -> object:
+    """The profile picture from the author view of the account's own posts (spec 038, R4).
+
+    Reposts carry another account's author and are skipped. No avatar key means the account
+    has no picture (None). With no post of its own in the entries the picture is UNSEEN.
+    """
+    for entry in entries:
+        author = (entry.get("post") or {}).get("author") or {}
+        if author.get("did") == did:
+            return author.get("avatar")
+    return UNSEEN
 
 
 def _counts(uri: str, post: dict[str, Any] | None, stamp: str) -> dict[str, Any]:

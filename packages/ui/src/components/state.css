@@ -28,7 +28,7 @@
 .nr-state--inline {
   padding: var(--nr-space-3) var(--nr-space-4);
   border: var(--nr-border-width) solid var(--nr-color-ink);
-  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-ink);
 }
 
 .nr-state__strong {

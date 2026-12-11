@@ -365,7 +365,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.0.0",
+    "x-version": "3.1.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -437,6 +437,15 @@ export const schemas = {
           "bluesky"
         ],
         "description": "Which kind of source the item comes from."
+      },
+      "source_avatar_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2048,
+        "pattern": "^https://",
+        "description": "The outlet's logo: its oldest active Bluesky account's profile picture; null for newsletters, Bluesky posts and outlets without one (spec 038)."
       },
       "hidden": {
         "type": "boolean",
@@ -1908,7 +1917,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/source-account.schema.json",
     "title": "SourceAccount",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "description": "A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.",
     "x-db": {
       "table": "source_accounts"
@@ -1942,6 +1951,15 @@ export const schemas = {
         "minLength": 1,
         "maxLength": 253,
         "pattern": "^[a-z0-9.-]+$"
+      },
+      "avatar_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2048,
+        "pattern": "^https://",
+        "description": "The account's Bluesky profile picture (spec 038), written by the news worker; null when it has none or none was seen yet."
       },
       "active": {
         "type": "boolean"

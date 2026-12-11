@@ -56,3 +56,9 @@ export const Check = () => (
     <path d="M5 12l5 5 9-10" />
   </svg>
 );
+export const MailIcon = () => (
+  <Svg>
+    <rect x="3" y="6" width="18" height="12" />
+    <path d="M3 7l9 6 9-6" />
+  </Svg>
+);

@@ -115,6 +115,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--http-logo.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--is-read-not-boolean.json",
     "schema": "feed-entry",
     "expect": "invalid"
@@ -580,6 +585,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/source-account--http-avatar.json",
+    "schema": "source-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source-account--long-avatar.json",
+    "schema": "source-account",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/source-account--missing-evidence.json",
     "schema": "source-account",
     "expect": "invalid"
@@ -706,6 +721,11 @@
   },
   {
     "file": "valid/feed-entry--hidden.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--logo.json",
     "schema": "feed-entry",
     "expect": "valid"
   },
@@ -957,6 +977,11 @@
   {
     "file": "valid/source--minimal.json",
     "schema": "source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source-account--avatar.json",
+    "schema": "source-account",
     "expect": "valid"
   },
   {

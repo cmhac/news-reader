@@ -90,7 +90,7 @@
 
 .nr-frame__back:focus-visible,
 .nr-frame__icon:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }
 

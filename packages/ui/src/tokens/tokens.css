@@ -44,10 +44,19 @@
   --nr-color-ink2: #454b46;
   --nr-color-meta: #5c645e;
   --nr-color-line: #c9cec8;
-  --nr-color-accent: #2543b8;
+  --nr-color-news: #2543b8;
+  --nr-color-news-text: #2543b8;
+  --nr-color-news-tint: #ccd3e4;
+  --nr-color-newsletter: #e36440;
+  --nr-color-newsletter-text: #b34f32;
+  --nr-color-newsletter-tint: #f2dad0;
+  --nr-color-bluesky: #52796f;
+  --nr-color-bluesky-text: #4e7469;
+  --nr-color-bluesky-tint: #d4dcd7;
   --nr-image-fill: #d9ddd6;
   --nr-image-fill-read: #e6e9e3;
   --nr-bar-width: 0.1875rem;
+  --nr-focus-width: 0.1875rem;
   --nr-border-width: 0.0625rem;
   --nr-motion: 0.12s;
 }
@@ -59,10 +68,19 @@
     --nr-color-ink2: #bebeba;
     --nr-color-meta: #9a9a96;
     --nr-color-line: #2a2a2a;
-    --nr-color-accent: #7f9bff;
+    --nr-color-news: #7f9bff;
+    --nr-color-news-text: #7f9bff;
+    --nr-color-news-tint: #171c2e;
+    --nr-color-newsletter: #f96e46;
+    --nr-color-newsletter-text: #f96e46;
+    --nr-color-newsletter-tint: #2d140d;
+    --nr-color-bluesky: #52796f;
+    --nr-color-bluesky-text: #5a8277;
+    --nr-color-bluesky-tint: #0f1614;
     --nr-image-fill: #1a1a1a;
     --nr-image-fill-read: #111111;
     --nr-bar-width: 0.1875rem;
+    --nr-focus-width: 0.1875rem;
     --nr-border-width: 0.0625rem;
     --nr-motion: 0.12s;
   }
@@ -74,10 +92,19 @@
   --nr-color-ink2: #bebeba;
   --nr-color-meta: #9a9a96;
   --nr-color-line: #2a2a2a;
-  --nr-color-accent: #7f9bff;
+  --nr-color-news: #7f9bff;
+  --nr-color-news-text: #7f9bff;
+  --nr-color-news-tint: #171c2e;
+  --nr-color-newsletter: #f96e46;
+  --nr-color-newsletter-text: #f96e46;
+  --nr-color-newsletter-tint: #2d140d;
+  --nr-color-bluesky: #52796f;
+  --nr-color-bluesky-text: #5a8277;
+  --nr-color-bluesky-tint: #0f1614;
   --nr-image-fill: #1a1a1a;
   --nr-image-fill-read: #111111;
   --nr-bar-width: 0.1875rem;
+  --nr-focus-width: 0.1875rem;
   --nr-border-width: 0.0625rem;
   --nr-motion: 0.12s;
 }
@@ -88,7 +115,15 @@
   --nr-color-ink2: #000000;
   --nr-color-meta: #000000;
   --nr-color-line: #000000;
-  --nr-color-accent: #000000;
+  --nr-color-news: #000000;
+  --nr-color-news-text: #000000;
+  --nr-color-news-tint: #ffffff;
+  --nr-color-newsletter: #000000;
+  --nr-color-newsletter-text: #000000;
+  --nr-color-newsletter-tint: #ffffff;
+  --nr-color-bluesky: #000000;
+  --nr-color-bluesky-text: #000000;
+  --nr-color-bluesky-tint: #ffffff;
   --nr-image-fill: repeating-linear-gradient(
     45deg,
     #000000 0 0.0625rem,
@@ -100,6 +135,7 @@
     #ffffff 0.0625rem 0.5rem
   );
   --nr-bar-width: 0.25rem;
+  --nr-focus-width: 0.25rem;
   --nr-border-width: 0.125rem;
   --nr-motion: 0s;
 }

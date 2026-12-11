@@ -599,3 +599,41 @@ async def test_count_refresh_stays_inside_the_budget() -> None:
     world.bluesky.cost = 300
     report = await run(world)
     assert (report.counts_refreshed, report.stopped_by_budget) == (50, True)
+
+
+PICTURE = "https://cdn.bsky.app/img/avatar/plain/did:plc:wapo/own@jpeg"
+
+
+def pictured(item: dict[str, Any], avatar: str | None) -> dict[str, Any]:
+    if avatar is None:
+        item["post"]["author"].pop("avatar", None)
+    else:
+        item["post"]["author"]["avatar"] = avatar
+    return item
+
+
+async def test_a_pass_stores_the_outlet_profile_picture_from_its_own_posts() -> None:
+    """Spec 038 research R4: the author view of the account's own posts carries the picture."""
+    world = World(wapo())
+    world.post(
+        pictured(entry("repost"), "https://cdn.bsky.app/someone-else.jpg"),
+        pictured(recent("plain_card", 20), PICTURE),
+    )
+    await run(world)
+    assert world.store.state["acc-wapo"]["avatar_url"] == PICTURE
+
+
+async def test_an_own_post_without_a_picture_clears_it() -> None:
+    world = World(wapo())
+    world.store.state["acc-wapo"]["avatar_url"] = PICTURE
+    world.post(pictured(recent("plain_card", 20), None))
+    await run(world)
+    assert world.store.state["acc-wapo"]["avatar_url"] is None
+
+
+async def test_a_pass_with_only_reposts_leaves_the_picture_alone() -> None:
+    world = World(wapo())
+    world.store.state["acc-wapo"]["avatar_url"] = PICTURE
+    world.post(pictured(entry("repost"), "https://cdn.bsky.app/someone-else.jpg"))
+    await run(world)
+    assert world.store.state["acc-wapo"]["avatar_url"] == PICTURE

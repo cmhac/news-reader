@@ -37,7 +37,13 @@
   background: var(--nr-image-fill-read);
 }
 
-/* Unread: side bar, bold headline, accent time. Read keeps the same box (the bar turns transparent). */
+/* Read items lose colour: their pictures turn gray (issue #56). */
+.nr-feed-item[data-read='true'] .nr-feed-item__lead-image,
+.nr-feed-item[data-read='true'] .nr-feed-item__thumb {
+  filter: grayscale(1);
+}
+
+/* Unread: type-coloured side bar and time, bold headline (spec 038). Read keeps the same box (the bar turns transparent). */
 .nr-feed-item__body {
   display: flex;
   flex-direction: column;
@@ -46,8 +52,16 @@
   border-inline-start: var(--nr-bar-width) solid transparent;
 }
 
-.nr-feed-item[data-read='false'] .nr-feed-item__body {
-  border-inline-start-color: var(--nr-color-accent);
+.nr-feed-item[data-read='false'][data-kind='article'] .nr-feed-item__body {
+  border-inline-start-color: var(--nr-color-news);
+}
+
+.nr-feed-item[data-read='false'][data-kind='newsletter'] .nr-feed-item__body {
+  border-inline-start-color: var(--nr-color-newsletter);
+}
+
+.nr-feed-item[data-read='false'][data-kind='bluesky'] .nr-feed-item__body {
+  border-inline-start-color: var(--nr-color-bluesky);
 }
 
 .nr-feed-item__time {
@@ -58,7 +72,24 @@
 
 .nr-feed-item[data-read='false'] .nr-feed-item__time {
   font-weight: 700;
-  color: var(--nr-color-accent);
+}
+
+.nr-feed-item[data-read='false'][data-kind='article'] .nr-feed-item__time {
+  color: var(--nr-color-news-text);
+}
+
+.nr-feed-item[data-read='false'][data-kind='newsletter'] .nr-feed-item__time {
+  color: var(--nr-color-newsletter-text);
+}
+
+.nr-feed-item[data-read='false'][data-kind='bluesky'] .nr-feed-item__time {
+  color: var(--nr-color-bluesky-text);
+}
+
+.nr-feed-item__from {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
 }
 
 .nr-feed-item__row {
@@ -115,6 +146,6 @@
 }
 
 .nr-feed-item__open:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }

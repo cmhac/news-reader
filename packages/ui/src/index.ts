@@ -15,6 +15,12 @@ export { NavTabs, type NavTabsProps } from './components/NavTabs/NavTabs';
 export { type Place } from './components/navItems';
 export { RadioRow, type RadioRowProps } from './components/RadioRow/RadioRow';
 export { SourceLabel, type SourceLabelProps } from './components/SourceLabel/SourceLabel';
+export {
+  initials,
+  SourceLogo,
+  type SourceLogoKind,
+  type SourceLogoProps,
+} from './components/SourceLogo/SourceLogo';
 export { SourceRow, type SourceRowProps } from './components/SourceRow/SourceRow';
 export {
   ImagePrompt,
