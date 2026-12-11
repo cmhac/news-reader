@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 11, 2026)
 
 **UI impact**: none
 
@@ -20,6 +20,12 @@ Chris decided the repository does not use preview deployments. Only `main` deplo
 
 The Vercel project setting that turns off preview deployments for `news-reader-dev` was switched on through the Vercel connector on Dec 11, 2026, before this spec was written, so that work could resume.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should the repository also turn off deployments from `main` while the daily limit is blocked? → A: No. Chris turned main deployments off temporarily through a project setting (Ignored Build Step, Dec 11) and will turn them back on Dec 12 around 4:30 PM ET; the repository keeps `main` deploying (answered by Chris and the coordinator, Dec 11).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pushing a branch never deploys (Priority: P1)
@@ -28,13 +34,13 @@ An agent pushes commits to a feature branch. No Vercel deployment is created, so
 
 **Why this priority**: This removes the cause of the block (about 85% of the day's deployments).
 
-**Independent Test**: The repository's Vercel settings file allows Git deployments for `main` only; after a push to a feature branch, Vercel lists no new deployment for that branch.
+**Independent Test**: The repository's record of the dev project's settings says preview deployments are off and `main` is the production branch; after a push to a feature branch, Vercel lists no new deployment for that branch (verified Dec 11 on this feature's own first push).
 
 **Acceptance Scenarios**:
 
 1. **Given** a pull request branch, **When** an agent pushes a commit, **Then** no Vercel deployment is created for it.
 2. **Given** a pull request merges to `main`, **When** the merge commit lands, **Then** `news-reader-dev` deploys it as before.
-3. **Given** someone later edits the Vercel settings file so a non-`main` branch deploys, or so `main` stops deploying, **When** the gates run, **Then** the deploy-config check fails and says which rule was broken.
+3. **Given** someone later edits the recorded dev settings so previews are on or the production branch is not `main`, or edits the client's Vercel file so `main` stops deploying, **When** the gates run, **Then** the deploy-config check fails and says which rule was broken.
 
 ---
 
@@ -68,19 +74,20 @@ The agent guide, the constitution and the setup docs say that the repository has
 
 ### Edge Cases
 
-- Branches with a slash in the name (for example `claude/project-thread-x`) must also be covered by the "no deployments" rule.
-- A feature branch created before this change still carries the old Vercel settings file until it merges `main`; the project-level setting already stops its previews, and the docs tell threads to merge `main` before their next push.
+- Branches with a slash in the name (for example `claude/project-thread-x`) are covered too: the project setting applies to every branch that is not the production branch.
+- Feature branches created before this change need nothing: the project setting stops their previews whatever files they carry.
 - The prod project (phase 4) has no Git connection and deploys only from the release workflow, so the settings file's Git rules must not change how prod deploys; the prod settings note is updated to match.
+- While the temporary project setting that stops `main` deployments is on (Dec 11 to 12), merges to `main` start a deployment that Vercel cancels before building; the repository settings file is not changed for this, and the setup guide says how to undo it.
 - The release workflow, device builds and deploy-dev automation do not create Vercel previews and are unchanged.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The repository's Vercel settings file for the client MUST allow Git deployments for `main` and turn them off for every other branch, including branch names that contain a slash.
-- **FR-002**: The deploy-config gate MUST fail when that file turns off `main`, turns off Git deployments entirely, or leaves any non-`main` branch able to deploy; it MUST pass for the committed file. Each failure message MUST name the broken rule.
-- **FR-003**: The gate's tests MUST cover each rule in FR-002, including a branch name with a slash, with 100% coverage of changed lines.
-- **FR-004**: The prod settings note (`deploy/vercel-prod.project.json`) MUST no longer say not to set Git deployment rules in the shared file; it MUST say those rules apply only to the Git-connected dev project.
+- **FR-001**: The repository MUST record the dev Vercel project's deployment settings (preview deployments disabled, production branch `main`, root directory `apps/client`) in a settings file next to the prod one, so the setting is written down, reviewed and can be restored by hand.
+- **FR-002**: The deploy-config gate MUST fail when the dev settings file is missing, turns previews on, or names a production branch other than `main`, and (as today) when the client's Vercel file turns off Git deployments; it MUST pass for the committed files. Each failure message MUST name the broken rule.
+- **FR-003**: The gate's tests MUST cover each rule in FR-002, with 100% coverage of changed lines.
+- **FR-004**: The prod settings note (`deploy/vercel-prod.project.json`) MUST keep saying the prod project has no Git connection, and MUST point to the dev settings file for how previews are turned off.
 - **FR-005**: The constitution MUST state that dev deploys only from `main`, that the repository uses no preview deployments, and that agents never start Vercel deployments by hand; its version MUST rise (minor) with an updated amendment date.
 - **FR-006**: `CLAUDE.md` MUST state that CI summary is the only required check on `main`, that pushes to branches do not deploy, and that agents never start a Vercel deployment by hand through any tool.
 - **FR-007**: The manual setup guide MUST list the required checks on `main` ("CI summary" only), record that "Vercel" was removed (Dec 11, 2026) and why, and describe the `news-reader-dev` setting "preview deployments disabled" so it can be checked or restored by hand.
@@ -100,5 +107,6 @@ The agent guide, the constitution and the setup docs say that the repository has
 
 - Chris removes "Vercel" from the `main` ruleset by hand; agents never edit branch protection (constitution principle II). Until he does, no pull request can merge.
 - CI's existing frontend jobs (Android and desktop shells, which run the client build) are enough to catch a broken client build; no new CI job is needed.
-- Vercel does not create a deployment, and so does not count one against the limit, for a push to a branch its settings turn off.
+- With preview deployments disabled on the project, Vercel creates no deployment and posts no status for a branch push (seen Dec 11: this feature's first push, commit 39e2400, got neither).
+- The client's Vercel file (`apps/client/vercel.json`) is not changed: the project setting already does the job, and editing that file would count as a frontend change that needs a screen recording for no visible change.
 - Merging `main` into feature branches stays the rule for keeping branches current; with previews off it no longer costs deployments.

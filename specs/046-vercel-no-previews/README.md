@@ -20,7 +20,7 @@ This is part of how the project is built and deployed, not part of the app itsel
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 11, 2026; being built.
 
 ## Links
 
