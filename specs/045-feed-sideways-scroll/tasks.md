@@ -34,14 +34,14 @@ No tasks.
 
 ### Tests for User Story 1 (write first, see them fail) ⚠️
 
-- [ ] T001 [US1] Write the regression test in apps/client/tests/ui/feed-no-sideways-scroll.spec.ts: for each of light, dark and e-ink, serve through `stubSupabase({ session: true, theme, feed })` the sample feed plus a news item, a newsletter and a Bluesky post (with link card) whose title, description, source name, link host and link title are 150-character unbroken strings (research.md R3); assert `.nr-feed__scroll` has `scrollWidth === clientWidth`, every `.nr-feed-item` lies within the scroller's left and right edges, the long strings are visible, and axe reports no violations. Runs in the existing desktop and phone projects.
-- [ ] T002 [US1] Run T001 with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` and confirm it fails before the fix (scroll area wider than its visible width).
+- [X] T001 [US1] Write the regression test in apps/client/tests/ui/feed-no-sideways-scroll.spec.ts: for each of light, dark and e-ink, serve through `stubSupabase({ session: true, theme, feed })` the sample feed plus a news item, a newsletter and a Bluesky post (with link card) whose title, description, source name, link host and link title are 150-character unbroken strings (research.md R3); assert `.nr-feed__scroll` has `scrollWidth === clientWidth`, every `.nr-feed-item` lies within the scroller's left and right edges, the long strings are visible, and axe reports no violations. Runs in the existing desktop and phone projects.
+- [X] T002 [US1] Run T001 with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` and confirm it fails before the fix (scroll area wider than its visible width).
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] In packages/ui/src/components/FeedItem/FeedItem.css add `overflow-wrap: anywhere` to `.nr-feed-item__time`, `.nr-feed-item__dek`, `.nr-feed-item__link-host` and `.nr-feed-item__link-title` (contracts/ui.md, research.md R1).
-- [ ] T004 [US1] In packages/ui/src/components/FeedItem/FeedItem.css add `.nr-feed-item__from > .nr-source { min-width: 0; }` (research.md R2, coordinator's min-width audit).
-- [ ] T005 [US1] Re-run T001 at desktop and phone in all three modes and confirm all 6 pass; re-run the existing feed suites (apps/client/tests/ui/feed.spec.ts, feed-colors.spec.ts, layout.spec.ts) to confirm ordinary cards are unchanged (FR-004).
+- [X] T003 [US1] In packages/ui/src/components/FeedItem/FeedItem.css add `overflow-wrap: anywhere` to `.nr-feed-item__time`, `.nr-feed-item__dek`, `.nr-feed-item__link-host` and `.nr-feed-item__link-title` (contracts/ui.md, research.md R1).
+- [X] T004 [US1] In packages/ui/src/components/FeedItem/FeedItem.css add `.nr-feed-item__from > .nr-source { min-width: 0; }` (research.md R2, coordinator's min-width audit).
+- [X] T005 [US1] Re-run T001 at desktop and phone in all three modes and confirm all 6 pass; re-run the existing feed suites (apps/client/tests/ui/feed.spec.ts, feed-colors.spec.ts, layout.spec.ts) to confirm ordinary cards are unchanged (FR-004).
 
 **Checkpoint**: The feed never scrolls sideways; US1 complete.
 
