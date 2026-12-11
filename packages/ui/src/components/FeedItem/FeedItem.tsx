@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
+import { SourceLogo, type SourceLogoKind } from '../SourceLogo/SourceLogo';
 import '../shared.css';
 import './FeedItem.css';
 
@@ -23,7 +24,15 @@ export interface FeedItemModel {
   variant?: 'lead' | 'compact';
   /** Bluesky only: the link card under the post. */
   link?: { host: string; title: string };
+  /** The source's logo (spec 038): an outlet's Bluesky picture, else the name's initials. */
+  logo?: { name: string; src?: string | null };
 }
+
+const LOGO_KIND: Record<FeedItemKind, SourceLogoKind> = {
+  article: 'news',
+  newsletter: 'newsletter',
+  bluesky: 'bluesky',
+};
 
 export interface FeedItemProps extends FeedItemModel {
   onOpen: () => void;
@@ -54,7 +63,7 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
 }
 
 export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
-  const { kind, read, time, headline, dek, image, link } = item;
+  const { kind, read, time, headline, dek, image, link, logo } = item;
   const lead = kind === 'article' && item.variant === 'lead';
   const thumb = kind === 'article' && !lead && image;
   const label = labelFor(item);
@@ -91,7 +100,20 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
         <span className="nr-feed-item__body">
           {read ? null : <span className="nr-sr-only">Unread</span>}
           <span className="nr-feed-item__time">{time}</span>
-          <SourceLabel {...label} />
+          {logo ? (
+            <span className="nr-feed-item__from">
+              <SourceLogo
+                name={logo.name}
+                src={logo.src}
+                kind={LOGO_KIND[kind]}
+                size="feed"
+                read={read}
+              />
+              <SourceLabel {...label} />
+            </span>
+          ) : (
+            <SourceLabel {...label} />
+          )}
           <span className="nr-feed-item__row">
             <span className="nr-feed-item__headline" dir={dir}>
               {headline}

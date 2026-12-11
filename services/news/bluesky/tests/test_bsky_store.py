@@ -10,11 +10,13 @@ import httpx
 import pytest
 from bsky_fakes import NOW, SECRET, FakeNewsStore, account, settings
 from news_reader_news_bluesky.store import (
+    UNSEEN,
     Account,
     DryRunStore,
     Pending,
     PostgrestNewsStore,
     StoredPost,
+    clean_avatar,
     quoted_list,
 )
 from news_reader_worker_core import RunStatus, RunSummary, Service, StorageError
@@ -350,3 +352,35 @@ async def test_dry_run_reads_but_never_writes() -> None:
     assert inner.errors == []
     await dry.close()
     assert inner.closed
+
+
+async def test_account_read_stores_the_profile_picture_when_seen() -> None:
+    """Spec 038 research R4: the picture rides on the success PATCH, only when a post was seen."""
+    picture = "https://cdn.bsky.app/img/avatar/plain/did:plc:x/abc@jpeg"
+    rest = Rest()
+    await store(rest).account_read("a1", NOW, None, None, avatar=picture)
+    assert rest.seen(0)[3]["avatar_url"] == picture
+    gone = Rest()
+    await store(gone).account_read("a1", NOW, None, None, avatar=None)
+    assert gone.seen(0)[3]["avatar_url"] is None
+    unseen = Rest()
+    await store(unseen).account_read("a1", NOW, None, None)
+    assert "avatar_url" not in unseen.seen(0)[3]
+
+
+@pytest.mark.parametrize(
+    "bad", ["http://cdn.bsky.app/a.jpg", "https://cdn.bsky.app/" + "a" * 2040, 42, ""]
+)
+async def test_account_read_drops_a_picture_address_the_table_would_refuse(bad: Any) -> None:
+    rest = Rest()
+    await store(rest).account_read("a1", NOW, None, None, avatar=bad)
+    assert rest.seen(0)[3]["avatar_url"] is None
+
+
+def test_clean_avatar() -> None:
+    assert clean_avatar("https://cdn.bsky.app/a.jpg") == "https://cdn.bsky.app/a.jpg"
+    assert clean_avatar(None) is None
+
+
+def test_unseen_reads_as_its_name() -> None:
+    assert repr(UNSEEN) == "UNSEEN"

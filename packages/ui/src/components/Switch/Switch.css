@@ -33,8 +33,8 @@
 }
 
 .nr-switch--on .nr-switch__track {
-  border-color: var(--nr-color-accent);
-  background: var(--nr-color-accent);
+  border-color: var(--nr-color-ink);
+  background: var(--nr-color-ink);
 }
 
 .nr-switch--on .nr-switch__knob {
@@ -55,6 +55,6 @@
 }
 
 .nr-switch:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-border-width) * -2);
 }

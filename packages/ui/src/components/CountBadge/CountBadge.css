@@ -6,7 +6,7 @@
   height: var(--nr-space-5);
   padding: 0 var(--nr-space-1);
   box-sizing: border-box;
-  background: var(--nr-color-accent);
+  background: var(--nr-color-ink);
   color: var(--nr-color-ground);
   font: 700 var(--nr-text-label) / 1 var(--nr-font-sans);
   font-variant-numeric: tabular-nums;

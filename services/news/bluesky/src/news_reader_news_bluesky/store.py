@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 from uuid import UUID, uuid4
 
 from news_reader_worker_core import (
@@ -66,6 +66,24 @@ class StoredPost:
     post_created: bool
 
 
+class _Unseen:
+    """No post of the account's own was read this pass, so its picture is unknown."""
+
+    def __repr__(self) -> str:
+        return "UNSEEN"
+
+
+UNSEEN: Final = _Unseen()
+AVATAR_MAX = 2048
+
+
+def clean_avatar(value: object) -> str | None:
+    """A profile picture address the table accepts (https, at most 2,048 characters), else None."""
+    if isinstance(value, str) and value.startswith("https://") and len(value) <= AVATAR_MAX:
+        return value
+    return None
+
+
 class NewsStore(Protocol):
     async def list_accounts(self) -> list[Account]: ...
     async def stored_uris(self, uris: Sequence[str]) -> set[str]: ...
@@ -83,6 +101,7 @@ class NewsStore(Protocol):
         at: datetime,
         read_through: datetime | None,
         last_item_at: datetime | None,
+        avatar: object = UNSEEN,
     ) -> None: ...
     async def account_failed(
         self,
@@ -178,6 +197,7 @@ class PostgrestNewsStore(PostgrestStorage):
         at: datetime,
         read_through: datetime | None,
         last_item_at: datetime | None,
+        avatar: object = UNSEEN,
     ) -> None:
         body: dict[str, Any] = {
             "last_success_at": _iso(at),
@@ -185,6 +205,8 @@ class PostgrestNewsStore(PostgrestStorage):
             "failure_reported": False,
             "next_read_at": None,
         }
+        if avatar is not UNSEEN:
+            body["avatar_url"] = clean_avatar(avatar)
         await self._patch_account(account_id, body)
         # Each point only ever moves forward, also when two passes overlap.
         for column, value in (("read_through", read_through), ("last_item_at", last_item_at)):
@@ -411,6 +433,7 @@ class DryRunStore:
         at: datetime,
         read_through: datetime | None,
         last_item_at: datetime | None,
+        avatar: object = UNSEEN,
     ) -> None:
         return None
 

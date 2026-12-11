@@ -21,6 +21,6 @@
 }
 
 .nr-button:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }

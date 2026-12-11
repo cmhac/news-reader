@@ -1,4 +1,4 @@
-import { Switch } from '@news-reader/ui';
+import { SourceLogo, Switch, type SourceLogoKind } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { Account } from '../../data/catalogueApi';
 import { needsLook } from './health';
@@ -6,6 +6,8 @@ import { needsLook } from './health';
 export interface OutletRowProps {
   id: string;
   name: string;
+  /** The outlet's Bluesky profile picture (spec 038); initials when null. */
+  logo?: string | null;
   unread: number;
   hidden: boolean;
   /** Administrators see accounts; null for readers. */
@@ -19,13 +21,15 @@ export interface OutletRowProps {
   children?: ReactNode;
 }
 
-/** The unread count's class: accent when there is something unread. */
-export const countClass = (unread: number) => `nr-count${unread > 0 ? ' nr-count--some' : ''}`;
+/** The unread count's class: bold in the source's type colour when there is something unread. */
+export const countClass = (unread: number, kind: SourceLogoKind) =>
+  unread > 0 ? `nr-count nr-count--some nr-count--${kind}` : 'nr-count';
 
 /** An outlet on Sources: open its feed, show or hide it, and (administrators) its accounts. */
 export function OutletRow({
   id,
   name,
+  logo,
   unread,
   hidden,
   accounts,
@@ -45,14 +49,17 @@ export function OutletRow({
     <div className={`nr-outlet${expanded ? ' nr-outlet--open' : ''}`}>
       <div className="nr-outlet__row">
         <button type="button" className="nr-outlet__open" onClick={onOpen}>
-          <span className="nr-outlet__name">{name}</span>
-          <span className="nr-outlet__meta">
-            <span className={countClass(unread)}>{unread} unread</span>
-            {notes.map((n) => (
-              <span key={n} className={n === 'Needs a look' ? 'nr-outlet__flag' : undefined}>
-                {n}
-              </span>
-            ))}
+          <SourceLogo name={name} kind="news" src={logo} size="row" />
+          <span className="nr-outlet__text">
+            <span className="nr-outlet__name">{name}</span>
+            <span className="nr-outlet__meta">
+              <span className={countClass(unread, 'news')}>{unread} unread</span>
+              {notes.map((n) => (
+                <span key={n} className={n === 'Needs a look' ? 'nr-outlet__flag' : undefined}>
+                  {n}
+                </span>
+              ))}
+            </span>
           </span>
         </button>
         <Switch

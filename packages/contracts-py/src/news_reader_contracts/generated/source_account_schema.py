@@ -24,6 +24,14 @@ class SourceAccount(BaseModel):
     ]
     did: Annotated[str, Field(min_length=1, pattern='^did:[a-z0-9]+:.+')]
     handle: Annotated[str, Field(max_length=253, min_length=1, pattern='^[a-z0-9.-]+$')]
+    avatar_url: Annotated[
+        str | None,
+        Field(
+            description="The account's Bluesky profile picture (spec 038), written by the news worker; null when it has none or none was seen yet.",
+            max_length=2048,
+            pattern='^https://',
+        ),
+    ] = None
     active: bool | None = None
     evidence: account_evidence_schema.AccountEvidence
     checked_at: Annotated[

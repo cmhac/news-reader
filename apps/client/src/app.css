@@ -196,7 +196,7 @@ body,
 .nr-linkbutton:focus-visible,
 .nr-option:focus-visible,
 .nr-row:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }
 
@@ -241,8 +241,8 @@ body,
   transform: translateX(-50%);
   min-height: var(--nr-target);
   padding: 0 var(--nr-space-4);
-  border: var(--nr-border-width) solid var(--nr-color-accent);
-  background: var(--nr-color-accent);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ink);
   color: var(--nr-color-ground);
   font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
   cursor: pointer;
@@ -373,8 +373,44 @@ body,
 }
 
 .nr-count--some {
-  color: var(--nr-color-accent);
+  color: var(--nr-color-ink);
   font-weight: 600;
+}
+
+/* Unread counts take their source's type colour (spec 038, FR-007). */
+.nr-count--news {
+  color: var(--nr-color-news-text);
+}
+
+.nr-count--newsletter {
+  color: var(--nr-color-newsletter-text);
+}
+
+.nr-count--bluesky {
+  color: var(--nr-color-bluesky-text);
+}
+
+/* Section headings on Sources carry a small square in their type colour. */
+.nr-label--news::before,
+.nr-label--newsletter::before {
+  content: '';
+  display: inline-block;
+  width: var(--nr-space-2);
+  height: var(--nr-space-2);
+  margin-inline-end: var(--nr-space-2);
+  background: var(--nr-color-news);
+}
+
+.nr-label--newsletter::before {
+  background: var(--nr-color-newsletter);
+}
+
+/* A source row with a logo: name over its unread count (Sources newsletters). */
+.nr-row--source .nr-row__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  font: 600 var(--nr-text-body) / 1.3 var(--nr-font-sans);
 }
 
 .nr-actions {
@@ -496,7 +532,7 @@ body,
   margin: var(--nr-space-3) 0;
   padding: var(--nr-space-3);
   border: var(--nr-border-width) solid var(--nr-color-ink);
-  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-ink);
   font: 400 var(--nr-text-small) / 1.4 var(--nr-font-sans);
 }
 
@@ -568,7 +604,7 @@ body,
 
 .nr-segments__tab:focus-visible,
 .nr-back:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }
 
@@ -667,6 +703,6 @@ body,
 }
 
 .nr-linkrow:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }

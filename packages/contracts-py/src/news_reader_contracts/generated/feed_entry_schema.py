@@ -70,6 +70,14 @@ class FeedEntry(BaseModel):
     source_kind: Annotated[
         SourceKind, Field(description='Which kind of source the item comes from.')
     ]
+    source_avatar_url: Annotated[
+        str | None,
+        Field(
+            description="The outlet's logo: its oldest active Bluesky account's profile picture; null for newsletters, Bluesky posts and outlets without one (spec 038).",
+            max_length=2048,
+            pattern='^https://',
+        ),
+    ] = None
     hidden: Annotated[
         bool,
         Field(

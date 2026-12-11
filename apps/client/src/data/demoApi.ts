@@ -76,6 +76,7 @@ export function demoFeedApi(
         unread: unread((r) => r.source_id === o.id),
         total: total((r) => r.source_id === o.id),
         hidden: hidden.has(o.id),
+        avatar: o.logo,
       }));
       const senders: SourceCount[] = DEMO_SENDERS.map((s) => ({
         key: `sender:${s.id}`,
@@ -85,6 +86,7 @@ export function demoFeedApi(
         unread: unread((r) => r.sender_id === s.id),
         total: total((r) => r.sender_id === s.id),
         hidden: false,
+        avatar: null,
       }));
       return [...outlets, ...senders];
     },

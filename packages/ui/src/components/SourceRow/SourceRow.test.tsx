@@ -27,4 +27,35 @@ describe('SourceRow', () => {
     expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByText('0 new')).toHaveClass('nr-source-row__count--none');
   });
+
+  it('shows the source logo and colours a new count by type (spec 038)', () => {
+    const { container, rerender } = render(
+      <SourceRow
+        name="Money Stuff"
+        kindLabel="Newsletter"
+        kind="newsletter"
+        checked
+        newCount={2}
+        onToggle={() => {}}
+      />,
+    );
+    expect(container.querySelector('.nr-logo')).toHaveAttribute('data-kind', 'newsletter');
+    expect(screen.getByText('2 new')).toHaveClass('nr-source-row__count--newsletter');
+    rerender(
+      <SourceRow
+        name="NPR"
+        kindLabel="Outlet"
+        kind="news"
+        logo="https://cdn.bsky.app/n.jpg"
+        checked
+        newCount={0}
+        onToggle={() => {}}
+      />,
+    );
+    expect(container.querySelector('.nr-logo img')).toHaveAttribute(
+      'src',
+      'https://cdn.bsky.app/n.jpg',
+    );
+    expect(screen.getByText('0 new')).not.toHaveClass('nr-source-row__count--news');
+  });
 });

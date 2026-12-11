@@ -62,7 +62,7 @@
 
 .nr-public__wordmark:focus-visible,
 .nr-public__link:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }
 
@@ -162,7 +162,7 @@
 
 .nr-landing__point::before {
   content: '0' counter(nr-point);
-  color: var(--nr-color-accent);
+  color: var(--nr-color-ink);
   font: 700 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
   font-variant-numeric: tabular-nums;
 }

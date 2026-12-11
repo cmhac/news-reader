@@ -234,6 +234,7 @@ async function feedRoute(
         unread: unread((r) => r.source_id === o.id),
         total: rows.filter((r) => r.source_id === o.id).length,
         hidden: (state.hidden ?? []).includes(o.id),
+        avatar_url: o.logo,
       })),
       ...DEMO_SENDERS.map((s) => ({
         source_id: null,

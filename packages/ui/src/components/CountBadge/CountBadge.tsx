@@ -12,7 +12,7 @@ export interface CountBadgeProps {
   announce?: boolean;
 }
 
-/** A small square count (accent ground). The control around it carries the count in its name. */
+/** A small square count (ink ground). The control around it carries the count in its name. */
 export function CountBadge({ count, announce = false }: CountBadgeProps) {
   const text = badgeText(count);
   if (text === null) return null;
