@@ -6,14 +6,16 @@ Generator: `/mnt/project-files/design-038/gen038.py` (project files), rendered w
 Outlet logos in the mockups are sketches (a colored circle with a letter) standing in for each outlet's
 Bluesky profile picture; headlines are placeholders.
 
+Chris's pick (Dec 11, 2026): coral #F96E46 for newsletters, cobalt for news. The first round showed four
+news colors (coral, sage #52796F, raspberry #C2185B, amber #B7791F) beside newsletter cobalt; Chris chose
+coral but swapped it onto newsletters because it draws more attention. The boards now show the chosen pair.
+
 | Board | Image | What it shows | Open questions |
 | --- | --- | --- | --- |
-| News colour options | `png/Main.png` | Four candidate news colors (A coral #F96E46, B sage #52796F, C raspberry #C2185B, D amber #B7791F) next to newsletter cobalt, light and dark, with bar and text shades and their contrast | Which news color (FR-004) |
-| Feed, light | `png/Feed-light.png` | Phone feed for options A to D: unread items carry their type color on the bar and time; read items lose color, pictures and logos go gray; newsletters show sender initials | |
-| Feed, dark | `png/Feed-dark.png` | Same in dark (true black) | |
-| Feed, e-ink | `png/Feed-eink.png` | Phone and desktop feed in e-ink: black and white, gray logos with a 2px ring | |
+| Item type colours | `png/Main.png` | Coral newsletters and cobalt news, light and dark, with bar and text shades and their contrast | |
+| Feed (light, dark, e-ink) | `png/Feed-*.png` | Phone and desktop feed: unread items carry their type color on the bar and time; read items lose color, pictures and logos go gray; newsletters show sender initials; e-ink stays black and white | |
 | Sources (light, dark, e-ink) | `png/Sources-*.png` | Newsletters listed above Outlets (#68), type-color section markers and unread counts, logos and monograms on every row, ink switches and badge | |
-| Desktop and controls (light, dark, e-ink) | `png/Desktop-*.png` | Desktop feed with ink sidebar selection, and every control that used cobalt (tabs, switch, radio, badge, notice, new-items pill, focus ring) now ink with heavier weight | |
+| Controls (light, dark, e-ink) | `png/Controls-*.png` | Every control that used cobalt (tabs, sidebar, switch, radio, badge, notice, new-items pill, focus ring) now ink with heavier weight | |
 
 Text shades: where a candidate is too light (light mode) or too dark (dark mode) for 4.5:1 text, the unread
 time uses a deeper or lighter shade of the same hue; the bar uses a shade that reaches 3:1. The exact

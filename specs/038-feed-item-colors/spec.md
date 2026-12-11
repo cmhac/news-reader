@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft (mockups first; waiting for Chris's color pick)
+**Status**: Draft (news and newsletter colors picked by Chris, Dec 11, 2026)
 
 **UI impact**: significant
 
@@ -22,7 +22,7 @@
 Facts this spec builds on:
 
 1. The Kinds design system (spec 008, tokens in `packages/ui`) has one accent, cobalt (light #2543B8, dark #7F9BFF, e-ink black). It marks unread items (side bar and time), focus rings, the selected tab and sidebar entry, switches, radio buttons, count badges, notices and a few links.
-2. Chris, Dec 11, 2026 (issue #50): no more cobalt as the app-wide accent; things that need an accent become monochrome with bolder or heavier borders; colors are tied to the type of item, cobalt for newsletters, with #F96E46 and #52796F as candidates he wants to see in mockups.
+2. Chris, Dec 11, 2026 (issue #50): no more cobalt as the app-wide accent; things that need an accent become monochrome with bolder or heavier borders; colors are tied to the type of item. His issue first proposed cobalt for newsletters, with #F96E46 and #52796F as candidates; after seeing the mockups he chose coral #F96E46 for newsletters and cobalt for news.
 3. Chris, Dec 11, 2026: the "no orange" rule from the first design round is dropped. Type colors go mainly on unread feed items, plus places where telling news from newsletters helps, such as the Sources page; on the Sources page newsletters go on top (issue #68).
 4. Issue #56: read items lose their accent colors and their images turn grayscale.
 5. Issue #49: outlets get a logo, their Bluesky profile picture. Chris, Dec 11, 2026: newsletters show the sender's initials.
@@ -33,13 +33,13 @@ Facts this spec builds on:
 
 ### Session 2026-12-11
 
-(Filled in by `/speckit-clarify` and Chris's mockup pick.)
+- Q: Which colors mark news and newsletters? → A: Chris, Dec 11, 2026, after the mockup options: coral #F96E46 for newsletters ("the orange is more attention-drawing") and cobalt for news, the reverse of the first proposal. Options sage, raspberry and amber were not chosen.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell news from newsletters at a glance (Priority: P1)
 
-A reader scrolls the feed. Each unread item carries its type's color: newsletters in cobalt, news in the news color Chris picks. The color shows on the unread side bar and the time above the source label. Nothing else in the app uses a color accent, so the color always means "this kind of item, still unread".
+A reader scrolls the feed. Each unread item carries its type's color: newsletters in coral, news in cobalt. The color shows on the unread side bar and the time above the source label. Nothing else in the app uses a color accent, so the color always means "this kind of item, still unread".
 
 **Why this priority**: This is the core of issue #50 and the reason for the feature: color carries meaning (type) instead of decoration.
 
@@ -47,8 +47,8 @@ A reader scrolls the feed. Each unread item carries its type's color: newsletter
 
 **Acceptance Scenarios**:
 
-1. **Given** an unread newsletter in the feed, **When** the feed draws it, **Then** its side bar and time are newsletter cobalt.
-2. **Given** an unread news item, **When** the feed draws it, **Then** its side bar and time are the news color.
+1. **Given** an unread newsletter in the feed, **When** the feed draws it, **Then** its side bar and time are newsletter coral.
+2. **Given** an unread news item, **When** the feed draws it, **Then** its side bar and time are news cobalt.
 3. **Given** any screen of the app, **When** it draws focus rings, the selected tab or sidebar entry, switches, radio buttons, count badges and notices, **Then** they use ink (black in light, near-white in dark) with a heavier border where the accent used to carry the state, and no color.
 4. **Given** e-ink mode, **When** any screen draws, **Then** it is pure black and white, with unread shown by the thick black bar and bold headline as today.
 
@@ -123,7 +123,7 @@ On the Sources page, the Newsletters section comes before the Outlets section, a
 
 **Type colors (#50)**
 
-- **FR-004**: The design tokens MUST define one color per item type, each for light and dark: newsletter (cobalt, light #2543B8, dark #7F9BFF), news [NEEDS CLARIFICATION: which news color, light and dark; Chris picks from the mockup options], and Bluesky post (a third color, reserved for the deferred follows feature, shown only if such items exist). In e-ink all three are black.
+- **FR-004**: The design tokens MUST define one color per item type, each for light and dark: newsletter (coral, base #F96E46 in both modes), news (cobalt, light #2543B8, dark #7F9BFF), and Bluesky post (a third color, reserved for the deferred follows feature, shown only if such items exist). In e-ink all three are black.
 - **FR-005**: Each type color MUST reach at least 4.5:1 contrast against the ground in its mode when used for text (the unread time), and at least 3:1 when used only for the bar. Where a candidate color fails as text, the token MUST use a darker (light mode) or lighter (dark mode) shade of the same hue for text, and the mockups MUST show the shade used.
 - **FR-006**: Unread feed items MUST show their type color on the side bar and the time. The headline stays ink and bold.
 - **FR-007**: Outside the feed, type colors MAY be used only where they tell news from newsletters: the Sources page section headings and the unread counts on Sources rows. No other control uses them.

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- One marker remains (FR-004, the news color). Chris picks it from the mockup options in `design/README.md`; the spec is updated with his pick before `/speckit-plan`.
+- FR-004's color marker was answered by Chris's mockup pick (Dec 11): coral newsletters, cobalt news.
 - The spec names the design tokens, the shared contract and the news worker because the project's constitution (V, VII) requires contract changes and design-token changes to be called out in the spec; no code structure is prescribed.
