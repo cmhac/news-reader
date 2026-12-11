@@ -63,4 +63,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 3.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-11
+**Version**: 3.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-11

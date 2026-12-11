@@ -63,7 +63,7 @@ deploy/vercel-dev.project.json          # new settings record
 deploy/vercel-prod.project.json         # note points to the dev record
 tooling/src/deploy/deploy-config.ts     # checkVercel also checks the dev record
 tooling/tests/deploy/deploy-config.test.ts
-.specify/memory/constitution.md         # hosting line, 3.1.0 or next minor
+.specify/memory/constitution.md         # hosting line, 3.2.0
 CLAUDE.md                               # required checks, no previews, no manual deploys
 docs/setup/manual-setup.md              # required checks and Vercel dev settings section
 ```
