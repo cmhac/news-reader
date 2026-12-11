@@ -17,8 +17,10 @@ from news_reader_worker_core import (
     redact,
 )
 
+from .featuring import Measurer
 from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
 from .gmail_sync import SyncStats, push_changes
+from .measure import RemoteMeasurer, user_agent
 from .pacing import PacingDeadline
 from .settings import GmailSettings
 from .store import Account, GmailStore
@@ -61,6 +63,7 @@ async def _one_reader(
     now: Callable[[], datetime],
     out_of_time: Callable[[], bool],
     secrets: list[str],
+    measurer: Measurer,
 ) -> ReaderOutcome:
     outcome = ReaderOutcome(account.owner_id[:8], "ok", sync_enabled=account.sync_enabled)
     if account.needs_reconnect_since is not None:
@@ -81,6 +84,7 @@ async def _one_reader(
             now=now,
             out_of_time=out_of_time,
             stats=outcome.stats,
+            measurer=measurer,
         )
         if account.sync_enabled:
             await _push(account, client, storage, outcome, out_of_time, secrets)
@@ -129,6 +133,7 @@ async def run_pass(
     *,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     monotonic: Callable[[], float] = time.monotonic,
+    measurer: Measurer | None = None,
 ) -> PassResult:
     worker = settings.worker
     logger = DbRunLogger(storage)
@@ -142,6 +147,8 @@ async def run_pass(
     def out_of_time() -> bool:
         return monotonic() - started >= settings.run_deadline_seconds
 
+    owned = RemoteMeasurer(user_agent(settings)) if measurer is None else None
+    pictures: Measurer = owned if owned is not None else measurer  # type: ignore[assignment]
     try:
         run_id = await logger.start_run(Service.gmail, worker.instance)
         for account in await storage.list_accounts():
@@ -157,6 +164,7 @@ async def run_pass(
                 now,
                 out_of_time,
                 secrets,
+                pictures,
             )
             result.outcomes.append(outcome)
             summary.items_seen += outcome.stats.seen
@@ -166,6 +174,9 @@ async def run_pass(
         result.status, result.exit_code = RunStatus.error, 1
         summary.error_summary = redact(f"{type(error).__name__}", secrets)
         await handler.handle(Service.gmail, error)
+    finally:
+        if owned is not None:
+            await owned.close()
     lines = [f"reader {o.reader}: {o.status}" for o in result.outcomes if o.status != "ok"]
     if lines:
         text = "; ".join(lines)[:2000]
@@ -175,7 +186,7 @@ async def run_pass(
     for outcome in result.outcomes:
         log.info(
             "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d"
-            " units=%d waited=%ds",
+            " featured=%d/%d units=%d waited=%ds",
             outcome.reader,
             outcome.status,
             outcome.stats.seen,
@@ -183,6 +194,8 @@ async def run_pass(
             outcome.stats.pending_senders,
             outcome.stats.skipped,
             outcome.stats.skipped_errors,
+            outcome.stats.featured,
+            outcome.stats.featured_checked,
             outcome.units,
             round(outcome.waited),
         )

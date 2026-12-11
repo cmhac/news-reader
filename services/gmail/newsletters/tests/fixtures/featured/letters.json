@@ -1,0 +1,419 @@
+[
+  {
+    "name": "hero under masthead",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/mast.png\" width=\"600\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/hero.jpg\" width=\"600\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/x.png\" width=\"16\" height=\"16\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/in.png\" width=\"16\" height=\"16\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://t.letters.test/o.gif\" width=\"1\" height=\"1\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/mast.png",
+        "real": [600, 90],
+        "kind": "banner"
+      },
+      {
+        "src": "https://cdn.letters.test/hero.jpg",
+        "real": [1200, 800],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/x.png",
+        "real": [32, 32],
+        "kind": "icon"
+      },
+      {
+        "src": "https://cdn.letters.test/in.png",
+        "real": [32, 32],
+        "kind": "icon"
+      },
+      {
+        "src": "https://t.letters.test/o.gif",
+        "real": [1, 1],
+        "kind": "pixel"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/hero.jpg"]
+  },
+  {
+    "name": "platform header and hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/head.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/head.png",
+        "real": [1456, 180],
+        "kind": "banner"
+      },
+      {
+        "src": "https://cdn.letters.test/h2.jpg",
+        "real": [1456, 816],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h2.jpg"]
+  },
+  {
+    "name": "text only",
+    "html": "<table><tr><td><img src=\"https://t.letters.test/o.gif\" width=\"1\" height=\"1\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://t.letters.test/o.gif",
+        "real": [1, 1],
+        "kind": "pixel"
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "gallery of four",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/mast2.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/g0.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/g1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/g2.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/g3.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/mast2.png",
+        "real": [640, 100],
+        "kind": "banner"
+      },
+      {
+        "src": "https://cdn.letters.test/g0.jpg",
+        "real": [800, 600],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/g1.jpg",
+        "real": [800, 600],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/g2.jpg",
+        "real": [800, 600],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/g3.jpg",
+        "real": [800, 600],
+        "kind": "photo"
+      }
+    ],
+    "expected": [
+      "https://cdn.letters.test/g0.jpg",
+      "https://cdn.letters.test/g1.jpg",
+      "https://cdn.letters.test/g2.jpg"
+    ]
+  },
+  {
+    "name": "pair",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/p1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/p2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/p1.jpg",
+        "real": [640, 480],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/p2.jpg",
+        "real": [640, 480],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/p1.jpg", "https://cdn.letters.test/p2.jpg"]
+  },
+  {
+    "name": "author photo and hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/author.jpg\" width=\"48\" height=\"48\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h3.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/author.jpg",
+        "real": [400, 400],
+        "kind": "avatar"
+      },
+      {
+        "src": "https://cdn.letters.test/h3.jpg",
+        "real": [1200, 675],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h3.jpg"]
+  },
+  {
+    "name": "ad and hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/ad.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h4.jpg\" width=\"600\" height=\"400\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/ad.jpg",
+        "real": [300, 250],
+        "kind": "ad"
+      },
+      {
+        "src": "https://cdn.letters.test/h4.jpg",
+        "real": [1200, 800],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h4.jpg"]
+  },
+  {
+    "name": "hero sent in the email",
+    "html": "<table><tr><td><img src=\"cid:hero\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/x.png\" width=\"16\" height=\"16\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/in.png\" width=\"16\" height=\"16\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "cid:hero",
+        "real": [1000, 667],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/x.png",
+        "real": [32, 32],
+        "kind": "icon"
+      },
+      {
+        "src": "https://cdn.letters.test/in.png",
+        "real": [32, 32],
+        "kind": "icon"
+      }
+    ],
+    "expected": ["cid:hero"]
+  },
+  {
+    "name": "chart and photo",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/chart.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/small.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/chart.png",
+        "real": [1600, 1000],
+        "kind": "chart"
+      },
+      {
+        "src": "https://cdn.letters.test/small.jpg",
+        "real": [600, 400],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/chart.png"]
+  },
+  {
+    "name": "only avatars",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/av0.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/av1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/av2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/av0.jpg",
+        "real": [200, 200],
+        "kind": "avatar"
+      },
+      {
+        "src": "https://cdn.letters.test/av1.jpg",
+        "real": [200, 200],
+        "kind": "avatar"
+      },
+      {
+        "src": "https://cdn.letters.test/av2.jpg",
+        "real": [200, 200],
+        "kind": "avatar"
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "sponsor logo only",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/sponsor.png\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/sponsor.png",
+        "real": [600, 200],
+        "kind": "logo"
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "retina hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/logo.png\" width=\"100\" height=\"100\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h5.jpg\" width=\"600\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/logo.png",
+        "real": [300, 300],
+        "kind": "logo"
+      },
+      {
+        "src": "https://cdn.letters.test/h5.jpg",
+        "real": [2400, 1600],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h5.jpg"]
+  },
+  {
+    "name": "portrait photo",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/tall.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/tall.jpg",
+        "real": [600, 900],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/tall.jpg"]
+  },
+  {
+    "name": "skyscraper ad only",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/sky.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/sky.jpg",
+        "real": [160, 600],
+        "kind": "ad"
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "retina icons and hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/tw.png\" width=\"24\" height=\"24\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h6.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/tw.png",
+        "real": [48, 48],
+        "kind": "icon"
+      },
+      {
+        "src": "https://cdn.letters.test/h6.jpg",
+        "real": [1200, 630],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h6.jpg"]
+  },
+  {
+    "name": "near tie",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/a.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/b.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/a.jpg",
+        "real": [1200, 800],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/b.jpg",
+        "real": [1200, 799],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/a.jpg"]
+  },
+  {
+    "name": "product grid",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/prod0.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/prod1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/prod2.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/prod3.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/prod0.jpg",
+        "real": [400, 400],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/prod1.jpg",
+        "real": [400, 400],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/prod2.jpg",
+        "real": [400, 400],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/prod3.jpg",
+        "real": [400, 400],
+        "kind": "photo"
+      }
+    ],
+    "expected": [
+      "https://cdn.letters.test/prod0.jpg",
+      "https://cdn.letters.test/prod1.jpg",
+      "https://cdn.letters.test/prod2.jpg"
+    ]
+  },
+  {
+    "name": "tall masthead and hero",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/tm.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h7.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/tm.png",
+        "real": [1200, 400],
+        "kind": "logo"
+      },
+      {
+        "src": "https://cdn.letters.test/h7.jpg",
+        "real": [1200, 630],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h7.jpg"]
+  },
+  {
+    "name": "tall masthead and thumbnails",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/tm2.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/t1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/t2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/tm2.png",
+        "real": [1200, 400],
+        "kind": "logo"
+      },
+      {
+        "src": "https://cdn.letters.test/t1.jpg",
+        "real": [400, 300],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/t2.jpg",
+        "real": [300, 200],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/t1.jpg"]
+  },
+  {
+    "name": "undeclared pixel",
+    "html": "<table><tr><td><img src=\"https://t.letters.test/u.gif\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h8.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://t.letters.test/u.gif",
+        "real": [1, 1],
+        "kind": "pixel"
+      },
+      {
+        "src": "https://cdn.letters.test/h8.jpg",
+        "real": [1000, 560],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h8.jpg"]
+  },
+  {
+    "name": "hero used twice",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/h9.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h9.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/h9.jpg",
+        "real": [900, 600],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/h9.jpg",
+        "real": [900, 600],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h9.jpg"]
+  },
+  {
+    "name": "banner in the email and remote hero",
+    "html": "<table><tr><td><img src=\"cid:mast\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/h10.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "cid:mast",
+        "real": [600, 100],
+        "kind": "banner"
+      },
+      {
+        "src": "https://cdn.letters.test/h10.jpg",
+        "real": [1280, 720],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/h10.jpg"]
+  }
+]

@@ -52,6 +52,14 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
       return Promise.resolve(next());
     },
     auth: { getSession: () => Promise.resolve({ data: { session } }) },
+    storage: {
+      from: (bucket: string) => ({
+        createSignedUrls: (paths: string[], seconds: number) => {
+          calls.push(['sign', bucket, paths, seconds]);
+          return Promise.resolve(next());
+        },
+      }),
+    },
   };
   return { client: client as unknown as SupabaseClient, calls };
 }
@@ -96,6 +104,62 @@ describe('supabaseFeedApi', () => {
     expect(second).toEqual({ entries: [entry('a')], hasMore: false });
     expect(calls).toContainEqual(['match', { sender_id: 'n1', item_hidden: false }]);
     expect(calls).toContainEqual(['or', 'feed_time.lt."T",and(feed_time.eq."T",id.lt.I)']);
+  });
+
+  it('signs stored featured pictures once per page and drops those it cannot sign', async () => {
+    const pic = (url: string | null, storage_path: string | null) => ({
+      url,
+      storage_path,
+      width: 600,
+      height: 300,
+    });
+    const rows = [
+      { ...entry('a'), featured_images: [pic(null, 'me/a/1'), pic('https://r.test/x.jpg', null)] },
+      { ...entry('b'), featured_images: [pic(null, 'me/b/1')] },
+      { ...entry('c'), featured_images: [pic('https://r.test/y.jpg', null)] },
+      { ...entry('d'), featured_images: [pic(null, 'me/a/1'), pic(null, 'me/d/2')] },
+      entry('e'),
+    ];
+    const { client, calls } = fakeClient([
+      { data: rows },
+      {
+        data: [
+          { path: 'me/a/1', signedUrl: 'https://s.test/a1', error: null },
+          { path: 'me/b/1', signedUrl: null, error: 'Not found' },
+          { path: 'me/d/2', signedUrl: '', error: null },
+        ],
+      },
+    ]);
+    const { entries } = await supabaseFeedApi(client).page({ kind: 'all' });
+    expect(calls.filter((c) => c[0] === 'sign')).toEqual([
+      ['sign', 'newsletter-images', ['me/a/1', 'me/b/1', 'me/d/2'], 3600],
+    ]);
+    expect(entries[0]!.featured_images).toEqual([
+      pic('https://s.test/a1', 'me/a/1'),
+      pic('https://r.test/x.jpg', null),
+    ]);
+    expect(entries[1]!.featured_images).toBeNull();
+    expect(entries[2]).toBe(rows[2]);
+    expect(entries[3]!.featured_images).toEqual([pic('https://s.test/a1', 'me/a/1')]);
+    expect(entries[4]).toBe(rows[4]);
+  });
+
+  it('still loads the page when signing fails', async () => {
+    const rows = [
+      {
+        ...entry('a'),
+        featured_images: [{ url: null, storage_path: 'me/a/1', width: 600, height: 300 }],
+      },
+    ];
+    const { client } = fakeClient([{ data: rows }]);
+    (client.storage as unknown as { from: () => unknown }).from = () => ({
+      createSignedUrls: () => Promise.reject(new Error('offline')),
+    });
+    const { entries } = await supabaseFeedApi(client).page({ kind: 'all' });
+    expect(entries[0]!.featured_images).toBeNull();
+    const empty = fakeClient([{ data: rows }, { data: null }]);
+    const again = await supabaseFeedApi(empty.client).page({ kind: 'all' });
+    expect(again.entries[0]!.featured_images).toBeNull();
   });
 
   it('counts new entries with a head request', async () => {

@@ -123,3 +123,47 @@ describe('toView', () => {
     expect(view.model.logo).toEqual({ name: 'Chicago Tribune', src: 'https://cdn.bsky.app/t.jpg' });
   });
 });
+
+describe('toView newsletter pictures (spec 044)', () => {
+  const letter = (featured: unknown): FeedEntry =>
+    news(
+      {
+        id: 'l1',
+        source_id: null,
+        sender_id: 'n1',
+        source_name: 'Money Stuff',
+        source_kind: 'newsletter',
+        featured_images: featured,
+      } as unknown as Partial<FeedEntry>,
+      { platform: 'newsletter', image_url: null },
+    );
+  const pic = (url: string | null, storage_path: string | null = null) => ({
+    url,
+    storage_path,
+    width: 600,
+    height: 300,
+  });
+
+  it('maps pictures with an address, and makes the first such letter the lead', () => {
+    const entry = letter([
+      pic('https://a.test/1.jpg'),
+      pic(null, 'me/i/1'),
+      pic('https://a.test/2.jpg'),
+    ]);
+    const lead = toView(entry, NOW, true).model;
+    expect(lead.images).toEqual([
+      { src: 'https://a.test/1.jpg', alt: '' },
+      { src: 'https://a.test/2.jpg', alt: '' },
+    ]);
+    expect(lead.variant).toBe('lead');
+    expect(toView(entry, NOW, false).model.variant).toBe('compact');
+  });
+
+  it('has no pictures and no lead without featured_images', () => {
+    for (const featured of [null, undefined, [pic(null, 'me/i/1')]]) {
+      const model = toView(letter(featured), NOW, true).model;
+      expect(model.images).toBeUndefined();
+      expect(model.variant).toBe('compact');
+    }
+  });
+});

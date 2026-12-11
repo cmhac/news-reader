@@ -17,7 +17,7 @@ describe('hidden outlets in the feed', () => {
     renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])) });
     await screen.findAllByRole('article');
     expect(screen.getByText(new RegExp(`^${total - chicago.unread} unread`))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     const list = screen.getByRole('listbox');
     expect(within(list).queryByRole('option', { name: /Chicago Tribune/ })).toBeNull();
     expect(within(list).queryByText(/hidden from your feed/)).toBeNull();
@@ -36,7 +36,7 @@ describe('hidden outlets in the feed', () => {
       feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])),
     });
     await screen.findAllByRole('article');
-    fireEvent.click(screen.getByRole('button', { name: 'Source ▾' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     const option = within(screen.getByRole('listbox')).getByRole('option', {
       name: /Chicago Tribune/,
     });

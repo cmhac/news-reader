@@ -1,4 +1,4 @@
-import { Button, FeedItem } from '@news-reader/ui';
+import { Button, ChevronLeft, FeedItem } from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
@@ -253,9 +253,21 @@ function FeedView() {
       {feed.offline ? <OfflineNotice /> : null}
       <header className="nr-feed__header">
         <div className="nr-feed__row">
-          <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+          <div className="nr-feed__titlegroup">
+            {name ? (
+              <button
+                type="button"
+                className="nr-feed__back"
+                aria-label="Back to all sources"
+                onClick={() => choose({ kind: 'all' })}
+              >
+                <ChevronLeft />
+              </button>
+            ) : null}
+            <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+          </div>
           <Button aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
-            {name ? 'Source ▾' : 'All sources ▾'}
+            Sources ▾
           </Button>
         </div>
         <div className="nr-feed__row nr-feed__meta">

@@ -72,7 +72,7 @@ test('source filter, item menu and mark-all confirm have no axe violations', asy
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');
   await page.getByRole('article').first().waitFor();
-  await page.getByRole('button', { name: 'All sources ▾' }).click();
+  await page.getByRole('button', { name: 'Sources ▾' }).click();
   await expect(page.getByRole('listbox')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.keyboard.press('Escape');

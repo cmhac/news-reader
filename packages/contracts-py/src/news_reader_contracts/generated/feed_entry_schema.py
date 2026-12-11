@@ -17,6 +17,16 @@ class SourceKind(Enum):
     bluesky = 'bluesky'
 
 
+class FeaturedImage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    url: Annotated[str | None, Field(max_length=2000, pattern='^https?://\\S+$')]
+    storage_path: Annotated[str | None, Field(max_length=1024, min_length=1)]
+    width: Annotated[int, Field(ge=300)]
+    height: Annotated[int, Field(ge=150)]
+
+
 class FeedEntry(BaseModel):
     model_config = ConfigDict(
         extra='forbid',

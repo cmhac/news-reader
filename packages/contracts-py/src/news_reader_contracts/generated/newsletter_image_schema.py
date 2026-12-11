@@ -28,3 +28,14 @@ class NewsletterImage(BaseModel):
     content_id: Annotated[str | None, Field(min_length=0)] = None
     content_type: Annotated[str, Field(max_length=255, min_length=1)]
     size_bytes: Annotated[int, Field(ge=0)]
+    width: Annotated[
+        int | None,
+        Field(
+            description="Real pixel width read from the picture's header; null when unknown (spec 044).",
+            ge=1,
+        ),
+    ] = None
+    height: Annotated[
+        int | None,
+        Field(description='Real pixel height; null when unknown (spec 044).', ge=1),
+    ] = None

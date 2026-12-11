@@ -129,6 +129,45 @@ export const run = async <T>(work: () => Promise<T>): Promise<T> => {
   }
 };
 
+const PICTURES_BUCKET = 'newsletter-images';
+const SIGNED_SECONDS = 60 * 60;
+
+/**
+ * Featured pictures kept as email attachments (spec 044) get a signed address, one request per
+ * page. A picture that cannot be signed is left out; remote pictures are untouched.
+ */
+async function signPictures(client: SupabaseClient, entries: FeedEntry[]): Promise<FeedEntry[]> {
+  const paths = [
+    ...new Set(
+      entries.flatMap((entry) =>
+        (entry.featured_images ?? []).flatMap((p) => (p.storage_path ? [p.storage_path] : [])),
+      ),
+    ),
+  ];
+  if (!paths.length) return entries;
+  const signed = new Map<string, string>();
+  try {
+    const { data } = await client.storage
+      .from(PICTURES_BUCKET)
+      .createSignedUrls(paths, SIGNED_SECONDS);
+    for (const row of data ?? []) {
+      if (row.path && row.signedUrl && !row.error) signed.set(row.path, row.signedUrl);
+    }
+  } catch {
+    // Signing failed: the feed still loads, without those pictures.
+  }
+  return entries.map((entry) => {
+    if (!entry.featured_images?.some((p) => p.storage_path)) return entry;
+    const pictures = entry.featured_images.flatMap((p) => {
+      if (!p.storage_path) return [p];
+      const url = signed.get(p.storage_path);
+      return url ? [{ ...p, url }] : [];
+    });
+    const kept = (pictures.length ? pictures : null) as FeedEntry['featured_images'];
+    return { ...entry, featured_images: kept };
+  });
+}
+
 /** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
 export function supabaseFeedApi(client: SupabaseClient): FeedApi {
   const where = (filter: Filter): Record<string, string | boolean> => {
@@ -161,7 +200,8 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
             .order('id', { ascending: false })
             .limit(PAGE_SIZE + 1),
         ) as FeedEntry[];
-        return { entries: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+        const entries = await signPictures(client, rows.slice(0, PAGE_SIZE));
+        return { entries, hasMore: rows.length > PAGE_SIZE };
       }),
     newSince: (filter, feedTime, options) =>
       run(async () => {

@@ -14,6 +14,7 @@ const TABLES = [
   'item_posts',
   'items',
   'newsletter_bodies',
+  'newsletter_featured_images',
   'newsletter_images',
   'newsletter_senders',
   'outlet_requests',
