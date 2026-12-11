@@ -20,6 +20,7 @@
 - **Decision**: rewrite (1) `style` attributes, (2) `<style>` element text including `@media` blocks, (3) attributes `bgcolor`, `color` (font), `text`, `link`, `vlink`, `alink`, `bordercolor`. Properties by role: background = `background`, `background-color`; text = `color`, `text-decoration-color`, `caret-color`, `fill`, `stroke` inside styles; lines = `border*` (shorthands and `-color`), `outline*`, `column-rule*`.
 - **Rationale**: newsletter builders (Substack, Mailchimp, beehiiv, table news layouts) use inline styles plus a head `<style>` and legacy table attributes; the spike's 8 letters were covered by these. Declarations are rewritten with a tolerant `property: value` scan, replacing only color tokens, so `!important`, other values and selectors stay as they were.
 - **Alternatives**: a full CSS parser (heavier, a new dependency, and email CSS is often malformed). Rejected.
+- **Sender dark styles** (clarify Q4): a sender's own `@media (prefers-color-scheme: dark)` block would still match inside our dark frame and override our rewrite (for example re-painting the page `#1c1c1e`). The media query is renamed so it never matches, and its rules are rewritten like any other block, so our rewrite always wins.
 
 ## R4. Color syntax
 
