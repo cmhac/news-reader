@@ -47,7 +47,15 @@ function hostOf(url: string): string {
   }
 }
 
-/** Maps one row of the feed view to what the feed draws. `first` makes an article with an image the lead card. */
+/** Featured pictures of a newsletter (spec 044): those with an address to load, at most 3. */
+function featured(entry: FeedEntry): FeedItemModel['images'] {
+  const images = (entry.featured_images ?? [])
+    .flatMap((picture) => (picture.url ? [{ src: picture.url, alt: '' }] : []))
+    .slice(0, 3);
+  return images.length ? images : undefined;
+}
+
+/** Maps one row of the feed view to what the feed draws. `first` makes an item with a picture the lead card. */
 export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView {
   const item = entry.item;
   const when = new Date(entry.feed_time);
@@ -69,7 +77,14 @@ export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView
       logo: { name: entry.source_name, src: entry.source_avatar_url ?? null },
     };
   } else if (item.platform === 'newsletter') {
-    model = { ...base, kind: 'newsletter', logo: { name: entry.source_name } };
+    const images = featured(entry);
+    model = {
+      ...base,
+      kind: 'newsletter',
+      images,
+      variant: first && images ? 'lead' : 'compact',
+      logo: { name: entry.source_name },
+    };
   } else {
     const embed = item.embed;
     model = {

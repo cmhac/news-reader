@@ -48,6 +48,21 @@ const demoLetterHtml = (origin: string) => `<!doctype html><html><head><title>Sa
 <p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in your browser, the same way as a news story.</p>
 </body></html>`;
 
+/**
+ * Featured pictures for Money Stuff letters (spec 044), whose sender is set to always load images:
+ * one picture, then a collage of 2, then 3, then none. Abstract shapes served by the dev server.
+ */
+const demoFeatured = (origin: string, letter: number): FeedEntry['featured_images'] => {
+  const count = ({ 2: 1, 4: 2, 6: 3 } as Record<number, number>)[letter] ?? 0;
+  if (!count) return null;
+  return Array.from({ length: count }, (_, n) => ({
+    url: `${origin}/demo/featured-${n + 1}.svg`,
+    storage_path: null,
+    width: 1200,
+    height: 600,
+  })) as FeedEntry['featured_images'];
+};
+
 /** Builds the sample feed relative to `now`: 40 entries over two days, the first five read state mixed. */
 export function demoEntries(
   now: Date,
@@ -75,6 +90,7 @@ export function demoEntries(
         source_name: sender.name,
         source_kind: 'newsletter',
         hidden: false,
+        featured_images: sender.id === DEMO_SENDERS[1].id ? demoFeatured(origin, letters) : null,
         item: {
           id,
           platform: 'newsletter',

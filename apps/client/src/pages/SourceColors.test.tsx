@@ -53,7 +53,7 @@ describe('feed filter list', () => {
   it('lists newsletters first, each with its logo and a type-coloured count', async () => {
     renderAt({ path: '/feed', routes });
     await screen.findAllByRole('article');
-    fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     const options = within(screen.getByRole('listbox')).getAllByRole('option');
     expect(options[0]).toHaveTextContent('All sources');
     expect(options[0]?.querySelector('.nr-logo')).toBeNull();

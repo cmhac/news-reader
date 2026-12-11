@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/newsletter-image.schema.json",
   "title": "NewsletterImage",
-  "x-version": "1.0.0",
+  "x-version": "1.1.0",
   "x-db": {
     "table": "newsletter_images"
   },
@@ -40,6 +40,16 @@
     "size_bytes": {
       "type": "integer",
       "minimum": 0
+    },
+    "width": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Real pixel width read from the picture's header; null when unknown (spec 044)."
+    },
+    "height": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Real pixel height; null when unknown (spec 044)."
     }
   }
 }

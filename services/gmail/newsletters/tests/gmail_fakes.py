@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import base64
 import re
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 from news_reader_contracts.generated.item_schema import Item
+from news_reader_gmail_newsletters.featured import Picture
 from news_reader_gmail_newsletters.gmail import (
     GmailClient,
     GmailErrorDetail,
@@ -20,7 +22,13 @@ from news_reader_gmail_newsletters.gmail import (
 )
 from news_reader_gmail_newsletters.pacing import COSTS, Pacer
 from news_reader_gmail_newsletters.settings import GmailSettings
-from news_reader_gmail_newsletters.store import MAX_ATTEMPTS, Account, Sender, SyncChange
+from news_reader_gmail_newsletters.store import (
+    MAX_ATTEMPTS,
+    Account,
+    Sender,
+    StoredImage,
+    SyncChange,
+)
 from news_reader_worker_core import WorkerSettings
 from news_reader_worker_core.testing import FakeClock, FakeStorage
 
@@ -274,6 +282,10 @@ class FakeStore(FakeStorage):
         self.label_ids: dict[str, str] = {}
         self.applied: list[tuple[str, list[str], list[str]]] = []
         self.pages_read = 0
+        # spec 044: picture sizes, chosen pictures and checked letters
+        self.stored: dict[str, list[StoredImage]] = {}
+        self.featured: dict[str, list[Picture]] = {}
+        self.checked: dict[str, datetime] = {}
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
         account = Account(
@@ -288,10 +300,17 @@ class FakeStore(FakeStorage):
         self.accounts[owner_id] = account
         return account
 
-    def approve(self, owner_id: str, address: str, *, decided_at: datetime = NOW) -> Sender:
+    def approve(
+        self,
+        owner_id: str,
+        address: str,
+        *,
+        decided_at: datetime = NOW,
+        always_load: bool = False,
+    ) -> Sender:
         sender = Sender(
             f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, None, "other", "approved",
-            NOW.isoformat(), decided_at,
+            NOW.isoformat(), decided_at, always_load,
         )  # fmt: skip
         self.senders[(owner_id, address)] = sender
         return sender
@@ -382,6 +401,9 @@ class FakeStore(FakeStorage):
         del self.news_items[key]
         self.bodies.pop(item_id, None)
         self.images = [i for i in self.images if i[0] != item_id]
+        self.stored.pop(item_id, None)
+        self.featured.pop(item_id, None)
+        self.checked.pop(item_id, None)
 
     async def insert_newsletter_item(self, item: Item) -> str | None:
         self._maybe_fail("insert_item")
@@ -405,8 +427,54 @@ class FakeStore(FakeStorage):
         data: bytes,
         content_type: str,
         content_id: str | None,
-    ) -> None:
+        size: tuple[int, int] | None = None,
+    ) -> StoredImage:
         self.images.append((item_id, number, data, content_type, content_id))
+        width, height = size if size is not None else (None, None)
+        stored = StoredImage(f"{item_id}-img-{number}", content_id, width, height)
+        self.stored.setdefault(item_id, []).append(stored)
+        return stored
+
+    # spec 044 ------------------------------------------------------------------------------------
+
+    async def save_featured(
+        self, item_id: str, owner_id: str, chosen: Sequence[Picture], at: datetime
+    ) -> None:
+        self._maybe_fail("save_featured")
+        if chosen:
+            self.featured[item_id] = list(chosen)
+        self.checked[item_id] = at
+
+    def _item(self, item_id: str) -> Item:
+        key = next(k for k, v in self.item_ids.items() if v == item_id)
+        return self.news_items[key]
+
+    async def featured_backlog(
+        self, owner_id: str, since: datetime, limit: int
+    ) -> list[tuple[str, str]]:
+        allowed = {
+            s.id
+            for s in self.senders.values()
+            if s.owner_id == owner_id and s.status == "approved" and s.always_load_remote_images
+        }
+        found = []
+        for (owner, _), item_id in self.item_ids.items():
+            root = self._item(item_id).root
+            when = root.feed_time
+            when = datetime.fromisoformat(when) if isinstance(when, str) else when
+            if (
+                owner == owner_id
+                and item_id in self.bodies
+                and item_id not in self.checked
+                and str(root.sender_id) in allowed  # type: ignore[union-attr]
+                and when >= since
+            ):
+                found.append((when, item_id))
+        found.sort(reverse=True)
+        return [(item_id, self.bodies[item_id]) for _, item_id in found[: max(limit, 0)]]
+
+    async def stored_images(self, item_ids: Sequence[str]) -> dict[str, list[StoredImage]]:
+        return {item_id: list(self.stored.get(item_id, [])) for item_id in item_ids}
 
     # spec 040 ------------------------------------------------------------------------------------
 

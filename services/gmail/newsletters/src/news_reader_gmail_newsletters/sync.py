@@ -15,12 +15,14 @@ from pydantic import ValidationError
 
 from .build import body_html, build_raw
 from .detect import detect
+from .featuring import Measurer, catch_up, feature_letter
 from .gmail import GmailRequestError, HistoryChanges, HistoryExpired
 from .gmail_sync import LabelMail
+from .imagesize import image_size
 from .message import MessageParseError, ParsedMessage, parse_message
 from .pacing import PacingDeadline
 from .settings import GmailSettings
-from .store import Account, GmailStore, Sender
+from .store import Account, GmailStore, Sender, StoredImage
 
 __all__ = ["MailClient", "MailSource", "ReaderStats", "SkipLimitReached", "sync_reader"]
 
@@ -59,6 +61,8 @@ class ReaderStats:
     capped: bool = False
     from_gmail: int = 0  # read changes made in Gmail and applied in the app (spec 040)
     from_gmail_skipped: int = 0  # Gmail read changes left alone: app change pending, or not stored
+    featured_checked: int = 0  # letters checked for a featured picture (spec 044)
+    featured: int = 0  # of those, letters that got one
     senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
 
 
@@ -86,6 +90,7 @@ async def _store_message(
     settings: GmailSettings,
     stats: ReaderStats,
     now: datetime,
+    measurer: Measurer | None = None,
 ) -> None:
     html = body_html(message, settings.max_html_bytes)
     try:
@@ -103,6 +108,7 @@ async def _store_message(
     await storage.insert_body(item_id, sender.owner_id, html)
     total = 0
     number = 0
+    stored: list[StoredImage] = []
     for attachment in message.attachments:
         if attachment.size > settings.max_image_bytes or (
             total + attachment.size > settings.max_images_bytes_per_mail
@@ -133,8 +139,21 @@ async def _store_message(
             continue
         total += len(data)
         number += 1
-        await storage.store_image(
-            item_id, sender.owner_id, number, data, attachment.content_type, attachment.content_id
+        stored.append(
+            await storage.store_image(
+                item_id,
+                sender.owner_id,
+                number,
+                data,
+                attachment.content_type,
+                attachment.content_id,
+                size=image_size(data),
+            )
+        )
+    if measurer is not None and sender.always_load_remote_images:
+        stats.featured_checked += 1
+        stats.featured += await feature_letter(
+            storage, measurer, item_id, sender.owner_id, html, stored, now
         )
 
 
@@ -151,6 +170,7 @@ async def process_message(
     settings: GmailSettings,
     stats: ReaderStats,
     now: datetime,
+    measurer: Measurer | None = None,
 ) -> int | None:
     """Decide and store one message. Returns its received time in milliseconds, or None if gone."""
     raw = await mail.get_message(message_id)
@@ -183,7 +203,7 @@ async def process_message(
     if sender is not None and message.message_id:
         await storage.note_latest_message(sender.id, message.message_id, message.received_at)
     if sender is not None and sender.status == "approved":
-        await _store_message(message, sender, mail, storage, settings, stats, now)
+        await _store_message(message, sender, mail, storage, settings, stats, now, measurer)
     return received
 
 
@@ -206,6 +226,7 @@ async def sync_reader(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     out_of_time: Callable[[], bool] = lambda: False,
     stats: ReaderStats | None = None,
+    measurer: Measurer | None = None,
 ) -> ReaderStats:
     """Sync one reader. The position is saved only after the messages it covers are stored.
 
@@ -256,7 +277,7 @@ async def sync_reader(
                 break
             try:
                 received = await process_message(
-                    account, message_id, mail, storage, settings, stats, started
+                    account, message_id, mail, storage, settings, stats, started, measurer
                 )
             except PacingDeadline:
                 stats.capped = True  # out of time while waiting for quota (spec 022)
@@ -300,7 +321,7 @@ async def sync_reader(
                 query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
                 for message_id in reversed(await mail.list_messages(query)):
                     await process_message(
-                        account, message_id, mail, storage, settings, stats, started
+                        account, message_id, mail, storage, settings, stats, started, measurer
                     )
         except PacingDeadline:  # out of time; keep the old sync time so the backfill runs again
             await storage.save_position(account.owner_id, new_position, previous)
@@ -310,4 +331,11 @@ async def sync_reader(
             raise
 
     await storage.save_position(account.owner_id, new_position, started)
+    if measurer is not None:
+        # Letters stored before the reader turned "always load images" on (clarify Q4).
+        checked, featured = await catch_up(
+            storage, measurer, account.owner_id, started, out_of_time
+        )
+        stats.featured_checked += checked
+        stats.featured += featured
     return stats

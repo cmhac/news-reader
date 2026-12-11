@@ -13,6 +13,8 @@ export type DemoFeedApi = FeedApi & {
   removeSender(id: string): void;
   /** Stored newsletters per sender. */
   letterCounts(): Record<string, number>;
+  /** Featured pictures show only while the sender is set to always load images (spec 044). */
+  setAlwaysLoad(id: string, on: boolean): void;
 };
 
 export function demoFeedApi(
@@ -27,7 +29,13 @@ export function demoFeedApi(
     entry.read_at = read ? new Date().toISOString() : null;
   };
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
-  const copy = (entry: FeedEntry): FeedEntry => ({ ...entry, hidden: isHidden(entry) });
+  const alwaysLoad = new Set<string>([DEMO_SENDERS[1].id]);
+  const copy = (entry: FeedEntry): FeedEntry => ({
+    ...entry,
+    hidden: isHidden(entry),
+    featured_images:
+      entry.sender_id && alwaysLoad.has(entry.sender_id) ? (entry.featured_images ?? null) : null,
+  });
   // The whole feed leaves out hidden outlets; one outlet's feed shows it anyway.
   const matches = (entry: FeedEntry, filter: Filter) =>
     filter.kind === 'all'
@@ -45,6 +53,10 @@ export function demoFeedApi(
       for (let i = rows.length - 1; i >= 0; i -= 1) {
         if (rows[i]?.sender_id === id) rows.splice(i, 1);
       }
+    },
+    setAlwaysLoad(id, on) {
+      if (on) alwaysLoad.add(id);
+      else alwaysLoad.delete(id);
     },
     letterCounts() {
       const counts: Record<string, number> = {};
@@ -184,7 +196,7 @@ export function demoSenders(now: Date): Sender[] {
 /** Senders held in memory for development builds with no backend. Rejecting drops feed letters. */
 export function demoNewsletterApi(
   now: Date = new Date(),
-  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts'> = demoFeedApi(now),
+  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts' | 'setAlwaysLoad'> = demoFeedApi(now),
 ): NewsletterApi {
   const rows = demoSenders(now);
   const find = (id: string) => rows.find((r) => r.id === id);
@@ -216,6 +228,7 @@ export function demoNewsletterApi(
     async setAlwaysLoad(id, on) {
       const row = find(id);
       if (row) row.always_load_remote_images = on;
+      feed.setAlwaysLoad(id, on);
     },
     async storedCounts(ids) {
       const counts = feed.letterCounts();

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -16,7 +17,16 @@ from news_reader_worker_core import (
     redact,
 )
 
-__all__ = ["Account", "GmailStorage", "GmailStore", "Sender", "SyncChange"]
+from .featured import Picture
+
+__all__ = [
+    "Account",
+    "GmailStorage",
+    "GmailStore",
+    "Sender",
+    "StoredImage",
+    "SyncChange",
+]
 
 BUCKET = "newsletter-images"
 
@@ -58,6 +68,17 @@ class Sender:
     status: str
     first_seen_at: str
     decided_at: datetime | None
+    always_load_remote_images: bool = False  # the reader's "Always load images" (spec 025)
+
+
+@dataclass(frozen=True)
+class StoredImage:
+    """An attachment picture of one letter, with its size when the worker could read it (spec 044)."""
+
+    id: str
+    content_id: str | None
+    width: int | None
+    height: int | None
 
 
 def _iso(moment: datetime) -> str:
@@ -78,6 +99,7 @@ def _sender(row: dict[str, Any]) -> Sender:
         row["status"],
         row["first_seen_at"],
         _when(row.get("decided_at")),
+        bool(row.get("always_load_remote_images", False)),
     )
 
 
@@ -110,7 +132,15 @@ class GmailStore(Storage, Protocol):
         data: bytes,
         content_type: str,
         content_id: str | None,
+        size: tuple[int, int] | None = None,
+    ) -> StoredImage: ...
+    async def save_featured(
+        self, item_id: str, owner_id: str, chosen: Sequence[Picture], at: datetime
     ) -> None: ...
+    async def featured_backlog(
+        self, owner_id: str, since: datetime, limit: int
+    ) -> list[tuple[str, str]]: ...
+    async def stored_images(self, item_ids: Sequence[str]) -> dict[str, list[StoredImage]]: ...
     async def save_label_id(self, owner_id: str, label_id: str) -> None: ...
     async def pending_changes(
         self, owner_id: str, after: SyncChange | None = None, limit: int = 1000
@@ -288,7 +318,8 @@ class GmailStorage(PostgrestStorage):
         data: bytes,
         content_type: str,
         content_id: str | None,
-    ) -> None:
+        size: tuple[int, int] | None = None,
+    ) -> StoredImage:
         path = f"{owner_id}/{item_id}/{number}"
         try:
             response = await self._client.request(
@@ -303,18 +334,83 @@ class GmailStorage(PostgrestStorage):
             ) from None
         if response.is_error:
             raise StorageError(f"image upload returned {response.status_code}")
+        row: dict[str, Any] = {
+            "item_id": item_id,
+            "owner_id": owner_id,
+            "storage_path": path,
+            "content_id": content_id,
+            "content_type": content_type[:200],
+            "size_bytes": len(data),
+        }
+        if size is not None:
+            row["width"], row["height"] = size
+        rows = await self._send(
+            "POST", "/newsletter_images", body=row, prefer="return=representation"
+        )
+        width, height = size if size is not None else (None, None)
+        return StoredImage(rows[0]["id"], content_id, width, height)
+
+    # featured pictures (spec 044) ---------------------------------------------------------------
+
+    async def save_featured(
+        self, item_id: str, owner_id: str, chosen: Sequence[Picture], at: datetime
+    ) -> None:
+        """Write the chosen pictures, then mark the letter checked even when none qualified."""
+        if chosen:
+            await self._send(
+                "POST",
+                "/newsletter_featured_images",
+                body=[
+                    {
+                        "item_id": item_id,
+                        "owner_id": owner_id,
+                        "position": number,
+                        "url": picture.url,
+                        "image_id": picture.image_id,
+                        "width": picture.width,
+                        "height": picture.height,
+                    }
+                    for number, picture in enumerate(chosen, start=1)
+                ],
+                prefer="resolution=ignore-duplicates,return=minimal",
+            )
         await self._send(
+            "PATCH",
+            "/newsletter_bodies",
+            params={"item_id": f"eq.{item_id}"},
+            body={"featured_checked_at": _iso(at)},
+            prefer="return=minimal",
+        )
+
+    async def featured_backlog(
+        self, owner_id: str, since: datetime, limit: int
+    ) -> list[tuple[str, str]]:
+        """Unchecked letters of always-load senders, newest first (clarify Q4)."""
+        rows = await self._send(
             "POST",
+            "/rpc/featured_image_backlog",
+            body={"p_owner": owner_id, "p_since": _iso(since), "p_limit": limit},
+        )
+        return [(row["item_id"], row["html"]) for row in rows or []]
+
+    async def stored_images(self, item_ids: Sequence[str]) -> dict[str, list[StoredImage]]:
+        found: dict[str, list[StoredImage]] = {item_id: [] for item_id in item_ids}
+        if not item_ids:
+            return found
+        rows = await self._send(
+            "GET",
             "/newsletter_images",
-            body={
-                "item_id": item_id,
-                "owner_id": owner_id,
-                "storage_path": path,
-                "content_id": content_id,
-                "content_type": content_type[:200],
-                "size_bytes": len(data),
+            params={
+                "select": "id,item_id,content_id,width,height",
+                "item_id": f"in.({','.join(item_ids)})",
+                "order": "storage_path.asc",
             },
         )
+        for row in rows:
+            found.setdefault(row["item_id"], []).append(
+                StoredImage(row["id"], row.get("content_id"), row.get("width"), row.get("height"))
+            )
+        return found
 
     # Gmail sync queue (spec 040) ----------------------------------------------------------------
 
