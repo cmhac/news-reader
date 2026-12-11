@@ -2,6 +2,8 @@ export interface GitHub {
   repo: string;
   get<T>(path: string): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
+  /** DELETE; with ignoreNotFound a 404 (already gone) counts as done. */
+  del(path: string, opts?: { ignoreNotFound?: boolean }): Promise<void>;
   /** Response with Link header, for paging. */
   getRaw(urlOrPath: string): Promise<{ data: unknown; next: string | null }>;
 }
@@ -17,7 +19,12 @@ export interface GitHubOptions {
 /** A small GitHub REST client. The token is the workflow's own GITHUB_TOKEN; nothing is stored. */
 export function createGitHub(o: GitHubOptions): GitHub {
   const f = o.fetchImpl ?? fetch;
-  const call = async (urlOrPath: string, method: string, body?: unknown) => {
+  const call = async (
+    urlOrPath: string,
+    method: string,
+    body?: unknown,
+    ignoreNotFound = false,
+  ) => {
     const url = urlOrPath.startsWith('http') ? urlOrPath : `${API}${urlOrPath}`;
     const res = await f(url, {
       method,
@@ -31,15 +38,20 @@ export function createGitHub(o: GitHubOptions): GitHub {
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     const text = await res.text();
+    if (method === 'DELETE' && res.status === 404 && ignoreNotFound)
+      return { data: null, next: null };
     if (!res.ok)
       throw new Error(`GitHub ${res.status} for ${method} ${urlOrPath}: ${text.slice(0, 200)}`);
     const next = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get('link') ?? '')?.[1] ?? null;
-    return { data: JSON.parse(text) as unknown, next };
+    return { data: (text ? JSON.parse(text) : null) as unknown, next };
   };
   return {
     repo: o.repo,
     get: async <T>(p: string) => (await call(p, 'GET')).data as T,
     post: async <T>(p: string, b: unknown) => (await call(p, 'POST', b)).data as T,
+    del: async (p, opts) => {
+      await call(p, 'DELETE', undefined, opts?.ignoreNotFound ?? false);
+    },
     getRaw: (p) => call(p, 'GET'),
   };
 }
