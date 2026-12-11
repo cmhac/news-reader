@@ -1,6 +1,6 @@
 {
-  "hash": "4c20add0128881b4542bd612c7311f376e7802afd89f30c98d30e69293c68ada",
-  "commit": "d0fe99fc2d8ec3b7e233f8c9e153b6d72a867a3c",
+  "hash": "4258c2ffc75fcb97d88a55b3b8a9a3b14040af131fc2c585811bbe5931990bba",
+  "commit": "dfab73ee362c03ed3c79624d2d63df8e0d892683",
   "modes": [
     "light",
     "dark",
@@ -14,6 +14,7 @@
     "Deviation from mockup (intentional): hidden items keep full text opacity and use the meta colour instead of the mockup's 0.55 opacity, which would fail axe contrast; pictures and logos are still faded. Also, with the \u22ef column, thumbnails and the lead picture end 44px short of the column edge on wide layouts (the mockup drew the \u22ef over the item's top right, which Snug rejects as overlap).",
     "Snug warnings explained: new spacing-anomaly warnings on /feed are the designed gaps of the pinned section (16px), the first day heading (20px) and the 12px between the senders banner and the Gmail offer. The lead-image aspect-ratio warning existed before (only its size changed).",
     "Could not verify: real-device swipe feel on iOS/Android (simulated with touch events in Playwright and jsdom), and the native shells' long-press menu.",
-    "Re-checked after merging main (specs 041, 045, 046): Snug passes with no errors, all 472 Playwright UI tests pass with axe, and spec 045's wrapping rules sit fine with the \u22ef column."
+    "Re-checked after merging main (specs 041, 045, 046): Snug passes with no errors, all 472 Playwright UI tests pass with axe, and spec 045's wrapping rules sit fine with the \u22ef column.",
+    "After merging spec 044 (newsletter featured pictures) and 048 (Sources button): reviewed the feed at 1280 and 390 light, plus dark and e-ink at 1280. The top card is the lead: the first pinned newsletter when the group shows (compact when it has no pictures), so no dated card is the lead under the pinned group. Pinned letters now get their stored pictures signed (a bug found by spec 044's test). Thumbnails and collages sit left of the \u22ef column without overlap; banner, Gmail offer and pinned heading order unchanged."
   ]
 }
