@@ -1,0 +1,17 @@
+{
+  "hash": "666da36b036e67291a2c495b0590212f7b8c0ea9f9aba06eccd447938d2cbf54",
+  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed (stubbed data) at desktop 1280x720 and phone 390 in light, dark and e-ink: unread and read newsletter cards show only the name (e.g. PLATFORMER) next to the initials monogram, same style and position as outlet names; matches the approved mockups in design/png/Name-*.png.",
+    "Type colours unchanged: unread newsletter bar and time in the newsletter colour (light/dark), black in e-ink; read newsletters gray, no colour.",
+    "Accessibility snapshot: newsletter button name reads 'Unread 8:49p Newsletter Platformer Sample newsletter subject line ...'; news cards have no Newsletter cue. The cue uses nr-sr-only (1px clipped), not visible.",
+    "pnpm gate snug: 0 errors; 339 warnings before and after the change (all pre-existing, none on the feed source line).",
+    "Playwright: new tests/ui/feed-newsletter-name.spec.ts (3 modes, axe clean) plus feed.spec.ts and feed-colors.spec.ts pass.",
+    "No layout bugs found, so no fixes. Could not verify: native shells on device (same shared component, no native-specific code)."
+  ]
+}

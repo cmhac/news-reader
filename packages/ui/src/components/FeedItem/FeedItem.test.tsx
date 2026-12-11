@@ -66,12 +66,35 @@ describe('FeedItem', () => {
     expect(screen.getByRole('img', { name: 'Trucks' })).toHaveAttribute('src', '/a.jpg');
   });
 
-  it('renders a newsletter as plain text with no box and a Letter label', () => {
+  it('renders a newsletter as plain text with no box and only its name (spec 049)', () => {
     const { container } = render(<FeedItem {...newsletter} onOpen={() => {}} />);
-    expect(screen.getByText('Letter · Platformer')).toBeInTheDocument();
+    expect(container.querySelector('.nr-source')).toHaveTextContent(/^Platformer$/);
+    expect(screen.queryByText(/Letter/)).toBeNull();
     expect(screen.getByText('A short note on what changed this week.')).toBeInTheDocument();
     expect(container.querySelector('img, [role=img]')).toBeNull();
     expect(container.querySelector('.nr-feed-item--boxed')).toBeNull();
+  });
+
+  it('keeps a newsletter name that contains "Letter" whole', () => {
+    const { container } = render(
+      <FeedItem {...newsletter} source="Morning Letter" onOpen={() => {}} />,
+    );
+    expect(container.querySelector('.nr-source')).toHaveTextContent(/^Morning Letter$/);
+  });
+
+  it('tells screen readers a newsletter is a newsletter, without showing it (spec 049)', () => {
+    const { container } = render(<FeedItem {...newsletter} onOpen={() => {}} />);
+    const cues = [...container.querySelectorAll('.nr-sr-only')].map((n) => n.textContent);
+    expect(cues).toContain('Newsletter');
+    expect(screen.getByRole('button')).toHaveAccessibleName(/Newsletter.*Platformer/);
+  });
+
+  it('gives news and Bluesky items no newsletter cue', () => {
+    for (const model of [article, bluesky]) {
+      const { container, unmount } = render(<FeedItem {...model} onOpen={() => {}} />);
+      expect(container.textContent).not.toMatch(/Newsletter/);
+      unmount();
+    }
   });
 
   it('labels Bluesky items "Bluesky", not "Post", and shows the link card', () => {
