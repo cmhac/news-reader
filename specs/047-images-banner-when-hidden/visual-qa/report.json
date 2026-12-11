@@ -1,6 +1,6 @@
 {
-  "hash": "05b14a3e4b04e540880f92ffef70a73e5bacaf2c528e893e4ea3a526b3652da8",
-  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "hash": "100db3d824bbf1bf9b0ecbede659f656f4c2bb14d43faf8c28d2d664970f7b5b",
+  "commit": "d0fe99fc2d8ec3b7e233f8c9e153b6d72a867a3c",
   "modes": [
     "light",
     "dark",
@@ -14,6 +14,7 @@
     "Fixed during QA: test locators for 'Load images' also matched 'Always load images from ...' (substring); tests now match exactly. No visual fixes were needed.",
     "Could not verify: real phone shells (tap on a hidden picture focusing Load images is covered by the Letter unit test with a same-origin frame); device safe areas.",
     "Found by the pre-push axe run: the /__ui/letter-frame gallery showed three banners with the same region name (landmark-unique). Fixed by showing one banner per gallery page (the app shows at most one); covered by tests/ui/design-system.spec.ts, which now passes in all modes.",
-    "Re-checked after moving one line in Letter.tsx (the section ref) so main's spec 041 change merges cleanly; no visual change, Letter unit tests pass (24)."
+    "Re-checked after moving one line in Letter.tsx (the section ref) so main's spec 041 change merges cleanly; no visual change, Letter unit tests pass (24).",
+    "After merging main (spec 041 newsletter dark mode, spec 045): re-reviewed /feed/letter/demo-letter-1 hidden and loaded in light, dark and e-ink at 390, 320 and 1280 px. Banner is unchanged and sits above the new true-black letter paper in dark mode; no overlap or clipping. Client vitest 606, ui vitest 199, Playwright letter + senders + design-system 222 passed."
   ]
 }
