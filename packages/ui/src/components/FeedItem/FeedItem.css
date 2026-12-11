@@ -57,6 +57,11 @@
   gap: calc(var(--nr-border-width) * 2);
 }
 
+/* The gap between collage cells shows the page, not the picture fill (hatched in e-ink). */
+.nr-feed-item[data-read] .nr-feed-item__collage {
+  background: transparent;
+}
+
 .nr-feed-item__collage[data-count='3'] {
   grid-template-rows: 1fr 1fr;
 }
@@ -75,6 +80,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
+  background: var(--nr-image-fill);
   object-fit: cover;
 }
 

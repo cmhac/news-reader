@@ -60,6 +60,13 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
       );
       await expect(cards.nth(3).locator('img')).toHaveCount(0);
       for (let n = 0; n < 4; n += 1) await expectInside(cards.nth(n));
+      // the gap between collage cells shows the page, not the (hatched in e-ink) picture fill
+      expect(await css(cards.nth(1).locator('.nr-feed-item__collage'), 'background-image')).toBe(
+        'none',
+      );
+      expect(await css(cards.nth(1).locator('.nr-feed-item__collage'), 'background-color')).toBe(
+        'rgba(0, 0, 0, 0)',
+      );
       const filter = await css(leadPicture, 'filter');
       const read = (await lead.getAttribute('data-read')) === 'true';
       expect(filter).toBe(mode === 'eink' || read ? 'grayscale(1)' : 'none');

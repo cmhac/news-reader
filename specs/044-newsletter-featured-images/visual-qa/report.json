@@ -1,6 +1,6 @@
 {
-  "hash": "0f2e76e79e2a56d4883469a0d2048d75d6e8ad627d9ac416feafdc0900001b42",
-  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "hash": "49bbce03a0bdeac9b2c38cca5b671766b48c24d5002466742008e755e16285a7",
+  "commit": "d0fe99fc2d8ec3b7e233f8c9e153b6d72a867a3c",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,7 @@
     "Deliberate difference from the mockup: the lead picture uses the existing news lead shape (16:10), not the 2:1 drawn in the mockup, because Chris asked for newsletters to match the current news behaviour exactly. contracts/ui.md updated to say so.",
     "Fixed during review: feed pictures had no e-ink grayscale rule (only logos did); added a grayscale rule for newsletter lead and thumbnail pictures and collages in e-ink (converge then narrowed it to newsletter cards so news rows stay unchanged). Playwright test newsletter-featured.spec.ts checks the filter in every mode.",
     "Checks: pnpm gate snug passes (warnings are existing ones on the sign-in and sample screens, not this change); axe has no violations on the feed with pictures in all three modes at both widths; layout regression test checks every picture and collage cell stays inside its card.",
+    "Re-reviewed after merging main (PRs 76, 82, 83; spec 045 added text wrapping to FeedItem.css): feed in light, dark and e-ink at 390 and 1280 px still matches. Fixed: in e-ink the 2 px gap between collage cells showed the hatched picture fill; the collage now shows the page in its gaps and each cell carries the fill while loading. Playwright regression check added in newsletter-featured.spec.ts.",
     "Not verified here: real newsletter pictures from dev (needs the worker to run against dev after merge, quickstart step 6 / T035)."
   ]
 }
