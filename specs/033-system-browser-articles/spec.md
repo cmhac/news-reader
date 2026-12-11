@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft (awaiting Chris's approval)
+**Status**: Approved by Chris, Dec 11, 2026
 
 **UI impact**: significant
 
@@ -33,10 +33,10 @@ Facts this spec builds on:
 
 ### Session 2026-12-11
 
-Q2 answered by the coordinator (UI-phase mandate, Chris, Dec 9, 2026). Q1 is left to Chris, who asked to see mockup options for the mobile newsletter view (issue #63): all three options are in the mockups (`design/README.md`).
+Q2 answered by the coordinator (UI-phase mandate, Chris, Dec 9, 2026). Q1 answered by Chris (Dec 11, 2026) after seeing mockup options A, B and C (`design/README.md`).
 
 - Q: Should the updated desktop app delete the old publisher storage left by the spec 029 article view? → A: Yes, delete it on first run (FR-015).
-- Q: Once back, forward, refresh and the address-style field are gone, what should the newsletter frame look like on phones? → A: Open, for Chris. Options: A (recommended) one top bar with Feed, a compact Mark unread and Share, no bottom bar; B a slim bottom bar holding only Mark unread and Share; C top bar with Feed and Share, Mark unread in the letter header beside the date (FR-013).
+- Q: Once back, forward, refresh and the address-style field are gone, what should the newsletter frame look like on phones? → A: Option A: one top bar with Feed, a compact Mark unread and Share, and no bottom bar (FR-013). Options B (slim bottom bar) and C (Mark unread in the letter header) were not chosen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -127,7 +127,7 @@ The reader opens a newsletter. It still shows in our own frame, but the frame no
 - **FR-010**: Our frame MUST be used only for newsletters. It MUST NOT show back-in-page, forward, refresh, a host or address-style field, a loading line for web pages, or "Open in browser".
 - **FR-011**: The newsletter frame MUST keep "Feed", "Mark unread" and Share, and keep the image-loading notice and letter header as today.
 - **FR-012**: The "Mark unread" control in the newsletter frame MUST be no taller than the newsletter title's line height, and MUST still meet the app's minimum touch target through its hit area.
-- **FR-013**: On phone widths, the newsletter frame MUST give the space freed by the removed controls to the newsletter (for example, by needing no bottom bar). [NEEDS CLARIFICATION: Chris to pick the phone layout of the newsletter frame from mockup options A, B and C (clarify Q1).]
+- **FR-013**: On phone widths, the newsletter frame MUST have one top bar holding Feed, Mark unread and Share, and no bottom bar, so the newsletter gets the bottom bar's space (clarify Q1, option A). Desktop keeps one toolbar with the same three controls.
 
 **Removing the custom article view**
 

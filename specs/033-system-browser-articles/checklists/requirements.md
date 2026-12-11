@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - Platform view names (Custom Tabs, Safari view, default browser) are named because they are the product decision itself (Chris's choice of option 1), not an implementation choice.
-- Clarify: Q2 (FR-015) answered by the coordinator; Q1 (FR-013, phone newsletter layout) stays open for Chris, with options A, B and C in the mockups.
+- Clarify: Q2 (FR-015) answered by the coordinator; Q1 (FR-013, phone newsletter layout) answered by Chris: option A.
