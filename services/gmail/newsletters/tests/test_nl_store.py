@@ -8,7 +8,7 @@ import httpx
 import pytest
 from gmail_fakes import NOW, OWNER, make_worker_settings
 from news_reader_contracts.generated.raw_item_schema import RawItem
-from news_reader_gmail_newsletters.store import GmailStorage
+from news_reader_gmail_newsletters.store import GmailStorage, SyncChange
 from news_reader_worker_core import ItemContext, StorageError, to_item
 
 SENDER_ROW = {
@@ -213,3 +213,103 @@ async def test_image_upload_failures_do_not_leak() -> None:
     with pytest.raises(StorageError) as raised:
         await s.store_image("i1", OWNER, 1, b"x", "image/png", None)
     assert "service-secret-value" not in str(raised.value)
+
+
+# --- spec 040: the Gmail sync queue ---------------------------------------------------------
+
+
+QUEUE_ROW = {
+    "item_id": "i1",
+    "message_id": "m1",
+    "add_label": True,
+    "want_read": None,
+    "queued_at": "2026-12-11T12:00:00.123456+00:00",
+    "attempts": 2,
+}
+
+
+async def test_accounts_carry_sync_and_label() -> None:
+    rec = Recorder(
+        {
+            ("GET", "/rest/v1/gmail_accounts"): httpx.Response(
+                200,
+                json=[
+                    {
+                        "owner_id": OWNER,
+                        "email": "me@example.com",
+                        "history_id": None,
+                        "last_sync_at": None,
+                        "needs_reconnect_since": None,
+                        "sync_enabled_at": "2026-12-11T12:00:00+00:00",
+                        "label_id": "Label_1",
+                    }
+                ],
+            )
+        }
+    )
+    [account] = await storage(rec).list_accounts()
+    assert (account.sync_enabled, account.label_id) == (True, "Label_1")
+    assert "sync_enabled_at,label_id" in rec.requests[0].url.params["select"]
+
+
+async def test_save_label_id() -> None:
+    rec = Recorder()
+    await storage(rec).save_label_id(OWNER, "Label_2")
+    assert rec.requests[-1].method == "PATCH"
+    assert rec.last_json() == {"label_id": "Label_2"}
+
+
+async def test_pending_changes_pages_in_queue_order() -> None:
+    rec = Recorder({("GET", "/rest/v1/gmail_sync_changes"): httpx.Response(200, json=[QUEUE_ROW])})
+    s = storage(rec)
+    [change] = await s.pending_changes(OWNER)
+    assert change == SyncChange("i1", "m1", True, None, QUEUE_ROW["queued_at"], 2)
+    first = rec.requests[0].url.params
+    assert (first["owner_id"], first["order"], first["limit"]) == (
+        f"eq.{OWNER}",
+        "queued_at.asc,item_id.asc",
+        "1000",
+    )
+    assert "or" not in first
+    await s.pending_changes(OWNER, change, limit=10)
+    second = rec.requests[1].url.params
+    when = '"2026-12-11T12:00:00.123456+00:00"'
+    assert second["or"] == f"(queued_at.gt.{when},and(queued_at.eq.{when},item_id.gt.i1))"
+
+
+async def test_finish_changes_deletes_only_unchanged_rows_in_chunks() -> None:
+    rec = Recorder()
+    done = [SyncChange(f"i{n}", f"m{n}", False, True, f"t{n}") for n in range(120)]
+    await storage(rec).finish_changes(OWNER, done)
+    assert [r.method for r in rec.requests] == ["DELETE"] * 3
+    params = rec.requests[0].url.params
+    assert params["owner_id"] == f"eq.{OWNER}"
+    assert params["or"].startswith('(and(item_id.eq.i0,queued_at.eq."t0"),')
+    assert params["or"].count("and(") == 50
+    await storage(rec).finish_changes(OWNER, [])
+    assert len(rec.requests) == 3
+
+
+async def test_count_attempt_bumps_then_drops_at_five() -> None:
+    rec = Recorder()
+    s = storage(rec)
+    assert await s.count_attempt(OWNER, SyncChange("i1", "m1", False, True, "t", 3)) is False
+    assert rec.requests[-1].method == "PATCH"
+    assert rec.last_json() == {"attempts": 4}
+    assert rec.requests[-1].url.params["queued_at"] == "eq.t"
+    assert await s.count_attempt(OWNER, SyncChange("i1", "m1", False, True, "t", 4)) is True
+    assert rec.requests[-1].method == "DELETE"
+    assert rec.requests[-1].url.params["item_id"] == "eq.i1"
+
+
+async def test_apply_read_states_calls_the_worker_function() -> None:
+    rec = Recorder(
+        {
+            ("POST", "/rest/v1/rpc/gmail_apply_read_states"): httpx.Response(
+                200, json=[{"read": 2, "unread": 1, "skipped": 3}]
+            )
+        }
+    )
+    assert await storage(rec).apply_read_states(OWNER, ["a", "b"], ["c"]) == (2, 1, 3)
+    assert rec.last_json() == {"p_owner": OWNER, "p_read": ["a", "b"], "p_unread": ["c"]}
+    assert await storage(Recorder()).apply_read_states(OWNER, [], []) == (0, 0, 0)

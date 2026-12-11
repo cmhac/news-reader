@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   connectGmail,
   disconnectGmail,
+  GMAIL_MODIFY,
+  GMAIL_READONLY,
   GMAIL_SCOPE,
   readConnection,
   readReturnError,
@@ -21,19 +23,19 @@ beforeEach(() => window.sessionStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
 describe('sign in with Google', () => {
-  it('asks for read-only Gmail, offline access and forced consent, and returns to this page', async () => {
+  it('asks for Gmail with labels and read state, offline access and forced consent, and returns to this page', async () => {
     const fake = fakeClient();
     expect(await signInWithGoogle(fake.client, 'https://app.example')).toBeNull();
     expect(fake.auth.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
       options: {
-        scopes: 'https://www.googleapis.com/auth/gmail.readonly',
-        queryParams: { access_type: 'offline', prompt: 'consent' },
+        scopes: 'https://www.googleapis.com/auth/gmail.modify',
+        queryParams: { access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true' },
         redirectTo: 'https://app.example/sign-in',
       },
     });
-    expect(takeIntent()).toBe(true);
-    expect(takeIntent()).toBe(false);
+    expect(takeIntent()).toBe('connect');
+    expect(takeIntent()).toBeNull();
   });
 
   it('reports a start failure in words', async () => {
@@ -51,7 +53,40 @@ describe('connect Gmail later', () => {
     expect(await connectGmail(fake.client, 'https://a')).toBeNull();
     expect(fake.auth.linkIdentity).toHaveBeenCalledTimes(1);
     expect(fake.auth.signInWithOAuth).not.toHaveBeenCalled();
-    expect(takeIntent()).toBe(true);
+    expect(takeIntent()).toBe('connect');
+  });
+
+  it('turns on Gmail sync on the connected account in one trip (spec 040)', async () => {
+    const fake = fakeClient([{ provider: 'google' }]);
+    expect(await connectGmail(fake.client, 'https://a', 'chris@gmail.com')).toBeNull();
+    expect(fake.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: expect.objectContaining({
+        scopes: GMAIL_MODIFY,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+          include_granted_scopes: 'true',
+          login_hint: 'chris@gmail.com',
+        },
+      }),
+    });
+    expect(takeIntent()).toBe('sync');
+  });
+
+  it('turns on sync by linking when the reader has no Google identity', async () => {
+    const fake = fakeClient([{ provider: 'email' }]);
+    await connectGmail(fake.client, 'https://a', 'chris@gmail.com');
+    const [[args]] = fake.auth.linkIdentity.mock.calls as unknown as [
+      [{ options: { queryParams: Record<string, string> } }],
+    ];
+    expect(args.options.queryParams.login_hint).toBe('chris@gmail.com');
+    expect(takeIntent()).toBe('sync');
+  });
+
+  it('reads an unknown stored intent as a connection', () => {
+    window.sessionStorage.setItem('gmail-intent', '1');
+    expect(takeIntent()).toBe('connect');
   });
 
   it('asks for consent again when a Google identity exists', async () => {
@@ -78,7 +113,7 @@ describe('email link', () => {
       options: { emailRedirectTo: 'https://a/sign-in' },
     });
     expect(returnUrl('https://a')).toBe('https://a/sign-in');
-    expect(takeIntent()).toBe(false);
+    expect(takeIntent()).toBeNull();
   });
 
   it.each([
@@ -124,7 +159,10 @@ describe('readConnection', () => {
       email: 'a@gmail.com',
       connectedAt: 't',
       needsReconnectSince: null,
+      syncEnabled: false,
     });
+    fake.setRow({ email: 'a@gmail.com', connected_at: 't', sync_enabled_at: 's' });
+    expect((await readConnection(fake.client))?.syncEnabled).toBe(true);
     fake.setRow({ email: 'a@gmail.com', connected_at: 't', needs_reconnect_since: 'x' });
     expect((await readConnection(fake.client))?.needsReconnectSince).toBe('x');
     fake.setRow({ email: 'a@gmail.com', connected_at: 't' });
@@ -136,12 +174,29 @@ describe('saveConnection', () => {
   it('saves the token once with the Google address and scope, then reports connected', async () => {
     const fake = fakeClient();
     const outcome = await saveConnection(fake.client, googleSession(), granted());
-    expect(outcome).toEqual({ kind: 'connected', email: 'chris@gmail.com' });
+    expect(outcome).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: true });
     expect(fake.rpc).toHaveBeenCalledTimes(1);
     expect(fake.rpc).toHaveBeenCalledWith('connect_gmail', {
       token: REFRESH,
       gmail_email: 'chris@gmail.com',
       token_scopes: [GMAIL_SCOPE],
+    });
+  });
+
+  it('keeps a read-only grant connected without sync, passing every Gmail scope granted', async () => {
+    const fake = fakeClient();
+    const readOnly = await saveConnection(fake.client, googleSession(), granted(GMAIL_READONLY));
+    expect(readOnly).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: false });
+    const both = await saveConnection(
+      fake.client,
+      googleSession(),
+      granted(`${GMAIL_READONLY} ${GMAIL_MODIFY}`),
+    );
+    expect(both).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: true });
+    expect(fake.rpc).toHaveBeenLastCalledWith('connect_gmail', {
+      token: REFRESH,
+      gmail_email: 'chris@gmail.com',
+      token_scopes: [GMAIL_READONLY, GMAIL_MODIFY],
     });
   });
 

@@ -15,7 +15,8 @@ from pydantic import ValidationError
 
 from .build import body_html, build_raw
 from .detect import detect
-from .gmail import GmailRequestError, HistoryExpired
+from .gmail import GmailRequestError, HistoryChanges, HistoryExpired
+from .gmail_sync import LabelMail
 from .message import MessageParseError, ParsedMessage, parse_message
 from .pacing import PacingDeadline
 from .settings import GmailSettings
@@ -34,11 +35,12 @@ class MailSource(Protocol):
     async def profile(self) -> dict[str, str]: ...
     async def list_messages(self, query: str) -> list[str]: ...
     async def list_history(self, start_history_id: str) -> tuple[list[str], str]: ...
+    async def list_changes(self, start_history_id: str) -> HistoryChanges: ...
     async def get_message(self, message_id: str) -> dict[str, object] | None: ...
     async def get_attachment(self, message_id: str, attachment_id: str) -> bytes: ...
 
 
-class MailClient(MailSource, Protocol):
+class MailClient(MailSource, LabelMail, Protocol):
     @property
     def units_spent(self) -> int: ...
     @property
@@ -55,6 +57,8 @@ class ReaderStats:
     images_skipped: int = 0
     skipped_errors: int = 0  # messages or images Gmail refused, skipped for good
     capped: bool = False
+    from_gmail: int = 0  # read changes made in Gmail and applied in the app (spec 040)
+    from_gmail_skipped: int = 0  # Gmail read changes left alone: app change pending, or not stored
     senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
 
 
@@ -221,16 +225,22 @@ async def sync_reader(
     try:
         latest = (await mail.profile())["history_id"]  # read before listing, so nothing is missed
         steady: list[str] | None = None
+        changes: HistoryChanges | None = None
         floor = _watermark(position) or default_floor
         if position is not None and _watermark(position) is None:
             try:
-                found, newest = await mail.list_history(position)
+                if account.sync_enabled:
+                    changes = await mail.list_changes(position)
+                    found, newest = changes.added, changes.latest
+                else:
+                    found, newest = await mail.list_history(position)
             except HistoryExpired:
                 floor = (previous - SLACK) if previous else default_floor
             else:
                 if len(found) <= cap:
                     steady, latest = found, newest
                 else:
+                    changes = None  # a backlog run skips Gmail-side read changes (research R10)
                     floor = (previous - SLACK) if previous else default_floor
         start_floor = max(floor, default_floor)
         if steady is None:
@@ -263,6 +273,13 @@ async def sync_reader(
                 )
                 continue
             last_ms = received if received is not None else last_ms
+        if changes is not None and (changes.read or changes.unread):
+            # After storing, so a new message read in Gmail meanwhile is found (research R10).
+            read, unread, skipped = await storage.apply_read_states(
+                account.owner_id, changes.read, changes.unread
+            )
+            stats.from_gmail += read + unread
+            stats.from_gmail_skipped += skipped
     except Exception:
         if last_ms is not None:
             kept = _watermark(position)

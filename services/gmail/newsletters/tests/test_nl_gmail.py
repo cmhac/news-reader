@@ -406,3 +406,132 @@ async def test_a_wait_past_the_deadline_reraises_the_refusal() -> None:
     assert raised.value.detail is not None
     assert raised.value.detail.reason == "userRateLimitExceeded"
     assert len(calls) == 1 and clock.sleeps == []
+
+
+# --- spec 040: labels, the UNREAD flag and read changes from history ------------------------
+
+
+async def test_changes_ask_for_label_history_and_keep_the_last_unread_change() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if "pageToken" in request.url.params:
+            body = {
+                "history": [
+                    {"labelsAdded": [{"message": {"id": "r"}, "labelIds": ["UNREAD"]}]},
+                ],
+                "historyId": "9",
+            }
+            return httpx.Response(200, json=body)
+        body = {
+            "history": [
+                {"messagesAdded": [{"message": {"id": "new"}}]},
+                {"labelsRemoved": [{"message": {"id": "r"}, "labelIds": ["UNREAD"]}]},
+                {"labelsRemoved": [{"message": {"id": "u"}, "labelIds": ["UNREAD", "INBOX"]}]},
+                {"labelsAdded": [{"message": {"id": "s"}, "labelIds": ["STARRED"]}]},
+                {"labelsRemoved": [{"message": {"id": "x"}}]},
+            ],
+            "historyId": "8",
+            "nextPageToken": "n",
+        }
+        return httpx.Response(200, json=body)
+
+    changes = await client(handler).list_changes("1")
+    assert seen[0].url.params.get_list("historyTypes") == [
+        "messageAdded",
+        "labelAdded",
+        "labelRemoved",
+    ]
+    assert (changes.added, changes.read, changes.unread, changes.latest) == (
+        ["new"],
+        ["u"],
+        ["r"],
+        "9",
+    )
+
+
+async def test_labels_are_listed_and_created_visible() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.method == "POST":
+            return httpx.Response(200, json={"id": "Label_7", "name": "News reader"})
+        return httpx.Response(200, json={"labels": [{"id": "INBOX", "name": "INBOX"}, {"id": "X"}]})
+
+    c = client(handler)
+    assert await c.list_labels() == [{"id": "INBOX", "name": "INBOX"}, {"id": "X", "name": ""}]
+    assert await c.create_label("News reader") == "Label_7"
+    assert seen[1].url.path.endswith("/users/me/labels")
+    assert json.loads(seen[1].content) == {
+        "name": "News reader",
+        "labelListVisibility": "labelShow",
+        "messageListVisibility": "show",
+    }
+    nothing = client(lambda r: httpx.Response(200, json={}))
+    assert await nothing.list_labels() == []
+
+
+async def test_modify_and_batch_modify_send_only_label_changes() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path.endswith("/batchModify"):
+            return httpx.Response(204)
+        return httpx.Response(200, json={"id": "m1"})
+
+    c = client(handler)
+    assert await c.batch_modify(["m1", "m2"], ["L"], ["UNREAD"]) is None
+    await c.modify("m1", ["UNREAD"], [])
+    assert [(r.method, r.url.path.split("/users/me", 1)[1]) for r in seen] == [
+        ("POST", "/messages/batchModify"),
+        ("POST", "/messages/m1/modify"),
+    ]
+    assert json.loads(seen[0].content) == {
+        "ids": ["m1", "m2"],
+        "addLabelIds": ["L"],
+        "removeLabelIds": ["UNREAD"],
+    }
+    assert json.loads(seen[1].content) == {"addLabelIds": ["UNREAD"], "removeLabelIds": []}
+
+
+async def test_writes_are_charged_their_cost() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path.endswith("/labels"):
+            return httpx.Response(200, json={"id": "L"})
+        if request.url.path.endswith("/labels"):
+            return httpx.Response(200, json={"labels": []})
+        return httpx.Response(204)
+
+    c = paced(handler, TickClock())
+    await c.list_labels()
+    assert c.units_spent == 1
+    await c.create_label("News reader")
+    assert c.units_spent == 1 + 5
+    await c.modify("m", [], ["UNREAD"])
+    assert c.units_spent == 6 + 5
+    await c.batch_modify(["m"], [], ["UNREAD"])
+    assert c.units_spent == 11 + 50
+
+
+async def test_a_refused_modify_names_its_kind() -> None:
+    c = client(lambda r: httpx.Response(404, json=google_error_body(404, "notFound")))
+    with pytest.raises(GmailRequestError) as raised:
+        await c.modify("m", [], ["UNREAD"])
+    assert (raised.value.detail.kind, raised.value.status) == ("modify", 404)
+    with pytest.raises(GmailRequestError) as batch:
+        await c.batch_modify(["m"], [], ["UNREAD"])
+    assert batch.value.detail.kind == "batch_modify"
+
+
+async def test_a_rate_limited_write_waits_once_and_repeats() -> None:
+    clock = TickClock()
+    answers = [
+        httpx.Response(429, json=google_error_body(429, "rateLimitExceeded")),
+        httpx.Response(204),
+    ]
+    c = paced(lambda r: answers.pop(0), clock)
+    await c.batch_modify(["m"], [], ["UNREAD"])
+    assert clock.sleeps[-1] == 60

@@ -9,8 +9,18 @@ from collections.abc import Awaitable, Callable
 
 __all__ = ["COSTS", "WINDOW_SECONDS", "Pacer", "PacingDeadline"]
 
-# Google's published quota units per request (Gmail quota page, checked Dec 10, 2026).
-COSTS: dict[str, int] = {"profile": 1, "history": 2, "list": 5, "message": 60, "attachment": 20}
+# Google's published quota units per request (Gmail quota page, checked Dec 10 and 11, 2026).
+COSTS: dict[str, int] = {
+    "profile": 1,
+    "history": 2,
+    "list": 5,
+    "message": 60,
+    "attachment": 20,
+    "labels": 1,
+    "label_create": 5,
+    "modify": 5,
+    "batch_modify": 50,
+}
 WINDOW_SECONDS = 60.0
 
 

@@ -150,8 +150,23 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/gmail-account--empty-label-id.json",
+    "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/gmail-account--missing-email.json",
     "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/gmail-sync-change--missing-message-id.json",
+    "schema": "gmail-sync-change",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/gmail-sync-change--too-many-attempts.json",
+    "schema": "gmail-sync-change",
     "expect": "invalid"
   },
   {
@@ -732,6 +747,16 @@
   {
     "file": "valid/gmail-account--minimal.json",
     "schema": "gmail-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/gmail-sync-change--label.json",
+    "schema": "gmail-sync-change",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/gmail-sync-change--read.json",
+    "schema": "gmail-sync-change",
     "expect": "valid"
   },
   {

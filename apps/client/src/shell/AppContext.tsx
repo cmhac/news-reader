@@ -92,11 +92,14 @@ export function useDemoReader(): ConnectionState {
       email: 'reader@example.com',
       connectedAt: '2026-12-08T15:00:00Z',
       needsReconnectSince: null,
+      syncEnabled: false,
     },
     message,
     linkSent: false,
     signInWithGoogle: async () => note(),
     connect: note,
+    turnOnSync: note,
+    syncOutcome: null,
     disconnect: note,
     sendLink: async () => {
       note();

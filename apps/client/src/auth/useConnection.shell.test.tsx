@@ -44,7 +44,14 @@ vi.mock('../native/openOutside', () => ({
 }));
 
 import { AFTER_SIGN_IN } from '../shell/afterSignIn';
-import { CLOSE_GRACE_MS, NOT_COMPLETED, useConnection, WRONG_DEVICE } from './useConnection';
+import {
+  CLOSE_GRACE_MS,
+  NOT_COMPLETED,
+  SYNC_OFF,
+  SYNC_ON,
+  useConnection,
+  WRONG_DEVICE,
+} from './useConnection';
 
 const LINK = 'io.chrishacker.newsreader://sign-in';
 
@@ -195,5 +202,80 @@ describe('useConnection in the desktop shell (spec 028)', () => {
     const { hook } = setup();
     await act(async () => hook.result.current.connect());
     expect(window.sessionStorage.getItem(AFTER_SIGN_IN)).toBeNull();
+  });
+});
+
+describe('turning on Gmail sync (spec 040)', () => {
+  const READ_ONLY = { email: 'chris@gmail.com', connected_at: 't', needs_reconnect_since: null };
+  const scope = (granted: string) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ scope: granted }))),
+    );
+
+  async function connected(kind: 'phone' | 'browser' = 'browser') {
+    shell.kind = kind;
+    const ctx = setup();
+    ctx.fake.setRow(READ_ONLY);
+    await act(async () => ctx.fake.emit('INITIAL_SESSION', googleSession()));
+    await waitFor(() => expect(ctx.hook.result.current.connection?.email).toBe('chris@gmail.com'));
+    return ctx;
+  }
+
+  it('goes to Google on the connected account and comes back to this page', async () => {
+    window.history.replaceState({}, '', '/feed');
+    const { fake, hook } = await connected();
+    await act(async () => hook.result.current.turnOnSync?.());
+    expect(window.sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/feed');
+    expect(window.sessionStorage.getItem('gmail-intent')).toBe('sync');
+    expect(fake.auth.linkIdentity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          queryParams: expect.objectContaining({ login_hint: 'chris@gmail.com' }),
+        }),
+      }),
+    );
+  });
+
+  it('says Gmail is in step when the grant comes back with the wider permission', async () => {
+    scope('openid https://www.googleapis.com/auth/gmail.modify');
+    const { fake, hook } = await connected();
+    await act(async () => hook.result.current.turnOnSync?.());
+    await act(async () => fake.emit('SIGNED_IN', googleSession()));
+    await waitFor(() => expect(hook.result.current.syncOutcome).toBe('on'));
+    expect(hook.result.current.message).toBe(SYNC_ON);
+  });
+
+  it('says syncing was not turned on when the box was left unticked', async () => {
+    scope('openid https://www.googleapis.com/auth/gmail.readonly');
+    const { fake, hook } = await connected();
+    await act(async () => hook.result.current.turnOnSync?.());
+    await act(async () => fake.emit('SIGNED_IN', googleSession()));
+    await waitFor(() => expect(hook.result.current.syncOutcome).toBe('off'));
+    expect(hook.result.current.message).toBe(SYNC_OFF);
+  });
+
+  it('says syncing was not turned on when Google was declined', async () => {
+    shell.kind = 'browser';
+    window.sessionStorage.setItem('gmail-intent', 'sync');
+    window.history.replaceState({}, '', '/sign-in?error=access_denied');
+    const { hook } = setup();
+    await waitFor(() => expect(hook.result.current.syncOutcome).toBe('off'));
+    expect(hook.result.current.message).toBe(SYNC_OFF);
+  });
+
+  it('counts a closed browser on a phone as not turned on', async () => {
+    const { hook } = await connected('phone');
+    await act(async () => hook.result.current.turnOnSync?.());
+    act(() => hook.result.current.cancelGoogle?.());
+    expect(hook.result.current.syncOutcome).toBe('off');
+    expect(hook.result.current.message).toBe(SYNC_OFF);
+  });
+
+  it('does nothing without a connection', async () => {
+    shell.kind = 'browser';
+    const { fake, hook } = setup();
+    await act(async () => hook.result.current.turnOnSync?.());
+    expect(fake.auth.signInWithOAuth).not.toHaveBeenCalled();
   });
 });
