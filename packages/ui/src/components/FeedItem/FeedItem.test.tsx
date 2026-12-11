@@ -199,3 +199,95 @@ describe('FeedItem type colours, read state and logos (spec 038)', () => {
     expect(container.querySelector('.nr-logo')).toBeNull();
   });
 });
+
+describe('FeedItem newsletter pictures (spec 044)', () => {
+  const css = readFileSync(join(__dirname, 'FeedItem.css'), 'utf8');
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThanOrEqual(0);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  const pics = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ src: `https://cdn.example/${i}.jpg`, alt: '' }));
+  const loaded = (img: Element, width: number, height: number) => {
+    Object.defineProperty(img, 'naturalWidth', { value: width, configurable: true });
+    Object.defineProperty(img, 'naturalHeight', { value: height, configurable: true });
+    fireEvent.load(img);
+  };
+
+  it('shows one picture as the lead or as the thumbnail', () => {
+    const { container, rerender } = render(
+      <FeedItem {...newsletter} images={pics(1)} variant="lead" onOpen={() => {}} />,
+    );
+    const lead = container.querySelector('img.nr-feed-item__lead-image');
+    expect(lead).toHaveAttribute('src', 'https://cdn.example/0.jpg');
+    expect(lead).toHaveAttribute('alt', '');
+    expect(lead).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(lead).toHaveAttribute('loading', 'lazy');
+    expect(container.querySelector('.nr-feed-item--lead')).not.toBeNull();
+    rerender(<FeedItem {...newsletter} images={pics(1)} variant="compact" onOpen={() => {}} />);
+    expect(container.querySelector('img.nr-feed-item__thumb')).not.toBeNull();
+    expect(container.querySelector('.nr-feed-item--lead')).toBeNull();
+  });
+
+  it('draws no picture area without pictures, even when asked for a lead', () => {
+    const { container } = render(
+      <FeedItem {...newsletter} images={[]} variant="lead" onOpen={() => {}} />,
+    );
+    expect(container.querySelector('.nr-feed-item--lead')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('makes a collage of 2 or 3 tied pictures, in lead and thumbnail', () => {
+    for (const variant of ['lead', 'compact'] as const) {
+      const { container, unmount } = render(
+        <FeedItem {...newsletter} images={pics(4)} variant={variant} onOpen={() => {}} />,
+      );
+      const collage = container.querySelector('.nr-feed-item__collage');
+      expect(collage).toHaveAttribute('data-count', '3');
+      expect(collage?.querySelectorAll('img.nr-feed-item__cell')).toHaveLength(3);
+      unmount();
+    }
+    const { container } = render(
+      <FeedItem {...newsletter} images={pics(2)} variant="compact" onOpen={() => {}} />,
+    );
+    expect(container.querySelector('.nr-feed-item__collage')).toHaveAttribute('data-count', '2');
+  });
+
+  it('drops a picture that fails or loads too small; one left is a normal picture', () => {
+    const { container } = render(
+      <FeedItem {...newsletter} images={pics(3)} variant="compact" onOpen={() => {}} />,
+    );
+    const cells = container.querySelectorAll('img.nr-feed-item__cell');
+    fireEvent.error(cells[0]!);
+    expect(container.querySelector('.nr-feed-item__collage')).toHaveAttribute('data-count', '2');
+    loaded(container.querySelectorAll('img.nr-feed-item__cell')[0]!, 600, 300); // big enough: kept
+    expect(container.querySelectorAll('img.nr-feed-item__cell')).toHaveLength(2);
+    loaded(container.querySelectorAll('img.nr-feed-item__cell')[0]!, 120, 60);
+    expect(container.querySelector('.nr-feed-item__collage')).toBeNull();
+    const last = container.querySelector('img.nr-feed-item__thumb');
+    expect(last).toHaveAttribute('src', 'https://cdn.example/2.jpg');
+    loaded(last!, 300, 100);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('turns collages gray when read and in e-ink (FR-013)', () => {
+    const { container } = render(
+      <FeedItem {...newsletter} read images={pics(2)} variant="compact" onOpen={() => {}} />,
+    );
+    // the collage carries the thumbnail class, so the read rule's filter covers every cell
+    expect(container.querySelector('.nr-feed-item__collage')).toHaveClass('nr-feed-item__thumb');
+    expect(
+      rule(
+        ":root[data-mode='eink'] .nr-feed-item__lead-image,\n:root[data-mode='eink'] .nr-feed-item__thumb",
+      ),
+    ).toContain('grayscale(1)');
+  });
+
+  it('ignores pictures on other kinds of items', () => {
+    const { container } = render(
+      <FeedItem {...bluesky} images={pics(1)} variant="lead" onOpen={() => {}} />,
+    );
+    expect(container.querySelector('img')).toBeNull();
+  });
+});

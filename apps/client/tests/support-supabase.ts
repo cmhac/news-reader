@@ -128,6 +128,9 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       if (state.feedStatus) return json(state.feedStatus, { message: 'stub failure' });
       return feedRoute(route, url, state, json);
     }
+    if (url.pathname.startsWith('/storage/v1/object/sign/newsletter-images')) {
+      return pictureRoute(route, url, json);
+    }
     if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
       return sendersRoute(route, url, state, json);
     }
@@ -152,6 +155,34 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     });
   });
   return { rows: state };
+}
+
+const STUB_PICTURE =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#8a9bb0"/></svg>';
+
+/** Signed addresses for stored newsletter pictures (spec 044), and the pictures they point at. */
+async function pictureRoute(
+  route: Route,
+  url: URL,
+  json: (status: number, body: unknown) => Promise<void>,
+) {
+  const request = route.request();
+  if (request.method() === 'POST') {
+    const { paths } = request.postDataJSON() as { paths: string[] };
+    return json(
+      200,
+      paths.map((path) => ({
+        path,
+        signedURL: `/object/sign/newsletter-images/${path}?token=stub`,
+        error: null,
+      })),
+    );
+  }
+  return route.fulfill({
+    status: 200,
+    headers: { ...CORS, 'content-type': 'image/svg+xml' },
+    body: url.searchParams.get('token') === 'stub' ? STUB_PICTURE : '',
+  });
 }
 
 const FEED_PATHS = [
@@ -207,7 +238,17 @@ async function feedRoute(
       });
     }
     const limit = Number(url.searchParams.get('limit') ?? found.length);
-    return json(200, found.slice(0, limit));
+    // Like the view (spec 044): featured pictures only while the sender always loads images.
+    const loads = new Set(
+      (state.senders ?? []).filter((s) => s.always_load_remote_images).map((s) => s.id),
+    );
+    return json(
+      200,
+      found.slice(0, limit).map((r) => ({
+        ...r,
+        featured_images: r.sender_id && loads.has(r.sender_id) ? (r.featured_images ?? null) : null,
+      })),
+    );
   }
   if (url.pathname === '/rest/v1/reader_item_state') {
     const id =

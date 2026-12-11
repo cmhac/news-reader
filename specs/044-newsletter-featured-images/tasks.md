@@ -52,8 +52,8 @@ description: "Task list for spec 044, newsletter featured images in the feed"
 - [X] T010 [P] [US1] Store tests in `services/gmail/newsletters/tests/test_nl_store.py`: `Sender` carries `always_load_remote_images`; `store_image` sends width/height when known; `save_featured` writes rows (url or image_id) and sets `featured_checked_at` even when there are none
 - [X] T011 [US1] Sync tests in `services/gmail/newsletters/tests/test_nl_sync.py`: letter from an always-load sender → choice saved; attachment sizes recorded for every approved sender
 - [X] T011a [P] [US1] SC-001 fixture set in `services/gmail/newsletters/tests/fixtures/featured/` (at least 20 synthetic newsletter-style letters with labelled expected main picture, built from public layout patterns, no real mail) and a test in `test_nl_featured.py` asserting ≥ 85% match and zero pixel/icon/banner picks
-- [ ] T012 [P] [US1] UI tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: newsletter with `images` (1) renders the lead picture when `variant: 'lead'` and the thumbnail otherwise; `alt=""`, no-referrer, lazy; error drops the picture and the picture area
-- [ ] T013 [P] [US1] Model and data tests: `apps/client/src/feed/model.test.ts` (newsletter with featured_images → images and lead when first), `apps/client/src/data/feedApi.test.ts` (one createSignedUrls call per page for storage_path entries, remote urls untouched, failure leaves those pictures out)
+- [X] T012 [P] [US1] UI tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: newsletter with `images` (1) renders the lead picture when `variant: 'lead'` and the thumbnail otherwise; `alt=""`, no-referrer, lazy; error drops the picture and the picture area
+- [X] T013 [P] [US1] Model and data tests: `apps/client/src/feed/model.test.ts` (newsletter with featured_images → images and lead when first), `apps/client/src/data/feedApi.test.ts` (one createSignedUrls call per page for storage_path entries, remote urls untouched, failure leaves those pictures out)
 
 ### Implementation
 
@@ -62,9 +62,9 @@ description: "Task list for spec 044, newsletter featured images in the feed"
 - [X] T016 [P] [US1] `services/gmail/newsletters/src/news_reader_gmail_newsletters/measure.py`: `RemoteMeasurer` with the limits of research R4 (T009 passes)
 - [X] T017 [US1] `services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py`: sender flag, data-model.md `newsletter_images.width`/`.height` on `store_image`, `save_featured(item_id, owner_id, chosen)` writing data-model.md `newsletter_featured_images.*` rows and data-model.md `newsletter_bodies.featured_checked_at` (T010 passes)
 - [X] T018 [US1] `services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py` and `runner.py`: measure attachments while storing; for always-load senders build candidates, measure remote ones, choose and save; one measurer per run (T011 passes)
-- [ ] T019 [US1] `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css`: `images` on `FeedItemModel`, lead and thumbnail for newsletters, picture drop on error or small load (T012 passes)
-- [ ] T020 [US1] `apps/client/src/feed/model.ts` and `apps/client/src/data/feedApi.ts`: map featured_images, signed URLs for stored pictures, lead when first (T013 passes)
-- [ ] T021 [US1] Demo data in `apps/client/src/data/demoData.ts` (and `demoApi.ts` if needed): first item a newsletter with one inline-SVG picture; later letters with 2 and 3 tied pictures; one read; one without pictures
+- [X] T019 [US1] `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css`: `images` on `FeedItemModel`, lead and thumbnail for newsletters, picture drop on error or small load (T012 passes)
+- [X] T020 [US1] `apps/client/src/feed/model.ts` and `apps/client/src/data/feedApi.ts`: map featured_images, signed URLs for stored pictures, lead when first (T013 passes)
+- [X] T021 [US1] Demo data in `apps/client/src/data/demoData.ts` (and `demoApi.ts` if needed): first item a newsletter with one inline-SVG picture; later letters with 2 and 3 tied pictures; one read; one without pictures
 
 **Checkpoint**: US1 works end to end against fakes and in the demo feed.
 
@@ -77,27 +77,27 @@ description: "Task list for spec 044, newsletter featured images in the feed"
 - [X] T022 [US3] Tests first in `services/gmail/newsletters/tests/test_nl_sync.py`: a sender not set to always load → no measurer call and no featured_checked_at; catch-up picks newest-first unchecked letters within 30 days, ≤ 20 per reader, marks each checked, skips when out of time
 - [X] T023 [US3] Store test: `featured_backlog(owner_id, since, limit)` calls the RPC and returns (item_id, html); attachments for those items are read with their sizes, in `services/gmail/newsletters/tests/test_nl_store.py`
 - [X] T024 [US3] Implement `featured_backlog` and attachment lookup in `store.py`, and the catch-up step at the end of `sync_reader` in `sync.py` (T022, T023 pass)
-- [ ] T025 [US3] Client test then code: the feed shows no picture when `featured_images` is null and makes no picture request (`apps/client/src/feed/model.test.ts`); Playwright regression in `apps/client/tests/ui/newsletter-featured.spec.ts` that switching the sender setting off in the demo backend removes the pictures on the next feed load (demo `featured_images` follows the sender flag in `apps/client/src/data/demoApi.ts`)
+- [X] T025 [US3] Client test then code: the feed shows no picture when `featured_images` is null and makes no picture request (`apps/client/src/feed/model.test.ts`); Playwright regression in `apps/client/tests/ui/newsletter-featured.spec.ts` that switching the sender setting off in the demo backend removes the pictures on the next feed load (demo `featured_images` follows the sender flag in `apps/client/src/data/demoApi.ts`)
 
 ---
 
 ## Phase 5: User Story 2 - Collage when several pictures tie (P2)
 
-- [ ] T026 [P] [US2] Tests first: `test_nl_featured.py` (4 tied 800×600 → first 3 in reading order; 2 tied; same URL twice counts once) and `FeedItem.test.tsx` (2 → two columns, 3 → one large plus two small, in lead and thumbnail; one failing picture of 3 leaves 2; of 2 leaves 1 as a normal picture)
-- [ ] T027 [US2] Collage grid CSS and markup in `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css` per contracts/ui.md (T026 passes)
+- [X] T026 [P] [US2] Tests first: `test_nl_featured.py` (4 tied 800×600 → first 3 in reading order; 2 tied; same URL twice counts once) and `FeedItem.test.tsx` (2 → two columns, 3 → one large plus two small, in lead and thumbnail; one failing picture of 3 leaves 2; of 2 leaves 1 as a normal picture)
+- [X] T027 [US2] Collage grid CSS and markup in `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css` per contracts/ui.md (T026 passes)
 
 ---
 
 ## Phase 6: User Story 4 - Read, dark and e-ink styling (P2)
 
-- [ ] T028 [US4] Tests first: `FeedItem.test.tsx` read newsletter pictures get the grayscale class path; Playwright `apps/client/tests/ui/newsletter-featured.spec.ts` lead + collages in light, dark and e-ink at phone and desktop widths with axe, and a layout regression check (no overflow of the collage cells)
-- [ ] T029 [US4] Make the existing `data-read` and e-ink grayscale rules cover collage cells in `FeedItem.css` (T028 passes); `pnpm gate snug` passes
+- [X] T028 [US4] Tests first: `FeedItem.test.tsx` read newsletter pictures get the grayscale class path; Playwright `apps/client/tests/ui/newsletter-featured.spec.ts` lead + collages in light, dark and e-ink at phone and desktop widths with axe, and a layout regression check (no overflow of the collage cells)
+- [X] T029 [US4] Make the existing `data-read` and e-ink grayscale rules cover collage cells in `FeedItem.css` (T028 passes); `pnpm gate snug` passes
 
 ---
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T030 Visual QA (visual-qa skill) in light, dark and e-ink against the approved mockups; fix findings with regression tests; `pnpm gate qa-report --write` and fill `specs/044-newsletter-featured-images/visual-qa/report.json`
+- [X] T030 Visual QA (visual-qa skill) in light, dark and e-ink against the approved mockups; fix findings with regression tests; `pnpm gate qa-report --write` and fill `specs/044-newsletter-featured-images/visual-qa/report.json`
 - [ ] T031 Update `specs/044-newsletter-featured-images/README.md` status and earlier READMEs if needed (038's feed card description)
 - [ ] T032 Run `/speckit-converge` and implement every convergence task, BEFORE pushing (Chris's rule, Dec 11)
 - [ ] T033 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` locally; then push, `pnpm record:ui`, publish the recording artifact, comment it on PR 79, `pnpm record:link`
