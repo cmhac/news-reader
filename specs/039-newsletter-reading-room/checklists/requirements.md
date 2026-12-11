@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- One marker (FR-013, wide layout and issue #60) goes to `/speckit-clarify`.
+- FR-013 marker resolved by clarify (Chris: images button everywhere).
 - File paths appear only in Assumptions (ownership), as in earlier specs; pixel sizes are design facts from the approved mockup, not implementation.

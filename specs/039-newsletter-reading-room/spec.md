@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 11, 2026, under Chris's UI-phase mandate; option A and Q1 chosen by Chris)
 
 **UI impact**: significant
 
@@ -27,6 +27,13 @@ Facts this spec builds on:
 4. Chris saw three options on Dec 11, 2026 (https://claude.ai/artifact/43WqkNHzVjE8RzR14boWF9) and chose A, "one slim bar". B (everything scrolls away, bar hides while reading) and C (one bottom bar) were not chosen.
 5. The "phone layout" is the narrow layout the app already uses below its wide breakpoint: the Android and iOS apps, and the web app in a narrow window. Desktop apps and wide windows use the wide layout (newsletter beside the feed).
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which layout should newsletters use on phones? → A: Option A, one slim bar (Chris, before specify).
+- Q: Does the wide layout also replace the remote-images line with the images button and menu, or keep the line? → A: Yes, everywhere: the wide layout keeps its header, margins and toolbar, but the images line becomes the same images button and menu in its toolbar (Chris).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a newsletter with almost the whole screen (Priority: P1)
@@ -44,7 +51,7 @@ On a phone, the reader taps a newsletter in the feed. One slim bar sits at the t
 3. **Given** a sender name too long for the bar, **When** the newsletter opens, **Then** the name is cut with an ellipsis on one line and the bar keeps its height and all its buttons.
 4. **Given** the phone layout, **When** the newsletter shows, **Then** our side margins around the newsletter are 12 px, not 20 px.
 5. **Given** the reader taps the back button, **When** the feed shows, **Then** it behaves exactly as Feed does today (same place in the list, item read).
-6. **Given** the wide layout (desktop app or wide window), **When** a newsletter opens beside the feed, **Then** it looks and works as it does before this feature, except for what User Story 2 changes there, if anything (see clarifications).
+6. **Given** the wide layout (desktop app or wide window), **When** a newsletter opens beside the feed, **Then** its header, margins and toolbar stay as before this feature; only the images line is replaced by the images button and menu (User Story 2).
 
 ---
 
@@ -54,11 +61,11 @@ The reader opens a newsletter whose images are hidden. Instead of a block of tex
 
 **Why this priority**: Issue #60, and the largest single piece of furniture today.
 
-**Independent Test**: Open a newsletter in each image state (hidden, loaded once, always) in the phone layout; check that no images line appears above the letter, the button's icon and label match the state, and each menu choice does what the old line's button did.
+**Independent Test**: Open a newsletter in each image state (hidden, loaded once, always) in the phone and wide layouts; check that no images line appears above the letter, the button's icon and label match the state, and each menu choice does what the old line's button did.
 
 **Acceptance Scenarios**:
 
-1. **Given** a newsletter with hidden images, **When** it opens in the phone layout, **Then** no images line shows above it, and the images button shows the hidden state (image-off icon and a dot) with an accessible name saying images are hidden.
+1. **Given** a newsletter with hidden images, **When** it opens in either layout, **Then** no images line shows above it, and the images button shows the hidden state (image-off icon and a dot) with an accessible name saying images are hidden.
 2. **Given** the hidden state, **When** the reader taps the images button, **Then** a menu opens next to it with "Remote images and trackers are hidden until you load them.", "Load images" and "Always for this sender".
 3. **Given** the menu, **When** the reader picks Load images, **Then** images load for this newsletter only, the menu closes, and the button shows the loaded state; the menu then offers "Always for this sender".
 4. **Given** the menu, **When** the reader picks Always for this sender, **Then** images load and the sender is saved as always, as today; the button shows the always state and its menu offers Stop with "Images always load from <sender>."
@@ -102,14 +109,14 @@ The slim bar, the images button and its menu use the Kinds design system in all 
 - **FR-003**: In the phone layout, the date and the subject MUST be the first thing in the newsletter's scrolling area and scroll with the newsletter; the sender MUST NOT be repeated there.
 - **FR-004**: In the phone layout, nothing other than the bar (FR-001) and any error or status message (FR-010) may stay fixed above or below the newsletter.
 - **FR-005**: In the phone layout, our side margins around the newsletter content MUST be 12 px (today 20 px).
-- **FR-006**: In the phone layout, the remote-images line (all of its states) MUST NOT show; its choices move to the images button and its menu (FR-007, FR-008).
+- **FR-006**: In both layouts, the remote-images line (all of its states) MUST NOT show; its choices move to the images button and its menu (FR-007, FR-008).
 - **FR-007**: The images button MUST show one of three states: hidden (image-off icon with a small dot), loaded for this newsletter (image icon), and always for this sender (image icon). Its accessible name MUST state the state, for example "Images hidden" or "Images always load from <sender>".
 - **FR-008**: Activating the images button MUST open a small menu anchored to it, offering exactly today's choices for that state: hidden → the hidden-images sentence, "Load images", "Always for this sender"; loaded → "Images loaded for this newsletter.", "Always for this sender"; always → "Images always load from <sender>.", "Stop". Each choice MUST do what the matching button does today (spec 025), including saving the sender's setting and the error message when saving fails.
 - **FR-009**: The menu MUST close after a choice, on Escape, on a tap or click outside it, and when the newsletter scrolls; focus MUST return to the images button when it closes by keyboard. It MUST be reachable and usable by keyboard and screen reader.
 - **FR-010**: Error and status messages the view shows today (image setting not saved, link could not be opened, link copied) MUST still show, and MUST NOT push the bar off screen.
 - **FR-011**: In the phone apps, tapping an "Image hidden" box inside the newsletter MUST open the images menu. Where the app cannot see taps inside the newsletter (the web app in a narrow window), the boxes stay as they are and the images button is the way in.
 - **FR-012**: The page MUST keep exactly one top-level heading for the newsletter view in the phone layout that names the subject, as today.
-- **FR-013**: The wide layout MUST keep its current bar, header and margins; [NEEDS CLARIFICATION: does the wide layout also replace the remote-images line with the images button and menu (issue #60 applies everywhere), or keep the line as it is?]
+- **FR-013**: The wide layout MUST keep its current toolbar (Feed, Mark unread, Share), header and margins, and MUST add the images button (FR-007, FR-008) to its toolbar, before Mark unread, in place of the images line.
 - **FR-014**: The bar, button and menu MUST use existing Kinds design tokens and components in light, dark and e-ink modes; no token may be added or changed by this feature.
 - **FR-015**: Behaviour that is not about layout MUST stay as it is: images stay hidden until the reader approves them; scripts never run in the newsletter; links open as spec 033 decided; Mark unread and Share work as today.
 
@@ -124,7 +131,7 @@ The slim bar, the images button and its menu use the Kinds design system in all 
 - **SC-001**: On a 390 × 844 phone screen, once the reader scrolls into the newsletter, at least 90% of the screen height shows the newsletter (today about 70%).
 - **SC-002**: On the same screen, the newsletter's own content starts within the first 170 px from the top when it opens (today about 250 px).
 - **SC-003**: Every image choice available today is reachable in at most two taps from the open newsletter, in every image state.
-- **SC-004**: Snug reports no layout errors and axe reports no violations for the newsletter view and its open menu in light, dark and e-ink, at 320 px and 390 px widths.
+- **SC-004**: Snug reports no layout errors and axe reports no violations for the newsletter view and its open menu in light, dark and e-ink, at 320 px and 390 px widths and at desktop width.
 - **SC-005**: The built screens match the approved option A mockups in all three modes in the visual QA review.
 
 ## Assumptions
