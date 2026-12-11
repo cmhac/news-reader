@@ -35,7 +35,8 @@ describe('useFeed', () => {
     expect(result.current.status).toBe('loading');
     await ready(result);
     expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
-    expect(result.current.items[0]?.model.variant).toBe('lead');
+    // The pinned group sits above, so no dated card is the lead (spec 043 with spec 044).
+    expect(result.current.items.every((i) => i.model.variant === 'compact')).toBe(true);
     expect(result.current.hasMore).toBe(true);
     expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.updatedAt).toEqual(NOW);
@@ -266,6 +267,19 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     const pinned = new Set(ids(result.current.pinned));
     expect(result.current.items.some((i) => pinned.has(i.id))).toBe(false);
     expect(result.current.find('demo-letter-8')?.id).toBe('demo-letter-8');
+  });
+
+  it('makes the card at the top the lead: the first pinned letter, or the first dated item', async () => {
+    const api = demoFeedApi(NOW);
+    const sender = setup(api, { kind: 'sender', id: 'demo-sender-2' });
+    await ready(sender.result);
+    expect(sender.result.current.pinned[0]?.model.variant).toBe('lead');
+    expect(sender.result.current.pinned.slice(1).every((i) => i.model.variant === 'compact')).toBe(
+      true,
+    );
+    const outlet = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(outlet.result);
+    expect(outlet.result.current.items[0]?.model.variant).toBe('lead');
   });
 
   it('pins in a sender’s view and not in an outlet’s', async () => {

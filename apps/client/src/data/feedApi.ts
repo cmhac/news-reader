@@ -235,7 +235,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           item_hidden: false,
         };
         if (filter.kind === 'sender') only.sender_id = filter.id;
-        return check(
+        const rows = check(
           await client
             .from('feed_items')
             .select('*')
@@ -244,6 +244,8 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
             .order('id', { ascending: false })
             .limit(PINNED_LIMIT),
         ) as FeedEntry[];
+        // Pinned letters show their featured pictures too (spec 044), stored ones signed.
+        return signPictures(client, rows);
       }),
     setHidden: (id, hidden) =>
       run(async () => {

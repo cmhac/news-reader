@@ -363,15 +363,18 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     }
   }, [api, undo, applyRead, loadCounts, failed]);
 
+  // The card at the very top of the feed is the lead (spec 044): the first pinned newsletter
+  // when the pinned group shows, otherwise the first dated item (spec 043).
+  const leadPinned = pinnedEntries.length > 0;
   const items = useMemo(() => {
     const at = now();
-    return entries.map((entry, index) => toView(entry, at, index === 0));
+    return entries.map((entry, index) => toView(entry, at, !leadPinned && index === 0));
     // The clock is read when the list changes, not on every render.
-  }, [entries]);
+  }, [entries, leadPinned]);
 
   const pinned = useMemo(() => {
     const at = now();
-    return pinnedEntries.map((entry) => toView(entry, at));
+    return pinnedEntries.map((entry, index) => toView(entry, at, index === 0));
   }, [pinnedEntries]);
 
   const unread = useMemo(() => {

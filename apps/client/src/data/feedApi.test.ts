@@ -214,6 +214,17 @@ describe('supabaseFeedApi', () => {
     expect(calls).toHaveLength(before);
   });
 
+  it('signs the stored featured pictures of pinned letters too', async () => {
+    const stored = { url: null, storage_path: 'me/p/1', width: 600, height: 300 };
+    const { client, calls } = fakeClient([
+      { data: [{ ...entry('p1'), featured_images: [stored] }] },
+      { data: [{ path: 'me/p/1', signedUrl: 'https://s.test/p1', error: null }] },
+    ]);
+    const [pinned] = await supabaseFeedApi(client).pinned({ kind: 'all' });
+    expect(calls.filter((c) => c[0] === 'sign')).toHaveLength(1);
+    expect(pinned!.featured_images).toEqual([{ ...stored, url: 'https://s.test/p1' }]);
+  });
+
   it('hides with the reader as owner and unhides by deleting', async () => {
     const { client, calls } = fakeClient([{}, {}]);
     const api = supabaseFeedApi(client);

@@ -43,7 +43,10 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await stubSupabase(page, { session: true, theme: mode });
-      const cards = await letters(page);
+      const all = await letters(page);
+      // Spec 043 pins unread letters above, so the read issue 6 moves below issue 8: look up by title.
+      const issue = (n: number) => all.filter({ hasText: `Sample newsletter issue ${n}` });
+      const cards = { nth: (n: number) => issue([2, 4, 6, 8][n]!) };
       const lead = cards.nth(0);
       await expect(lead).toHaveClass(/nr-feed-item--lead/);
       const leadPicture = lead.locator('img.nr-feed-item__lead-image');

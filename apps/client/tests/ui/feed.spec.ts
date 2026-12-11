@@ -110,7 +110,11 @@ test('e-ink sample images let the hatched image fill show (no flat grey block)',
 }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=eink');
-  const image = page.locator('.nr-feed-item__lead-image, .nr-feed-item__thumb').first();
+  // News sample images (pinned newsletters above carry opaque featured pictures, spec 043/044).
+  const image = page
+    .locator("article[data-kind='article']")
+    .locator('.nr-feed-item__lead-image, .nr-feed-item__thumb')
+    .first();
   await expect(image).toBeVisible();
   const look = await image.evaluate(async (node) => {
     const img = node as HTMLImageElement;
