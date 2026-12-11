@@ -1,5 +1,5 @@
 {
-  "hash": "9819f934ab21e8ca4c09d5f986a8ef27b992ae345c77e2bc12e6c6d2b3027845",
+  "hash": "f3a3784b7d51643051bae3ea0958f599da318b7a7158937e8611a61ed642be87",
   "commit": "85feece64df57048438a28ddf1480df9cd8f5e8c",
   "modes": [
     "light",
@@ -12,6 +12,7 @@
     "Fixed copy: the sample newsletter (demoData.ts) and the design-system stand-in said links open in a new tab or in the same frame; they now say links open in your browser.",
     "pnpm gate snug: 0 errors. Warnings are all pre-existing kinds unrelated to this change: aspect-ratio on feed thumbnails (Snug notes object-fit cover crops them, not distorted) and duplicate 'Check your email' headings on the /__ui/sign-in snapshot page, which shows three sign-in states side by side.",
     "Feed: unchanged visually; the desktop aside now reads 'Newsletters open here. News opens at the publisher in your browser.' The item menu says 'Open' in the shells and 'Open in new tab' on the web.",
-    "Could not verify here: the real Custom Tab and SFSafariViewController toolbar tint (native views, not visible to Playwright; the simulated-phone test checks the colour passed, and the Android CI smoke checks a browser activity opens), Google sign-in inside them, and newsletter link taps on a real phone. These are in quickstart.md for a device build."
+    "Could not verify here: the real Custom Tab and SFSafariViewController toolbar tint (native views, not visible to Playwright; the simulated-phone test checks the colour passed, and the Android CI smoke checks a browser activity opens), Google sign-in inside them, and newsletter link taps on a real phone. These are in quickstart.md for a device build.",
+    "Follow-up 1b2f71a (after 601444b): only apps/client/src/pages/Feed.test.tsx changed, to wait for the feed's focus listener before firing focus (a CI flake). No screen changed; re-recorded and compared with the 601444b recording: same."
   ]
 }
