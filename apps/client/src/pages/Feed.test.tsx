@@ -441,6 +441,10 @@ describe('feed', () => {
       item: { ...top.item, title: 'Fresh one' },
     });
   };
+  // The feed starts listening for focus in an effect that can run just after the rows appear, so
+  // a focus fired straight after loading could be missed. Wait for its listeners first.
+  const listening = (spy: ReturnType<typeof vi.spyOn>) =>
+    waitFor(() => expect(spy).toHaveBeenCalledWith('offline', expect.any(Function)));
   const scrolledTo = (top: number) => {
     const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
     Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: top });
@@ -449,8 +453,10 @@ describe('feed', () => {
 
   it('shows new items behind a pill when scrolled down and puts them on top when asked', async () => {
     const feed = demoFeedApi(NOW);
+    const listens = vi.spyOn(window, 'addEventListener');
     start('/feed', feed);
     await loaded();
+    await listening(listens);
     const list = scrolledTo(400);
     await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
@@ -461,8 +467,10 @@ describe('feed', () => {
 
   it('adds new items at once when the reader is at the top', async () => {
     const feed = demoFeedApi(NOW);
+    const listens = vi.spyOn(window, 'addEventListener');
     start('/feed', feed);
     await loaded();
+    await listening(listens);
     scrolledTo(0);
     await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
