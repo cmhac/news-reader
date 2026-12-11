@@ -30,10 +30,10 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 - [X] T002 Add `sync_enabled_at` and `label_id` to `packages/contracts/schemas/gmail-account.schema.json` per data-model.md `gmail_accounts.sync_enabled_at` and `gmail_accounts.label_id` (x-version 1.2.0); add `packages/contracts/schemas/gmail-sync-change.schema.json` per data-model.md `gmail_sync_changes.owner_id`, `.item_id`, `.message_id`, `.add_label`, `.want_read`, `.queued_at`, `.attempts` (x-db table `gmail_sync_changes`, 1.0.0); raise `packages/contracts/VERSION` to 4.2.0; add valid and invalid fixtures (and the fixtures manifest); run `pnpm gate contracts --write`
 - [X] T003 Write the failing pgTAP test `supabase/tests/database/19_gmail_sync.test.sql` covering contracts/database.md "pgTAP coverage" (table, columns, RLS and grants; item insert trigger; read/unread triggers keep one latest row; Mark all read; reject and disconnect cascade with no error and no rows; `connect_gmail` sets/clears `sync_enabled_at`, queues the catch-up once; `gmail_apply_read_states` read/unread/skip pending/no echo/refused for `authenticated`)
 - [X] T004 Write migration `supabase/migrations/20261211190000_gmail_sync.sql` per contracts/database.md: columns on `gmail_accounts`, table `gmail_sync_changes` (data-model.md constraints, cascade FKs, index, RLS with no grants), triggers `items_gmail_sync` and `reader_item_state_gmail_sync`, replaced `connect_gmail`, function `gmail_apply_read_states`; make T003 pass with `supabase start` + `pnpm gate migration-tests`
-- [ ] T005 [P] Write failing tests in `services/gmail/newsletters/tests/test_nl_gmail.py` and fakes in `services/gmail/newsletters/tests/gmail_fakes.py` for new client calls: `list_labels`, `create_label` (409 surfaces as a conflict), `batch_modify`, `modify` (404 → gone), POST pacing costs, and `list_history` returning label changes (`UNREAD` added/removed, last record wins)
-- [ ] T006 Implement in `services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py` and `pacing.py` per contracts/gmail-api.md: paced POST, `_kind` for labels/modify/batchModify, COSTS `labels` 1, `label_create` 5, `modify` 5, `batch_modify` 50; `list_history` asks for `messageAdded`, `labelAdded`, `labelRemoved` and returns `(added_ids, read_changes, latest)`; update `MailSource` in `sync.py` and its callers
-- [ ] T007 [P] Write failing tests in `services/gmail/newsletters/tests/test_nl_store.py` for store additions: `Account.sync_enabled` and `label_id` read from `gmail_accounts`, `save_label_id`, `pending_changes(owner, limit)`, `delete_change(owner, item, queued_at)`, `bump_attempts`, `apply_read_states` (RPC)
-- [ ] T008 Implement the store additions in `services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py` (`GmailStore` protocol and `GmailStorage`)
+- [X] T005 [P] Write failing tests in `services/gmail/newsletters/tests/test_nl_gmail.py` and fakes in `services/gmail/newsletters/tests/gmail_fakes.py` for new client calls: `list_labels`, `create_label` (409 surfaces as a conflict), `batch_modify`, `modify` (404 → gone), POST pacing costs, and `list_history` returning label changes (`UNREAD` added/removed, last record wins)
+- [X] T006 Implement in `services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py` and `pacing.py` per contracts/gmail-api.md: paced POST, `_kind` for labels/modify/batchModify, COSTS `labels` 1, `label_create` 5, `modify` 5, `batch_modify` 50; `list_history` keeps asking for `messageAdded` only; new `list_changes` asks for `messageAdded`, `labelAdded`, `labelRemoved` and returns `HistoryChanges(added, read, unread, latest)`; update `MailSource` in `sync.py`
+- [X] T007 [P] Write failing tests in `services/gmail/newsletters/tests/test_nl_store.py` for store additions: `Account.sync_enabled` and `label_id` read from `gmail_accounts`, `save_label_id`, `pending_changes(owner, after, limit)` (keyset pages), `finish_changes(owner, done)` (deletes only rows whose `queued_at` is unchanged), `count_attempt` (drops at 5), `apply_read_states` (RPC)
+- [X] T008 Implement the store additions in `services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py` (`GmailStore` protocol and `GmailStorage`)
 
 **Checkpoint**: database queues changes, worker can talk to Gmail; no behavior visible yet.
 
@@ -45,9 +45,9 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 
 **Independent test**: with sync on, store a newsletter, run the worker against fakes: the message gets the label; the label is created once; a renamed label is reused; a deleted one is recreated.
 
-- [ ] T009 [US1] Write failing tests `services/gmail/newsletters/tests/test_nl_gmail_sync.py` for label upkeep (research R8: id found, renamed, missing → name lookup, create, 409 → relist) and for applying `add_label` rows in one batch, deleting rows only when `queued_at` is unchanged
-- [ ] T010 [US1] Implement `services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail_sync.py`: `ensure_label`, `push_changes(account, mail, storage, stats)` grouping rows by the mapping table in contracts/gmail-api.md into batches of ≤ 1,000 ids, `SyncStats` (labelled, read, unread, from_gmail, dropped, failed)
-- [ ] T011 [US1] Wire it into `services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py`: after `sync_reader`, when `account.sync_enabled`, run `push_changes` in its own error boundary (FR-015); log the counts per reader (FR-018); tests in `services/gmail/newsletters/tests/test_nl_runner.py` prove an ingest still completes when the push step fails
+- [X] T009 [US1] Write failing tests `services/gmail/newsletters/tests/test_nl_gmail_sync.py` for label upkeep (research R8: id found, renamed, missing → name lookup, create, 409 → relist) and for applying `add_label` rows in one batch, deleting rows only when `queued_at` is unchanged
+- [X] T010 [US1] Implement `services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail_sync.py`: `ensure_label`, `push_changes(account, mail, storage, stats)` grouping rows by the mapping table in contracts/gmail-api.md into batches of ≤ 1,000 ids, `SyncStats` (labelled, read, unread, dropped, failed, stopped); `from_gmail` is counted in `ReaderStats`
+- [X] T011 [US1] Wire it into `services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py`: after `sync_reader`, when `account.sync_enabled`, run `push_changes` in its own error boundary (FR-015); log the counts per reader (FR-018); tests in `services/gmail/newsletters/tests/test_nl_runner.py` prove an ingest still completes when the push step fails
 
 **Checkpoint**: US1 works against fakes.
 
@@ -59,10 +59,10 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 
 **Independent test**: queue read/unread rows → Gmail gets `UNREAD` removed/added; history with `UNREAD` changes → `apply_read_states` called with the right ids; a message with a pending row is left to the app.
 
-- [ ] T012 [US2] Extend `services/gmail/newsletters/tests/test_nl_gmail_sync.py` with failing tests: want_read true/false map to UNREAD changes; combined with add_label; toggles collapse to one call; batch refused (400/404) → single modifies, gone messages dropped; other refusals bump attempts, dropped at 5; rate limit stops the step and keeps rows
-- [ ] T013 [US2] Implement the read-state part of `push_changes` and the fallback/attempts rules in `gmail_sync.py` (research R9)
-- [ ] T014 [US2] Write failing tests in `services/gmail/newsletters/tests/test_nl_sync.py` that steady-state `sync_reader` collects Gmail `UNREAD` changes and, for a sync-enabled reader, calls `storage.apply_read_states` once with disjoint read/unread lists; backlog runs do not (research R10)
-- [ ] T015 [US2] Implement it in `services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py` (count `from_gmail` in stats)
+- [X] T012 [US2] Extend `services/gmail/newsletters/tests/test_nl_gmail_sync.py` with failing tests: want_read true/false map to UNREAD changes; combined with add_label; toggles collapse to one call; batch refused (400/404) → single modifies, gone messages dropped; other refusals bump attempts, dropped at 5; rate limit stops the step and keeps rows
+- [X] T013 [US2] Implement the read-state part of `push_changes` and the fallback/attempts rules in `gmail_sync.py` (research R9)
+- [X] T014 [US2] Write failing tests in `services/gmail/newsletters/tests/test_nl_sync.py` that steady-state `sync_reader` collects Gmail `UNREAD` changes and, for a sync-enabled reader, calls `storage.apply_read_states` once with disjoint read/unread lists; backlog runs do not (research R10)
+- [X] T015 [US2] Implement it in `services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py` (count `from_gmail` in stats)
 
 **Checkpoint**: US1 + US2 work end to end against fakes and the local database.
 
@@ -95,8 +95,8 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 
 **Independent test**: pgTAP (T003) proves cascades; worker test proves a reader without sync or marked for reconnect is skipped and rows wait.
 
-- [ ] T026 [US4] Add tests to `services/gmail/newsletters/tests/test_nl_runner.py` and `test_nl_gmail_sync.py`: no push for readers without `sync_enabled` or with `needs_reconnect_since`; no request ever removes the app label or `INBOX`, or calls trash/delete (assert on the fake's request log)
-- [ ] T027 [US4] Make any changes those tests need in `runner.py` / `gmail_sync.py`
+- [X] T026 [US4] Add tests to `services/gmail/newsletters/tests/test_nl_runner.py` and `test_nl_gmail_sync.py`: no push for readers without `sync_enabled` or with `needs_reconnect_since`; no request ever removes the app label or `INBOX`, or calls trash/delete (assert on the fake's request log)
+- [X] T027 [US4] Make any changes those tests need in `runner.py` / `gmail_sync.py`
 
 ---
 

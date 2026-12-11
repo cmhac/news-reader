@@ -18,6 +18,7 @@ from news_reader_worker_core import (
 )
 
 from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
+from .gmail_sync import SyncStats, push_changes
 from .pacing import PacingDeadline
 from .settings import GmailSettings
 from .store import Account, GmailStore
@@ -38,6 +39,8 @@ class ReaderOutcome:
     units: int = 0  # Gmail quota units spent (spec 022)
     waited: float = 0.0  # seconds waited for quota
     detail: str | None = None  # why the reader stopped, for the log (spec 019)
+    sync: SyncStats = field(default_factory=SyncStats)  # Gmail label and read changes (spec 040)
+    sync_enabled: bool = False
 
 
 @dataclass
@@ -59,7 +62,7 @@ async def _one_reader(
     out_of_time: Callable[[], bool],
     secrets: list[str],
 ) -> ReaderOutcome:
-    outcome = ReaderOutcome(account.owner_id[:8], "ok")
+    outcome = ReaderOutcome(account.owner_id[:8], "ok", sync_enabled=account.sync_enabled)
     if account.needs_reconnect_since is not None:
         outcome.status = "skipped_marked"
         return outcome
@@ -79,6 +82,8 @@ async def _one_reader(
             out_of_time=out_of_time,
             stats=outcome.stats,
         )
+        if account.sync_enabled:
+            await _push(account, client, storage, outcome, out_of_time, secrets)
     except GrantRevoked:
         outcome.status = "revoked"
         await storage.mark_needs_reconnect(account.owner_id, now())
@@ -96,6 +101,24 @@ async def _one_reader(
             outcome.units, outcome.waited = client.units_spent, client.seconds_waited
             await client.close()
     return outcome
+
+
+async def _push(
+    account: Account,
+    client: MailClient,
+    storage: GmailStore,
+    outcome: ReaderOutcome,
+    out_of_time: Callable[[], bool],
+    secrets: list[str],
+) -> None:
+    """Gmail changes in their own error boundary: a failure here never fails the ingest (FR-015);
+    the rows stay queued for the next run."""
+    try:
+        await push_changes(account, client, storage, outcome.sync, out_of_time=out_of_time)
+    except PacingDeadline:
+        outcome.sync.stopped = "out of time"
+    except Exception as error:  # noqa: BLE001 - ingest already finished; keep it a success
+        outcome.sync.stopped = redact(f"{type(error).__name__}: {error}", secrets)[:500]
 
 
 async def run_pass(
@@ -163,8 +186,22 @@ async def run_pass(
             outcome.units,
             round(outcome.waited),
         )
+        if outcome.sync_enabled:
+            log.info(
+                "reader %s gmail: labelled=%d marked_read=%d marked_unread=%d from_gmail=%d"
+                " dropped=%d failed=%d",
+                outcome.reader,
+                outcome.sync.labelled,
+                outcome.sync.read,
+                outcome.sync.unread,
+                outcome.stats.from_gmail,
+                outcome.sync.dropped,
+                outcome.sync.failed,
+            )
         if outcome.detail:
             log.info("reader %s stopped: %s", outcome.reader, outcome.detail)
+        if outcome.sync.stopped:
+            log.info("reader %s gmail changes stopped: %s", outcome.reader, outcome.sync.stopped)
     if run_id is not None:
         try:
             await logger.finish_run(run_id, result.status, summary)

@@ -15,11 +15,12 @@ from news_reader_gmail_newsletters.gmail import (
     GmailRequestError,
     GoogleUnavailable,
     GrantRevoked,
+    HistoryChanges,
     HistoryExpired,
 )
 from news_reader_gmail_newsletters.pacing import COSTS, Pacer
 from news_reader_gmail_newsletters.settings import GmailSettings
-from news_reader_gmail_newsletters.store import Account, Sender
+from news_reader_gmail_newsletters.store import MAX_ATTEMPTS, Account, Sender, SyncChange
 from news_reader_worker_core import WorkerSettings
 from news_reader_worker_core.testing import FakeClock, FakeStorage
 
@@ -122,6 +123,13 @@ class FakeMail:
         self.closed = False
         self.units_spent = 0
         self.seconds_waited = 0.0
+        # spec 040: labels, read-state history and the writes made
+        self.labels: list[dict[str, str]] = []
+        self.read_changes: list[tuple[str, bool]] = []  # (message id, now read) in history order
+        self.batches: list[tuple[list[str], list[str], list[str]]] = []
+        self.modified: list[tuple[str, list[str], list[str]]] = []
+        self.batch_fail: Exception | None = None
+        self.modify_fail: dict[str, Exception] = {}
 
     def add(self, raw: dict[str, Any], *, in_history: bool = True) -> None:
         self.messages[raw["id"]] = raw
@@ -165,6 +173,43 @@ class FakeMail:
         if self.history_expired:
             raise HistoryExpired("/history")
         return list(self.history), self.history_id
+
+    async def list_changes(self, start_history_id: str) -> HistoryChanges:
+        self._check("changes")
+        if self.history_expired:
+            raise HistoryExpired("/history")
+        state: dict[str, bool] = {}
+        for message_id, now_read in self.read_changes:
+            state.pop(message_id, None)
+            state[message_id] = now_read
+        return HistoryChanges(
+            list(self.history),
+            [m for m, r in state.items() if r],
+            [m for m, r in state.items() if not r],
+            self.history_id,
+        )
+
+    async def list_labels(self) -> list[dict[str, str]]:
+        self._check("labels")
+        return [dict(label) for label in self.labels]
+
+    async def create_label(self, name: str) -> str:
+        self._check("label_create")
+        label = {"id": f"Label_{len(self.labels) + 1}", "name": name}
+        self.labels.append(label)
+        return label["id"]
+
+    async def modify(self, message_id: str, add: list[str], remove: list[str]) -> None:
+        self._check(f"modify:{message_id}")
+        if message_id in self.modify_fail:
+            raise self.modify_fail[message_id]
+        self.modified.append((message_id, add, remove))
+
+    async def batch_modify(self, message_ids: list[str], add: list[str], remove: list[str]) -> None:
+        self._check("batch_modify")
+        if self.batch_fail is not None:
+            raise self.batch_fail
+        self.batches.append((list(message_ids), add, remove))
 
     async def get_message(self, message_id: str) -> dict[str, Any] | None:
         self._check(f"get:{message_id}")
@@ -224,6 +269,11 @@ class FakeStore(FakeStorage):
         self.images: list[tuple[str, int, bytes, str, str | None]] = []
         self.deleted: list[str] = []
         self.latest: dict[str, tuple[str, datetime]] = {}
+        # spec 040: the Gmail sync queue and read changes applied from Gmail
+        self.changes: dict[tuple[str, str], SyncChange] = {}
+        self.label_ids: dict[str, str] = {}
+        self.applied: list[tuple[str, list[str], list[str]]] = []
+        self.pages_read = 0
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
         account = Account(
@@ -232,6 +282,8 @@ class FakeStore(FakeStorage):
             fields.get("history_id"),
             fields.get("last_sync_at"),
             fields.get("needs_reconnect_since"),
+            fields.get("sync_enabled", False),
+            fields.get("label_id"),
         )
         self.accounts[owner_id] = account
         return account
@@ -253,7 +305,15 @@ class FakeStore(FakeStorage):
 
     async def mark_needs_reconnect(self, owner_id: str, at: datetime) -> None:
         old = self.accounts[owner_id]
-        self.accounts[owner_id] = Account(owner_id, old.email, old.history_id, old.last_sync_at, at)
+        self.accounts[owner_id] = Account(
+            owner_id,
+            old.email,
+            old.history_id,
+            old.last_sync_at,
+            at,
+            old.sync_enabled,
+            old.label_id,
+        )
 
     async def save_position(
         self, owner_id: str, history_id: str | None, synced_at: datetime
@@ -261,8 +321,9 @@ class FakeStore(FakeStorage):
         self._maybe_fail("save_position")
         old = self.accounts[owner_id]
         self.accounts[owner_id] = Account(
-            owner_id, old.email, history_id, synced_at, old.needs_reconnect_since
-        )
+            owner_id, old.email, history_id, synced_at, old.needs_reconnect_since,
+            old.sync_enabled, old.label_id,
+        )  # fmt: skip
 
     async def get_sender(self, owner_id: str, address: str) -> Sender | None:
         return self.senders.get((owner_id, address))
@@ -346,6 +407,65 @@ class FakeStore(FakeStorage):
         content_id: str | None,
     ) -> None:
         self.images.append((item_id, number, data, content_type, content_id))
+
+    # spec 040 ------------------------------------------------------------------------------------
+
+    def queue(
+        self,
+        message_id: str,
+        *,
+        add_label: bool = False,
+        want_read: bool | None = None,
+        owner_id: str = OWNER,
+        attempts: int = 0,
+        queued_at: str | None = None,
+    ) -> SyncChange:
+        change = SyncChange(
+            f"item-{message_id}", message_id, add_label, want_read,
+            queued_at or f"2026-12-11T12:00:{len(self.changes):02d}+00:00", attempts,
+        )  # fmt: skip
+        self.changes[(owner_id, change.item_id)] = change
+        return change
+
+    async def save_label_id(self, owner_id: str, label_id: str) -> None:
+        self.label_ids[owner_id] = label_id
+
+    async def pending_changes(
+        self, owner_id: str, after: SyncChange | None = None, limit: int = 1000
+    ) -> list[SyncChange]:
+        self._maybe_fail("pending_changes")
+        self.pages_read += 1
+        rows = sorted(
+            (c for (o, _), c in self.changes.items() if o == owner_id),
+            key=lambda c: (c.queued_at, c.item_id),
+        )
+        if after is not None:
+            rows = [c for c in rows if (c.queued_at, c.item_id) > (after.queued_at, after.item_id)]
+        return rows[:limit]
+
+    async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None:
+        for change in done:
+            current = self.changes.get((owner_id, change.item_id))
+            if current is not None and current.queued_at == change.queued_at:
+                del self.changes[(owner_id, change.item_id)]
+
+    async def count_attempt(self, owner_id: str, change: SyncChange) -> bool:
+        key = (owner_id, change.item_id)
+        if change.attempts + 1 >= MAX_ATTEMPTS:
+            self.changes.pop(key, None)
+            return True
+        self.changes[key] = SyncChange(
+            change.item_id, change.message_id, change.add_label, change.want_read,
+            change.queued_at, change.attempts + 1,
+        )  # fmt: skip
+        return False
+
+    async def apply_read_states(
+        self, owner_id: str, read: list[str], unread: list[str]
+    ) -> tuple[int, int, int]:
+        self._maybe_fail("apply_read_states")
+        self.applied.append((owner_id, list(read), list(unread)))
+        return len(read), len(unread), 0
 
 
 class TickClock:

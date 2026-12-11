@@ -8,7 +8,7 @@ All calls go through `GmailClient` and its per-reader `Pacer` (spec 022). Costs 
 | `label_create` | `POST /users/me/labels` `{name: "News reader", labelListVisibility: "labelShow", messageListVisibility: "show"}` | 5 | create the label once |
 | `batch_modify` | `POST /users/me/messages/batchModify` `{ids ≤ 1000, addLabelIds, removeLabelIds}` | 50 | apply a group of identical changes |
 | `modify` | `POST /users/me/messages/{id}/modify` `{addLabelIds, removeLabelIds}` | 5 | fallback, one message, after a batch is refused with 400/404 |
-| `history` | `GET /users/me/history?historyTypes=messageAdded&historyTypes=labelAdded&historyTypes=labelRemoved` | 2 | new messages and UNREAD changes |
+| `history` | `GET /users/me/history?historyTypes=messageAdded` (readers without sync) or `…&historyTypes=labelAdded&historyTypes=labelRemoved` (`list_changes`, readers with sync) | 2 | new messages and UNREAD changes |
 
 ## Mapping a queued row to label changes
 

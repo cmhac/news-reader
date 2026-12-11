@@ -516,3 +516,70 @@ async def test_out_of_time_for_quota_on_an_image_keeps_the_message() -> None:
     stats = await run(store, mail)
     assert stats.stored == 1 and stats.capped
     assert list(store.news_items) == [(OWNER, "m1")] and store.images == []
+
+
+# --- spec 040: read changes made in Gmail reach the app (research R10) ----------------------
+
+
+async def test_a_sync_reader_applies_gmail_read_changes_after_storing() -> None:
+    store, mail = setup(
+        history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    mail.add(make_raw("m1", sender=SUBSTACK))
+    mail.read_changes = [("old1", True), ("old2", False), ("old1", False), ("old3", True)]
+    stats = await run(store, mail)
+    assert "changes" in mail.requests and "history" not in mail.requests
+    assert store.applied == [(OWNER, ["old3"], ["old2", "old1"])]
+    assert stats.from_gmail == 3
+    assert stats.stored == 1
+
+
+async def test_no_read_changes_make_no_database_call() -> None:
+    store, mail = setup(
+        history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    await run(store, mail)
+    assert store.applied == []
+
+
+async def test_a_reader_without_sync_reads_only_new_messages() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.read_changes = [("old1", True)]
+    stats = await run(store, mail)
+    assert "history" in mail.requests and "changes" not in mail.requests
+    assert store.applied == []
+    assert stats.from_gmail == 0
+
+
+async def test_a_backlog_run_skips_gmail_read_changes() -> None:
+    store, mail = setup(
+        history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    for n in range(6):
+        mail.add(make_raw(f"m{n}", sender=SUBSTACK, when_ms=ms(hours_ago=6 - n)))
+    mail.read_changes = [("old1", True)]
+    await run(store, mail, GMAIL_MAX_MESSAGES_PER_READER="5")
+    assert store.applied == []
+
+
+async def test_expired_history_skips_gmail_read_changes() -> None:
+    store, mail = setup(
+        history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    mail.history_expired = True
+    mail.read_changes = [("old1", True)]
+    await run(store, mail)
+    assert store.applied == []
+
+
+async def test_a_failure_applying_read_changes_keeps_the_stored_messages() -> None:
+    store, mail = setup(
+        history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    mail.add(make_raw("m1", sender=SUBSTACK, when_ms=ms(hours_ago=1)))
+    mail.read_changes = [("old1", True)]
+    store.fail_on.add("apply_read_states")
+    with pytest.raises(Exception, match="apply_read_states"):
+        await run(store, mail)
+    assert list(store.news_items) == [(OWNER, "m1")]
+    assert (store.accounts[OWNER].history_id or "").startswith("w:")
