@@ -107,6 +107,11 @@ const isArticle = (url) => url.startsWith(ARTICLE);
 
 /** Opens the article view from the app page and waits until example.com has loaded in it. */
 async function openArticle(app) {
+  // A page found right after a (re)launch may not have run the app's scripts yet, so the
+  // plugin registers a moment later: wait for it rather than racing the app's start-up.
+  await untilAsync('the ArticleView plugin to register', () =>
+    app.evaluate('Boolean(window.Capacitor?.Plugins?.ArticleView)'),
+  );
   const opened = await app.evaluate(`(async () => {
     const plugin = window.Capacitor?.Plugins?.ArticleView;
     if (!plugin) return 'ArticleView plugin is not registered';
