@@ -84,9 +84,9 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 ## Phase 6: Polish & cross-cutting
 
 - [X] T020 Run the visual-qa skill on the senders screen in light, dark and e-ink at phone and wide widths against `design/png/`, fix findings (each layout fix gets a regression test in `apps/client/tests/ui/`), run `pnpm gate snug`, then `pnpm gate qa-report --write` and fill `specs/035-senders-page-review/visual-qa/report.json`
-- [ ] T021 Add scripted recording steps for the senders search and Open in Gmail in `tooling/src/recording-scripts.ts` if the existing senders route steps don't show them, run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 72 via REST, `pnpm record:link <link>`
-- [ ] T022 Update spec 025's touchpoints only where they describe badges (none in code docs beyond `labels.ts` comments); update `specs/035-senders-page-review/quickstart.md` if commands changed; comment progress on issues #51 and #52
-- [ ] T023 Push, watch CI with the watch-ci skill until "CI summary" passes on the head, then `/speckit-converge`
+- [X] T021 Add scripted recording steps for the senders search and Open in Gmail in `tooling/src/recording-scripts.ts` if the existing senders route steps don't show them, run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 72 via REST, `pnpm record:link <link>`
+- [X] T022 Update spec 025's touchpoints only where they describe badges (none in code docs beyond `labels.ts` comments); update `specs/035-senders-page-review/quickstart.md` if commands changed; comment progress on issues #51 and #52
+- [X] T023 Push, watch CI with the watch-ci skill until "CI summary" passes on the head, then `/speckit-converge`
 
 ---
 
@@ -107,3 +107,7 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 1. MVP = Phase 2 + US1: the button works with stored references and falls back to `from:` search.
 2. Then US2 search, then US3 cleanup (small), then polish, recordings and CI.
 3. Commit after each task group with the hooks on; push once the UI is in for the first recording.
+
+## Phase 7: Convergence
+
+- [X] T024 Test that the Always load images switch saves while a search is active in `apps/client/src/pages/Senders.test.tsx` per FR-013 (partial)

@@ -1,6 +1,6 @@
 {
-  "hash": "b8dd338ae0d7039e6a98caa20bdd9330b06228353ae0a3aaf92d9250e52c328e",
-  "commit": "da7cc01d3203bebce894dacfc38e804f9c0f9743",
+  "hash": "9d0ecea4a3ac916bbb0b247b0d5291bd1932afa0a4f8959065ee501af1a05917",
+  "commit": "b632aded892addd35648b4e7b72d39723a1607ea",
   "modes": [
     "light",
     "dark",
@@ -11,6 +11,7 @@
     "Fixed: the Open in Gmail button's accessible name came from an aria-label that did not contain its visible text (axe label-content-name-mismatch). It now uses the visible text plus visually hidden 'for <sender>', name 'Open in Gmail for PBS'.",
     "Fixed: on a phone the meta line sat in the narrow name column, so in some rows the time and Open in Gmail wrapped onto two lines and in others not (mockup shows one line). Below 600 px the meta line now spans the whole row under the buttons; wider screens keep the spec 025 layout. Regression test 'on a phone, each waiting row keeps its time and Open in Gmail on one line' fails without the fix.",
     "Fixed: detection badges are gone in every mode; test 'waiting senders show no detection badges'.",
+    "Convergence (after CI passed): added a unit test that the Always load images switch saves while searching (FR-013), and pinned the clock in the first-seen test (it failed when run more than a day after the demo time). Test-only; no screen changed, re-reviewed the recordings.",
     "Snug warnings on /sources/senders, explained: sidebar spacing and nav icon overlap appear on every route and predate this feature; 'nr-senders__search gap 15px vs 8px' is the intended larger gap under the page intro (matches the mockup); '#nr-senders-panel gap 0px' is the tab panel joined to its tab row, as in spec 025.",
     "Kept as built: the 'No waiting sender matches' state uses the app's shared empty-state heading (large serif) where the mockup drew it smaller; it matches the 'No sender matches' state and other empty states. Long addresses wrap instead of truncating with an ellipsis (spec 025 behaviour), so the whole address stays readable.",
     "Could not verify locally: whether Gmail's phone apps take the mail.google.com link or it stays in the browser view (Chris checks on device builds, quickstart.md); real Gmail opening the exact message for a real Message-ID (needs a signed-in account)."

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
@@ -54,6 +54,10 @@ const message = () => document.querySelector('.nr-undo');
 
 describe('Senders', () => {
   it('lists waiting senders newest first with first seen, and counts each group', async () => {
+    // First seen is relative to the device clock; pin it to the demo data's time.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    onTestFinished(() => void vi.useRealTimers());
     open();
     expect(screen.getByRole('status', { name: 'Loading senders' })).toBeInTheDocument();
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toHaveAttribute(
@@ -66,7 +70,7 @@ describe('Senders', () => {
     expect(rows).toHaveLength(12);
     expect(rows[0]).toHaveTextContent('Platformer Weekend');
     expect(rows[0]).toHaveTextContent('casey@platformer-weekend.news');
-    expect(rows[0]).toHaveTextContent(/ ago/); // first seen, relative to the real clock
+    expect(rows[0]).toHaveTextContent('2 hours ago');
     expect(rows[6]).toHaveTextContent('updates@render.com');
     expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
     expect(await screen.findByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
@@ -379,6 +383,16 @@ describe('Senders: search (spec 035 US2)', () => {
     expect(screen.getByText('No waiting sender matches “pbs”.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 1' })).toBeInTheDocument();
+  });
+
+  it('keeps the Always load images switch working on matching senders', async () => {
+    const api = demoNewsletterApi(NOW);
+    const save = vi.spyOn(api, 'setAlwaysLoad');
+    open(`/sources/senders?group=approved&q=${encodeURIComponent(DEMO_SENDERS[0].name)}`, api);
+    const row = await screen.findByRole('group', { name: DEMO_SENDERS[0].name });
+    fireEvent.click(within(row).getByRole('switch', { name: 'Always load images' }));
+    expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
+    expect(within(row).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   });
 
   it('matches a sender without a name by its address, and an all-space search is no search', async () => {
