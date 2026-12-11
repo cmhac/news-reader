@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
-const Svg = ({ children }: { children: ReactNode }) => (
+const Svg = ({ children, name }: { children: ReactNode; name?: string }) => (
   <svg
+    data-icon={name}
     className="nr-icon"
     viewBox="0 0 24 24"
     fill="none"
@@ -61,4 +62,19 @@ export const Check = () => (
   >
     <path d="M5 12l5 5 9-10" />
   </svg>
+);
+/** Remote images load (spec 039). */
+export const ImageIcon = () => (
+  <Svg name="image">
+    <rect x="3" y="5" width="18" height="14" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="M21 16l-5-5-9 8" />
+  </Svg>
+);
+/** Remote images are hidden (spec 039). */
+export const ImageOffIcon = () => (
+  <Svg name="image-off">
+    <rect x="3" y="5" width="18" height="14" />
+    <path d="M3 5l18 14" />
+  </Svg>
 );

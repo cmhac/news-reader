@@ -1,4 +1,5 @@
-"""Gmail REST access over an injected transport, read-only (research D1)."""
+"""Gmail REST access over an injected transport (research D1). Writes only labels and the UNREAD
+flag (spec 040); never deletes, trashes or archives."""
 
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ __all__ = [
     "GoogleAccess",
     "GoogleUnavailable",
     "GrantRevoked",
+    "HistoryChanges",
     "HistoryExpired",
     "decode_base64url",
 ]
@@ -51,9 +53,15 @@ class GmailErrorDetail:
         return f"{head}: {self.message}"[:_MAX_LINE]
 
 
-def _kind(endpoint: str) -> str:
+def _kind(endpoint: str, method: str = "GET") -> str:
     if endpoint == "/profile":
         return "profile"
+    if endpoint == "/labels":
+        return "label_create" if method == "POST" else "labels"
+    if endpoint == "/messages/batchModify":
+        return "batch_modify"
+    if endpoint.endswith("/modify"):
+        return "modify"
     if endpoint == "/history":
         return "history"
     if endpoint == "/messages":
@@ -132,6 +140,16 @@ def _worth_one_wait(error: GoogleUnavailable) -> bool:
     )
 
 
+@dataclass
+class HistoryChanges:
+    """What changed since a history position (spec 040 research R10)."""
+
+    added: list[str]  # new message ids, oldest first
+    read: list[str]  # messages whose final UNREAD change was a removal
+    unread: list[str]  # messages whose final UNREAD change was an addition
+    latest: str
+
+
 def decode_base64url(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
 
@@ -165,8 +183,20 @@ class GmailClient:
         return self._pacer.seconds_waited if self._pacer else 0.0
 
     async def _get(self, endpoint: str, params: Mapping[str, str] | None = None) -> Any:
+        return await self._call("GET", endpoint, params, None)
+
+    async def _post(self, endpoint: str, body: Mapping[str, Any]) -> Any:
+        return await self._call("POST", endpoint, None, body)
+
+    async def _call(
+        self,
+        method: str,
+        endpoint: str,
+        params: Mapping[str, str] | None,
+        body: Mapping[str, Any] | None,
+    ) -> Any:
         try:
-            return await self._paced_get(endpoint, params)
+            return await self._paced(method, endpoint, params, body)
         except GoogleUnavailable as error:
             if self._pacer is None or self._retried or not _worth_one_wait(error):
                 raise
@@ -177,20 +207,26 @@ class GmailClient:
                 await self._pacer.pause(wait)
             except PacingDeadline:
                 raise error from None
-            return await self._paced_get(endpoint, params)
+            return await self._paced(method, endpoint, params, body)
 
-    async def _paced_get(self, endpoint: str, params: Mapping[str, str] | None) -> Any:
-        kind = _kind(endpoint)
+    async def _paced(
+        self,
+        method: str,
+        endpoint: str,
+        params: Mapping[str, str] | None,
+        body: Mapping[str, Any] | None,
+    ) -> Any:
+        kind = _kind(endpoint, method)
         if self._pacer is not None:
             await self._pacer.charge(COSTS[kind])
         try:
-            response = await self._client.get(endpoint, params=params)
+            response = await self._client.request(method, endpoint, params=params, json=body)
         except httpx.HTTPError as error:
             failed = GmailErrorDetail(kind, 0, "", f"request failed: {type(error).__name__}")
             raise GoogleUnavailable(failed.line(), detail=failed) from None
         status = response.status_code
         if status < 400:
-            return response.json()
+            return response.json() if response.content else None
         if status == 404 and endpoint == "/history":
             raise HistoryExpired(endpoint)
         detail = _detail(kind, response)
@@ -224,25 +260,42 @@ class GmailClient:
 
     async def list_history(self, start_history_id: str) -> tuple[list[str], str]:
         """Ids of messages added since the position, oldest first, and the newest position."""
+        changes = await self._history(start_history_id, ("messageAdded",))
+        return changes.added, changes.latest
+
+    async def list_changes(self, start_history_id: str) -> HistoryChanges:
+        """New messages and read-state changes since the position (spec 040)."""
+        return await self._history(start_history_id, ("messageAdded", "labelAdded", "labelRemoved"))
+
+    async def _history(self, start_history_id: str, types: tuple[str, ...]) -> HistoryChanges:
         ids: list[str] = []
+        state: dict[str, bool] = {}  # message id -> read, last change wins
         latest = start_history_id
         page: str | None = None
         while True:
-            params = {
+            params: dict[str, str | list[str]] = {
                 "startHistoryId": start_history_id,
-                "historyTypes": "messageAdded",
+                "historyTypes": list(types),
                 "maxResults": str(_PAGE),
             }
             if page:
                 params["pageToken"] = page
-            data = await self._get("/history", params)
+            data = await self._get("/history", httpx.QueryParams(params))
             latest = str(data.get("historyId", latest))
             for record in data.get("history", []):
                 ids.extend(added["message"]["id"] for added in record.get("messagesAdded", []))
+                for key, now_read in (("labelsRemoved", True), ("labelsAdded", False)):
+                    for change in record.get(key, []):
+                        if "UNREAD" in change.get("labelIds", []):
+                            message_id = change["message"]["id"]
+                            state.pop(message_id, None)  # keep history order for the last change
+                            state[message_id] = now_read
             page = data.get("nextPageToken")
             if not page:
                 break
-        return list(dict.fromkeys(ids)), latest
+        read = [m for m, is_read in state.items() if is_read][:_MAX_IDS]
+        unread = [m for m, is_read in state.items() if not is_read][:_MAX_IDS]
+        return HistoryChanges(list(dict.fromkeys(ids)), read, unread, latest)
 
     async def get_message(self, message_id: str) -> dict[str, Any] | None:
         """The full message, or None when it is gone (deleted since it was listed)."""
@@ -256,3 +309,30 @@ class GmailClient:
     async def get_attachment(self, message_id: str, attachment_id: str) -> bytes:
         data = await self._get(f"/messages/{message_id}/attachments/{attachment_id}")
         return decode_base64url(data["data"])
+
+    # writes (spec 040): labels and the UNREAD flag only -----------------------------------------
+
+    async def list_labels(self) -> list[dict[str, str]]:
+        data = await self._get("/labels")
+        return [
+            {"id": str(label["id"]), "name": str(label.get("name", ""))}
+            for label in data.get("labels", [])
+        ]
+
+    async def create_label(self, name: str) -> str:
+        data = await self._post(
+            "/labels",
+            {"name": name, "labelListVisibility": "labelShow", "messageListVisibility": "show"},
+        )
+        return str(data["id"])
+
+    async def modify(self, message_id: str, add: list[str], remove: list[str]) -> None:
+        await self._post(
+            f"/messages/{message_id}/modify", {"addLabelIds": add, "removeLabelIds": remove}
+        )
+
+    async def batch_modify(self, message_ids: list[str], add: list[str], remove: list[str]) -> None:
+        await self._post(
+            "/messages/batchModify",
+            {"ids": message_ids, "addLabelIds": add, "removeLabelIds": remove},
+        )

@@ -94,3 +94,12 @@ body,
   max-width: 26rem;
   padding-block: var(--nr-space-4);
 }
+
+/* Stand-in for the client's message box (spec 039 notices under the bar). */
+.nr-snap__notice {
+  margin: var(--nr-space-3) 0;
+  padding: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-ink);
+  font: 400 var(--nr-text-small) / 1.4 var(--nr-font-sans);
+}

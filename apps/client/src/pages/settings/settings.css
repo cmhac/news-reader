@@ -4,3 +4,23 @@
   font: 600 var(--nr-text-body) / 1.35 var(--nr-font-sans);
   overflow-wrap: anywhere;
 }
+
+/* Spec 040: the "Keep Gmail in step" line in Settings › Gmail. */
+.nr-gmail-sync {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-2);
+  margin-block: var(--nr-space-5);
+  padding-block-start: var(--nr-space-3);
+  border-block-start: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-gmail-sync .nr-text {
+  margin: 0;
+}
+
+.nr-gmail-sync__state {
+  margin: 0;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-body) / var(--nr-leading-tight) var(--nr-font-sans);
+}

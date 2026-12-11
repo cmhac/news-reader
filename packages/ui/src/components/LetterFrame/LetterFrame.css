@@ -8,12 +8,35 @@
 }
 
 .nr-frame__bar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--nr-space-1);
   padding: var(--nr-space-2);
   border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+/* Spec 039: on phones one 48 px bar (44 px targets); only the sender's name gives way. */
+.nr-frame--stacked .nr-frame__bar {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: calc(var(--nr-space-1) / 2) var(--nr-space-1);
+}
+
+.nr-frame__sender {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-dek) / 1.35 var(--nr-font-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nr-frame--stacked .nr-frame__unread {
+  flex-shrink: 0;
+  margin-inline: var(--nr-space-1);
 }
 
 .nr-frame__back {
@@ -72,39 +95,56 @@
   overflow-wrap: anywhere;
 }
 
-.nr-image-prompt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--nr-space-2);
-  padding: var(--nr-space-3);
-  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
-  color: var(--nr-color-ink2);
-  font: 400 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
-}
-
-.nr-image-prompt__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nr-space-2);
-}
-
 .nr-frame__back:focus-visible,
 .nr-frame__icon:focus-visible {
   outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }
 
-.nr-image-prompt--notice {
-  flex-direction: row;
+.nr-frame__notices {
+  padding: 0 var(--nr-space-3);
 }
 
-.nr-image-prompt--line {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+/* The images button and its menu (spec 039, issue #60). */
+.nr-images__button {
+  position: relative;
 }
 
-.nr-image-prompt__text {
-  flex: 1 1 var(--nr-sidebar-width);
+.nr-images__dot {
+  position: absolute;
+  top: var(--nr-space-2);
+  right: var(--nr-space-2);
+  width: var(--nr-space-2);
+  height: var(--nr-space-2);
+  border-radius: 50%;
+  background: var(--nr-color-ink);
+  box-shadow: 0 0 0 var(--nr-border-width) var(--nr-color-ground);
+}
+
+.nr-images__menu {
+  position: absolute;
+  top: 100%;
+  right: var(--nr-space-2);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-2);
+  box-sizing: border-box;
+  width: min(calc(var(--nr-sidebar-width) + var(--nr-space-8) * 2), calc(100% - var(--nr-space-4)));
+  margin-top: var(--nr-space-1);
+  padding: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink2);
+}
+
+.nr-images__menu:focus-visible,
+.nr-images__button:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-bar-width) * -1);
+}
+
+.nr-images__text {
+  margin: 0;
+  font: 400 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
 }

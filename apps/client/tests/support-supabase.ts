@@ -19,7 +19,13 @@ export interface Stub {
   /** Reader signed in? */
   session?: boolean;
   /** The Gmail account row, or null for none. */
-  row?: { email: string; connected_at: string; needs_reconnect_since: string | null } | null;
+  row?: {
+    email: string;
+    connected_at: string;
+    needs_reconnect_since: string | null;
+    /** Spec 040: set once the reader granted gmail.modify. */
+    sync_enabled_at?: string | null;
+  } | null;
   identities?: { provider: string }[];
   /** Feed rows served by the stubbed feed view; defaults to the sample feed. */
   feed?: FeedEntry[];

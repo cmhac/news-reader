@@ -175,3 +175,50 @@ describe('prepareNewsletter', () => {
     expect(out.hiddenImages).toBe(4);
   });
 });
+
+describe('prepareNewsletter on phones (spec 039)', () => {
+  it('keeps 20 px side padding by default and uses 12 px when narrow', () => {
+    expect(sanitizeNewsletter('<p>Hi</p>')).toContain('padding:4px 20px 20px');
+    expect(sanitizeNewsletter('<p>Hi</p>')).not.toContain('padding-left:12px');
+    const narrow = sanitizeNewsletter('<p>Hi</p>', { narrow: true });
+    expect(narrow).toContain('body{padding-left:12px;padding-right:12px}');
+  });
+
+  it('writes the date and subject first in the letter, hidden from screen readers', () => {
+    const out = sanitizeNewsletter('<p>Body text</p>', {
+      head: { date: 'December 10, 2026', subject: 'Weekend <events> & more' },
+    });
+    const doc = body(out);
+    const head = doc.body.firstElementChild!;
+    expect(head.tagName).toBe('HEADER');
+    expect(head.className).toBe('nr-letter-head');
+    expect(head.getAttribute('aria-hidden')).toBe('true');
+    expect([...head.children].map((c) => c.textContent)).toEqual([
+      'December 10, 2026',
+      'Weekend <events> & more',
+    ]);
+    expect(head.querySelector('script, events')).toBeNull();
+    expect(head.nextElementSibling?.textContent).toBe('Body text');
+  });
+
+  it('leaves the date out when it is not known', () => {
+    const doc = body(sanitizeNewsletter('<p>x</p>', { head: { subject: 'Newsletter' } }));
+    expect([...doc.querySelector('.nr-letter-head')!.children].map((c) => c.className)).toEqual([
+      'nr-letter-head__subject',
+    ]);
+  });
+
+  it('styles the header with the mode palette so the sender’s CSS cannot restyle it', () => {
+    const light = sanitizeNewsletter('<p>x</p>', { head: { subject: 's' } });
+    expect(light).toMatch(/\.nr-letter-head__date\{[^}]*color:#5c645e !important/);
+    expect(light).toMatch(/\.nr-letter-head__subject\{[^}]*color:#141815 !important/);
+    const dark = sanitizeNewsletter('<p>x</p>', { head: { subject: 's' }, mode: 'dark' });
+    expect(dark).toMatch(/\.nr-letter-head__subject\{[^}]*color:#f2f2ef !important/);
+    const eink = sanitizeNewsletter('<p>x</p>', { head: { subject: 's' }, mode: 'eink' });
+    expect(eink).toMatch(/\.nr-letter-head__date\{[^}]*color:#000 !important/);
+  });
+
+  it('has no header unless asked', () => {
+    expect(body(sanitizeNewsletter('<p>x</p>')).querySelector('.nr-letter-head')).toBeNull();
+  });
+});

@@ -21,6 +21,7 @@ import { openLink, openTarget } from '../native/openLink';
 import { Letter } from './Letter';
 import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
 import { SourceFilter } from './SourceFilter';
+import { SyncNotice } from '../gmail/SyncNotice';
 import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
@@ -269,6 +270,7 @@ function FeedView() {
                 : 'Pull to check for new items'}
           </p>
         ) : null}
+        <SyncNotice reader={app.reader} />
         {notice ? (
           <p role="status" className="nr-message">
             {notice}
@@ -326,13 +328,12 @@ function FeedView() {
   return (
     <main className="nr-feed">
       {list}
-      {wide ? (
+      {/* One wrapper in both layouts, so resizing keeps the open letter and its image choice (spec 039). */}
+      {wide || letter ? (
         <div className="nr-feed__aside">
           {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
-      ) : (
-        letter
-      )}
+      ) : null}
     </main>
   );
 }

@@ -36,7 +36,8 @@ const PALETTE: Record<
   eink: { paper: '#fff', ink: '#000', link: '#000', meta: '#000', box: '#000' },
 };
 
-const frameStyle = (mode: FrameMode) => {
+/** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
+const frameStyle = (mode: FrameMode, narrow = false) => {
   const c = PALETTE[mode];
   return `
 :root{color-scheme:${mode === 'dark' ? 'dark' : 'light'}}
@@ -45,7 +46,10 @@ a{color:${c.link}}
 img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
-border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}`;
+border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:${c.meta} !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
 };
 
 /** The mode the page shows: chosen with data-mode, or dark or light from the device. */
@@ -77,6 +81,10 @@ export interface PrepareOptions {
   images?: ImageMode;
   /** Pictures that did not load: shown as their alt text, or left out. */
   failed?: ReadonlySet<string>;
+  /** Phones (spec 039): 12 px side margins instead of 20 px. */
+  narrow?: boolean;
+  /** Phones (spec 039): date and subject written first in the letter, so they scroll with it. */
+  head?: { date?: string; subject: string };
 }
 
 /**
@@ -86,7 +94,13 @@ export interface PrepareOptions {
  */
 export function prepareNewsletter(
   html: string,
-  { mode = 'light', images = 'hide', failed = new Set() }: PrepareOptions = {},
+  {
+    mode = 'light',
+    images = 'hide',
+    failed = new Set(),
+    narrow = false,
+    head,
+  }: PrepareOptions = {},
 ): PreparedNewsletter {
   const body = DOMPurify.sanitize(html, {
     FORCE_BODY: true,
@@ -154,6 +168,22 @@ export function prepareNewsletter(
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noopener noreferrer');
   }
+  if (head) {
+    // aria-hidden: the page has its own heading with the subject (spec 039, FR-012).
+    const doc = body.ownerDocument;
+    const header = doc.createElement('header');
+    header.className = 'nr-letter-head';
+    header.setAttribute('aria-hidden', 'true');
+    const line = (cls: string, text: string) => {
+      const p = doc.createElement('p');
+      p.className = cls;
+      p.textContent = text;
+      header.append(p);
+    };
+    if (head.date) line('nr-letter-head__date', head.date);
+    line('nr-letter-head__subject', head.subject);
+    body.prepend(header);
+  }
   const csp = images === 'load' ? NEWSLETTER_CSP_IMAGES : NEWSLETTER_CSP;
   return {
     html: [
@@ -161,7 +191,7 @@ export function prepareNewsletter(
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
       '<meta name="referrer" content="no-referrer">',
       '<base target="_blank">',
-      `<style>${frameStyle(mode)}</style>`,
+      `<style>${frameStyle(mode, narrow)}</style>`,
       `</head><body>${body.innerHTML}</body></html>`,
     ].join(''),
     hiddenImages,

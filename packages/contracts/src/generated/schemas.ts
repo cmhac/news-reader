@@ -457,7 +457,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/gmail-account.schema.json",
     "title": "GmailAccount",
-    "x-version": "1.1.0",
+    "x-version": "1.2.0",
     "x-db": {
       "table": "gmail_accounts"
     },
@@ -513,6 +513,79 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "sync_enabled_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "Set when the saved Google grant holds gmail.modify (spec 040); null for a read-only grant."
+      },
+      "label_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Gmail id of the reader's \"News reader\" label (spec 040), kept by the Gmail worker."
+      }
+    }
+  },
+  "gmail-sync-change": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/gmail-sync-change.schema.json",
+    "title": "GmailSyncChange",
+    "description": "One stored newsletter's Gmail change still to make (spec 040): the app label and/or a read state. One row per reader and item; only the latest wish is kept.",
+    "x-version": "1.0.0",
+    "x-db": {
+      "table": "gmail_sync_changes"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "item_id",
+      "message_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "The item's external_id (Gmail message id)."
+      },
+      "add_label": {
+        "type": "boolean",
+        "default": false
+      },
+      "want_read": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true = mark read, false = mark unread, null = leave as is."
+      },
+      "queued_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "attempts": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "default": 0
       }
     }
   },

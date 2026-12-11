@@ -122,6 +122,11 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Clear search' },
     { scroll: 300 },
   ],
+  // Spec 040: the sample reader's Gmail grant is read-only, so the feed offers to keep Gmail in
+  // step; Not now hides the notice for good on this device.
+  '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],
+  // Spec 040: Settings › Gmail keeps the offer as a quiet line with Turn on.
+  '/settings?rec=gmail-sync': [{ wait: 800 }, { scroll: 400 }, { wait: 1200 }],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },

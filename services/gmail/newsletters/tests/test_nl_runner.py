@@ -272,3 +272,71 @@ async def test_the_reader_line_reports_units_and_whole_seconds_waited(
     result = await go(store, mails, google)
     assert (result.outcomes[0].units, result.outcomes[0].waited) == (1234, 61.4)
     assert "units=1234 waited=61s" in caplog.text
+
+
+# --- spec 040: Gmail changes after ingest, in their own error boundary (FR-015, FR-018) ------
+
+
+def sync_world() -> tuple[FakeStore, dict[str, FakeMail], FakeGoogle]:
+    store, mails, google = FakeStore(), {}, FakeGoogle()
+    store.connect(
+        OWNER, history_id="50", last_sync_at=NOW - timedelta(minutes=10), sync_enabled=True
+    )
+    store.approve(OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40))
+    mail = FakeMail()
+    mail.add(make_raw("m-new", sender=SUBSTACK))
+    mails["token-for-1111"] = mail
+    store.queue("m-old", add_label=True, want_read=True)
+    return store, mails, google
+
+
+async def test_a_sync_reader_gets_its_changes_pushed_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = sync_world()
+    mails["token-for-1111"].read_changes = [("m-x", True), ("pending-y", False)]
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "ok"
+    assert (outcome.sync.labelled, outcome.sync.read) == (1, 1)
+    assert store.changes == {}
+    assert (
+        "reader 11111111 gmail: labelled=1 marked_read=1 marked_unread=0 from_gmail=1"
+        " skipped=1 dropped=0 failed=0" in [r.getMessage() for r in caplog.records]
+    )
+
+
+async def test_a_reader_without_sync_is_not_pushed(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = world(OWNER)
+    store.queue("m-old", want_read=True)
+    result = await go(store, mails, google)
+    assert mails["token-for-1111"].batches == []
+    assert result.outcomes[0].sync_enabled is False
+    assert not any(" gmail: " in r.getMessage() for r in caplog.records)
+
+
+async def test_a_failed_push_never_fails_the_ingest(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = sync_world()
+    mails["token-for-1111"].batch_fail = refused(403, "insufficientPermissions", "batch_modify")
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "ok" and result.exit_code == 0
+    assert result.summary.items_written == 1
+    assert len(store.changes) == 1
+    assert "insufficientPermissions" in (outcome.sync.stopped or "")
+    assert any("gmail changes stopped" in r.getMessage() for r in caplog.records)
+
+
+async def test_running_out_of_quota_time_during_the_push_keeps_the_rows() -> None:
+    from news_reader_gmail_newsletters.pacing import PacingDeadline
+
+    store, mails, google = sync_world()
+    mails["token-for-1111"].batch_fail = PacingDeadline()
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "ok"
+    assert outcome.sync.stopped == "out of time"
+    assert len(store.changes) == 1

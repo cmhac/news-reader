@@ -23,10 +23,10 @@ export {
 } from './components/SourceLogo/SourceLogo';
 export { SourceRow, type SourceRowProps } from './components/SourceRow/SourceRow';
 export {
-  ImagePrompt,
-  type ImagePromptProps,
-  type ImagePromptState,
-} from './components/LetterFrame/ImagePrompt';
+  ImagesButton,
+  type ImagesButtonProps,
+  type ImagesState,
+} from './components/LetterFrame/ImagesButton';
 export { Switch, type SwitchProps } from './components/Switch/Switch';
 export { LetterFrame, type LetterFrameProps } from './components/LetterFrame/LetterFrame';
 export { GoogleButton, type GoogleButtonProps } from './components/GoogleButton/GoogleButton';

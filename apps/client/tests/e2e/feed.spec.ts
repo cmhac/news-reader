@@ -22,7 +22,11 @@ test('a newsletter opens in the frame; Mark unread; Back to Feed keeps the place
   await expect(page).toHaveURL(/\/feed\/letter\/demo-letter-1\?sender=demo-sender-1$/);
   await page.getByRole('button', { name: 'Mark unread' }).click();
   await expect(page.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
-  await page.locator('.nr-frame__back').click();
+  // Spec 039: "Back to feed" icon on phones, "Feed" in the desktop toolbar.
+  await page
+    .getByRole('region', { name: /^Newsletter from / })
+    .getByRole('button', { name: /^(Back to feed|Feed)$/ })
+    .click();
   await expect(page).toHaveURL(/\/feed\?sender=demo-sender-1$/);
   await expect(page.locator('[data-kind="newsletter"]').first()).toHaveAttribute(
     'data-read',

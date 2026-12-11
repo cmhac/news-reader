@@ -5,5 +5,7 @@
   "watch_expires_at": "2026-12-08T14:00:00Z",
   "connected_at": "2026-12-08T14:00:00Z",
   "last_sync_at": null,
-  "needs_reconnect_since": "2026-12-09T10:00:00Z"
+  "needs_reconnect_since": "2026-12-09T10:00:00Z",
+  "sync_enabled_at": "2026-12-11T18:00:00Z",
+  "label_id": "Label_42"
 }

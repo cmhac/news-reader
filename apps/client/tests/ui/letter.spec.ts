@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
+
+/** Spec 039: the image choices sit in the menu behind the images button. */
+const chooseImages = async (page: Page, name: string | RegExp) => {
+  const button = page.getByRole('button', { name: /^Images/ });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await page.getByRole('group', { name: 'Images' }).getByRole('button', { name }).click();
+  await expect(page.getByRole('group', { name: 'Images' })).toHaveCount(0);
+};
 
 test('a newsletter opens in the frame with no remote requests and links in a new tab', async ({
   page,
@@ -17,9 +25,7 @@ test('a newsletter opens in the frame with no remote requests and links in a new
     'target',
     '_blank',
   );
-  await expect(
-    page.getByText('Remote images and trackers are hidden until you load them.'),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Images hidden' })).toBeVisible();
   expect(remote).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -91,8 +97,10 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   const frame = page.frameLocator('iframe[title^="Newsletter:"]');
   await expect(frame.getByText('Remote image hidden: Sample newsletter picture')).toBeVisible();
   expect(requests.filter((u) => u.includes('newsletter-hero.svg'))).toEqual([]);
-  await page.getByRole('button', { name: 'Load images' }).click();
-  await expect(page.getByText('Images loaded for this newsletter.')).toBeVisible();
+  await chooseImages(page, 'Load images');
+  await expect(
+    page.getByRole('button', { name: 'Images loaded for this newsletter' }),
+  ).toBeVisible();
   const hero = frame.locator('img[alt="Sample newsletter picture"]');
   await expect(hero).toBeVisible();
   expect(await hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
@@ -102,21 +110,22 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   expect(fromFrame.length).toBeGreaterThan(0);
   expect(fromFrame.filter((t) => t !== 'image')).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Always for this sender' }).click();
-  await expect(page.getByText(/^Images always load from /)).toBeVisible();
+  await chooseImages(page, 'Always for this sender');
+  await expect(page.getByRole('button', { name: /^Images always load from / })).toBeVisible();
   expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
-  await page.getByRole('button', { name: /^Stop loading images from / }).click();
-  await expect(
-    page.getByText('Remote images and trackers are hidden until you load them.'),
-  ).toBeVisible();
+  await chooseImages(page, /^Stop loading images from /);
+  await expect(page.getByRole('button', { name: 'Images hidden' })).toBeVisible();
   expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: false });
 });
 
-test('a sender set to always load opens with images and the Stop line', async ({ page }) => {
+test('a sender set to always load opens with images and Stop in the images menu', async ({
+  page,
+}) => {
   await stubSupabase(page, { session: true });
   // demo-letter-2 comes from the sample sender whose images always load.
   await page.goto('/feed/letter/demo-letter-2');
-  await expect(page.getByText(/^Images always load from /)).toBeVisible();
+  await page.getByRole('button', { name: /^Images always load from / }).click();
+  await expect(page.getByRole('button', { name: /^Stop loading images from / })).toBeVisible();
   await expect(
     page
       .frameLocator('iframe[title^="Newsletter:"]')
@@ -135,26 +144,34 @@ test('loaded pictures are grayscale in e-ink', async ({ page }) => {
   await expect(img).toHaveCSS('filter', 'grayscale(1)');
 });
 
-// Spec 033 / issue #61: the frame only holds newsletters, so it has one bar with Feed, a compact
-// Mark unread and Share, and no browser furniture. Mark unread is no taller than the subject's
-// line but keeps a 44 px touch target.
+// Spec 033 / issue #61, spec 039: one bar, no browser furniture. Mark unread is no taller than the
+// subject's line but keeps a 44 px touch target. On phones the subject sits inside the letter.
 for (const width of [390, 1280]) {
   for (const mode of ['light', 'dark', 'eink'] as const) {
     test(`the newsletter frame has one slim bar at ${width} px in ${mode}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await stubSupabase(page, { session: true });
       await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
-      const subject = page.locator('.nr-letter__subject');
+      const phone = width < 1000;
+      const subject = phone
+        ? page.frameLocator('iframe[title^="Newsletter:"]').locator('.nr-letter-head__subject')
+        : page.locator('.nr-letter__subject');
       await expect(subject).toBeVisible();
       const letter = page.getByRole('region', { name: /^Newsletter from/ });
       await expect(letter.locator('.nr-frame__bar')).toHaveCount(1);
-      for (const name of ['Feed', 'Mark unread', 'Share']) {
+      for (const name of [
+        phone ? 'Back to feed' : 'Feed',
+        'Images hidden',
+        'Mark unread',
+        'Share',
+      ]) {
         await expect(letter.getByRole('button', { name })).toBeVisible();
       }
       for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
         await expect(letter.getByRole('button', { name })).toHaveCount(0);
       }
       await expect(page.locator('.nr-frame__pill')).toHaveCount(0);
+      await expect(page.locator('.nr-image-prompt')).toHaveCount(0);
 
       const unread = letter.getByRole('button', { name: 'Mark unread' });
       const height = (await unread.boundingBox())!.height;
@@ -168,4 +185,145 @@ for (const width of [390, 1280]) {
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     });
   }
+}
+
+// Spec 039 (issues #63, #60): on phones only a 48 px bar stays above the letter; date and subject
+// scroll inside it; our side margins are 12 px; every control keeps a 44 px target.
+const LONG_SENDER = 'The Very Long Name of a Weekly Regional Policy Newsletter Sender';
+for (const [width, height] of [
+  [390, 844],
+  [320, 640],
+] as const) {
+  test(`phone ${width} px: the letter gets the screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const { rows } = await stubSupabase(page, { session: true });
+    for (const row of rows.feed ?? [])
+      if (row.id === 'demo-letter-1') row.source_name = LONG_SENDER;
+    // A letter long enough to scroll.
+    rows.bodies!['demo-letter-1'] =
+      `<html><body>${'<p>A paragraph of the newsletter that runs on.</p>'.repeat(80)}</body></html>`;
+    await page.goto('/feed/letter/demo-letter-1');
+    const frameEl = page.locator('iframe[title^="Newsletter:"]');
+    await expect(frameEl).toBeVisible();
+    const bar = page.locator('.nr-frame__bar');
+    const barBox = (await bar.boundingBox())!;
+    expect(barBox.height).toBeLessThanOrEqual(49);
+    // Nothing but the bar between the top of the letter view and the frame.
+    const frameBox = (await frameEl.boundingBox())!;
+    expect(frameBox.y).toBeLessThanOrEqual(barBox.y + barBox.height + 1);
+    for (const b of await bar.getByRole('button').all()) {
+      const box = (await b.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const before = getComputedStyle(el, '::before');
+        const extra = before.content === 'none' ? 0 : -2 * parseFloat(before.top || '0');
+        return { w: r.width, h: r.height + extra };
+      }))!;
+      expect(box.w).toBeGreaterThanOrEqual(44);
+      expect(box.h).toBeGreaterThanOrEqual(44);
+    }
+    const sender = page.locator('.nr-frame__sender');
+    const clipped = await sender.evaluate((el) => ({
+      cut: el.scrollWidth > el.clientWidth,
+      lines: Math.round(
+        el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+      ),
+      ellipsis: getComputedStyle(el).textOverflow,
+    }));
+    expect(clipped).toEqual({ cut: true, lines: 1, ellipsis: 'ellipsis' });
+    const frame = page.frameLocator('iframe[title^="Newsletter:"]');
+    await expect(frame.locator('.nr-letter-head__subject')).toBeVisible();
+    await expect(frame.locator('body')).toHaveCSS('padding-left', '12px');
+    // SC-002: the newsletter's own content starts within 170 px of the top.
+    const start = await frame.locator('.nr-letter-head').evaluate((el) => {
+      const next = el.nextElementSibling as HTMLElement;
+      return next.getBoundingClientRect().top;
+    });
+    expect(frameBox.y + start).toBeLessThanOrEqual(170);
+    // Scrolling: the header leaves, the bar stays.
+    await frame.locator('body').evaluate(() => window.scrollTo(0, 400));
+    await expect(bar).toBeInViewport();
+    await expect
+      .poll(() =>
+        frame.locator('.nr-letter-head').evaluate((el) => el.getBoundingClientRect().bottom),
+      )
+      .toBeLessThan(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
+test('desktop keeps its header and 20 px margins, with the images button in the toolbar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-1');
+  await expect(page.locator('.nr-letter__subject')).toBeVisible();
+  const frame = page.frameLocator('iframe[title^="Newsletter:"]');
+  await expect(frame.locator('body')).toHaveCSS('padding-left', '20px');
+  await expect(frame.locator('.nr-letter-head')).toHaveCount(0);
+  const toolbar = page.locator('.nr-frame--toolbar .nr-frame__bar');
+  const names = await toolbar
+    .getByRole('button')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim()));
+  expect(names).toEqual(['Feed', 'Images hidden', 'Mark unread', 'Share']);
+});
+
+for (const width of [390, 1440]) {
+  test(`the images menu opens by click and keyboard and closes on Escape at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await stubSupabase(page, { session: true });
+    await page.goto('/feed/letter/demo-letter-1');
+    const button = page.getByRole('button', { name: 'Images hidden' });
+    await button.click();
+    const menu = page.getByRole('group', { name: 'Images' });
+    await expect(menu).toContainText('Remote images and trackers are hidden until you load them.');
+    await expect(menu.getByRole('button', { name: 'Load images' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Always for this sender' })).toBeVisible();
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await page.mouse.click(5, 300);
+    await expect(menu).toHaveCount(0);
+  });
+}
+
+test('resizing across the wide breakpoint keeps the images choice', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-1');
+  await chooseImages(page, 'Load images');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page.getByRole('button', { name: 'Images loaded for this newsletter' }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole('button', { name: 'Images loaded for this newsletter' }),
+  ).toBeVisible();
+});
+
+// Spec 039 US3: the dot and menu follow the mode; e-ink is black and white with 2 px lines.
+for (const [mode, ground, dot] of [
+  ['light', 'rgb(241, 242, 238)', 'rgb(20, 24, 21)'],
+  ['dark', 'rgb(0, 0, 0)', 'rgb(242, 242, 239)'],
+  ['eink', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
+] as const) {
+  test(`the images button and menu in ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubSupabase(page, { session: true });
+    await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
+    await expect(page.locator('.nr-images__dot')).toHaveCSS('background-color', dot);
+    await page.getByRole('button', { name: 'Images hidden' }).click();
+    const menu = page.getByRole('group', { name: 'Images' });
+    await expect(menu).toHaveCSS('background-color', ground);
+    if (mode === 'eink') await expect(menu).toHaveCSS('border-top-width', '2px');
+  });
 }
