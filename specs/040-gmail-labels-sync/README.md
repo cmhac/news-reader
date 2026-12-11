@@ -2,7 +2,7 @@
 
 ## In short
 
-When the app brings a newsletter into your feed, it also puts a label on that email in your Gmail, and when you read (or mark unread) a newsletter in the app, the same email becomes read (or unread) in Gmail.
+When the app brings a newsletter into your feed, it also puts a "News reader" label on that email in your Gmail, and the newsletter's read or unread state stays the same in the app and in Gmail, whichever one you read it in.
 
 ## What problem this solves
 
@@ -10,8 +10,8 @@ Until now the app could only look at your Gmail, never change it. So a newslette
 
 ## What changes
 
-- Each newsletter from a sender you approved gets the app's label in Gmail.
-- Reading it in the app marks it read in Gmail; "Mark unread" in the app marks it unread there too. Changes show in Gmail within about ten minutes, because a background job makes them.
+- Each newsletter from a sender you approved gets the "News reader" label in Gmail, including the ones already in the app when you turn this on.
+- Reading it in the app marks it read in Gmail, "Mark unread" marks it unread there, and reading it in Gmail marks it read in the app. Changes show within about ten minutes, because a background job makes them.
 - The app needs a wider Gmail permission for this. People who connected Gmail before see one small notice with one button that goes straight to Google's permission screen. Ignoring it changes nothing: newsletters keep arriving as before.
 - The app never deletes, archives or moves your email, and never touches mail that is not a newsletter you approved.
 
@@ -21,7 +21,7 @@ It extends the Gmail connection from [015-google-sign-in-gmail-access](../015-go
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 11 2026; planning next.
 
 ## Links
 

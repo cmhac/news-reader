@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Three markers (label name, one-way or two-way read sync, label already-stored newsletters) are left for `/speckit-clarify`, where the coordinator answers them. The Gmail scope name and quota costs are named because they are the subject of the feature and Chris's manual step, not implementation choices.
+- The three markers were settled in clarify on Dec 11 (label name, two-way read sync, one-time catch-up of stored newsletters). The Gmail scope name and quota costs are named because they are the subject of the feature and Chris's manual step, not implementation choices.

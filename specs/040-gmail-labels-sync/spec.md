@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 11, 2026 (under Chris's delegation of Spec Kit work), with clarify answers Q1 A, Q2 B, Q3 A, Q4 A, Q5 A
 
 **UI impact**: minor
 
@@ -25,6 +25,18 @@ Issue [#57](https://github.com/cmhac/news-reader/issues/57): Chris asked whether
 
 Changing labels and read state needs Google's "read, compose and send" Gmail permission (`gmail.modify`) instead of today's read-only one. Google lists both as restricted permissions, so the app's standing with Google (unverified, 100-user cap, warning screen) does not change. Every reader who already connected Gmail has to say yes to the wider permission once.
 
+## Clarifications
+
+### Session 2026-12-11
+
+Answered by the coordinator (under Chris's delegation of Spec Kit decisions), spec approved with these answers.
+
+- Q: What should the Gmail label be called? → A: "News reader".
+- Q: If the reader reads a newsletter in Gmail, should it show as read in the app too? → A: Yes, both ways; the latest change wins (an app change not yet sent to Gmail wins over a Gmail change seen in the same run).
+- Q: When the reader turns this on, should newsletters already stored be labelled and synced? → A: Yes, once, in batches.
+- Q: What should happen to a newsletter's read state in Gmail when it first arrives? → A: Leave it as it is.
+- Q: Should labelled newsletters also be moved out of the Gmail inbox (archived)? → A: No; the app only adds its label and changes read state.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Newsletters are labelled in Gmail (Priority: P1)
@@ -44,9 +56,9 @@ A reader with Gmail connected (with the wider permission) gets a newsletter from
 
 ---
 
-### User Story 2 - Read in the app means read in Gmail (Priority: P1)
+### User Story 2 - Read state matches in the app and in Gmail (Priority: P1)
 
-The reader opens a newsletter in the app (or marks it read, or uses "Mark all read"). In Gmail, the same message is no longer unread. If the reader uses "Mark unread" in the app, the message is unread again in Gmail.
+The reader opens a newsletter in the app (or marks it read, or uses "Mark all read"). In Gmail, the same message is no longer unread. If the reader uses "Mark unread" in the app, the message is unread again in Gmail. It works the other way too: reading a newsletter in Gmail marks it read in the app.
 
 **Why this priority**: Without it the reader has to clear the same newsletters twice, which is the friction Chris raised.
 
@@ -58,7 +70,8 @@ The reader opens a newsletter in the app (or marks it read, or uses "Mark all re
 2. **Given** a read newsletter, **When** the reader taps "Mark unread", **Then** within one worker run Gmail shows it unread.
 3. **Given** the reader toggles read and unread several times between runs, **When** the worker runs, **Then** Gmail ends in the app's latest state and only that change is sent.
 4. **Given** "Mark all read" covers newsletters, **When** the worker runs, **Then** all of them become read in Gmail, sent in as few requests as Gmail allows.
-5. **Given** the reader reads a newsletter in Gmail, **When** they look at the app, **Then** [NEEDS CLARIFICATION: does reading in Gmail also mark it read in the app (two-way), or does only the app change Gmail (one-way)?]
+5. **Given** the reader reads (or marks unread) a stored newsletter in Gmail, **When** the next worker run has finished, **Then** the app shows it read (or unread) too.
+6. **Given** the reader changed a newsletter in the app and, before the next run, changed it the other way in Gmail, **When** the worker runs, **Then** the app's change is applied to Gmail and the Gmail change is ignored for that message.
 
 ---
 
@@ -119,7 +132,7 @@ When the reader rejects a sender, disconnects Gmail, or revokes the app in their
 
 **Labels**
 
-- **FR-007**: For each newsletter the worker stores from an approved sender (for a reader whose grant allows it), the worker MUST apply the app's Gmail label to that message, named [NEEDS CLARIFICATION: label name, e.g. "News reader"].
+- **FR-007**: For each newsletter the worker stores from an approved sender (for a reader whose grant allows it), the worker MUST apply the app's Gmail label to that message, named "News reader".
 - **FR-008**: The worker MUST create the label if it is missing, find it again if the reader renamed it, and MUST NOT create duplicates.
 - **FR-009**: The app MUST NOT archive, move, star, trash or delete any message, and MUST NOT remove its label from any message.
 
@@ -127,12 +140,12 @@ When the reader rejects a sender, disconnects Gmail, or revokes the app in their
 
 - **FR-010**: When a reader's read state for a stored newsletter changes in the app (read, Mark unread, Mark all read), the worker MUST make Gmail match the app's latest state within one worker run.
 - **FR-011**: On arrival, the worker MUST leave the message's Gmail read state as it is; from then on the app's read state drives Gmail.
-- **FR-012**: Reading in Gmail affecting the app: [NEEDS CLARIFICATION: one-way (app to Gmail only) or two-way (Gmail read marks it read in the app too)?]
+- **FR-012**: When a stored newsletter becomes read or unread in Gmail, the app MUST show the same state after the next worker run. When both sides changed the same message between two runs, the app's pending change wins and is applied to Gmail.
 - **FR-013**: Only newsletters stored by the app are ever changed. Mail from waiting or rejected senders, and non-newsletter mail, MUST never be changed.
 
 **Already-stored newsletters**
 
-- **FR-014**: Newsletters stored before the reader granted the wider permission: [NEEDS CLARIFICATION: label them (and sync their read state) once after the upgrade, or only newsletters that arrive after it?]
+- **FR-014**: After a reader grants the wider permission, the worker MUST label every newsletter already stored for them once, and make Gmail match the app's read state for each, in batches spread over runs as the quota budget allows. Until that catch-up has finished, Gmail read changes for not-yet-caught-up messages do not change the app.
 
 **Reliability and limits**
 
@@ -167,6 +180,6 @@ When the reader rejects a sender, disconnects Gmail, or revokes the app in their
 - The worker, not the app on the device, makes all Gmail changes, because only the worker holds the reader's Google grant (spec 015); a change can therefore take up to one worker run (every 10 minutes) to show.
 - Gmail quota costs (Google's quota page, checked Dec 11 2026): changing one message 5 units, a batch change 50 units, creating a label 5, listing labels 1; per-reader limit 6,000 units per minute.
 - `gmail.modify` includes everything `gmail.readonly` allows, so the app asks for it alone for new connections.
-- The app does not archive messages out of the inbox (FR-009); Chris can ask for that later as its own change.
+- The app does not archive messages out of the inbox (FR-009, clarified); that could come later as its own change.
 - Bluesky and news items are not affected.
 - Visible UI changes are small: one feed notice, one Settings line and one result message, built from existing design-system parts (no token changes; tokens belong to spec 038).
