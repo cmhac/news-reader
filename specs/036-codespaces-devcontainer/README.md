@@ -18,7 +18,7 @@ Developer tooling, outside the app itself. It uses the checks from 002 and 003 a
 
 ## Status
 
-In progress (pull request 71).
+Ready for review (pull request 71).
 
 ## Links
 

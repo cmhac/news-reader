@@ -60,8 +60,8 @@ description: 'Task list for spec 036 Codespaces dev container and prebuilds'
 
 ## Phase 7: Polish
 
-- [ ] T013 Run `pnpm check:tooling`, `pnpm lint`, `pnpm typecheck`; push (pre-push hooks with Docker and the Supabase CLI running); watch CI until CI summary passes on the head (watch-ci skill)
-- [ ] T014 Update issue #66 with the PR link and Chris's manual prebuild steps; update the PR description with the skills run
+- [X] T013 Run `pnpm check:tooling`, `pnpm lint`, `pnpm typecheck`; push (pre-push hooks with Docker and the Supabase CLI running); watch CI until CI summary passes on the head (watch-ci skill)
+- [X] T014 Update issue #66 with the PR link and Chris's manual prebuild steps; update the PR description with the skills run
 
 ## Dependencies
 
