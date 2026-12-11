@@ -16,17 +16,17 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge `origin/main` into `038-feed-item-colors` once spec 034 (PR 70) has merged (never rebase); resolve conflicts keeping both sides; re-run `pnpm install`
-- [ ] T002 Run `pnpm gate feature-context` and confirm `.specify/feature.json` points at `specs/038-feed-item-colors`
+- [X] T001 Merge `origin/main` into `038-feed-item-colors` once spec 034 (PR 70) has merged (never rebase); resolve conflicts keeping both sides; re-run `pnpm install`
+- [X] T002 Run `pnpm gate feature-context` and confirm `.specify/feature.json` points at `specs/038-feed-item-colors`
 
 ## Phase 2: Foundational (tokens every story uses)
 
-- [ ] T003 Write failing token tests in `packages/ui/src/tokens/tokens.test.ts`: no `--nr-color-accent` in any mode; `--nr-color-news`, `-news-text`, `-news-tint`, `-newsletter*`, `-bluesky*` and `--nr-focus-width` exist per `contracts/ui-tokens.md`; bars ≥ 3:1 and texts ≥ 4.5:1 on the ground; ink on each tint ≥ 4.5:1; e-ink values black
-- [ ] T004 [P] Write a failing guard test in `packages/ui/src/guards/scan.test.ts` (or a new `no-accent.test.ts` beside it) that scans `packages/ui/src` and `apps/client/src` CSS/TSX for `--nr-color-accent` (SC-001)
-- [ ] T005 Update `packages/ui/src/tokens/tokens.ts` per research R1 and `contracts/ui-tokens.md` (compute sage shades with `contrast.ts`, record exact values in the contract), then regenerate `packages/ui/src/tokens/tokens.css` with the token build (never by hand)
-- [ ] T006 Replace every accent use in `packages/ui/src/components/{NavTabs,NavSidebar,Switch,RadioRow,CountBadge,Button,GoogleButton,SignInPanel,LetterFrame}/*.css` and `packages/ui/src/components/state.css` with ink and weight per research R2 (focus `--nr-focus-width` ink ring with offset; selected tab/sidebar 4px ink bar + bold; switch/radio ink fill; badge ink ground)
-- [ ] T007 Replace every accent use in `apps/client/src/app.css`, `apps/client/src/pages/public.css`, `apps/client/src/pages/feedHidden.css`, `apps/client/src/pages/sources/sources.css` with ink and weight (research R2); links ink + underline
-- [ ] T008 Update component tests that assert accent styling (NavTabs, NavSidebar, Switch, RadioRow, CountBadge, SignInPanel) and the snapshot pages in `packages/ui/src/snapshots/` so `pnpm --filter @news-reader/ui test` passes
+- [X] T003 Write failing token tests in `packages/ui/src/tokens/tokens.test.ts`: no `--nr-color-accent` in any mode; `--nr-color-news`, `-news-text`, `-news-tint`, `-newsletter*`, `-bluesky*` and `--nr-focus-width` exist per `contracts/ui-tokens.md`; bars ≥ 3:1 and texts ≥ 4.5:1 on the ground; ink on each tint ≥ 4.5:1; e-ink values black
+- [X] T004 [P] Write a failing guard test in `packages/ui/src/guards/scan.test.ts` (or a new `no-accent.test.ts` beside it) that scans `packages/ui/src` and `apps/client/src` CSS/TSX for `--nr-color-accent` (SC-001)
+- [X] T005 Update `packages/ui/src/tokens/tokens.ts` per research R1 and `contracts/ui-tokens.md` (compute sage shades with `contrast.ts`, record exact values in the contract), then regenerate `packages/ui/src/tokens/tokens.css` with the token build (never by hand)
+- [X] T006 Replace every accent use in `packages/ui/src/components/{NavTabs,NavSidebar,Switch,RadioRow,CountBadge,Button,GoogleButton,SignInPanel,LetterFrame}/*.css` and `packages/ui/src/components/state.css` with ink and weight per research R2 (focus `--nr-focus-width` ink ring with offset; selected tab/sidebar 4px ink bar + bold; switch/radio ink fill; badge ink ground)
+- [X] T007 Replace every accent use in `apps/client/src/app.css`, `apps/client/src/pages/public.css`, `apps/client/src/pages/feedHidden.css`, `apps/client/src/pages/sources/sources.css` with ink and weight (research R2); links ink + underline
+- [X] T008 Update component tests that assert accent styling (NavTabs, NavSidebar, Switch, RadioRow, CountBadge, SignInPanel) and the snapshot pages in `packages/ui/src/snapshots/` so `pnpm --filter @news-reader/ui test` passes
 
 **Checkpoint**: no accent anywhere; T003 and T004 pass.
 
@@ -36,10 +36,10 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 **Independent Test**: demo feed in light and dark: unread news cobalt, unread newsletters coral, no other color on screen.
 
-- [ ] T009 [P] [US1] Write failing tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: unread article/newsletter/bluesky items carry `data-kind` and use the matching bar and time tokens; read items use none
-- [ ] T010 [US1] Update `packages/ui/src/components/FeedItem/FeedItem.css`: bar and time from `--nr-color-{news,newsletter,bluesky}` and `-text` by `data-kind` when `data-read='false'`; focus ring ink (FR-006)
-- [ ] T011 [P] [US1] Write a failing Playwright test in `apps/client/tests/ui/feed-colors.spec.ts`: computed colors of unread news and newsletter bars/times in light and dark; e-ink all black; axe clean
-- [ ] T012 [US1] Make T011 pass (demo data already has both kinds; add a demo newsletter item if needed in `apps/client/src/data/demo*.ts`)
+- [X] T009 [P] [US1] Write failing tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: unread article/newsletter/bluesky items carry `data-kind` and use the matching bar and time tokens; read items use none
+- [X] T010 [US1] Update `packages/ui/src/components/FeedItem/FeedItem.css`: bar and time from `--nr-color-{news,newsletter,bluesky}` and `-text` by `data-kind` when `data-read='false'`; focus ring ink (FR-006)
+- [X] T011 [P] [US1] Write a failing Playwright test in `apps/client/tests/ui/feed-colors.spec.ts`: computed colors of unread news and newsletter bars/times in light and dark; e-ink all black; axe clean
+- [X] T012 [US1] Make T011 pass (demo data already has both kinds; add a demo newsletter item if needed in `apps/client/src/data/demo*.ts`)
 
 ## Phase 4: User Story 2, read items fade to gray (P1)
 
@@ -47,9 +47,9 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 **Independent Test**: mark an item read: no type color, grayscale lead/thumbnail/logo; mark unread restores color.
 
-- [ ] T013 [P] [US2] Extend `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: read items' images and logo get the grayscale class; unread do not
-- [ ] T014 [US2] Add `filter: grayscale(1)` for `.nr-feed-item[data-read='true']` lead image, thumbnail and logo picture in `packages/ui/src/components/FeedItem/FeedItem.css` (research R3)
-- [ ] T015 [US2] Extend `apps/client/tests/ui/feed-colors.spec.ts`: read item computed `filter` is grayscale; mark unread (item menu) restores it
+- [X] T013 [P] [US2] Extend `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: read items' images and logo get the grayscale class; unread do not
+- [X] T014 [US2] Add `filter: grayscale(1)` for `.nr-feed-item[data-read='true']` lead image, thumbnail and logo picture in `packages/ui/src/components/FeedItem/FeedItem.css` (research R3)
+- [X] T015 [US2] Extend `apps/client/tests/ui/feed-colors.spec.ts`: read item computed `filter` is grayscale; mark unread (item menu) restores it
 
 ## Phase 5: User Story 3, see who an item is from (P2)
 
@@ -59,23 +59,23 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 ### Contract and database
 
-- [ ] T016 [US3] Add `avatar_url` to `packages/contracts/schemas/source-account.schema.json` (data-model.md `source_accounts.avatar_url`) and `source_avatar_url` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.source_avatar_url`); raise both `x-version` (minor) and `packages/contracts/VERSION` to 4.1.0; add valid/invalid fixtures (http address, over 2,048 characters) and update `packages/contracts/fixtures/manifest.json`; run `pnpm gate contracts --write`
-- [ ] T017 [US3] Write the failing database test `supabase/tests/database/18_feed_item_colors.test.sql` per `contracts/database.md` (follow the `db-migration` skill)
-- [ ] T018 [US3] Write `supabase/migrations/20261211150000_feed_item_colors.sql` per `contracts/database.md` and data-model.md (`source_accounts.avatar_url`, `source_logos()`, `feed_items.source_avatar_url`, `feed_unread_counts().avatar_url`); local Supabase only; `pnpm gate migration-tests`
+- [X] T016 [US3] Add `avatar_url` to `packages/contracts/schemas/source-account.schema.json` (data-model.md `source_accounts.avatar_url`) and `source_avatar_url` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.source_avatar_url`); raise both `x-version` (minor) and `packages/contracts/VERSION` to 4.1.0; add valid/invalid fixtures (http address, over 2,048 characters) and update `packages/contracts/fixtures/manifest.json`; run `pnpm gate contracts --write`
+- [X] T017 [US3] Write the failing database test `supabase/tests/database/18_feed_item_colors.test.sql` per `contracts/database.md` (follow the `db-migration` skill)
+- [X] T018 [US3] Write `supabase/migrations/20261211150000_feed_item_colors.sql` per `contracts/database.md` and data-model.md (`source_accounts.avatar_url`, `source_logos()`, `feed_items.source_avatar_url`, `feed_unread_counts().avatar_url`); local Supabase only; `pnpm gate migration-tests`
 
 ### Worker
 
-- [ ] T019 [P] [US3] Write failing pytest cases in `services/news/bluesky/tests/` (ingest and store tests): avatar taken from own posts' `author.avatar`; reposts' authors ignored; missing `avatar` key stores null; no own posts leaves `avatar_url` out of the PATCH (research R4)
-- [ ] T020 [US3] Implement avatar capture in `services/news/bluesky/src/news_reader_news_bluesky/ingest.py` (`_read`) and the `avatar` argument of `account_read` in `services/news/bluesky/src/news_reader_news_bluesky/store.py` (data-model.md `source_accounts.avatar_url`)
+- [X] T019 [P] [US3] Write failing pytest cases in `services/news/bluesky/tests/` (ingest and store tests): avatar taken from own posts' `author.avatar`; reposts' authors ignored; missing `avatar` key stores null; no own posts leaves `avatar_url` out of the PATCH (research R4)
+- [X] T020 [US3] Implement avatar capture in `services/news/bluesky/src/news_reader_news_bluesky/ingest.py` (`_read`) and the `avatar` argument of `account_read` in `services/news/bluesky/src/news_reader_news_bluesky/store.py` (data-model.md `source_accounts.avatar_url`)
 
 ### UI
 
-- [ ] T021 [P] [US3] Write failing tests `packages/ui/src/components/SourceLogo/SourceLogo.test.tsx`: picture with `alt=""`, `loading="lazy"`, `referrerpolicy="no-referrer"`; error swaps to monogram; `initials()` cases from spec edge cases (one word, punctuation, emoji, no letters → glyph, accented letters, RTL order) (research R6, R7)
-- [ ] T022 [US3] Implement `packages/ui/src/components/SourceLogo/{SourceLogo.tsx,SourceLogo.css}` and export it from `packages/ui/src/index.ts`; sizes feed/row/list; tint by kind; e-ink ring; read gray
-- [ ] T023 [US3] Add the `logo` prop to `FeedItemModel` and render `SourceLogo` before `SourceLabel` in `packages/ui/src/components/FeedItem/FeedItem.tsx` (tests first in `FeedItem.test.tsx`)
-- [ ] T024 [P] [US3] Write failing tests in `apps/client/src/feed/model.test.ts` and `apps/client/src/data/feedApi.test.ts`: `source_avatar_url` maps into `model.logo`; counts carry `avatar`
-- [ ] T025 [US3] Map `source_avatar_url` in `apps/client/src/feed/model.ts` and `avatar_url` in `apps/client/src/data/feedApi.ts`; add pictures to the demo outlets (local placeholder images, not real outlet logos) in the demo data
-- [ ] T026 [US3] Extend `apps/client/tests/ui/feed-colors.spec.ts`: outlet logo shows; a failing logo address falls back to initials (no broken image); newsletter monogram shows initials
+- [X] T021 [P] [US3] Write failing tests `packages/ui/src/components/SourceLogo/SourceLogo.test.tsx`: picture with `alt=""`, `loading="lazy"`, `referrerpolicy="no-referrer"`; error swaps to monogram; `initials()` cases from spec edge cases (one word, punctuation, emoji, no letters → glyph, accented letters, RTL order) (research R6, R7)
+- [X] T022 [US3] Implement `packages/ui/src/components/SourceLogo/{SourceLogo.tsx,SourceLogo.css}` and export it from `packages/ui/src/index.ts`; sizes feed/row/list; tint by kind; e-ink ring; read gray
+- [X] T023 [US3] Add the `logo` prop to `FeedItemModel` and render `SourceLogo` before `SourceLabel` in `packages/ui/src/components/FeedItem/FeedItem.tsx` (tests first in `FeedItem.test.tsx`)
+- [X] T024 [P] [US3] Write failing tests in `apps/client/src/feed/model.test.ts` and `apps/client/src/data/feedApi.test.ts`: `source_avatar_url` maps into `model.logo`; counts carry `avatar`
+- [X] T025 [US3] Map `source_avatar_url` in `apps/client/src/feed/model.ts` and `avatar_url` in `apps/client/src/data/feedApi.ts`; add pictures to the demo outlets (local placeholder images, not real outlet logos) in the demo data
+- [X] T026 [US3] Extend `apps/client/tests/ui/feed-colors.spec.ts`: outlet logo shows; a failing logo address falls back to initials (no broken image); newsletter monogram shows initials
 
 ## Phase 6: User Story 4, newsletters first on Sources, logos on rows (P2)
 
@@ -83,16 +83,16 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 **Independent Test**: open Sources (with and without Gmail): Newsletters first; open the feed filter: newsletters first, logos, colored counts.
 
-- [ ] T027 [P] [US4] Write failing tests in `apps/client/src/pages/Sources.test.tsx` (or the existing Sources tests) and `apps/client/src/pages/SourceFilter.test.tsx`: section order, logos on rows, `nr-count--news` / `nr-count--newsletter` classes, filter option order newsletters first
-- [ ] T028 [US4] Move the Newsletters section above Outlets in `apps/client/src/pages/Sources.tsx`; add `SourceLogo` to newsletter rows there and to `apps/client/src/pages/sources/OutletRow.tsx`; type-colored count classes in `countClass` and `apps/client/src/pages/sources/sources.css`; section markers per mockup
-- [ ] T029 [US4] Update `packages/ui/src/components/SourceRow/SourceRow.tsx` (+ test) to take a logo and kind, and its snapshot page in `packages/ui/src/snapshots/`, so the design-system reference matches the app's `OutletRow` and newsletter rows
-- [ ] T030 [US4] Add logos, colored counts and newsletters-first order to `apps/client/src/pages/SourceFilter.tsx` (research R8)
-- [ ] T031 [US4] Extend `apps/client/tests/ui/` Sources and filter specs: order and logos; axe clean
+- [X] T027 [P] [US4] Write failing tests in `apps/client/src/pages/Sources.test.tsx` (or the existing Sources tests) and `apps/client/src/pages/SourceFilter.test.tsx`: section order, logos on rows, `nr-count--news` / `nr-count--newsletter` classes, filter option order newsletters first
+- [X] T028 [US4] Move the Newsletters section above Outlets in `apps/client/src/pages/Sources.tsx`; add `SourceLogo` to newsletter rows there and to `apps/client/src/pages/sources/OutletRow.tsx`; type-colored count classes in `countClass` and `apps/client/src/pages/sources/sources.css`; section markers per mockup
+- [X] T029 [US4] Update `packages/ui/src/components/SourceRow/SourceRow.tsx` (+ test) to take a logo and kind, and its snapshot page in `packages/ui/src/snapshots/`, so the design-system reference matches the app's `OutletRow` and newsletter rows
+- [X] T030 [US4] Add logos, colored counts and newsletters-first order to `apps/client/src/pages/SourceFilter.tsx` (research R8)
+- [X] T031 [US4] Extend `apps/client/tests/ui/` Sources and filter specs: order and logos; axe clean
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T032 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; 100% changed-line coverage
-- [ ] T033 Visual QA (visual-qa skill): `pnpm gate snug`, Playwright UI suites with axe, screenshots of feed, Sources, filter list, Settings, sign-in, newsletter frame in light/dark/e-ink at phone and desktop widths compared with `design/png/`; add a regression test for each layout bug fixed; `pnpm gate qa-report --write` and fill `specs/038-feed-item-colors/visual-qa/report.json`
+- [X] T032 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; 100% changed-line coverage
+- [X] T033 Visual QA (visual-qa skill): `pnpm gate snug`, Playwright UI suites with axe, screenshots of feed, Sources, filter list, Settings, sign-in, newsletter frame in light/dark/e-ink at phone and desktop widths compared with `design/png/`; add a regression test for each layout bug fixed; `pnpm gate qa-report --write` and fill `specs/038-feed-item-colors/visual-qa/report.json`
 - [ ] T034 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 73 via REST, `pnpm record:link`
 - [ ] T035 Push, watch CI (watch-ci skill) until CI summary passes on the head
 - [ ] T036 Run `/speckit-converge` and implement every task it adds

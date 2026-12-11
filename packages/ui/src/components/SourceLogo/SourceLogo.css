@@ -59,7 +59,11 @@
   filter: grayscale(1);
 }
 
-/* E-ink has no gray: a read monogram sits on paper inside its black ring. */
+/* E-ink shows no colour: pictures are gray, and a read monogram sits on paper in its ring. */
+:root[data-mode='eink'] .nr-logo {
+  filter: grayscale(1);
+}
+
 :root[data-mode='eink'] .nr-logo[data-read='true'] {
   background: var(--nr-color-ground);
 }

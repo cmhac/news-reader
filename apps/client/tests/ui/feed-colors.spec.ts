@@ -36,6 +36,10 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     expect(await css(read.locator('.nr-feed-item__body'), 'border-inline-start-color')).toBe(
       'rgba(0, 0, 0, 0)',
     );
+    // E-ink shows outlet pictures in gray, unread or not (visual QA finding).
+    expect(await css(news.locator('.nr-logo'), 'filter')).toBe(
+      mode === 'eink' ? 'grayscale(1)' : 'none',
+    );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }

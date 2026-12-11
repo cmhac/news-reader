@@ -18,7 +18,7 @@ Changes the feed from 023 and the Sources page from 024 and 025, using the desig
 
 ## Status
 
-Planned, waiting for 034 to merge before building.
+Built and in review in pull request 73; not merged yet.
 
 ## Links
 

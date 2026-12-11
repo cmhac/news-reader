@@ -1,0 +1,17 @@
+{
+  "hash": "ed4848c1c7ae2abbbbe275de7993126f65463f0f33c6a8da24f589c21604406e",
+  "commit": "828ae2664bb3c7e5fd1276ccbd8f34d31337ba3f",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: no accent colour anywhere (tabs, sidebar, switches, radios, badges, focus rings and notices in ink with heavier rules); unread news shows a cobalt bar and time, unread newsletters a coral bar and time (light coral bar #E36440, time #B34F32), read items no type colour and gray pictures and logos; every outlet shows its picture or initials and every newsletter its initials before the source label; Sources lists Newsletters above Outlets with type-colour squares, logos and type-coloured unread counts; the feed filter list lists newsletters first with logos and coloured counts; e-ink pure black and white; nothing clipped, overlapping or off screen at 390 px.",
+    "Reviewed /feed, the 'Show in feed' list, /sources and /settings in light, dark and e-ink at 1280x720 (desktop) and Pixel 7 (412 wide, phone project), compared with specs/038-feed-item-colors/design/png (Feed-*, Sources-*, Controls-*). Accessibility snapshots checked through Playwright; the logo is aria-hidden so the source label still names each item once.",
+    "Fixed: in e-ink the outlet pictures kept their colour (spec says pictures are gray in e-ink). SourceLogo now applies grayscale(1) in e-ink; regression check added to apps/client/tests/ui/feed-colors.spec.ts (eink run asserts the logo filter).",
+    "Snug: 0 errors. New warnings explained: 'content-duplicate img.nr-logo__img' on /feed is expected (one outlet's logo repeats on each of its items). Other warnings (thumb aspect ratio cropped by object-fit, sidebar spacing, duplicate sample headings, tab icon/badge overlap, outlet row gap) are the same kinds main already reports and are not from this change.",
+    "axe: no violations in feed-colors.spec.ts (feed in all three modes, Sources, filter list) or the existing suites; full Playwright run 440 passed.",
+    "Could not verify: real Bluesky CDN pictures (the demo uses abstract local placeholder pictures; a failed picture is covered by an aborted request in Playwright); native shells (Android Custom Tabs, iOS) were not rebuilt for this visual change."
+  ]
+}
