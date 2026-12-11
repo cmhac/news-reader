@@ -1,6 +1,6 @@
 # Contract: database
 
-Migration `supabase/migrations/20261211190000_gmail_sync.sql`, test `supabase/tests/database/19_gmail_sync.test.sql`.
+Migration `supabase/migrations/20261211200000_gmail_sync.sql`, test `supabase/tests/database/19_gmail_sync.test.sql`.
 
 ## Columns and table
 
