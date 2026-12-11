@@ -223,7 +223,7 @@ describe('Letter layout (spec 039)', () => {
     const doc = new DOMParser().parseFromString(srcdoc(), 'text/html');
     expect(doc.querySelector('.nr-letter-head__subject')?.textContent).toBe(entry.item.title);
     expect(doc.querySelector('.nr-letter-head__date')?.textContent).toMatch(/2026$/);
-    expect(srcdoc()).toContain('padding:4px 12px 20px');
+    expect(srcdoc()).toContain('body{padding-left:12px;padding-right:12px}');
   });
 
   it('desktop: keeps the visible header and 20 px margins, with Feed in the toolbar', async () => {

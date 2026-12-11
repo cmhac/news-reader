@@ -167,9 +167,9 @@ describe('prepareNewsletter', () => {
 describe('prepareNewsletter on phones (spec 039)', () => {
   it('keeps 20 px side padding by default and uses 12 px when narrow', () => {
     expect(sanitizeNewsletter('<p>Hi</p>')).toContain('padding:4px 20px 20px');
+    expect(sanitizeNewsletter('<p>Hi</p>')).not.toContain('padding-left:12px');
     const narrow = sanitizeNewsletter('<p>Hi</p>', { narrow: true });
-    expect(narrow).toContain('padding:4px 12px 20px');
-    expect(narrow).not.toContain('padding:4px 20px 20px');
+    expect(narrow).toContain('body{padding-left:12px;padding-right:12px}');
   });
 
   it('writes the date and subject first in the letter, hidden from screen readers', () => {

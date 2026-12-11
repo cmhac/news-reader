@@ -39,9 +39,8 @@ const PALETTE: Record<
 /** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
 const frameStyle = (mode: FrameMode, narrow = false) => {
   const c = PALETTE[mode];
-  const side = narrow ? 12 : 20;
   return `
-body{margin:0;padding:4px ${side}px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
 img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}
 table{max-width:100%}
@@ -49,7 +48,7 @@ table{max-width:100%}
 border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}
 .nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
 .nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:${c.meta} !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
-.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}`;
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
 };
 
 /** The mode the page shows: chosen with data-mode, or dark or light from the device. */
