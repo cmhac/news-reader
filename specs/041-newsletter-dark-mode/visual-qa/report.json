@@ -1,6 +1,6 @@
 {
-  "hash": "14c07fa41b27857a3ec38fd634def3c319be3a11fe86b39fab323db59127e73d",
-  "commit": "bd25369d08800472d17c4e9b803038a0df08016f",
+  "hash": "499d00c3bef6ecb797b1336190c270032f8c3517a0273383d0a7e1fb2e113700",
+  "commit": "1874544ee800a86aad0e351447bd4420167a9ddb",
   "modes": [
     "light",
     "dark",
@@ -13,6 +13,7 @@
     "pnpm gate snug: no errors; the same 319 warnings as main (letter-frame, sample-screen, sign-in pages), none new. Playwright UI and e2e suites with axe: 472 passed.",
     "Left as is (by spec): light and e-ink show the email exactly as sent, so a sender's white-on-white text in light mode stays invisible there, and e-ink keeps the email's own colors as today.",
     "Could not verify here: real phone shells (Android WebView, iOS WKWebView) and real dev letters inside the app; the real-letter check is done out of repo with the spike tooling (T016).",
-    "Re-checked after merging main (PR 75, Gmail sync offer): unit and Playwright suites rerun; the letter view and its dark rewrite are unchanged by that merge."
+    "Re-checked after merging main (PR 75, Gmail sync offer): unit and Playwright suites rerun; the letter view and its dark rewrite are unchanged by that merge.",
+    "Re-checked after merging main again (PR 73, feed item colors): 605 unit and 499 Playwright tests pass; letter view screenshots in light, dark and e-ink at 1280 and 390 px unchanged; the new feed colors around it render as in spec 038."
   ]
 }
