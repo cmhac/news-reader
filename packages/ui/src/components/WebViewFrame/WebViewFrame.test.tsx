@@ -95,4 +95,34 @@ describe('WebViewFrame', () => {
     const { container } = render(<WebViewFrame {...base(handlers())} />);
     expect(container.querySelectorAll('.nr-frame__bar')).toHaveLength(2);
   });
+
+  it('offers Open in browser for a page in both layouts, after Share on phones', () => {
+    const open = vi.fn();
+    const { rerender } = render(<WebViewFrame {...base(handlers())} onOpenExternal={open} />);
+    const bottom = document.querySelector('.nr-frame__bar--bottom') as HTMLElement;
+    const names = [...bottom.querySelectorAll('button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent,
+    );
+    expect(names.slice(-2)).toEqual(['Open in browser', 'Share']);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in browser' }));
+    expect(open).toHaveBeenCalledOnce();
+    rerender(<WebViewFrame {...base(handlers())} onOpenExternal={open} layout="toolbar" />);
+    expect(screen.getByRole('button', { name: 'Open in browser' })).toBeInTheDocument();
+  });
+
+  it('never offers Open in browser for a newsletter or without a handler', () => {
+    const { rerender } = render(<WebViewFrame {...base(handlers())} />);
+    expect(screen.queryByRole('button', { name: 'Open in browser' })).toBeNull();
+    rerender(<WebViewFrame {...base(handlers())} kind="newsletter" onOpenExternal={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Open in browser' })).toBeNull();
+  });
+
+  it('shows a loading line under the top bar only while loading', () => {
+    const { rerender } = render(<WebViewFrame {...base(handlers())} loading />);
+    expect(screen.getByRole('progressbar', { name: 'Loading page' })).toBeInTheDocument();
+    rerender(<WebViewFrame {...base(handlers())} loading={false} layout="toolbar" />);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    rerender(<WebViewFrame {...base(handlers())} loading layout="toolbar" />);
+    expect(screen.getByRole('progressbar', { name: 'Loading page' })).toBeInTheDocument();
+  });
 });

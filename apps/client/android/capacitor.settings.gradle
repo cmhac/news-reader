@@ -2,3 +2,6 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../../../node_modules/.pnpm/@capacitor+android@9.1.1_@capacitor+core@9.1.1/node_modules/@capacitor/android/capacitor')
 
+
+include ':news-reader-article-view'
+project(':news-reader-article-view').projectDir = new File('../../../packages/article-view/android')

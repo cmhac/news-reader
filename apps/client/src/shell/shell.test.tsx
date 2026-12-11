@@ -180,6 +180,11 @@ describe('AppShell', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  it('hides the tabs while an article is open on a phone (spec 029 visual QA)', () => {
+    shell('/feed/article/x');
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
   it('uses the sidebar with sign-out at desktop width, and follows width changes', () => {
     const r = reader();
     shell('/feed', r);

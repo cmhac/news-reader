@@ -14,9 +14,11 @@ function fakeElectron(platform = 'linux') {
   let protocolHandler: ((req: { url: string }) => Promise<Response> | Response) | undefined;
   let permission: Handler | undefined;
   const windows: { options: Record<string, unknown>; loaded?: string }[] = [];
+  const ipc: Record<string, Handler> = {};
   const electron = {
     app: {
       isPackaged: false,
+      setPath: vi.fn(),
       whenReady: () => Promise.resolve(),
       on: (name: string, fn: Handler) => {
         appHandlers[name] = fn;
@@ -38,8 +40,13 @@ function fakeElectron(platform = 'linux') {
         },
       },
     },
+    WebContentsView: class {},
+    ipcMain: { handle: (channel: string, fn: Handler) => (ipc[channel] = fn) },
     BrowserWindow: class {
+      contentView = { addChildView: vi.fn(), removeChildView: vi.fn() };
+      isDestroyed = () => false;
       webContents = {
+        send: vi.fn(),
         setWindowOpenHandler: (fn: Handler) => {
           openHandler = fn;
         },
@@ -65,6 +72,7 @@ function fakeElectron(platform = 'linux') {
     open: (url: string) => openHandler!({ url }),
     serve: (url: string) => protocolHandler!({ url }),
     permission: () => permission!,
+    ipc,
     platform,
   };
 }
@@ -108,9 +116,52 @@ describe('createShell', () => {
         sandbox: true,
         nodeIntegration: false,
         webSecurity: true,
+        preload: join('/x', 'preload.js'),
       },
     });
     expect(APP_NAME).toBe('News reader');
+  });
+
+  it('wires the article view to the open window (spec 029)', async () => {
+    const f = fakeElectron('darwin');
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir() },
+      here: '/x',
+      platform: 'darwin',
+      resourcesPath: '/res',
+    });
+    expect(Object.keys(f.ipc)).toContain('article:open');
+    const outside = { senderFrame: { url: 'app://news-reader/feed' } };
+    await f.ipc['article:close']!(outside);
+    f.appHandlers['window-all-closed']!();
+    // With no window open, opening an article does nothing.
+    await f.ipc['article:open']!(outside, 'https://a.example/', {
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      visible: true,
+    });
+  });
+
+  it('uses a test profile and test site only in an unpackaged build', async () => {
+    const f = fakeElectron();
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir(), NR_USER_DATA: '/tmp/profile' },
+      here: '/x',
+      platform: 'linux',
+      resourcesPath: '/res',
+    });
+    expect(f.raw.app.setPath).toHaveBeenCalledWith('userData', '/tmp/profile');
+    const packaged = fakeElectron();
+    packaged.raw.app.isPackaged = true;
+    await createShell(packaged.electron, {
+      env: { NR_USER_DATA: '/tmp/profile', NR_ARTICLE_TEST_ORIGIN: 'http://127.0.0.1:1' },
+      here: '/x',
+      platform: 'linux',
+      resourcesPath: '/res',
+    });
+    expect(packaged.raw.app.setPath).not.toHaveBeenCalled();
   });
 
   it('serves files from the web root, index.html for routes, 404 otherwise', async () => {
