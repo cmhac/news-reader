@@ -11,6 +11,9 @@ frontend:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 workers:
   - services/**
   - packages/worker-core/**
@@ -22,6 +25,9 @@ workers:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 contracts:
   - packages/contracts/**
   - packages/contracts-py/**
@@ -30,6 +36,9 @@ contracts:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 database:
   - supabase/**
   - tooling/**
@@ -37,6 +46,9 @@ database:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 deploy:
   - render.yaml
   - supabase/**
@@ -51,6 +63,9 @@ deploy:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 specs:
   - specs/**
   - .specify/**
@@ -59,9 +74,15 @@ specs:
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 tooling:
   - tooling/**
   - lefthook.yml
   - .github/**
   - pnpm-lock.yaml
   - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version

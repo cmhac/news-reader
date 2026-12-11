@@ -328,11 +328,7 @@ function FeedView() {
       {list}
       {wide ? (
         <div className="nr-feed__aside">
-          {letter ?? (
-            <p className="nr-feed__aside-empty">
-              Newsletters open here. News opens at the publisher in your browser.
-            </p>
-          )}
+          {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : (
         letter
