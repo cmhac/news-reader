@@ -6,13 +6,13 @@
 
 ## Summary
 
-Add a dev container for GitHub Codespaces in `.devcontainer/`: a small Dockerfile (Supabase CLI, uv, ffmpeg) on the Dev Containers Ubuntu base image, plus published dev container features for Node, Python, Docker-in-Docker, the GitHub CLI and Claude Code. All setup commands live inline in `devcontainer.json` so that GitHub's "On configuration change" prebuild trigger (which watches only `devcontainer.json` and its Dockerfile) sees every change. The slow steps run in `onCreateCommand` and `updateContentCommand` (prebuild time); `postCreateCommand` re-runs the idempotent `pnpm install` and fails if the git hooks are missing. A new tooling gate, `pnpm gate devcontainer`, checks the config against the sources CI uses (Node, Python, pnpm, Supabase CLI versions), the forwarded ports, the hook install, the 4-core minimum, the Claude Code pin, the absence of native tools and of secrets. Its test runs on the real repo files inside `pnpm check:tooling`, so CI fails when the container drifts. A new page, `docs/setup/codespaces.md`, gives Chris the prebuild steps and the cost tradeoffs.
+Add a dev container for GitHub Codespaces in `.devcontainer/`: a small Dockerfile (Supabase CLI, uv and Python, ffmpeg) on the Dev Containers Ubuntu base image, plus published dev container features for Node, Docker-in-Docker, the GitHub CLI and Claude Code; Python comes from uv, the way CI gets it. All setup commands live inline in `devcontainer.json` so that GitHub's "On configuration change" prebuild trigger (which watches only `devcontainer.json` and its Dockerfile) sees every change. The slow steps run in `onCreateCommand` and `updateContentCommand` (prebuild time); `postCreateCommand` re-runs the idempotent `pnpm install` and fails if the git hooks are missing. A new tooling gate, `pnpm gate devcontainer`, checks the config against the sources CI uses (Node, Python, pnpm, Supabase CLI versions), the forwarded ports, the hook install, the 4-core minimum, the Claude Code pin, the absence of native tools and of secrets. Its test runs on the real repo files inside `pnpm check:tooling`, so CI fails when the container drifts. A new page, `docs/setup/codespaces.md`, gives Chris the prebuild steps and the cost tradeoffs.
 
 ## Technical Context
 
 **Language/Version**: TypeScript (tooling, Node 22, tsx, vitest) for the gate; JSON with comments and a Dockerfile for the container.
 
-**Primary Dependencies**: Dev Containers base image `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`; features `ghcr.io/devcontainers/features/{node,python,docker-in-docker,github-cli}`, `ghcr.io/anthropics/devcontainer-features/claude-code`; Supabase CLI 3.5.0 (.deb from its GitHub release); uv from `ghcr.io/astral-sh/uv`; Playwright's Chromium via the repo's own `@playwright/test`.
+**Primary Dependencies**: Dev Containers base image `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`; features `ghcr.io/devcontainers/features/{node,docker-in-docker,github-cli}`, `ghcr.io/anthropics/devcontainer-features/claude-code`; Supabase CLI 3.5.0 (.deb from its GitHub release); uv from `ghcr.io/astral-sh/uv`, which also installs Python 3.11; Playwright's Chromium via the repo's own `@playwright/test`.
 
 **Storage**: N/A.
 
@@ -66,7 +66,7 @@ specs/036-codespaces-devcontainer/
 ```text
 .devcontainer/
 ├── devcontainer.json        # features, lifecycle commands, ports, hostRequirements, VS Code extensions
-└── Dockerfile               # base image + Supabase CLI deb, uv, ffmpeg
+└── Dockerfile               # base image + Supabase CLI deb, uv + Python, ffmpeg
 
 tooling/
 ├── src/devcontainer.ts      # `pnpm gate devcontainer`: rules from contracts/devcontainer-gate.md

@@ -16,7 +16,7 @@ All facts checked on Dec 11, 2026.
 
 ## R3. Base image and tools
 
-- **Decision**: `mcr.microsoft.com/devcontainers/base:ubuntu-24.04` with a small Dockerfile, plus features: `node` (version from `.node-version`), `python` (from `.python-version`), `docker-in-docker`, `github-cli`, `claude-code`. The Dockerfile adds the Supabase CLI from its `.deb` release (`ARG SUPABASE_CLI_VERSION=3.5.0`, the version `deploy-dev.yml` pins), uv copied from `ghcr.io/astral-sh/uv:<version>`, and ffmpeg from apt.
+- **Decision**: `mcr.microsoft.com/devcontainers/base:ubuntu-24.04` with a small Dockerfile, plus features: `node` (version from `.node-version`, its own pnpm off so corepack provides it), `docker-in-docker`, `github-cli`, `claude-code`. The Dockerfile installs Python from `.python-version` with `uv python install --default` (CI has no setup-python; uv provides Python there too; the Python feature was tried and builds from source with a GPG keyserver step), and adds the Supabase CLI from its `.deb` release (`ARG SUPABASE_CLI_VERSION=3.5.0`, the version `deploy-dev.yml` pins), uv copied from `ghcr.io/astral-sh/uv:<version>`, and ffmpeg from apt.
 - **Rationale**: Features are the maintained way to get Node, Python, Docker-in-Docker and gh; a deb and a copied static binary are the simplest pinned installs for the Supabase CLI and uv. The Supabase CLI version is the one CI uses, so `supabase start` and the database job behave the same.
 - **Alternatives**: `npm i -g supabase@3.5.0` (works, but downloads the binary in a postinstall); a full custom image (more upkeep).
 
@@ -32,8 +32,8 @@ All facts checked on Dec 11, 2026.
 
 ## R6. Browser path
 
-- **Decision**: Install Chromium with the repo's own Playwright (`pnpm --filter client exec playwright install --with-deps chromium`) into Playwright's default folder, and set no `PW_CHROMIUM_PATH`.
-- **Rationale**: The tooling falls back to Playwright's browsers folder when the variable is unset (`tooling/src/selftest.ts`), and the browser then matches the pinned `@playwright/test` version exactly. Verified in the quickstart build.
+- **Decision**: Install Chromium with the repo's own Playwright (`pnpm --filter client exec playwright install --with-deps chromium`) into Playwright's default folder, name that folder in `containerEnv.PLAYWRIGHT_BROWSERS_PATH`, and set no `PW_CHROMIUM_PATH`.
+- **Rationale**: Snug's wrapper looks for a `chromium-*` folder under `PLAYWRIGHT_BROWSERS_PATH` (default `/opt/pw-browsers`, `tooling/src/snug-wrapper.ts`); without it the selftest's Snug example failed in the container. The browser matches the pinned `@playwright/test` version exactly. Verified in the quickstart build.
 
 ## R7. Keeping versions in step with CI
 

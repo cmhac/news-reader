@@ -1,0 +1,44 @@
+// Dev container for GitHub Codespaces (spec 036). Setup steps live here, not in scripts, because the
+// "On configuration change" prebuild trigger watches only this file and the Dockerfile.
+// `pnpm gate devcontainer` checks it against the versions CI uses. No secrets here, ever.
+{
+  "name": "news-reader",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22", "pnpmVersion": "none" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "hostRequirements": { "cpus": 4 },
+  "containerEnv": {
+    // Playwright's default folder, named so the repo's Snug and selftest gates find the browser.
+    "PLAYWRIGHT_BROWSERS_PATH": "/home/vscode/.cache/ms-playwright",
+    // The uv cache and the workspace are on different disks in a codespace.
+    "UV_LINK_MODE": "copy"
+  },
+  // Prebuild time: the slow steps. One string, because object-form commands run in parallel.
+  "onCreateCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm --filter client exec playwright install --with-deps chromium",
+  // Prebuild time, and again when the codespace's content is updated.
+  "updateContentCommand": "pnpm install --frozen-lockfile",
+  // Codespace creation: catch up with a lockfile newer than the prebuild, then insist on the git hooks.
+  "postCreateCommand": "pnpm install --frozen-lockfile && { test -x \"$(git rev-parse --git-path hooks)/pre-commit\" && test -x \"$(git rev-parse --git-path hooks)/pre-push\" || { echo 'The Lefthook git hooks are missing. Run pnpm install and fix its error; never commit without them.' >&2; exit 1; }; }",
+  "forwardPorts": [5173, 54321, 54323, 54324],
+  "portsAttributes": {
+    "5173": { "label": "Web client (pnpm dev:web)", "onAutoForward": "notify" },
+    "54321": { "label": "Supabase API", "onAutoForward": "silent" },
+    "54323": { "label": "Supabase Studio", "onAutoForward": "silent" },
+    "54324": { "label": "Mailpit (local sign-in emails)", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "ms-playwright.playwright"
+      ]
+    }
+  }
+}

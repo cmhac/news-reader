@@ -6,6 +6,8 @@ The repo holds Supabase CLI config in `supabase/config.jsonc` (the format the cu
 2. From the repo root: `supabase start`. The local database comes up from `supabase/config.jsonc`, applies migrations and loads `supabase/seed/*.sql`.
 3. `supabase stop` shuts it down.
 
+In a GitHub codespace (`docs/setup/codespaces.md`) the CLI and Docker are already installed and running, so step 1 is done.
+
 The dev project is `news-reader-dev` (project reference `qsbqhqliqrcvonscupyd`, an identifier, not a secret). Deploys to it happen in CI after a merge to `main`; threads do not push to it by hand.
 
 ## Pre-push check and cloud threads
