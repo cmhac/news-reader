@@ -83,7 +83,7 @@ description: 'Task list for spec 033: open articles in system browser views'
 
 - [X] T024 Replace the spec 029 article recording scripts in `tooling/src/recording-scripts.ts` and `tooling/tests/recording-scripts.test.ts` with the newsletter frame (phone and desktop) and the simulated-phone open
 - [X] T025 Update `CLAUDE.md` Commands: replace the spec 029 article view line with spec 033 (system browser views, `openLink`, desktop smoke checks)
-- [ ] T026 Run the visual-qa skill on the newsletter frame and feed (Snug, axe, light/dark/e-ink screenshots, compare with `design/png/Newsletter-*.png` option A and `Desktop-*.png`), fix findings with regression tests, then `pnpm gate qa-report --write` into `specs/033-system-browser-articles/visual-qa/report.json`
+- [X] T026 Run the visual-qa skill on the newsletter frame and feed (Snug, axe, light/dark/e-ink screenshots, compare with `design/png/Newsletter-*.png` option A and `Desktop-*.png`), fix findings with regression tests, then `pnpm gate qa-report --write` into `specs/033-system-browser-articles/visual-qa/report.json`
 - [ ] T027 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; push; `pnpm record:ui`, publish the recording artifact, comment it on PR 64, `pnpm record:link`; watch CI (watch-ci skill) until CI summary passes
 - [ ] T028 Run `/speckit-converge` and complete any new tasks; mark PR 64 ready
 
