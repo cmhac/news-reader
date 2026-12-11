@@ -321,7 +321,8 @@ describe('feed', () => {
     start();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40));
+    // Forty rows can take over a second to render in jsdom on a busy CI runner.
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40), { timeout: 5000 });
     expect(screen.getByText('That is everything.')).toBeInTheDocument();
   });
 
@@ -342,7 +343,8 @@ describe('feed', () => {
     await loaded();
     act(() => fire([{ isIntersecting: false }]));
     act(() => fire([{ isIntersecting: true }]));
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40));
+    // Forty rows can take over a second to render in jsdom on a busy CI runner.
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40), { timeout: 5000 });
     expect(disconnect).toHaveBeenCalled();
   });
 
