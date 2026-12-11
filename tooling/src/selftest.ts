@@ -9,6 +9,7 @@ import { main as contractsMain, type ContractsDeps } from './contracts.js';
 import { main as migrationTestsMain } from './migration-tests.js';
 import { main as qaMain } from './qa-report.js';
 import { main as recordingMain } from './recording-check.js';
+import { main as specCheckMain } from './spec-check.js';
 import { chromePath, parseSnug, evaluateRun } from './snug-wrapper.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -326,6 +327,38 @@ export const EXAMPLES: Example[] = [
         }),
       );
       return rejectedBy(r);
+    },
+  },
+  {
+    name: 'spec folder without a README',
+    gate: 'spec check',
+    run: async (tmp) => {
+      const dir = join(tmp, 'specs/040-x');
+      mkdirSync(join(tmp, '.specify'), { recursive: true });
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'spec.md'), '**UI impact**: none\n');
+      writeFileSync(
+        join(tmp, '.specify/extensions.yml'),
+        [
+          'installed: [git, readme]',
+          'hooks:',
+          '  before_specify: [{ command: speckit.git.feature, optional: false }]',
+          '  after_specify: [{ command: speckit.readme.update, optional: false }]',
+          '',
+        ].join('\n'),
+      );
+      const r = await captured(() =>
+        specCheckMain(
+          [],
+          tmp,
+          () => '040-x',
+          () => ['specs/040-x/spec.md'],
+        ),
+      );
+      return {
+        rejected: rejectedBy(r).rejected && r.err.includes('specs/040-x: README.md is missing'),
+        message: r.err,
+      };
     },
   },
 ];
