@@ -198,4 +198,33 @@ describe('FeedItem type colours, read state and logos (spec 038)', () => {
     const { container } = render(<FeedItem {...bluesky} onOpen={() => {}} />);
     expect(container.querySelector('.nr-logo')).toBeNull();
   });
+
+  it('adds a separate More actions button only with menuLabel and onMenu (spec 043)', () => {
+    const onMenu = vi.fn();
+    const onOpen = vi.fn();
+    const { container, rerender } = render(
+      <FeedItem {...article} onOpen={onOpen} onMenu={onMenu} menuLabel="More actions for X" />,
+    );
+    const more = screen.getByRole('button', { name: 'More actions for X' });
+    expect(more).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(container.querySelector('.nr-feed-item--menu')).not.toBeNull();
+    fireEvent.click(more);
+    expect(onMenu).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    rerender(<FeedItem {...article} onOpen={onOpen} onMenu={onMenu} />);
+    expect(screen.queryByRole('button', { name: 'More actions for X' })).toBeNull();
+    rerender(<FeedItem {...article} onOpen={onOpen} menuLabel="More actions for X" />);
+    expect(screen.queryByRole('button', { name: 'More actions for X' })).toBeNull();
+  });
+
+  it('draws a hidden item read, labelled Hidden, without the unread note (spec 043)', () => {
+    const { container } = render(<FeedItem {...newsletter} hidden onOpen={() => {}} />);
+    const root = container.querySelector('.nr-feed-item');
+    expect(root).toHaveAttribute('data-hidden', 'true');
+    expect(root).toHaveAttribute('data-read', 'true');
+    expect(screen.getByText('Hidden')).toBeInTheDocument();
+    expect(screen.queryByText('Unread')).toBeNull();
+    const plain = render(<FeedItem {...newsletter} onOpen={() => {}} />).container;
+    expect(plain.querySelector('.nr-feed-item')).not.toHaveAttribute('data-hidden');
+  });
 });

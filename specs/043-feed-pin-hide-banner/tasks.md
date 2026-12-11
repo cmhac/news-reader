@@ -28,7 +28,7 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 - [X] T004 Run `pnpm gate contracts --write`, raise `packages/contracts/VERSION` to 4.4.0, commit the generated TypeScript and Python types
 - [X] T005 Write the failing pgTAP test `supabase/tests/database/21_hidden_items.test.sql` per contracts/database.md (RLS both ways, anon denied, view `item_hidden`, counts skip hidden unread, `mark_all_read` skips hidden, cascades)
 - [X] T006 Write the migration `supabase/migrations/20261211220000_hidden_items.sql` per contracts/database.md (table for data-model.md `reader_hidden_items.*`, RLS, grants, view with `item_hidden` appended, `feed_unread_counts()`, `mark_all_read()`); run `supabase db reset --local && supabase test db` until T005 passes
-- [ ] T007 Write failing tests in `apps/client/src/data/feedApi.test.ts` and `apps/client/src/data/demoApi.test.ts` for `pinned(filter)`, `setHidden(id, hidden)` and the `showHidden` option on `page` and `newSince` (filters `item_hidden=false` unless shown), then implement them in `apps/client/src/data/feedApi.ts` and `apps/client/src/data/demoApi.ts` (demo keeps a hidden-item set, counts skip hidden unread, markAllRead skips hidden)
+- [X] T007 Write failing tests in `apps/client/src/data/feedApi.test.ts` and `apps/client/src/data/demoApi.test.ts` for `pinned(filter)`, `setHidden(id, hidden)` and the `showHidden` option on `page` and `newSince` (filters `item_hidden=false` unless shown), then implement them in `apps/client/src/data/feedApi.ts` and `apps/client/src/data/demoApi.ts` (demo keeps a hidden-item set, counts skip hidden unread, markAllRead skips hidden)
 
 **Checkpoint**: contracts gate and database test pass; both backends expose pinned, hide and show-hidden.
 
@@ -40,10 +40,10 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 **Independent Test**: quickstart step 4, first bullet; Playwright `pinned` tests.
 
-- [ ] T008 [US1] Write failing tests in `apps/client/src/feed/useFeed.test.tsx`: pinned group loaded in All sources and a sender's view, none for an outlet; dated list leaves pinned ids out; reading a pinned entry keeps it pinned and read; Show new adds unread newsletters to the pinned group; filter change regroups; Show older items and new-item checks never regroup (FR-004); Mark all read uses the newest of pinned and dated as its upper bound
-- [ ] T009 [US1] Implement the pinned group in `apps/client/src/feed/useFeed.ts` (research R1, R2): `pinned` items in the returned `Feed`, `find` and `setRead` cover both lists
-- [ ] T010 [US1] Write failing tests in `apps/client/src/pages/Feed.test.tsx` for the heading "Unread newsletters" with the count, the first day heading after the group ("Today" included when the group shows), no heading when empty; then render it in `apps/client/src/pages/Feed.tsx` with styles in `apps/client/src/app.css` (contracts/ui-states.md)
-- [ ] T011 [P] [US1] Add Playwright `apps/client/tests/ui/feed-pin-hide.spec.ts` pinned tests: order on load, open a pinned newsletter and back (no item moves: compare bounding boxes), go to Sources and back (it moved to its date), with axe
+- [X] T008 [US1] Write failing tests in `apps/client/src/feed/useFeed.test.tsx`: pinned group loaded in All sources and a sender's view, none for an outlet; dated list leaves pinned ids out; reading a pinned entry keeps it pinned and read; Show new adds unread newsletters to the pinned group; filter change regroups; Show older items and new-item checks never regroup (FR-004); Mark all read uses the newest of pinned and dated as its upper bound
+- [X] T009 [US1] Implement the pinned group in `apps/client/src/feed/useFeed.ts` (research R1, R2): `pinned` items in the returned `Feed`, `find` and `setRead` cover both lists
+- [X] T010 [US1] Write failing tests in `apps/client/src/pages/Feed.test.tsx` for the heading "Unread newsletters" with the count, the first day heading after the group ("Today" included when the group shows), no heading when empty; then render it in `apps/client/src/pages/Feed.tsx` with styles in `apps/client/src/app.css` (contracts/ui-states.md)
+- [X] T011 [P] [US1] Add Playwright `apps/client/tests/ui/feed-pin-hide.spec.ts` pinned tests: order on load, open a pinned newsletter and back (no item moves: compare bounding boxes), go to Sources and back (it moved to its date), with axe
 
 **Checkpoint**: US1 works on its own.
 
@@ -55,13 +55,13 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 **Independent Test**: quickstart step 4, second and third bullets.
 
-- [ ] T012 [P] [US2] Write failing tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx` for `menuLabel` (a separate ⋯ button named "More actions for {headline}", calls `onMenu`, absent without `menuLabel`) and `hidden` (`data-hidden`, "Hidden" tag, no type color), then implement in `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css` (research R6)
-- [ ] T013 [P] [US2] Write failing tests in `apps/client/src/feed/readQueue.test.ts` for the hide queue (`enqueueHide`, flush sends hides, latest wins, stops on failure) and implement in `apps/client/src/feed/readQueue.ts` (research R7)
-- [ ] T014 [US2] Write failing tests in `apps/client/src/feed/useFeed.test.tsx` for `setHidden`: removes from both lists at once, unread count drops, `undoHide` restores in place, a failed save queues; then implement in `apps/client/src/feed/useFeed.ts`
-- [ ] T015 [P] [US2] Write failing tests for Hide/Unhide in `apps/client/src/pages/ItemMenu.tsx` (new test file `apps/client/src/pages/ItemMenu.test.tsx`), then add the row (last, eye-off icon) and the hint text naming the ⋯ button
-- [ ] T016 [P] [US2] Write failing tests in `apps/client/src/pages/SwipeRow.test.tsx` (horizontal past a third acts, short swipe springs back, vertical drag does nothing, only left), then implement `apps/client/src/pages/SwipeRow.tsx` with styles in `apps/client/src/pages/feedHidden.css` (research R5)
-- [ ] T017 [US2] Wire hide into `apps/client/src/pages/Feed.tsx`: ⋯ on wide layouts (`menuLabel`), SwipeRow on coarse pointers, Undo bar "Hidden" via `apps/client/src/pages/MarkAllRead.tsx` `UndoBar` (text prop), with tests in `apps/client/src/pages/Feed.test.tsx`
-- [ ] T018 [P] [US2] Add Playwright hide tests to `apps/client/tests/ui/feed-pin-hide.spec.ts`: ⋯ → Hide → gone + Undo; Undo restores; reload keeps hidden; touch viewport swipe hides; axe
+- [X] T012 [P] [US2] Write failing tests in `packages/ui/src/components/FeedItem/FeedItem.test.tsx` for `menuLabel` (a separate ⋯ button named "More actions for {headline}", calls `onMenu`, absent without `menuLabel`) and `hidden` (`data-hidden`, "Hidden" tag, no type color), then implement in `packages/ui/src/components/FeedItem/FeedItem.tsx` and `FeedItem.css` (research R6)
+- [X] T013 [P] [US2] Write failing tests in `apps/client/src/feed/readQueue.test.ts` for the hide queue (`enqueueHide`, flush sends hides, latest wins, stops on failure) and implement in `apps/client/src/feed/readQueue.ts` (research R7)
+- [X] T014 [US2] Write failing tests in `apps/client/src/feed/useFeed.test.tsx` for `setHidden`: removes from both lists at once, unread count drops, `undoHide` restores in place, a failed save queues; then implement in `apps/client/src/feed/useFeed.ts`
+- [X] T015 [P] [US2] Write failing tests for Hide/Unhide in `apps/client/src/pages/ItemMenu.tsx` (new test file `apps/client/src/pages/ItemMenu.test.tsx`), then add the row (last, eye-off icon) and the hint text naming the ⋯ button
+- [X] T016 [P] [US2] Write failing tests in `apps/client/src/pages/SwipeRow.test.tsx` (horizontal past a third acts, short swipe springs back, vertical drag does nothing, only left), then implement `apps/client/src/pages/SwipeRow.tsx` with styles in `apps/client/src/pages/feedHidden.css` (research R5)
+- [X] T017 [US2] Wire hide into `apps/client/src/pages/Feed.tsx`: ⋯ on wide layouts (`menuLabel`), SwipeRow on coarse pointers, Undo bar "Hidden" via `apps/client/src/pages/MarkAllRead.tsx` `UndoBar` (text prop), with tests in `apps/client/src/pages/Feed.test.tsx`
+- [X] T018 [P] [US2] Add Playwright hide tests to `apps/client/tests/ui/feed-pin-hide.spec.ts`: ⋯ → Hide → gone + Undo; Undo restores; reload keeps hidden; touch viewport swipe hides; axe
 
 **Checkpoint**: US1 and US2 work.
 
@@ -73,9 +73,9 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 **Independent Test**: quickstart step 4, fourth bullet.
 
-- [ ] T019 [US3] Write failing tests in `apps/client/src/pages/SourceFilter.test.tsx` (new) for the switch row (label, hint, `role="switch"`, toggles `onShowHidden`), then implement in `apps/client/src/pages/SourceFilter.tsx`
-- [ ] T020 [US3] Write failing tests in `apps/client/src/feed/useFeed.test.tsx` and `apps/client/src/pages/Feed.test.tsx` for show-hidden (reloads with hidden items, model `hidden` drawn, menu and swipe say Unhide, unhide keeps the item visible, switch off on a fresh mount), then implement in `apps/client/src/feed/useFeed.ts`, `apps/client/src/feed/model.ts` and `apps/client/src/pages/Feed.tsx`
-- [ ] T021 [P] [US3] Add Playwright show-hidden tests to `apps/client/tests/ui/feed-pin-hide.spec.ts` (switch on, labelled items, Unhide, switch off) with axe
+- [X] T019 [US3] Write failing tests in `apps/client/src/pages/SourceFilter.test.tsx` (new) for the switch row (label, hint, `role="switch"`, toggles `onShowHidden`), then implement in `apps/client/src/pages/SourceFilter.tsx`
+- [X] T020 [US3] Write failing tests in `apps/client/src/feed/useFeed.test.tsx` and `apps/client/src/pages/Feed.test.tsx` for show-hidden (reloads with hidden items, model `hidden` drawn, menu and swipe say Unhide, unhide keeps the item visible, switch off on a fresh mount), then implement in `apps/client/src/feed/useFeed.ts`, `apps/client/src/feed/model.ts` and `apps/client/src/pages/Feed.tsx`
+- [X] T021 [P] [US3] Add Playwright show-hidden tests to `apps/client/tests/ui/feed-pin-hide.spec.ts` (switch on, labelled items, Unhide, switch off) with axe
 
 ---
 
@@ -85,10 +85,10 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 **Independent Test**: quickstart step 4, fifth bullet.
 
-- [ ] T022 [P] [US4] Write failing tests in `apps/client/src/senders/bannerDismiss.test.ts` and implement `apps/client/src/senders/bannerDismiss.ts` (closed count in `localStorage`, cleared at 0, storage errors ignored) (research R8)
-- [ ] T023 [US4] Write failing tests in `apps/client/src/senders/SendersBanner.test.tsx` (singular/plural copy, hidden without Gmail or with 0, Review navigates to `/sources/senders`, close hides until the count grows), then implement `apps/client/src/senders/SendersBanner.tsx` and `apps/client/src/senders/sendersBanner.css`
-- [ ] T024 [US4] Render `SendersBanner` above `SyncNotice` in `apps/client/src/pages/Feed.tsx` (test in `apps/client/src/pages/Feed.test.tsx`), and make the demo backend start with Gmail connected and waiting senders if it does not already
-- [ ] T025 [P] [US4] Add Playwright banner tests to `apps/client/tests/ui/feed-pin-hide.spec.ts` (shows, Review, close stays closed after reload) with axe
+- [X] T022 [P] [US4] Write failing tests in `apps/client/src/senders/bannerDismiss.test.ts` and implement `apps/client/src/senders/bannerDismiss.ts` (closed count in `localStorage`, cleared at 0, storage errors ignored) (research R8)
+- [X] T023 [US4] Write failing tests in `apps/client/src/senders/SendersBanner.test.tsx` (singular/plural copy, hidden without Gmail or with 0, Review navigates to `/sources/senders`, close hides until the count grows), then implement `apps/client/src/senders/SendersBanner.tsx` and `apps/client/src/senders/sendersBanner.css`
+- [X] T024 [US4] Render `SendersBanner` above `SyncNotice` in `apps/client/src/pages/Feed.tsx` (test in `apps/client/src/pages/Feed.test.tsx`), and make the demo backend start with Gmail connected and waiting senders if it does not already
+- [X] T025 [P] [US4] Add Playwright banner tests to `apps/client/tests/ui/feed-pin-hide.spec.ts` (shows, Review, close stays closed after reload) with axe
 
 ---
 

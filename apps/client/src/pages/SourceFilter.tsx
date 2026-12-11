@@ -1,4 +1,4 @@
-import { SourceLogo, type SourceLogoKind } from '@news-reader/ui';
+import { SourceLogo, Switch, type SourceLogoKind } from '@news-reader/ui';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { filterKey, type Filter, type SourceCount } from '../data/feedApi';
 
@@ -22,10 +22,21 @@ export interface SourceFilterProps {
   total: number;
   onChoose: (filter: Filter) => void;
   onClose: () => void;
+  /** "Show hidden items" (spec 043): off by default, not remembered. */
+  showHidden: boolean;
+  onShowHidden: (on: boolean) => void;
 }
 
-/** "Show in feed": All sources plus each source with its unread count. */
-export function SourceFilter({ filter, counts, total, onChoose, onClose }: SourceFilterProps) {
+/** "Show in feed": All sources plus each source with its unread count, then "Show hidden items". */
+export function SourceFilter({
+  filter,
+  counts,
+  total,
+  onChoose,
+  onClose,
+  showHidden,
+  onShowHidden,
+}: SourceFilterProps) {
   const current = filterKey(filter);
   const list = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -111,6 +122,13 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
               </div>
             );
           })}
+        </div>
+        <div className="nr-filter__hidden">
+          <span className="nr-filter__hidden-text" aria-hidden="true">
+            <span className="nr-filter__hidden-name">Show hidden items</span>
+            <span className="nr-option__kind">Turns off again next time you open the app</span>
+          </span>
+          <Switch label="Show hidden items" checked={showHidden} onChange={onShowHidden} />
         </div>
       </div>
     </>

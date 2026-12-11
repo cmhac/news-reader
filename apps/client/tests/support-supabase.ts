@@ -46,6 +46,8 @@ export interface Stub {
   catalogueError?: { code: string; message: string };
   /** Outlets this reader hid (spec 024). */
   hidden?: string[];
+  /** Items the reader hid from the feed (spec 043). */
+  hiddenItems?: string[];
   /** The reader's saved theme (spec 024). */
   theme?: string | null;
   /** The administrator's accounts; defaults to the sample accounts. */
@@ -161,6 +163,7 @@ const FEED_PATHS = [
   '/rest/v1/rpc/feed_unread_counts',
   '/rest/v1/rpc/mark_all_read',
   '/rest/v1/rpc/mark_items_unread',
+  '/rest/v1/reader_hidden_items',
 ];
 const isFeed = (path: string) => FEED_PATHS.includes(path);
 
@@ -177,15 +180,32 @@ async function feedRoute(
   const rows = (state.feed ??= []);
   const newest = () =>
     rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
+  const hiddenItems = (state.hiddenItems ??= []);
+  if (url.pathname === '/rest/v1/reader_hidden_items') {
+    const id =
+      request.method() === 'DELETE'
+        ? eq(url, 'item_id')
+        : (request.postDataJSON() as { item_id: string }).item_id;
+    state.hiddenItems = hiddenItems.filter((h) => h !== id);
+    if (request.method() !== 'DELETE') state.hiddenItems.push(id as string);
+    return json(201, []);
+  }
   if (url.pathname === '/rest/v1/feed_items') {
+    for (const r of rows) r.item_hidden = hiddenItems.includes(r.id);
     let found = newest().filter((r) => {
       const source = eq(url, 'source_id');
       const sender = eq(url, 'sender_id');
       const id = eq(url, 'id');
+      const kind = eq(url, 'source_kind');
+      const read = eq(url, 'is_read');
+      const hidden = eq(url, 'item_hidden');
       return (
         (!source || r.source_id === source) &&
         (!sender || r.sender_id === sender) &&
-        (!id || r.id === id)
+        (!id || r.id === id) &&
+        (!kind || r.source_kind === kind) &&
+        (!read || String(r.is_read) === read) &&
+        (!hidden || String(r.item_hidden === true) === hidden)
       );
     });
     const gt = url.searchParams.get('feed_time')?.replace(/^gt\./, '');
@@ -224,7 +244,7 @@ async function feedRoute(
   }
   if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
     const unread = (match: (r: FeedEntry) => boolean) =>
-      rows.filter((r) => match(r) && !r.is_read).length;
+      rows.filter((r) => match(r) && !r.is_read && !hiddenItems.includes(r.id)).length;
     return json(200, [
       ...DEMO_OUTLETS.map((o) => ({
         source_id: o.id,

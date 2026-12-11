@@ -10,6 +10,8 @@ export interface FeedItemView {
   sourceKey: string;
   /** "Yesterday" or "Monday, December 8"; null for today. */
   day: string | null;
+  /** The reader hid this item (shown only while "Show hidden items" is on, spec 043). */
+  hidden: boolean;
   model: FeedItemModel;
 }
 
@@ -86,6 +88,7 @@ export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView
     url: item.url,
     sourceKey: sourceKey(entry),
     day: dayLabel(when, now),
+    hidden: entry.item_hidden === true,
     model,
   };
 }

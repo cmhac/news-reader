@@ -32,7 +32,8 @@ describe('feed', () => {
     start();
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     const items = await loaded();
-    expect(items).toHaveLength(30);
+    // The first page (30) plus the two unread newsletters pinned from older pages (spec 043).
+    expect(items).toHaveLength(32);
     expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
     expect(screen.getByText(/\d+ unread · updated/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
@@ -436,6 +437,9 @@ describe('feed', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
+  // The first item under the pinned unread newsletters (spec 043).
+  const firstDated = () =>
+    screen.getAllByRole('article').find((a) => !a.closest('[aria-labelledby="nr-pinned-heading"]'));
   const addFresh = async (feed: ReturnType<typeof demoFeedApi>) => {
     const top = (await feed.page({ kind: 'all' })).entries[0]!;
     feed.add({
@@ -465,7 +469,7 @@ describe('feed', () => {
     await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
     fireEvent.click(await screen.findByRole('button', { name: '↑ 1 new' }));
-    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
     expect(list.scrollTop).toBe(0);
   });
 
@@ -480,7 +484,7 @@ describe('feed', () => {
     act(() => void window.dispatchEvent(new Event('focus')));
     // The check runs through a few promise hops; under the commit hook's parallel load 1 s was
     // sometimes not enough (spec 029), so this waits longer for the same result.
-    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'), {
+    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'), {
       timeout: 4000,
     });
     expect(screen.queryByRole('button', { name: /new$/ })).toBeNull();
@@ -502,7 +506,7 @@ describe('feed', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(await screen.findByRole('button', { name: 'Checking…' })).toBeDisabled();
     act(() => release());
-    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
     expect(newSince).toHaveBeenCalledTimes(1);
   });
@@ -541,7 +545,7 @@ describe('feed', () => {
     fireEvent.touchEnd(list);
     expect(await screen.findByText('Checking for new items…')).toBeInTheDocument();
     act(() => release());
-    await waitFor(() => expect(screen.getAllByRole('article')[0]).toHaveTextContent('Fresh one'));
+    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
     expect(screen.queryByText(/check for new items|Checking for new/)).toBeNull();
   });
 
@@ -560,7 +564,11 @@ describe('feed', () => {
 
   it('shows the empty state with a check button, and the offline notice', async () => {
     const feed = demoFeedApi(NOW);
-    start('/feed', { ...feed, page: () => Promise.resolve({ entries: [], hasMore: false }) });
+    start('/feed', {
+      ...feed,
+      page: () => Promise.resolve({ entries: [], hasMore: false }),
+      pinned: () => Promise.resolve([]),
+    });
     expect(await screen.findByText('That is everything.')).toBeInTheDocument();
     expect(screen.getByText(/Nothing has come in since/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));

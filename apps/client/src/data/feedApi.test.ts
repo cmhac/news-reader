@@ -7,6 +7,7 @@ import {
   filterKey,
   filterToSearch,
   PAGE_SIZE,
+  PINNED_LIMIT,
   supabaseFeedApi,
 } from './feedApi';
 
@@ -89,11 +90,11 @@ describe('supabaseFeedApi', () => {
     const first = await api.page({ kind: 'source', id: 's1' });
     expect(first.entries).toHaveLength(PAGE_SIZE);
     expect(first.hasMore).toBe(true);
-    expect(calls).toContainEqual(['match', { source_id: 's1' }]);
+    expect(calls).toContainEqual(['match', { source_id: 's1', item_hidden: false }]);
     expect(calls).toContainEqual(['limit', PAGE_SIZE + 1]);
     const second = await api.page({ kind: 'sender', id: 'n1' }, { feedTime: 'T', id: 'I' });
     expect(second).toEqual({ entries: [entry('a')], hasMore: false });
-    expect(calls).toContainEqual(['match', { sender_id: 'n1' }]);
+    expect(calls).toContainEqual(['match', { sender_id: 'n1', item_hidden: false }]);
     expect(calls).toContainEqual(['or', 'feed_time.lt."T",and(feed_time.eq."T",id.lt.I)']);
   });
 
@@ -103,19 +104,70 @@ describe('supabaseFeedApi', () => {
     expect(await api.newSince({ kind: 'all' }, 'T')).toBe(3);
     expect(await api.newSince({ kind: 'all' }, 'T')).toBe(0);
     expect(calls).toContainEqual(['gt', 'feed_time', 'T']);
-    expect(calls).toContainEqual(['match', { hidden: false }]);
+    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
   });
 
   it('leaves hidden outlets out of the whole feed but not out of one outlet', async () => {
     const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
     const api = supabaseFeedApi(client);
     await api.page({ kind: 'all' });
-    expect(calls).toContainEqual(['match', { hidden: false }]);
+    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
     await api.page({ kind: 'source', id: 's1' });
     expect(calls.filter((c) => c[0] === 'match')).toEqual([
-      ['match', { hidden: false }],
-      ['match', { source_id: 's1' }],
+      ['match', { hidden: false, item_hidden: false }],
+      ['match', { source_id: 's1', item_hidden: false }],
     ]);
+  });
+
+  it('shows hidden items only when asked (spec 043)', async () => {
+    const { client, calls } = fakeClient([{ data: [] }, { count: 1 }]);
+    const api = supabaseFeedApi(client);
+    await api.page({ kind: 'all' }, undefined, { showHidden: true });
+    expect(await api.newSince({ kind: 'sender', id: 'n1' }, 'T', { showHidden: true })).toBe(1);
+    expect(calls.filter((c) => c[0] === 'match')).toEqual([
+      ['match', { hidden: false }],
+      ['match', { sender_id: 'n1' }],
+    ]);
+  });
+
+  it('reads the pinned unread newsletters of the whole feed or one sender, none for an outlet', async () => {
+    const { client, calls } = fakeClient([{ data: [entry('p1')] }, { data: [] }]);
+    const api = supabaseFeedApi(client);
+    expect(await api.pinned({ kind: 'all' })).toEqual([entry('p1')]);
+    expect(calls).toContainEqual([
+      'match',
+      { source_kind: 'newsletter', is_read: false, item_hidden: false },
+    ]);
+    expect(calls).toContainEqual(['limit', PINNED_LIMIT]);
+    expect(calls).toContainEqual(['order', 'feed_time', { ascending: false }]);
+    await api.pinned({ kind: 'sender', id: 'n1' });
+    expect(calls).toContainEqual([
+      'match',
+      { source_kind: 'newsletter', is_read: false, item_hidden: false, sender_id: 'n1' },
+    ]);
+    const before = calls.length;
+    expect(await api.pinned({ kind: 'source', id: 's1' })).toEqual([]);
+    expect(calls).toHaveLength(before);
+  });
+
+  it('hides with the reader as owner and unhides by deleting', async () => {
+    const { client, calls } = fakeClient([{}, {}]);
+    const api = supabaseFeedApi(client);
+    await api.setHidden('x', true);
+    expect(calls).toContainEqual(['from', 'reader_hidden_items']);
+    expect(calls).toContainEqual([
+      'upsert',
+      { owner_id: 'me', item_id: 'x' },
+      { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+    ]);
+    await api.setHidden('x', false);
+    expect(calls).toContainEqual(['delete']);
+    expect(calls).toContainEqual(['eq', 'item_id', 'x']);
+  });
+
+  it('refuses to hide without a session', async () => {
+    const { client } = fakeClient([], null);
+    await expect(supabaseFeedApi(client).setHidden('x', true)).rejects.toThrow('Not signed in');
   });
 
   it('maps unread counts', async () => {
