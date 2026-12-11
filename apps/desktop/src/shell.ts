@@ -107,6 +107,10 @@ const notFound = () => new Response('Not found', { status: 404 });
  */
 export async function createShell(electron: ElectronLike, opts: ShellOptions): Promise<void> {
   const { app, protocol, net, shell, session, BrowserWindow } = electron;
+  // Test settings for an unpackaged build only: a separate profile and the smoke test's site.
+  // The profile is set first: the one-instance lock lives in it, so test profiles run side by side.
+  const testing = !app.isPackaged;
+  if (testing && opts.env.NR_USER_DATA) app.setPath('userData', opts.env.NR_USER_DATA);
   // One instance (FR-005): a second launch hands its app link to this one and exits.
   if (!app.requestSingleInstanceLock()) {
     app.quit();
@@ -139,9 +143,6 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
     { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
   ]);
   const root = webRoot(opts.env, app.isPackaged, opts.resourcesPath, opts.here);
-  // Test settings for an unpackaged build only: a separate profile and the smoke test's site.
-  const testing = !app.isPackaged;
-  if (testing && opts.env.NR_USER_DATA) app.setPath('userData', opts.env.NR_USER_DATA);
   let open = 0;
   let current: WindowLike | null = null;
   registerArticle(electron, () => current, {

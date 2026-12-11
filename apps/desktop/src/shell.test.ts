@@ -165,6 +165,10 @@ describe('createShell', () => {
       resourcesPath: '/res',
     });
     expect(f.raw.app.setPath).toHaveBeenCalledWith('userData', '/tmp/profile');
+    // The one-instance lock lives in the profile, so the test profile must be set before it.
+    expect(f.raw.app.setPath.mock.invocationCallOrder[0]).toBeLessThan(
+      f.raw.app.requestSingleInstanceLock.mock.invocationCallOrder[0] as number,
+    );
     const packaged = fakeElectron();
     packaged.raw.app.isPackaged = true;
     await createShell(packaged.electron, {
