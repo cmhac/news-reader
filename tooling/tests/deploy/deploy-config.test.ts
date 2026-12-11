@@ -14,6 +14,7 @@ import {
   checkReleaseWorkflow,
   checkRender,
   checkVercel,
+  checkVercelDev,
   checkWorkflowCommon,
   main,
   renderTables,
@@ -180,6 +181,43 @@ describe('checkRender', () => {
       ];
     });
     expect(checkRender(configInGroup, SCHEMA, secrets)).toEqual([]);
+  });
+});
+
+describe('checkVercelDev (spec 046: no preview deployments)', () => {
+  const dev = read('deploy/vercel-dev.project.json');
+  const good = JSON.parse(dev) as Record<string, unknown>;
+  const withField = (key: string, value: unknown) => JSON.stringify({ ...good, [key]: value });
+  it('accepts the real record', () => {
+    expect(checkVercelDev(dev)).toEqual([]);
+  });
+  it('requires the record', () => {
+    expect(checkVercelDev(null)).toEqual(['deploy/vercel-dev.project.json is missing']);
+  });
+  it('rejects previews turned on or not recorded', () => {
+    for (const value of [false, undefined, 'true'])
+      expect(checkVercelDev(withField('previewDeploymentsDisabled', value)).join()).toMatch(
+        /previewDeploymentsDisabled must be true/,
+      );
+  });
+  it('rejects a production branch other than main', () => {
+    expect(checkVercelDev(withField('productionBranch', 'dev')).join()).toMatch(
+      /productionBranch must be main/,
+    );
+  });
+  it('rejects a wrong root directory and a missing Git repository', () => {
+    expect(checkVercelDev(withField('rootDirectory', 'apps')).join()).toMatch(
+      /rootDirectory must be apps\/client/,
+    );
+    for (const value of [null, ''])
+      expect(checkVercelDev(withField('gitRepository', value)).join()).toMatch(
+        /gitRepository must name the connected repository/,
+      );
+  });
+  it('requires the note to explain previews', () => {
+    expect(checkVercelDev(withField('note', 'dev project')).join()).toMatch(
+      /note must say preview deployments are off/,
+    );
   });
 });
 
@@ -381,6 +419,7 @@ describe('checkAll on a broken repo and main', () => {
       'manual-setup.md is missing',
       'render.yaml is missing',
       'vercel-prod.project.json is missing',
+      'vercel-dev.project.json is missing',
       'deploy-dev.yml is missing',
       'release.yml is missing',
     ])

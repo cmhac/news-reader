@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { darkenNewsletter } from './darkColors';
 
 /** Nothing inside the frame may reach the network; only inline styles and data: pictures load. */
 export const NEWSLETTER_CSP =
@@ -24,15 +25,15 @@ const CSS_URL = /url\(\s*(['"]?)(?!data:)[^)]*\1\s*\)/gi;
 export type FrameMode = 'light' | 'dark' | 'eink';
 
 /**
- * The frame's paper and ink per mode: white paper in light and e-ink, #121212 in dark (the true
- * black ground stays around it). E-ink is pure black on white, like the rest of the app.
+ * The frame's paper and ink per mode: white paper in light and e-ink, true black in dark (spec
+ * 041), with links in ink rather than the retired accent. E-ink is pure black on white.
  */
 const PALETTE: Record<
   FrameMode,
   { paper: string; ink: string; link: string; meta: string; box: string }
 > = {
   light: { paper: '#fff', ink: '#141815', link: '#2543b8', meta: '#5c645e', box: '#9a9a96' },
-  dark: { paper: '#121212', ink: '#f2f2ef', link: '#7f9bff', meta: '#9a9a96', box: '#9a9a96' },
+  dark: { paper: '#000', ink: '#f2f2ef', link: '#f2f2ef', meta: '#9a9a96', box: '#9a9a96' },
   eink: { paper: '#fff', ink: '#000', link: '#000', meta: '#000', box: '#000' },
 };
 
@@ -43,7 +44,7 @@ const frameStyle = (mode: FrameMode, narrow = false) => {
 :root{color-scheme:${mode === 'dark' ? 'dark' : 'light'}}
 body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
-img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}
+img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}${mode === 'dark' ? '\nimg,svg{filter:brightness(.9)}' : ''}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
 border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}
@@ -168,6 +169,8 @@ export function prepareNewsletter(
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noopener noreferrer');
   }
+  // Spec 041: in dark mode the email's own colors are rewritten for true black, before our head.
+  if (mode === 'dark') darkenNewsletter(body);
   if (head) {
     // aria-hidden: the page has its own heading with the subject (spec 039, FR-012).
     const doc = body.ownerDocument;
