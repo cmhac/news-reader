@@ -26,6 +26,7 @@ Every run of the Android shell check starts on a fresh machine and downloads the
 ### Session 2026-12-11
 
 - Q: Should the Android check also keep the emulator image between runs? → A: Yes. Keep the Android system image and a booted emulator snapshot between runs too, not only Gradle's libraries (Chris, decision card).
+- Q: How much cache storage may the repository use in total? → A: At most about 7 GB across all caches (pnpm, uv, Playwright, Gradle, emulator), not only the new ones (Chris, Dec 10 7:11 PM ET).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -80,7 +81,8 @@ The Android shell check boots its test emulator from a kept system image and a s
 
 - **Kept copy is stale or partly wrong**: the build must still succeed, because the build tool only uses kept files that match what it needs and downloads the rest.
 - **Kept copy cannot be restored or saved** (cache service down, storage full): the job carries on and builds as it does today; a cache problem alone never fails a check.
-- **Storage limit**: the repository's cache storage is shared with the existing pnpm, uv and Playwright caches; the Android copy must be small enough that it does not push those out on every run.
+- **Storage limit**: the repository's cache storage is shared with the existing pnpm, uv and Playwright caches. Total use must stay at or under 7 GB; GitHub's own 10 GB eviction is only a backstop.
+- **Closed pull requests**: copies saved by a pull request are useless once it is merged or closed and must not keep counting against the 7 GB.
 - **Pull requests from many branches**: a copy saved by one pull request is not visible to other pull requests, so a copy saved by runs on `main` must exist for pull requests to benefit.
 - **Broken or mismatched emulator snapshot** (for example after the runner image's emulator version changes): the check must still boot and pass, falling back to a cold boot, and the next save replaces the bad copy.
 - **Disk space**: restoring the emulator copy must fit next to the existing "free disk space" step; the 2 GB emulator disk size stays as it is.
@@ -101,6 +103,8 @@ The Android shell check boots its test emulator from a kept system image and a s
 - **FR-008**: The device-builds Android job MUST get the same caching: in this pull request if spec 031's workflow is on `main` before this pull request is ready, otherwise through spec 031's own pull request, coordinated with that thread.
 - **FR-009**: The Android shell check MUST keep the Android emulator system image and the emulator (its virtual device and a booted snapshot) between runs, identified by the emulator settings (API level, architecture, image type, disk size) and the runner's operating system, and MUST restore them before starting the emulator.
 - **FR-010**: When no emulator copy exists, the check MUST create one from a clean boot and save it; runs that restore a copy MUST NOT save their own end state over it.
+- **FR-011**: The repository's total cache use MUST stay at or under 7 GB. Caches saved by a pull request MUST be deleted when it is merged or closed, and a scheduled clean-up MUST delete least recently used caches (pull request caches first, then `main`'s) until the total is at or under 7 GB.
+- **FR-012**: The clean-up MUST print the total before and after and each cache it deleted, and MUST NOT fail a pull request's checks.
 
 ### Key Entities
 
@@ -114,7 +118,7 @@ The Android shell check boots its test emulator from a kept system image and a s
 - **SC-001**: On a second Android shell check run with unchanged Android build files, zero Gradle library or build tool downloads come from public package servers (shown in the run log).
 - **SC-002**: The Android shell check's Gradle build step takes at least 30% less time on a run that restores a kept copy than on a run without one.
 - **SC-003**: Over the first 10 frontend pull request runs after merge, no Android check fails because of a 429 or another download error from Maven Central.
-- **SC-004**: The kept Gradle and emulator copies together use no more than 3 GB of the repository's 10 GB cache storage.
+- **SC-004**: The kept Gradle and emulator copies together use no more than 3 GB, and the repository's total cache use is at or under 7 GB after every scheduled clean-up.
 - **SC-005**: On a run that restores the emulator copy, the time from starting the emulator step to the smoke test starting falls by at least 30% compared with a cold run, and the system image is not downloaded.
 
 ## Assumptions
@@ -123,3 +127,4 @@ The Android shell check boots its test emulator from a kept system image and a s
 - The emulator copy is only for the Android shell check; the device-builds Android job builds an APK and runs no emulator.
 - Frontend changes merge to `main` often enough (the Android check runs on every frontend push to `main`) that a recent copy usually exists.
 - Spec 031 (device builds, PR 44) may still be open when this ships; FR-008 covers both orders.
+- The clean-up runs in GitHub Actions with the workflow's own token, given permission to manage caches for that workflow only. This feature does not change the repository's cache eviction setting; that is a repository admin setting for Chris (GitHub's docs give 10 GB as the default and do not say whether it can be set lower).
