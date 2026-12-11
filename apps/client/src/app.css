@@ -625,16 +625,6 @@ body,
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
 }
 
-.nr-chip {
-  white-space: nowrap;
-  padding: 0 var(--nr-space-1);
-  border: var(--nr-border-width) solid var(--nr-color-line);
-  color: var(--nr-color-ink2);
-  font-weight: 600;
-  letter-spacing: var(--nr-tracking-label);
-  text-transform: uppercase;
-}
-
 .nr-senders__note {
   margin-top: var(--nr-space-3);
 }

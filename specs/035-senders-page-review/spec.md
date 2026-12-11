@@ -110,7 +110,7 @@ A reader sees waiting senders without the "Substack", "beehiiv", "Newsletter add
 
 - **FR-001**: The senders screen MUST no longer show the detection reason labels ("Substack", "beehiiv", "Newsletter address", "Says newsletter", "Mailing list") anywhere.
 - **FR-002**: The Gmail worker's detection and the stored detection reason MUST stay as they are; only the screen changes.
-- **FR-003**: Every sender row in Waiting, Approved and Rejected MUST have an "Open in Gmail" button, with an accessible name that includes the sender (for example "Open Morning Brew in Gmail").
+- **FR-003**: Every sender row in Waiting, Approved and Rejected MUST have an "Open in Gmail" button, with an accessible name that includes the sender (for example "Open in Gmail for Morning Brew").
 - **FR-004**: "Open in Gmail" MUST open the most recent message the app has seen from that sender, found by that message's message-ID header; when the app has no reference for the sender, it MUST open a Gmail search for all mail from the sender's address.
 - **FR-004a**: Each time the Gmail worker sees a newsletter-looking message from a sender (waiting, approved or rejected), it MUST keep a reference to that sender's newest message: the message-ID header and the time Gmail received it. Only these two values are kept; no subject, text or other content of mail from senders the reader has not approved is stored (constitution VIII).
 - **FR-004b**: Senders seen before this feature get a reference only when new mail from them arrives; there is no backfill (Chris, Dec 9: no backward-compatibility data work for small changes).

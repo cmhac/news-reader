@@ -19,7 +19,7 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the baseline on this branch: `pnpm --filter @news-reader/client test`, `uv run pytest services/gmail/newsletters -q` and `pnpm gate contracts --check` pass before any change (record results in the PR, nothing to commit)
+- [X] T001 Confirm the baseline on this branch: `pnpm --filter @news-reader/client test`, `uv run pytest services/gmail/newsletters -q` and `pnpm gate contracts --check` pass before any change (record results in the PR, nothing to commit)
 
 ---
 
@@ -27,12 +27,12 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 **Purpose**: the stored reference US1 needs (contract, database, worker, client data layer). Blocks US1 only; US2 and US3 can start in parallel.
 
-- [ ] T002 Add `latest_message_id` and `latest_message_at` to `packages/contracts/schemas/newsletter-sender.schema.json` per data-model.md `NewsletterSender.latest_message_id` and `NewsletterSender.latest_message_at` (both nullable; id maxLength 998), raise its `x-version` to 1.2.0 and `packages/contracts/VERSION` to 4.1.0, add a fixture sender carrying a reference under `packages/contracts/fixtures/` (and `fixtures/manifest.json`), then run `pnpm gate contracts --write` to regenerate `packages/contracts/src/generated` and `packages/contracts-py/src/news_reader_contracts/generated`
-- [ ] T003 Write the database test first: `supabase/tests/database/18_sender_latest_message.test.sql` (columns exist and are nullable; the pair check refuses one without the other; an authenticated reader can select them on own rows but cannot update either column; the service role can)
-- [ ] T004 Write the migration `supabase/migrations/20261211160000_sender_latest_message.sql` adding the two columns and the both-or-neither check per data-model.md `NewsletterSender.latest_message_id` / `NewsletterSender.latest_message_at`, with no new grants to `authenticated`; run `pnpm gate migration-tests` against the local stack
-- [ ] T005 [P] Write worker tests first: `services/gmail/newsletters/tests/test_nl_message.py` (Message-ID parsed, brackets and spaces stripped, missing/empty/over-998 → None), `tests/test_nl_store.py` (`note_latest_message` sends the PATCH with the `or=(latest_message_at.is.null,latest_message_at.lt.<iso>)` filter and body from contracts/senders-api.md), `tests/test_nl_sync.py` (waiting, approved and rejected senders all get the reference; an older message after a newer one keeps the newer; a message without Message-ID changes nothing); extend `tests/gmail_fakes.py` `FakeStore` with `note_latest_message` keeping newest-wins semantics
-- [ ] T006 Implement `ParsedMessage.message_id` in `services/gmail/newsletters/src/news_reader_gmail_newsletters/message.py`, `GmailStore.note_latest_message` (protocol and PostgREST store) in `store.py`, and the call in `process_message` in `sync.py`, per contracts/senders-api.md; T005 passes with full coverage
-- [ ] T007 [P] Write client data tests first in `apps/client/src/data/demoApi.test.ts` (demo senders carry `latest_message_id`, at least one none) and add `latest_message_id` to `SENDER_COLUMNS` and the `Sender` type in `apps/client/src/data/sendersApi.ts` and the demo rows in `apps/client/src/data/demoApi.ts`; update `apps/client/tests/support-supabase.ts` sender rows if they list columns
+- [X] T002 Add `latest_message_id` and `latest_message_at` to `packages/contracts/schemas/newsletter-sender.schema.json` per data-model.md `NewsletterSender.latest_message_id` and `NewsletterSender.latest_message_at` (both nullable; id maxLength 998), raise its `x-version` to 1.2.0 and `packages/contracts/VERSION` to 4.1.0, add a fixture sender carrying a reference under `packages/contracts/fixtures/` (and `fixtures/manifest.json`), then run `pnpm gate contracts --write` to regenerate `packages/contracts/src/generated` and `packages/contracts-py/src/news_reader_contracts/generated`
+- [X] T003 Write the database test first: `supabase/tests/database/18_sender_latest_message.test.sql` (columns exist and are nullable; the pair check refuses one without the other; an authenticated reader can select them on own rows but cannot update either column; the service role can)
+- [X] T004 Write the migration `supabase/migrations/20261211160000_sender_latest_message.sql` adding the two columns and the both-or-neither check per data-model.md `NewsletterSender.latest_message_id` / `NewsletterSender.latest_message_at`, with no new grants to `authenticated`; run `pnpm gate migration-tests` against the local stack
+- [X] T005 [P] Write worker tests first: `services/gmail/newsletters/tests/test_nl_message.py` (Message-ID parsed, brackets and spaces stripped, missing/empty/over-998 → None), `tests/test_nl_store.py` (`note_latest_message` sends the PATCH with the `or=(latest_message_at.is.null,latest_message_at.lt.<iso>)` filter and body from contracts/senders-api.md), `tests/test_nl_sync.py` (waiting, approved and rejected senders all get the reference; an older message after a newer one keeps the newer; a message without Message-ID changes nothing); extend `tests/gmail_fakes.py` `FakeStore` with `note_latest_message` keeping newest-wins semantics
+- [X] T006 Implement `ParsedMessage.message_id` in `services/gmail/newsletters/src/news_reader_gmail_newsletters/message.py`, `GmailStore.note_latest_message` (protocol and PostgREST store) in `store.py`, and the call in `process_message` in `sync.py`, per contracts/senders-api.md; T005 passes with full coverage
+- [X] T007 [P] Write client data tests first in `apps/client/src/data/demoApi.test.ts` (demo senders carry `latest_message_id`, at least one none) and add `latest_message_id` to `SENDER_COLUMNS` and the `Sender` type in `apps/client/src/data/sendersApi.ts` and the demo rows in `apps/client/src/data/demoApi.ts`; update `apps/client/tests/support-supabase.ts` sender rows if they list columns
 
 **Checkpoint**: references are stored and reach the client.
 
@@ -42,13 +42,13 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 **Goal**: "Open in Gmail" on every sender row opens the newest message (or a `from:` search) in the connected account.
 
-**Independent Test**: on `/sources/senders` in each group, pressing "Open <name> in Gmail" calls `openLink` with the URL from contracts/mail-link.md.
+**Independent Test**: on `/sources/senders` in each group, pressing "Open in Gmail for <name>" calls `openLink` with the URL from contracts/mail-link.md.
 
-- [ ] T008 [P] [US1] Write `apps/client/src/senders/mailLink.test.ts` first: every row of the table in contracts/mail-link.md (null connection; message reference; no reference; `authuser` and query encoding of `+`, `@`, `<`, spaces; label "Open in Gmail"; `providerOf` returns `gmail`)
-- [ ] T009 [US1] Implement `apps/client/src/senders/mailLink.ts` (`MailProvider`, `MailLink`, `providerOf`, `mailLink`) using data-model.md `NewsletterSender.latest_message_id`
-- [ ] T010 [US1] Write tests first in `apps/client/src/pages/Senders.test.tsx`: each group's rows have a button named "Open <name> in Gmail"; pressing it calls the mocked `openLink` with the expected URL (reference and fallback); no button when Gmail is not connected; the reconnect banner still shows the buttons
-- [ ] T011 [US1] Add the `OpenInMail` button (quiet underlined text button with an inline external-link icon, 44 px target) to every row in `apps/client/src/pages/Senders.tsx` (waiting meta line, approved meta line, rejected meta line), styles in new `apps/client/src/pages/senders.css` imported by `Senders.tsx`, using tokens only
-- [ ] T012 [US1] Extend `apps/client/tests/ui/senders.spec.ts`: the buttons pass axe at 390 and 1280 px in light, dark and e-ink, no side scroll, and a regression that the button's box is at least 44 px tall
+- [X] T008 [P] [US1] Write `apps/client/src/senders/mailLink.test.ts` first: every row of the table in contracts/mail-link.md (null connection; message reference; no reference; `authuser` and query encoding of `+`, `@`, `<`, spaces; label "Open in Gmail"; `providerOf` returns `gmail`)
+- [X] T009 [US1] Implement `apps/client/src/senders/mailLink.ts` (`MailProvider`, `MailLink`, `providerOf`, `mailLink`) using data-model.md `NewsletterSender.latest_message_id`
+- [X] T010 [US1] Write tests first in `apps/client/src/pages/Senders.test.tsx`: each group's rows have a button named "Open in Gmail for <name>"; pressing it calls the mocked `openLink` with the expected URL (reference and fallback); no button when Gmail is not connected; the reconnect banner still shows the buttons
+- [X] T011 [US1] Add the `OpenInMail` button (quiet underlined text button with an inline external-link icon, 44 px target) to every row in `apps/client/src/pages/Senders.tsx` (waiting meta line, approved meta line, rejected meta line), styles in new `apps/client/src/pages/senders.css` imported by `Senders.tsx`, using tokens only
+- [X] T012 [US1] Extend `apps/client/tests/ui/senders.spec.ts`: the buttons pass axe at 390 and 1280 px in light, dark and e-ink, no side scroll, and a regression that the button's box is at least 44 px tall
 
 **Checkpoint**: US1 works on its own (MVP).
 
@@ -60,11 +60,11 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 **Independent Test**: type part of a rejected sender's name; Rejected shows it, counts match, reload keeps it, Clear restores.
 
-- [ ] T013 [P] [US2] Write `apps/client/src/senders/search.test.ts` first: trim, case-insensitive, matches name or address, null display name, literal `%`, `*`, quotes, empty or all-space = no search, per-group counts, first-match split for highlighting, and filtering 500 senders takes under 100 ms (SC-003)
-- [ ] T014 [US2] Implement `apps/client/src/senders/search.ts` (`searchText`, `matches`, `filterGroups`, `splitMatch`)
-- [ ] T015 [US2] Write tests first in `apps/client/src/pages/Senders.test.tsx`: the search field (label "Search senders", placeholder), typing filters and changes tab counts, `?q=` written with replace and read on load, Clear search button and empty `q` removes the parameter, "N matches for “q”" head, "No waiting sender matches" with "Show Rejected", "No sender matches" with Clear search, "Reject all waiting" hidden while searching and back after clearing, Approve/Reject/Undo on a matching sender keep working, the matched text wrapped in `<strong>`, search hidden when not connected, loading or error
-- [ ] T016 [US2] Implement the search box, filtered groups, counts, highlight and the two no-match states in `apps/client/src/pages/Senders.tsx` with styles in `apps/client/src/pages/senders.css`
-- [ ] T017 [US2] Extend `apps/client/tests/ui/senders.spec.ts`: searching states (matches, elsewhere, none) pass axe at both widths in all three modes with no side scroll; the field and Clear button are 44 px targets
+- [X] T013 [P] [US2] Write `apps/client/src/senders/search.test.ts` first: trim, case-insensitive, matches name or address, null display name, literal `%`, `*`, quotes, empty or all-space = no search, per-group counts, first-match split for highlighting, and filtering 500 senders takes under 100 ms (SC-003)
+- [X] T014 [US2] Implement `apps/client/src/senders/search.ts` (`searchText`, `matches`, `filterGroups`, `splitMatch`)
+- [X] T015 [US2] Write tests first in `apps/client/src/pages/Senders.test.tsx`: the search field (label "Search senders", placeholder), typing filters and changes tab counts, `?q=` written with replace and read on load, Clear search button and empty `q` removes the parameter, "N matches for “q”" head, "No waiting sender matches" with "Show Rejected", "No sender matches" with Clear search, "Reject all waiting" hidden while searching and back after clearing, Approve/Reject/Undo on a matching sender keep working, the matched text wrapped in `<strong>`, search hidden when not connected, loading or error
+- [X] T016 [US2] Implement the search box, filtered groups, counts, highlight and the two no-match states in `apps/client/src/pages/Senders.tsx` with styles in `apps/client/src/pages/senders.css`
+- [X] T017 [US2] Extend `apps/client/tests/ui/senders.spec.ts`: searching states (matches, elsewhere, none) pass axe at both widths in all three modes with no side scroll; the field and Clear button are 44 px targets
 
 **Checkpoint**: US1 and US2 both work.
 
@@ -76,8 +76,8 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 **Independent Test**: none of the five labels appear in the Waiting group.
 
-- [ ] T018 [P] [US3] Change tests first: in `apps/client/src/pages/Senders.test.tsx` assert none of "Substack", "beehiiv", "Newsletter address", "Says newsletter", "Mailing list" render as labels (sender names aside); remove the `reasonLabel` cases from `apps/client/src/senders/labels.test.ts`; in `apps/client/tests/ui/senders.spec.ts` replace the `.nr-chip` locator with an assertion that no `.nr-chip` exists
-- [ ] T019 [US3] Remove `REASONS` and `reasonLabel` from `apps/client/src/senders/labels.ts`, the chip from `apps/client/src/pages/Senders.tsx`, and the now unused `.nr-chip` rule from `apps/client/src/app.css`
+- [X] T018 [P] [US3] Change tests first: in `apps/client/src/pages/Senders.test.tsx` assert none of "Substack", "beehiiv", "Newsletter address", "Says newsletter", "Mailing list" render as labels (sender names aside); remove the `reasonLabel` cases from `apps/client/src/senders/labels.test.ts`; in `apps/client/tests/ui/senders.spec.ts` replace the `.nr-chip` locator with an assertion that no `.nr-chip` exists
+- [X] T019 [US3] Remove `REASONS` and `reasonLabel` from `apps/client/src/senders/labels.ts`, the chip from `apps/client/src/pages/Senders.tsx`, and the now unused `.nr-chip` rule from `apps/client/src/app.css`
 
 ---
 

@@ -124,3 +124,23 @@ def test_content_type_without_a_charset_defaults_to_utf8() -> None:
         }
     )
     assert parse_message(raw).text == "plain"
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("<CAF=abc+1@mail.example.com>", "CAF=abc+1@mail.example.com"),
+        ("  <spaced@example.com>  ", "spaced@example.com"),
+        ("bare@example.com", "bare@example.com"),
+        ("<>", None),
+        ("   ", None),
+        ("<" + "x" * 999 + ">", None),
+        ("<" + "x" * 998 + ">", "x" * 998),
+    ],
+)
+def test_message_id_header(header: str, expected: str | None) -> None:
+    assert parse_message(make_raw("m1", headers={"Message-ID": header})).message_id == expected
+
+
+def test_message_without_message_id() -> None:
+    assert parse_message(make_raw("m1")).message_id is None

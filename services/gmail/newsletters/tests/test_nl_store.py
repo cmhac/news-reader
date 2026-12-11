@@ -126,6 +126,22 @@ async def test_decide_sender() -> None:
     assert await storage(Recorder()).decide_sender("nope", "rejected", NOW) is False
 
 
+async def test_note_latest_message_keeps_the_newest() -> None:
+    rec = Recorder()
+    await storage(rec).note_latest_message("s1", "abc@example.com", NOW)
+    patch = rec.requests[-1]
+    assert patch.method == "PATCH" and patch.url.path == "/rest/v1/newsletter_senders"
+    assert patch.url.params["id"] == "eq.s1"
+    assert patch.url.params["or"] == (
+        f"(latest_message_at.is.null,latest_message_at.lt.{NOW.isoformat()})"
+    )
+    assert patch.headers["Prefer"] == "return=minimal"
+    assert rec.last_json() == {
+        "latest_message_id": "abc@example.com",
+        "latest_message_at": NOW.isoformat(),
+    }
+
+
 def make_item() -> Any:
     raw = RawItem.model_validate(
         {

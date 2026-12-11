@@ -176,6 +176,8 @@ async def process_message(
             stats.pending_senders += 1
         stats.senders[address] = sender
     sender = stats.senders[address]
+    if sender is not None and message.message_id:
+        await storage.note_latest_message(sender.id, message.message_id, message.received_at)
     if sender is not None and sender.status == "approved":
         await _store_message(message, sender, mail, storage, settings, stats, now)
     return received

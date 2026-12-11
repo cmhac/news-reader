@@ -15,11 +15,11 @@ Existing fields unchanged. Two new nullable fields (schema x-version 1.1.0 → 1
 
 ## Mail link (client only, not stored)
 
-`{ label: string; url: string }` from `mailLink(sender, connection)`:
+`{ service: string; label: string; url: string }` from `mailLink(sender, connection)`:
 
-- `label`: "Open in Gmail" for the Gmail provider.
+- `service`: "Gmail"; `label`: "Open in Gmail" for the Gmail provider.
 - `url`: `https://mail.google.com/mail/?authuser=<email>#search/<encoded query>`, query `rfc822msgid:<latest_message_id>` or, when null, `from:<address>`.
-- `null` when there is no connection (the screen then shows Connect Gmail, so no row renders).
+- Only built with a connection: without one the screen shows Connect Gmail and no rows.
 
 ## Search state (client only)
 
