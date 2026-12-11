@@ -37,7 +37,7 @@ Answered by the coordinator, which owns Spec Kit decisions for this plan (Dec 11
 
 - Q: Should the container also include the tools for native app builds (Node 24, Java and the Android SDK, xvfb)? → A: No. The default container covers web, workers, database and UI checks only; native builds stay in CI and on Chris's Mac.
 - Q: What minimum machine size should the container ask for? → A: 4 cores. The setup doc explains the cost tradeoff against 2 and 8 cores.
-- Q: Should the Claude Code CLI come preinstalled in the codespace? → A: Yes, through Anthropic's official dev container feature at a pinned version, with no credentials; Chris signs in himself.
+- Q: Should the Claude Code CLI come preinstalled in the codespace? → A: Yes, through Anthropic's official dev container feature at a pinned version, with no credentials; Chris signs in himself. (Plan finding: the feature's tag pins its install script, not the CLI; the CLI installs at the latest release and updates itself. See research.md R4.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,7 +124,7 @@ Chris follows a short page in `docs/setup/` to turn on the prebuild himself, wit
 - **FR-006**: The configuration MUST forward port 5173 and the local Supabase ports (at least the API and Studio), labelled, and MUST NOT make any port public.
 - **FR-007**: The configuration MUST NOT contain secrets, tokens or credentials, and MUST NOT require any to build or start. Anything that later needs one names the variable only.
 - **FR-008**: The configuration MUST set a minimum machine size of 4 cores, so the local Supabase stack plus a browser fit; the setup doc MUST explain the cost tradeoff (per-hour compute rises with cores; 2 cores is cheaper but may not fit the local stack and the UI suites together; 8 cores is faster but doubles the cost again).
-- **FR-012**: The container MUST include the Claude Code CLI at a pinned version with no credentials; signing in is left to Chris. The repo's `.claude` hooks then apply in a Claude Code session there.
+- **FR-012**: The container MUST include the Claude Code CLI through Anthropic's official feature at a pinned feature version, with no credentials; signing in is left to Chris. The repo's `.claude` hooks then apply in a Claude Code session there.
 - **FR-013**: The container MUST NOT include native build tools (Node 24, Java, the Android SDK, xvfb); the setup doc says where native builds run instead.
 - **FR-009**: A page in `docs/setup/` MUST give Chris the exact steps to turn on prebuilds (Settings › Codespaces › Set up prebuild), with recommended values: branch `main`, the `.devcontainer/devcontainer.json` file, trigger "On configuration change", one region, template history 1, failure notification to himself; and how to confirm a codespace used the prebuild, how to read a failed prebuild, and the storage and minutes cost model in plain words.
 - **FR-010**: The repo's setup docs and CLAUDE.md MUST mention the codespace as a way to work on the repo, and say what differs from a cloud thread (for example, no need to start Docker or set the browser path by hand).
