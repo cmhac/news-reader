@@ -103,6 +103,7 @@
   font: 400 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--nr-color-meta);
+  overflow-wrap: anywhere;
 }
 
 .nr-feed-item[data-read='false'] .nr-feed-item__time {
@@ -125,6 +126,11 @@
   display: flex;
   align-items: center;
   gap: var(--nr-space-2);
+}
+
+/* Spec 045: the label beside the logo may shrink below a long word's width, so it can never widen the feed. */
+.nr-feed-item__from > .nr-source {
+  min-width: 0;
 }
 
 .nr-feed-item__row {
@@ -157,9 +163,11 @@
   font: 500 var(--nr-text-body) / var(--nr-leading-body) var(--nr-font-sans);
 }
 
+/* Spec 045 (issue #81): every text part wraps a long unbroken run (a link, say) inside the card. */
 .nr-feed-item__dek {
   font: 400 var(--nr-text-dek) / var(--nr-leading-body) var(--nr-font-sans);
   color: var(--nr-color-ink2);
+  overflow-wrap: anywhere;
 }
 
 .nr-feed-item__link {
@@ -173,11 +181,13 @@
 .nr-feed-item__link-host {
   font: 400 var(--nr-text-meta) / 1.35 var(--nr-font-sans);
   color: var(--nr-color-meta);
+  overflow-wrap: anywhere;
 }
 
 .nr-feed-item__link-title {
   font: 600 var(--nr-text-small) / 1.3 var(--nr-font-sans);
   color: var(--nr-color-ink2);
+  overflow-wrap: anywhere;
 }
 
 .nr-feed-item__open:focus-visible {

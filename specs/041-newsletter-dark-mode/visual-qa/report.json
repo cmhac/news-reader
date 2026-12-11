@@ -1,0 +1,19 @@
+{
+  "hash": "499d00c3bef6ecb797b1336190c270032f8c3517a0273383d0a7e1fb2e113700",
+  "commit": "1874544ee800a86aad0e351447bd4420167a9ddb",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed/letter/demo-letter-1 with each synthetic fixture (tables-news, substack, mailchimp, beehiiv in apps/client/src/feed/fixtures/newsletters) at 1280x800 and 390x844, in light, dark and e-ink (48 screenshots, no console errors), against specs/041-newsletter-dark-mode/design/png (Design canvas https://claude.ai/artifact/1S7ahucFksA4B6PW7Lnw37). Dark: page and section backgrounds are true black, letter paper and frame match with no seam, dark header bands stay dark, the orange button keeps its hue darkened under light text, links keep their hue, rules show as dark grey, pictures dimmed to 90%. The app head (sender, date, subject) is unchanged. Light and e-ink are byte-identical to the pre-feature output (snapshot test).",
+    "Fixed during review: in the beehiiv sample, `color: var(--text, #111)` was left as written, so the fallback near-black text sat on black (contrast 1.1:1). var() fallbacks are now rewritten while the variable name is kept. Regression tests: darkColors.test.ts (var fallback) and tests/ui/newsletter-dark.spec.ts 'every text in the beehiiv sample is readable in dark mode' (fails without the fix).",
+    "Also changed: the app-side letter paper (--nr-letter-paper in app.css) is #000 in dark to match the frame (was #121212); letter.spec.ts expectation updated.",
+    "pnpm gate snug: no errors; the same 319 warnings as main (letter-frame, sample-screen, sign-in pages), none new. Playwright UI and e2e suites with axe: 472 passed.",
+    "Left as is (by spec): light and e-ink show the email exactly as sent, so a sender's white-on-white text in light mode stays invisible there, and e-ink keeps the email's own colors as today.",
+    "Could not verify here: real phone shells (Android WebView, iOS WKWebView) and real dev letters inside the app; the real-letter check is done out of repo with the spike tooling (T016).",
+    "Re-checked after merging main (PR 75, Gmail sync offer): unit and Playwright suites rerun; the letter view and its dark rewrite are unchanged by that merge.",
+    "Re-checked after merging main again (PR 73, feed item colors): 605 unit and 499 Playwright tests pass; letter view screenshots in light, dark and e-ink at 1280 and 390 px unchanged; the new feed colors around it render as in spec 038."
+  ]
+}
