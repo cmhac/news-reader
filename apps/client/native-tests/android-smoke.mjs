@@ -12,6 +12,9 @@ const APP_ID = 'io.chrishacker.newsreader';
 const HEADLINE = 'Your outlets and newsletters, newest first.';
 /** How long any one wait may take. */
 const LIMIT_MS = 90_000;
+// Spec 028: an expired-link return needs no sign-in service, so it checks the app link route alone.
+const APP_LINK = 'io.chrishacker.newsreader://sign-in#error_code=otp_expired';
+const LINK_NOTICE = 'That link is no longer valid.';
 const here = dirname(fileURLToPath(import.meta.url));
 const apk = join(here, '..', 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 const out = process.env.NATIVE_SHOTS ?? join(here, '..', 'native-shots');
@@ -157,6 +160,28 @@ try {
   console.log(
     `Android shell OK in ${Math.round((Date.now() - started) / 1000)} s: ${app.url} "${text}"`,
   );
+
+  // Spec 028: the sign-in app link reaches the running app (singleTask: same activity and page).
+  // Quoted because adb runs the arguments through the device shell.
+  const linked = Date.now();
+  adb(
+    'shell',
+    'am',
+    'start',
+    '-W',
+    '-a',
+    'android.intent.action.VIEW',
+    '-d',
+    `'${APP_LINK}'`,
+    APP_ID,
+  );
+  await untilAsync(
+    `the sign-in notice "${LINK_NOTICE}" after the app link`,
+    async () => String(await app.evaluate('document.body.innerText')).includes(LINK_NOTICE),
+  );
+  const linkShot = await app.send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(out, 'android-app-link.png'), Buffer.from(linkShot.result.data, 'base64'));
+  console.log(`Android app link OK in ${Math.round((Date.now() - linked) / 1000)} s`);
 
   const state = await openArticle(app);
   writeFileSync(join(out, 'android-article.png'), adbBytes('exec-out', 'screencap', '-p'));

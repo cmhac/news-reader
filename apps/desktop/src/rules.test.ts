@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { APP_ORIGIN, externalTarget, isAppUrl, resolveAsset, webRoot } from './rules.js';
+import {
+  APP_ORIGIN,
+  LINK_SCHEME,
+  appLinkToAppUrl,
+  externalTarget,
+  findAppLink,
+  isAppUrl,
+  resolveAsset,
+  webRoot,
+} from './rules.js';
 
 describe('isAppUrl', () => {
   it('accepts only the app origin', () => {
@@ -60,5 +69,41 @@ describe('webRoot', () => {
   });
   it('uses the client build next to the package in development', () => {
     expect(webRoot({}, false, '/res', '/repo/apps/desktop/dist')).toBe('/repo/apps/client/dist');
+  });
+});
+
+describe('appLinkToAppUrl (spec 028)', () => {
+  it('opens a sign-in return as the app sign-in page, query and fragment kept', () => {
+    expect(appLinkToAppUrl('io.chrishacker.newsreader://sign-in?code=abc')).toBe(
+      'app://news-reader/sign-in?code=abc',
+    );
+    expect(appLinkToAppUrl('io.chrishacker.newsreader://sign-in/#error_code=otp_expired')).toBe(
+      'app://news-reader/sign-in#error_code=otp_expired',
+    );
+  });
+
+  it.each([
+    'nonsense',
+    'https://example.com/sign-in?code=abc',
+    'io.chrishacker.newsreader://settings',
+    'io.chrishacker.newsreader://sign-in/../settings',
+  ])('ignores %s', (link) => {
+    expect(appLinkToAppUrl(link)).toBeNull();
+  });
+});
+
+describe('findAppLink', () => {
+  it('finds the last app link among the arguments', () => {
+    expect(
+      findAppLink(['/electron', 'main.js', 'io.chrishacker.newsreader://sign-in?code=a']),
+    ).toBe('io.chrishacker.newsreader://sign-in?code=a');
+    expect(
+      findAppLink([
+        'io.chrishacker.newsreader://sign-in?code=a',
+        'io.chrishacker.newsreader://sign-in?code=b',
+      ]),
+    ).toBe('io.chrishacker.newsreader://sign-in?code=b');
+    expect(findAppLink(['/electron', 'main.js'])).toBeNull();
+    expect(LINK_SCHEME).toBe('io.chrishacker.newsreader');
   });
 });

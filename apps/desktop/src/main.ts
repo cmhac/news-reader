@@ -9,4 +9,7 @@ void createShell(electron as unknown as ElectronLike, {
   here: dirname(fileURLToPath(import.meta.url)),
   platform: process.platform,
   resourcesPath: process.resourcesPath,
+  argv: process.argv,
+  defaultApp: Boolean(process.defaultApp),
+  execPath: process.execPath,
 });

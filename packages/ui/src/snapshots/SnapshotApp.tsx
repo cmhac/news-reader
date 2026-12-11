@@ -344,6 +344,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
                 onSend={noop}
                 onSendAgain={noop}
                 onChangeEmail={noop}
+                onCancelGoogle={state.phase === 'browser' ? noop : undefined}
               />
             </div>
           </Section>
