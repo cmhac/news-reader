@@ -125,6 +125,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--item-hidden-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--missing-hidden.json",
     "schema": "feed-entry",
     "expect": "invalid"
@@ -485,6 +490,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-hidden-item--missing-item.json",
+    "schema": "reader-hidden-item",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/reader-hidden-source--bad-owner.json",
     "schema": "reader-hidden-source",
     "expect": "invalid"
@@ -745,6 +755,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--item-hidden.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--logo.json",
     "schema": "feed-entry",
     "expect": "valid"
@@ -932,6 +947,11 @@
   {
     "file": "valid/raw-item-newsletter.json",
     "schema": "raw-item-newsletter",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-hidden-item.json",
+    "schema": "reader-hidden-item",
     "expect": "valid"
   },
   {

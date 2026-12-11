@@ -84,3 +84,9 @@ class FeedEntry(BaseModel):
             description="True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
         ),
     ]
+    item_hidden: Annotated[
+        bool | None,
+        Field(
+            description='True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.'
+        ),
+    ] = None

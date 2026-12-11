@@ -17,17 +17,17 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge `origin/main` into `043-feed-pin-hide-banner` (never rebase) and confirm spec 038's migration `20261211210000_feed_item_colors.sql` is the latest on main; pick `20261211220000` unless a later one exists
+- [X] T001 Merge `origin/main` into `043-feed-pin-hide-banner` (never rebase) and confirm spec 038's migration `20261211210000_feed_item_colors.sql` is the latest on main; pick `20261211220000` unless a later one exists
 
 ---
 
 ## Phase 2: Foundational (contract and database, blocks US2 and US3; US1 needs only `item_hidden` in the pinned query)
 
-- [ ] T002 [P] Write the new schema `packages/contracts/schemas/reader-hidden-item.schema.json` for data-model.md `reader_hidden_items.owner_id`, `reader_hidden_items.item_id`, `reader_hidden_items.created_at` (x-db.table, x-version 1.0.0), and add optional boolean `item_hidden` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.item_hidden`, x-version 3.2.0)
-- [ ] T003 [P] Add valid and invalid fixtures in `packages/contracts/fixtures/valid/` and `invalid/` (reader-hidden-item row; feed-entry with `item_hidden`; feed-entry with a non-boolean `item_hidden`) and list them in `packages/contracts/fixtures/manifest.json`
-- [ ] T004 Run `pnpm gate contracts --write`, raise `packages/contracts/VERSION` to 4.4.0, commit the generated TypeScript and Python types
-- [ ] T005 Write the failing pgTAP test `supabase/tests/database/21_hidden_items.test.sql` per contracts/database.md (RLS both ways, anon denied, view `item_hidden`, counts skip hidden unread, `mark_all_read` skips hidden, cascades)
-- [ ] T006 Write the migration `supabase/migrations/20261211220000_hidden_items.sql` per contracts/database.md (table for data-model.md `reader_hidden_items.*`, RLS, grants, view with `item_hidden` appended, `feed_unread_counts()`, `mark_all_read()`); run `supabase db reset --local && supabase test db` until T005 passes
+- [X] T002 [P] Write the new schema `packages/contracts/schemas/reader-hidden-item.schema.json` for data-model.md `reader_hidden_items.owner_id`, `reader_hidden_items.item_id`, `reader_hidden_items.created_at` (x-db.table, x-version 1.0.0), and add optional boolean `item_hidden` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.item_hidden`, x-version 3.2.0)
+- [X] T003 [P] Add valid and invalid fixtures in `packages/contracts/fixtures/valid/` and `invalid/` (reader-hidden-item row; feed-entry with `item_hidden`; feed-entry with a non-boolean `item_hidden`) and list them in `packages/contracts/fixtures/manifest.json`
+- [X] T004 Run `pnpm gate contracts --write`, raise `packages/contracts/VERSION` to 4.4.0, commit the generated TypeScript and Python types
+- [X] T005 Write the failing pgTAP test `supabase/tests/database/21_hidden_items.test.sql` per contracts/database.md (RLS both ways, anon denied, view `item_hidden`, counts skip hidden unread, `mark_all_read` skips hidden, cascades)
+- [X] T006 Write the migration `supabase/migrations/20261211220000_hidden_items.sql` per contracts/database.md (table for data-model.md `reader_hidden_items.*`, RLS, grants, view with `item_hidden` appended, `feed_unread_counts()`, `mark_all_read()`); run `supabase db reset --local && supabase test db` until T005 passes
 - [ ] T007 Write failing tests in `apps/client/src/data/feedApi.test.ts` and `apps/client/src/data/demoApi.test.ts` for `pinned(filter)`, `setHidden(id, hidden)` and the `showHidden` option on `page` and `newSince` (filters `item_hidden=false` unless shown), then implement them in `apps/client/src/data/feedApi.ts` and `apps/client/src/data/demoApi.ts` (demo keeps a hidden-item set, counts skip hidden unread, markAllRead skips hidden)
 
 **Checkpoint**: contracts gate and database test pass; both backends expose pinned, hide and show-hidden.
