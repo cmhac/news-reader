@@ -1,0 +1,17 @@
+{
+  "hash": "14c07fa41b27857a3ec38fd634def3c319be3a11fe86b39fab323db59127e73d",
+  "commit": "94bb67955978d93b35ee7ca7faf1b9b04a25f19a",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed/letter/demo-letter-1 with each synthetic fixture (tables-news, substack, mailchimp, beehiiv in apps/client/src/feed/fixtures/newsletters) at 1280x800 and 390x844, in light, dark and e-ink (48 screenshots, no console errors), against specs/041-newsletter-dark-mode/design/png (Design canvas https://claude.ai/artifact/1S7ahucFksA4B6PW7Lnw37). Dark: page and section backgrounds are true black, letter paper and frame match with no seam, dark header bands stay dark, the orange button keeps its hue darkened under light text, links keep their hue, rules show as dark grey, pictures dimmed to 90%. The app head (sender, date, subject) is unchanged. Light and e-ink are byte-identical to the pre-feature output (snapshot test).",
+    "Fixed during review: in the beehiiv sample, `color: var(--text, #111)` was left as written, so the fallback near-black text sat on black (contrast 1.1:1). var() fallbacks are now rewritten while the variable name is kept. Regression tests: darkColors.test.ts (var fallback) and tests/ui/newsletter-dark.spec.ts 'every text in the beehiiv sample is readable in dark mode' (fails without the fix).",
+    "Also changed: the app-side letter paper (--nr-letter-paper in app.css) is #000 in dark to match the frame (was #121212); letter.spec.ts expectation updated.",
+    "pnpm gate snug: no errors; the same 319 warnings as main (letter-frame, sample-screen, sign-in pages), none new. Playwright UI and e2e suites with axe: 472 passed.",
+    "Left as is (by spec): light and e-ink show the email exactly as sent, so a sender's white-on-white text in light mode stays invisible there, and e-ink keeps the email's own colors as today.",
+    "Could not verify here: real phone shells (Android WebView, iOS WKWebView) and real dev letters inside the app; the real-letter check is done out of repo with the spike tooling (T016)."
+  ]
+}
