@@ -52,9 +52,10 @@ Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same p
 1. The coordinator opens an issue per feature and starts its thread when dependencies have merged.
 2. The thread runs specify and clarify, and opens a draft pull request with only `spec.md` (plus mockups for significant UI). Chris approves before anything else starts.
 3. Plan, tasks and analyze follow in the same pull request.
-4. Tests first, then code, with hooks on every commit and push.
-5. The thread watches CI until green, then runs converge and implements every convergence task itself until converged.
-6. The thread marks the pull request ready. Chris reviews and merges, or gives an agent explicit permission to merge it (principle II).
+4. Tests first, then code, with the git hooks on every commit.
+5. Before the code is pushed, the thread runs converge and implements every convergence task itself until converged, then does the final bookkeeping: ticks finished tasks in `tasks.md`, updates the spec README's status, and for UI changes refreshes the visual QA report and the recording.
+6. The thread pushes once (the pre-push hooks run), watches CI until green and fixes every failure. A bookkeeping-only commit is never pushed on its own; owed bookkeeping goes in with the next real fix. The spec-only push in step 2 is the one expected earlier push.
+7. The thread marks the pull request ready. Chris reviews and merges, or gives an agent explicit permission to merge it (principle II).
 
 Pushing directly to `main` happens only for the phase 0 bootstrap into the empty repo. After that, every change goes through a pull request.
 

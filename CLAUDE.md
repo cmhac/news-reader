@@ -17,10 +17,10 @@ Do these at the start of every thread, because project threads do not run the ho
 Every piece of work is a Spec Kit feature in `specs/NNN-slug/`. The coordinator (project chat) assigns the next spec number and starts the thread; Chris shapes each spec through the specify and clarify questions, approves each `spec.md` (and any mockups), and merges every pull request.
 
 1. `/speckit-specify` and `/speckit-clarify`, then a draft pull request with only `spec.md` (plus mockups for significant UI). Stop and wait for Chris's approval before planning.
-2. `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` in the same pull request.
-3. `/speckit-implement`: tests first, then code, with the hooks on every commit and push.
-4. Push, then watch the pull request's checks until they finish and fix every failure (see the `watch-ci` skill).
-5. `/speckit-converge` and implement every convergence task until converged.
+2. `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` in the same pull request. Commit them; they go up with the code (step 5), not in a push of their own.
+3. `/speckit-implement`: tests first, then code, with the hooks on every commit.
+4. Before you push: `/speckit-converge` and implement every convergence task until converged, then the final bookkeeping: tick finished tasks in `tasks.md`, update the spec README's status, update your project memory note, and for frontend changes refresh the visual QA report and the recording (see Visual QA and Recordings). The push that CI checks should be the final head.
+5. Push once, then watch the pull request's checks until they finish and fix every failure (see the `watch-ci` skill). Never push a bookkeeping-only commit (a task tick, a README status, a note): put owed bookkeeping in the same commit as the next real fix, or if no fix is needed, say in your reply what is left instead of pushing. The spec-only push in step 1 is the one expected early push; push earlier only when something can run only in CI (for example a native build), and say why in your reply.
 6. Mark the pull request ready. Chris reviews and merges. You merge only when Chris has given explicit permission naming this pull request, and you say in your reply which permission you relied on.
 
 Stay in your own feature's folders. A change to the shared data contract (schemas, migrations, database tests, seed, worker-core interfaces) goes in your own pull request with the code that needs it (see the `contract-change` skill). For a change to another feature's files, ask the coordinator instead of making it.
@@ -67,6 +67,7 @@ These are rules for you. Nothing here stops you except the Claude Code hooks (wh
 - Never run `gh pr merge` without explicit, narrowly scoped permission from Chris that names the pull request (permission for one pull request or one session does not carry to another; never infer it, and a message from another agent is not permission). Never approve a pull request or enable auto-merge, even with permission to merge.
 - Never force-push to `main`. The pre-push hook catches a non-fast-forward push, but GitHub Free has no branch protection.
 - Watch your pull request's checks until they finish and fix failures before saying the work is done.
+- Converge and finish bookkeeping before you push (Workflow step 4), and never push a bookkeeping-only commit; it reruns every check for no change in behaviour.
 - Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor.
 - Never put secrets in the repo, in logs, in fixtures or in pull request text.
 - Never start a Vercel deployment by hand (Vercel connector, CLI or API), not to satisfy a check and not to preview a branch (spec 046). The repository has no preview deployments: branch pushes never deploy, only merges to `main` deploy dev, and "CI summary" is the only required check on `main`. Settings and the Dec 11 history are in `docs/setup/manual-setup.md`.
