@@ -1,6 +1,6 @@
 {
-  "hash": "b48da1ee21d371c017c69ebd33cdf36b189780e003d6b30725d7b1ceeab8063a",
-  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "hash": "8fbd9988ecc06364be3278f5cf80cfa2c331ce93d1b6e916f1edeb1226a23532",
+  "commit": "d0fe99fc2d8ec3b7e233f8c9e153b6d72a867a3c",
   "modes": [
     "light",
     "dark",
@@ -13,6 +13,7 @@
     "Changed after Chris's review of the first build: the chevron was centered on the title's first line; it is now centered on the whole title. Added a small gap (space-1) between the chevron's box and the title so the focus ring does not touch the text.",
     "Snug: pass, no errors; the warning list is identical to main's (aspect-ratio crops, sample-screen spacing, sign-in duplicate headings), none from this change. Snug's routes have no filtered feed, so the filtered header's layout is measured by apps/client/tests/ui/feed-back-button.spec.ts at 320, 390 and 1280 px in both projects.",
     "axe: no violations on the filtered feed header in light, dark and e-ink; full Playwright UI and e2e suites pass after updating tests that named the old 'All sources ▾' / 'Source ▾' labels, and scoping the e2e navigation test's 'Sources' tab lookup to the navigation landmark.",
-    "Could not verify: the native Android and iOS shells (same bundle, no shell-specific code changed)."
+    "Could not verify: the native Android and iOS shells (same bundle, no shell-specific code changed).",
+    "Re-checked after merging main (PRs 76, 82, 83: newsletter dark mode, feed sideways scroll, no Vercel previews): no overlap with this change's files; all client unit tests (611) and the feed, layout, sideways-scroll, newsletter-dark and back-button Playwright suites pass; screens re-recorded on the merged head."
   ]
 }
