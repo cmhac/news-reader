@@ -49,7 +49,7 @@ describe('in a native shell (spec 028)', () => {
       options: expect.objectContaining({ redirectTo: APP, skipBrowserRedirect: true }),
     });
     expect(outside.openOutside).toHaveBeenCalledWith(GOOGLE);
-    expect(takeIntent()).toBe(true);
+    expect(takeIntent()).toBe('connect');
   });
 
   it('links Google from Settings the same way', async () => {

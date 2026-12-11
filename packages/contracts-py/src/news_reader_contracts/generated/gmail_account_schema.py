@@ -48,3 +48,19 @@ class GmailAccount(BaseModel):
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),
     ] = None
+    sync_enabled_at: Annotated[
+        str | None,
+        Field(
+            description='Set when the saved Google grant holds gmail.modify (spec 040); null for a read-only grant.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    label_id: Annotated[
+        str | None,
+        Field(
+            description='Gmail id of the reader\'s "News reader" label (spec 040), kept by the Gmail worker.',
+            max_length=200,
+            min_length=1,
+        ),
+    ] = None

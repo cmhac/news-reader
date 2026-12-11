@@ -10,7 +10,18 @@ from news_reader_gmail_newsletters.pacing import COSTS, Pacer, PacingDeadline
 
 
 def test_costs_match_googles_quota_page() -> None:
-    assert COSTS == {"profile": 1, "history": 2, "list": 5, "message": 60, "attachment": 20}
+    # Spec 022 reads; spec 040 adds the label and modify calls (quota page, Dec 11, 2026).
+    assert COSTS == {
+        "profile": 1,
+        "history": 2,
+        "list": 5,
+        "message": 60,
+        "attachment": 20,
+        "labels": 1,
+        "label_create": 5,
+        "modify": 5,
+        "batch_modify": 50,
+    }
 
 
 async def test_no_wait_under_budget() -> None:

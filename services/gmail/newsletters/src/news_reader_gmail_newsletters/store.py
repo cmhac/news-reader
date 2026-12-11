@@ -16,7 +16,7 @@ from news_reader_worker_core import (
     redact,
 )
 
-__all__ = ["Account", "GmailStorage", "GmailStore", "Sender"]
+__all__ = ["Account", "GmailStorage", "GmailStore", "Sender", "SyncChange"]
 
 BUCKET = "newsletter-images"
 
@@ -28,6 +28,24 @@ class Account:
     history_id: str | None
     last_sync_at: datetime | None
     needs_reconnect_since: datetime | None
+    sync_enabled: bool = False  # the reader granted gmail.modify (spec 040)
+    label_id: str | None = None
+
+
+@dataclass(frozen=True)
+class SyncChange:
+    """One queued Gmail change (spec 040, gmail_sync_changes)."""
+
+    item_id: str
+    message_id: str
+    add_label: bool
+    want_read: bool | None
+    queued_at: str  # as the database returned it, to delete only an unchanged row
+    attempts: int = 0
+
+
+_DONE_CHUNK = 50  # rows per delete request, so the filter stays a short URL
+MAX_ATTEMPTS = 5
 
 
 @dataclass(frozen=True)
@@ -93,6 +111,15 @@ class GmailStore(Storage, Protocol):
         content_type: str,
         content_id: str | None,
     ) -> None: ...
+    async def save_label_id(self, owner_id: str, label_id: str) -> None: ...
+    async def pending_changes(
+        self, owner_id: str, after: SyncChange | None = None, limit: int = 1000
+    ) -> list[SyncChange]: ...
+    async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None: ...
+    async def count_attempt(self, owner_id: str, change: SyncChange) -> bool: ...
+    async def apply_read_states(
+        self, owner_id: str, read: list[str], unread: list[str]
+    ) -> tuple[int, int, int]: ...
 
 
 class GmailStorage(PostgrestStorage):
@@ -109,7 +136,8 @@ class GmailStorage(PostgrestStorage):
             "GET",
             "/gmail_accounts",
             params={
-                "select": "owner_id,email,history_id,last_sync_at,needs_reconnect_since",
+                "select": "owner_id,email,history_id,last_sync_at,needs_reconnect_since,"
+                "sync_enabled_at,label_id",
                 "order": "connected_at.asc",
             },
         )
@@ -120,6 +148,8 @@ class GmailStorage(PostgrestStorage):
                 row["history_id"],
                 _when(row["last_sync_at"]),
                 _when(row["needs_reconnect_since"]),
+                row.get("sync_enabled_at") is not None,
+                row.get("label_id"),
             )
             for row in rows
         ]
@@ -285,3 +315,80 @@ class GmailStorage(PostgrestStorage):
                 "size_bytes": len(data),
             },
         )
+
+    # Gmail sync queue (spec 040) ----------------------------------------------------------------
+
+    async def save_label_id(self, owner_id: str, label_id: str) -> None:
+        await self.update_account(owner_id, {"label_id": label_id})
+
+    async def pending_changes(
+        self, owner_id: str, after: SyncChange | None = None, limit: int = 1000
+    ) -> list[SyncChange]:
+        """Queued changes, oldest first; `after` continues past the last row of a page."""
+        params = {
+            "select": "item_id,message_id,add_label,want_read,queued_at,attempts",
+            "owner_id": f"eq.{owner_id}",
+            "order": "queued_at.asc,item_id.asc",
+            "limit": str(limit),
+        }
+        if after is not None:
+            when = f'"{after.queued_at}"'
+            params["or"] = (
+                f"(queued_at.gt.{when},and(queued_at.eq.{when},item_id.gt.{after.item_id}))"
+            )
+        rows = await self._send("GET", "/gmail_sync_changes", params=params)
+        return [
+            SyncChange(
+                row["item_id"],
+                row["message_id"],
+                bool(row["add_label"]),
+                row["want_read"],
+                row["queued_at"],
+                int(row["attempts"]),
+            )
+            for row in rows
+        ]
+
+    async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None:
+        """Remove applied rows, unless the app queued a newer wish for them meanwhile."""
+        for start in range(0, len(done), _DONE_CHUNK):
+            terms = ",".join(
+                f'and(item_id.eq.{c.item_id},queued_at.eq."{c.queued_at}")'
+                for c in done[start : start + _DONE_CHUNK]
+            )
+            await self._send(
+                "DELETE",
+                "/gmail_sync_changes",
+                params={"owner_id": f"eq.{owner_id}", "or": f"({terms})"},
+                prefer="return=minimal",
+            )
+
+    async def count_attempt(self, owner_id: str, change: SyncChange) -> bool:
+        """Count a refusal. Returns True when the row was dropped after its last attempt."""
+        match = {
+            "owner_id": f"eq.{owner_id}",
+            "item_id": f"eq.{change.item_id}",
+            "queued_at": f"eq.{change.queued_at}",
+        }
+        if change.attempts + 1 >= MAX_ATTEMPTS:
+            await self._send("DELETE", "/gmail_sync_changes", params=match, prefer="return=minimal")
+            return True
+        await self._send(
+            "PATCH",
+            "/gmail_sync_changes",
+            params=match,
+            body={"attempts": change.attempts + 1},
+            prefer="return=minimal",
+        )
+        return False
+
+    async def apply_read_states(
+        self, owner_id: str, read: list[str], unread: list[str]
+    ) -> tuple[int, int, int]:
+        rows = await self._send(
+            "POST",
+            "/rpc/gmail_apply_read_states",
+            body={"p_owner": owner_id, "p_read": read, "p_unread": unread},
+        )
+        row = rows[0] if rows else {"read": 0, "unread": 0, "skipped": 0}
+        return int(row["read"]), int(row["unread"]), int(row["skipped"])

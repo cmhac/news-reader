@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-test('Sign in with Google asks for Gmail read access, offline and forced consent', async ({
+test('Sign in with Google asks for Gmail with labels and read state, offline and forced consent', async ({
   page,
 }) => {
   await stubSupabase(page);
@@ -10,7 +10,9 @@ test('Sign in with Google asks for Gmail read access, offline and forced consent
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   const url = new URL((await authorize).url());
   expect(url.searchParams.get('provider')).toBe('google');
-  expect(url.searchParams.get('scopes')).toBe('https://www.googleapis.com/auth/gmail.readonly');
+  // Spec 040 FR-001: new connections ask for gmail.modify, keeping earlier grants.
+  expect(url.searchParams.get('scopes')).toBe('https://www.googleapis.com/auth/gmail.modify');
+  expect(url.searchParams.get('include_granted_scopes')).toBe('true');
   expect(url.searchParams.get('access_type')).toBe('offline');
   expect(url.searchParams.get('prompt')).toBe('consent');
   expect(url.searchParams.get('redirect_to')).toMatch(/\/sign-in$/);

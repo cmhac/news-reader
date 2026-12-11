@@ -2,17 +2,24 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { APP_LINK_RETURN, inShell } from '../native/appLink';
 import { openOutside } from '../native/openOutside';
 
-export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
+export const GMAIL_READONLY = 'https://www.googleapis.com/auth/gmail.readonly';
+export const GMAIL_MODIFY = 'https://www.googleapis.com/auth/gmail.modify';
+/** What new connections ask for: read, plus labels and read state (spec 040 FR-001). */
+export const GMAIL_SCOPE = GMAIL_MODIFY;
+/** Grants that let the app keep Gmail in step (connect_gmail checks the same list). */
+const SYNC_SCOPES = [GMAIL_MODIFY, 'https://mail.google.com/'];
 const OAUTH_OPTIONS = {
   scopes: GMAIL_SCOPE,
-  // offline + consent make Google return a refresh token every time.
-  queryParams: { access_type: 'offline', prompt: 'consent' },
+  // offline + consent make Google return a refresh token every time; include_granted_scopes
+  // keeps earlier grants in the new one (incremental authorization, spec 040 research R2).
+  queryParams: { access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true' },
 };
 const INTENT_KEY = 'gmail-intent';
 const TOKENINFO = 'https://oauth2.googleapis.com/tokeninfo';
 
 export type Outcome =
-  | { kind: 'connected'; email: string }
+  /** `sync`: the grant lets the app keep Gmail in step (spec 040). */
+  | { kind: 'connected'; email: string; sync: boolean }
   | { kind: 'not-connected'; reason: string }
   | { kind: 'link-invalid' }
   /** A shell got a code this device has no secret for: the link was opened elsewhere (spec 028). */
@@ -26,7 +33,12 @@ export interface Connection {
   email: string;
   connectedAt: string;
   needsReconnectSince: string | null;
+  /** The reader granted gmail.modify: labels and read state are kept in step (spec 040). */
+  syncEnabled?: boolean;
 }
+
+/** Why the reader left for Google: a sign-in or connection, or turning on Gmail sync. */
+export type Intent = 'connect' | 'sync';
 
 type Fetch = typeof fetch;
 
@@ -38,8 +50,9 @@ export const returnAddress = (origin: string): string =>
   inShell() ? APP_LINK_RETURN : returnUrl(origin);
 
 /** In shells Supabase hands back Google's address, which opens outside the web view (FR-007). */
-const oauthOptions = (origin: string) => ({
+const oauthOptions = (origin: string, loginHint?: string) => ({
   ...OAUTH_OPTIONS,
+  ...(loginHint ? { queryParams: { ...OAUTH_OPTIONS.queryParams, login_hint: loginHint } } : {}),
   redirectTo: returnAddress(origin),
   ...(inShell() ? { skipBrowserRedirect: true } : {}),
 });
@@ -60,39 +73,52 @@ async function leaveForGoogle(
   }
 }
 
-function setIntent(): void {
-  window.sessionStorage.setItem(INTENT_KEY, '1');
+function setIntent(intent: Intent): void {
+  window.sessionStorage.setItem(INTENT_KEY, intent);
 }
 
-export function takeIntent(): boolean {
-  const had = window.sessionStorage.getItem(INTENT_KEY) !== null;
+/** Reads and clears why the reader left for Google; null when they did not. */
+export function takeIntent(): Intent | null {
+  const had = window.sessionStorage.getItem(INTENT_KEY);
   window.sessionStorage.removeItem(INTENT_KEY);
-  return had;
+  if (had === null) return null;
+  return had === 'sync' ? 'sync' : 'connect';
 }
 
 export async function signInWithGoogle(
   client: SupabaseClient,
   origin: string,
+  intent: Intent = 'connect',
+  loginHint?: string,
 ): Promise<string | null> {
-  setIntent();
+  setIntent(intent);
   const result = await client.auth.signInWithOAuth({
     provider: 'google',
-    options: oauthOptions(origin),
+    options: oauthOptions(origin, loginHint),
   });
   return leaveForGoogle(result, 'Could not start Google sign-in.');
 }
 
-/** A reader without a Google identity links one (any address); otherwise they consent again. */
-export async function connectGmail(client: SupabaseClient, origin: string): Promise<string | null> {
+/**
+ * A reader without a Google identity links one (any address); otherwise they consent again.
+ * With `syncFor` (the connected address) this is the one-tap Gmail sync upgrade (spec 040 R2):
+ * Google opens on that account and asks only for what is new.
+ */
+export async function connectGmail(
+  client: SupabaseClient,
+  origin: string,
+  syncFor?: string,
+): Promise<string | null> {
+  const intent: Intent = syncFor ? 'sync' : 'connect';
   const { data } = await client.auth.getUserIdentities();
   const hasGoogle = (data?.identities ?? []).some((i) => i.provider === 'google');
   if (hasGoogle) {
-    return signInWithGoogle(client, origin);
+    return signInWithGoogle(client, origin, intent, syncFor);
   }
-  setIntent();
+  setIntent(intent);
   const result = await client.auth.linkIdentity({
     provider: 'google',
-    options: oauthOptions(origin),
+    options: oauthOptions(origin, syncFor),
   });
   return leaveForGoogle(result, 'Could not start connecting Gmail.');
 }
@@ -141,7 +167,7 @@ export async function signOut(client: SupabaseClient): Promise<void> {
 export async function readConnection(client: SupabaseClient): Promise<Connection | null> {
   const { data } = await client
     .from('gmail_accounts')
-    .select('email, connected_at, needs_reconnect_since')
+    .select('email, connected_at, needs_reconnect_since, sync_enabled_at')
     .maybeSingle();
   if (!data) {
     return null;
@@ -150,21 +176,24 @@ export async function readConnection(client: SupabaseClient): Promise<Connection
     email: data.email as string,
     connectedAt: data.connected_at as string,
     needsReconnectSince: (data.needs_reconnect_since as string | null) ?? null,
+    syncEnabled: Boolean(data.sync_enabled_at),
   };
 }
 
 const notConnected = (reason: string): Result => ({ kind: 'not-connected', reason });
 
-async function grantedGmail(accessToken: string, fetcher: Fetch): Promise<boolean> {
+/** The Gmail scopes the grant holds (read-only, wider, or both); empty when none or unknown. */
+async function grantedGmail(accessToken: string, fetcher: Fetch): Promise<string[]> {
   try {
     const response = await fetcher(`${TOKENINFO}?access_token=${encodeURIComponent(accessToken)}`);
     if (!response.ok) {
-      return false;
+      return [];
     }
     const body = (await response.json()) as { scope?: string };
-    return (body.scope ?? '').split(' ').includes(GMAIL_SCOPE);
+    const known = [GMAIL_READONLY, ...SYNC_SCOPES];
+    return (body.scope ?? '').split(' ').filter((scope) => known.includes(scope));
   } catch {
-    return false;
+    return [];
   }
 }
 
@@ -182,7 +211,8 @@ export async function saveConnection(
   if (!refresh || !access) {
     return notConnected('Google did not allow Gmail access. Gmail was not connected.');
   }
-  if (!(await grantedGmail(access, fetcher))) {
+  const scopes = await grantedGmail(access, fetcher);
+  if (scopes.length === 0) {
     return notConnected('Gmail permission was not granted. Gmail was not connected.');
   }
   const google = session.user.identities?.find((i) => i.provider === 'google');
@@ -193,12 +223,12 @@ export async function saveConnection(
   const { error } = await client.rpc('connect_gmail', {
     token: refresh,
     gmail_email: email,
-    token_scopes: [GMAIL_SCOPE],
+    token_scopes: scopes,
   });
   if (error) {
     return notConnected('Saving the connection failed. Gmail was not connected.');
   }
-  return { kind: 'connected', email };
+  return { kind: 'connected', email, sync: scopes.some((scope) => SYNC_SCOPES.includes(scope)) };
 }
 
 /** Reads an error Google or the email link put in the return address. */
