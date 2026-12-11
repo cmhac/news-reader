@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved by the coordinator (on Chris's behalf), Dec 11, 2026
 
 **UI impact**: none
 
@@ -28,6 +28,16 @@ Facts this spec builds on:
 5. `pnpm dev:web` serves the client on the fixed port 5173.
 6. GitHub's documentation (https://docs.github.com/en/codespaces/prebuilding-your-codespaces/configuring-prebuilds, read Dec 11, 2026): prebuilds are set up by a repository admin in Settings › Codespaces › "Set up prebuild"; the choices are branch, configuration file, trigger ("Every push", "On configuration change", "Scheduled"), region availability (all regions by default, each region adds a storage charge), template history (1 to 5 versions, default 2, each adds storage) and failure notifications. "On configuration change" rebuilds only when `.devcontainer/devcontainer.json` or the Dockerfile named in its `build.dockerfile` changes; other files in subfolders of `.devcontainer` do not trigger it. Prebuilds for a personal account's repository use that account's included storage and are billed beyond it, and need GitHub Actions enabled.
 7. Constitution IX: secrets never appear in the repo. Constitution X: hooks and CI run the same checks with the same pinned versions, and hooks are never turned off.
+
+## Clarifications
+
+### Session 2026-12-11
+
+Answered by the coordinator, which owns Spec Kit decisions for this plan (Dec 11, 2026).
+
+- Q: Should the container also include the tools for native app builds (Node 24, Java and the Android SDK, xvfb)? → A: No. The default container covers web, workers, database and UI checks only; native builds stay in CI and on Chris's Mac.
+- Q: What minimum machine size should the container ask for? → A: 4 cores. The setup doc explains the cost tradeoff against 2 and 8 cores.
+- Q: Should the Claude Code CLI come preinstalled in the codespace? → A: Yes, through Anthropic's official dev container feature at a pinned version, with no credentials; Chris signs in himself.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,7 +107,7 @@ Chris follows a short page in `docs/setup/` to turn on the prebuild himself, wit
 
 - A lockfile or `.node-version` change on `main` without a container config change: the prebuild is stale; the creation step must still bring dependencies up to date (Story 2, scenario 2). A Node or Python version change also needs the container config updated, and the doc says so.
 - The Docker daemon is not up when a check needs it (after a codespace stops and restarts): the docs say how to check and start it.
-- Machine type too small for the local Supabase stack plus a browser: the config asks for a minimum machine size, and the doc names it.
+- Machine type too small for the local Supabase stack plus a browser: the config asks for at least 4 cores, and the doc names it.
 - The git hooks fail to install: setup must fail loudly (CLAUDE.md: never commit without hooks), not finish quietly without them.
 - Codespaces forwards ports as private by default; nothing in the config makes a port public.
 - An agent or person opens the dev container outside Codespaces (VS Code Dev Containers locally): it should still work, minus prebuilds.
@@ -113,7 +123,9 @@ Chris follows a short page in `docs/setup/` to turn on the prebuild himself, wit
 - **FR-005**: Slow steps (tool installs, browser download, the first dependency install) MUST run at prebuild time; the step that runs when a codespace is created MUST be fast and idempotent and MUST bring dependencies up to date with the current lockfile.
 - **FR-006**: The configuration MUST forward port 5173 and the local Supabase ports (at least the API and Studio), labelled, and MUST NOT make any port public.
 - **FR-007**: The configuration MUST NOT contain secrets, tokens or credentials, and MUST NOT require any to build or start. Anything that later needs one names the variable only.
-- **FR-008**: The configuration MUST set a minimum machine size that fits the local Supabase stack plus a browser.
+- **FR-008**: The configuration MUST set a minimum machine size of 4 cores, so the local Supabase stack plus a browser fit; the setup doc MUST explain the cost tradeoff (per-hour compute rises with cores; 2 cores is cheaper but may not fit the local stack and the UI suites together; 8 cores is faster but doubles the cost again).
+- **FR-012**: The container MUST include the Claude Code CLI at a pinned version with no credentials; signing in is left to Chris. The repo's `.claude` hooks then apply in a Claude Code session there.
+- **FR-013**: The container MUST NOT include native build tools (Node 24, Java, the Android SDK, xvfb); the setup doc says where native builds run instead.
 - **FR-009**: A page in `docs/setup/` MUST give Chris the exact steps to turn on prebuilds (Settings › Codespaces › Set up prebuild), with recommended values: branch `main`, the `.devcontainer/devcontainer.json` file, trigger "On configuration change", one region, template history 1, failure notification to himself; and how to confirm a codespace used the prebuild, how to read a failed prebuild, and the storage and minutes cost model in plain words.
 - **FR-010**: The repo's setup docs and CLAUDE.md MUST mention the codespace as a way to work on the repo, and say what differs from a cloud thread (for example, no need to start Docker or set the browser path by hand).
 - **FR-011**: A test MUST guard the configuration: it parses the dev container files and checks FR-002 versions against their sources (FR-003), the forwarded ports (FR-006), the hook install (FR-004) and the absence of secret-looking values (FR-007). It runs in the repo's normal test or gate setup, so CI fails when the container config breaks these rules.
@@ -137,5 +149,5 @@ Chris follows a short page in `docs/setup/` to turn on the prebuild himself, wit
 
 - Prebuilds can be turned on for Chris's personal repository (GitHub's documentation, Background 6); their storage counts against his included Codespaces storage, then bills.
 - The container validation done in this feature's thread is a local build of the dev container with the Dev Containers CLI and the checks in Story 1 and 3; a real codespace and prebuild are tried by Chris after merge, since threads cannot create codespaces or change repository settings.
-- Native builds (Android SDK and Java, Node 24 for Capacitor, the Electron desktop smoke under xvfb) are out of scope for the default container; iOS needs a Mac and cannot run in Codespaces. See the clarification questions.
+- Native builds (Android SDK and Java, Node 24 for Capacitor, the Electron desktop smoke under xvfb) are out of scope (Clarifications); iOS needs a Mac and cannot run in Codespaces.
 - Codespaces secrets (if Chris ever wants the dev Supabase keys in a codespace) are set by Chris in his GitHub settings and are not part of this feature.
