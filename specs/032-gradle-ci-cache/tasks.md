@@ -16,12 +16,12 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the hooks are installed and `pnpm gate feature-context` names `specs/032-gradle-ci-cache` (`.specify/feature.json`, `lefthook.yml`)
+- [X] T001 Confirm the hooks are installed and `pnpm gate feature-context` names `specs/032-gradle-ci-cache` (`.specify/feature.json`, `lefthook.yml`)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write a failing test that `createGitHub(...).del(path)` sends a DELETE with the token and treats 404 as success when asked, in tooling/tests/github.test.ts
-- [ ] T003 Add `del(path, { ignoreNotFound })` to the GitHub client in tooling/src/github.ts
+- [X] T002 Write a failing test that `createGitHub(...).del(path)` sends a DELETE with the token and treats 404 as success when asked, in tooling/tests/github.test.ts
+- [X] T003 Add `del(path, { ignoreNotFound })` to the GitHub client in tooling/src/github.ts
 
 **Checkpoint**: tooling GitHub client can delete.
 
@@ -31,9 +31,9 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 
 **Independent Test**: second Android shell run with unchanged build files restores `gradle-` by exact key and downloads nothing from Maven Central (quickstart step 2).
 
-- [ ] T004 [US1] Write a failing workflow-rules test: every job in any workflow with a step that runs `gradlew` or `native:android:build` has, before that step, an `actions/cache` step whose paths include `~/.gradle/caches/modules-2` and `~/.gradle/wrapper/dists`, whose key starts `gradle-${{ runner.os }}-` and hashes the files in contracts/cache-keys.md, and whose restore-keys is `gradle-${{ runner.os }}-`, in tooling/tests/workflow-rules.test.ts
-- [ ] T005 [US1] Add the Gradle cache step (contracts/cache-keys.md "Gradle" row; research R1 to R3) after setup-java in `run-android` in .github/workflows/ci.yml, with a short comment citing the PR 42 429 and Sonatype's FAQ; no `fail-on-cache-miss`, so a cache service problem only warns (FR-004)
-- [ ] T006 [US1] Run the workflow-rules test and the existing pinning and no-retry rules until they pass (tooling/tests/workflow-rules.test.ts)
+- [X] T004 [US1] Write a failing workflow-rules test: every job in any workflow with a step that runs `gradlew` or `native:android:build` has, before that step, an `actions/cache` step whose paths include `~/.gradle/caches/modules-2` and `~/.gradle/wrapper/dists`, whose key starts `gradle-${{ runner.os }}-` and hashes the files in contracts/cache-keys.md, and whose restore-keys is `gradle-${{ runner.os }}-`, in tooling/tests/workflow-rules.test.ts
+- [X] T005 [US1] Add the Gradle cache step (contracts/cache-keys.md "Gradle" row; research R1 to R3) after setup-java in `run-android` in .github/workflows/ci.yml, with a short comment citing the PR 42 429 and Sonatype's FAQ; no `fail-on-cache-miss`, so a cache service problem only warns (FR-004)
+- [X] T006 [US1] Run the workflow-rules test and the existing pinning and no-retry rules until they pass (tooling/tests/workflow-rules.test.ts)
 
 **Checkpoint**: US1 works on its own.
 
@@ -51,9 +51,9 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 
 **Independent Test**: second run restores `sysimg-` and `avd-`, skips the snapshot step and the smoke test passes (quickstart step 2).
 
-- [ ] T008 [US3] Write a failing workflow-rules test: `run-android` caches the system image (key `sysimg-`) and the virtual device (`~/.android/avd/*`, `~/.android/adb*`, key `avd-` including `ImageVersion`); a snapshot step with `if: steps.<avd cache id>.outputs.cache-hit != 'true'` and `force-avd-creation: false` runs before the smoke step; the smoke step uses `force-avd-creation: false` and `-no-snapshot-save`; both emulator steps have a time limit, in tooling/tests/workflow-rules.test.ts
-- [ ] T009 [US3] Implement per contracts/cache-keys.md and research R4 in `run-android` in .github/workflows/ci.yml: a step that writes `ANDROID_SDK=$ANDROID_HOME` and the runner image version to `$GITHUB_ENV`, the two cache steps, the snapshot step, and the smoke step's new options; keep the emulator settings in one place (job `env`) so the keys and steps cannot drift
-- [ ] T010 [US3] Run tooling/tests/workflow-rules.test.ts until it passes
+- [X] T008 [US3] Write a failing workflow-rules test: `run-android` caches the system image (key `sysimg-`) and the virtual device (`~/.android/avd/*`, `~/.android/adb*`, key `avd-` including `ImageVersion`); a snapshot step with `if: steps.<avd cache id>.outputs.cache-hit != 'true'` and `force-avd-creation: false` runs before the smoke step; the smoke step uses `force-avd-creation: false` and `-no-snapshot-save`; both emulator steps have a time limit, in tooling/tests/workflow-rules.test.ts
+- [X] T009 [US3] Implement per contracts/cache-keys.md and research R4 in `run-android` in .github/workflows/ci.yml: a step that writes `ANDROID_SDK=$ANDROID_HOME` and the runner image version to `$GITHUB_ENV`, the two cache steps, the snapshot step, and the smoke step's new options; keep the emulator settings in one place (job `env`) so the keys and steps cannot drift
+- [X] T010 [US3] Run tooling/tests/workflow-rules.test.ts until it passes
 
 ## Phase 6: Cache budget (FR-011, FR-012)
 
@@ -61,15 +61,15 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 
 **Independent Test**: unit tests of the planner and CLI; in CI, a manual run of "Cache clean-up" prints totals at or under 7 GB.
 
-- [ ] T011 [P] Write failing tests for `planBudget(caches, { maxBytes, closedPr })` covering data-model.md "Budget plan" rules (closed pull request caches first, then least recently used non-`main` before `main`, stop at or under budget, nothing to do, empty list) and for `main(argv, io)` covering contracts/cache-budget-cli.md (output lines, `--dry-run`, bad and missing arguments, missing token, API error returns 2), in tooling/tests/cache-budget.test.ts
-- [ ] T012 Implement tooling/src/cache-budget.ts (planner and CLI using `getPaged` and `del` from tooling/src/github.ts; cache entry fields per data-model.md "Cache entry") and register `cache-budget` in tooling/src/gate.ts
-- [ ] T013 Write a failing workflow-rules test: `cache-cleanup.yml` runs on `pull_request: closed`, a daily schedule and `workflow_dispatch`; workflow permissions `contents: read`; its one job has `actions: write` and `contents: read` only; it checks out the default branch; it runs `pnpm gate cache-budget --max-gb 7`. Extend the write-permission allowlist with `cache-cleanup.yml` limited to `actions: write`, in tooling/tests/workflow-rules.test.ts
-- [ ] T014 Create .github/workflows/cache-cleanup.yml per research R5 and add it to the CI workflow list in the test
-- [ ] T015 Run tooling tests, coverage floor and changed-line coverage (`pnpm check:tooling`)
+- [X] T011 [P] Write failing tests for `planBudget(caches, { maxBytes, closedPr })` covering data-model.md "Budget plan" rules (closed pull request caches first, then least recently used non-`main` before `main`, stop at or under budget, nothing to do, empty list) and for `main(argv, io)` covering contracts/cache-budget-cli.md (output lines, `--dry-run`, bad and missing arguments, missing token, API error returns 2), in tooling/tests/cache-budget.test.ts
+- [X] T012 Implement tooling/src/cache-budget.ts (planner and CLI using `getPaged` and `del` from tooling/src/github.ts; cache entry fields per data-model.md "Cache entry") and register `cache-budget` in tooling/src/gate.ts
+- [X] T013 Write a failing workflow-rules test: `cache-cleanup.yml` runs on `pull_request: closed`, a daily schedule and `workflow_dispatch`; workflow permissions `contents: read`; its one job has `actions: write` and `contents: read` only; it checks out the default branch; it runs `pnpm gate cache-budget --max-gb 7`. Extend the write-permission allowlist with `cache-cleanup.yml` limited to `actions: write`, in tooling/tests/workflow-rules.test.ts
+- [X] T014 Create .github/workflows/cache-cleanup.yml per research R5 and add it to the CI workflow list in the test
+- [X] T015 Run tooling tests, coverage floor and changed-line coverage (`pnpm check:tooling`)
 
 ## Phase 7: Polish
 
-- [ ] T016 [P] List `cache-budget` in the gate names in CLAUDE.md and tooling/README.md
+- [X] T016 [P] List `cache-budget` in the gate names in CLAUDE.md and tooling/README.md
 - [ ] T017 Push, watch PR 45's checks (watch-ci skill), and check the Android shell log for the cache misses and saves (quickstart step 1); push again or re-run once to see the restores (step 2), and record times and cache sizes in specs/032-gradle-ci-cache/results.md
 - [ ] T018 Update the PR 45 description with the skills run and results
 

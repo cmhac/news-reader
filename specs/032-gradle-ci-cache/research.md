@@ -8,7 +8,7 @@
 
 ## R2. Gradle cache key
 
-- **Decision**: `gradle-${{ runner.os }}-<hash>` where the hash covers `apps/client/android/**/*.gradle*`, `apps/client/android/**/gradle-wrapper.properties`, `apps/client/android/gradle.properties` and Capacitor's own `apps/client/node_modules/@capacitor/android/capacitor/build.gradle` (its dependency list changes with Capacitor upgrades). Restore key `gradle-${{ runner.os }}-`.
+- **Decision**: `gradle-${{ runner.os }}-<hash>` where the hash covers `apps/client/android/**/*.gradle*`, `apps/client/android/**/gradle-wrapper.properties`, `apps/client/android/gradle.properties` and Capacitor's own `node_modules/.pnpm/@capacitor+android@*/node_modules/@capacitor/android/capacitor/build.gradle` (the real path; pnpm links it into `apps/client/node_modules`) (its dependency list changes with Capacitor upgrades). Restore key `gradle-${{ runner.os }}-`.
 - **Rationale**: matches FR-002; `pnpm-lock.yaml` is left out because it changes with every JavaScript dependency bump and would churn the copy.
 
 ## R3. When copies are saved

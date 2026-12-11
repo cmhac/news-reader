@@ -199,6 +199,12 @@ jobs:
     if: needs.scopes.outputs.frontend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Spec 032: the emulator settings, in one place so the cache keys and both emulator steps agree.
+    env:
+      EMU_API: '35'
+      EMU_TARGET: google_apis
+      EMU_ARCH: x86_64
+      EMU_DISK: 2048M
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -208,6 +214,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      # Spec 032: Maven Central answered 429 Too Many Requests on PR 42. Sonatype asks CI to cache
+      # dependencies instead of downloading them on every run (https://central.sonatype.org/faq/429-error/).
+      # Only downloads are kept (libraries and the Gradle distribution), not Gradle's local build caches.
+      # A run saves only when no copy matched its build files exactly.
+      - name: Restore the Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/client/android/**/*.gradle*', 'apps/client/android/**/gradle-wrapper.properties', 'apps/client/android/gradle.properties', 'node_modules/.pnpm/@capacitor+android@*/node_modules/@capacitor/android/capacitor/build.gradle') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Build the web app and the Android debug app
         run: pnpm native:android:build
       # Phase 0 findings (spec 005): the emulator needs disk space and KVM access on this runner.
@@ -220,17 +240,52 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Spec 032: keep the system image and a booted emulator snapshot between runs
+      # (android-emulator-runner's README recipe). The snapshot key includes the runner image
+      # version, because a new image can bring an emulator that cannot load an older snapshot.
+      - name: Find the Android SDK and the runner image
+        run: |
+          echo "ANDROID_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "RUNNER_IMAGE=${ImageVersion:-unknown}" >> "$GITHUB_ENV"
+      - name: Restore the emulator system image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.ANDROID_SDK }}/system-images/android-${{ env.EMU_API }}/${{ env.EMU_TARGET }}/${{ env.EMU_ARCH }}
+          key: sysimg-${{ runner.os }}-${{ env.EMU_API }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }}
+      - name: Restore the emulator and its snapshot
+        id: avd-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ runner.os }}-${{ env.EMU_API }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }}-${{ env.EMU_DISK }}-${{ env.RUNNER_IMAGE }}
+      - name: Create the emulator and save a booted snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        timeout-minutes: 10
+        with:
+          api-level: ${{ env.EMU_API }}
+          arch: ${{ env.EMU_ARCH }}
+          target: ${{ env.EMU_TARGET }}
+          disk-size: ${{ env.EMU_DISK }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Saved an emulator snapshot for later runs."
       - name: Boot an emulator and run the Android smoke test
         uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         timeout-minutes: 12
         env:
           NATIVE_SHOTS: ${{ github.workspace }}/native-shots
         with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          disk-size: 2048M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          api-level: ${{ env.EMU_API }}
+          arch: ${{ env.EMU_ARCH }}
+          target: ${{ env.EMU_TARGET }}
+          disk-size: ${{ env.EMU_DISK }}
+          force-avd-creation: false
+          # -no-snapshot-save: boot from the kept snapshot and never save this run's state over it.
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: node apps/client/native-tests/android-smoke.mjs
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
