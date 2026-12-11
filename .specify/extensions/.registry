@@ -18,6 +18,20 @@
       },
       "registered_skills": [],
       "installed_at": "2026-12-08T12:14:16.570184+00:00"
+    },
+    "readme": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:40b0dd2460961f5235d8fb37a8f66546b043601eb6cd16bd488e5dc6cff9a873",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.readme.update"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-11T15:28:14.659960+00:00"
     }
   }
 }
