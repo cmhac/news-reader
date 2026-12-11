@@ -22,7 +22,7 @@ It changes the feed screen built in `023-client-feed`, the item menu, and the so
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 11, 2026; being planned and built.
 
 ## Links
 

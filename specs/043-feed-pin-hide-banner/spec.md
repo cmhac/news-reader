@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (spec, mockups and clarify approved by the coordinator under the UI phase mandate, Dec 11, 2026)
 
 **UI impact**: significant
 
@@ -26,8 +26,19 @@ Facts this spec builds on:
 3. Issue #54 (Chris, Dec 11, 2026): hide items from the feed with swipe controls on phones and a three-dot popup menu on desktop web; the popup that opens from "All sources" gets a switch to show or hide hidden stories.
 4. Today an item's actions (Mark read or unread, Open, Share) open in a menu by long press, right click or the menu key; there is no visible button for it. The reader can already hide a whole outlet from the feed (specs 024 and 034); that is a different thing from hiding one item and keeps its own wording.
 5. The reader's per-item state today records only that an item was read. Marking a newsletter read or unread is mirrored to Gmail when the reader turned on Gmail sync (spec 040).
-6. Issue #65: newsletter senders waiting for review live at Sources > Newsletter senders (specs 025 and 035); the only cue today is the count badge on the Sources tab. Spec 040 shows a one-time "Keep Gmail in step" offer above the feed items.
+6. Issue #65: newsletter senders waiting for review live at Sources > Newsletter senders (specs 025 and 035); the only cue today is the count badge on the Sources tab. Spec 040 shows a one-time Gmail sync offer above the feed items (its wording "in step" is being changed to "in sync", issue #77).
 7. Kinds design system (specs 008 and 038): no accent color; controls use ink and heavier weights; newsletters are coral and news cobalt on unread items; read items lose type color and images turn grayscale; dark mode is true black; e-ink is pure black and white.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should unread newsletters also be pinned in a single newsletter sender's view? → A: Yes, the same group and heading as in All sources (coordinator, Dec 11, 2026).
+- Q: Should the "Show hidden items" switch be remembered? → A: No; it is off again on every app start or page load (coordinator).
+- Q: When both the new-senders banner and the Gmail sync offer (spec 040) apply, what shows? → A: Both, stacked, the senders banner first (coordinator).
+- Q: Should a swipe to the right do anything? → A: No; only the left swipe (hide or unhide) exists (coordinator).
+- Q: With hidden items shown, do they count as unread? → A: Never (coordinator).
+- Data note (coordinator): hidden items are kept in their own per-reader record, separate from the read record, which drives Gmail read sync.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -103,7 +114,7 @@ A reader with Gmail connected gets mail from a new newsletter. The feed shows a 
 3. **Given** the banner, **When** the reader closes it, **Then** it does not show again on that device until the number of waiting senders is higher than it was when closed.
 4. **Given** no sender waits, or Gmail is not connected, **When** the feed shows, **Then** there is no banner.
 5. **Given** the reader approves or rejects every waiting sender, **When** they come back to the feed, **Then** the banner is gone.
-6. **Given** the "Keep Gmail in step" offer (spec 040) also applies, **When** the feed shows, **Then** the sender banner sits first and the offer below it, each with its own close button.
+6. **Given** the Gmail sync offer (spec 040) also applies, **When** the feed shows, **Then** the sender banner sits first and the offer below it, each with its own close button.
 
 ### Edge Cases
 
@@ -149,7 +160,7 @@ A reader with Gmail connected gets mail from a new newsletter. The feed shows a 
 - **FR-016**: When Gmail is connected and at least one newsletter sender waits for review, the feed MUST show a banner above the items: "N new newsletter sender(s) to review", a Review button, and a close button.
 - **FR-017**: Review MUST open Sources > Newsletter senders.
 - **FR-018**: Closing the banner MUST hide it on that device until the waiting count rises above the count at closing; the count MUST refresh with the feed's regular new-item checks.
-- **FR-019**: The banner MUST sit above the spec 040 "Keep Gmail in step" offer when both apply, in the same slot above the items, in every source view.
+- **FR-019**: The banner MUST sit above the spec 040 Gmail sync offer when both apply, in the same slot above the items, in every source view.
 
 **All parts**
 
