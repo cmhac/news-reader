@@ -115,6 +115,7 @@ When the reader rejects a sender, disconnects Gmail, or revokes the app in their
 - The reader granted only part of the permissions on Google's screen: the app checks what was granted and keeps or upgrades the connection only when the wider permission is present.
 - A newsletter the reader marks read in the app is already read in Gmail: no request is needed beyond what keeps Gmail in the app's state; repeat changes are harmless.
 - Many newsletters change at once (Mark all read over hundreds): changes go in batches and spread over runs if the quota budget is used up.
+- The worker is catching up on a backlog (first connect or a long outage) instead of reading Gmail's change history: read changes made in Gmail during that gap are not brought into the app; later changes are.
 - The reader uses two devices: the feed notice dismissal is per device; granting on one device clears the notice on all.
 
 ## Requirements *(mandatory)*
@@ -149,7 +150,7 @@ When the reader rejects a sender, disconnects Gmail, or revokes the app in their
 
 **Reliability and limits**
 
-- **FR-015**: Gmail changes MUST never stop or delay newsletter ingest for longer than the shared quota pacing allows; a failed change is kept and retried on a later run, and a message Gmail says no longer exists is dropped.
+- **FR-015**: Gmail changes MUST never stop or delay newsletter ingest for longer than the shared quota pacing allows; a failed change is kept and retried on a later run, a message Gmail says no longer exists is dropped, and a message Gmail refuses five times is dropped and logged.
 - **FR-016**: Gmail changes MUST count against the same per-reader quota budget as ingest (spec 022), grouped into batch requests where Gmail allows.
 - **FR-017**: Rejecting a sender MUST drop pending Gmail changes for that sender's messages; disconnecting Gmail MUST drop all of the reader's pending changes.
 - **FR-018**: Each worker run MUST log, per reader, how many messages were labelled, marked read, marked unread, skipped and failed, without logging message content or addresses.
