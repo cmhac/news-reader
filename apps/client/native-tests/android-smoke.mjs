@@ -110,6 +110,11 @@ const isArticle = (url) => url.startsWith(ARTICLE);
 
 /** Opens the article view from the app page and waits until example.com has loaded in it. */
 async function openArticle(app) {
+  // A page found right after a (re)launch may not have run the app's scripts yet, so the
+  // plugin registers a moment later: wait for it rather than racing the app's start-up.
+  await untilAsync('the ArticleView plugin to register', () =>
+    app.evaluate('Boolean(window.Capacitor?.Plugins?.ArticleView)'),
+  );
   const opened = await app.evaluate(`(async () => {
     const plugin = window.Capacitor?.Plugins?.ArticleView;
     if (!plugin) return 'ArticleView plugin is not registered';
@@ -119,15 +124,22 @@ async function openArticle(app) {
     return 'ok';
   })()`);
   if (opened !== 'ok') throw new Error(`Opening the article view failed: ${opened}`);
-  return untilAsync('the article view to load example.com', async () => {
-    const last = await app.evaluate(
-      'JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)',
-    );
-    const s = JSON.parse(last ?? 'null');
-    return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
-      ? s
-      : null;
-  });
+  try {
+    return await untilAsync('the article view to load example.com', async () => {
+      const last = await app.evaluate(
+        'JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)',
+      );
+      const s = JSON.parse(last ?? 'null');
+      return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
+        ? s
+        : null;
+    });
+  } catch (error) {
+    // Say what the view reported and keep a picture of the screen, so a failure can be read.
+    const states = await app.evaluate('JSON.stringify(window.__articleStates ?? [])');
+    writeFileSync(join(out, 'android-article-failed.png'), adbBytes('exec-out', 'screencap', '-p'));
+    throw new Error(`${error.message}; states the view reported: ${states}`);
+  }
 }
 
 const COOKIE = 'nr_smoke=signed-in';
