@@ -20,9 +20,8 @@
 .nr-outlet__open {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--nr-space-1);
+  align-items: center;
+  gap: var(--nr-space-3);
   min-width: 0;
   min-height: var(--nr-target);
   padding: var(--nr-space-2) 0;
@@ -31,6 +30,15 @@
   color: var(--nr-color-ink);
   text-align: start;
   cursor: pointer;
+}
+
+.nr-outlet__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nr-space-1);
+  min-width: 0;
 }
 
 .nr-outlet__name {

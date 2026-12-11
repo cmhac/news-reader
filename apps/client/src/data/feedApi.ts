@@ -29,6 +29,8 @@ export interface SourceCount {
   total: number;
   /** The reader hid this outlet from the whole feed (always false for senders). */
   hidden: boolean;
+  /** The outlet's Bluesky profile picture (spec 038); null for senders and outlets without one. */
+  avatar: string | null;
 }
 
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
@@ -99,6 +101,7 @@ interface CountRow {
   unread: number;
   total: number;
   hidden?: boolean;
+  avatar_url?: string | null;
 }
 
 const toThrow = (error: unknown): never => {
@@ -161,6 +164,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           unread: Number(row.unread),
           total: Number(row.total),
           hidden: row.hidden === true,
+          avatar: row.avatar_url ?? null,
         }));
       }),
     setRead: (id, read) =>

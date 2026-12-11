@@ -57,3 +57,15 @@
 .nr-source-row__count--none {
   color: var(--nr-color-meta);
 }
+
+.nr-source-row__count--news {
+  color: var(--nr-color-news-text);
+}
+
+.nr-source-row__count--newsletter {
+  color: var(--nr-color-newsletter-text);
+}
+
+.nr-source-row__count--bluesky {
+  color: var(--nr-color-bluesky-text);
+}

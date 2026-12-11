@@ -130,6 +130,7 @@ describe('supabaseFeedApi', () => {
             unread: '4',
             total: '9',
             hidden: true,
+            avatar_url: 'https://cdn.bsky.app/s.jpg',
           },
           {
             source_id: null,
@@ -151,6 +152,7 @@ describe('supabaseFeedApi', () => {
         unread: 4,
         total: 9,
         hidden: true,
+        avatar: 'https://cdn.bsky.app/s.jpg',
       },
       {
         key: 'sender:n',
@@ -160,6 +162,7 @@ describe('supabaseFeedApi', () => {
         unread: 0,
         total: 1,
         hidden: false,
+        avatar: null,
       },
     ]);
   });

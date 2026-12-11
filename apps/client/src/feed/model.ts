@@ -66,9 +66,10 @@ export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView
       kind: 'article',
       image,
       variant: first && image ? 'lead' : 'compact',
+      logo: { name: entry.source_name, src: entry.source_avatar_url ?? null },
     };
   } else if (item.platform === 'newsletter') {
-    model = { ...base, kind: 'newsletter' };
+    model = { ...base, kind: 'newsletter', logo: { name: entry.source_name } };
   } else {
     const embed = item.embed;
     model = {
