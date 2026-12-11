@@ -7,4 +7,4 @@ Outlet logos in the mockups are sketches standing in for each outlet's Bluesky p
 
 | Board | Image | What it shows | Open questions |
 | --- | --- | --- | --- |
-| Newsletter name (light, dark, e-ink) | `png/Name-*.png` | Phone feed before ("Letter · Money Stuff") and after ("Money Stuff"), unread and read newsletters next to news items; colors and monograms unchanged | Screen reader cue for newsletters (spec User Story 2) |
+| Newsletter name (light, dark, e-ink) | `png/Name-*.png` | Phone feed before ("Letter · Money Stuff") and after ("Money Stuff"), unread and read newsletters next to news items; colors and monograms unchanged | None (screen reader cue answered: hidden "Newsletter", not drawn) |

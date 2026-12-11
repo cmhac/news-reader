@@ -10,7 +10,7 @@ Until now, a newsletter card read "Letter · Platformer". Chris found the word "
 
 ## What changes
 
-The "Letter ·" prefix goes away from newsletter cards. The newsletter's name stays in the same place and style as an outlet's name. News cards (outlet name and reading time) and Bluesky cards ("Bluesky · @handle") do not change, and neither do the colors or logos. People who use a screen reader cannot see colors, so the spec also settles whether those cards still announce that the item is a newsletter.
+The "Letter ·" prefix goes away from newsletter cards. The newsletter's name stays in the same place and style as an outlet's name. News cards (outlet name and reading time) and Bluesky cards ("Bluesky · @handle") do not change, and neither do the colors or logos. People who use a screen reader cannot see colors, so newsletter cards keep the word "Newsletter" in text that only screen readers announce, the same way cards already announce "Unread".
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This is a small change to the feed card, the building block every item in the ma
 
 ## Status
 
-Draft, waiting for approval.
+Approved, in progress.
 
 ## Links
 
