@@ -43,7 +43,7 @@
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [X] T010 Run `pnpm check:tooling` and `pnpm lint` for tooling; fix any failure; run quickstart.md steps 1 to 4
-- [ ] T011 Run `/speckit-converge`, implement every convergence task until converged; then bookkeeping: tick tasks in this file, set `README.md` status, update project memory note
+- [X] T011 Run `/speckit-converge`, implement every convergence task until converged; then bookkeeping: tick tasks in this file, set `README.md` status, update project memory note
 - [ ] T012 Push once (`PW_CHROMIUM_PATH` set), mark PR 78 description with skills run, watch CI with the `watch-ci` skill until "CI summary" passes on the head; fix failures (bookkeeping folds into those commits); mark PR 78 ready and report. Chris merges (constitution Governance)
 
 ## Dependencies & Execution Order
@@ -61,3 +61,7 @@ After T006: T007 (watch-ci) and T008 (CLAUDE.md rule) in parallel.
 ## Implementation Strategy
 
 US1 alone delivers the main change (the order). US2 removes bookkeeping-only pushes. US3 is a guard test. All of it ships in one push after convergence.
+
+## Phase 7: Convergence
+
+- [X] T013 State in `.claude/skills/watch-ci/SKILL.md` step 5 that a CI fix does not need a new converge run unless it changes what the feature does per spec Edge Cases (partial)

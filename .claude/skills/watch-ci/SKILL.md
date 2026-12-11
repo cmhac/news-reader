@@ -22,7 +22,7 @@ Before you push, the work should already be final: `/speckit-converge` has run a
 2. **Wait.** If checks are queued or running, end your turn and let the event wake you, or subscribe to the pull request's activity. Do not poll in a loop.
 3. **Read the failure.** Open the failing run's log: `gh api repos/{owner}/{repo}/actions/runs/<run_id>/jobs` then the job's logs, or reproduce locally with the command the failure message prints (every Lefthook failure prints how).
 4. **Find the root cause.** "Flaky" is not a root cause. A failure is not yours only if it is red on `main` too or names a service your diff does not touch and repeats on a re-run.
-5. **Fix it.** Make the smallest change that fixes the cause. Add a regression test for a bug. Run the same check locally first and show it passing. Put any bookkeeping you still owe (a task tick, a README status) in the same commit.
+5. **Fix it.** Make the smallest change that fixes the cause. Add a regression test for a bug. Run the same check locally first and show it passing. Put any bookkeeping you still owe (a task tick, a README status) in the same commit. Run `/speckit-converge` again only if the fix changes what the feature does.
 6. **Push and go back to step 1.** One re-run of failed jobs is allowed when the cause is outside the repo: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run_id>/rerun-failed-jobs`.
 7. **When green,** say so once. If you are stuck, say what blocks you and what you need, once.
 

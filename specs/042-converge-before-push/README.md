@@ -18,11 +18,12 @@ It edits the project's rulebook, the agent guide and the agents' "watch the chec
 
 ## Status
 
-Approved Dec 11 2026; being built
+Built Dec 11 2026; waiting for Chris to merge (PR 78)
 
 ## Links
 
 - [Full specification](spec.md)
 - [Plan](plan.md)
+- [Tasks](tasks.md)
 - [002-ci-checks](../002-ci-checks/)
 - [003-agent-skills-and-hooks](../003-agent-skills-and-hooks/)
