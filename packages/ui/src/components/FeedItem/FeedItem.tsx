@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
 import { EyeOffIcon, MoreIcon } from '../icons';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
 import { SourceLogo, type SourceLogoKind } from '../SourceLogo/SourceLogo';
@@ -113,11 +113,12 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
 }
 
 export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemProps) {
-  const { kind, time, headline, dek, image, link, logo, hidden = false } = item;
+  const { kind, time, headline, dek, image, images, link, logo, hidden = false } = item;
   // A hidden item never counts as unread, so it is drawn read: no type colour, gray pictures.
   const read = item.read || hidden;
   const menuButton = Boolean(menuLabel && onMenu);
-  const lead = kind === 'article' && item.variant === 'lead';
+  const pictures = kind === 'newsletter' && images?.length ? images : undefined;
+  const lead = item.variant === 'lead' && (kind === 'article' || pictures !== undefined);
   const thumb = kind === 'article' && !lead && image;
   const label = labelFor(item);
   return (

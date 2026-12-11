@@ -1,6 +1,6 @@
 # Database contract: spec 043
 
-Migration `supabase/migrations/20261211220000_hidden_items.sql`, test `supabase/tests/database/21_hidden_items.test.sql`.
+Migration `supabase/migrations/20261211235000_hidden_items.sql`, test `supabase/tests/database/22_hidden_items.test.sql`.
 
 1. `create table public.reader_hidden_items` as in data-model.md, RLS on, `revoke all ... from anon, authenticated`, `grant select, insert, delete ... to authenticated`, three owner policies.
 2. `create or replace view public.feed_items` with the spec 038 columns unchanged and `item_hidden` appended:

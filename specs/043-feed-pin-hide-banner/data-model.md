@@ -16,7 +16,7 @@
 ## feed_items (view, changed)
 
 - New last column `item_hidden boolean`: a `reader_hidden_items` row exists for the caller and the item.
-- Contract: `feed-entry` gains optional `item_hidden` (boolean), x-version 3.2.0.
+- Contract: `feed-entry` gains optional `item_hidden` (boolean), x-version 3.3.0.
 
 ## feed_unread_counts() (changed)
 

@@ -38,10 +38,13 @@ export function demoFeedApi(
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
   // Items the reader hid one by one (spec 043).
   const hiddenItems = new Set<string>();
+  const alwaysLoad = new Set<string>([DEMO_SENDERS[1].id]);
   const copy = (entry: FeedEntry): FeedEntry => ({
     ...entry,
     hidden: isHidden(entry),
     item_hidden: hiddenItems.has(entry.id),
+    featured_images:
+      entry.sender_id && alwaysLoad.has(entry.sender_id) ? (entry.featured_images ?? null) : null,
   });
   const visible = (entry: FeedEntry, options: ViewOptions = {}) =>
     options.showHidden === true || !hiddenItems.has(entry.id);

@@ -191,5 +191,5 @@ A reader with Gmail connected gets mail from a new newsletter. The feed shows a 
 - The show-hidden switch is a temporary look, so it is not remembered between app starts (lowest friction: no one stays stuck seeing hidden items).
 - Banner dismissal is remembered per device, like the spec 040 offer; the banner shows in every source view of the feed.
 - Swipe left is the only swipe; swipe right stays unassigned for now.
-- Hiding needs a contract change (new per-reader hidden-item record and a feed view field), made in this feature's own pull request as contract version 4.4.0.
+- Hiding needs a contract change (new per-reader hidden-item record and a feed view field), made in this feature's own pull request as contract version 4.6.0 (planned as 4.4.0; spec 044 merged first).
 - The existing outlet-level hide (Sources page) is unchanged.

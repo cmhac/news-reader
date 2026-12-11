@@ -20,7 +20,7 @@
 
 ## R4. Contract versioning
 
-- **Decision**: `item_hidden` is an optional boolean on `feed-entry` (absent means false), `feed-entry` x-version 3.2.0; new `reader-hidden-item` schema 1.0.0; `packages/contracts/VERSION` 4.4.0 (minor). Spec 044 takes 4.5.0 (coordinator).
+- **Decision**: `item_hidden` is an optional boolean on `feed-entry` (absent means false), `feed-entry` x-version 3.3.0 (after spec 044's 3.2.0); new `reader-hidden-item` schema 1.0.0; `packages/contracts/VERSION` 4.6.0 (minor). Planned as 4.4.0; spec 044 merged first with 4.5.0 and migration 20261211230000, so this feature moved to 4.6.0 and migration 20261211235000.
 - **Rationale**: A new required field is a major change by the contract-change skill; optional keeps it additive, like `source_avatar_url` in spec 038.
 
 ## R5. Swipe on touch screens

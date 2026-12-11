@@ -40,7 +40,7 @@ The feed hook (`useFeed`) gains a second, unpaged list: the pinned unread newsle
 | II. Chris decides what merges | Draft PR 80; merge only with Chris's permission naming PR 80 | Pass |
 | III. CLAUDE.md only | No agent-file change | Pass |
 | IV. Phases | Feed lane E → H: spec 038 merged on main; main merged in before push | Pass |
-| V. Contract | New `reader-hidden-item` schema and optional `item_hidden` on `feed-entry` first; `x-version` and VERSION 4.4.0 (minor, additive); types regenerated; fixtures; migration with pgTAP test; the new public table has a schema | Pass |
+| V. Contract | New `reader-hidden-item` schema and optional `item_hidden` on `feed-entry` first; `x-version` and VERSION 4.6.0 (minor, additive); types regenerated; fixtures; migration with pgTAP test; the new public table has a schema | Pass |
 | VI. Tests first, coverage | Tests before code in every task group; 100% changed lines; floors unchanged | Pass |
 | VII. Visual QA + recordings | Mockups approved; Snug, axe, visual-qa in all modes; recording artifact on the PR | Pass |
 | VIII. Content rules | Order stays newest-first inside each group; the pinned group is the same fixed rule for every reader (unread newsletters first), not scoring or personalization; hiding is the reader's own filter | Pass |
@@ -72,10 +72,10 @@ specs/043-feed-pin-hide-banner/
 ```text
 packages/contracts/schemas/reader-hidden-item.schema.json   # NEW
 packages/contracts/schemas/feed-entry.schema.json           # + item_hidden (optional)
-packages/contracts/{VERSION,fixtures/,src/generated/}        # 4.4.0, fixtures, regenerated
+packages/contracts/{VERSION,fixtures/,src/generated/}        # 4.6.0, fixtures, regenerated
 packages/contracts-py/src/news_reader_contracts/generated/  # regenerated
-supabase/migrations/20261211220000_hidden_items.sql          # table, RLS, view, counts, mark_all_read
-supabase/tests/database/21_hidden_items.test.sql
+supabase/migrations/20261211235000_hidden_items.sql          # table, RLS, view, counts, mark_all_read
+supabase/tests/database/22_hidden_items.test.sql
 packages/ui/src/components/FeedItem/                         # hidden look, ⋯ More actions button
 apps/client/src/
 ├── data/feedApi.ts, data/demoApi.ts (+ tests)   # pinned(), setHidden(), showHidden option

@@ -82,7 +82,7 @@ describe('feed: hiding items (spec 043)', () => {
     start(feed);
     await screen.findAllByRole('article');
     expect(document.querySelector('[data-hidden="true"]')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Show hidden items' }));
     const hidden = await waitFor(() => {
       const found = document.querySelector('[data-hidden="true"]');
@@ -102,7 +102,7 @@ describe('feed: hiding items (spec 043)', () => {
     await feed.setHidden('demo-news-2', true);
     start(feed);
     await screen.findAllByRole('article');
-    fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Show hidden items' }));
     const hidden = await waitFor(() => {
       const found = document.querySelector('[data-hidden="true"]');

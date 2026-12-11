@@ -23,7 +23,7 @@ create policy reader_hidden_items_delete on public.reader_hidden_items for delet
 comment on table public.reader_hidden_items is
   'Feed items a reader hid from their own feed (spec 043). No row means shown; read state is separate.';
 
--- The feed view gains item_hidden (appended last, so the view can be replaced in place).
+-- The feed view gains item_hidden (appended last, after spec 044's featured_images, so the view can be replaced in place).
 create or replace view public.feed_items with (security_invoker = true) as
 select
   i.id,
@@ -45,6 +45,14 @@ select
   end)::text as source_kind,
   (h.source_id is not null) as hidden,
   (case when i.platform = 'news' then l.avatar_url end)::text as source_avatar_url,
+  (case when i.platform = 'newsletter' and ns.always_load_remote_images then (
+    select jsonb_agg(
+      jsonb_build_object('url', f.url, 'storage_path', ni.storage_path, 'width', f.width, 'height', f.height)
+      order by f.position)
+    from public.newsletter_featured_images f
+    left join public.newsletter_images ni on ni.id = f.image_id
+    where f.item_id = i.id
+  ) end) as featured_images,
   (hi.item_id is not null) as item_hidden
 from public.items i
 left join public.reader_item_state s

@@ -123,7 +123,7 @@ test('Show hidden items brings hidden items back, labelled, to unhide', async ({
   rows.hiddenItems = [target.id];
   await page.reload();
   await expect(page.locator('[data-hidden="true"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'All sources ▾' }).click();
+  await page.getByRole('button', { name: 'Sources ▾' }).click();
   const toggle = page.getByRole('switch', { name: 'Show hidden items' });
   await expect(page.getByText('Turns off again next time you open the app')).toBeVisible();
   await noViolations(page);

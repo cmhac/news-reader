@@ -169,6 +169,43 @@ hidden: boolean
  * True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.
  */
 item_hidden?: boolean
+/**
+ * A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.
+ * 
+ * @minItems 1
+ * @maxItems 3
+ */
+featured_images?: ([{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}]|[{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}]|[{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}] | null)
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
