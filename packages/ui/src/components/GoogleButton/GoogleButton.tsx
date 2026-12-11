@@ -8,6 +8,8 @@ export interface GoogleButtonProps {
   busy?: boolean;
   /** Google allows "Sign in with Google", "Sign up with Google" or "Continue with Google". */
   label?: string;
+  /** What the busy button says (native sign-in, spec 028: "Waiting for Google…"). */
+  busyLabel?: string;
 }
 
 /** The Google sign-in button, drawn to Google's branding guidelines (spec 026 FR-010). */
@@ -15,6 +17,7 @@ export function GoogleButton({
   onClick,
   busy = false,
   label = 'Continue with Google',
+  busyLabel = 'Opening Google…',
 }: GoogleButtonProps) {
   return (
     <button
@@ -27,7 +30,7 @@ export function GoogleButton({
       <span className="nr-google__chip">
         <GoogleLogo />
       </span>
-      <span className="nr-google__label">{busy ? 'Opening Google…' : label}</span>
+      <span className="nr-google__label">{busy ? busyLabel : label}</span>
     </button>
   );
 }

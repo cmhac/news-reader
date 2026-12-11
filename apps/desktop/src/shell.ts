@@ -1,11 +1,14 @@
 import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { registerArticle, type ArticleElectron, type WindowLike } from './article.js';
 import {
   APP_ORIGIN,
   APP_SCHEME,
+  LINK_SCHEME,
+  appLinkToAppUrl,
   externalTarget,
+  findAppLink,
   isAppUrl,
   resolveAsset,
   webRoot,
@@ -27,8 +30,10 @@ export interface ElectronLike extends ArticleElectron {
     isPackaged: boolean;
     setPath: (name: 'userData', path: string) => void;
     whenReady: () => Promise<unknown>;
-    on: (event: string, listener: () => void) => unknown;
+    on: (event: string, listener: (...args: never[]) => void) => unknown;
     quit: () => void;
+    requestSingleInstanceLock: () => boolean;
+    setAsDefaultProtocolClient: (scheme: string, path?: string, args?: string[]) => boolean;
   };
   protocol: {
     registerSchemesAsPrivileged: (
@@ -57,6 +62,9 @@ export interface ElectronLike extends ArticleElectron {
       ) => unknown;
     };
     loadURL: (url: string) => Promise<void>;
+    isMinimized: () => boolean;
+    restore: () => void;
+    focus: () => void;
   };
 }
 
@@ -66,6 +74,28 @@ export interface ShellOptions {
   here: string;
   platform: string;
   resourcesPath: string;
+  /** The launch's arguments: an app link may be among them (spec 028). */
+  argv?: readonly string[];
+  /** Electron runs the repo's script (`electron .`) rather than a packaged app. */
+  defaultApp?: boolean;
+  execPath?: string;
+}
+
+type AppWindow = InstanceType<ElectronLike['BrowserWindow']>;
+
+/**
+ * Registers the app link with the OS (spec 028 FR-001). A development run must name its script,
+ * or Windows would start bare Electron (Electron deep-link guide).
+ */
+function registerAppLink(app: ElectronLike['app'], opts: ShellOptions): void {
+  const script = (opts.argv ?? [])
+    .slice(1)
+    .find((a) => !a.startsWith('-') && !a.startsWith(LINK_SCHEME));
+  if (opts.defaultApp && script && opts.execPath) {
+    app.setAsDefaultProtocolClient(LINK_SCHEME, opts.execPath, [resolve(script)]);
+  } else {
+    app.setAsDefaultProtocolClient(LINK_SCHEME);
+  }
 }
 
 const notFound = () => new Response('Not found', { status: 404 });
@@ -77,13 +107,42 @@ const notFound = () => new Response('Not found', { status: 404 });
  */
 export async function createShell(electron: ElectronLike, opts: ShellOptions): Promise<void> {
   const { app, protocol, net, shell, session, BrowserWindow } = electron;
+  // Test settings for an unpackaged build only: a separate profile and the smoke test's site.
+  // The profile is set first: the one-instance lock lives in it, so test profiles run side by side.
+  const testing = !app.isPackaged;
+  if (testing && opts.env.NR_USER_DATA) app.setPath('userData', opts.env.NR_USER_DATA);
+  // One instance (FR-005): a second launch hands its app link to this one and exits.
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+  }
+  registerAppLink(app, opts);
+  let win: AppWindow | null = null;
+  let firstPage = appLinkToAppUrl(findAppLink(opts.argv ?? []) ?? '');
+
+  // An app link only ever becomes a page of the app in this window (FR-006).
+  const showLink = (link: string | null) => {
+    const page = link ? appLinkToAppUrl(link) : null;
+    if (!win) {
+      firstPage = page ?? firstPage;
+      return;
+    }
+    if (win.isMinimized()) win.restore();
+    win.focus();
+    if (page) void win.loadURL(page);
+  };
+  // macOS delivers links with open-url, possibly before ready; Windows and Linux start a second
+  // instance whose arguments arrive here.
+  app.on('open-url', (event: { preventDefault: () => void }, url: string) => {
+    event.preventDefault();
+    showLink(url);
+  });
+  app.on('second-instance', (_event: unknown, argv: string[]) => showLink(findAppLink(argv)));
+
   protocol.registerSchemesAsPrivileged([
     { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
   ]);
   const root = webRoot(opts.env, app.isPackaged, opts.resourcesPath, opts.here);
-  // Test settings for an unpackaged build only: a separate profile and the smoke test's site.
-  const testing = !app.isPackaged;
-  if (testing && opts.env.NR_USER_DATA) app.setPath('userData', opts.env.NR_USER_DATA);
   let open = 0;
   let current: WindowLike | null = null;
   registerArticle(electron, () => current, {
@@ -96,7 +155,7 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
   };
 
   const createWindow = () => {
-    const win = new BrowserWindow({
+    const created = new BrowserWindow({
       width: 1280,
       height: 800,
       minWidth: 360,
@@ -112,19 +171,21 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
         preload: join(opts.here, 'preload.js'),
       },
     });
-    current = win;
+    win = created;
+    current = created;
     open += 1;
-    win.webContents.setWindowOpenHandler(({ url }) => {
+    created.webContents.setWindowOpenHandler(({ url }) => {
       openOutside(url);
       return { action: 'deny' };
     });
-    win.webContents.on('will-navigate', (event, url) => {
+    created.webContents.on('will-navigate', (event, url) => {
       const to = event.url ?? url ?? '';
       if (isAppUrl(to)) return;
       event.preventDefault();
       openOutside(to);
     });
-    void win.loadURL(`${APP_ORIGIN}/`);
+    void created.loadURL(firstPage ?? `${APP_ORIGIN}/`);
+    firstPage = null;
   };
 
   await app.whenReady();
@@ -139,6 +200,7 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
   createWindow();
   app.on('window-all-closed', () => {
     open = 0;
+    win = null;
     current = null;
     if (opts.platform !== 'darwin') app.quit();
   });

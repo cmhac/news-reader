@@ -1,0 +1,39 @@
+# Spec 032: keep the repository's Actions cache use at or under 7 GB (Chris, Dec 10, 2026).
+# Deletes a pull request's caches when it closes (GitHub keeps them otherwise until they go unused
+# for 7 days), and once a day deletes the least recently used caches, pull request caches before
+# main's, until the total is at or under 7 GB. Runs the default branch's code, never the pull
+# request's, because this job can delete caches.
+name: Cache clean-up
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Keep the cache at or under 7 GB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # list and delete caches
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: ./.github/actions/setup
+      - name: Delete caches over the budget
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOSED_PR: ${{ github.event.pull_request.number }}
+        run: pnpm gate cache-budget --max-gb 7 --closed-pr "$CLOSED_PR"

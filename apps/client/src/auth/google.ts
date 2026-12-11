@@ -1,4 +1,6 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { APP_LINK_RETURN, inShell } from '../native/appLink';
+import { openOutside } from '../native/openOutside';
 
 export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
 const OAUTH_OPTIONS = {
@@ -13,6 +15,8 @@ export type Outcome =
   | { kind: 'connected'; email: string }
   | { kind: 'not-connected'; reason: string }
   | { kind: 'link-invalid' }
+  /** A shell got a code this device has no secret for: the link was opened elsewhere (spec 028). */
+  | { kind: 'wrong-device' }
   | { kind: 'none' };
 
 /** What a finished sign-in attempt can report to the reader. */
@@ -29,6 +33,33 @@ type Fetch = typeof fetch;
 /** Where Google and the email link send the reader back to: this same page. */
 export const returnUrl = (origin: string): string => `${origin}/sign-in`;
 
+/** In the native shells, the app link instead of the website (spec 028 FR-002). */
+export const returnAddress = (origin: string): string =>
+  inShell() ? APP_LINK_RETURN : returnUrl(origin);
+
+/** In shells Supabase hands back Google's address, which opens outside the web view (FR-007). */
+const oauthOptions = (origin: string) => ({
+  ...OAUTH_OPTIONS,
+  redirectTo: returnAddress(origin),
+  ...(inShell() ? { skipBrowserRedirect: true } : {}),
+});
+
+async function leaveForGoogle(
+  result: { data?: { url?: string | null } | null; error: unknown },
+  failure: string,
+): Promise<string | null> {
+  if (result.error) return failure;
+  if (!inShell()) return null;
+  const url = result.data?.url;
+  if (!url) return failure;
+  try {
+    await openOutside(url);
+    return null;
+  } catch {
+    return failure;
+  }
+}
+
 function setIntent(): void {
   window.sessionStorage.setItem(INTENT_KEY, '1');
 }
@@ -44,11 +75,11 @@ export async function signInWithGoogle(
   origin: string,
 ): Promise<string | null> {
   setIntent();
-  const { error } = await client.auth.signInWithOAuth({
+  const result = await client.auth.signInWithOAuth({
     provider: 'google',
-    options: { ...OAUTH_OPTIONS, redirectTo: returnUrl(origin) },
+    options: oauthOptions(origin),
   });
-  return error ? 'Could not start Google sign-in.' : null;
+  return leaveForGoogle(result, 'Could not start Google sign-in.');
 }
 
 /** A reader without a Google identity links one (any address); otherwise they consent again. */
@@ -59,11 +90,11 @@ export async function connectGmail(client: SupabaseClient, origin: string): Prom
     return signInWithGoogle(client, origin);
   }
   setIntent();
-  const { error } = await client.auth.linkIdentity({
+  const result = await client.auth.linkIdentity({
     provider: 'google',
-    options: { ...OAUTH_OPTIONS, redirectTo: returnUrl(origin) },
+    options: oauthOptions(origin),
   });
-  return error ? 'Could not start connecting Gmail.' : null;
+  return leaveForGoogle(result, 'Could not start connecting Gmail.');
 }
 
 export async function sendMagicLink(
@@ -73,7 +104,7 @@ export async function sendMagicLink(
 ): Promise<string | null> {
   const { error } = await client.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: returnUrl(origin) },
+    options: { emailRedirectTo: returnAddress(origin) },
   });
   return error ? linkFailure(error) : null;
 }

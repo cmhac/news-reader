@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { inShell } from '../native/appLink';
 
 type Env = Record<string, string | undefined>;
 
@@ -8,7 +9,16 @@ export function createAuthClient(env: Env = import.meta.env as Env): SupabaseCli
   if (missing.length > 0) {
     throw new Error(`Missing configuration: ${missing.join(', ')}`);
   }
-  return createClient(env.VITE_SUPABASE_URL as string, env.VITE_SUPABASE_PUBLISHABLE_KEY as string);
+  // Shells use the code flow and finish returns themselves (spec 028 research R2); browsers keep
+  // the defaults.
+  const options = inShell()
+    ? { auth: { flowType: 'pkce' as const, detectSessionInUrl: false } }
+    : {};
+  return createClient(
+    env.VITE_SUPABASE_URL as string,
+    env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+    options,
+  );
 }
 
 let shared: SupabaseClient | undefined;

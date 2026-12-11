@@ -17,7 +17,7 @@ const fake = (responses: Array<{ status?: number; json?: unknown; link?: string 
       ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
       auth: new Headers(init?.headers).get('authorization'),
     });
-    return new Response(JSON.stringify(r.json ?? {}), {
+    return new Response(r.status === 204 ? null : JSON.stringify(r.json ?? {}), {
       status: r.status ?? 200,
       headers: r.link ? { link: r.link } : {},
     });
@@ -45,6 +45,13 @@ describe('createGitHub', () => {
   it('throws with the status and path on an error response', async () => {
     const { gh } = fake([{ status: 403, json: { message: 'nope' } }]);
     await expect(gh.get('/repos/o/r/x')).rejects.toThrow(/403.*\/repos\/o\/r\/x.*nope/);
+  });
+  it('deletes, and treats 404 as done only when asked', async () => {
+    const { gh, calls } = fake([{ status: 204 }, { status: 404 }, { status: 404 }]);
+    await gh.del('/repos/o/r/actions/caches/1');
+    expect(calls[0]).toMatchObject({ method: 'DELETE', auth: 'Bearer t0k' });
+    await gh.del('/repos/o/r/actions/caches/2', { ignoreNotFound: true });
+    await expect(gh.del('/repos/o/r/actions/caches/3')).rejects.toThrow(/404/);
   });
   it('exposes the repository', () => {
     expect(fake([]).gh.repo).toBe('o/r');

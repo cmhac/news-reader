@@ -165,7 +165,13 @@ test('a page that does not load is reported as failed', async () => {
     await app.close();
     const again = await electron.launch({
       args: [main],
-      env: { ...process.env, NR_ARTICLE_TEST_ORIGIN: closed },
+      // Its own profile: the one-instance lock (spec 028) lives in the profile, and the other
+      // smoke tests run alongside with the default one.
+      env: {
+        ...process.env,
+        NR_ARTICLE_TEST_ORIGIN: closed,
+        NR_USER_DATA: mkdtempSync(join(tmpdir(), 'nr-profile-')),
+      },
     });
     try {
       const w = await ready(again);

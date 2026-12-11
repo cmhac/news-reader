@@ -108,6 +108,7 @@ type SignInState = Pick<
 export const signInStates: [string, SignInState][] = [
   ['Ready', { phase: 'idle', email: '' }],
   ['Opening Google', { phase: 'google', email: '' }],
+  ['Waiting for the browser (app)', { phase: 'browser', email: '' }],
   ['Sending the link', { phase: 'sending', email: 'reader@example.com' }],
   ['Link sent', { phase: 'sent', email: 'reader@example.com', sentTo: 'reader@example.com' }],
   [

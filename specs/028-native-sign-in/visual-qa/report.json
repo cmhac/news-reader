@@ -1,0 +1,25 @@
+{
+  "hash": "e4bfa80c6ff0d2e2fabfb625ffc4c94445175393351c12207f406c7ec7c2ade2",
+  "commit": "43a40713fb2844d2ae9442eb211259ff53de7116",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Changed screen: the sign-in block gains a 'browser' state for the native shells (Google button busy as 'Waiting for Google\u2026', a notice 'Continue in your browser\u2026' with a Cancel link). Browsers never show it. Reviewed on the /__ui/sign-in snapshot page (new state 'Waiting for the browser (app)') in light, dark and e-ink at 1280x800 and 390x844; no console errors.",
+    "Fixed during review: the notice text first used the dek size, larger than the existing return notice; it now uses the small notice size so both notices match. Cancel is a 44 px tall target in every mode and width (measured).",
+    "Desktop shell: screenshot of the sign-in page after an expired-link app link (desktop smoke test, apps/desktop/test-results/desktop-app-link.png) shows the existing 'That link is no longer valid.' notice in the Kinds layout; no other screen changed.",
+    "Snug: 0 errors; warnings are the pre-existing ones (duplicate 'Check your email' headings on the sign-in snapshot page, sample-screen spacing) also present on the base branch. axe runs in the Playwright suites on push.",
+    "Could not verify here: the waiting state inside a real phone shell with the Safari view / Custom Tab on top, and the iOS app link prompt; covered by the Android/iOS CI smoke screenshots and the manual quickstart.",
+    "Re-checked after converge (T033, T034: return handling only, no visible change except the existing 'No connection' wording) and after merging PR 40's latest desktop smoke fix: desktop app-link smoke passes; screens unchanged.",
+    "5d96c90: only apps/desktop/tests/smoke.spec.ts changed (second desktop launch now always runs with --no-sandbox and shows its stderr, after the Ubuntu 24.04 CI runner killed it). No screen changed; screens re-checked unchanged.",
+    "bc592cf: the Android CI smoke never saw its app link. Cause: Android web views before Chrome 130 parse no host in a custom-scheme address, so parseAppLink ignored the link. Fixed by reading the part after the scheme as an https address; regression unit test added (appLink.test.ts). No screen changed.",
+    "Could not verify: the iOS smoke screenshot after simctl openurl shows the system prompt 'Open in News reader?' (the simulator asks before opening a link from outside), so the iOS check proves the link is registered but not the notice; the desktop and Android smoke tests check the notice itself.",
+    "982e8f4: PR 40 merged to main; main merged in and the PR now targets main, so the report covers only this feature's frontend files. No screen changed; recordings redone on the merge.",
+    "e75616b: main (spec 029 article view, spec 030) merged in. Conflicts only in generated Capacitor files (regenerated with cap sync), the Android smoke script (app-link step kept before the article step) and the desktop shell (both the single-instance window and the article view's current window kept). No screen of this feature changed; recording redone.",
+    "a7d1c3c: main merged again for PR 46 (Android smoke restart wait); only the smoke script changed, merged cleanly with the app-link step. No screen changed; recording redone.",
+    "Desktop shell CI failed after merging the article view: the one-instance lock was taken before the test profile (NR_USER_DATA) was set, so parallel smoke tests shared one lock and one quit. Fixed by setting the profile first; unit test checks the order; desktop smoke 4/4 locally. No screen changed.",
+    "The article smoke test's relaunch used the default profile alongside the landing smoke test, so the one-instance lock made one quit. It now gets its own profile; desktop smoke 4/4 twice locally. No screen changed."
+  ]
+}

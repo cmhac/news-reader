@@ -23,6 +23,7 @@ const CI_WORKFLOWS = [
   'merge-audit.yml',
   'native-ios.yml',
   'native-ios-scheduled.yml',
+  'cache-cleanup.yml',
 ];
 const ciFiles = files.filter(
   (f) => CI_WORKFLOWS.includes(f.split('/').pop() as string) || f.includes('/actions/'),
@@ -67,8 +68,13 @@ describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
     for (const w of workflows.filter((w) => CI_WORKFLOWS.includes(w.name))) {
       expect(w.doc.permissions, w.name).toEqual({ contents: 'read' });
       for (const [job, def] of Object.entries(w.doc.jobs)) {
-        const writes = Object.values(def.permissions ?? {}).includes('write');
-        if (writes)
+        const writes = Object.entries(def.permissions ?? {})
+          .filter(([, v]) => v === 'write')
+          .map(([k]) => k);
+        if (writes.length === 0) continue;
+        // Spec 032: the cache clean-up may delete caches (actions: write) and nothing more.
+        if (w.name === 'cache-cleanup.yml') expect(writes, `${w.name}/${job}`).toEqual(['actions']);
+        else
           expect(['main-integrity.yml', 'merge-audit.yml'], `${w.name}/${job}`).toContain(w.name);
       }
     }
@@ -133,5 +139,172 @@ describe('ci.yml', () => {
   });
   it('names its summary job "CI summary"', () => {
     expect(ci?.raw).toMatch(/ci-summary:\n\s+name: CI summary/);
+  });
+});
+
+/** Spec 032: keep Gradle's downloads and the emulator between runs; keep total cache use at 7 GB. */
+type Step = {
+  id?: string;
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  env?: Record<string, string>;
+  with?: Record<string, string | number | boolean>;
+  'timeout-minutes'?: number;
+};
+type StepJob = {
+  steps?: Step[];
+  env?: Record<string, string>;
+  permissions?: Record<string, string>;
+};
+const jobsOf = (w: (typeof workflows)[number]) =>
+  Object.entries(w.doc.jobs as Record<string, StepJob>);
+const isCache = (s: Step, path: string) =>
+  (s.uses ?? '').startsWith('actions/cache@') && String(s.with?.path ?? '').includes(path);
+const GRADLE_HASHED = [
+  'apps/client/android/**/*.gradle*',
+  'apps/client/android/**/gradle-wrapper.properties',
+  'apps/client/android/gradle.properties',
+  'node_modules/.pnpm/@capacitor+android@*/node_modules/@capacitor/android/capacitor/build.gradle',
+];
+
+describe('Gradle caching (spec 032 FR-001 to FR-005, FR-007)', () => {
+  const gradleJobs = workflows.flatMap((w) =>
+    jobsOf(w)
+      .filter(([, j]) =>
+        (j.steps ?? []).some((s) => /gradlew|native:android:build/.test(s.run ?? '')),
+      )
+      .map(([name, j]) => ({ where: `${w.name}/${name}`, steps: j.steps ?? [] })),
+  );
+  it('finds the Android shell job', () => {
+    expect(gradleJobs.map((j) => j.where)).toContain('ci.yml/run-android');
+  });
+  it('restores the Gradle copy before every Gradle build, keyed on the Android build files', () => {
+    for (const { where, steps } of gradleJobs) {
+      const build = steps.findIndex((s) => /gradlew|native:android:build/.test(s.run ?? ''));
+      const cache = steps.findIndex((s) => isCache(s, '~/.gradle/caches/modules-2'));
+      expect(cache, where).toBeGreaterThanOrEqual(0);
+      expect(cache, where).toBeLessThan(build);
+      const w = steps[cache]?.with ?? {};
+      const path = String(w.path);
+      expect(path, where).toContain('~/.gradle/wrapper/dists');
+      expect(path, where).toContain('!~/.gradle/caches/modules-2/*.lock');
+      expect(path, where).toContain('!~/.gradle/caches/modules-2/gc.properties');
+      const key = String(w.key);
+      expect(key.startsWith('gradle-${{ runner.os }}-${{ hashFiles('), where).toBe(true);
+      for (const f of GRADLE_HASHED) expect(key, where).toContain(`'${f}'`);
+      expect(String(w['restore-keys']).trim(), where).toBe('gradle-${{ runner.os }}-');
+      expect(w, where).not.toHaveProperty('fail-on-cache-miss');
+    }
+  });
+});
+
+describe("Google's Maven Central mirror in every Gradle job", () => {
+  const MIRROR = '.github/gradle/maven-central-mirror.gradle';
+  const gradleJobs = workflows.flatMap((w) =>
+    jobsOf(w)
+      .filter(([, j]) =>
+        (j.steps ?? []).some((s) => /gradlew|native:android:build/.test(s.run ?? '')),
+      )
+      .map(([name, j]) => ({ where: `${w.name}/${name}`, steps: j.steps ?? [] })),
+  );
+  it('installs the mirror init script before every Gradle build', () => {
+    expect(gradleJobs.length).toBeGreaterThan(0);
+    for (const { where, steps } of gradleJobs) {
+      const build = steps.findIndex((s) => /gradlew|native:android:build/.test(s.run ?? ''));
+      const mirror = steps.findIndex(
+        (s) => (s.run ?? '').includes(MIRROR) && (s.run ?? '').includes('~/.gradle/init.d/'),
+      );
+      expect(mirror, where).toBeGreaterThanOrEqual(0);
+      expect(mirror, where).toBeLessThan(build);
+    }
+  });
+  it('puts the mirror first for project and plugin repositories and keeps Android artifacts on google()', () => {
+    const init = text(join(ROOT, MIRROR));
+    expect(init).toContain("'https://maven-central.storage-download.googleapis.com/maven2/'");
+    expect(init).toMatch(
+      /allprojects\s*\{\s*addMirror\(buildscript\.repositories\)\s*addMirror\(repositories\)/,
+    );
+    expect(init).toContain("excludeGroupByRegex 'androidx\\\\..*'");
+  });
+});
+
+describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', () => {
+  const ci = workflows.find((w) => w.name === 'ci.yml');
+  const job = (ci?.doc.jobs as Record<string, StepJob>)['run-android'] ?? {};
+  const steps = job.steps ?? [];
+  const emulator = steps.filter((s) => (s.uses ?? '').startsWith('reactivecircus/'));
+  const at = (pred: (s: Step) => boolean) => steps.findIndex(pred);
+  it('keeps the emulator settings in one place', () => {
+    for (const k of ['EMU_API', 'EMU_TARGET', 'EMU_ARCH', 'EMU_DISK', 'EMU_SNAPSHOT_VERSION'])
+      expect(job.env, k).toHaveProperty(k);
+    for (const s of emulator) {
+      expect(s.with?.['api-level']).toBe('${{ env.EMU_API }}');
+      expect(s.with?.target).toBe('${{ env.EMU_TARGET }}');
+      expect(s.with?.arch).toBe('${{ env.EMU_ARCH }}');
+    }
+    // Only the step that makes the emulator sets its hardware; setting it again in the smoke step
+    // appends to config.ini and the emulator refuses the snapshot ("different AVD configuration").
+    const [snap, smoke] = emulator as [Step, Step];
+    expect(snap.with?.['disk-size']).toBe('${{ env.EMU_DISK }}');
+    expect(smoke.with?.['disk-size']).toBe('');
+    expect(smoke.with?.cores).toBe('');
+  });
+  it('caches the system image and the virtual device before the emulator starts', () => {
+    const sys = at((s) => isCache(s, 'system-images'));
+    const avd = at((s) => isCache(s, '~/.android/avd/*'));
+    const first = at((s) => (s.uses ?? '').startsWith('reactivecircus/'));
+    expect(sys).toBeGreaterThanOrEqual(0);
+    expect(avd).toBeGreaterThanOrEqual(0);
+    expect(Math.max(sys, avd)).toBeLessThan(first);
+    expect(String(steps[sys]?.with?.path)).toContain('${{ env.ANDROID_SDK }}/system-images/');
+    expect(String(steps[sys]?.with?.key)).toMatch(/^sysimg-\$\{\{ runner\.os \}\}-/);
+    expect(String(steps[avd]?.with?.path)).toContain('~/.android/adb*');
+    expect(String(steps[avd]?.with?.key)).toMatch(
+      /^avd-\$\{\{ runner\.os \}\}-.*\$\{\{ env\.EMU_DISK \}\}-s\$\{\{ env\.EMU_SNAPSHOT_VERSION \}\}-\$\{\{ env\.RUNNER_IMAGE \}\}$/,
+    );
+    const envStep = at((s) => /ANDROID_SDK=\$ANDROID_HOME/.test(s.run ?? ''));
+    expect(envStep).toBeGreaterThanOrEqual(0);
+    expect(envStep).toBeLessThan(sys);
+  });
+  it('makes the snapshot only on a miss, and never saves over it in the smoke test', () => {
+    const avdId = steps.find((s) => isCache(s, '~/.android/avd/*'))?.id;
+    expect(avdId).toBeTruthy();
+    expect(emulator).toHaveLength(2);
+    const [snap, smoke] = emulator as [Step, Step];
+    expect(snap.if).toBe(`steps.${avdId}.outputs.cache-hit != 'true'`);
+    expect(String(snap.with?.['emulator-options'])).not.toContain('-no-snapshot');
+    expect(String(smoke.with?.['emulator-options'])).toContain('-no-snapshot-save');
+    expect(String(smoke.with?.['emulator-options'])).not.toMatch(/-no-snapshot(\s|$)/);
+    for (const s of emulator) {
+      expect(s.with?.['force-avd-creation']).toBe(false);
+      expect(s['timeout-minutes']).toBeGreaterThan(0);
+    }
+    expect(String(smoke.with?.script)).toContain('android-smoke.mjs');
+  });
+});
+
+describe('cache-cleanup.yml (spec 032 FR-011, FR-012)', () => {
+  const w = workflows.find((x) => x.name === 'cache-cleanup.yml');
+  it('runs when a pull request closes, daily and by hand', () => {
+    expect(w?.doc.on).toMatchObject({
+      pull_request: { types: ['closed'] },
+      schedule: [{ cron: expect.any(String) }],
+      workflow_dispatch: null,
+    });
+    expect((w?.doc.on.schedule as unknown[]).length).toBe(1);
+  });
+  it('can manage caches and nothing else, and runs the default branch code', () => {
+    expect(w?.doc.permissions).toEqual({ contents: 'read' });
+    const jobs = jobsOf(w as (typeof workflows)[number]);
+    expect(jobs).toHaveLength(1);
+    const [, job] = jobs[0] as [string, StepJob];
+    expect(job.permissions).toEqual({ contents: 'read', actions: 'write' });
+    const checkout = (job.steps ?? []).find((s) => (s.uses ?? '').startsWith('actions/checkout@'));
+    expect(checkout?.with?.ref).toBe('${{ github.event.repository.default_branch }}');
+    const run = (job.steps ?? []).map((s) => s.run ?? '').join('\n');
+    expect(run).toContain('pnpm gate cache-budget --max-gb 7');
+    expect(run).toContain('--closed-pr');
   });
 });
