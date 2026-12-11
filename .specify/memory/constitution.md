@@ -44,6 +44,7 @@ Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same p
 - Client: one Ionic (React) app with Capacitor for web, iOS and Android; a thin hand-written Electron shell for desktop.
 - Backend: Python workers in Docker on Render, writing to Supabase Postgres with row-level security.
 - Hosting: Vercel (separate dev and prod projects), Render and Supabase deployed from subfolders; infrastructure defined as code where the service allows.
+- No preview deployments: only merges to `main` deploy the dev web app, and pull requests are checked by CI alone. Agents never start a Vercel deployment by hand. Once prod exists, dev is where changes are previewed before a release.
 - Python 3.11 or newer.
 
 ## Development Workflow
@@ -61,4 +62,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-10
+**Version**: 3.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-11

@@ -27,26 +27,26 @@ None.
 
 **Independent Test**: `pnpm gate deploy-config` passes; the tests fail each broken record.
 
-- [ ] T002 [US1] Write failing tests for the dev record rules (missing file, previews on, production branch not `main`, root directory not `apps/client`, no Git repository, note without previews) per data-model.md `vercel-dev.project.json` fields `rootDirectory`, `gitRepository`, `productionBranch`, `previewDeploymentsDisabled`, `note`, in tooling/tests/deploy/deploy-config.test.ts
-- [ ] T003 [US1] Add `deploy/vercel-dev.project.json` with the fields in data-model.md (`name`, `rootDirectory`, `gitRepository`, `productionBranch`, `previewDeploymentsDisabled`, `note`)
-- [ ] T004 [US1] Extend `checkVercel` (or add `checkVercelDev`) in tooling/src/deploy/deploy-config.ts to read `deploy/vercel-dev.project.json` and enforce the data-model.md rules, with failure messages naming each rule; keep the existing `apps/client/vercel.json` rule
-- [ ] T005 [P] [US1] Update the note in deploy/vercel-prod.project.json to point to deploy/vercel-dev.project.json for how previews are off (FR-004)
+- [x] T002 [US1] Write failing tests for the dev record rules (missing file, previews on, production branch not `main`, root directory not `apps/client`, no Git repository, note without previews) per data-model.md `vercel-dev.project.json` fields `rootDirectory`, `gitRepository`, `productionBranch`, `previewDeploymentsDisabled`, `note`, in tooling/tests/deploy/deploy-config.test.ts
+- [x] T003 [US1] Add `deploy/vercel-dev.project.json` with the fields in data-model.md (`name`, `rootDirectory`, `gitRepository`, `productionBranch`, `previewDeploymentsDisabled`, `note`)
+- [x] T004 [US1] Extend `checkVercel` (or add `checkVercelDev`) in tooling/src/deploy/deploy-config.ts to read `deploy/vercel-dev.project.json` and enforce the data-model.md rules, with failure messages naming each rule; keep the existing `apps/client/vercel.json` rule
+- [x] T005 [P] [US1] Update the note in deploy/vercel-prod.project.json to point to deploy/vercel-dev.project.json for how previews are off (FR-004)
 
 ## Phase 4: User Story 2 - Pull requests merge without a Vercel check (P1)
 
 **Independent Test**: the setup guide lists "CI summary" as the only required check.
 
-- [ ] T006 [US2] Add a "Required checks on main" and "Vercel dev project settings" section to docs/setup/manual-setup.md: CI summary only, Vercel removed Dec 11 and why, how to check previews are off, and how to check and clear the temporary Ignored Build Step (outside the generated table)
+- [x] T006 [US2] Add a "Required checks on main" and "Vercel dev project settings" section to docs/setup/manual-setup.md: CI summary only, Vercel removed Dec 11 and why, how to check previews are off, and how to check and clear the temporary Ignored Build Step (outside the generated table)
 
 ## Phase 5: User Story 3 - Agents are told not to wait for or start deployments (P2)
 
-- [ ] T007 [P] [US3] Amend the hosting line in .specify/memory/constitution.md (dev deploys only from `main`, no preview deployments, agents never start Vercel deployments by hand), raise the version (minor) and amendment date
-- [ ] T008 [P] [US3] Add the rule to CLAUDE.md: CI summary is the only required check, branch pushes do not deploy, never start a Vercel deployment by hand through any tool
-- [ ] T009 [US3] Search outside specs/ for text telling agents to wait for, trigger or open a Vercel preview and fix any found (FR-008)
+- [x] T007 [P] [US3] Amend the hosting line in .specify/memory/constitution.md (dev deploys only from `main`, no preview deployments, agents never start Vercel deployments by hand), raise the version (minor) and amendment date
+- [x] T008 [P] [US3] Add the rule to CLAUDE.md: CI summary is the only required check, branch pushes do not deploy, never start a Vercel deployment by hand through any tool
+- [x] T009 [US3] Search outside specs/ for text telling agents to wait for, trigger or open a Vercel preview and fix any found (FR-008)
 
 ## Phase 6: Polish
 
-- [ ] T010 Run `pnpm gate deploy-config`, the tooling tests with coverage and `pnpm gate spec-check`; fix failures
+- [x] T010 Run `pnpm gate deploy-config`, the tooling tests with coverage and `pnpm gate spec-check`; fix failures
 - [ ] T011 Run /speckit-converge until converged, then tick tasks, set the README status, and push once; watch CI until CI summary passes
 
 ## Dependencies

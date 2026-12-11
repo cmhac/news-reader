@@ -135,6 +135,25 @@ export function checkVercel(clientJson: string, prodJson: string | null): string
   return problems;
 }
 
+/** Spec 046: the Git-connected dev project builds only main; previews are off. */
+export function checkVercelDev(devJson: string | null): string[] {
+  const file = 'deploy/vercel-dev.project.json';
+  if (devJson === null) return [`${file} is missing`];
+  const dev = asObject(JSON.parse(devJson));
+  const problems: string[] = [];
+  if (dev.previewDeploymentsDisabled !== true)
+    problems.push(`${file}: previewDeploymentsDisabled must be true (no preview deployments)`);
+  if (dev.productionBranch !== 'main')
+    problems.push(`${file}: productionBranch must be main (only main deploys dev)`);
+  if (dev.rootDirectory !== 'apps/client')
+    problems.push(`${file}: rootDirectory must be apps/client`);
+  if (typeof dev.gitRepository !== 'string' || dev.gitRepository === '')
+    problems.push(`${file}: gitRepository must name the connected repository`);
+  if (!/preview deployments are off/i.test(String(dev.note)))
+    problems.push(`${file}: note must say preview deployments are off`);
+  return problems;
+}
+
 /* ---------- workflows ---------- */
 
 /** Third-party actions need an exact version or commit; this repo's own composite actions are pinned by the commit itself. */
@@ -289,6 +308,7 @@ export function checkAll(root = '.'): string[] {
       read(root, 'apps/client/vercel.json') ?? '{}',
       read(root, 'deploy/vercel-prod.project.json'),
     ),
+    ...checkVercelDev(read(root, 'deploy/vercel-dev.project.json')),
   );
   for (const [file, check] of [
     ['deploy-dev.yml', checkDevWorkflow],

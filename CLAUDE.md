@@ -69,6 +69,7 @@ These are rules for you. Nothing here stops you except the Claude Code hooks (wh
 - Watch your pull request's checks until they finish and fix failures before saying the work is done.
 - Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor.
 - Never put secrets in the repo, in logs, in fixtures or in pull request text.
+- Never start a Vercel deployment by hand (Vercel connector, CLI or API), not to satisfy a check and not to preview a branch (spec 046). The repository has no preview deployments: branch pushes never deploy, only merges to `main` deploy dev, and "CI summary" is the only required check on `main`. Settings and the Dec 11 history are in `docs/setup/manual-setup.md`.
 - For frontend changes, follow the Visual QA section below.
 
 ## Visual QA
