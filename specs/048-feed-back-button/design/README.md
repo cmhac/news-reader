@@ -7,4 +7,4 @@ Outlet logos in the mockups are sketches standing in for each outlet's Bluesky p
 
 | Board | Image | What it shows | Open questions |
 | --- | --- | --- | --- |
-| Back button (light, dark, e-ink) | `png/Back-*.png` | Phone feed filtered to one outlet with the ink left chevron left of its name; the same with keyboard focus (3 px ink ring); the full feed after going back (no chevron); desktop feed filtered to one outlet | |
+| Back button (light, dark, e-ink) | `png/Back-*.png` | Phone feed filtered to one outlet whose name wraps (chevron centered between the lines) and to a one-line newsletter; the same with keyboard focus (3 px ink ring); the full feed after going back (no chevron); desktop feed filtered to one outlet. The menu button always reads "Sources" (Chris, Dec 11) | |

@@ -6,7 +6,7 @@
 
 ## Summary
 
-While the feed is filtered to one source, the feed header shows an icon-only ink left chevron immediately left of the title (the source's name). Activating it calls the feed's existing `choose({ kind: 'all' })`, which closes the source menu and navigates to `/feed` (a normal history push, per the clarification), exactly like picking "All sources". The unfiltered feed renders no chevron. The chevron reuses the `ChevronLeft` icon from `@news-reader/ui` (now exported from the package index), with the newsletter frame's icon-button treatment: 44 px target, ink color, 3 px ink focus ring (4 px in e-ink through the token).
+While the feed is filtered to one source, the feed header shows an icon-only ink left chevron immediately left of the title (the source's name), centered vertically on the whole title even when it wraps. Activating it calls the feed's existing `choose({ kind: 'all' })`, which closes the source menu and navigates to `/feed` (a normal history push, per the clarification), exactly like picking "All sources". The unfiltered feed renders no chevron. The source menu button's label becomes a constant "Sources ▾" (FR-008), and existing tests that named the old labels are updated. The chevron reuses the `ChevronLeft` icon from `@news-reader/ui` (now exported from the package index), with the newsletter frame's icon-button treatment: 44 px target, ink color, 3 px ink focus ring (4 px in e-ink through the token).
 
 ## Technical Context
 

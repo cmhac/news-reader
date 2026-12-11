@@ -96,7 +96,7 @@ test('Sources lists newsletters first; the filter list matches, with logos', asy
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto('/feed');
-  await page.getByRole('button', { name: 'All sources ▾' }).click();
+  await page.getByRole('button', { name: 'Sources ▾' }).click();
   const options = page.getByRole('option');
   await expect(options.nth(1).locator(".nr-logo[data-kind='newsletter']")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

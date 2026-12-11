@@ -1,0 +1,18 @@
+{
+  "hash": "b48da1ee21d371c017c69ebd33cdf36b189780e003d6b30725d7b1ceeab8063a",
+  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: on a single-source feed an ink left chevron (44x44 target, aria-label 'Back to all sources') sits immediately left of the source name, vertically centered on the whole title, also between the lines of a wrapped name (Chris, Dec 11); none on the full feed; the menu button always reads 'Sources ▾' on one line; 3 px ink focus ring (4 px e-ink); no accent colour; nothing clipped, overlapping or off screen at 320, 390/412 and 1280 px.",
+    "Reviewed /feed, /feed?source=demo-outlet-2 (two-line name on phones) and /feed?sender=demo-sender-1 in light, dark and e-ink at desktop 1280x720 and Pixel 7 (412 wide), plus the keyboard-focused chevron, against specs/048-feed-back-button/design/png (Back-*). Accessibility names checked through Playwright and the unit tests.",
+    "Fixed: beside the two-line 'Los Angeles Times' title the source menu button wrapped to two lines ('Source' over '▾') on phones and in the desktop feed column. The menu button now keeps one line (flex-shrink 0, nowrap); regression test 'the source menu keeps one line beside a two-line name at the device width' in apps/client/tests/ui/feed-back-button.spec.ts fails without the fix.",
+    "Changed after Chris's review of the first build: the chevron was centered on the title's first line; it is now centered on the whole title. Added a small gap (space-1) between the chevron's box and the title so the focus ring does not touch the text.",
+    "Snug: pass, no errors; the warning list is identical to main's (aspect-ratio crops, sample-screen spacing, sign-in duplicate headings), none from this change. Snug's routes have no filtered feed, so the filtered header's layout is measured by apps/client/tests/ui/feed-back-button.spec.ts at 320, 390 and 1280 px in both projects.",
+    "axe: no violations on the filtered feed header in light, dark and e-ink; full Playwright UI and e2e suites pass after updating tests that named the old 'All sources ▾' / 'Source ▾' labels, and scoping the e2e navigation test's 'Sources' tab lookup to the navigation landmark.",
+    "Could not verify: the native Android and iOS shells (same bundle, no shell-specific code changed)."
+  ]
+}

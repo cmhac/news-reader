@@ -159,6 +159,39 @@ body,
   gap: var(--nr-space-3);
 }
 
+/* Spec 048: the back button sits left of a single source's name, centered on the whole title. */
+.nr-feed__titlegroup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.nr-feed__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  margin-inline-start: calc(var(--nr-space-2) * -1);
+  margin-inline-end: var(--nr-space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  cursor: pointer;
+}
+
+.nr-feed__row > .nr-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nr-feed__back:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-focus-width) * -1);
+}
+
 .nr-feed__title {
   margin: 0;
   min-width: 0;
