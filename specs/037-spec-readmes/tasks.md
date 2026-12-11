@@ -56,7 +56,7 @@ description: "Task list for spec 037: plain-English README in every spec folder"
 - [X] T012 [P] [US1] Backfill READMEs for specs/009 to specs/017 (`specs/009-*` to `specs/017-*`), noting work removed or replaced by 018
 - [X] T013 [P] [US1] Backfill READMEs for specs/018 to specs/025 (`specs/018-*` to `specs/025-*`)
 - [X] T014 [P] [US1] Backfill READMEs for specs/026 to specs/033 (`specs/026-*` to `specs/033-*`), noting 029 replaced by 033
-- [ ] T015 [US1] Merge `main` into the branch and backfill any new spec folder (034 and later) found there
+- [X] T015 [US1] Merge `main` into the branch and backfill any new spec folder (034 and later) found there
 
 ## Phase 6: User Story 3 - READMEs stay current (P2)
 
@@ -69,7 +69,7 @@ description: "Task list for spec 037: plain-English README in every spec folder"
 ## Phase 7: Polish
 
 - [X] T017 [P] Document the README rule in `CLAUDE.md` (Spec Kit section and spec-check description) and `tooling/README.md` (spec-check row)
-- [ ] T018 Run `pnpm gate spec-check`, `pnpm gate selftest`, `pnpm check:tooling` (coverage floor and changed lines) and fix failures
+- [X] T018 Run `pnpm gate spec-check`, `pnpm gate selftest`, `pnpm check:tooling` (coverage floor and changed lines) and fix failures
 - [ ] T019 Update the PR description (skills run), push, watch CI until CI summary passes, comment on issue #67
 
 ## Dependencies
@@ -87,3 +87,7 @@ description: "Task list for spec 037: plain-English README in every spec folder"
 ## Implementation strategy
 
 MVP is US2 plus US4 (new specs get a README and the check enforces it); then the backfill (US1) makes the check's promise true for every existing folder; US3 comes free with the hooks.
+
+## Phase 8: Convergence
+
+- [X] T020 Trim `specs/037-spec-readmes/README.md` to under 300 words per SC-002 (partial)
