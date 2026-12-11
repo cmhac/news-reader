@@ -74,8 +74,8 @@ packages/contracts/schemas/source-account.schema.json   # + avatar_url
 packages/contracts/schemas/feed-entry.schema.json       # + source_avatar_url
 packages/contracts/{VERSION,fixtures/,src/generated/}    # bump, fixtures, regenerated
 packages/contracts-py/src/news_reader_contracts/generated/  # regenerated
-supabase/migrations/20261211190000_feed_item_colors.sql  # column, source_logos(), feed_items, feed_unread_counts
-supabase/tests/database/19_feed_item_colors.test.sql
+supabase/migrations/20261211210000_feed_item_colors.sql  # column, source_logos(), feed_items, feed_unread_counts
+supabase/tests/database/20_feed_item_colors.test.sql
 services/news/bluesky/src/news_reader_news_bluesky/
 ├── ingest.py            # avatar from own posts' author view
 └── store.py             # account_read writes avatar_url when known
