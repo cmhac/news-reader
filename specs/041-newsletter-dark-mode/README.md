@@ -20,7 +20,7 @@ It changes how newsletters are prepared for the reading view built in [025-newsl
 
 ## Status
 
-Approved, being built (Dec 11, 2026).
+Built and checked (Dec 11, 2026); waiting for review and merge (pull request 76).
 
 ## Links
 
