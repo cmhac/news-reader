@@ -4,11 +4,19 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 11, 2026)
 
 **UI impact**: none
 
 **Input**: User description: "I want to tweak and customize the spec kit instructions a bit so there is a new file created when speckit-specify is run. I want it to create a file called README.md in each spec folder with a plain-english description written for an audience that is new to the codebase and has no idea what is going on. someone should be able to open each readme and quickly get a sense of what the spec does." (Chris, Dec 11, 2026), and "yes when we fix issue 67 it should backfill readmes" (Chris, Dec 11, 2026). Tracking issue: cmhac/news-reader#67.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which spec folders must have a README for the spec check to pass? → A: Only the spec folders the branch changes, same as the check's other rules (coordinator, Dec 11).
+- Q: How strict should the README check be? → A: The file exists, is not empty, has no unfilled template placeholders, and has the guide's fixed headings (summary, problem, what changes, where it fits, status, links) (coordinator, Dec 11).
+- Q: Who is the README written for? → A: A technically curious newcomer who doesn't know this project; naming tools such as GitHub or Gmail is fine, project jargon is not (coordinator, Dec 11).
 
 ## Background
 
@@ -74,7 +82,7 @@ If a pull request adds or changes a spec folder that has no README, the existing
 **Acceptance Scenarios**:
 
 1. **Given** a branch that changes `specs/NNN-slug/` and that folder has no `README.md`, **When** the spec check runs (pre-commit, or CI), **Then** it fails, names the folder, and points to the README guide.
-2. **Given** a README that is empty or still contains unfilled template placeholders, **When** the spec check runs, **Then** it fails the same way.
+2. **Given** a README that is empty, still contains unfilled template placeholders, or is missing one of the guide's fixed headings, **When** the spec check runs, **Then** it fails the same way.
 
 ---
 
@@ -98,7 +106,7 @@ If a pull request adds or changes a spec folder that has no README, the existing
 - **FR-005**: Steps that can change a feature's scope after the first draft (clarification, planning) MUST prompt the agent to review the README and update it when it no longer matches.
 - **FR-006**: This feature MUST write a README for every spec folder on `main` when it merges: 001 to 033, plus any folder added by other features before this one merges, plus its own (037).
 - **FR-007**: Backfilled READMEs MUST be accurate to what actually shipped, drawing on each folder's spec, plan and later folders that changed it, and MUST say when a feature was replaced or superseded and by which folder.
-- **FR-008**: The spec check MUST fail when a spec folder changed on the branch has no root `README.md`, or when the README is empty or still holds template placeholders, and its failure message MUST name the folder and point to the README guide, in the same style as the check's existing failures.
+- **FR-008**: The spec check MUST fail when a spec folder changed on the branch has no root `README.md`, or when the README is empty, still holds template placeholders, or is missing any of the guide's fixed headings (summary, problem, what changes, where it fits, status, links); folders the branch does not change are not checked; and its failure message MUST name the folder and point to the README guide, in the same style as the check's existing failures.
 - **FR-009**: The broken-change self-test MUST include a case proving the spec check rejects a spec folder without a README.
 - **FR-010**: The agent instructions (`CLAUDE.md`) and the tooling documentation MUST mention the README and where its guide lives.
 - **FR-011**: Existing mockup indexes (`specs/NNN/design/README.md`) MUST NOT be changed or moved by this feature.
@@ -120,8 +128,8 @@ If a pull request adds or changes a spec folder that has no README, the existing
 
 ## Assumptions
 
-- "Plain English" targets a technically curious reader who doesn't know this project, not a non-technical general audience; naming a tool such as GitHub or Gmail is fine.
+- "Plain English" targets a technically curious reader who doesn't know this project, not a non-technical general audience; naming a tool such as GitHub or Gmail is fine (confirmed in clarification).
 - Backfilled READMEs are written by the agent from each folder's existing files and the repo's history; Chris reviews them in the pull request rather than approving each one separately.
-- The spec check enforces the README only for spec folders changed on a branch (as it already does for other spec rules), so unrelated pull requests are not blocked; after the backfill every folder on `main` already has one.
+- The spec check enforces the README only for spec folders changed on a branch (confirmed in clarification), so unrelated pull requests are not blocked; after the backfill every folder on `main` already has one.
 - Status in a README is a short phrase (for example "Shipped Dec 10, 2026" or "Replaced by 033") and is updated when a later feature changes it only if that later feature touches the folder; it is not kept current automatically.
 - The spec tooling (Spec Kit 1.4.8) supports project template overrides and extension hooks after the spec-writing step; the plan confirms the exact mechanism.
