@@ -8,7 +8,8 @@ import httpx
 import pytest
 from gmail_fakes import NOW, OWNER, make_worker_settings
 from news_reader_contracts.generated.raw_item_schema import RawItem
-from news_reader_gmail_newsletters.store import GmailStorage, SyncChange
+from news_reader_gmail_newsletters.featured import Picture
+from news_reader_gmail_newsletters.store import GmailStorage, StoredImage, SyncChange
 from news_reader_worker_core import ItemContext, StorageError, to_item
 
 SENDER_ROW = {
@@ -170,8 +171,11 @@ async def test_insert_item_returns_id_or_none_on_duplicate() -> None:
     assert await storage(dup).insert_newsletter_item(make_item()) is None
 
 
+IMAGE_ROW = ("POST", "/rest/v1/newsletter_images")
+
+
 async def test_body_and_image() -> None:
-    rec = Recorder()
+    rec = Recorder({IMAGE_ROW: httpx.Response(201, json=[{"id": "img-1"}])})
     s = storage(rec)
     await s.insert_body("i1", OWNER, "<p>é</p>")
     assert rec.last_json() == {
@@ -180,8 +184,10 @@ async def test_body_and_image() -> None:
         "html": "<p>é</p>",
         "size_bytes": 9,
     }
-    await s.store_image("i1", OWNER, 2, b"png", "image/png", "logo")
+    stored = await s.store_image("i1", OWNER, 2, b"png", "image/png", "logo")
+    assert stored == StoredImage("img-1", "logo", None, None)
     upload, row = rec.requests[-2], rec.requests[-1]
+    assert row.headers["Prefer"] == "return=representation"
     assert upload.url.path == f"/storage/v1/object/newsletter-images/{OWNER}/i1/2"
     assert upload.headers["Content-Type"] == "image/png" and upload.content == b"png"
     assert json.loads(row.content) == {
@@ -213,6 +219,107 @@ async def test_image_upload_failures_do_not_leak() -> None:
     with pytest.raises(StorageError) as raised:
         await s.store_image("i1", OWNER, 1, b"x", "image/png", None)
     assert "service-secret-value" not in str(raised.value)
+
+
+async def test_image_size_is_sent_when_known() -> None:
+    rec = Recorder({IMAGE_ROW: httpx.Response(201, json=[{"id": "img-2"}])})
+    stored = await storage(rec).store_image(
+        "i1", OWNER, 1, b"x", "image/png", None, size=(640, 320)
+    )
+    assert stored == StoredImage("img-2", None, 640, 320)
+    body = rec.last_json()
+    assert body["width"] == 640 and body["height"] == 320
+
+
+async def test_sender_carries_always_load_flag() -> None:
+    rows = [SENDER_ROW, {**SENDER_ROW, "id": "s2", "always_load_remote_images": True}]
+    rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=rows)})
+    senders = await storage(rec).list_senders(OWNER)
+    assert [s.always_load_remote_images for s in senders] == [False, True]
+
+
+# --- spec 044: featured pictures -------------------------------------------------------------
+
+
+async def test_save_featured_writes_rows_and_marks_checked() -> None:
+    rec = Recorder()
+    chosen = [
+        Picture("https://a.example/1.jpg", None, 600, 300),
+        Picture(None, "img-1", 600, 300),
+    ]
+    await storage(rec).save_featured("i1", OWNER, chosen, NOW)
+    insert, mark = rec.requests
+    assert insert.method == "POST" and insert.url.path == "/rest/v1/newsletter_featured_images"
+    assert json.loads(insert.content) == [
+        {
+            "item_id": "i1",
+            "owner_id": OWNER,
+            "position": 1,
+            "url": "https://a.example/1.jpg",
+            "image_id": None,
+            "width": 600,
+            "height": 300,
+        },
+        {
+            "item_id": "i1",
+            "owner_id": OWNER,
+            "position": 2,
+            "url": None,
+            "image_id": "img-1",
+            "width": 600,
+            "height": 300,
+        },
+    ]
+    assert mark.method == "PATCH" and mark.url.path == "/rest/v1/newsletter_bodies"
+    assert mark.url.params["item_id"] == "eq.i1"
+    assert json.loads(mark.content) == {"featured_checked_at": NOW.astimezone(UTC).isoformat()}
+
+
+async def test_save_featured_without_pictures_only_marks_checked() -> None:
+    rec = Recorder()
+    await storage(rec).save_featured("i1", OWNER, [], NOW)
+    assert [r.method for r in rec.requests] == ["PATCH"]
+
+
+async def test_featured_backlog_and_stored_images() -> None:
+    rec = Recorder(
+        {
+            ("POST", "/rest/v1/rpc/featured_image_backlog"): httpx.Response(
+                200, json=[{"item_id": "i2", "html": "<p>b</p>"}, {"item_id": "i1", "html": "a"}]
+            ),
+            ("GET", "/rest/v1/newsletter_images"): httpx.Response(
+                200,
+                json=[
+                    {"id": "m1", "item_id": "i1", "content_id": "c1", "width": 600, "height": 300},
+                    {
+                        "id": "m2",
+                        "item_id": "i1",
+                        "content_id": None,
+                        "width": None,
+                        "height": None,
+                    },
+                ],
+            ),
+        }
+    )
+    s = storage(rec)
+    since = datetime(2026, 11, 11, tzinfo=UTC)
+    assert await s.featured_backlog(OWNER, since, 20) == [("i2", "<p>b</p>"), ("i1", "a")]
+    assert rec.last_json() == {"p_owner": OWNER, "p_since": since.isoformat(), "p_limit": 20}
+    found = await s.stored_images(["i1", "i2"])
+    assert found == {
+        "i1": [StoredImage("m1", "c1", 600, 300), StoredImage("m2", None, None, None)],
+        "i2": [],
+    }
+    assert rec.requests[-1].url.params["item_id"] == "in.(i1,i2)"
+    before = len(rec.requests)
+    assert await s.stored_images([]) == {}
+    assert len(rec.requests) == before
+
+
+async def test_empty_backlog_reply() -> None:
+    rec = Recorder({("POST", "/rest/v1/rpc/featured_image_backlog"): httpx.Response(200)})
+    assert await storage(rec).featured_backlog(OWNER, NOW, 20) == []
 
 
 # --- spec 040: the Gmail sync queue ---------------------------------------------------------

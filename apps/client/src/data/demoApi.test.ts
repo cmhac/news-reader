@@ -133,3 +133,20 @@ describe('demo senders', () => {
     expect(await api.waitingCount()).toBe(12);
   });
 });
+
+describe('demo featured pictures (spec 044)', () => {
+  it('shows Money Stuff pictures only while its sender always loads images', async () => {
+    const feed = demoFeedApi(new Date(2026, 11, 10, 15, 0));
+    const senders = demoNewsletterApi(new Date(2026, 11, 10, 15, 0), feed);
+    const money = { kind: 'sender', id: DEMO_SENDERS[1].id } as const;
+    const counts = async () =>
+      (await feed.page(money)).entries.map((e) => e.featured_images?.length ?? 0);
+    expect(await counts()).toEqual([1, 2, 3, 0]);
+    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, false);
+    expect(await counts()).toEqual([0, 0, 0, 0]);
+    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, true);
+    expect(await counts()).toEqual([1, 2, 3, 0]);
+    const platformer = await feed.page({ kind: 'sender', id: DEMO_SENDERS[0].id });
+    expect(platformer.entries.every((e) => e.featured_images === null)).toBe(true);
+  });
+});

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
 import { SourceLogo, type SourceLogoKind } from '../SourceLogo/SourceLogo';
 import '../shared.css';
@@ -20,7 +20,9 @@ export interface FeedItemModel {
   dek?: string;
   /** Articles only. With no src the picture area is drawn as a placeholder. */
   image?: { src?: string; alt: string };
-  /** Articles only: a large lead card or a compact row with a thumbnail. */
+  /** Newsletters only (spec 044): the featured picture, or a collage of up to 3 tied pictures. */
+  images?: { src: string; alt: string }[];
+  /** Articles and newsletters with a picture: a large lead card or a compact row with a thumbnail. */
   variant?: 'lead' | 'compact';
   /** Bluesky only: the link card under the post. */
   link?: { host: string; title: string };
@@ -56,6 +58,49 @@ function Picture({
   );
 }
 
+/** Smaller than this when loaded, a featured picture is dropped (spec 044 FR-004). */
+const MIN_WIDTH = 300;
+const MIN_HEIGHT = 150;
+
+/**
+ * A newsletter's featured picture or collage. A picture that fails or loads too small is dropped;
+ * with none left the picture area goes away.
+ */
+function Featured({
+  images,
+  className,
+}: {
+  images: { src: string; alt: string }[];
+  className: string;
+}) {
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
+  const shown = images.filter((image) => !gone.has(image.src)).slice(0, 3);
+  if (!shown.length) return null;
+  const drop = (src: string) => setGone((old) => new Set(old).add(src));
+  const picture = (image: { src: string; alt: string }, name: string) => (
+    <img
+      key={image.src}
+      className={name}
+      src={image.src}
+      alt=""
+      referrerPolicy="no-referrer"
+      loading="lazy"
+      decoding="async"
+      onError={() => drop(image.src)}
+      onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
+        const { naturalWidth, naturalHeight } = event.currentTarget;
+        if (naturalWidth < MIN_WIDTH || naturalHeight < MIN_HEIGHT) drop(image.src);
+      }}
+    />
+  );
+  if (shown.length === 1) return picture(shown[0]!, className);
+  return (
+    <span className={`${className} nr-feed-item__collage`} data-count={shown.length}>
+      {shown.map((image) => picture(image, 'nr-feed-item__cell'))}
+    </span>
+  );
+}
+
 function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
   if (kind === 'newsletter') return { source: `Letter · ${source}` };
   if (kind === 'bluesky') return { source: handle ? `Bluesky · ${handle}` : 'Bluesky' };
@@ -63,8 +108,9 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
 }
 
 export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
-  const { kind, read, time, headline, dek, image, link, logo } = item;
-  const lead = kind === 'article' && item.variant === 'lead';
+  const { kind, read, time, headline, dek, image, images, link, logo } = item;
+  const pictures = kind === 'newsletter' && images?.length ? images : undefined;
+  const lead = item.variant === 'lead' && (kind === 'article' || pictures !== undefined);
   const thumb = kind === 'article' && !lead && image;
   const label = labelFor(item);
   return (
@@ -97,6 +143,9 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
         }
       >
         {lead && image ? <Picture image={image} className="nr-feed-item__lead-image" /> : null}
+        {lead && pictures ? (
+          <Featured images={pictures} className="nr-feed-item__lead-image" />
+        ) : null}
         <span className="nr-feed-item__body">
           {read ? null : <span className="nr-sr-only">Unread</span>}
           <span className="nr-feed-item__time">{time}</span>
@@ -119,6 +168,9 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
               {headline}
             </span>
             {thumb ? <Picture image={image} className="nr-feed-item__thumb" /> : null}
+            {pictures && !lead ? (
+              <Featured images={pictures} className="nr-feed-item__thumb" />
+            ) : null}
           </span>
           {dek ? <span className="nr-feed-item__dek">{dek}</span> : null}
           {link ? (

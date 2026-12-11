@@ -195,7 +195,7 @@ async def test_rate_limit_stop_logs_google_detail_and_keeps_counts(
     messages = [r.getMessage() for r in caplog.records]
     assert (
         "reader 11111111: google_unavailable seen=3 stored=3 pending=0 skipped=0 skipped_errors=0"
-        " units=0 waited=0s" in messages
+        " featured=0/0 units=0 waited=0s" in messages
     )
     assert (
         "reader 11111111 stopped: gmail message 403 userRateLimitExceeded: Quota exceeded"
@@ -340,3 +340,23 @@ async def test_running_out_of_quota_time_during_the_push_keeps_the_rows() -> Non
     assert outcome.status == "ok"
     assert outcome.sync.stopped == "out of time"
     assert len(store.changes) == 1
+
+
+async def test_a_given_measurer_is_used_and_left_open() -> None:
+    store, mails, google = world(OWNER)
+    store.approve(OWNER, "daily@news.substack.com", always_load=True)
+    mails["token-for-1111"].add(make_raw("m-pic", html='<img src="https://cdn.example/a.jpg">'))
+    seen: list[list[str]] = []
+
+    class Measurer:
+        async def measure(self, urls):  # type: ignore[no-untyped-def]
+            seen.append(list(urls))
+            return {url: (600, 300) for url in urls}
+
+    result = await run_pass(
+        make_settings(), store, google, lambda token: mails[token], now=lambda: NOW,
+        measurer=Measurer(),
+    )  # fmt: skip
+    assert result.exit_code == 0
+    assert ["https://cdn.example/a.jpg"] in seen
+    assert result.outcomes[0].stats.featured >= 1
