@@ -29,15 +29,17 @@ describe('sample screen built only from the design system', () => {
     render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
     expect(screen.getByRole('heading', { name: 'Feed' })).toBeInTheDocument();
   });
 
-  it('opens a newsletter in the frame in one tap, with the image prompt', () => {
+  it('opens a newsletter in the frame in one tap, with the images button', () => {
     render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
+    expect(screen.getByText('Platformer', { selector: '.nr-frame__sender' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Images hidden' }));
     expect(screen.getByRole('button', { name: 'Load images' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Feed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to feed' })).toBeInTheDocument();
   });
 
   it('uses bottom tabs on a phone and a sidebar on desktop', () => {

@@ -137,13 +137,12 @@ describe('feed', () => {
     const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
     expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
-    expect(
-      await screen.findByText('Remote images and trackers are hidden until you load them.'),
-    ).toBeInTheDocument();
+    // Spec 039: the image choices sit behind the images button in the bar.
+    expect(await screen.findByRole('button', { name: 'Images hidden' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
     expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
     expect(where()).toBe('/feed?sender=demo-sender-1');
   });
 
@@ -176,8 +175,11 @@ describe('feed', () => {
     expect(await within(letter).findByRole('heading', { level: 1 })).toHaveTextContent(
       'Newsletter',
     );
-    expect(letter.querySelector('.nr-letter__sender')).toHaveTextContent('Newsletter');
-    expect(letter.querySelector('time')).toBeNull();
+    expect(letter.querySelector('.nr-frame__sender')).toHaveTextContent('Newsletter');
+    const frame = within(letter).getByTitle(/^Newsletter:/);
+    const doc = new DOMParser().parseFromString(frame.getAttribute('srcdoc') ?? '', 'text/html');
+    expect(doc.querySelector('.nr-letter-head__subject')?.textContent).toBe('Newsletter');
+    expect(doc.querySelector('.nr-letter-head__date')).toBeNull();
   });
 
   it('loads a newsletter opened by its address and marks it read', async () => {
@@ -561,7 +563,9 @@ describe('feed', () => {
     expect(screen.getByText(/Nothing has come in since/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    // The browser really is offline, so a check that settles after the event keeps the notice.
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
-    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+    expect(await screen.findByText(/You are offline/)).toBeInTheDocument();
   });
 });

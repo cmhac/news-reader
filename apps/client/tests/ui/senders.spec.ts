@@ -89,15 +89,20 @@ for (const width of [390, 1280]) {
         await noViolations(page);
       });
 
+      // Spec 039: the image choices live in the images menu in the letter's bar.
       test('the image prompt in each state passes axe', async ({ page }) => {
         await open(page, '/feed/letter/demo-letter-1', mode);
-        await expect(page.getByRole('button', { name: 'Load images' })).toBeVisible();
+        const menu = page.getByRole('group', { name: 'Images' });
+        await page.getByRole('button', { name: 'Images hidden' }).click();
+        await expect(menu.getByRole('button', { name: 'Load images' })).toBeVisible();
         await noViolations(page);
-        await page.getByRole('button', { name: 'Load images' }).click();
-        await expect(page.getByText('Images loaded for this newsletter.')).toBeVisible();
+        await menu.getByRole('button', { name: 'Load images' }).click();
+        await page.getByRole('button', { name: 'Images loaded for this newsletter' }).click();
+        await expect(menu).toContainText('Images loaded for this newsletter.');
         await noViolations(page);
-        await page.getByRole('button', { name: 'Always for this sender' }).click();
-        await expect(page.getByText(/^Images always load from /)).toBeVisible();
+        await menu.getByRole('button', { name: 'Always for this sender' }).click();
+        await page.getByRole('button', { name: /^Images always load from / }).click();
+        await expect(menu).toContainText(/Images always load from /);
         await noViolations(page);
       });
     });

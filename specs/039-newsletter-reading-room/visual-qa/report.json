@@ -1,0 +1,16 @@
+{
+  "hash": "aca82956f74052ad663ff6815b6686b82ba8ecf6bc6042660aa2647a63c82388",
+  "commit": "b632aded892addd35648b4e7b72d39723a1607ea",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed/letter/demo-letter-1 (menu closed and open) at 320x640, 390x844 and 1440x900, and the /__ui/letter-frame snapshot page, in light, dark and e-ink, against option A in specs/039-newsletter-reading-room/design/png (Design canvas https://claude.ai/artifact/43WqkNHzVjE8RzR14boWF9). Phones: one slim bar (back, sender, images button with dot, Mark unread, Share) and nothing else above the letter; date and subject are the first thing inside the letter and scroll away; 12 px side margins. Desktop: toolbar Feed, images button, Mark unread, Share; header and 20 px margins unchanged; the old images line is gone.",
+    "Fixed during review: resizing across the wide breakpoint remounted the letter (Feed rendered it in a different parent per layout), so a Load images choice was lost (spec edge case). Feed.tsx now keeps the letter in one .nr-feed__aside wrapper in both layouts. Regression test: tests/ui/letter.spec.ts 'resizing across the wide breakpoint keeps the images choice'.",
+    "Modes: the dot is the accent in light (#2543B8) and dark (#7F9BFF) and black in e-ink; the menu uses the ground colour with a line border, 2 px in e-ink. Checked by tests/ui/letter.spec.ts 'the images button and menu in <mode>'. Axe clean on every letter state at 390 and 1440 (letter.spec.ts, senders.spec.ts, a11y.spec.ts).",
+    "Snug passes (exit 0). Letter warnings explained, none hidden: the open images menu (#_r_6_) overlaps the letter and sits outside the bar's box, which is what a popover does; the dot overlaps its icon's corner by design; the long-sender snapshot state truncates span.nr-frame__sender with an ellipsis (FR-002); duplicate links/headings and the spacing anomalies are inside the sample newsletter content.",
+    "Known and accepted: at 320 px the sender name is cut to a few letters ('Platfor...') because the bar keeps all four controls at 44 px targets; the full name is in the frame title and the feed row."
+  ]
+}

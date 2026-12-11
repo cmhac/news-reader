@@ -5,11 +5,7 @@ import { stubSupabase } from '../support-supabase';
 // Every client screen of spec 023 in the three modes: no axe violations, nothing wider than the screen.
 const screens: [string, boolean, string][] = [
   ['/feed', true, 'Mark all read'],
-  [
-    '/feed/letter/demo-letter-1',
-    true,
-    'Remote images and trackers are hidden until you load them.',
-  ],
+  ['/feed/letter/demo-letter-1', true, 'Mark unread'],
   ['/sources', true, 'Outlets'],
   ['/settings', true, 'Sign out'],
   ['/sign-in', false, 'Continue with Google'],
