@@ -1,12 +1,21 @@
 import type { FeedEntry } from '@news-reader/contracts';
 
-/** Sample content for development builds with no backend (gates and recordings). Not real articles. */
+/**
+ * Sample content for development builds with no backend (gates and recordings). Not real articles.
+ * Logos are abstract placeholder pictures served by the dev server, not the outlets' real ones;
+ * the last outlet has none, so it shows its initials (spec 038).
+ */
 export const DEMO_OUTLETS = [
-  { id: 'demo-outlet-1', name: 'Chicago Tribune', host: 'chicagotribune.com' },
-  { id: 'demo-outlet-2', name: 'Los Angeles Times', host: 'latimes.com' },
-  { id: 'demo-outlet-3', name: 'Miami Herald', host: 'miamiherald.com' },
-  { id: 'demo-outlet-4', name: 'Tampa Bay Times', host: 'tampabay.com' },
-  { id: 'demo-outlet-5', name: 'The Washington Post', host: 'washingtonpost.com' },
+  {
+    id: 'demo-outlet-1',
+    name: 'Chicago Tribune',
+    host: 'chicagotribune.com',
+    logo: '/demo/logo-1.svg',
+  },
+  { id: 'demo-outlet-2', name: 'Los Angeles Times', host: 'latimes.com', logo: '/demo/logo-2.svg' },
+  { id: 'demo-outlet-3', name: 'Miami Herald', host: 'miamiherald.com', logo: '/demo/logo-3.svg' },
+  { id: 'demo-outlet-4', name: 'Tampa Bay Times', host: 'tampabay.com', logo: '/demo/logo-4.svg' },
+  { id: 'demo-outlet-5', name: 'The Washington Post', host: 'washingtonpost.com', logo: null },
 ] as const;
 
 export const DEMO_SENDERS = [
@@ -93,6 +102,7 @@ export function demoEntries(
       sender_id: null,
       source_name: outlet.name,
       source_kind: 'outlet',
+      source_avatar_url: outlet.logo,
       hidden: false,
       item: {
         id,

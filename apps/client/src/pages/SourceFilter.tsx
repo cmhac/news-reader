@@ -1,7 +1,20 @@
+import { SourceLogo, type SourceLogoKind } from '@news-reader/ui';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { filterKey, type Filter, type SourceCount } from '../data/feedApi';
 
 const KIND_LABEL = { outlet: 'Outlet', newsletter: 'Newsletter', bluesky: 'Bluesky' } as const;
+const LOGO_KIND = { outlet: 'news', newsletter: 'newsletter', bluesky: 'bluesky' } as const;
+/** Newsletters first, then outlets, as on Sources (spec 038 research R8). */
+const ORDER = { newsletter: 0, outlet: 1, bluesky: 2 } as const;
+
+interface Option {
+  key: string;
+  name: string;
+  kind: string | null;
+  unread: number;
+  filter: Filter;
+  logo: { kind: SourceLogoKind; src: string | null } | null;
+}
 
 export interface SourceFilterProps {
   filter: Filter;
@@ -26,24 +39,27 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
-  const options = [
+  const options: Option[] = [
     {
       key: 'all',
       name: 'All sources',
       kind: null,
       unread: total,
-      filter: { kind: 'all' } as Filter,
+      filter: { kind: 'all' },
+      logo: null,
     },
     ...counts
       // Only sources in the reader's feed with items (spec 023 FR-019, spec 034 #55: no hidden
       // ones); the chosen one stays, even if hidden, so the reader sees where they are.
       .filter((c) => c.kind !== 'bluesky' && (c.key === current || (c.total > 0 && !c.hidden)))
+      .sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.name.localeCompare(b.name))
       .map((c) => ({
         key: c.key,
         name: c.name,
         kind: c.hidden ? `${KIND_LABEL[c.kind]} · hidden from your feed` : KIND_LABEL[c.kind],
         unread: c.unread,
         filter: c.filter,
+        logo: { kind: LOGO_KIND[c.kind], src: c.avatar },
       })),
   ];
   const keys = (event: KeyboardEvent<HTMLDivElement>, choose: () => void) => {
@@ -80,11 +96,16 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
                 <span className="nr-option__check" aria-hidden="true">
                   {selected ? '✓' : ''}
                 </span>
+                {o.logo ? (
+                  <SourceLogo name={o.name} kind={o.logo.kind} src={o.logo.src} size="list" />
+                ) : null}
                 <span className="nr-option__name">
                   {o.name}
                   {o.kind ? <span className="nr-option__kind">{o.kind}</span> : null}
                 </span>
-                <span className={`nr-count${o.unread > 0 ? ' nr-count--some' : ''}`}>
+                <span
+                  className={`nr-count${o.unread > 0 ? ' nr-count--some' : ''}${o.unread > 0 && o.logo ? ` nr-count--${o.logo.kind}` : ''}`}
+                >
                   {o.unread} unread
                 </span>
               </div>

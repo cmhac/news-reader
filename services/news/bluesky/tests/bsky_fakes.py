@@ -12,7 +12,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from news_reader_news_bluesky.api import BlueskyError
-from news_reader_news_bluesky.store import Account, Pending, StoredPost
+from news_reader_news_bluesky.store import UNSEEN, Account, Pending, StoredPost, clean_avatar
 from news_reader_worker_core import (
     PipelineErrorRecord,
     RunStatus,
@@ -297,9 +297,12 @@ class FakeNewsStore:
         at: datetime,
         read_through: datetime | None,
         last_item_at: datetime | None,
+        avatar: object = UNSEEN,
     ) -> None:
         self._enter("account_read", True)
         state = self.state[account_id]
+        if avatar is not UNSEEN:
+            state["avatar_url"] = clean_avatar(avatar)
         state.update(consecutive_failures=0, failure_reported=False, next_read_at=None)
         state["last_success_at"] = at
         for column, value in (("read_through", read_through), ("last_item_at", last_item_at)):

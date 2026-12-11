@@ -54,6 +54,7 @@ describe('toView', () => {
       dek: 'Sub',
       image: { src: 'https://t.test/i.jpg', alt: '' },
       variant: 'lead',
+      logo: { name: 'Chicago Tribune', src: null },
     });
     expect(view.sourceKey).toBe('source:s1');
     expect(view.day).toBeNull();
@@ -77,6 +78,7 @@ describe('toView', () => {
       NOW,
     );
     expect(view.model.kind).toBe('newsletter');
+    expect(view.model.logo).toEqual({ name: 'Platformer' });
     expect(view.model.read).toBe(true);
     expect(view.sourceKey).toBe('sender:n9');
   });
@@ -98,6 +100,7 @@ describe('toView', () => {
       link: { host: 'nbc.test', title: 'Card' },
     });
     expect(view.day).toBe('Yesterday');
+    expect(view.model.logo).toBeUndefined();
     expect(sourceKey(entry)).toBe('bluesky:one.test');
   });
 
@@ -113,5 +116,10 @@ describe('toView', () => {
       },
     );
     expect(toView(badUri, NOW).model.link).toEqual({ host: 'nope', title: 'T' });
+  });
+
+  it('gives an outlet its Bluesky picture as the logo (spec 038)', () => {
+    const view = toView(news({ source_avatar_url: 'https://cdn.bsky.app/t.jpg' }), NOW);
+    expect(view.model.logo).toEqual({ name: 'Chicago Tribune', src: 'https://cdn.bsky.app/t.jpg' });
   });
 });

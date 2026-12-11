@@ -51,9 +51,21 @@
 .nr-source-row__count {
   font: 600 var(--nr-text-meta) / 1.25 var(--nr-font-sans);
   font-variant-numeric: tabular-nums;
-  color: var(--nr-color-accent);
+  color: var(--nr-color-ink);
 }
 
 .nr-source-row__count--none {
   color: var(--nr-color-meta);
+}
+
+.nr-source-row__count--news {
+  color: var(--nr-color-news-text);
+}
+
+.nr-source-row__count--newsletter {
+  color: var(--nr-color-newsletter-text);
+}
+
+.nr-source-row__count--bluesky {
+  color: var(--nr-color-bluesky-text);
 }

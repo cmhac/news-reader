@@ -87,12 +87,42 @@ export const rtl: FeedItemModel = {
 };
 
 export const sources = [
-  { name: 'The Washington Post', kindLabel: 'Outlet', checked: true, newCount: 4 },
-  { name: 'The New York Times', kindLabel: 'Outlet', checked: true, newCount: 2 },
-  { name: 'The Wall Street Journal', kindLabel: 'Outlet', checked: true, newCount: 0 },
-  { name: 'NBC News', kindLabel: 'Outlet', checked: false, newCount: 1 },
-  { name: 'Platformer', kindLabel: 'Newsletter', checked: true, newCount: 1 },
-  { name: 'Bluesky follows', kindLabel: 'Posts', checked: true, newCount: 2 },
+  {
+    name: 'The Washington Post',
+    kindLabel: 'Outlet',
+    kind: 'news' as const,
+    checked: true,
+    newCount: 4,
+  },
+  {
+    name: 'The New York Times',
+    kindLabel: 'Outlet',
+    kind: 'news' as const,
+    checked: true,
+    newCount: 2,
+  },
+  {
+    name: 'The Wall Street Journal',
+    kindLabel: 'Outlet',
+    kind: 'news' as const,
+    checked: true,
+    newCount: 0,
+  },
+  { name: 'NBC News', kindLabel: 'Outlet', kind: 'news' as const, checked: false, newCount: 1 },
+  {
+    name: 'Platformer',
+    kindLabel: 'Newsletter',
+    kind: 'newsletter' as const,
+    checked: true,
+    newCount: 1,
+  },
+  {
+    name: 'Bluesky follows',
+    kindLabel: 'Posts',
+    kind: 'bluesky' as const,
+    checked: true,
+    newCount: 2,
+  },
 ];
 
 export const feed: FeedItemModel[] = [atlantic, post, platformer, bluesky, npr, wsj];

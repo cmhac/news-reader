@@ -14,7 +14,7 @@
 
 .nr-senders__search:focus-within {
   border-color: var(--nr-color-ink);
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }
 
@@ -72,8 +72,8 @@
 }
 
 .nr-senders__search-clear:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
-  outline-offset: calc(-1 * var(--nr-bar-width));
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(-1 * var(--nr-focus-width));
 }
 
 .nr-senders__off {

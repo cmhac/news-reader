@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/source-account.schema.json",
   "title": "SourceAccount",
-  "x-version": "1.0.0",
+  "x-version": "1.1.0",
   "description": "A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.",
   "x-db": {
     "table": "source_accounts"
@@ -30,6 +30,12 @@
       "minLength": 1,
       "maxLength": 253,
       "pattern": "^[a-z0-9.-]+$"
+    },
+    "avatar_url": {
+      "type": ["string", "null"],
+      "maxLength": 2048,
+      "pattern": "^https://",
+      "description": "The account's Bluesky profile picture (spec 038), written by the news worker; null when it has none or none was seen yet."
     },
     "active": {
       "type": "boolean"

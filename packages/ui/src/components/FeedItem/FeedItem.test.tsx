@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { FeedItem, type FeedItemModel } from './FeedItem';
 
@@ -133,5 +135,67 @@ describe('FeedItem', () => {
     render(<FeedItem {...newsletter} onOpen={() => {}} />);
     const button = screen.getByRole('button');
     expect(fireEvent.contextMenu(button)).toBe(true);
+  });
+});
+
+describe('FeedItem type colours, read state and logos (spec 038)', () => {
+  const css = readFileSync(join(__dirname, 'FeedItem.css'), 'utf8');
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThanOrEqual(0);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('marks every item with its kind and read state', () => {
+    for (const item of [article, newsletter, bluesky]) {
+      for (const read of [false, true]) {
+        const { container, unmount } = render(<FeedItem {...item} read={read} onOpen={() => {}} />);
+        const el = container.querySelector('.nr-feed-item');
+        expect(el).toHaveAttribute('data-kind', item.kind);
+        expect(el).toHaveAttribute('data-read', String(read));
+        unmount();
+      }
+    }
+  });
+
+  it('colours the unread bar and time by item type, and only unread items (FR-003, FR-004)', () => {
+    const tokens = { article: 'news', newsletter: 'newsletter', bluesky: 'bluesky' };
+    for (const [kind, token] of Object.entries(tokens)) {
+      const unread = `.nr-feed-item[data-read='false'][data-kind='${kind}']`;
+      expect(rule(`${unread} .nr-feed-item__body`)).toContain(`var(--nr-color-${token})`);
+      expect(rule(`${unread} .nr-feed-item__time`)).toContain(`var(--nr-color-${token}-text)`);
+    }
+    expect(css).not.toMatch(/data-read='true'[^{]*\{[^}]*--nr-color-(news|newsletter|bluesky)/);
+  });
+
+  it('turns read pictures and logos gray (FR-008, issue #56)', () => {
+    expect(
+      rule(
+        ".nr-feed-item[data-read='true'] .nr-feed-item__lead-image,\n.nr-feed-item[data-read='true'] .nr-feed-item__thumb",
+      ),
+    ).toContain('grayscale(1)');
+  });
+
+  it('shows the logo before the source label, gray when read (FR-010)', () => {
+    const { container, rerender } = render(
+      <FeedItem
+        {...article}
+        logo={{ name: 'Chicago Tribune', src: 'https://cdn.bsky.app/c.jpg' }}
+        onOpen={() => {}}
+      />,
+    );
+    const logo = container.querySelector('.nr-logo');
+    expect(logo).toHaveAttribute('data-kind', 'news');
+    expect(logo).toHaveAttribute('data-read', 'false');
+    expect(logo?.nextElementSibling).toHaveClass('nr-source');
+    rerender(<FeedItem {...newsletter} read logo={{ name: 'Money Stuff' }} onOpen={() => {}} />);
+    expect(container.querySelector('.nr-logo')).toHaveAttribute('data-kind', 'newsletter');
+    expect(container.querySelector('.nr-logo')).toHaveAttribute('data-read', 'true');
+    expect(container.querySelector('.nr-logo__initials')).toHaveTextContent('MS');
+  });
+
+  it('shows no logo when the item has none', () => {
+    const { container } = render(<FeedItem {...bluesky} onOpen={() => {}} />);
+    expect(container.querySelector('.nr-logo')).toBeNull();
   });
 });

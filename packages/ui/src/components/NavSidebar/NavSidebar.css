@@ -21,7 +21,7 @@
   min-height: var(--nr-target);
   padding: 0 var(--nr-space-3);
   border: 0;
-  border-inline-start: var(--nr-bar-width) solid transparent;
+  border-inline-start: calc(var(--nr-bar-width) + var(--nr-border-width)) solid transparent;
   background: transparent;
   color: var(--nr-color-meta);
   text-align: start;
@@ -37,13 +37,13 @@
 }
 
 .nr-sidebar__item[aria-current='page'] {
-  border-inline-start-color: var(--nr-color-accent);
+  border-inline-start-color: var(--nr-color-ink);
   color: var(--nr-color-ink);
   font-weight: 700;
 }
 
 .nr-sidebar__item:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }
 

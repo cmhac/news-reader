@@ -1,0 +1,69 @@
+/* Source logos (spec 038, issue #49): an outlet's Bluesky picture or a monogram of initials. */
+.nr-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--nr-logo-size);
+  height: var(--nr-logo-size);
+  overflow: clip;
+  border-radius: 50%;
+  /* A hairline ring; in e-ink the line colour is black and the border thicker. */
+  box-shadow: 0 0 0 var(--nr-border-width) var(--nr-color-line);
+  color: var(--nr-color-ink);
+  font: 700 calc(var(--nr-logo-size) * 0.4) / 1 var(--nr-font-sans);
+  letter-spacing: 0;
+}
+
+.nr-logo--feed {
+  --nr-logo-size: var(--nr-space-5);
+}
+
+.nr-logo--list {
+  --nr-logo-size: var(--nr-space-6);
+}
+
+.nr-logo--row {
+  --nr-logo-size: calc(var(--nr-space-6) + var(--nr-space-1));
+}
+
+.nr-logo[data-kind='news'] {
+  background: var(--nr-color-news-tint);
+}
+
+.nr-logo[data-kind='newsletter'] {
+  background: var(--nr-color-newsletter-tint);
+}
+
+.nr-logo[data-kind='bluesky'] {
+  background: var(--nr-color-bluesky-tint);
+}
+
+.nr-logo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nr-logo .nr-icon {
+  width: 70%;
+  height: 70%;
+}
+
+/* Read: no type colour, gray picture (issue #56). */
+.nr-logo[data-read='true'] {
+  background: var(--nr-image-fill-read);
+  color: var(--nr-color-ink2);
+  filter: grayscale(1);
+}
+
+/* E-ink shows no colour: pictures are gray, and a read monogram sits on paper in its ring. */
+:root[data-mode='eink'] .nr-logo {
+  filter: grayscale(1);
+}
+
+:root[data-mode='eink'] .nr-logo[data-read='true'] {
+  background: var(--nr-color-ground);
+}

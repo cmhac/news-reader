@@ -29,12 +29,12 @@
   width: calc(var(--nr-icon) / 2);
   height: calc(var(--nr-icon) / 2);
   border-radius: 50%;
-  background: var(--nr-color-accent);
+  background: var(--nr-color-ink);
   transform: scale(0);
 }
 
 .nr-radio-row__input:checked {
-  border-color: var(--nr-color-accent);
+  border-color: var(--nr-color-ink);
 }
 
 .nr-radio-row__input:checked::before {
@@ -42,7 +42,7 @@
 }
 
 .nr-radio-row__input:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
 }
 

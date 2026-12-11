@@ -1,4 +1,4 @@
-import { ErrorState } from '@news-reader/ui';
+import { ErrorState, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DirectoryError } from '../data/bluesky';
@@ -198,8 +198,33 @@ function SourcesScreen({ app }: { app: ReadyState }) {
             onAnswer={(group, status) => void answer(group, status)}
           />
         ) : null}
+        {letters.length > 0 || gmail ? (
+          <section aria-labelledby="nr-group-newsletter">
+            <h2 className="nr-label nr-label--newsletter" id="nr-group-newsletter">
+              Newsletters
+            </h2>
+            {gmail ? <SendersRow /> : null}
+            {letters.map((row) => (
+              <button
+                key={row.key}
+                type="button"
+                className="nr-row nr-row--source"
+                onClick={() => navigate(`/feed${filterToSearch(row.filter)}`)}
+              >
+                <SourceLogo name={row.name} kind="newsletter" size="row" />
+                <span className="nr-row__name">
+                  {row.name}
+                  <span className={`nr-row__count ${countClass(row.unread, 'newsletter')}`}>
+                    {row.unread} unread
+                  </span>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+            ))}
+          </section>
+        ) : null}
         <section aria-labelledby="nr-group-outlet">
-          <h2 className="nr-label" id="nr-group-outlet">
+          <h2 className="nr-label nr-label--news" id="nr-group-outlet">
             Outlets
           </h2>
           {outlets.map((outlet) => {
@@ -210,6 +235,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
                 key={outlet.id}
                 id={outlet.id}
                 name={outlet.name}
+                logo={count?.avatar ?? null}
                 unread={count?.unread ?? 0}
                 hidden={count?.hidden ?? false}
                 accounts={mine}
@@ -244,26 +270,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
             <span aria-hidden="true">›</span>
           </button>
         </section>
-        {letters.length > 0 || gmail ? (
-          <section aria-labelledby="nr-group-newsletter">
-            <h2 className="nr-label" id="nr-group-newsletter">
-              Newsletters
-            </h2>
-            {gmail ? <SendersRow /> : null}
-            {letters.map((row) => (
-              <button
-                key={row.key}
-                type="button"
-                className="nr-row"
-                onClick={() => navigate(`/feed${filterToSearch(row.filter)}`)}
-              >
-                <span className="nr-row__name">{row.name}</span>
-                <span className={countClass(row.unread)}>{row.unread} unread</span>
-                <span aria-hidden="true">›</span>
-              </button>
-            ))}
-          </section>
-        ) : null}
       </>
     );
   }
