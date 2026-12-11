@@ -2,7 +2,7 @@
 # After editing, run: pnpm gate lefthook --write
 scopes:
   frontend:
-    paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**']
+    paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**', 'packages/article-view/**']
   workers:
     paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
   contracts:

@@ -1,0 +1,24 @@
+{
+  "hash": "6bebf1f82fc07720da1624850d65f967802562e302951aaabaea0c17af1289c6",
+  "commit": "71c8e2fc56f7d00b0628fcaf7b086b3c5f2e88db",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the article frame (/feed/article/:id with a stand-in native view drawn at the client's rectangle) in light, dark and e-ink at phone (Pixel 7) and desktop (1280) widths, in four states: loading (progress line under the top bar), publisher page, after a link (Back in page on), and did not load (Try again), against the Design artifact https://claude.ai/artifact/QUPc3wpQyoyM3tCvx8dYky and specs/029-native-article-web-view/design/png. Open in browser sits beside Share on the phone bottom bar and in the desktop toolbar, as in the mockups. axe clean on every state (tests/ui/article-frame.spec.ts).",
+    "Fixed: on a phone the bottom tabs stayed under the article frame; the mockups (and the newsletter frame) give the frame the whole screen. AppShell now hides the tabs for /feed/article/ too. Regression tests: shell.test.tsx 'hides the tabs while an article is open on a phone' and the phone check in article-frame.spec.ts.",
+    "Fixed: the 'This page did not load.' message and the other frame messages touched the left edge of the frame; they now sit on the frame's 16px padding as in the mockups. Regression test in article-frame.spec.ts measures the inset.",
+    "Not a bug: Mark unread shows as disabled (dashed) when the article is reached by its address in the test, because only a tap from the feed marks it read; from the feed it is enabled (Feed/Article unit tests).",
+    "At 1280px the desktop toolbar shortens a long host with an ellipsis (www.chicagotribu\u2026); the mockup window is wider. Text-overflow ellipsis is the WebViewFrame pill's designed behaviour from spec 023, nothing is clipped without the ellipsis.",
+    "pnpm gate snug: 0 errors. Warnings on /__ui/web-view-frame (spacing-anomaly in the pill and toolbar, duplicate link/heading from the sample newsletter shown twice) come from the spec 008/023 snapshot page, which this feature does not change (the progress line and Open in browser only render with loading/onOpenExternal, which that page does not pass); other warnings are the explained ones in spec 023's report.",
+    "Desktop shell: the real Electron WebContentsView was exercised by apps/desktop/tests/article.spec.ts (links, back/forward, window.open in place, sign-in cookie in persist:publishers and not in the app, survives relaunch, failed load). Native Android/iOS views are checked by the CI shell jobs (Android smoke opens example.com and saves android-article.png).",
+    "Recording and review in the sample app: ?demo=article stands in a sample native view (apps/client/src/native/demoArticle.ts, development sample app only) that draws a sample publisher page at the client's rectangle, follows its link to a second site and goes back and forward. Reviewed its clips (open from the feed in one tap; loading, page, link to apnews.com with Back in page on, back, forward, refresh) in light, dark and e-ink at 390 and 1280 against the mockups: pill host, in-page buttons and Open in browser match; the stand-in page mirrors the mockup's sample page.",
+    "Coordinator visual QA (Dec 10): the first recording lacked the did-not-load state. ?demo=article-offline now makes every sample load fail; its clip shows the message, Try again (which fails again) and Open in browser in the bar, in light, dark and e-ink at 390 and 1280. Reviewed against the mockups' Did not load frames: matches.",
+    "CI round 2: the Android emulator smoke caught a crash when the plugin added its view to the web view's CoordinatorLayout with FrameLayout params; the view now joins the activity's content frame, positioned from both views' window locations. No change to what the web screens show; re-recorded at 9d912a4 and reviewed.",
+    "Merged PR 40's latest (main's spec 025 newsletter screens and Sources badge). Conflicts in AppShell (kept 025's badges and waiting context with 029's rule that letter and article frames hide the phone tabs), backend.ts (both demo imports) and app.css (both blocks). Client 371 unit tests pass; re-recorded at 74862f2 and reviewed: the article frame, phone tabs and did-not-load state are unchanged.",
+    "PR 40 merged into main; PR 42 now targets main. Report rewritten against main (same frontend files as reviewed at 74862f2; the merge of main changed no files).",
+    "Converge commit 134a2bc: Android hardware back now returns to the feed when the page has no history, and the Android smoke checks a publisher cookie survives an app restart. No visible change; re-recorded at 134a2bc (24 clips) and reviewed: matches the previous recording."
+  ]
+}
