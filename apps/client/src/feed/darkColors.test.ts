@@ -179,13 +179,16 @@ describe('darkenCss', () => {
     expect(out).not.toMatch(/#202020|#D4B48C|#1a73e8/i);
   });
 
-  it('rewrites rgba, hsl and named colors, and leaves var() and currentColor', () => {
+  it('rewrites rgba, hsl and named colors, and leaves var() names and currentColor', () => {
     const out = darkenCss(
-      'background:rgba(255, 255, 255, 1); border-left:4px solid hsl(220, 13%, 91%); color:var(--t, #111); outline-color:currentColor; color:Black',
+      'background:rgba(255, 255, 255, 1); border-left:4px solid hsl(220, 13%, 91%); color:var(--t, #111); color:var(--red); outline-color:currentColor; color:Black',
     );
     expect(out).toContain('background:#000000');
     expect(out).not.toContain('hsl(220');
-    expect(out).toContain('var(--t, #111)');
+    // Visual QA (spec 041): a var() fallback is the color the email shows, so it is rewritten;
+    // the variable's name is not, even when it reads like a color.
+    expect(out).toContain(`var(--t, ${darkColor('#111', 'text')})`);
+    expect(out).toContain('color:var(--red)');
     expect(out).toContain('outline-color:currentColor');
     expect(out).not.toMatch(/color:Black/);
   });

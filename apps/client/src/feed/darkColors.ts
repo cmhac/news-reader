@@ -334,7 +334,13 @@ export function darkenCss(css: string): string {
     if (!role) return all;
     const parts = value.split(/(var\([^()]*(?:\([^()]*\)[^()]*)*\))/i);
     const out = parts
-      .map((part, i) => (i % 2 ? part : part.replace(COLOR_TOKEN, (c) => darkColor(c, role))))
+      .map((part, i) => {
+        const dark = (text: string) => text.replace(COLOR_TOKEN, (c) => darkColor(c, role));
+        if (!(i % 2)) return dark(part);
+        // Inside var(), keep the variable's name and rewrite only the fallback after the comma.
+        const comma = part.indexOf(',');
+        return comma < 0 ? part : part.slice(0, comma) + dark(part.slice(comma));
+      })
       .join('');
     return `${prop}${colon}${out}`;
   });

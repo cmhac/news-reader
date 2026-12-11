@@ -24,7 +24,7 @@
 
 ## R4. Color syntax
 
-- **Decision**: parse hex (3, 4, 6, 8 digits), `rgb()`/`rgba()` (comma or space syntax, alpha as number or percent), `hsl()`/`hsla()`, the 148 CSS named colors, and `transparent`. Unknown forms (for example `color-mix()`, `var()`, `currentColor`) are left as written. Output is `#rrggbb`, or `rgba()` when alpha is below 1.
+- **Decision**: parse hex (3, 4, 6, 8 digits), `rgb()`/`rgba()` (comma or space syntax, alpha as number or percent), `hsl()`/`hsla()`, the 148 CSS named colors, and `transparent`. Unknown forms (for example `color-mix()`, `currentColor`) are left as written. In `var(--name, fallback)` the variable name is kept and the fallback color is rewritten, because email clients show the fallback (found in visual QA: `var(--text, #111)` stayed near-black on black). Output is `#rrggbb`, or `rgba()` when alpha is below 1.
 - **Rationale**: FR-007; email clients support little beyond these forms.
 
 ## R5. Pictures
