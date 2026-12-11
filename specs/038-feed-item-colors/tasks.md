@@ -59,9 +59,9 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 ### Contract and database
 
-- [X] T016 [US3] Add `avatar_url` to `packages/contracts/schemas/source-account.schema.json` (data-model.md `source_accounts.avatar_url`) and `source_avatar_url` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.source_avatar_url`); raise both `x-version` (minor) and `packages/contracts/VERSION` to 4.1.0; add valid/invalid fixtures (http address, over 2,048 characters) and update `packages/contracts/fixtures/manifest.json`; run `pnpm gate contracts --write`
-- [X] T017 [US3] Write the failing database test `supabase/tests/database/18_feed_item_colors.test.sql` per `contracts/database.md` (follow the `db-migration` skill)
-- [X] T018 [US3] Write `supabase/migrations/20261211150000_feed_item_colors.sql` per `contracts/database.md` and data-model.md (`source_accounts.avatar_url`, `source_logos()`, `feed_items.source_avatar_url`, `feed_unread_counts().avatar_url`); local Supabase only; `pnpm gate migration-tests`
+- [X] T016 [US3] Add `avatar_url` to `packages/contracts/schemas/source-account.schema.json` (data-model.md `source_accounts.avatar_url`) and `source_avatar_url` to `packages/contracts/schemas/feed-entry.schema.json` (data-model.md `feed_items.source_avatar_url`); raise both `x-version` (minor) and `packages/contracts/VERSION` to 4.2.0 (4.1.0 was taken by spec 035); add valid/invalid fixtures (http address, over 2,048 characters) and update `packages/contracts/fixtures/manifest.json`; run `pnpm gate contracts --write`
+- [X] T017 [US3] Write the failing database test `supabase/tests/database/19_feed_item_colors.test.sql` per `contracts/database.md` (follow the `db-migration` skill)
+- [X] T018 [US3] Write `supabase/migrations/20261211190000_feed_item_colors.sql` per `contracts/database.md` and data-model.md (`source_accounts.avatar_url`, `source_logos()`, `feed_items.source_avatar_url`, `feed_unread_counts().avatar_url`); local Supabase only; `pnpm gate migration-tests`
 
 ### Worker
 

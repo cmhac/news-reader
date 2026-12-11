@@ -1,6 +1,6 @@
 {
-  "hash": "ed4848c1c7ae2abbbbe275de7993126f65463f0f33c6a8da24f589c21604406e",
-  "commit": "828ae2664bb3c7e5fd1276ccbd8f34d31337ba3f",
+  "hash": "70e9f49a69557652ff21212fb98b323bfd9ffff80305a5cddf4efc0d59f60f4f",
+  "commit": "3a44339059163e6e7fc67f45043e6b0d8fb6674b",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,7 @@
     "Fixed: in e-ink the outlet pictures kept their colour (spec says pictures are gray in e-ink). SourceLogo now applies grayscale(1) in e-ink; regression check added to apps/client/tests/ui/feed-colors.spec.ts (eink run asserts the logo filter).",
     "Snug: 0 errors. New warnings explained: 'content-duplicate img.nr-logo__img' on /feed is expected (one outlet's logo repeats on each of its items). Other warnings (thumb aspect ratio cropped by object-fit, sidebar spacing, duplicate sample headings, tab icon/badge overlap, outlet row gap) are the same kinds main already reports and are not from this change.",
     "axe: no violations in feed-colors.spec.ts (feed in all three modes, Sources, filter list) or the existing suites; full Playwright run 440 passed.",
-    "Could not verify: real Bluesky CDN pictures (the demo uses abstract local placeholder pictures; a failed picture is covered by an aborted request in Playwright); native shells (Android Custom Tabs, iOS) were not rebuilt for this visual change."
+    "Could not verify: real Bluesky CDN pictures (the demo uses abstract local placeholder pictures; a failed picture is covered by an aborted request in Playwright); native shells (Android Custom Tabs, iOS) were not rebuilt for this visual change.",
+    "After merging main (spec 035 senders page): the senders search box and its clear button used the removed accent for their focus outline; both now use the ink focus ring (focus width, ink). Reviewed /sources/senders with the search focused in light, dark and e-ink: the ring is clearly visible, nothing else on the page used the accent, and the no-accent guard test covers senders.css."
   ]
 }
