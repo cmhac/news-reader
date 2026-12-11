@@ -137,8 +137,8 @@ describe('feed', () => {
     const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
     expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
-    // Spec 039: the image choices sit behind the images button in the bar.
-    expect(await screen.findByRole('button', { name: 'Images hidden' })).toBeInTheDocument();
+    // Spec 047: while images are hidden, the banner under the bar holds the choices.
+    expect(await screen.findByRole('region', { name: 'Remote images hidden' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
     expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();

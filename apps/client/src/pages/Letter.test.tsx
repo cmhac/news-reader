@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
@@ -61,14 +61,39 @@ const show = async (
 const srcdoc = () => screen.getByTitle(/^Newsletter:/).getAttribute('srcdoc') ?? '';
 const HIDDEN = 'Remote images and trackers are hidden until you load them.';
 
-/** Spec 039: the image choices sit behind the images button in the bar. */
+/**
+ * Spec 047: while images are hidden the choices sit in a banner under the bar (phones: "Always",
+ * named "Always load images from <sender>"); once shown, behind the images button (spec 039).
+ */
+const BANNER = { name: 'Remote images hidden' } as const;
 const imagesButton = () => screen.getByRole('button', { name: /^Images/ });
+const bannerShows = async () => {
+  await screen.findByRole('region', BANNER);
+  expect(screen.queryByRole('button', { name: /^Images/ })).toBeNull();
+};
+const inBanner = (name: string | RegExp) => {
+  const banner = screen.queryByRole('region', BANNER);
+  if (!banner) return null;
+  const alias =
+    name === 'Always for this sender' ? /^Always( for this sender$| load images)/ : name;
+  return within(banner).queryByRole('button', { name: alias });
+};
 const openImages = async () => {
   const b = await screen.findByRole('button', { name: /^Images/ });
   if (b.getAttribute('aria-expanded') !== 'true') fireEvent.click(b);
   return screen.getByRole('group', { name: 'Images' });
 };
 const choose = async (name: string | RegExp) => {
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('region', BANNER) ?? screen.queryByRole('button', { name: /^Images/ }),
+    ).not.toBeNull(),
+  );
+  const direct = inBanner(name);
+  if (direct) {
+    fireEvent.click(direct);
+    return;
+  }
   await openImages();
   fireEvent.click(screen.getByRole('button', { name }));
 };
@@ -78,15 +103,15 @@ const menuSays = async (text: string) => {
 };
 
 describe('Letter images', () => {
-  it('hides remote images, loads them once, then always, then stops, from the images menu', async () => {
+  it('hides remote images behind the banner, loads them once, then always, then stops', async () => {
     const senders = demoNewsletterApi(NOW);
     const save = vi.spyOn(senders, 'setAlwaysLoad');
     await show('demo-letter-1', { senders });
-    await waitFor(() => expect(imagesButton()).toHaveAccessibleName('Images hidden'));
-    expect(screen.queryByText(HIDDEN)).toBeNull();
+    await bannerShows();
+    expect(screen.getByRole('region', BANNER)).toHaveTextContent('Images hidden.');
     expect(srcdoc()).toContain('Remote image hidden');
-    await menuSays(HIDDEN);
     await choose('Load images');
+    expect(screen.queryByRole('region', BANNER)).toBeNull();
     expect(screen.queryByRole('group', { name: 'Images' })).toBeNull();
     await waitFor(() =>
       expect(imagesButton()).toHaveAccessibleName('Images loaded for this newsletter'),
@@ -102,7 +127,7 @@ describe('Letter images', () => {
     expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
     await menuSays(`Images always load from ${DEMO_SENDERS[0].name}.`);
     await choose(`Stop loading images from ${DEMO_SENDERS[0].name}`);
-    await waitFor(() => expect(imagesButton()).toHaveAccessibleName('Images hidden'));
+    await bannerShows();
     expect(save).toHaveBeenLastCalledWith(DEMO_SENDERS[0].id, false);
     expect(srcdoc()).toContain('Remote image hidden');
   });
@@ -154,7 +179,11 @@ describe('Letter images', () => {
     await waitFor(() => expect(imagesButton()).toHaveAccessibleName(/always load/));
     await choose(`Stop loading images from ${DEMO_SENDERS[1].name}`);
     expect(await screen.findByRole('alert')).toHaveTextContent(IMAGES_NOT_SAVED);
-    await menuSays(HIDDEN);
+    await bannerShows();
+    // Spec 047 (FR-011): the message sits directly below the banner.
+    expect(screen.getByRole('alert').closest('.nr-frame__notices')?.previousElementSibling).toBe(
+      screen.getByRole('region', BANNER),
+    );
     await choose('Load images');
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -182,9 +211,10 @@ describe('Letter images', () => {
   it('offers only Load images when the sender cannot be read', async () => {
     const api = demoNewsletterApi(NOW);
     const missing: NewsletterApi = { ...api, sender: () => Promise.reject(new Error('no')) };
-    await show('demo-letter-1', { senders: missing });
-    await menuSays(HIDDEN);
-    expect(screen.queryByRole('button', { name: 'Always for this sender' })).toBeNull();
+    await show('demo-letter-1', { senders: missing, wide: true });
+    await bannerShows();
+    expect(screen.getByRole('region', BANNER)).toHaveTextContent(HIDDEN);
+    expect(screen.queryByRole('button', { name: /^Always/ })).toBeNull();
     await choose('Load images');
     await waitFor(() =>
       expect(imagesButton()).toHaveAccessibleName('Images loaded for this newsletter'),
@@ -201,7 +231,7 @@ describe('Letter images', () => {
     const slow: NewsletterApi = { ...api, sender: () => new Promise((r) => (finish = r)) };
     const row = await api.sender(DEMO_SENDERS[0].id);
     const first = await show('demo-letter-1', { senders: slow });
-    await screen.findByRole('button', { name: 'Images hidden' });
+    await screen.findByRole('region', BANNER);
     first.unmount();
     await act(async () => finish(row));
     const second = await show('demo-letter-1');
@@ -236,7 +266,10 @@ describe('Letter layout (spec 039)', () => {
     ).toBeNull();
     expect(srcdoc()).toContain('padding:4px 20px 20px');
     expect(screen.getByRole('button', { name: 'Feed' })).toBeInTheDocument();
-    await screen.findByRole('button', { name: 'Images hidden' });
+    // Spec 047: the full banner sentence and both full buttons in the wide layout.
+    await bannerShows();
+    expect(screen.getByRole('region', BANNER)).toHaveTextContent(HIDDEN);
+    expect(screen.getByRole('button', { name: 'Always for this sender' })).toBeInTheDocument();
   });
 
   it('desktop: no date line until an entry opened by its address has loaded', async () => {
@@ -278,22 +311,40 @@ describe('Letter images menu in the phone apps (spec 039)', () => {
     return frame;
   };
 
-  it('opens the images menu from a hidden picture and focuses its first choice', async () => {
+  it('a hidden picture focuses the banner Load images, without loading (spec 047)', async () => {
     await show('demo-letter-1', { kind: 'phone' });
-    await screen.findByRole('button', { name: 'Images hidden' });
+    await bannerShows();
     const frame = await loadWith(
       '<div class="nr-remote-image"><span>Remote image hidden</span></div>',
     );
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     frame.contentDocument!.querySelector('span')!.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
+    expect(screen.getByRole('button', { name: 'Load images' })).toHaveFocus();
+    expect(screen.queryByRole('group', { name: 'Images' })).toBeNull();
+    expect(srcdoc()).toContain('Remote image hidden');
+  });
+
+  it('with images shown, a hidden picture opens the images menu', async () => {
+    const feed = demoFeedApi(NOW);
+    const broken: FeedApi = {
+      ...feed,
+      newsletterBody: async () => '<img src="https://x.test/bad.png" alt="Chart"><p>Hi</p>',
+    };
+    await show('demo-letter-1', { kind: 'phone', feed: broken });
+    await choose('Load images');
+    await screen.findByRole('button', { name: 'Images loaded for this newsletter' });
+    const frame = await loadWith('<div class="nr-remote-image"><span>Chart</span></div>');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    frame.contentDocument!.querySelector('span')!.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
     const menu = await screen.findByRole('group', { name: 'Images' });
-    expect(menu).toHaveTextContent(HIDDEN);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Load images' })).toHaveFocus());
+    expect(menu).toHaveTextContent('Images loaded for this newsletter.');
   });
 
   it('closes the menu when the letter scrolls', async () => {
     await show('demo-letter-1', { kind: 'phone' });
+    await choose('Load images');
     const frame = await loadWith('<p>Text</p>');
     await openImages();
     act(() => {
@@ -304,7 +355,7 @@ describe('Letter images menu in the phone apps (spec 039)', () => {
 
   it('on the web, a hidden picture is not a button', async () => {
     await show('demo-letter-1', { kind: 'browser' });
-    await screen.findByRole('button', { name: 'Images hidden' });
+    await screen.findByRole('region', BANNER);
     const frame = await loadWith('<div class="nr-remote-image">Remote image hidden</div>');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     frame.contentDocument!.querySelector('div')!.dispatchEvent(click);
@@ -338,9 +389,10 @@ describe('Letter frame and links (spec 033)', () => {
     for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
-    for (const name of ['Back to feed', 'Images hidden', 'Mark unread', 'Share']) {
+    for (const name of ['Back to feed', 'Mark unread', 'Share']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
+    expect(screen.getByRole('region', BANNER)).toBeInTheDocument();
   });
 
   it('on a phone opens a web link in the browser view instead of leaving the app', async () => {

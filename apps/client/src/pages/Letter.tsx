@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { EmptyState, LetterFrame, type ImagesState } from '@news-reader/ui';
-import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
 import { frameMode, prepareNewsletter } from '../feed/newsletterHtml';
@@ -67,6 +67,7 @@ export function Letter({
   const [failed, setFailed] = useState<Set<string> | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
@@ -169,13 +170,16 @@ export function Letter({
   const sender = shown?.source_name ?? 'Newsletter';
 
   // Phones only (the frame is same-origin there): a click on a web link in the newsletter opens it
-  // in the browser view, a hidden picture opens the images menu, and scrolling closes the menu.
+  // in the browser view, and scrolling closes the images menu. A hidden picture moves focus to the
+  // banner's Load images while the banner shows (spec 047), else opens the images menu (spec 039).
   const catchLinks = (event: SyntheticEvent<HTMLIFrameElement>) => {
     event.currentTarget.contentWindow?.addEventListener('scroll', () => setMenuOpen(false));
     event.currentTarget.contentDocument?.addEventListener('click', (click) => {
       if ((click.target as Element | null)?.closest?.('.nr-remote-image')) {
         click.preventDefault();
-        setMenuOpen(true);
+        const load = section.current?.querySelector<HTMLButtonElement>('.nr-images-banner__load');
+        if (load) load.focus();
+        else setMenuOpen(true);
         return;
       }
       const link = (click.target as Element | null)?.closest?.('a[href]');
@@ -232,7 +236,7 @@ export function Letter({
   }
 
   return (
-    <section className="nr-letter" aria-label={`Newsletter from ${sender}`}>
+    <section ref={section} className="nr-letter" aria-label={`Newsletter from ${sender}`}>
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
