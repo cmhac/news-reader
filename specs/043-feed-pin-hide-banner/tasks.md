@@ -94,11 +94,11 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 ## Phase 7: Polish
 
-- [ ] T026 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, coverage floors and changed-line coverage; fix gaps with tests
-- [ ] T027 Visual QA (visual-qa skill): `pnpm gate snug`, the Playwright UI suites, screenshots in light/dark/e-ink compared with `design/png/`; fix and add regression tests; `pnpm gate qa-report --write` into `specs/043-feed-pin-hide-banner/visual-qa/report.json` with findings
-- [ ] T028 Run /speckit-converge and implement every convergence task before pushing
-- [ ] T029 Record (`pnpm record:ui`), push, publish the recording artifact, comment it on PR 80 via REST, `pnpm record:link`; watch CI to green (watch-ci skill)
-- [ ] T030 Update `specs/043-feed-pin-hide-banner/README.md` status, comment on issues #53 #54 #65 with the PR, mark PR 80 ready
+- [X] T026 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, coverage floors and changed-line coverage; fix gaps with tests
+- [X] T027 Visual QA (visual-qa skill): `pnpm gate snug`, the Playwright UI suites, screenshots in light/dark/e-ink compared with `design/png/`; fix and add regression tests; `pnpm gate qa-report --write` into `specs/043-feed-pin-hide-banner/visual-qa/report.json` with findings
+- [X] T028 Run /speckit-converge and implement every convergence task before pushing
+- [X] T029 Record (`pnpm record:ui`), push, publish the recording artifact, comment it on PR 80 via REST, `pnpm record:link`; watch CI to green (watch-ci skill)
+- [X] T030 Update `specs/043-feed-pin-hide-banner/README.md` status, comment on issues #53 #54 #65 with the PR, mark PR 80 ready
 
 ## Dependencies & Execution Order
 

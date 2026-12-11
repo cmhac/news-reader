@@ -1,6 +1,6 @@
 {
-  "hash": "1c908b7629b2f17564e357979ad3ebe832ee41fdb90600f9c15362c2ea2ee711",
-  "commit": "1874544ee800a86aad0e351447bd4420167a9ddb",
+  "hash": "f45b8fc69914f51d1c7223cdc0833eee7200bf9a080f58bb22b091371f3ea5da",
+  "commit": "d0fe99fc2d8ec3b7e233f8c9e153b6d72a867a3c",
   "modes": [
     "light",
     "dark",
@@ -13,6 +13,7 @@
     "Fixed: the senders banner came back after a reload because the waiting count is 0 before its first answer, which cleared the closed count. useWaitingCount now reports whether the count is known, and the banner forgets the closed count only on a known 0 (unit test + Playwright reload check).",
     "Deviation from mockup (intentional): hidden items keep full text opacity and use the meta colour instead of the mockup's 0.55 opacity, which would fail axe contrast; pictures and logos are still faded. Also, with the \u22ef column, thumbnails and the lead picture end 44px short of the column edge on wide layouts (the mockup drew the \u22ef over the item's top right, which Snug rejects as overlap).",
     "Snug warnings explained: new spacing-anomaly warnings on /feed are the designed gaps of the pinned section (16px), the first day heading (20px) and the 12px between the senders banner and the Gmail offer. The lead-image aspect-ratio warning existed before (only its size changed).",
-    "Could not verify: real-device swipe feel on iOS/Android (simulated with touch events in Playwright and jsdom), and the native shells' long-press menu."
+    "Could not verify: real-device swipe feel on iOS/Android (simulated with touch events in Playwright and jsdom), and the native shells' long-press menu.",
+    "Re-checked after merging main (specs 041, 045, 046): Snug passes with no errors, all 472 Playwright UI tests pass with axe, and spec 045's wrapping rules sit fine with the \u22ef column."
   ]
 }
