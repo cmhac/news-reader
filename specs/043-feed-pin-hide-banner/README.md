@@ -14,7 +14,7 @@ Newsletters arrive a few times a day and get buried under a steady stream of new
 - Each item can be hidden: swipe left on a phone, or use a new three-dot button on a computer. An Undo bar shows for a few seconds. A "Show hidden items" switch in the source list brings hidden items back into view so they can be unhidden.
 - When newsletter senders wait for review, the feed shows "N new newsletter senders to review" with a Review button. Closing it keeps it away until more senders arrive.
 
-Hidden items are saved per reader in the database, so they stay hidden on every device.
+Hidden items are saved per reader in a new database table, kept apart from read state, so they stay hidden on every device and never change anything in Gmail.
 
 ## Where it fits
 
@@ -27,6 +27,8 @@ Approved Dec 11, 2026; being planned and built.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research](research.md), [data model](data-model.md), [quickstart](quickstart.md)
+- [Mockups](design/README.md)
 - [Client feed](../023-client-feed/)
 - [Feed item colors](../038-feed-item-colors/)
 - [Gmail labels and read sync](../040-gmail-labels-sync/)
