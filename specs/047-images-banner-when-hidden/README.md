@@ -21,7 +21,7 @@ This is part of the newsletter reading view. It changes the images controls from
 
 ## Status
 
-Approved Dec 11, 2026; being built
+Built Dec 11, 2026; in review (PR 86)
 
 ## Links
 

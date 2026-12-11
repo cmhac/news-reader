@@ -1,0 +1,17 @@
+{
+  "hash": "dbffa8dfe6086e6a98ec710b62730fa762ad82bb1cb7108f38c4cffbf1c4f6b5",
+  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed/letter/demo-letter-1 (images hidden, then after Load images) in light, dark and e-ink at 390x844, 320x568 and 1280x800 against design/png Phone-* and Desktop-*: banner sits directly under the bar, ink text and ink-outlined buttons, line below, no accent; phone row is one line at 390 px and the two buttons wrap together at 320 px; desktop shows the full sentence and both full buttons; after Load images the banner is gone and the loaded images button (no dot) is in the bar. Matches the approved mockups.",
+    "Accessibility snapshot: region 'Remote images hidden' after the bar and before the newsletter; phone 'Always' button named 'Always load images from <sender>' (label in name); no alert/status role. axe clean in letter.spec.ts and senders.spec.ts (104 tests passed).",
+    "Snug: no errors (exit 0). Warnings changed only on /__ui/letter-frame: the gallery now shows the images menu open in the loaded and always states (popover occlusion and containment, by design, as the hidden-state open menu was before); the 5x5 icon overlap warning on /feed/letter/demo-letter-1 is gone because the dotted hidden-state button no longer shows. No new warnings on app routes.",
+    "Regression tests added in apps/client/tests/ui/letter.spec.ts: phone banner height (<=56 px + border), 44 px targets, buttons on one row, no overflow at 390 and 320 px; banner and menu colors per mode; desktop banner between toolbar and letter.",
+    "Fixed during QA: test locators for 'Load images' also matched 'Always load images from ...' (substring); tests now match exactly. No visual fixes were needed.",
+    "Could not verify: real phone shells (tap on a hidden picture focusing Load images is covered by the Letter unit test with a same-origin frame); device safe areas."
+  ]
+}
