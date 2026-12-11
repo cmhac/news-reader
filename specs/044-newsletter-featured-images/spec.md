@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (layout picked by Chris; spec and clarify approved by the coordinator, Dec 11, 2026)
 
 **UI impact**: significant
 
@@ -32,6 +32,7 @@ Facts this spec builds on (checked in the repository on Dec 11, 2026):
 
 ### Session 2026-12-11
 
+- Q: Which card layout shows the featured picture? → A: The same rule as news today (Chris): the first item in the feed gets the large lead picture, every later one the small thumbnail; collages adapt to both sizes.
 - Q: What counts as "large enough"? → A: Real size at least 300 × 150 px, and shape between 3:1 wide and 1:2 tall (coordinator).
 - Q: How are remote pictures measured? → A: The worker downloads them only for senders set to always load images; never for any other sender (coordinator).
 - Q: When a reader turns "always load images" on, which older letters get featured pictures? → A: Letters from the last 30 days (coordinator).
@@ -49,7 +50,7 @@ A reader has approved a newsletter sender and set it to always load images. When
 
 **Acceptance Scenarios**:
 
-1. **Given** a sender set to always load images and a new letter whose largest qualifying picture is a photo, **When** the reader opens the feed, **Then** that letter's card shows the photo as its featured picture.
+1. **Given** a sender set to always load images and a new letter whose largest qualifying picture is a photo, **When** the reader opens the feed, **Then** that letter's card shows the photo as its featured picture: as the large lead picture if the letter is the first item in the feed, otherwise as the thumbnail.
 2. **Given** a letter whose only pictures are a wide masthead, social icons and a tracking pixel, **When** the reader opens the feed, **Then** the card shows no featured picture and looks exactly as it does today.
 3. **Given** a letter whose largest picture is a remote picture and another whose largest is a picture sent inside the email, **When** the reader opens the feed, **Then** both cards show their featured picture.
 4. **Given** a featured picture that fails to load (the sender's server is down or the address has expired), **When** the feed draws the card, **Then** the card falls back to the no-picture layout with no broken-image icon and no gap.
@@ -66,8 +67,8 @@ Some newsletters are built around several photos of the same size (a gallery, a 
 
 **Acceptance Scenarios**:
 
-1. **Given** a letter with exactly two qualifying pictures of the same, largest size, **When** the feed draws its card, **Then** the card shows both side by side in the featured picture's space.
-2. **Given** a letter with three or more tied pictures, **When** the feed draws its card, **Then** the card shows the first three in the order they appear in the letter.
+1. **Given** a letter with exactly two qualifying pictures of the same, largest size, **When** the feed draws its card, **Then** the card shows both side by side in the featured picture's space (lead picture or thumbnail).
+2. **Given** a letter with three or more tied pictures, **When** the feed draws its card, **Then** the card shows the first three in the order they appear in the letter: one large and two small.
 3. **Given** a collage where one picture fails to load, **When** the feed draws the card, **Then** the collage shows the remaining pictures (one picture alone becomes a normal featured picture; none falls back to no picture).
 
 ---
@@ -133,7 +134,7 @@ Featured pictures behave like news pictures: in color while the letter is unread
 **Showing it in the feed**
 
 - **FR-009**: The feed MUST show a letter's featured picture, or its collage, only while the sender is set to always load images. When the setting is off, the card MUST look exactly as it does today and the feed MUST make no request for that letter's remote pictures.
-- **FR-010**: The layout of the featured picture and collage on newsletter cards follows the approved mockups for phone and desktop. A newsletter card never becomes the large lead card; the lead card stays reserved for news (spec 023).
+- **FR-010**: Newsletter cards follow the same picture rule as news cards (spec 023): the first item in the feed, when it has a picture, is the large lead card with a wide picture above its text; every later item shows its picture as the small square thumbnail beside the headline. A collage fills the same space: two pictures side by side; three as one large picture and two small ones. Layout per the approved mockups for phone and desktop.
 - **FR-011**: Pictures sent inside the email are shown from the reader's own private storage; remote pictures are loaded from the sender's server with no referrer, the same way the reading view loads them.
 - **FR-012**: A featured picture that fails to load, or that loads smaller than the qualifying size, MUST be dropped from the card (or from the collage) without a broken-image icon or leftover gap.
 - **FR-013**: Featured pictures follow spec 038: in color while the letter is unread, grayscale when read, grayscale in e-ink mode; the card keeps its monogram, coral unread color and type label.

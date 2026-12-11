@@ -10,7 +10,7 @@ In the feed, every newsletter looks the same: a sender's initials, a subject lin
 
 ## What changes
 
-When a newsletter arrives, the app that reads the reader's Gmail measures the pictures in it and picks the biggest real picture, skipping logos, banners, icons and the invisible one-pixel images senders use to track opens. The feed card then shows that picture. Pictures that live on the sender's own web server are only ever fetched for senders the reader has told the app to always load pictures from, so a reader who keeps pictures off gets exactly the feed they have today. Turning that setting off removes the pictures from the feed; turning it on brings them back for the last 30 days of letters. Read letters show their picture in gray, like read news.
+When a newsletter arrives, the app that reads the reader's Gmail measures the pictures in it and picks the biggest real picture, skipping logos, banners, icons and the invisible one-pixel images senders use to track opens. The feed card then shows that picture the same way news pictures appear: large across the top when the letter is the first item in the feed, a small square beside the headline everywhere else. Pictures that live on the sender's own web server are only ever fetched for senders the reader has told the app to always load pictures from, so a reader who keeps pictures off gets exactly the feed they have today. Turning that setting off removes the pictures from the feed; turning it on brings them back for the last 30 days of letters. Read letters show their picture in gray, like read news.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This sits between the Gmail newsletter import ([016](../016-gmail-newsletter-ing
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 11, 2026; being planned and built.
 
 ## Links
 
