@@ -1,0 +1,18 @@
+{
+  "hash": "9c0cd0b0d1864ae63c6bbab5e792d612005a540744bb7d78c21fcd74b11273d5",
+  "commit": "1874544ee800a86aad0e351447bd4420167a9ddb",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: the feed scroll area is never wider than its visible width; long unbroken links in a preview, link card or source label wrap inside the card with every character visible; ordinary cards look exactly as before; nothing clipped, hidden or overlapping; no overflow-x hiding anywhere.",
+    "Issue #81 reproduced: a newsletter preview with the real dev text ('View this post on the web at https://...' with a 132-character link) widened .nr-feed__scroll from 416 to 852 px (desktop) and 412 to 852 px (phone, Pixel 7). With 150-character strings in every card text part, 1511 px. Cause: .nr-feed-item__dek, __link-host, __link-title and __time had no overflow-wrap.",
+    "Fixed in packages/ui FeedItem.css: overflow-wrap: anywhere on those parts, and min-width: 0 on the source label beside the logo (coordinator's min-width audit; the only row-axis flex child in the card without it). Regression test: apps/client/tests/ui/feed-no-sideways-scroll.spec.ts (desktop and phone, light, dark, e-ink; scrollWidth == clientWidth, every card part inside the column, long strings visible, axe clean); it failed on main and passes now.",
+    "Reviewed screenshots of /feed at 1280x720 (wide, list plus reading pane) and Pixel 7 (412 wide) in light, dark and e-ink, both with ordinary sample items and with the long-link newsletter scrolled into view. The link breaks at the column edge and continues on the next line, aligned with the preview's left edge; type sizes, colors, the type bar and spacing are unchanged. Ordinary cards are pixel-for-pixel the same layout as main.",
+    "Snug: 0 errors. 339 warnings, identical to main with the old FeedItem.css (diffed line by line), so none are new; the feed link-card spacing warning predates this change (margin-top plus column gap).",
+    "170 existing feed, feed-colors, layout, design-system and feed-quick-fixes UI tests pass (desktop and phone).",
+    "Could not verify: real iOS and Android shells and Safari by hand; overflow-wrap: anywhere is supported in all current engines (Safari 15.4+), and the shells load the same pages."
+  ]
+}
