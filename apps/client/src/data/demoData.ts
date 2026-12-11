@@ -36,7 +36,7 @@ const demoLetterHtml = (origin: string) => `<!doctype html><html><head><title>Sa
 <img src="${origin}/demo/newsletter-hero.svg" width="600" height="300" alt="Sample newsletter picture">
 <img src="https://track.example.test/open.gif" width="1" height="1">
 <p onclick="steal()">Sample newsletter text, shown from the email's cleaned HTML. Scripts never run here.</p>
-<p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in a new browser tab.</p>
+<p>A link inside the email, <a href="https://example.com/thread">read the full thread</a>, opens in your browser, the same way as a news story.</p>
 </body></html>`;
 
 /** Builds the sample feed relative to `now`: 40 entries over two days, the first five read state mixed. */

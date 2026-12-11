@@ -4,7 +4,11 @@ import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi } from '../data/sendersApi';
-import { IMAGES_NOT_SAVED, Letter } from './Letter';
+import type { ShellKind } from '../native/appLink';
+import { IMAGES_NOT_SAVED, LINK_NOT_OPENED, Letter } from './Letter';
+
+const browser = vi.hoisted(() => ({ open: vi.fn(() => Promise.resolve()) }));
+vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const NOW = new Date('2026-12-10T19:00:00Z');
 
@@ -25,11 +29,17 @@ interface ShowOptions {
   feed?: FeedApi;
   senders?: NewsletterApi;
   listed?: boolean;
+  kind?: ShellKind;
 }
 
 const show = async (
   id: string,
-  { feed = demoFeedApi(NOW), senders = demoNewsletterApi(NOW), listed = true }: ShowOptions = {},
+  {
+    feed = demoFeedApi(NOW),
+    senders = demoNewsletterApi(NOW),
+    listed = true,
+    kind = 'browser',
+  }: ShowOptions = {},
 ) => {
   const entry = listed ? ((await feed.entry(id)) ?? undefined) : undefined;
   return render(
@@ -41,6 +51,7 @@ const show = async (
       wide={false}
       onBack={() => undefined}
       onMarkRead={() => undefined}
+      kind={kind}
     />,
   );
 };
@@ -161,5 +172,86 @@ describe('Letter images', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Load images' }));
     second.unmount();
     await act(async () => new Promise((r) => setTimeout(r, 10)));
+  });
+});
+
+describe('Letter frame and links (spec 033)', () => {
+  /** jsdom does not load srcdoc: put a link in the frame's document and say it loaded. */
+  const loadWithLink = async (href: string) => {
+    const frame = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
+    const doc = frame.contentDocument!;
+    doc.body.innerHTML = `<p><a href="${href}" target="_blank"><span>Read the story</span></a></p>`;
+    fireEvent.load(frame);
+    return { frame, link: doc.querySelector('span')! };
+  };
+
+  it('never lets the newsletter run scripts, on any device', async () => {
+    for (const kind of ['phone', 'desktop', 'browser'] as const) {
+      const view = await show('demo-letter-1', { kind });
+      const sandbox = (await screen.findByTitle(/^Newsletter:/)).getAttribute('sandbox') ?? '';
+      expect(sandbox).not.toContain('allow-scripts');
+      view.unmount();
+    }
+  });
+
+  it('has only Feed, Mark unread and Share around the newsletter', async () => {
+    await show('demo-letter-1');
+    await screen.findByTitle(/^Newsletter:/);
+    for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    for (const name of ['Feed', 'Mark unread', 'Share']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('on a phone opens a web link in the browser view instead of leaving the app', async () => {
+    browser.open.mockClear();
+    await show('demo-letter-1', { kind: 'phone' });
+    const { frame, link } = await loadWithLink('https://example.com/story');
+    expect(frame.getAttribute('sandbox')).toBe(
+      'allow-same-origin allow-popups allow-popups-to-escape-sandbox',
+    );
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    await waitFor(() =>
+      expect(browser.open).toHaveBeenCalledWith(
+        expect.objectContaining({ url: 'https://example.com/story' }),
+      ),
+    );
+    expect(screen.queryByText(LINK_NOT_OPENED)).toBeNull();
+  });
+
+  it('says so when the browser view cannot open', async () => {
+    browser.open.mockRejectedValueOnce(new Error('no browser'));
+    await show('demo-letter-1', { kind: 'phone' });
+    const { link } = await loadWithLink('https://example.com/story');
+    link.click();
+    expect(await screen.findByText(LINK_NOT_OPENED)).toBeInTheDocument();
+  });
+
+  it('on a phone leaves other links and clicks outside links alone', async () => {
+    browser.open.mockClear();
+    await show('demo-letter-1', { kind: 'phone' });
+    const { frame, link } = await loadWithLink('mailto:editor@example.com');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    const outside = new MouseEvent('click', { bubbles: true, cancelable: true });
+    frame.contentDocument!.body.dispatchEvent(outside);
+    expect(outside.defaultPrevented).toBe(false);
+    expect(browser.open).not.toHaveBeenCalled();
+  });
+
+  it('on desktop and the web keeps the plain sandbox and does not catch links', async () => {
+    browser.open.mockClear();
+    await show('demo-letter-1', { kind: 'desktop' });
+    const { frame, link } = await loadWithLink('https://example.com/story');
+    expect(frame.getAttribute('sandbox')).toBe('allow-popups allow-popups-to-escape-sandbox');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(browser.open).not.toHaveBeenCalled();
   });
 });

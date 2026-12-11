@@ -18,7 +18,7 @@ describe('snapshot pages', () => {
 
   const pages: [string, string][] = [
     ['feed-item', 'Feed item'],
-    ['web-view-frame', 'Web view frame'],
+    ['letter-frame', 'Newsletter frame'],
     ['nav', 'Navigation'],
     ['source-row', 'Source rows'],
     ['switch', 'Switch'],

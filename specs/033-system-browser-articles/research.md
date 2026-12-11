@@ -49,7 +49,7 @@ Decisions for spec 033. Sources are linked; code facts were read from the instal
 
 ## R9. Compact Mark unread
 
-- **Decision**: `LetterFrame` renders Mark unread with a compact size: 32 px tall, 14 px label, with a 44 px hit area from an invisible extension (`::before` inset -6px), matching the mockups. A Playwright test measures it against the subject's line box.
+- **Decision**: `LetterFrame` renders Mark unread with a compact size: 26 px tall (token `--nr-control-compact`, 1.625rem), 13 px label, with a 44 px hit area from an invisible `::before` extension. The subject line is 22 px at 1.2 (26.4 px), so the mockups' first 32 px drawing would have broken FR-012; the mockups were redrawn at 26 px during implementation. A Playwright test measures it against the subject's line box and checks the 44 px hit area.
 
 ## R10. Testing on devices
 

@@ -18,27 +18,26 @@ const matchMedia = (matches: boolean) => {
 describe('sample screen built only from the design system', () => {
   beforeEach(() => matchMedia(false));
 
-  it('opens the web view frame in one tap, with no detail page between', () => {
-    render(<SampleScreen />);
+  it('marks news read in one tap and leaves it to the browser (spec 033)', () => {
+    const { container } = render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /The long afternoon/ }));
-    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Article' })).toBeNull();
-    expect(screen.getByText('theatlantic.com')).toBeInTheDocument();
+    expect(container.querySelector('.nr-frame')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Feed' })).toBeInTheDocument();
   });
 
-  it('goes back to the feed and marks the opened item read, then unread again', () => {
+  it('goes back to the feed and marks the opened newsletter read, then unread again', () => {
     render(<SampleScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /The long afternoon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
     fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
     expect(screen.getByRole('heading', { name: 'Feed' })).toBeInTheDocument();
   });
 
-  it('opens a newsletter in the same frame with the image prompt', () => {
+  it('opens a newsletter in the frame in one tap, with the image prompt', () => {
     render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
     expect(screen.getByRole('button', { name: 'Load images' })).toBeInTheDocument();
-    expect(screen.getByText('Platformer · newsletter')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Feed' })).toBeInTheDocument();
   });
 
   it('uses bottom tabs on a phone and a sidebar on desktop', () => {
@@ -52,7 +51,7 @@ describe('sample screen built only from the design system', () => {
     expect(wide.container.querySelector('.nr-tabs')).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /NBC News/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
-    fireEvent.click(screen.getByRole('button', { name: /The long afternoon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
     expect(wide.container.querySelector('.nr-frame--toolbar')).not.toBeNull();
     listeners.forEach((l) => l({ matches: false } as MediaQueryListEvent));
   });

@@ -35,7 +35,8 @@ export const shared: TokenSet = {
   '--nr-icon-sidebar': '1.25rem',
   '--nr-gap-icon': '0.625rem',
   '--nr-sidebar-width': '13rem',
-  '--nr-pill-min': '8rem',
+  /** A compact control no taller than a newsletter subject line (spec 033, issue #61). */
+  '--nr-control-compact': '1.625rem',
 };
 
 const base = {

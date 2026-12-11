@@ -142,8 +142,7 @@ describe('feed', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
     expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
-    await screen.findByTitle('Newsletter: Sample newsletter subject line');
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
     expect(where()).toBe('/feed?sender=demo-sender-1');
   });

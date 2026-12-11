@@ -136,7 +136,7 @@ async function openArticle(app) {
     });
   } catch (error) {
     writeFileSync(join(out, 'android-article-failed.png'), adbBytes('exec-out', 'screencap', '-p'));
-    throw new Error(`${error.message}; activity on top: ${top}`);
+    throw new Error(`${error.message}; activity on top: ${top}`, { cause: error });
   }
   const after = await app.evaluate('location.href');
   if (after !== before) throw new Error(`The app page moved from ${before} to ${after}`);

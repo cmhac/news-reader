@@ -11,7 +11,7 @@ import { RadioRow } from '../components/RadioRow/RadioRow';
 import { SignInPanel } from '../components/SignInPanel/SignInPanel';
 import { SourceRow } from '../components/SourceRow/SourceRow';
 import { Switch } from '../components/Switch/Switch';
-import { WebViewFrame, type WebViewFrameProps } from '../components/WebViewFrame/WebViewFrame';
+import { LetterFrame, type LetterFrameProps } from '../components/LetterFrame/LetterFrame';
 import { applyMode, readMode } from '../tokens/mode';
 import {
   atlantic,
@@ -27,7 +27,7 @@ import {
   sources,
   wsj,
 } from './fixtures';
-import { ArticlePage, NewsletterPage } from './Publisher';
+import { NewsletterPage } from './Publisher';
 import { SampleScreen } from './SampleScreen';
 import './snapshots.css';
 
@@ -52,17 +52,9 @@ const Section = ({
   </section>
 );
 
-const frame = (over: Partial<WebViewFrameProps> & { children: ReactNode }): WebViewFrameProps => ({
-  host: 'theatlantic.com',
-  secure: true,
-  kind: 'page',
-  canGoBack: true,
-  canGoForward: false,
+const frame = (over: Partial<LetterFrameProps> & { children: ReactNode }): LetterFrameProps => ({
   read: true,
   onBackToFeed: noop,
-  onRefresh: noop,
-  onPageBack: noop,
-  onPageForward: noop,
   onMarkUnread: noop,
   onShare: noop,
   ...over,
@@ -106,38 +98,23 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
       </>
     ),
   },
-  'web-view-frame': {
-    title: 'Web view frame',
+  'letter-frame': {
+    title: 'Newsletter frame',
     body: () => (
       <>
-        <Section label="Article, stacked (phone)">
-          <WebViewFrame {...frame({ children: <ArticlePage /> })} />
-        </Section>
-        <Section label="Newsletter, images hidden until approved">
-          <WebViewFrame
-            {...frame({
-              kind: 'newsletter',
-              host: 'Platformer · newsletter',
-              imagePrompt: prompt('prompting'),
-              children: <NewsletterPage />,
-            })}
+        <Section label="Newsletter, images hidden until approved (phone)">
+          <LetterFrame
+            {...frame({ imagePrompt: prompt('prompting'), children: <NewsletterPage /> })}
           />
         </Section>
         <Section label="Newsletter, images hidden with a notice only">
-          <WebViewFrame
-            {...frame({
-              kind: 'newsletter',
-              host: 'Platformer · newsletter',
-              imagePrompt: prompt('notice'),
-              children: <NewsletterPage />,
-            })}
+          <LetterFrame
+            {...frame({ imagePrompt: prompt('notice'), children: <NewsletterPage /> })}
           />
         </Section>
         <Section label="Newsletter, images loaded">
-          <WebViewFrame
+          <LetterFrame
             {...frame({
-              kind: 'newsletter',
-              host: 'Platformer · newsletter',
               imagePrompt: prompt('loaded'),
               children: (
                 <NewsletterPage
@@ -149,44 +126,22 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
           />
         </Section>
         <Section label="Newsletter, sender set to always load images">
-          <WebViewFrame
+          <LetterFrame
             {...frame({
-              kind: 'newsletter',
-              host: 'Platformer · newsletter',
               imagePrompt: prompt('always'),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
           />
         </Section>
-        <Section label="Page that failed to load">
-          <WebViewFrame
-            {...frame({
-              secure: false,
-              canGoBack: false,
-              children: (
-                <div className="nr-snap__padded">
-                  <ErrorState
-                    title="This page did not load."
-                    body="The site may be down, or you may be offline."
-                    actions={
-                      <>
-                        <Button variant="primary">Try again</Button>
-                        <Button>Open in browser</Button>
-                      </>
-                    }
-                  />
-                </div>
-              ),
-            })}
-          />
+        <Section label="Newsletter still unread: Mark unread is not offered">
+          <LetterFrame {...frame({ read: false, children: <NewsletterPage /> })} />
         </Section>
         <Section label="One toolbar (desktop)" wide>
-          <WebViewFrame
+          <LetterFrame
             {...frame({
               layout: 'toolbar',
-              canGoForward: true,
-              read: true,
-              children: <ArticlePage headline="A quiet fix for the way airlines count delays" />,
+              imagePrompt: prompt('notice'),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
           />
         </Section>

@@ -1,5 +1,5 @@
 import { Button } from '../Button/Button';
-import './WebViewFrame.css';
+import './LetterFrame.css';
 
 /**
  * hidden: nothing to show. notice: images hidden, no choice offered (spec 023).

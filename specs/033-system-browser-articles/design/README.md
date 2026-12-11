@@ -19,7 +19,7 @@ Reference artifact: [System browser articles (spec 033)](https://claude.ai/artif
 ## Notes
 
 - Our frame is no longer used for articles; only the browser views' toolbar color follows the app's mode.
-- "Mark unread" is drawn 32 px tall (no taller than the title line); in code its hit area stays 44 px.
+- "Mark unread" is drawn 26 px tall with a 13 px label, no taller than the subject line (22 px at 1.2); in code its hit area stays 44 px. Redrawn from 32 px on Dec 11 during implementation (research R9).
 - The image-loading notice is shown as today; its redesign is issues #60 and #63.
 - Web builds keep opening news in a new browser tab (spec 023).
 - Where these boards and the built components in `packages/ui` differ, the built components win (spec 008).

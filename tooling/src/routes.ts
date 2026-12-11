@@ -19,7 +19,7 @@ export const WIDTHS = [
 /** Design system snapshot pages (packages/ui), checked in all three modes. */
 export const SNAPSHOT_ROUTES = [
   '/__ui/feed-item',
-  '/__ui/web-view-frame',
+  '/__ui/letter-frame',
   '/__ui/nav',
   '/__ui/source-row',
   '/__ui/switch',

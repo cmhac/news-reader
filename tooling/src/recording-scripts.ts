@@ -93,6 +93,22 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Not added', in: 'Request: Houston Chronicle' },
     { wait: 800 },
   ],
+  // Spec 033: the newsletter frame has one slim bar (Feed, Mark unread, Share); Mark unread
+  // then turns off, and Load images works as before.
+  '/feed/letter/demo-letter-1?rec=letter-frame': [
+    { wait: 800 },
+    { click: 'Mark unread' },
+    { wait: 800 },
+    { click: 'Load images' },
+    { wait: 1200 },
+  ],
+  // Spec 033: in a browser a news item opens at the publisher in a new tab; the feed stays put
+  // and the item turns read.
+  '/feed?rec=open-news': [
+    { wait: 800 },
+    { click: 'Sample lead headline', exact: false },
+    { wait: 1500 },
+  ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },

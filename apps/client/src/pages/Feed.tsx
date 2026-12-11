@@ -319,6 +319,7 @@ function FeedView() {
       wide={wide}
       onBack={() => navigate(`/feed${search}`)}
       onMarkRead={(read) => feed.setRead(letterId, read)}
+      kind={kind}
     />
   ) : null;
 
