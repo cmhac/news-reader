@@ -230,6 +230,11 @@ jobs:
             !~/.gradle/caches/modules-2/gc.properties
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/client/android/**/*.gradle*', 'apps/client/android/**/gradle-wrapper.properties', 'apps/client/android/gradle.properties', 'node_modules/.pnpm/@capacitor+android@*/node_modules/@capacitor/android/capacitor/build.gradle') }}
           restore-keys: gradle-${{ runner.os }}-
+      # Maven Central still answered 429 on runs with a cold cache: Sonatype limits traffic per shared
+      # network, and GitHub's runners share one. Gradle fetches Maven Central content from Google's
+      # mirror first and falls back to Maven Central (.github/gradle/maven-central-mirror.gradle).
+      - name: Use Google's Maven Central mirror
+        run: install -D -m 644 .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
       - name: Build the web app and the Android debug app
         run: pnpm native:android:build
       # Phase 0 findings (spec 005): the emulator needs disk space and KVM access on this runner.
