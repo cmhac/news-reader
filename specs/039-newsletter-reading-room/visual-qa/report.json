@@ -1,6 +1,6 @@
 {
-  "hash": "73650131acdf1e77d58169855cbacb3759dc9f3c94198aa43c09f2f411b4b8d7",
-  "commit": "b632aded892addd35648b4e7b72d39723a1607ea",
+  "hash": "c37356d00c27be8e7e1a90f5138497f7128b71e5fd653d72e029050dfdf533fb",
+  "commit": "828ae2664bb3c7e5fd1276ccbd8f34d31337ba3f",
   "modes": [
     "light",
     "dark",
@@ -11,6 +11,7 @@
     "Fixed during review: resizing across the wide breakpoint remounted the letter (Feed rendered it in a different parent per layout), so a Load images choice was lost (spec edge case). Feed.tsx now keeps the letter in one .nr-feed__aside wrapper in both layouts. Regression test: tests/ui/letter.spec.ts 'resizing across the wide breakpoint keeps the images choice'.",
     "Modes: the dot is the accent in light (#2543B8) and dark (#7F9BFF) and black in e-ink; the menu uses the ground colour with a line border, 2 px in e-ink. Checked by tests/ui/letter.spec.ts 'the images button and menu in <mode>'. Axe clean on every letter state at 390 and 1440 (letter.spec.ts, senders.spec.ts, a11y.spec.ts).",
     "Snug passes (exit 0). Letter warnings explained, none hidden: the open images menu (#_r_6_) overlaps the letter and sits outside the bar's box, which is what a popover does; the dot overlaps its icon's corner by design; the long-sender snapshot state truncates span.nr-frame__sender with an ellipsis (FR-002); duplicate links/headings and the spacing anomalies are inside the sample newsletter content.",
-    "Known and accepted: at 320 px the sender name is cut to a few letters ('Platfor...') because the bar keeps all four controls at 44 px targets; the full name is in the frame title and the feed row."
+    "Known and accepted: at 320 px the sender name is cut to a few letters ('Platfor...') because the bar keeps all four controls at 44 px targets; the full name is in the frame title and the feed row.",
+    "Re-checked after merging main (specs 034, 035, 036): the frame now also carries spec 034 color-scheme line; the phone 12 px margin moved to its own body rule after the header rules (computed padding still 12 px, Playwright letter.spec.ts). Letter screens re-recorded."
   ]
 }
