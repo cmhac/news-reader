@@ -61,7 +61,7 @@ None: the feature reuses the existing feed filter (data-model.md) and `choose()`
 - [x] T009 Visual QA with the visual-qa skill against the mockups in specs/048-feed-back-button/design/png; write specs/048-feed-back-button/visual-qa/report.json with `pnpm gate qa-report --write`
 - [x] T010 Run `/speckit-converge` and implement every convergence task before the push
 - [x] T011 Bookkeeping in the same commit: tick tasks here, update specs/048-feed-back-button/README.md status, project memory note
-- [ ] T012 Record with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 88, `pnpm record:link`
+- [x] T012 Record with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 88, `pnpm record:link`
 - [ ] T013 Push once, watch CI summary until it finishes, fix failures; mark PR 88 ready
 
 ## Dependencies & Execution Order
