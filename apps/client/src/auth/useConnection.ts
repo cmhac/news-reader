@@ -16,6 +16,7 @@ import {
   signOut,
   takeIntent,
   type Connection,
+  type Intent,
   type Result,
 } from './google';
 
@@ -28,6 +29,10 @@ export interface ConnectionState {
   /** Settles when Google could not be opened (the page leaves on success). */
   signInWithGoogle: () => Promise<void>;
   connect: () => void;
+  /** One tap to Google to grant gmail.modify for a read-only connection (spec 040 FR-004). */
+  turnOnSync?: () => void;
+  /** How the last Gmail sync upgrade ended, for the line above the feed; null when none. */
+  syncOutcome?: 'on' | 'off' | null;
   disconnect: () => void;
   /** Settles with null when the link was sent, or why it was not. */
   sendLink: (email: string) => Promise<string | null>;
@@ -41,6 +46,9 @@ export interface ConnectionState {
 const LINK_INVALID = 'That link is no longer valid. Ask for a new one below.';
 export const WRONG_DEVICE = 'Open the link on the device where you asked for it.';
 export const NOT_COMPLETED = 'Sign-in did not complete. Try again.';
+export const SYNC_ON =
+  'Gmail is in step. Your newsletters get the label within about 10 minutes, older ones included.';
+export const SYNC_OFF = 'Gmail syncing was not turned on. Newsletters keep arriving as before.';
 /** How long a closed in-app browser waits for the app link before it counts as a cancel. */
 export const CLOSE_GRACE_MS = 1500;
 
@@ -52,6 +60,10 @@ function describe(outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>
   return outcome.kind === 'not-connected' ? outcome.reason : LINK_INVALID;
 }
 
+/** For the sync upgrade: did the grant come back with gmail.modify (spec 040 contracts/ui-states.md). */
+const syncResult = (outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>) =>
+  outcome.kind === 'connected' && outcome.sync ? 'on' : 'off';
+
 export function useConnection(client: SupabaseClient): ConnectionState {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
@@ -59,9 +71,24 @@ export function useConnection(client: SupabaseClient): ConnectionState {
   const [message, setMessage] = useState<string | null>(null);
   const [linkSent, setLinkSent] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  const [syncOutcome, setSyncOutcome] = useState<'on' | 'off' | null>(null);
   const waitingRef = useRef(false);
   const finishReturn = useMemo(() => createReturnHandler(client), [client]);
   const origin = window.location.origin;
+
+  /** Reports how a trip to Google ended, in the words of why the reader went. */
+  const settle = useCallback(
+    (intent: Intent | null, outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>) => {
+      if (intent === 'sync') {
+        const result = syncResult(outcome);
+        setSyncOutcome(result);
+        setMessage(result === 'on' ? SYNC_ON : SYNC_OFF);
+        return;
+      }
+      setMessage(describe(outcome));
+    },
+    [],
+  );
 
   const wait = (on: boolean) => {
     waitingRef.current = on;
@@ -71,7 +98,11 @@ export function useConnection(client: SupabaseClient): ConnectionState {
   const cancelGoogle = useCallback(() => {
     if (!waitingRef.current) return;
     wait(false);
-    takeIntent();
+    if (takeIntent() === 'sync') {
+      setSyncOutcome('off');
+      setMessage(SYNC_OFF);
+      return;
+    }
     setMessage(NOT_COMPLETED);
   }, []);
 
@@ -84,10 +115,9 @@ export function useConnection(client: SupabaseClient): ConnectionState {
       void closeBrowser();
       const outcome = await finishReturn(link);
       if (outcome === null || outcome.kind === 'signed-in') return;
-      takeIntent();
-      setMessage(describe(outcome));
+      settle(takeIntent(), outcome);
     },
-    [finishReturn],
+    [finishReturn, settle],
   );
 
   useEffect(() => {
@@ -122,25 +152,31 @@ export function useConnection(client: SupabaseClient): ConnectionState {
       ? ({ kind: 'none' } as const)
       : readReturnError(window.location.search, window.location.hash);
     if (returned.kind !== 'none') {
-      takeIntent();
-      setMessage(describe(returned));
+      settle(takeIntent(), returned);
       window.history.replaceState({}, '', window.location.pathname);
     }
     const { data } = client.auth.onAuthStateChange((event, next) => {
       // Defer: supabase-js must not be called from inside its own callback.
       setTimeout(async () => {
         setSession(next);
-        if (next && takeIntent()) {
-          setMessage(describe(await saveConnection(client, next)));
+        const intent = next ? takeIntent() : null;
+        if (next && intent) {
+          settle(intent, await saveConnection(client, next));
         }
         setConnection(next ? await readConnection(client) : null);
         setLoading(false);
       }, 0);
     });
     return () => data.subscription.unsubscribe();
-  }, [client]);
+  }, [client, settle]);
 
   const report = (error: string | null) => setMessage(error);
+  /** The desktop shell comes back through the sign-in page: return to this page after. */
+  const rememberPage = () => {
+    if (shellKind() === 'desktop') {
+      sessionStorage.setItem(AFTER_SIGN_IN, window.location.pathname);
+    }
+  };
   /** In a shell, a successful start means Google is open in the browser: wait for the app link. */
   const started = (error: string | null) => {
     report(error);
@@ -156,12 +192,17 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     waitingForBrowser: waiting,
     cancelGoogle,
     signInWithGoogle: () => signInWithGoogle(client, origin).then(started),
+    syncOutcome,
     connect: () => {
-      // The desktop shell comes back through the sign-in page: return to this page after.
-      if (shellKind() === 'desktop') {
-        sessionStorage.setItem(AFTER_SIGN_IN, window.location.pathname);
-      }
+      rememberPage();
       void connectGmail(client, origin).then(started);
+    },
+    turnOnSync: () => {
+      if (!connection) return;
+      // The web comes back through the sign-in page too: return to the page the reader was on.
+      sessionStorage.setItem(AFTER_SIGN_IN, window.location.pathname);
+      setSyncOutcome(null);
+      void connectGmail(client, origin, connection.email).then(started);
     },
     disconnect: () =>
       void disconnectGmail(client).then(async (error) => {

@@ -74,16 +74,16 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 
 **Independent test**: Vitest and Playwright: read-only connection shows the notice; Not now hides it on this device and keeps the Settings line; Turn on calls Google with `include_granted_scopes` and `login_hint`; return messages per contracts/ui-states.md.
 
-- [ ] T016 [P] [US3] Write failing tests in `apps/client/src/auth/google.test.ts`: OAuth options ask for `gmail.modify` with `include_granted_scopes=true`; `turnOnSync` adds `login_hint`; `saveConnection` accepts readonly or modify and passes the granted Gmail scopes; `readConnection` returns `syncEnabled`
-- [ ] T017 [US3] Implement in `apps/client/src/auth/google.ts` (research R2, R3; `Connection.syncEnabled` from data-model.md `gmail_accounts.sync_enabled_at`)
-- [ ] T018 [P] [US3] Write failing tests in `apps/client/src/auth/useConnection.shell.test.tsx` (and the web test file beside it) for `turnOnSync()` and the two upgrade outcome messages
-- [ ] T019 [US3] Implement `turnOnSync` and the `sync` intent in `apps/client/src/auth/useConnection.ts`; expose it on `ConnectionState`
-- [ ] T020 [P] [US3] Write failing tests `apps/client/src/gmail/SyncNotice.test.tsx` and `apps/client/src/gmail/syncOffer.test.ts` for the visibility table in contracts/ui-states.md, Not now, Turn on, and the return status line
-- [ ] T021 [US3] Implement `apps/client/src/gmail/syncOffer.ts`, `apps/client/src/gmail/SyncNotice.tsx` and `apps/client/src/gmail/syncNotice.css` (existing tokens only; 2 px ink border; 44 px targets), and mount it in `apps/client/src/pages/Feed.tsx` above the list (one import, one element)
-- [ ] T022 [P] [US3] Write failing tests in `apps/client/src/pages/SettingsGmail.test.tsx` for the "Keep Gmail in step: off/on" line
-- [ ] T023 [US3] Implement the line in `apps/client/src/pages/SettingsGmail.tsx`
-- [ ] T024 [US3] Add Playwright UI test `apps/client/tests/ui/gmail-sync.spec.ts` (notice shows, Not now persists across reload, Settings line, axe clean, phone and desktop widths, light/dark/e-ink) and extend `apps/client/tests/fakes.ts` / `tests/support-supabase.ts` with a connection carrying `sync_enabled_at`; add a recording script for the notice in `tooling/src/recording-scripts.ts`
-- [ ] T025 [US3] Run the `visual-qa` skill (Snug, axe, screenshots in light, dark, e-ink against the mockups), fix findings with regression tests, write `specs/040-gmail-labels-sync/visual-qa/report.json` with `pnpm gate qa-report --write`
+- [X] T016 [P] [US3] Write failing tests in `apps/client/src/auth/google.test.ts`: OAuth options ask for `gmail.modify` with `include_granted_scopes=true`; `turnOnSync` adds `login_hint`; `saveConnection` accepts readonly or modify and passes the granted Gmail scopes; `readConnection` returns `syncEnabled`
+- [X] T017 [US3] Implement in `apps/client/src/auth/google.ts` (research R2, R3; `Connection.syncEnabled` from data-model.md `gmail_accounts.sync_enabled_at`)
+- [X] T018 [P] [US3] Write failing tests in `apps/client/src/auth/useConnection.shell.test.tsx` (and the web test file beside it) for `turnOnSync()` and the two upgrade outcome messages
+- [X] T019 [US3] Implement `turnOnSync` and the `sync` intent in `apps/client/src/auth/useConnection.ts`; expose it on `ConnectionState`
+- [X] T020 [P] [US3] Write failing tests `apps/client/src/gmail/SyncNotice.test.tsx` and `apps/client/src/gmail/syncOffer.test.ts` for the visibility table in contracts/ui-states.md, Not now, Turn on, and the return status line
+- [X] T021 [US3] Implement `apps/client/src/gmail/syncOffer.ts`, `apps/client/src/gmail/SyncNotice.tsx` and `apps/client/src/gmail/syncNotice.css` (existing tokens only; 2 px ink border; 44 px targets), and mount it in `apps/client/src/pages/Feed.tsx` above the list (one import, one element)
+- [X] T022 [P] [US3] Write failing tests in `apps/client/src/pages/SettingsGmail.test.tsx` for the "Keep Gmail in step: off/on" line
+- [X] T023 [US3] Implement the line in `apps/client/src/pages/SettingsGmail.tsx`
+- [X] T024 [US3] Add Playwright UI test `apps/client/tests/ui/gmail-sync.spec.ts` (notice shows, Not now persists across reload, Settings line, axe clean, phone and desktop widths, light/dark/e-ink) and extend `apps/client/tests/fakes.ts` / `tests/support-supabase.ts` with a connection carrying `sync_enabled_at`; add a recording script for the notice in `tooling/src/recording-scripts.ts`
+- [X] T025 [US3] Run the `visual-qa` skill (Snug, axe, screenshots in light, dark, e-ink against the mockups), fix findings with regression tests, write `specs/040-gmail-labels-sync/visual-qa/report.json` with `pnpm gate qa-report --write`
 
 **Checkpoint**: all P1 stories done.
 

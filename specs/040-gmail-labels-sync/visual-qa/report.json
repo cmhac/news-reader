@@ -1,0 +1,15 @@
+{
+  "hash": "09058d41285f9aafee03df5f57ea22e77adab3405ac2896c475646dff01bc8b1",
+  "commit": "3a44339059163e6e7fc67f45043e6b0d8fb6674b",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed (the Keep Gmail in step notice for a read-only grant, and its return lines) and /settings (Keep Gmail in step: off with Turn on, and on) in light, dark and e-ink at 390 and 1280 px, against the Design canvas https://claude.ai/artifact/M8uq4zsxLtYDGAPTwmAsp9 and specs/040-gmail-labels-sync/design/png. The notice matches: 2 px ink border (4 px in e-ink, the e-ink border token), ground fill with no accent, mail icon, bold title, body in ink2, one primary Turn on, a 44 x 44 px Not now X. No console errors.",
+    "Snug: no errors. One new warning found and fixed: the Settings sync line sat 11 px under the Connected text while Settings sections use a 20 px rhythm (spacing-anomaly div.nr-gmail-sync). Its block margin is now --nr-space-5; regression test 'the Settings sync line keeps the section rhythm' in apps/client/tests/ui/gmail-sync.spec.ts checks 20 px above and below. The remaining Snug warnings on /feed (thumbnail object-fit, sidebar gap) and /__ui pages predate this feature.",
+    "axe: tests/ui/gmail-sync.spec.ts checks the feed notice and both Settings states in three modes at both widths, plus Not now persisting across reload and a syncing reader never seeing the notice (all pass).",
+    "Could not verify locally: Google's real permission screen and the return trip with include_granted_scopes and login_hint (needs Chris's account on dev after deploy, quickstart step 3); the notice inside the phone and desktop shells (same React screen, checked at phone width only)."
+  ]
+}
