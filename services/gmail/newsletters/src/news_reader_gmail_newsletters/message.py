@@ -37,6 +37,16 @@ class ParsedMessage:
     text: str = field(repr=False)
     html: str | None = field(repr=False)
     attachments: list[Attachment] = field(default_factory=list, repr=False)
+    message_id: str | None = None
+
+
+MAX_MESSAGE_ID = 998  # RFC 5322 line limit
+
+
+def _message_id(headers: dict[str, list[str]]) -> str | None:
+    """The Message-ID header without angle brackets (spec 035), or None if missing or unusable."""
+    value = (headers.get("message-id") or [""])[0].strip().strip("<>").strip()
+    return value if 0 < len(value) <= MAX_MESSAGE_ID else None
 
 
 def _decode_header(value: str) -> str:
@@ -124,6 +134,7 @@ def parse_message(raw: dict[str, Any]) -> ParsedMessage:
             text=text,
             html=html,
             attachments=attachments,
+            message_id=_message_id(headers),
         )
     except MessageParseError:
         raise

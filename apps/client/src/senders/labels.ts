@@ -1,16 +1,5 @@
 import type { Sender } from '../data/sendersApi';
 
-const REASONS: Record<Sender['detected_as'], string> = {
-  substack: 'Substack',
-  beehiiv: 'beehiiv',
-  address: 'Newsletter address',
-  keyword: 'Says newsletter',
-  other: 'Mailing list',
-};
-
-/** Why the Gmail worker flagged a sender, in plain words (data-model.md NewsletterSender.detected_as). */
-export const reasonLabel = (detected: Sender['detected_as']): string => REASONS[detected];
-
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

@@ -36,6 +36,7 @@ describe('recording scripts (spec 024)', () => {
       { click: 'Dark True black', role: 'radio' },
       { click: 'Check', exact: false },
       { type: 'latimes.com', into: 'Bluesky handle' },
+      { type: 'news', into: 'Search senders', role: 'searchbox' },
       { select: 'Chicago Tribune', in: 'Outlet' },
       { key: 'Escape' },
       { scroll: 200 },
@@ -52,6 +53,10 @@ describe('recording scripts (spec 024)', () => {
       'click textbox[Bluesky handle]',
       'key ControlOrMeta+A',
       'type latimes.com textbox[Bluesky handle]',
+      pause,
+      'click searchbox[Search senders]',
+      'key ControlOrMeta+A',
+      'type news searchbox[Search senders]',
       pause,
       'select Chicago Tribune combobox[Outlet]',
       pause,
@@ -78,6 +83,7 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
+    expect(routes).toContain('/sources/senders?rec=search');
     expect(scriptFor('/sources?rec=accounts')).toBe(RECORDING_SCRIPTS['/sources?rec=accounts']);
     expect(scriptFor('/feed')).toBeUndefined();
   });
