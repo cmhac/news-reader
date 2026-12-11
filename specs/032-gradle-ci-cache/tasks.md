@@ -43,7 +43,7 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 
 **Independent Test**: once `device-builds.yml` is on `main`, the T004 rule passes for it and a manual dispatch logs the Gradle copy restored.
 
-- [ ] T007 [US2] Check whether `.github/workflows/device-builds.yml` is on `origin/main`; if it is, merge `main` into this branch and add the T005 step to its `android` job; if not, send the 031 thread the exact step and say the T004 rule will require it (no file change here)
+- [X] T007 [US2] (Dec 10: not on main; 031 thread sent the step) Check whether `.github/workflows/device-builds.yml` is on `origin/main`; if it is, merge `main` into this branch and add the T005 step to its `android` job; if not, send the 031 thread the exact step and say the T004 rule will require it (no file change here)
 
 ## Phase 5: User Story 3 - The emulator starts from a kept image and snapshot (Priority: P3)
 

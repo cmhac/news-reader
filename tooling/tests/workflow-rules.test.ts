@@ -213,14 +213,19 @@ describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', 
   const emulator = steps.filter((s) => (s.uses ?? '').startsWith('reactivecircus/'));
   const at = (pred: (s: Step) => boolean) => steps.findIndex(pred);
   it('keeps the emulator settings in one place', () => {
-    for (const k of ['EMU_API', 'EMU_TARGET', 'EMU_ARCH', 'EMU_DISK'])
+    for (const k of ['EMU_API', 'EMU_TARGET', 'EMU_ARCH', 'EMU_DISK', 'EMU_SNAPSHOT_VERSION'])
       expect(job.env, k).toHaveProperty(k);
     for (const s of emulator) {
       expect(s.with?.['api-level']).toBe('${{ env.EMU_API }}');
       expect(s.with?.target).toBe('${{ env.EMU_TARGET }}');
       expect(s.with?.arch).toBe('${{ env.EMU_ARCH }}');
-      expect(s.with?.['disk-size']).toBe('${{ env.EMU_DISK }}');
     }
+    // Only the step that makes the emulator sets its hardware; setting it again in the smoke step
+    // appends to config.ini and the emulator refuses the snapshot ("different AVD configuration").
+    const [snap, smoke] = emulator as [Step, Step];
+    expect(snap.with?.['disk-size']).toBe('${{ env.EMU_DISK }}');
+    expect(smoke.with?.['disk-size']).toBe('');
+    expect(smoke.with?.cores).toBe('');
   });
   it('caches the system image and the virtual device before the emulator starts', () => {
     const sys = at((s) => isCache(s, 'system-images'));
@@ -233,7 +238,7 @@ describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', 
     expect(String(steps[sys]?.with?.key)).toMatch(/^sysimg-\$\{\{ runner\.os \}\}-/);
     expect(String(steps[avd]?.with?.path)).toContain('~/.android/adb*');
     expect(String(steps[avd]?.with?.key)).toMatch(
-      /^avd-\$\{\{ runner\.os \}\}-.*\$\{\{ env\.RUNNER_IMAGE \}\}$/,
+      /^avd-\$\{\{ runner\.os \}\}-.*\$\{\{ env\.EMU_DISK \}\}-s\$\{\{ env\.EMU_SNAPSHOT_VERSION \}\}-\$\{\{ env\.RUNNER_IMAGE \}\}$/,
     );
     const envStep = at((s) => /ANDROID_SDK=\$ANDROID_HOME/.test(s.run ?? ''));
     expect(envStep).toBeGreaterThanOrEqual(0);

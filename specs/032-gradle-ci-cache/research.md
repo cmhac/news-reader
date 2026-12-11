@@ -33,3 +33,9 @@
 ## R6. Device-builds job (spec 031, PR 44)
 
 - **Decision**: the workflow-rules test requires the Gradle cache in every job that runs `gradlew` or `native:android:build`. If PR 44 merges first, this pull request merges `main` in and adds the cache to `device-builds.yml`. Otherwise the 031 thread is sent the exact step to add, and the rule test will fail its pull request until it does.
+
+## R7. Finding from the first CI run (Dec 10)
+
+- android-emulator-runner appends `hw.cpu.ncore` and `disk.dataPartition.size` to the device's `config.ini` on every run where `cores` or `disk-size` is set, even when the device already exists. The smoke step then saw a changed config and cold booted ("The emulator hardware cannot load snapshot ... Reason: different AVD configuration").
+- **Fix**: only the snapshot step sets the hardware; the smoke step passes `cores: ''` and `disk-size: ''`. The device key gains `EMU_SNAPSHOT_VERSION` (now 2) so the copy saved by the first run, whose config had the extra lines, is not reused.
+- Sizes saved by that run (compressed): Gradle 0.44 GB, system image 1.65 GB, device and snapshot 1.73 GB; 3.82 GB in all, above the 3 GB in SC-004.

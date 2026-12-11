@@ -205,6 +205,8 @@ jobs:
       EMU_TARGET: google_apis
       EMU_ARCH: x86_64
       EMU_DISK: 2048M
+      # Raise to throw away the kept emulator and snapshot and make a fresh one.
+      EMU_SNAPSHOT_VERSION: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -259,7 +261,7 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ runner.os }}-${{ env.EMU_API }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }}-${{ env.EMU_DISK }}-${{ env.RUNNER_IMAGE }}
+          key: avd-${{ runner.os }}-${{ env.EMU_API }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }}-${{ env.EMU_DISK }}-s${{ env.EMU_SNAPSHOT_VERSION }}-${{ env.RUNNER_IMAGE }}
       - name: Create the emulator and save a booted snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
@@ -282,7 +284,11 @@ jobs:
           api-level: ${{ env.EMU_API }}
           arch: ${{ env.EMU_ARCH }}
           target: ${{ env.EMU_TARGET }}
-          disk-size: ${{ env.EMU_DISK }}
+          # The emulator's settings were written when it was made. Setting cores or disk size again
+          # appends them to its config.ini a second time, and the emulator then refuses the
+          # snapshot ("different AVD configuration").
+          cores: ''
+          disk-size: ''
           force-avd-creation: false
           # -no-snapshot-save: boot from the kept snapshot and never save this run's state over it.
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
