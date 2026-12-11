@@ -15,7 +15,7 @@ Rows stored before this feature keep null sizes and are never candidates.
 
 | Field | Type | Rule |
 | --- | --- | --- |
-| featured_checked_at | timestamptz, null | Set when the worker has chosen (or found no) featured picture for this letter. Null = never checked. Not granted to readers. |
+| featured_checked_at | timestamptz, null | Set when the worker has chosen (or found no) featured picture for this letter. Null = never checked. Readable by its reader like the rest of the row (harmless). |
 
 Partial index on `(owner_id)` where `featured_checked_at is null` for the catch-up query.
 

@@ -1,7 +1,7 @@
 # Contract: database (spec 044)
 
 - `newsletter_images.width`, `.height`: nullable positive integers (schema `newsletter-image` 1.1.0).
-- `newsletter_bodies.featured_checked_at`: nullable timestamptz (schema `newsletter-body`, minor bump); not granted to `authenticated`.
+- `newsletter_bodies.featured_checked_at`: nullable timestamptz (schema `newsletter-body`, minor bump).
 - New table `public.newsletter_featured_images` (schema `newsletter-featured-image` 1.0.0, `x-db.table`), RLS on, `select` for `authenticated` where `owner_id = auth.uid()`, all writes service role.
 - View `public.feed_items` gains `featured_images` last (schema `feed-entry` minor bump); null unless the newsletter's sender always loads images.
 - Function `public.featured_image_backlog(uuid, timestamptz, int)`, service role only.

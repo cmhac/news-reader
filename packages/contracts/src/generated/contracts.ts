@@ -45,6 +45,7 @@ admin?: Admin
 "item-post"?: ItemPost
 item?: Item
 "newsletter-body"?: NewsletterBody
+"newsletter-featured-image"?: NewsletterFeaturedImage
 "newsletter-image"?: NewsletterImage
 "newsletter-sender"?: NewsletterSender
 "outlet-request"?: OutletRequest
@@ -163,6 +164,43 @@ source_avatar_url?: (string | null)
  * True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts.
  */
 hidden: boolean
+/**
+ * A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.
+ * 
+ * @minItems 1
+ * @maxItems 3
+ */
+featured_images?: ([{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}]|[{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}]|[{
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}, {
+url: (string | null)
+storage_path: (string | null)
+width: number
+height: number
+}] | null)
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
@@ -317,6 +355,39 @@ owner_id: string
 html: string
 size_bytes: number
 created_at?: string
+/**
+ * When the Gmail worker chose (or found no) featured picture for this letter; null = never checked (spec 044).
+ */
+featured_checked_at?: (string | null)
+}
+/**
+ * One chosen featured picture of a newsletter, for its reader (spec 044). Exactly one of url (a remote picture) and image_id (a stored email picture) is set; the database checks that and the shape (width/height between 1:2 and 3:1).
+ */
+export interface NewsletterFeaturedImage {
+id?: string
+item_id: string
+owner_id: string
+/**
+ * Reading order in the letter, 1 to 3.
+ */
+position: number
+/**
+ * The remote picture's address; null for a stored email picture.
+ */
+url?: (string | null)
+/**
+ * The stored email picture (newsletter_images.id); null for a remote picture.
+ */
+image_id?: (string | null)
+/**
+ * Real pixel width.
+ */
+width: number
+/**
+ * Real pixel height.
+ */
+height: number
+created_at?: string
 }
 export interface NewsletterImage {
 id?: string
@@ -326,6 +397,14 @@ storage_path: string
 content_id?: (string | null)
 content_type: string
 size_bytes: number
+/**
+ * Real pixel width read from the picture's header; null when unknown (spec 044).
+ */
+width?: (number | null)
+/**
+ * Real pixel height; null when unknown (spec 044).
+ */
+height?: (number | null)
 }
 export interface NewsletterSender {
 id?: string
