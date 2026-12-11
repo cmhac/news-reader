@@ -121,15 +121,22 @@ async function openArticle(app) {
     return 'ok';
   })()`);
   if (opened !== 'ok') throw new Error(`Opening the article view failed: ${opened}`);
-  return untilAsync('the article view to load example.com', async () => {
-    const last = await app.evaluate(
-      'JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)',
-    );
-    const s = JSON.parse(last ?? 'null');
-    return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
-      ? s
-      : null;
-  });
+  try {
+    return await untilAsync('the article view to load example.com', async () => {
+      const last = await app.evaluate(
+        'JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)',
+      );
+      const s = JSON.parse(last ?? 'null');
+      return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
+        ? s
+        : null;
+    });
+  } catch (error) {
+    // Say what the view reported and keep a picture of the screen, so a failure can be read.
+    const states = await app.evaluate('JSON.stringify(window.__articleStates ?? [])');
+    writeFileSync(join(out, 'android-article-failed.png'), adbBytes('exec-out', 'screencap', '-p'));
+    throw new Error(`${error.message}; states the view reported: ${states}`);
+  }
 }
 
 const COOKIE = 'nr_smoke=signed-in';
