@@ -310,6 +310,14 @@ status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
 always_load_remote_images?: boolean
+/**
+ * Message-ID header of the newest newsletter-looking message seen from this sender, without angle brackets (spec 035).
+ */
+latest_message_id?: (string | null)
+/**
+ * When the provider received that message (spec 035).
+ */
+latest_message_at?: (string | null)
 }
 /**
  * A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.

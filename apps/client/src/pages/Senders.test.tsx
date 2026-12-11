@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
@@ -9,8 +9,11 @@ import type { NewsletterApi } from '../data/sendersApi';
 import { AFTER_SIGN_IN, AppStateProvider } from '../shell/AppContext';
 import { AppShell } from '../shell/AppShell';
 import { setWide } from '../test-setup';
+import { openLink } from '../native/openLink';
 import { OldSendersAddress, SENDERS_PATH, Senders } from './Senders';
 import { Sources } from './Sources';
+
+vi.mock('../native/openLink', () => ({ openLink: vi.fn(async () => true) }));
 
 const CONNECTED = {
   email: 'reader@example.com',
@@ -50,7 +53,11 @@ const list = () => screen.getByRole('tabpanel');
 const message = () => document.querySelector('.nr-undo');
 
 describe('Senders', () => {
-  it('lists waiting senders newest first with reason and first seen, and counts each group', async () => {
+  it('lists waiting senders newest first with first seen, and counts each group', async () => {
+    // First seen is relative to the device clock; pin it to the demo data's time.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    onTestFinished(() => void vi.useRealTimers());
     open();
     expect(screen.getByRole('status', { name: 'Loading senders' })).toBeInTheDocument();
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toHaveAttribute(
@@ -63,7 +70,7 @@ describe('Senders', () => {
     expect(rows).toHaveLength(12);
     expect(rows[0]).toHaveTextContent('Platformer Weekend');
     expect(rows[0]).toHaveTextContent('casey@platformer-weekend.news');
-    expect(rows[0]).toHaveTextContent('Substack');
+    expect(rows[0]).toHaveTextContent('2 hours ago');
     expect(rows[6]).toHaveTextContent('updates@render.com');
     expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
     expect(await screen.findByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
@@ -253,5 +260,154 @@ describe('Senders', () => {
       </AppStateProvider>,
     );
     expect(screen.queryByRole('heading')).toBeNull();
+  });
+});
+
+const LABELS = ['Substack', 'beehiiv', 'Newsletter address', 'Says newsletter', 'Mailing list'];
+const GMAIL = 'https://mail.google.com/mail/?authuser=reader%40example.com#search/';
+
+describe('Senders: no detection badges (spec 035 US3)', () => {
+  it('shows none of the detection labels in any group', async () => {
+    open();
+    await screen.findByRole('tab', { name: 'Waiting 12' });
+    for (const label of LABELS) expect(screen.queryByText(label)).toBeNull();
+    expect(document.querySelector('.nr-chip')).toBeNull();
+  });
+});
+
+describe('Senders: Open in Gmail (spec 035 US1)', () => {
+  beforeEach(() => vi.mocked(openLink).mockClear());
+
+  it('opens the newest message, or all mail from the address without a reference', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open in Gmail for PBS' }));
+    expect(openLink).toHaveBeenLastCalledWith(`${GMAIL}rfc822msgid%3Ademo-2%40mail.example.test`);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Gmail for updates@render.com' }));
+    expect(openLink).toHaveBeenLastCalledWith(`${GMAIL}from%3Aupdates%40render.com`);
+    expect(within(list()).getAllByRole('button', { name: /^Open in Gmail for / })).toHaveLength(12);
+  });
+
+  it('is on approved and rejected senders too', async () => {
+    open('/sources/senders?group=approved');
+    fireEvent.click(
+      await screen.findByRole('button', { name: `Open in Gmail for ${DEMO_SENDERS[0].name}` }),
+    );
+    expect(openLink).toHaveBeenLastCalledWith(
+      `${GMAIL}rfc822msgid%3Ademo-approved%40mail.example.test`,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Rejected 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Gmail for Example Shop Deals' }));
+    expect(openLink).toHaveBeenLastCalledWith(
+      `${GMAIL}rfc822msgid%3Ademo-deals%40shop.example.com`,
+    );
+  });
+
+  it('still works when Google stopped the connection', async () => {
+    open(
+      '/sources/senders',
+      demoNewsletterApi(NOW),
+      reader({ connection: { ...CONNECTED, needsReconnectSince: '2026-12-10T00:00:00Z' } }),
+    );
+    expect(await screen.findByRole('button', { name: 'Open in Gmail for PBS' })).toBeVisible();
+  });
+});
+
+const search = () => screen.getByRole('searchbox', { name: 'Search senders' });
+const type = (text: string) => fireEvent.change(search(), { target: { value: text } });
+
+describe('Senders: search (spec 035 US2)', () => {
+  it('filters every group by name or address, counts matches and keeps the text in the address', async () => {
+    open();
+    await screen.findByRole('tab', { name: 'Waiting 12' });
+    expect(search()).toHaveAttribute('placeholder', 'Search senders by name or address');
+    type('  NEWS ');
+    expect(where()).toBe('/sources/senders?q=++NEWS+');
+    expect(screen.getByRole('tab', { name: 'Waiting 3' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Approved 1' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Rejected 0' })).toBeInTheDocument();
+    expect(screen.getByText('3 matches for “NEWS”')).toBeInTheDocument();
+    const rows = within(list()).getAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('.nr-sender__name')?.textContent)).toEqual([
+      'Platformer Weekend',
+      'PBS',
+      'Chicago Headline Club',
+    ]);
+    expect(rows[1]?.querySelector('strong')).toHaveTextContent('news');
+    expect(screen.queryByRole('button', { name: 'Reject all waiting' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Approved 1' }));
+    expect(where()).toBe('/sources/senders?group=approved&q=++NEWS+');
+    expect(within(list()).getByText('Platformer')).toBeInTheDocument();
+  });
+
+  it('reads the search from the address, says one match, and clears it', async () => {
+    open('/sources/senders?q=pbs');
+    expect(await screen.findByText('1 match for “pbs”')).toBeInTheDocument();
+    expect(search()).toHaveValue('pbs');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(where()).toBe('/sources/senders');
+    expect(search()).toHaveValue('');
+    expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject all waiting' })).toBeInTheDocument();
+  });
+
+  it('points to the groups that match when this one does not', async () => {
+    open('/sources/senders?q=shop');
+    expect(await screen.findByText('No waiting sender matches “shop”.')).toBeInTheDocument();
+    expect(screen.getByText('1 match in Rejected.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show Rejected' }));
+    expect(where()).toBe('/sources/senders?group=rejected&q=shop');
+    expect(list()).toHaveTextContent('Example Shop Deals');
+    expect(within(list()).getByText('Shop').tagName).toBe('STRONG');
+  });
+
+  it('names every group with matches', async () => {
+    open('/sources/senders?group=rejected&q=platformer');
+    expect(await screen.findByText('No rejected sender matches “platformer”.')).toBeInTheDocument();
+    expect(screen.getByText('1 match in Waiting, 1 match in Approved.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show Waiting' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show Approved' }));
+    expect(where()).toBe('/sources/senders?group=approved&q=platformer');
+  });
+
+  it('says when nothing matches anywhere and offers to clear', async () => {
+    open('/sources/senders?group=approved&q=zzz');
+    expect(await screen.findByText('No sender matches “zzz”.')).toBeInTheDocument();
+    fireEvent.click(within(list()).getByRole('button', { name: 'Clear search' }));
+    expect(where()).toBe('/sources/senders?group=approved');
+  });
+
+  it('keeps decisions working on matching senders', async () => {
+    open('/sources/senders?q=pbs');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve PBS' }));
+    expect(screen.getByRole('tab', { name: 'Approved 1' })).toBeInTheDocument();
+    expect(screen.getByText('No waiting sender matches “pbs”.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('tab', { name: 'Waiting 1' })).toBeInTheDocument();
+  });
+
+  it('keeps the Always load images switch working on matching senders', async () => {
+    const api = demoNewsletterApi(NOW);
+    const save = vi.spyOn(api, 'setAlwaysLoad');
+    open(`/sources/senders?group=approved&q=${encodeURIComponent(DEMO_SENDERS[0].name)}`, api);
+    const row = await screen.findByRole('group', { name: DEMO_SENDERS[0].name });
+    fireEvent.click(within(row).getByRole('switch', { name: 'Always load images' }));
+    expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
+    expect(within(row).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('matches a sender without a name by its address, and an all-space search is no search', async () => {
+    open('/sources/senders?q=RENDER.com');
+    expect(await screen.findByText('1 match for “RENDER.com”')).toBeInTheDocument();
+    type('   ');
+    expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeNull();
+  });
+
+  it('is not shown before the list loads, on errors, or without Gmail', async () => {
+    open('/sources/senders', demoNewsletterApi(NOW), reader({ connection: null }));
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    const api = demoNewsletterApi(NOW);
+    open('/sources/senders', { ...api, list: () => new Promise(() => {}) });
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 });

@@ -7,5 +7,7 @@
   "status": "approved",
   "first_seen_at": "2026-12-08T14:00:00Z",
   "decided_at": "2026-12-08T14:00:00Z",
-  "always_load_remote_images": true
+  "always_load_remote_images": true,
+  "latest_message_id": "CAF=abc123+x@mail.letters.example.test",
+  "latest_message_at": "2026-12-11T14:00:00Z"
 }

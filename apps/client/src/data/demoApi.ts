@@ -141,6 +141,9 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(hours),
       decided_at: null,
       always_load_remote_images: false,
+      // One sender seen before spec 035 has no reference, so the screen shows the from: search.
+      latest_message_id:
+        address === 'updates@render.com' ? null : `demo-${i + 1}@mail.example.test`,
     })),
     {
       id: DEMO_SENDERS[0].id,
@@ -151,6 +154,7 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(400),
       decided_at: at(300),
       always_load_remote_images: false,
+      latest_message_id: 'demo-approved@mail.example.test',
     },
     {
       id: DEMO_SENDERS[1].id,
@@ -161,6 +165,7 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(500),
       decided_at: at(320),
       always_load_remote_images: true,
+      latest_message_id: 'demo-money@mail.example.test',
     },
     {
       id: 'demo-rejected-1',
@@ -171,6 +176,7 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(600),
       decided_at: at(340),
       always_load_remote_images: false,
+      latest_message_id: 'demo-deals@shop.example.com',
     },
   ];
 }

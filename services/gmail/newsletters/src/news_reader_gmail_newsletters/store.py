@@ -76,6 +76,7 @@ class GmailStore(Storage, Protocol):
     async def add_pending_sender(
         self, owner_id: str, address: str, display_name: str | None, detected_as: str
     ) -> Sender: ...
+    async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None: ...
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]: ...
     async def list_senders(
         self, owner_id: str | None = None, status: str | None = None
@@ -174,6 +175,21 @@ class GmailStorage(PostgrestStorage):
         if sender is None:  # pragma: no cover - the insert above makes this unreachable
             raise StorageError("sender was not stored")
         return sender
+
+    async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
+        """Keep the sender's newest message reference (spec 035). An equal or older one is ignored,
+        so backlog order and overlapping runs leave the newest in place."""
+        when = _iso(at)
+        await self._send(
+            "PATCH",
+            "/newsletter_senders",
+            params={
+                "id": f"eq.{sender_id}",
+                "or": f"(latest_message_at.is.null,latest_message_at.lt.{when})",
+            },
+            body={"latest_message_id": message_id, "latest_message_at": when},
+            prefer="return=minimal",
+        )
 
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]:
         rows = await self._send(

@@ -360,6 +360,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-sender--message-id-brackets.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/outlet-request--bad-status.json",
     "schema": "outlet-request",
     "expect": "invalid"

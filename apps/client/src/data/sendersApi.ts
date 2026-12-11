@@ -16,6 +16,7 @@ export type Sender = Required<
     | 'first_seen_at'
     | 'decided_at'
     | 'always_load_remote_images'
+    | 'latest_message_id'
   >
 >;
 
@@ -33,7 +34,7 @@ export interface NewsletterApi {
 }
 
 export const SENDER_COLUMNS =
-  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images';
+  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images,latest_message_id';
 
 /** Senders against Supabase (PostgREST). Row-level security limits every row to the reader's own. */
 export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {

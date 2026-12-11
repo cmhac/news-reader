@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { firstSeenLabel, reasonLabel, senderName } from './labels';
+import { firstSeenLabel, senderName } from './labels';
 
 describe('sender labels', () => {
-  it('maps how the worker found a sender to plain words', () => {
-    expect(reasonLabel('substack')).toBe('Substack');
-    expect(reasonLabel('beehiiv')).toBe('beehiiv');
-    expect(reasonLabel('address')).toBe('Newsletter address');
-    expect(reasonLabel('keyword')).toBe('Says newsletter');
-    expect(reasonLabel('other')).toBe('Mailing list');
-  });
-
   it('says when a sender was first seen, relative to now', () => {
     const now = new Date('2026-12-10T19:00:00Z');
     const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();

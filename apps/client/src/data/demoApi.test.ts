@@ -94,6 +94,15 @@ describe('demo senders', () => {
     expect(await api.sender('nobody')).toBeNull();
   });
 
+  it('gives most senders a newest-message reference and leaves one without (spec 035)', async () => {
+    const rows = await demoNewsletterApi(now).list();
+    const without = rows.filter((r) => r.latest_message_id === null);
+    expect(without.map((r) => r.address)).toEqual(['updates@render.com']);
+    expect(
+      rows.every((r) => r.latest_message_id === null || r.latest_message_id.includes('@')),
+    ).toBe(true);
+  });
+
   it('decides, rejects all waiting, and drops a rejected sender’s letters from the feed', async () => {
     const feed = demoFeedApi(now);
     const api = demoNewsletterApi(now, feed);
