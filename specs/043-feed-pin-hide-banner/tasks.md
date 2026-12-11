@@ -40,7 +40,7 @@ description: "Task list for spec 043: pinned unread newsletters, hiding items, s
 
 **Independent Test**: quickstart step 4, first bullet; Playwright `pinned` tests.
 
-- [ ] T008 [US1] Write failing tests in `apps/client/src/feed/useFeed.test.tsx`: pinned group loaded in All sources and a sender's view, none for an outlet; dated list leaves pinned ids out; reading a pinned entry keeps it pinned and read; Show new adds unread newsletters to the pinned group; filter change regroups; Mark all read uses the newest of pinned and dated as its upper bound
+- [ ] T008 [US1] Write failing tests in `apps/client/src/feed/useFeed.test.tsx`: pinned group loaded in All sources and a sender's view, none for an outlet; dated list leaves pinned ids out; reading a pinned entry keeps it pinned and read; Show new adds unread newsletters to the pinned group; filter change regroups; Show older items and new-item checks never regroup (FR-004); Mark all read uses the newest of pinned and dated as its upper bound
 - [ ] T009 [US1] Implement the pinned group in `apps/client/src/feed/useFeed.ts` (research R1, R2): `pinned` items in the returned `Feed`, `find` and `setRead` cover both lists
 - [ ] T010 [US1] Write failing tests in `apps/client/src/pages/Feed.test.tsx` for the heading "Unread newsletters" with the count, the first day heading after the group ("Today" included when the group shows), no heading when empty; then render it in `apps/client/src/pages/Feed.tsx` with styles in `apps/client/src/app.css` (contracts/ui-states.md)
 - [ ] T011 [P] [US1] Add Playwright `apps/client/tests/ui/feed-pin-hide.spec.ts` pinned tests: order on load, open a pinned newsletter and back (no item moves: compare bounding boxes), go to Sources and back (it moved to its date), with axe

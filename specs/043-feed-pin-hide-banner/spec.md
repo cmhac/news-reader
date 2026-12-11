@@ -118,7 +118,7 @@ A reader with Gmail connected gets mail from a new newsletter. The feed shows a 
 
 ### Edge Cases
 
-- Many unread newsletters (dozens): all are pinned; the heading shows the count ("Unread newsletters · 24") so the reader sees how long the group is; Mark all read reads them too.
+- Many unread newsletters (dozens, up to 200; beyond that the oldest wait in the dated list until the newer ones are read): all are pinned; the heading shows the count ("Unread newsletters · 24") so the reader sees how long the group is; Mark all read reads them too.
 - A pinned newsletter is hidden: it leaves the pinned group at once (with Undo).
 - Mark all read with pinned newsletters: they turn read and stay in the pinned group until the feed loads again; Undo returns them to unread.
 - The pinned group and the dated list never show the same item twice; the first day heading after the pinned group still shows.
