@@ -10,7 +10,7 @@ Newsletters are emails, and almost every email sets its own colors, usually a wh
 
 ## What changes
 
-In dark mode, the app rewrites a newsletter's colors as it prepares the letter for display: light backgrounds turn black, dark text turns light and readable, divider lines turn dark grey, and colored sections keep a faint hint of their color. Nothing needs to be switched on. Light mode and the black-and-white e-ink mode look exactly as before. Pictures cannot be recolored, so in dark mode they are only dimmed slightly to take the glare off white charts.
+In dark mode, the app rewrites a newsletter's colors as it prepares the letter for display: light backgrounds turn black, dark text turns light and readable, divider lines turn dark grey, and colored sections keep a faint hint of their color. Nothing needs to be switched on, and a letter that is already open switches along when the app or the device changes mode. Light mode and the black-and-white e-ink mode look exactly as before. Pictures cannot be recolored, so in dark mode they are only dimmed slightly to take the glare off white charts.
 
 Chris compared two ways of doing this on real newsletters: the open-source Dark Reader library, which would have to run as a script inside each letter, and our own color rewrite. They looked nearly the same, and he chose our own rewrite because newsletters keep running no scripts at all and it behaves the same on the web, desktop and phones.
 
@@ -25,6 +25,9 @@ Approved, being built (Dec 11, 2026).
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
+- [Research notes](research.md)
+- [How to check it works](quickstart.md)
 - [Mockups](design/README.md)
 - [Comparison recordings](https://claude.ai/artifact/6zVP9ESohuNwgg5Mq4Lvd3)
 - Related: [039-newsletter-reading-room](../039-newsletter-reading-room/)
