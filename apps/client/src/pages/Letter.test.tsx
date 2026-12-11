@@ -445,3 +445,27 @@ describe('Letter frame and links (spec 033)', () => {
     expect(browser.open).not.toHaveBeenCalled();
   });
 });
+
+describe('Letter follows the app mode (spec 041, FR-011)', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-mode'));
+
+  it('re-renders an open letter in the new mode and keeps loaded images', async () => {
+    await show('demo-letter-1');
+    await choose('Load images');
+    await waitFor(() => expect(srcdoc()).toContain('newsletter-hero.svg'));
+    expect(srcdoc()).toContain(':root{color-scheme:light}');
+    await act(async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(srcdoc()).toContain(':root{color-scheme:dark}'));
+    expect(srcdoc()).toContain('background:#000;color:#f2f2ef');
+    expect(srcdoc()).toContain('newsletter-hero.svg');
+    await act(async () => {
+      document.documentElement.setAttribute('data-mode', 'eink');
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(srcdoc()).toContain('filter:grayscale(1)'));
+    expect(srcdoc()).toContain('newsletter-hero.svg');
+  });
+});

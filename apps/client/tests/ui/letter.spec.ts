@@ -49,7 +49,7 @@ test('a newsletter opens in the frame with no remote requests and links in a new
 // and the email sat on the page ground. The header is our own sans chrome on the paper.
 for (const [mode, paper, body] of [
   ['light', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
-  ['dark', 'rgb(18, 18, 18)', 'rgb(18, 18, 18)'],
+  ['dark', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)'],
   ['eink', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
 ] as const) {
   test(`the newsletter header is sans chrome on ${mode} paper`, async ({ page }) => {

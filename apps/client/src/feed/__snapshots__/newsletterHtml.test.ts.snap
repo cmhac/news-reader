@@ -1,0 +1,1141 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > beehiiv cleans to the same light and e-ink output > eink-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .card {
+        background: rgba(255, 255, 255, 1);
+        border: 1px solid hsl(220, 13%, 91%);
+        border-radius: 8px;
+      }
+      .tag {
+        background: hsl(217 91% 60%);
+        color: #fff;
+        padding: 2px 6px;
+      }
+      .muted {
+        color: hsla(220, 9%, 46%, 1);
+      }
+      .quote {
+        border-left: 4px solid rgba(37, 99, 235, 0.6);
+        background: rgba(239, 246, 255, 0.8);
+      }
+    </style>
+  
+  
+    <div style="padding: 16px">
+      <div class="card" style="padding: 16px">
+        <span class="tag">SAMPLE TAG</span>
+        <h2 style="color: #111827">A sample card headline</h2>
+        <p class="muted">Sample deck text in a muted hsla color.</p>
+        <p style="color: #374151">
+          Body text with
+          <a href="https://example.com/b" style="color: #2563eb; text-decoration-color: #93c5fd" target="_blank" rel="noopener noreferrer">a blue link</a>.
+        </p>
+        <div class="quote" style="padding: 10px; color: #1e3a8a">
+          A sample pull quote on a pale blue panel.
+        </div>
+        <p style="color: var(--text, #111); border-bottom: 1px dashed currentColor">
+          Uses colors the rewrite leaves alone.
+        </p>
+      </div>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > beehiiv cleans to the same light and e-ink output > eink-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .card {
+        background: rgba(255, 255, 255, 1);
+        border: 1px solid hsl(220, 13%, 91%);
+        border-radius: 8px;
+      }
+      .tag {
+        background: hsl(217 91% 60%);
+        color: #fff;
+        padding: 2px 6px;
+      }
+      .muted {
+        color: hsla(220, 9%, 46%, 1);
+      }
+      .quote {
+        border-left: 4px solid rgba(37, 99, 235, 0.6);
+        background: rgba(239, 246, 255, 0.8);
+      }
+    </style>
+  
+  
+    <div style="padding: 16px">
+      <div class="card" style="padding: 16px">
+        <span class="tag">SAMPLE TAG</span>
+        <h2 style="color: #111827">A sample card headline</h2>
+        <p class="muted">Sample deck text in a muted hsla color.</p>
+        <p style="color: #374151">
+          Body text with
+          <a href="https://example.com/b" style="color: #2563eb; text-decoration-color: #93c5fd" target="_blank" rel="noopener noreferrer">a blue link</a>.
+        </p>
+        <div class="quote" style="padding: 10px; color: #1e3a8a">
+          A sample pull quote on a pale blue panel.
+        </div>
+        <p style="color: var(--text, #111); border-bottom: 1px dashed currentColor">
+          Uses colors the rewrite leaves alone.
+        </p>
+      </div>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > beehiiv cleans to the same light and e-ink output > light-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .card {
+        background: rgba(255, 255, 255, 1);
+        border: 1px solid hsl(220, 13%, 91%);
+        border-radius: 8px;
+      }
+      .tag {
+        background: hsl(217 91% 60%);
+        color: #fff;
+        padding: 2px 6px;
+      }
+      .muted {
+        color: hsla(220, 9%, 46%, 1);
+      }
+      .quote {
+        border-left: 4px solid rgba(37, 99, 235, 0.6);
+        background: rgba(239, 246, 255, 0.8);
+      }
+    </style>
+  
+  
+    <div style="padding: 16px">
+      <div class="card" style="padding: 16px">
+        <span class="tag">SAMPLE TAG</span>
+        <h2 style="color: #111827">A sample card headline</h2>
+        <p class="muted">Sample deck text in a muted hsla color.</p>
+        <p style="color: #374151">
+          Body text with
+          <a href="https://example.com/b" style="color: #2563eb; text-decoration-color: #93c5fd" target="_blank" rel="noopener noreferrer">a blue link</a>.
+        </p>
+        <div class="quote" style="padding: 10px; color: #1e3a8a">
+          A sample pull quote on a pale blue panel.
+        </div>
+        <p style="color: var(--text, #111); border-bottom: 1px dashed currentColor">
+          Uses colors the rewrite leaves alone.
+        </p>
+      </div>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > beehiiv cleans to the same light and e-ink output > light-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .card {
+        background: rgba(255, 255, 255, 1);
+        border: 1px solid hsl(220, 13%, 91%);
+        border-radius: 8px;
+      }
+      .tag {
+        background: hsl(217 91% 60%);
+        color: #fff;
+        padding: 2px 6px;
+      }
+      .muted {
+        color: hsla(220, 9%, 46%, 1);
+      }
+      .quote {
+        border-left: 4px solid rgba(37, 99, 235, 0.6);
+        background: rgba(239, 246, 255, 0.8);
+      }
+    </style>
+  
+  
+    <div style="padding: 16px">
+      <div class="card" style="padding: 16px">
+        <span class="tag">SAMPLE TAG</span>
+        <h2 style="color: #111827">A sample card headline</h2>
+        <p class="muted">Sample deck text in a muted hsla color.</p>
+        <p style="color: #374151">
+          Body text with
+          <a href="https://example.com/b" style="color: #2563eb; text-decoration-color: #93c5fd" target="_blank" rel="noopener noreferrer">a blue link</a>.
+        </p>
+        <div class="quote" style="padding: 10px; color: #1e3a8a">
+          A sample pull quote on a pale blue panel.
+        </div>
+        <p style="color: var(--text, #111); border-bottom: 1px dashed currentColor">
+          Uses colors the rewrite leaves alone.
+        </p>
+      </div>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > mailchimp cleans to the same light and e-ink output > eink-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style type="text/css">
+      #bodyTable {
+        background-color: #fafafa;
+      }
+      #templateHeader {
+        background-color: #d4b48c;
+        border-bottom: 2px solid #eaeaea;
+      }
+      .mcnTextContent {
+        color: #202020;
+        font-family: Helvetica;
+      }
+      .mcnTextContent a {
+        color: #007c89;
+        font-weight: normal;
+        text-decoration: underline;
+      }
+      @media only screen and (max-width: 480px) {
+        #templateHeader {
+          background-color: #d4b48c !important;
+        }
+        .mcnTextContent {
+          color: #202020 !important;
+        }
+      }
+    </style>
+  
+  
+    <table id="bodyTable" width="100%" bgcolor="#FAFAFA" cellpadding="0" cellspacing="0">
+      <tbody><tr>
+        <td align="center">
+          <table width="100%" style="max-width: 600px">
+            <tbody><tr>
+              <td id="templateHeader" bgcolor="#D4B48C" style="padding: 24px; text-align: center">
+                <font color="#8B5E3C" size="6">sample</font>
+              </td>
+            </tr>
+            <tr>
+              <td class="mcnTextContent" bgcolor="#FFFFFF" style="padding: 18px; border: 1px solid #dddddd">
+                <h2 style="color: #222222">A sample magazine welcome</h2>
+                <p>
+                  Thanks for subscribing to <a href="https://example.com/m" target="_blank" rel="noopener noreferrer">Sample</a>. Sample
+                  paragraph text.
+                </p>
+                <table width="100%" border="1">
+                  <tbody><tr>
+                    <td bgcolor="#F7F7F7">Sample boxed table cell</td>
+                  </tr>
+                </tbody></table>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#333333" style="padding: 12px; color: #ffffff; font-size: 12px">
+                A dark sample footer band.
+                <a href="https://example.com/p" style="color: #ffffff" target="_blank" rel="noopener noreferrer">Preferences</a>
+              </td>
+            </tr>
+          </tbody></table>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > mailchimp cleans to the same light and e-ink output > eink-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style type="text/css">
+      #bodyTable {
+        background-color: #fafafa;
+      }
+      #templateHeader {
+        background-color: #d4b48c;
+        border-bottom: 2px solid #eaeaea;
+      }
+      .mcnTextContent {
+        color: #202020;
+        font-family: Helvetica;
+      }
+      .mcnTextContent a {
+        color: #007c89;
+        font-weight: normal;
+        text-decoration: underline;
+      }
+      @media only screen and (max-width: 480px) {
+        #templateHeader {
+          background-color: #d4b48c !important;
+        }
+        .mcnTextContent {
+          color: #202020 !important;
+        }
+      }
+    </style>
+  
+  
+    <table id="bodyTable" width="100%" bgcolor="#FAFAFA" cellpadding="0" cellspacing="0">
+      <tbody><tr>
+        <td align="center">
+          <table width="100%" style="max-width: 600px">
+            <tbody><tr>
+              <td id="templateHeader" bgcolor="#D4B48C" style="padding: 24px; text-align: center">
+                <font color="#8B5E3C" size="6">sample</font>
+              </td>
+            </tr>
+            <tr>
+              <td class="mcnTextContent" bgcolor="#FFFFFF" style="padding: 18px; border: 1px solid #dddddd">
+                <h2 style="color: #222222">A sample magazine welcome</h2>
+                <p>
+                  Thanks for subscribing to <a href="https://example.com/m" target="_blank" rel="noopener noreferrer">Sample</a>. Sample
+                  paragraph text.
+                </p>
+                <table width="100%" border="1">
+                  <tbody><tr>
+                    <td bgcolor="#F7F7F7">Sample boxed table cell</td>
+                  </tr>
+                </tbody></table>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#333333" style="padding: 12px; color: #ffffff; font-size: 12px">
+                A dark sample footer band.
+                <a href="https://example.com/p" style="color: #ffffff" target="_blank" rel="noopener noreferrer">Preferences</a>
+              </td>
+            </tr>
+          </tbody></table>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > mailchimp cleans to the same light and e-ink output > light-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style type="text/css">
+      #bodyTable {
+        background-color: #fafafa;
+      }
+      #templateHeader {
+        background-color: #d4b48c;
+        border-bottom: 2px solid #eaeaea;
+      }
+      .mcnTextContent {
+        color: #202020;
+        font-family: Helvetica;
+      }
+      .mcnTextContent a {
+        color: #007c89;
+        font-weight: normal;
+        text-decoration: underline;
+      }
+      @media only screen and (max-width: 480px) {
+        #templateHeader {
+          background-color: #d4b48c !important;
+        }
+        .mcnTextContent {
+          color: #202020 !important;
+        }
+      }
+    </style>
+  
+  
+    <table id="bodyTable" width="100%" bgcolor="#FAFAFA" cellpadding="0" cellspacing="0">
+      <tbody><tr>
+        <td align="center">
+          <table width="100%" style="max-width: 600px">
+            <tbody><tr>
+              <td id="templateHeader" bgcolor="#D4B48C" style="padding: 24px; text-align: center">
+                <font color="#8B5E3C" size="6">sample</font>
+              </td>
+            </tr>
+            <tr>
+              <td class="mcnTextContent" bgcolor="#FFFFFF" style="padding: 18px; border: 1px solid #dddddd">
+                <h2 style="color: #222222">A sample magazine welcome</h2>
+                <p>
+                  Thanks for subscribing to <a href="https://example.com/m" target="_blank" rel="noopener noreferrer">Sample</a>. Sample
+                  paragraph text.
+                </p>
+                <table width="100%" border="1">
+                  <tbody><tr>
+                    <td bgcolor="#F7F7F7">Sample boxed table cell</td>
+                  </tr>
+                </tbody></table>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#333333" style="padding: 12px; color: #ffffff; font-size: 12px">
+                A dark sample footer band.
+                <a href="https://example.com/p" style="color: #ffffff" target="_blank" rel="noopener noreferrer">Preferences</a>
+              </td>
+            </tr>
+          </tbody></table>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > mailchimp cleans to the same light and e-ink output > light-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style type="text/css">
+      #bodyTable {
+        background-color: #fafafa;
+      }
+      #templateHeader {
+        background-color: #d4b48c;
+        border-bottom: 2px solid #eaeaea;
+      }
+      .mcnTextContent {
+        color: #202020;
+        font-family: Helvetica;
+      }
+      .mcnTextContent a {
+        color: #007c89;
+        font-weight: normal;
+        text-decoration: underline;
+      }
+      @media only screen and (max-width: 480px) {
+        #templateHeader {
+          background-color: #d4b48c !important;
+        }
+        .mcnTextContent {
+          color: #202020 !important;
+        }
+      }
+    </style>
+  
+  
+    <table id="bodyTable" width="100%" bgcolor="#FAFAFA" cellpadding="0" cellspacing="0">
+      <tbody><tr>
+        <td align="center">
+          <table width="100%" style="max-width: 600px">
+            <tbody><tr>
+              <td id="templateHeader" bgcolor="#D4B48C" style="padding: 24px; text-align: center">
+                <font color="#8B5E3C" size="6">sample</font>
+              </td>
+            </tr>
+            <tr>
+              <td class="mcnTextContent" bgcolor="#FFFFFF" style="padding: 18px; border: 1px solid #dddddd">
+                <h2 style="color: #222222">A sample magazine welcome</h2>
+                <p>
+                  Thanks for subscribing to <a href="https://example.com/m" target="_blank" rel="noopener noreferrer">Sample</a>. Sample
+                  paragraph text.
+                </p>
+                <table width="100%" border="1">
+                  <tbody><tr>
+                    <td bgcolor="#F7F7F7">Sample boxed table cell</td>
+                  </tr>
+                </tbody></table>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#333333" style="padding: 12px; color: #ffffff; font-size: 12px">
+                A dark sample footer band.
+                <a href="https://example.com/p" style="color: #ffffff" target="_blank" rel="noopener noreferrer">Preferences</a>
+              </td>
+            </tr>
+          </tbody></table>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > substack cleans to the same light and e-ink output > eink-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      body {
+        background-color: #ffffff;
+        color: #363737;
+      }
+      .post-title {
+        color: #363737 !important;
+        font-size: 26px;
+      }
+      .subtitle {
+        color: #757575;
+      }
+      .button {
+        background-color: #ff6719;
+        color: #ffffff;
+        border-radius: 4px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #e6e6e6;
+      }
+    </style>
+  
+  
+    <div style="max-width: 550px;
+        margin: 0 auto;
+        padding: 16px;
+        background-color: #ffffff;
+        color: #363737;
+        font-family: Georgia, serif;">
+      <h1 class="post-title">Five things worth knowing this week</h1>
+      <p class="subtitle">A sample subtitle sits here</p>
+      <hr>
+      <p>
+        <strong style="color: #ffffff">A sample bold lead set in white.</strong> Sample text with
+        <a href="https://example.com/a" style="color: #ff6719" target="_blank" rel="noopener noreferrer">a link in the sender's color</a>.
+      </p>
+      <p style="color: rgb(54, 55, 55)">More sample text in an rgb color.</p>
+      <div style="background-color: #f2f2f2; border: 1px solid #e0e0e0; padding: 12px">
+        A pale call-out box.
+      </div>
+      <p style="text-align: center">
+        <a class="button" href="https://example.com/s" style="display: inline-block;
+            background-color: #ff6719;
+            color: #ffffff;
+            padding: 10px 18px;" target="_blank" rel="noopener noreferrer">Subscribe now</a>
+      </p>
+      <p style="color: #868787; font-size: 13px">
+        Sample footer, 123 Sample Street.
+        <a href="https://example.com/u" style="color: #868787" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+      </p>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > substack cleans to the same light and e-ink output > eink-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      body {
+        background-color: #ffffff;
+        color: #363737;
+      }
+      .post-title {
+        color: #363737 !important;
+        font-size: 26px;
+      }
+      .subtitle {
+        color: #757575;
+      }
+      .button {
+        background-color: #ff6719;
+        color: #ffffff;
+        border-radius: 4px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #e6e6e6;
+      }
+    </style>
+  
+  
+    <div style="max-width: 550px;
+        margin: 0 auto;
+        padding: 16px;
+        background-color: #ffffff;
+        color: #363737;
+        font-family: Georgia, serif;">
+      <h1 class="post-title">Five things worth knowing this week</h1>
+      <p class="subtitle">A sample subtitle sits here</p>
+      <hr>
+      <p>
+        <strong style="color: #ffffff">A sample bold lead set in white.</strong> Sample text with
+        <a href="https://example.com/a" style="color: #ff6719" target="_blank" rel="noopener noreferrer">a link in the sender's color</a>.
+      </p>
+      <p style="color: rgb(54, 55, 55)">More sample text in an rgb color.</p>
+      <div style="background-color: #f2f2f2; border: 1px solid #e0e0e0; padding: 12px">
+        A pale call-out box.
+      </div>
+      <p style="text-align: center">
+        <a class="button" href="https://example.com/s" style="display: inline-block;
+            background-color: #ff6719;
+            color: #ffffff;
+            padding: 10px 18px;" target="_blank" rel="noopener noreferrer">Subscribe now</a>
+      </p>
+      <p style="color: #868787; font-size: 13px">
+        Sample footer, 123 Sample Street.
+        <a href="https://example.com/u" style="color: #868787" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+      </p>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > substack cleans to the same light and e-ink output > light-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      body {
+        background-color: #ffffff;
+        color: #363737;
+      }
+      .post-title {
+        color: #363737 !important;
+        font-size: 26px;
+      }
+      .subtitle {
+        color: #757575;
+      }
+      .button {
+        background-color: #ff6719;
+        color: #ffffff;
+        border-radius: 4px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #e6e6e6;
+      }
+    </style>
+  
+  
+    <div style="max-width: 550px;
+        margin: 0 auto;
+        padding: 16px;
+        background-color: #ffffff;
+        color: #363737;
+        font-family: Georgia, serif;">
+      <h1 class="post-title">Five things worth knowing this week</h1>
+      <p class="subtitle">A sample subtitle sits here</p>
+      <hr>
+      <p>
+        <strong style="color: #ffffff">A sample bold lead set in white.</strong> Sample text with
+        <a href="https://example.com/a" style="color: #ff6719" target="_blank" rel="noopener noreferrer">a link in the sender's color</a>.
+      </p>
+      <p style="color: rgb(54, 55, 55)">More sample text in an rgb color.</p>
+      <div style="background-color: #f2f2f2; border: 1px solid #e0e0e0; padding: 12px">
+        A pale call-out box.
+      </div>
+      <p style="text-align: center">
+        <a class="button" href="https://example.com/s" style="display: inline-block;
+            background-color: #ff6719;
+            color: #ffffff;
+            padding: 10px 18px;" target="_blank" rel="noopener noreferrer">Subscribe now</a>
+      </p>
+      <p style="color: #868787; font-size: 13px">
+        Sample footer, 123 Sample Street.
+        <a href="https://example.com/u" style="color: #868787" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+      </p>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > substack cleans to the same light and e-ink output > light-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      body {
+        background-color: #ffffff;
+        color: #363737;
+      }
+      .post-title {
+        color: #363737 !important;
+        font-size: 26px;
+      }
+      .subtitle {
+        color: #757575;
+      }
+      .button {
+        background-color: #ff6719;
+        color: #ffffff;
+        border-radius: 4px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #e6e6e6;
+      }
+    </style>
+  
+  
+    <div style="max-width: 550px;
+        margin: 0 auto;
+        padding: 16px;
+        background-color: #ffffff;
+        color: #363737;
+        font-family: Georgia, serif;">
+      <h1 class="post-title">Five things worth knowing this week</h1>
+      <p class="subtitle">A sample subtitle sits here</p>
+      <hr>
+      <p>
+        <strong style="color: #ffffff">A sample bold lead set in white.</strong> Sample text with
+        <a href="https://example.com/a" style="color: #ff6719" target="_blank" rel="noopener noreferrer">a link in the sender's color</a>.
+      </p>
+      <p style="color: rgb(54, 55, 55)">More sample text in an rgb color.</p>
+      <div style="background-color: #f2f2f2; border: 1px solid #e0e0e0; padding: 12px">
+        A pale call-out box.
+      </div>
+      <p style="text-align: center">
+        <a class="button" href="https://example.com/s" style="display: inline-block;
+            background-color: #ff6719;
+            color: #ffffff;
+            padding: 10px 18px;" target="_blank" rel="noopener noreferrer">Subscribe now</a>
+      </p>
+      <p style="color: #868787; font-size: 13px">
+        Sample footer, 123 Sample Street.
+        <a href="https://example.com/u" style="color: #868787" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+      </p>
+    </div>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > tables-news cleans to the same light and e-ink output > eink-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .wrapper {
+        background-color: #ffffff;
+      }
+      .v {
+        color: #4a4a4a;
+        font-family: Georgia, serif;
+      }
+      a.link {
+        color: #1a73e8;
+        border-bottom: 1px solid #1a73e8;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .wrapper {
+          background-color: #1c1c1e !important;
+        }
+        .v {
+          color: #e5e5e5 !important;
+        }
+      }
+    </style>
+  
+  
+    <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" class="wrapper">
+      <tbody><tr>
+        <td bgcolor="#1b1b1b" style="padding: 14px 16px; color: #ffffff; font: 800 22px Arial">
+          SAMPLE <span style="color: #7fb4ff">City</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="v" style="padding: 16px">
+          <p style="font: 700 24px Arial; color: #222222">1 big story, with a sample headline</p>
+          <p>
+            The latest: sample text in a table layout.
+            <a class="link" href="https://example.com/t" target="_blank" rel="noopener noreferrer">A linked phrase</a> sits in the middle.
+          </p>
+          <p><b style="color: #222">Why it matters:</b> sample paragraph.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: 8px solid #f3f3f3"></td>
+      </tr>
+      <tr>
+        <td style="background: #f5f5f5;
+            padding: 14px 16px;
+            color: #555555;
+            font-size: 13px;
+            text-align: center;">
+          A sample footer in a pale grey band.
+          <a href="https://example.com/x" style="color: #555555" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > tables-news cleans to the same light and e-ink output > eink-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#000;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#000}
+img{max-width:100%;height:auto;filter:grayscale(1)}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #000;color:#000;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#000 !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#000 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .wrapper {
+        background-color: #ffffff;
+      }
+      .v {
+        color: #4a4a4a;
+        font-family: Georgia, serif;
+      }
+      a.link {
+        color: #1a73e8;
+        border-bottom: 1px solid #1a73e8;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .wrapper {
+          background-color: #1c1c1e !important;
+        }
+        .v {
+          color: #e5e5e5 !important;
+        }
+      }
+    </style>
+  
+  
+    <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" class="wrapper">
+      <tbody><tr>
+        <td bgcolor="#1b1b1b" style="padding: 14px 16px; color: #ffffff; font: 800 22px Arial">
+          SAMPLE <span style="color: #7fb4ff">City</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="v" style="padding: 16px">
+          <p style="font: 700 24px Arial; color: #222222">1 big story, with a sample headline</p>
+          <p>
+            The latest: sample text in a table layout.
+            <a class="link" href="https://example.com/t" target="_blank" rel="noopener noreferrer">A linked phrase</a> sits in the middle.
+          </p>
+          <p><b style="color: #222">Why it matters:</b> sample paragraph.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: 8px solid #f3f3f3"></td>
+      </tr>
+      <tr>
+        <td style="background: #f5f5f5;
+            padding: 14px 16px;
+            color: #555555;
+            font-size: 13px;
+            text-align: center;">
+          A sample footer in a pale grey band.
+          <a href="https://example.com/x" style="color: #555555" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > tables-news cleans to the same light and e-ink output > light-hide 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .wrapper {
+        background-color: #ffffff;
+      }
+      .v {
+        color: #4a4a4a;
+        font-family: Georgia, serif;
+      }
+      a.link {
+        color: #1a73e8;
+        border-bottom: 1px solid #1a73e8;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .wrapper {
+          background-color: #1c1c1e !important;
+        }
+        .v {
+          color: #e5e5e5 !important;
+        }
+      }
+    </style>
+  
+  
+    <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" class="wrapper">
+      <tbody><tr>
+        <td bgcolor="#1b1b1b" style="padding: 14px 16px; color: #ffffff; font: 800 22px Arial">
+          SAMPLE <span style="color: #7fb4ff">City</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="v" style="padding: 16px">
+          <p style="font: 700 24px Arial; color: #222222">1 big story, with a sample headline</p>
+          <p>
+            The latest: sample text in a table layout.
+            <a class="link" href="https://example.com/t" target="_blank" rel="noopener noreferrer">A linked phrase</a> sits in the middle.
+          </p>
+          <p><b style="color: #222">Why it matters:</b> sample paragraph.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: 8px solid #f3f3f3"></td>
+      </tr>
+      <tr>
+        <td style="background: #f5f5f5;
+            padding: 14px 16px;
+            color: #555555;
+            font-size: 13px;
+            text-align: center;">
+          A sample footer in a pale grey band.
+          <a href="https://example.com/x" style="color: #555555" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;
+
+exports[`light and e-ink are unchanged by dark mode (spec 041, FR-009) > tables-news cleans to the same light and e-ink output > light-load 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
+:root{color-scheme:light}
+body{margin:0;padding:4px 20px 20px;background:#fff;color:#141815;font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+a{color:#2543b8}
+img{max-width:100%;height:auto}
+table{max-width:100%}
+.nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
+border:1px dashed #9a9a96;color:#5c645e;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#5c645e !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:#141815 !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}</style></head><body>
+
+
+  
+    <style>
+      .wrapper {
+        background-color: #ffffff;
+      }
+      .v {
+        color: #4a4a4a;
+        font-family: Georgia, serif;
+      }
+      a.link {
+        color: #1a73e8;
+        border-bottom: 1px solid #1a73e8;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .wrapper {
+          background-color: #1c1c1e !important;
+        }
+        .v {
+          color: #e5e5e5 !important;
+        }
+      }
+    </style>
+  
+  
+    <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" class="wrapper">
+      <tbody><tr>
+        <td bgcolor="#1b1b1b" style="padding: 14px 16px; color: #ffffff; font: 800 22px Arial">
+          SAMPLE <span style="color: #7fb4ff">City</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="v" style="padding: 16px">
+          <p style="font: 700 24px Arial; color: #222222">1 big story, with a sample headline</p>
+          <p>
+            The latest: sample text in a table layout.
+            <a class="link" href="https://example.com/t" target="_blank" rel="noopener noreferrer">A linked phrase</a> sits in the middle.
+          </p>
+          <p><b style="color: #222">Why it matters:</b> sample paragraph.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: 8px solid #f3f3f3"></td>
+      </tr>
+      <tr>
+        <td style="background: #f5f5f5;
+            padding: 14px 16px;
+            color: #555555;
+            font-size: 13px;
+            text-align: center;">
+          A sample footer in a pale grey band.
+          <a href="https://example.com/x" style="color: #555555" target="_blank" rel="noopener noreferrer">Unsubscribe</a>
+        </td>
+      </tr>
+    </tbody></table>
+  
+
+</body></html>"
+`;

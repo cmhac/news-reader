@@ -3,7 +3,8 @@ import { EmptyState, LetterFrame, type ImagesState } from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
-import { frameMode, prepareNewsletter } from '../feed/newsletterHtml';
+import { prepareNewsletter } from '../feed/newsletterHtml';
+import { useFrameMode } from '../feed/useFrameMode';
 import { preloadImages } from '../feed/preloadImages';
 import { senderName } from '../senders/labels';
 import { shareItem } from '../feed/share';
@@ -67,6 +68,8 @@ export function Letter({
   const [failed, setFailed] = useState<Set<string> | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Spec 041: an open letter follows the app's mode (or the device's) as it changes.
+  const frame = useFrameMode();
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
@@ -124,14 +127,14 @@ export function Letter({
     () =>
       html
         ? prepareNewsletter(html, {
-            mode: frameMode(document.documentElement),
+            mode: frame,
             images: mode === 'load' && failed ? 'load' : 'hide',
             failed: failed ?? undefined,
             narrow: !wide,
             head: wide ? undefined : { date, subject },
           })
         : null,
-    [html, mode, failed, wide, date, subject],
+    [html, frame, mode, failed, wide, date, subject],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
