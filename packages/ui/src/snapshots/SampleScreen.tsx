@@ -5,10 +5,10 @@ import { NavTabs } from '../components/NavTabs/NavTabs';
 import type { Place } from '../components/navItems';
 import { Button } from '../components/Button/Button';
 import { SourceRow } from '../components/SourceRow/SourceRow';
-import { WebViewFrame } from '../components/WebViewFrame/WebViewFrame';
+import { LetterFrame } from '../components/LetterFrame/LetterFrame';
 import { WIDE_QUERY } from '../tokens/tokens';
 import { feed, noop, sources } from './fixtures';
-import { ArticlePage, NewsletterPage } from './Publisher';
+import { NewsletterPage } from './Publisher';
 
 /** True at desktop width: the sidebar replaces the bottom tabs (FR-019). */
 export const useWide = (): boolean => {
@@ -49,28 +49,16 @@ export function SampleScreen() {
   ) : null;
 
   const main = open ? (
-    <WebViewFrame
-      host={open.kind === 'newsletter' ? `${open.source} · newsletter` : 'theatlantic.com'}
-      secure
-      kind={open.kind === 'newsletter' ? 'newsletter' : 'page'}
-      canGoBack={false}
-      canGoForward={false}
+    <LetterFrame
       read={Boolean(read[open.headline])}
       layout={wide ? 'toolbar' : 'stacked'}
       onBackToFeed={() => setOpen(null)}
-      onRefresh={noop}
-      onPageBack={noop}
-      onPageForward={noop}
       onMarkUnread={() => setRead((r) => ({ ...r, [open.headline]: false }))}
       onShare={noop}
-      imagePrompt={
-        open.kind === 'newsletter'
-          ? { state: 'prompting', onLoadImages: noop, onAlwaysForSender: noop }
-          : undefined
-      }
+      imagePrompt={{ state: 'prompting', onLoadImages: noop, onAlwaysForSender: noop }}
     >
-      {open.kind === 'newsletter' ? <NewsletterPage /> : <ArticlePage />}
-    </WebViewFrame>
+      <NewsletterPage />
+    </LetterFrame>
   ) : (
     <div className="nr-snap__scroll">
       <div className="nr-snap__head">
@@ -84,7 +72,8 @@ export function SampleScreen() {
           read={read[item.headline] ?? item.read}
           onOpen={() => {
             setRead((r) => ({ ...r, [item.headline]: true }));
-            setOpen(item);
+            // Spec 033: news opens in the platform's browser; only newsletters open here.
+            if (item.kind === 'newsletter') setOpen(item);
           }}
         />
       ))}

@@ -93,30 +93,21 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Not added', in: 'Request: Houston Chronicle' },
     { wait: 800 },
   ],
-  // Spec 029: one tap from the feed opens a news item in the article frame (sample native view).
-  '/feed?demo=article&rec=open-article': [
+  // Spec 033: the newsletter frame has one slim bar (Feed, Mark unread, Share); Mark unread
+  // then turns off, and Load images works as before.
+  '/feed/letter/demo-letter-1?rec=letter-frame': [
+    { wait: 800 },
+    { click: 'Mark unread' },
+    { wait: 800 },
+    { click: 'Load images' },
+    { wait: 1200 },
+  ],
+  // Spec 033: in a browser a news item opens at the publisher in a new tab; the feed stays put
+  // and the item turns read.
+  '/feed?rec=open-news': [
+    { wait: 800 },
     { click: 'Sample lead headline', exact: false },
-    { wait: 2000 },
-  ],
-  // Spec 029: the frame loads the page, follows a link to another site, goes back and forward,
-  // and refreshes; the pill and the in-page buttons follow.
-  '/feed/article/demo-news-1?demo=article&rec=frame': [
-    { wait: 800 },
-    { click: 'A link to another story', role: 'link' },
-    { wait: 800 },
-    { click: 'Back in page' },
-    { wait: 800 },
-    { click: 'Forward' },
-    { wait: 800 },
-    { click: 'Refresh' },
-    { wait: 800 },
-  ],
-  // Spec 029: the page does not load: the message with Try again (which fails again here) and
-  // Open in browser in the bar.
-  '/feed/article/demo-news-1?demo=article-offline&rec=failed': [
     { wait: 1500 },
-    { click: 'Try again' },
-    { wait: 2000 },
   ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [

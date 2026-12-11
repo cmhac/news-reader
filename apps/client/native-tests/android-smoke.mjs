@@ -1,8 +1,9 @@
 // Spec 027: Android shell smoke test. Run with an emulator attached (CI: inside the emulator step).
 // Installs the debug app, launches it, connects to its web view over the DevTools socket (which
 // exists only when web view debugging is on), checks the landing page headline and saves a web
-// view screenshot and a full-screen one (system bars included). Spec 029: opens a page in the
-// article view, sets a cookie there, restarts the app and checks the cookie is still sent.
+// view screenshot and a full-screen one (system bars included). Spec 033: opens a page through the
+// Browser plugin, the same call the app makes for a news item, and checks that a browser activity
+// (Custom Tab) is on top while the app page stays where it was.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -57,8 +58,7 @@ async function launch() {
 
 /**
  * Connects to one page target. Web views speak page-level DevTools only (no browser contexts),
- * so this talks to the target directly instead of through Playwright's connectOverCDP. Every web
- * view in the app process shares the socket, the article view included.
+ * so this talks to the target directly instead of through Playwright's connectOverCDP.
  */
 async function connect(what, match) {
   const target = await untilAsync(what, async () => {
@@ -106,48 +106,48 @@ async function connect(what, match) {
 }
 
 const ARTICLE = 'https://example.com/';
-const isArticle = (url) => url.startsWith(ARTICLE);
 
-/** Opens the article view from the app page and waits until example.com has loaded in it. */
+/** The activity on top, from the activity manager (the "ResumedActivity" line). */
+const resumed = () =>
+  adb('shell', 'dumpsys', 'activity', 'activities')
+    .split('\n')
+    .find((l) => /ResumedActivity/.test(l))
+    ?.trim() ?? '';
+
+/**
+ * Spec 033: opens a page the way the app opens a news item on a phone (Browser.open, which shows
+ * a Custom Tab) and waits until a browser activity, not the app's, is on top.
+ */
 async function openArticle(app) {
-  // A page found right after a (re)launch may not have run the app's scripts yet, so the
-  // plugin registers a moment later: wait for it rather than racing the app's start-up.
-  await untilAsync('the ArticleView plugin to register', () =>
-    app.evaluate('Boolean(window.Capacitor?.Plugins?.ArticleView)'),
+  // A page found right after a launch may not have run the app's scripts yet, so the plugin
+  // registers a moment later: wait for it rather than racing the app's start-up.
+  await untilAsync('the Browser plugin to register', () =>
+    app.evaluate('Boolean(window.Capacitor?.Plugins?.Browser)'),
   );
-  const opened = await app.evaluate(`(async () => {
-    const plugin = window.Capacitor?.Plugins?.ArticleView;
-    if (!plugin) return 'ArticleView plugin is not registered';
-    window.__articleStates = [];
-    await plugin.addListener('state', (s) => window.__articleStates.push(s));
-    await plugin.open({ url: '${ARTICLE}', x: 0, y: 120, width: innerWidth, height: innerHeight - 200, visible: true });
-    return 'ok';
-  })()`);
-  if (opened !== 'ok') throw new Error(`Opening the article view failed: ${opened}`);
+  const before = await app.evaluate('location.href');
+  const opened = await app.evaluate(`window.Capacitor.Plugins.Browser.open({
+    url: '${ARTICLE}', toolbarColor: '#000000' }).then(() => 'ok', (e) => String(e))`);
+  if (opened !== 'ok') throw new Error(`Opening the browser view failed: ${opened}`);
+  let top = '';
   try {
-    return await untilAsync('the article view to load example.com', async () => {
-      const last = await app.evaluate(
-        'JSON.stringify((window.__articleStates ?? []).at(-1) ?? null)',
-      );
-      const s = JSON.parse(last ?? 'null');
-      return s && new URL(s.url || 'about:blank').host === 'example.com' && !s.loading && !s.failed
-        ? s
-        : null;
+    await until('a browser activity on top', () => {
+      top = resumed();
+      return top && !top.includes(APP_ID) ? top : '';
     });
   } catch (error) {
-    // Say what the view reported and keep a picture of the screen, so a failure can be read.
-    const states = await app.evaluate('JSON.stringify(window.__articleStates ?? [])');
     writeFileSync(join(out, 'android-article-failed.png'), adbBytes('exec-out', 'screencap', '-p'));
-    throw new Error(`${error.message}; states the view reported: ${states}`);
+    throw new Error(`${error.message}; activity on top: ${top}`, { cause: error });
   }
+  const after = await app.evaluate('location.href');
+  if (after !== before) throw new Error(`The app page moved from ${before} to ${after}`);
+  return top;
 }
 
-const COOKIE = 'nr_smoke=signed-in';
 const isApp = (url) => url.startsWith('https://localhost/');
 
 adb('install', '-r', apk);
 await launch();
-let app = await connect('the app page', isApp);
+const app = await connect('the app page', isApp);
 try {
   const text = await untilAsync(`the landing headline "${HEADLINE}"`, async () =>
     (await app.evaluate("document.querySelector('h1')?.textContent?.trim() ?? ''")) === HEADLINE
@@ -175,45 +175,19 @@ try {
     `'${APP_LINK}'`,
     APP_ID,
   );
-  await untilAsync(
-    `the sign-in notice "${LINK_NOTICE}" after the app link`,
-    async () => String(await app.evaluate('document.body.innerText')).includes(LINK_NOTICE),
+  await untilAsync(`the sign-in notice "${LINK_NOTICE}" after the app link`, async () =>
+    String(await app.evaluate('document.body.innerText')).includes(LINK_NOTICE),
   );
   const linkShot = await app.send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(out, 'android-app-link.png'), Buffer.from(linkShot.result.data, 'base64'));
   console.log(`Android app link OK in ${Math.round((Date.now() - linked) / 1000)} s`);
 
-  const state = await openArticle(app);
+  const top = await openArticle(app);
   writeFileSync(join(out, 'android-article.png'), adbBytes('exec-out', 'screencap', '-p'));
-  console.log(`Android article view OK: ${state.url}`);
-
-  // A sign-in: a lasting cookie set in the publisher page.
-  const page = await connect('the article page', isArticle);
-  await page.evaluate(`document.cookie = '${COOKIE}; Max-Age=86400; path=/'`);
-  const set = await page.evaluate('document.cookie');
-  page.close();
-  if (!String(set).includes(COOKIE)) throw new Error(`The article page refused the cookie: ${set}`);
-  if (String(await app.evaluate('document.cookie')).includes('nr_smoke'))
-    throw new Error('The publisher cookie leaked into the app page');
-  await app.evaluate('window.Capacitor.Plugins.ArticleView.close()');
-} finally {
-  app.close();
-}
-
-// Quit the app completely, start it again and open the page: the cookie is still there.
-await sleep(1000);
-adb('shell', 'am', 'force-stop', APP_ID);
-await launch();
-app = await connect('the app page after a restart', isApp);
-try {
-  await openArticle(app);
-  const page = await connect('the article page after a restart', isArticle);
-  const kept = await page.evaluate('document.cookie');
-  page.close();
-  if (!String(kept).includes(COOKIE))
-    throw new Error(`The publisher cookie did not survive a restart: "${kept}"`);
-  await app.evaluate('window.Capacitor.Plugins.ArticleView.close()');
-  console.log('Android article sign-in kept after a restart');
+  console.log(`Android browser view OK: ${top}`);
+  // Back closes the Custom Tab and returns to the app at the same page.
+  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+  await until('the app back on top', () => resumed().includes(APP_ID));
 } finally {
   app.close();
 }

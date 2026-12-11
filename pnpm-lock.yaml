@@ -230,9 +230,6 @@ importers:
       '@ionic/react-router':
         specifier: 9.0.15
         version: 9.0.15(@stencil/core@4.45.6)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)
-      '@news-reader/article-view':
-        specifier: workspace:*
-        version: link:../../packages/article-view
       '@news-reader/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -324,21 +321,6 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/article-view:
-    devDependencies:
-      '@capacitor/core':
-        specifier: 9.1.1
-        version: 9.1.1
-      '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 5.1.2
-        version: 5.1.2(vitest@5.1.2)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))

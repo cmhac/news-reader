@@ -180,9 +180,9 @@ describe('AppShell', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
-  it('hides the tabs while an article is open on a phone (spec 029 visual QA)', () => {
+  it('keeps the tabs for an old article address, which opens outside the app (spec 033)', () => {
     shell('/feed/article/x');
-    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('navigation')).toBeInTheDocument();
   });
 
   it('uses the sidebar with sign-out at desktop width, and follows width changes', () => {

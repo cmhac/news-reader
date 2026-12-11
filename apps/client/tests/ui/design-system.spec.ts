@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const pages = [
   'feed-item',
-  'web-view-frame',
+  'letter-frame',
   'nav',
   'source-row',
   'switch',
@@ -43,14 +43,14 @@ for (const name of pages) {
   }
 }
 
-test('tapping a feed item opens the web view frame in one tap, with no detail page', async ({
+test('tapping a newsletter opens the newsletter frame in one tap, with no detail page', async ({
   page,
 }) => {
   await page.goto('/__ui/sample-screen?mode=light');
   await page.locator('main.nr-snap > h1').waitFor();
-  await page.getByRole('button', { name: /The long afternoon/ }).click();
-  await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Article' })).toHaveCount(0);
+  await page.getByRole('button', { name: /Why every app/ }).click();
+  await expect(page.getByRole('button', { name: 'Mark unread' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Newsletter' })).toHaveCount(0);
 });
 
 test('e-ink uses only black and white', async ({ page }) => {
@@ -76,10 +76,10 @@ test('dark mode ground is true black', async ({ page }) => {
 });
 
 // Regression: the one-toolbar frame overflowed its bar at phone width before the bar was allowed to wrap.
-test('the web view toolbar layout wraps instead of overflowing at phone width', async ({
+test('the newsletter frame toolbar wraps instead of overflowing at phone width', async ({
   page,
 }) => {
-  await page.goto('/__ui/web-view-frame?mode=light');
+  await page.goto('/__ui/letter-frame?mode=light');
   await page.locator('main.nr-snap > h1').waitFor();
   const overflow = await page.evaluate(() => {
     const bar = document.querySelector('.nr-frame--toolbar .nr-frame__bar') as HTMLElement;

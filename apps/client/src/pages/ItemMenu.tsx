@@ -7,10 +7,19 @@ export interface ItemMenuProps {
   onOpen: () => void;
   onShare: () => void;
   onClose: () => void;
+  /** The label for opening news: a new tab on the web, the browser view or browser in the apps. */
+  openLabel?: string;
 }
 
 /** Item actions without opening it: read state, open, share. */
-export function ItemMenu({ item, onToggleRead, onOpen, onShare, onClose }: ItemMenuProps) {
+export function ItemMenu({
+  item,
+  onToggleRead,
+  onOpen,
+  onShare,
+  onClose,
+  openLabel = 'Open in new tab',
+}: ItemMenuProps) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const read = item.model.read;
@@ -35,7 +44,7 @@ export function ItemMenu({ item, onToggleRead, onOpen, onShare, onClose }: ItemM
           {read ? 'Mark unread' : 'Mark read'}
         </button>
         <button type="button" className="nr-row" onClick={act(onOpen)}>
-          {item.model.kind === 'newsletter' ? 'Open' : 'Open in new tab'}
+          {item.model.kind === 'newsletter' ? 'Open' : openLabel}
         </button>
         <button type="button" className="nr-row" onClick={act(onShare)}>
           Share

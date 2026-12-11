@@ -27,7 +27,7 @@ describe('routes', () => {
   it('covers each design system snapshot page in light, dark and e-ink', () => {
     const rest = routeVariants().slice(18);
     expect(rest).toHaveLength(SNAPSHOT_ROUTES.length * SNAPSHOT_MODES.length);
-    expect(rest).toContain('/__ui/web-view-frame?mode=eink');
+    expect(rest).toContain('/__ui/letter-frame?mode=eink');
     expect(rest).toContain('/__ui/feed-item?mode=dark');
     expect(rest).toContain('/__ui/sign-in?mode=eink');
     expect(SNAPSHOT_MODES).toEqual(['?mode=light', '?mode=dark', '?mode=eink']);

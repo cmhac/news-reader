@@ -20,9 +20,9 @@ export {
   ImagePrompt,
   type ImagePromptProps,
   type ImagePromptState,
-} from './components/WebViewFrame/ImagePrompt';
+} from './components/LetterFrame/ImagePrompt';
 export { Switch, type SwitchProps } from './components/Switch/Switch';
-export { WebViewFrame, type WebViewFrameProps } from './components/WebViewFrame/WebViewFrame';
+export { LetterFrame, type LetterFrameProps } from './components/LetterFrame/LetterFrame';
 export { GoogleButton, type GoogleButtonProps } from './components/GoogleButton/GoogleButton';
 export {
   SignInPanel,

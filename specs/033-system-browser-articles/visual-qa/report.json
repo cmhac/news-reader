@@ -1,0 +1,18 @@
+{
+  "hash": "f3a3784b7d51643051bae3ea0958f599da318b7a7158937e8611a61ed642be87",
+  "commit": "85feece64df57048438a28ddf1480df9cd8f5e8c",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the newsletter frame (/feed/letter/demo-letter-1 and the /__ui/letter-frame snapshot page) and the feed (/feed) in light, dark and e-ink at 390 px and 1280 px, against option A in specs/033-system-browser-articles/design/png/Newsletter-*.png and Desktop-*.png (Design canvas https://claude.ai/artifact/H4R6NdVqeYymEDZ2MT4uUQ). One top bar with Feed, Mark unread and Share on both widths; no bottom bar, no back/forward/refresh, no address pill. No console errors on any of the 18 screenshots.",
+    "Fixed during review: the mockups drew Mark unread 32 px tall, but the app's subject line is 26.4 px (22 px at 1.2), which would break FR-012. Mark unread is now 26 px (token --nr-control-compact) with a 13 px label and a 44 px hit area from an invisible ::before. Regression test: tests/ui/letter.spec.ts 'the newsletter frame has one slim bar' measures the button against the subject's line height and the hit area in all three modes at both widths, with axe. Mockups redrawn at 26 px.",
+    "Fixed copy: the sample newsletter (demoData.ts) and the design-system stand-in said links open in a new tab or in the same frame; they now say links open in your browser.",
+    "pnpm gate snug: 0 errors. Warnings are all pre-existing kinds unrelated to this change: aspect-ratio on feed thumbnails (Snug notes object-fit cover crops them, not distorted) and duplicate 'Check your email' headings on the /__ui/sign-in snapshot page, which shows three sign-in states side by side.",
+    "Feed: unchanged visually; the desktop aside now reads 'Newsletters open here. News opens at the publisher in your browser.' The item menu says 'Open' in the shells and 'Open in new tab' on the web.",
+    "Could not verify here: the real Custom Tab and SFSafariViewController toolbar tint (native views, not visible to Playwright; the simulated-phone test checks the colour passed, and the Android CI smoke checks a browser activity opens), Google sign-in inside them, and newsletter link taps on a real phone. These are in quickstart.md for a device build.",
+    "Follow-up 1b2f71a (after 601444b): only apps/client/src/pages/Feed.test.tsx changed, to wait for the feed's focus listener before firing focus (a CI flake). No screen changed; re-recorded and compared with the 601444b recording: same."
+  ]
+}

@@ -134,3 +134,38 @@ test('loaded pictures are grayscale in e-ink', async ({ page }) => {
   await expect(img).toBeVisible();
   await expect(img).toHaveCSS('filter', 'grayscale(1)');
 });
+
+// Spec 033 / issue #61: the frame only holds newsletters, so it has one bar with Feed, a compact
+// Mark unread and Share, and no browser furniture. Mark unread is no taller than the subject's
+// line but keeps a 44 px touch target.
+for (const width of [390, 1280]) {
+  for (const mode of ['light', 'dark', 'eink'] as const) {
+    test(`the newsletter frame has one slim bar at ${width} px in ${mode}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await stubSupabase(page, { session: true });
+      await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
+      const subject = page.locator('.nr-letter__subject');
+      await expect(subject).toBeVisible();
+      const letter = page.getByRole('region', { name: /^Newsletter from/ });
+      await expect(letter.locator('.nr-frame__bar')).toHaveCount(1);
+      for (const name of ['Feed', 'Mark unread', 'Share']) {
+        await expect(letter.getByRole('button', { name })).toBeVisible();
+      }
+      for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
+        await expect(letter.getByRole('button', { name })).toHaveCount(0);
+      }
+      await expect(page.locator('.nr-frame__pill')).toHaveCount(0);
+
+      const unread = letter.getByRole('button', { name: 'Mark unread' });
+      const height = (await unread.boundingBox())!.height;
+      const line = await subject.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+      expect(height).toBeLessThanOrEqual(line);
+      const hit = await unread.evaluate((el) => {
+        const before = getComputedStyle(el, '::before');
+        return el.getBoundingClientRect().height - 2 * parseFloat(before.top);
+      });
+      expect(hit).toBeGreaterThanOrEqual(44);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+}

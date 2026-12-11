@@ -28,10 +28,23 @@ test('the desktop shell opens the landing page and keeps outside sites out', asy
     await page.goBack();
     await expect(page).toHaveURL('app://news-reader/');
 
-    // An outside link never becomes a window of the app.
-    await page.evaluate(() => window.open('https://www.example.com/', '_blank'));
-    await page.waitForTimeout(500);
+    // Spec 033: a news item opens with window.open (openLink in the client). It never becomes a
+    // window of the app; it goes to the default browser and the app page stays where it was.
+    await app.evaluate(({ shell }) => {
+      const opened: string[] = [];
+      (globalThis as { nrOpened?: string[] }).nrOpened = opened;
+      shell.openExternal = async (url: string) => {
+        opened.push(url);
+      };
+    });
+    await page.evaluate(() =>
+      window.open('https://www.example.com/news/story', '_blank', 'noopener,noreferrer'),
+    );
+    await expect
+      .poll(() => app.evaluate(() => (globalThis as { nrOpened?: string[] }).nrOpened))
+      .toEqual(['https://www.example.com/news/story']);
     expect(app.windows()).toHaveLength(1);
+    expect(page.url()).toBe('app://news-reader/');
 
     // The page has no Node access.
     expect(await page.evaluate(() => typeof (globalThis as { require?: unknown }).require)).toBe(

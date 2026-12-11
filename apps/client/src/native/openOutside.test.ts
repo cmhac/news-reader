@@ -18,14 +18,20 @@ afterEach(() => vi.clearAllMocks());
 describe('openOutside', () => {
   it('uses the in-app browser on phones', async () => {
     await openOutside('https://accounts.example/x', 'phone');
-    expect(browser.open).toHaveBeenCalledWith({ url: 'https://accounts.example/x' });
+    expect(browser.open).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://accounts.example/x' }),
+    );
   });
 
   it('hands the address to the shell or browser elsewhere', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     await openOutside('https://accounts.example/x', 'desktop');
     await openOutside('https://accounts.example/y');
-    expect(open).toHaveBeenCalledWith('https://accounts.example/x', '_blank', 'noopener');
+    expect(open).toHaveBeenCalledWith(
+      'https://accounts.example/x',
+      '_blank',
+      'noopener,noreferrer',
+    );
     expect(open).toHaveBeenCalledTimes(2);
     expect(browser.open).not.toHaveBeenCalled();
   });

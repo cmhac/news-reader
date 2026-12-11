@@ -81,13 +81,13 @@ pre-commit:
         -- pnpm check:tooling
       stage_fixed: true
     - name: javascript types
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/article-view/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "tsc (every JavaScript package)" --reproduce "pnpm gate packages --kind ts --step types"
         --fix "Fix the type errors; do not use any or ts-ignore to silence them."
         -- pnpm gate packages --kind ts --step types
     - name: javascript tests and coverage
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/article-view/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock}'
       run: >-
         pnpm gate run --name "JavaScript tests, coverage floor and changed-line coverage"
         --reproduce "pnpm gate packages --kind ts --step test"

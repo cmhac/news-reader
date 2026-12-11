@@ -1,12 +1,14 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { EmptyState, WebViewFrame, type ImagePromptState } from '@news-reader/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { EmptyState, LetterFrame, type ImagePromptState } from '@news-reader/ui';
+import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
 import { frameMode, prepareNewsletter } from '../feed/newsletterHtml';
 import { preloadImages } from '../feed/preloadImages';
 import { senderName } from '../senders/labels';
 import { shareItem } from '../feed/share';
+import { shellKind, type ShellKind } from '../native/appLink';
+import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
 
 export interface LetterProps {
@@ -18,6 +20,8 @@ export interface LetterProps {
   wide: boolean;
   onBack: () => void;
   onMarkRead: (read: boolean) => void;
+  /** Where the app runs; decides how links inside the newsletter open (spec 033). */
+  kind?: ShellKind;
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', {
@@ -26,8 +30,14 @@ const LONG_DATE = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 });
 
-/** In-page back and forward stay disabled: links in a newsletter leave in a new tab. */
-const noop = Function.prototype as () => void;
+/**
+ * The frame never runs the newsletter's scripts. On desktop and the web a link leaves as a pop-up
+ * (default browser or new tab). In the phone shells a pop-up would leave for the browser app, so
+ * there the app reads the frame's clicks and opens links in the browser view (spec 033, R4).
+ */
+export const LETTER_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
+export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
+export const LINK_NOT_OPENED = 'This link cannot be opened.';
 
 /** Images for this opening: hidden, loaded once, or loaded because the sender is set to always. */
 type Images = 'hide' | 'once' | 'always';
@@ -36,12 +46,22 @@ export const IMAGES_NOT_SAVED =
   'That setting was not saved. Try again; images load for this newsletter only.';
 
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
-export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: LetterProps) {
+export function Letter({
+  id,
+  api,
+  senders,
+  entry,
+  wide,
+  onBack,
+  onMarkRead,
+  kind = shellKind(),
+}: LetterProps) {
+  const phone = kind === 'phone';
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
   const [html, setHtml] = useState<string | null | undefined>(undefined);
-  const [reload, setReload] = useState(0);
   const [localRead, setLocalRead] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [linkFailed, setLinkFailed] = useState(false);
   const [senderRow, setSenderRow] = useState<Sender | null>(null);
   const [images, setImages] = useState<Images>('hide');
   const [failed, setFailed] = useState<Set<string> | null>(null);
@@ -75,7 +95,7 @@ export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: Le
     return () => {
       live = false;
     };
-  }, [api, id, reload]);
+  }, [api, id]);
 
   // The sender's setting decides whether images load at once.
   useEffect(() => {
@@ -144,6 +164,17 @@ export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: Le
   const subject = shown?.item.title ?? 'Newsletter';
   const Subject = wide ? 'h2' : 'h1';
 
+  // Phones only: a click on a web link in the newsletter opens it in the browser view.
+  const catchLinks = (event: SyntheticEvent<HTMLIFrameElement>) => {
+    event.currentTarget.contentDocument?.addEventListener('click', (click) => {
+      const link = (click.target as Element | null)?.closest?.('a[href]');
+      const href = link?.getAttribute('href') ?? '';
+      if (!/^https?:/i.test(href)) return;
+      click.preventDefault();
+      void openLink(href, kind).then((opened) => setLinkFailed(!opened));
+    });
+  };
+
   let content;
   if (html === undefined) {
     content = (
@@ -176,8 +207,9 @@ export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: Le
         <iframe
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
-          sandbox="allow-popups allow-popups-to-escape-sandbox"
+          sandbox={phone ? PHONE_LETTER_SANDBOX : LETTER_SANDBOX}
           srcDoc={clean}
+          onLoad={phone ? catchLinks : undefined}
         />
       </div>
     );
@@ -190,23 +222,20 @@ export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: Le
           {imageError}
         </p>
       ) : null}
+      {linkFailed ? (
+        <p role="alert" className="nr-message nr-letter__alert">
+          {LINK_NOT_OPENED}
+        </p>
+      ) : null}
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
         </p>
       ) : null}
-      <WebViewFrame
-        host={`${sender} · newsletter`}
-        secure
-        kind="newsletter"
-        canGoBack={false}
-        canGoForward={false}
+      <LetterFrame
         read={read}
         layout={wide ? 'toolbar' : 'stacked'}
         onBackToFeed={onBack}
-        onRefresh={() => setReload((n) => n + 1)}
-        onPageBack={noop}
-        onPageForward={noop}
         onMarkUnread={() => {
           setLocalRead(false);
           onMarkRead(false);
@@ -228,7 +257,7 @@ export function Letter({ id, api, senders, entry, wide, onBack, onMarkRead }: Le
         }}
       >
         {content}
-      </WebViewFrame>
+      </LetterFrame>
     </section>
   );
 }

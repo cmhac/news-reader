@@ -1,7 +1,6 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, rmSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { registerArticle, type ArticleElectron, type WindowLike } from './article.js';
 import {
   APP_ORIGIN,
   APP_SCHEME,
@@ -25,10 +24,11 @@ interface NavigateEvent {
 }
 
 /** The parts of Electron the shell uses, so tests can pass a fake. */
-export interface ElectronLike extends ArticleElectron {
+export interface ElectronLike {
   app: {
     isPackaged: boolean;
     setPath: (name: 'userData', path: string) => void;
+    getPath: (name: 'userData') => string;
     whenReady: () => Promise<unknown>;
     on: (event: string, listener: (...args: never[]) => void) => unknown;
     quit: () => void;
@@ -53,7 +53,7 @@ export interface ElectronLike extends ArticleElectron {
       ) => void;
     };
   };
-  BrowserWindow: new (options: Record<string, unknown>) => WindowLike & {
+  BrowserWindow: new (options: Record<string, unknown>) => {
     webContents: {
       setWindowOpenHandler: (handler: (details: { url: string }) => { action: 'deny' }) => void;
       on: (
@@ -98,6 +98,21 @@ function registerAppLink(app: ElectronLike['app'], opts: ShellOptions): void {
   }
 }
 
+/**
+ * Spec 033 FR-015: the in-app article view (spec 029) kept publisher cookies and site data in its
+ * own storage. Articles now open in the default browser, so that storage is deleted on start.
+ */
+function removeOldArticleStorage(app: ElectronLike['app']): void {
+  try {
+    rmSync(join(app.getPath('userData'), 'Partitions', 'publishers'), {
+      recursive: true,
+      force: true,
+    });
+  } catch {
+    // Best effort: a locked file must never stop the app from starting.
+  }
+}
+
 const notFound = () => new Response('Not found', { status: 404 });
 
 /**
@@ -117,6 +132,7 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
     return;
   }
   registerAppLink(app, opts);
+  removeOldArticleStorage(app);
   let win: AppWindow | null = null;
   let firstPage = appLinkToAppUrl(findAppLink(opts.argv ?? []) ?? '');
 
@@ -144,10 +160,6 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
   ]);
   const root = webRoot(opts.env, app.isPackaged, opts.resourcesPath, opts.here);
   let open = 0;
-  let current: WindowLike | null = null;
-  registerArticle(electron, () => current, {
-    testOrigin: testing ? opts.env.NR_ARTICLE_TEST_ORIGIN : undefined,
-  });
 
   const openOutside = (url: string) => {
     const target = externalTarget(url);
@@ -167,12 +179,9 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
         sandbox: true,
         nodeIntegration: false,
         webSecurity: true,
-        // Exposes only nrDesktop.article (spec 029); the app's pages still have no Node.
-        preload: join(opts.here, 'preload.js'),
       },
     });
     win = created;
-    current = created;
     open += 1;
     created.webContents.setWindowOpenHandler(({ url }) => {
       openOutside(url);
@@ -201,7 +210,6 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
   app.on('window-all-closed', () => {
     open = 0;
     win = null;
-    current = null;
     if (opts.platform !== 'darwin') app.quit();
   });
   app.on('activate', () => {

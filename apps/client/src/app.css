@@ -385,35 +385,6 @@ body,
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
 }
 
-/* Article frame (spec 029): the native web view is laid over the slot. */
-.nr-article {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.nr-article .nr-frame {
-  flex: 1;
-  min-height: 0;
-}
-
-.nr-article .nr-frame__content {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.nr-article__slot {
-  flex: 1;
-  min-height: 0;
-}
-
-/* Visual QA (spec 029): messages in the frame sit on the frame's padding, as in the mockups. */
-.nr-article__message {
-  padding: var(--nr-space-4);
-}
-
 /* Newsletter frame */
 .nr-letter {
   display: flex;
@@ -506,57 +477,6 @@ body,
 .nr-app .nr-sidebar__extra {
   margin-top: auto;
   border-top: 0;
-}
-
-/* Spec 029: the sample publisher page standing in for the native view in ?demo=article. */
-.nr-demo-page {
-  position: fixed;
-  box-sizing: border-box;
-  padding: 24px 32px;
-  background: #fff;
-  color: #222;
-  font:
-    16px/1.6 Georgia,
-    'Times New Roman',
-    serif;
-}
-
-.nr-demo-page a {
-  color: #1a4fd6;
-}
-
-.nr-demo-page__site {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #ccc;
-  font-weight: 700;
-}
-
-.nr-demo-page__site span,
-.nr-demo-page__kicker {
-  font:
-    13px system-ui,
-    sans-serif;
-  color: #555;
-}
-
-.nr-demo-page__kicker {
-  margin: 0;
-  text-transform: uppercase;
-}
-
-.nr-demo-page__headline {
-  margin: 8px 0 12px;
-  font-size: 26px;
-  line-height: 1.25;
-}
-
-.nr-demo-page__image {
-  height: 160px;
-  margin-bottom: 16px;
-  background: #d6d8dd;
 }
 
 /* Newsletter senders (spec 025) */

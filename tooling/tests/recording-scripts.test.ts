@@ -66,13 +66,12 @@ describe('recording scripts (spec 024)', () => {
   it('covers every state the coordinator asked to see, on routes the app serves', () => {
     const routes = Object.keys(RECORDING_SCRIPTS);
     expect(
-      routes.every(
-        (r) => r.startsWith('/sources') || r.startsWith('/settings') || r.includes('demo=article'),
-      ),
+      routes.every((r) => ['/sources', '/settings', '/feed'].some((p) => r.startsWith(p))),
     ).toBe(true);
-    expect(routes).toContain('/feed?demo=article&rec=open-article');
-    expect(routes).toContain('/feed/article/demo-news-1?demo=article&rec=frame');
-    expect(routes).toContain('/feed/article/demo-news-1?demo=article-offline&rec=failed');
+    // Spec 033: the in-app article view and its demo routes are gone.
+    expect(routes.some((r) => r.includes('demo=article'))).toBe(false);
+    expect(routes).toContain('/feed/letter/demo-letter-1?rec=letter-frame');
+    expect(routes).toContain('/feed?rec=open-news');
     expect(routes).toContain('/sources?demo=reader&rec=hidden');
     expect(routes).toContain('/sources?demo=reader&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
