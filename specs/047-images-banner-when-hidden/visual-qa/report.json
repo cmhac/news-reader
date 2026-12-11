@@ -1,5 +1,5 @@
 {
-  "hash": "652d3440940239b62933850082ea087705932c0a7dc1585e33e233d123d139b5",
+  "hash": "05b14a3e4b04e540880f92ffef70a73e5bacaf2c528e893e4ea3a526b3652da8",
   "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
   "modes": [
     "light",
@@ -13,6 +13,7 @@
     "Regression tests added in apps/client/tests/ui/letter.spec.ts: phone banner height (<=56 px + border), 44 px targets, buttons on one row, no overflow at 390 and 320 px; banner and menu colors per mode; desktop banner between toolbar and letter.",
     "Fixed during QA: test locators for 'Load images' also matched 'Always load images from ...' (substring); tests now match exactly. No visual fixes were needed.",
     "Could not verify: real phone shells (tap on a hidden picture focusing Load images is covered by the Letter unit test with a same-origin frame); device safe areas.",
-    "Found by the pre-push axe run: the /__ui/letter-frame gallery showed three banners with the same region name (landmark-unique). Fixed by showing one banner per gallery page (the app shows at most one); covered by tests/ui/design-system.spec.ts, which now passes in all modes."
+    "Found by the pre-push axe run: the /__ui/letter-frame gallery showed three banners with the same region name (landmark-unique). Fixed by showing one banner per gallery page (the app shows at most one); covered by tests/ui/design-system.spec.ts, which now passes in all modes.",
+    "Re-checked after moving one line in Letter.tsx (the section ref) so main's spec 041 change merges cleanly; no visual change, Letter unit tests pass (24)."
   ]
 }

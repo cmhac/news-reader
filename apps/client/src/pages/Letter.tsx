@@ -67,10 +67,10 @@ export function Letter({
   const [failed, setFailed] = useState<Set<string> | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const section = useRef<HTMLElement>(null);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
+  const section = useRef<HTMLElement>(null);
 
   // Opened by its address (not from the list): load the entry and mark it read.
   useEffect(() => {
