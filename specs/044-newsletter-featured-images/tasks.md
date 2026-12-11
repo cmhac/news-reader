@@ -98,8 +98,8 @@ description: "Task list for spec 044, newsletter featured images in the feed"
 ## Phase 7: Polish & cross-cutting
 
 - [X] T030 Visual QA (visual-qa skill) in light, dark and e-ink against the approved mockups; fix findings with regression tests; `pnpm gate qa-report --write` and fill `specs/044-newsletter-featured-images/visual-qa/report.json`
-- [ ] T031 Update `specs/044-newsletter-featured-images/README.md` status and earlier READMEs if needed (038's feed card description)
-- [ ] T032 Run `/speckit-converge` and implement every convergence task, BEFORE pushing (Chris's rule, Dec 11)
+- [X] T031 Update `specs/044-newsletter-featured-images/README.md` status and earlier READMEs if needed (038's feed card description)
+- [X] T032 Run `/speckit-converge` and implement every convergence task, BEFORE pushing (Chris's rule, Dec 11)
 - [ ] T033 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` locally; then push, `pnpm record:ui`, publish the recording artifact, comment it on PR 79, `pnpm record:link`
 - [ ] T034 Watch CI (watch-ci skill) until CI summary passes on the head; merge main in (no rebase) and re-check contract version / migration order against spec 043 if it merged first; mark ready; merge under Chris's Dec 11 permission once CI summary passes and the merge is clean
 - [ ] T035 After merge (by hand on dev, quickstart step 6): set a real sender to always load images and check the feed within one worker run
@@ -122,3 +122,7 @@ description: "Task list for spec 044, newsletter featured images in the feed"
 1. Phase 2, then US1 (worker + feed card) and check it in the demo feed.
 2. US3 (catch-up and the setting rule), then US2 (collages), then US4 (modes).
 3. Polish: visual QA, converge, then one push and CI.
+
+## Phase 8: Convergence
+
+- [X] T036 Limit the new e-ink grayscale rule in `packages/ui/src/components/FeedItem/FeedItem.css` to newsletter cards (`[data-kind='newsletter']`) so news rows stay unchanged, with the FeedItem and Playwright tests updated, per FR-013 (unrequested)

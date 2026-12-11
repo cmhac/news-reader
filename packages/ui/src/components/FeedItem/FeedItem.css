@@ -43,9 +43,9 @@
   filter: grayscale(1);
 }
 
-/* E-ink shows no colour: every feed picture and collage is gray, read or not (spec 044 FR-013). */
-:root[data-mode='eink'] .nr-feed-item__lead-image,
-:root[data-mode='eink'] .nr-feed-item__thumb {
+/* E-ink shows no colour: newsletter pictures and collages are gray, read or not (spec 044 FR-013). */
+:root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__lead-image,
+:root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__thumb {
   filter: grayscale(1);
 }
 

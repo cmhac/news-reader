@@ -279,7 +279,7 @@ describe('FeedItem newsletter pictures (spec 044)', () => {
     expect(container.querySelector('.nr-feed-item__collage')).toHaveClass('nr-feed-item__thumb');
     expect(
       rule(
-        ":root[data-mode='eink'] .nr-feed-item__lead-image,\n:root[data-mode='eink'] .nr-feed-item__thumb",
+        ":root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__lead-image,\n:root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__thumb",
       ),
     ).toContain('grayscale(1)');
   });

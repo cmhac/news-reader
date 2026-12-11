@@ -18,7 +18,7 @@ This sits between the Gmail newsletter import ([016](../016-gmail-newsletter-ing
 
 ## Status
 
-Approved Dec 11, 2026; being planned and built.
+Approved Dec 11, 2026, and built: the Gmail worker measures and picks pictures (with a 30-day catch-up), and the feed shows them. In review in pull request 79. The worker must run once against dev after merge to fill real pictures.
 
 ## Links
 

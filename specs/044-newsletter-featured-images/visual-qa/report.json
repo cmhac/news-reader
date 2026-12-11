@@ -1,6 +1,6 @@
 {
-  "hash": "8ff4b411ee7a2443d9ad52870b163211eb91bdde45bb6b9a591a144345fcfe68",
-  "commit": "1874544ee800a86aad0e351447bd4420167a9ddb",
+  "hash": "0f2e76e79e2a56d4883469a0d2048d75d6e8ad627d9ac416feafdc0900001b42",
+  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
   "modes": [
     "light",
     "dark",
@@ -10,7 +10,7 @@
     "Pass criteria: a newsletter from a sender set to always load images shows its featured picture like a news picture (first feed item = lead picture above the text, later items = 76 px thumbnail beside the headline); 2 tied pictures split the area, 3 make one large plus two small; read letters and every picture in e-ink turn gray; no picture area when none qualifies or all fail; news rows unchanged; nothing clipped or overflowing at 390 px.",
     "Reviewed /feed and /feed?sender=<Money Stuff> in light, dark and e-ink at 390 and 1280 px against specs/044-newsletter-featured-images/design/png (Feed-light, Feed-dark, Feed-eink). Lead picture, 2-picture and 3-picture collages in thumbnail and lead, read gray collage, e-ink gray all match the mockups.",
     "Deliberate difference from the mockup: the lead picture uses the existing news lead shape (16:10), not the 2:1 drawn in the mockup, because Chris asked for newsletters to match the current news behaviour exactly. contracts/ui.md updated to say so.",
-    "Fixed during review: there was no e-ink grayscale rule for feed pictures at all (only logos); added :root[data-mode='eink'] grayscale for lead and thumbnail pictures (covers news pictures too, which were placeholders in e-ink already). Playwright test newsletter-featured.spec.ts checks the filter in every mode.",
+    "Fixed during review: feed pictures had no e-ink grayscale rule (only logos did); added a grayscale rule for newsletter lead and thumbnail pictures and collages in e-ink (converge then narrowed it to newsletter cards so news rows stay unchanged). Playwright test newsletter-featured.spec.ts checks the filter in every mode.",
     "Checks: pnpm gate snug passes (warnings are existing ones on the sign-in and sample screens, not this change); axe has no violations on the feed with pictures in all three modes at both widths; layout regression test checks every picture and collage cell stays inside its card.",
     "Not verified here: real newsletter pictures from dev (needs the worker to run against dev after merge, quickstart step 6 / T035)."
   ]
