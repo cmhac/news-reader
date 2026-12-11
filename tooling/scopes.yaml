@@ -25,5 +25,15 @@ scopes:
   specs:
     paths: ['specs/**', '.specify/**']
   tooling:
-    paths: ['tooling/**', 'lefthook.yml', '.github/**', 'pnpm-lock.yaml', 'uv.lock']
+    paths:
+      [
+        'tooling/**',
+        'lefthook.yml',
+        '.github/**',
+        'pnpm-lock.yaml',
+        'uv.lock',
+        '.devcontainer/**',
+        '.node-version',
+        '.python-version',
+      ]
     all: true

@@ -76,6 +76,18 @@ describe('sanitizeNewsletter', () => {
   });
 });
 
+describe('frame color scheme (spec 034, issue #62)', () => {
+  it('declares the frame mode as the color scheme, so its scroll bar matches', () => {
+    expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' })).toContain(':root{color-scheme:dark}');
+    expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'light' })).toContain(
+      ':root{color-scheme:light}',
+    );
+    expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' })).toContain(
+      ':root{color-scheme:light}',
+    );
+  });
+});
+
 describe('frameMode', () => {
   const root = () => document.createElement('html');
 

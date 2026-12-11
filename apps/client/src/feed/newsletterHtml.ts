@@ -40,6 +40,7 @@ const PALETTE: Record<
 const frameStyle = (mode: FrameMode, narrow = false) => {
   const c = PALETTE[mode];
   return `
+:root{color-scheme:${mode === 'dark' ? 'dark' : 'light'}}
 body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
 img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}

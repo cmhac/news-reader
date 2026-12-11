@@ -329,11 +329,7 @@ function FeedView() {
       {/* One wrapper in both layouts, so resizing keeps the open letter and its image choice (spec 039). */}
       {wide || letter ? (
         <div className="nr-feed__aside">
-          {letter ?? (
-            <p className="nr-feed__aside-empty">
-              Newsletters open here. News opens at the publisher in your browser.
-            </p>
-          )}
+          {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : null}
     </main>

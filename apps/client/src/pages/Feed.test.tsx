@@ -146,11 +146,13 @@ describe('feed', () => {
     expect(where()).toBe('/feed?sender=demo-sender-1');
   });
 
-  it('opens a newsletter beside the list on a desktop and says where items open otherwise', async () => {
+  it('opens a newsletter beside the list on a desktop and says nothing is selected otherwise', async () => {
     setWide(true);
     start();
     await loaded();
-    expect(screen.getByText(/Newsletters open here/)).toBeInTheDocument();
+    // Issue #48: the empty pane says only "Nothing selected".
+    expect(screen.getByText('Nothing selected')).toBeInTheDocument();
+    expect(screen.queryByText(/Newsletters open here/)).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0]!);
     expect(await screen.findByTitle(/Newsletter:/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Feed' })).toBeVisible();

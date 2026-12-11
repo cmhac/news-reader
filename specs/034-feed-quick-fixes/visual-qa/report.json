@@ -1,0 +1,18 @@
+{
+  "hash": "16dd3da915384b3746402a1bd281f4eb17732f1c943ff502acce5d463ebc49ed",
+  "commit": "da7cc01d3203bebce894dacfc38e804f9c0f9743",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: dark mode shows no light scroll bar track anywhere (feed list, reading pane, newsletter frame); light and e-ink keep light scroll bars; empty wide reading pane shows only 'Nothing selected', centered both ways in meta color; 'Show in feed' lists no hidden source unless it is the current filter; nothing clipped, overlapping or hidden.",
+    "Reviewed /feed (empty pane), the 'Show in feed' list and a newsletter open beside the feed (/feed, click a letter) in light, dark and e-ink at 1280x800, plus the phone layout through the Playwright phone project (390-wide Pixel 7). No console errors except one pre-existing 404 for a sample image in light mode.",
+    "Issue #62 reproduced and fixed: with headless Chromium's scroll bars made visible (--hide-scrollbars removed), dark mode before the fix drew a white track beside the feed list; after it, the track and thumb are dark. Light and e-ink unchanged (light). The newsletter frame now declares its own scheme too. Regression tests: src/colorScheme.test.ts, src/feed/newsletterHtml.test.ts, tests/ui/feed-quick-fixes.spec.ts (computed color-scheme per mode, match-device light and dark, live switch, feed list keeps overflow-y auto and scrollbar-width auto).",
+    "Issue #48: 'Nothing selected' sits at the pane's center; Playwright measures the text box within 2 px of the pane center both ways and checks it is absent on phones. The other states of the pane are unchanged.",
+    "Issue #55: with Chicago Tribune hidden, the list shows All sources plus the visible outlets and newsletters, no 'hidden from your feed' entries; filtered to the hidden outlet, it stays listed, checked and labeled (FeedHidden.test.tsx, feed-quick-fixes.spec.ts).",
+    "pnpm gate snug: 0 errors; 307 warnings, the same count as main without this change (pre-existing kinds: feed thumbnail spacing anomalies, duplicate 'Check your email' headings on the sign-in snapshot page). axe: all Playwright suites pass (428 passed).",
+    "Could not verify: native shells (Android WebView, iOS WKWebView, Electron) scroll bars on devices; they load the same pages, so the declared scheme applies, and phones mostly use overlay scroll bars. Safari's handling of the iframe's own scheme (covered by the frame's own declaration, research.md R2)."
+  ]
+}

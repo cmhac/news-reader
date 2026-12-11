@@ -1,4 +1,23 @@
 /* Client screens (spec 023). Only design-system tokens (--nr-*), so light, dark and e-ink follow. */
+/*
+ * Spec 034, issue #62: tell the browser which scheme each display mode uses, so it draws its own
+ * scroll bars and tracks to match (no white track on the true black ground). Same selectors as
+ * the tokens; e-ink stays light. Never hide scroll bars or overflow for this.
+ */
+:root {
+  color-scheme: light;
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+  }
+}
+
 html,
 body,
 #root {
@@ -243,7 +262,14 @@ body,
 }
 
 .nr-feed__aside-empty {
+  /* Issue #48: "Nothing selected", centered both ways in the reading pane. */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   padding: var(--nr-space-6);
+  text-align: center;
   color: var(--nr-color-meta);
   font: 400 var(--nr-text-small) / 1.45 var(--nr-font-sans);
 }
