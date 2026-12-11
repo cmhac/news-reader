@@ -1,6 +1,6 @@
 {
-  "hash": "666da36b036e67291a2c495b0590212f7b8c0ea9f9aba06eccd447938d2cbf54",
-  "commit": "4a81e1f69d6bb46c110a363c85fe17e36ea859e4",
+  "hash": "838a7a2650c232f2e51857a9a992705b0562a88c58b1962bec306e73573fd956",
+  "commit": "dfab73ee362c03ed3c79624d2d63df8e0d892683",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,7 @@
     "Accessibility snapshot: newsletter button name reads 'Unread 8:49p Newsletter Platformer Sample newsletter subject line ...'; news cards have no Newsletter cue. The cue uses nr-sr-only (1px clipped), not visible.",
     "pnpm gate snug: 0 errors; 339 warnings before and after the change (all pre-existing, none on the feed source line).",
     "Playwright: new tests/ui/feed-newsletter-name.spec.ts (3 modes, axe clean) plus feed.spec.ts and feed-colors.spec.ts pass.",
-    "No layout bugs found, so no fixes. Could not verify: native shells on device (same shared component, no native-specific code)."
+    "No layout bugs found, so no fixes. Could not verify: native shells on device (same shared component, no native-specific code).",
+    "Dec 11 23:40 UTC re-review after merging main (PRs 79 newsletter featured images, 88 back button): feed re-shot at 390 and 1280 in light, dark and e-ink; newsletter source line still name only, Sources menu label from 088 fine, no overlap; Snug 0 errors; FeedItem unit tests (27) and feed UI suites pass."
   ]
 }
