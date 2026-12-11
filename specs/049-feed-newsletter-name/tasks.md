@@ -17,7 +17,7 @@ description: "Tasks for spec 049: newsletter name without the Letter label"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `.specify/feature.json` points at `specs/049-feed-newsletter-name` and `pnpm gate feature-context` prints spec 049
+- [x] T001 Confirm `.specify/feature.json` points at `specs/049-feed-newsletter-name` and `pnpm gate feature-context` prints spec 049
 
 ## Phase 2: Foundational
 
@@ -31,12 +31,12 @@ No foundational work: the change stays inside `packages/ui/src/components/FeedIt
 
 ### Tests (write first, see them fail)
 
-- [ ] T002 [P] [US1] Update the newsletter test in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: the visible source line (`.nr-source`) text is exactly "Platformer", and no "Letter" text appears; add a case for a name containing "Letter" (for example "Morning Letter") that keeps its full name
-- [ ] T003 [P] [US1] New Playwright test `apps/client/tests/ui/feed-newsletter-name.spec.ts`: in light, dark and e-ink, each newsletter card's `.nr-source` text equals its name with no "Letter", news cards are unchanged, and axe reports no violations on the feed
+- [x] T002 [P] [US1] Update the newsletter test in `packages/ui/src/components/FeedItem/FeedItem.test.tsx`: the visible source line (`.nr-source`) text is exactly "Platformer", and no "Letter" text appears; add a case for a name containing "Letter" (for example "Morning Letter") that keeps its full name
+- [x] T003 [P] [US1] New Playwright test `apps/client/tests/ui/feed-newsletter-name.spec.ts`: in light, dark and e-ink, each newsletter card's `.nr-source` text equals its name with no "Letter", news cards are unchanged, and axe reports no violations on the feed
 
 ### Implementation
 
-- [ ] T004 [US1] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, make `labelFor()` return `{ source }` for newsletters (no "Letter ·" prefix)
+- [x] T004 [US1] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, make `labelFor()` return `{ source }` for newsletters (no "Letter ·" prefix)
 
 ## Phase 4: User Story 2 - Screen reader cue (Priority: P2)
 
@@ -46,19 +46,19 @@ No foundational work: the change stays inside `packages/ui/src/components/FeedIt
 
 ### Tests (write first)
 
-- [ ] T005 [P] [US2] In `packages/ui/src/components/FeedItem/FeedItem.test.tsx`, assert a newsletter card has a `.nr-sr-only` element with text "Newsletter" inside the open button, and article and Bluesky cards have none
-- [ ] T006 [US2] Extend `apps/client/tests/ui/feed-newsletter-name.spec.ts`: every newsletter card's button accessible name contains "Newsletter"; the cue is not visible (clip/1px via `nr-sr-only`); news cards have no cue
+- [x] T005 [P] [US2] In `packages/ui/src/components/FeedItem/FeedItem.test.tsx`, assert a newsletter card has a `.nr-sr-only` element with text "Newsletter" inside the open button, and article and Bluesky cards have none
+- [x] T006 [US2] Extend `apps/client/tests/ui/feed-newsletter-name.spec.ts`: every newsletter card's button accessible name contains "Newsletter"; the cue is not visible (clip/1px via `nr-sr-only`); news cards have no cue
 
 ### Implementation
 
-- [ ] T007 [US2] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, render `<span className="nr-sr-only">Newsletter</span>` before the source line for `kind === 'newsletter'`
+- [x] T007 [US2] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, render `<span className="nr-sr-only">Newsletter</span>` before the source line for `kind === 'newsletter'`
 
 ## Phase 5: Polish & Cross-Cutting
 
-- [ ] T008 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` for `@news-reader/ui` and `client`; coverage floors and 100% changed-line coverage hold
-- [ ] T009 Run the `visual-qa` skill on the feed in light, dark and e-ink; `pnpm gate snug`; write `specs/049-feed-newsletter-name/visual-qa/report.json` with `pnpm gate qa-report --write` and fill its findings
-- [ ] T010 Run `/speckit-converge` and implement every convergence task
-- [ ] T011 Bookkeeping: tick tasks here, set the spec README status, update project memory note
+- [x] T008 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` for `@news-reader/ui` and `client`; coverage floors and 100% changed-line coverage hold
+- [x] T009 Run the `visual-qa` skill on the feed in light, dark and e-ink; `pnpm gate snug`; write `specs/049-feed-newsletter-name/visual-qa/report.json` with `pnpm gate qa-report --write` and fill its findings
+- [x] T010 Run `/speckit-converge` and implement every convergence task
+- [x] T011 Bookkeeping: tick tasks here, set the spec README status, update project memory note
 - [ ] T012 Record with `pnpm record:ui`, publish `.recordings/` as an artifact, push once, comment the link on PR 91, run `pnpm record:link`
 - [ ] T013 Watch PR 91 checks until CI summary passes on the final head; mark ready; merge under Chris's Dec 11 blanket permission
 

@@ -18,7 +18,7 @@ This is a small change to the feed card, the building block every item in the ma
 
 ## Status
 
-Approved, in progress.
+Built; pull request 91 in review.
 
 ## Links
 
