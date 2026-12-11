@@ -96,9 +96,9 @@ description: "Task list for spec 039, newsletter reading room on phones"
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [X] T023 Update the mockups if the built UI differs (canvas and specs/039-newsletter-reading-room/design/png via design-039/gen039.py), and design/README.md
-- [ ] T024 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` scopes that changed; coverage floor and 100% changed lines
-- [ ] T025 Record with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 74, `pnpm record:link`
-- [ ] T026 Push, watch CI until CI summary passes (watch-ci skill), then `/speckit-converge`
+- [X] T024 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` scopes that changed; coverage floor and 100% changed lines
+- [X] T025 Record with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 74, `pnpm record:link`
+- [X] T026 Push, watch CI until CI summary passes (watch-ci skill), then `/speckit-converge`
 - [ ] T027 Run the quickstart (specs/039-newsletter-reading-room/quickstart.md) steps 1 to 5; step 6 (phone shells) by hand or via the Android CI smoke
 
 ---
