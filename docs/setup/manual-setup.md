@@ -91,6 +91,14 @@ One-time setup:
 3. **Check it works**: Actions, Deploy dev, Run workflow. Expect migrations applied (or up to date), the seed imported, auth settings applied and a Render report. Run it again: every automation should say "up to date" (the auth run re-sends the Google secret, which Supabase never returns).
 4. **Optional**: add the check "Migration preview" to the `main` ruleset's required checks, so a pull request whose migrations would not apply cannot merge. It always starts and skips itself when no migration changed or when the pull request comes from a fork.
 
+## Vercel dev project and required checks (spec 046)
+
+The repository uses no preview deployments. Only merges to `main` deploy `news-reader-dev`; pushes to other branches never deploy. Agents never start a Vercel deployment by hand (the Vercel connector, the CLI or the API), not to satisfy a check and not to preview a branch: each one counts against the Hobby limit of 100 deployments a day, which the project hit on Dec 11, 2026 (106 deployments, 89 of them previews). Screen changes are reviewed through recordings, not previews.
+
+- **Settings to keep** (recorded in `deploy/vercel-dev.project.json`, checked by `pnpm gate deploy-config`): production branch `main`, root directory `apps/client`, preview deployments off. Preview deployments were turned off through the Vercel API (`previewDeploymentsDisabled: true`) on Dec 11, 2026. Do not use the Ignored Build Step to stop previews: builds it cancels still count toward the limit.
+- **Required checks on `main`** (GitHub, repository Settings, Rules, Rulesets, `default`): only "CI summary". "Vercel" was removed on Dec 11, 2026, because a commit Vercel does not build posts no status and would block the merge. CI's Android and desktop jobs build the client on every frontend change, so a broken build still fails CI summary.
+- **Temporary stop of `main` deploys (Dec 11 to 12, 2026)**: while the daily limit was blocked, the project's Ignored Build Step was set to `exit 0`, so merges to `main` start a deployment that Vercel cancels before building. To turn deploys back on, set Build and Deployment, Ignored Build Step, back to "Automatic" (through the API: `commandForIgnoringBuildStep: null`).
+
 ## What each step needs now
 
 1. **Vercel `news-reader-dev` environment variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`): needed when the client first talks to Supabase.

@@ -460,19 +460,19 @@ body,
   min-height: 0;
 }
 
-/* The email sits on paper: white in light and e-ink, #121212 in dark (mockup newsletter_body). */
+/* The email sits on paper: white in light and e-ink, true black in dark (spec 041, matches the frame). */
 .nr-letter {
   --nr-letter-paper: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode]) .nr-letter {
-    --nr-letter-paper: #121212;
+    --nr-letter-paper: #000000;
   }
 }
 
 :root[data-mode='dark'] .nr-letter {
-  --nr-letter-paper: #121212;
+  --nr-letter-paper: #000000;
 }
 
 .nr-letter__paper {

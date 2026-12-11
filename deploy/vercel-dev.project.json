@@ -1,0 +1,8 @@
+{
+  "name": "news-reader-dev",
+  "rootDirectory": "apps/client",
+  "gitRepository": "cmhac/news-reader",
+  "productionBranch": "main",
+  "previewDeploymentsDisabled": true,
+  "note": "Record of the dev Vercel project's settings (spec 046). Preview deployments are off: pushes to branches never deploy, only merges to main deploy news-reader-dev, and agents never start a Vercel deployment by hand. Vercel does not read this file; compare it with the project's settings by hand (see docs/setup/manual-setup.md)."
+}
