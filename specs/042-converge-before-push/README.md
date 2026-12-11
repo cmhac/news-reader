@@ -14,14 +14,15 @@ The rules now say: finish the work, do the final review and fix what it finds, t
 
 ## Where it fits
 
-It edits the project's rulebook, the agent guide and the agents' "watch the checks" instructions, which every feature follows. It builds on the automatic checks set up in [002-ci-checks](../002-ci-checks/) and the agent instructions from [003-agent-skills-and-hooks](../003-agent-skills-and-hooks/).
+It edits the project's rulebook, the agent guide and the agents' "watch the checks" instructions, which every feature follows, and adds small automated tests that fail if any of them goes back to the old order. It builds on the automatic checks set up in [002-ci-checks](../002-ci-checks/) and the agent instructions from [003-agent-skills-and-hooks](../003-agent-skills-and-hooks/).
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 11 2026; being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [002-ci-checks](../002-ci-checks/)
 - [003-agent-skills-and-hooks](../003-agent-skills-and-hooks/)
