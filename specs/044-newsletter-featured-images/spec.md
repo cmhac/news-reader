@@ -28,6 +28,15 @@ Facts this spec builds on (checked in the repository on Dec 11, 2026):
 5. Read items lose their type color and their pictures and logos turn grayscale (spec 038). E-ink mode is pure black and white, pictures grayscale.
 6. Feature H (spec 043, in progress in parallel) keeps unread newsletters pinned at the top of the feed and adds hiding. This feature does not change ordering or hiding.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: What counts as "large enough"? → A: Real size at least 300 × 150 px, and shape between 3:1 wide and 1:2 tall (coordinator).
+- Q: How are remote pictures measured? → A: The worker downloads them only for senders set to always load images; never for any other sender (coordinator).
+- Q: When a reader turns "always load images" on, which older letters get featured pictures? → A: Letters from the last 30 days (coordinator).
+- Q: Is a copy of a chosen remote picture stored? → A: No; only its address and size are kept, and the feed loads it from the sender like the reading view (coordinator).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See a newsletter's main picture in the feed (Priority: P1)
@@ -154,7 +163,7 @@ Featured pictures behave like news pictures: in color while the letter is unread
 
 ## Assumptions
 
-- "Large enough" (FR-003) uses the 300×150 minimum and the 3:1 to 1:2 shape window as the starting rule; clarify may change these numbers, and they live in one place so they can be tuned.
+- "Large enough" (FR-003) is the 300×150 minimum and the 3:1 to 1:2 shape window (clarified); the numbers live in one place so they can be tuned later.
 - The collage is drawn by the app from the separate pictures; no combined picture file is made or stored.
 - Featured pictures are chosen by the Gmail worker when it stores a letter, so the feed only reads a recorded choice. Letters from before this feature ships are not backfilled except through the 30-day catch-up in FR-008.
 - The 30-day window for catch-up matches what a reader is likely to scroll back to and keeps catch-up cheap; it can change later.
