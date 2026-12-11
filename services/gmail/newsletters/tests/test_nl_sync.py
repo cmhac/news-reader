@@ -9,6 +9,7 @@ from gmail_fakes import (
     OWNER,
     FakeMail,
     FakeStore,
+    from_ms,
     image_part,
     make_raw,
     make_settings,
@@ -229,6 +230,43 @@ async def test_rejected_and_pending_senders_store_nothing() -> None:
     stats = await run(store, mail)
     assert stats.stored == 0 and stats.pending_senders == 0
     assert store.senders[(OWNER, "weekly@mail.beehiiv.com")].status == "rejected"
+
+
+async def test_every_sender_keeps_its_newest_message() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.senders[(OWNER, "gone@lists.example.org")] = await store.add_pending_sender(
+        OWNER, "gone@lists.example.org", None, "other"
+    )
+    await store.decide_sender(store.senders[(OWNER, "gone@lists.example.org")].id, "rejected", NOW)
+    mail.add(
+        make_raw("m1", sender=SUBSTACK, headers={"Message-ID": "<a1@substack>"}, when_ms=ms(3))
+    )
+    mail.add(make_raw("m2", sender=BEEHIIV, headers={"Message-ID": "<b1@beehiiv>"}, when_ms=ms(2)))
+    mail.add(
+        make_raw(
+            "m3",
+            sender="Gone <gone@lists.example.org>",
+            headers={"Message-ID": "<g1@lists>", "List-Id": "<l.example.org>"},
+            when_ms=ms(1),
+        )
+    )
+    await run(store, mail)
+    by_address = {a: store.latest.get(s.id) for (_, a), s in store.senders.items()}
+    assert by_address["daily@news.substack.com"] == ("a1@substack", from_ms(ms(3)))
+    assert by_address["weekly@mail.beehiiv.com"] == ("b1@beehiiv", from_ms(ms(2)))
+    assert by_address["gone@lists.example.org"] == ("g1@lists", from_ms(ms(1)))
+
+
+async def test_an_older_message_does_not_replace_a_newer_one() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    sender = store.senders[(OWNER, "daily@news.substack.com")]
+    await store.note_latest_message(sender.id, "new@substack", from_ms(ms(1)))
+    mail.add(
+        make_raw("m1", sender=SUBSTACK, headers={"Message-ID": "<old@substack>"}, when_ms=ms(4))
+    )
+    mail.add(make_raw("m2", sender=SUBSTACK, when_ms=ms(0.5)))  # newer, but no Message-ID
+    await run(store, mail)
+    assert store.latest[sender.id] == ("new@substack", from_ms(ms(1)))
 
 
 async def test_conversion_failure_skips_the_message() -> None:

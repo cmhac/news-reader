@@ -1,0 +1,7 @@
+{
+  "owner_id": "11111111-1111-4111-8111-111111111111",
+  "address": "news@letters.example.test",
+  "detected_as": "substack",
+  "latest_message_id": "<abc@example.test>",
+  "latest_message_at": "2026-12-11T14:00:00Z"
+}

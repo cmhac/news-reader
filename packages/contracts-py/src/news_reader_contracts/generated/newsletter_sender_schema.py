@@ -43,3 +43,20 @@ class NewsletterSender(BaseModel):
         ),
     ] = None
     always_load_remote_images: bool | None = None
+    latest_message_id: Annotated[
+        str | None,
+        Field(
+            description='Message-ID header of the newest newsletter-looking message seen from this sender, without angle brackets (spec 035).',
+            max_length=998,
+            min_length=1,
+            pattern='^[^<>\\s](.*[^<>\\s])?$',
+        ),
+    ] = None
+    latest_message_at: Annotated[
+        str | None,
+        Field(
+            description='When the provider received that message (spec 035).',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None

@@ -34,6 +34,10 @@ def b64(data: bytes | str) -> str:
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
+def from_ms(value: int) -> datetime:
+    return datetime.fromtimestamp(value / 1000, UTC)
+
+
 def ms(days_ago: float = 0, *, hours_ago: float = 0) -> int:
     return int((NOW - timedelta(days=days_ago, hours=hours_ago)).timestamp() * 1000)
 
@@ -219,6 +223,7 @@ class FakeStore(FakeStorage):
         self.bodies: dict[str, str] = {}
         self.images: list[tuple[str, int, bytes, str, str | None]] = []
         self.deleted: list[str] = []
+        self.latest: dict[str, tuple[str, datetime]] = {}
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
         account = Account(
@@ -271,6 +276,12 @@ class FakeStore(FakeStorage):
         )  # fmt: skip
         self.senders[(owner_id, address)] = sender
         return sender
+
+    async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
+        self._maybe_fail("note_latest_message")
+        old = self.latest.get(sender_id)
+        if old is None or old[1] < at:
+            self.latest[sender_id] = (message_id, at)
 
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]:
         return [

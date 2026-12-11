@@ -53,7 +53,7 @@ for (const width of [390, 1280]) {
         await expect(page.getByRole('alertdialog')).toBeVisible();
         await noViolations(page);
         await page.goto(`/sources/senders?group=rejected&mode=${mode}`);
-        await expect(page.getByText('Example Shop Deals')).toBeVisible();
+        await expect(page.getByText('Example Shop Deals', { exact: true })).toBeVisible();
         await noViolations(page);
       });
 
@@ -89,6 +89,21 @@ for (const width of [390, 1280]) {
         await noViolations(page);
       });
 
+      test('searching, no match here and no match anywhere pass axe', async ({ page }) => {
+        await open(page, '/sources/senders', mode);
+        await page.getByRole('searchbox', { name: 'Search senders' }).fill('news');
+        await expect(page.getByRole('tab', { name: 'Waiting 3' })).toBeVisible();
+        await noViolations(page);
+        await noSideScroll(page);
+        await page.getByRole('searchbox', { name: 'Search senders' }).fill('shop');
+        await expect(page.getByRole('button', { name: 'Show Rejected' })).toBeVisible();
+        await noViolations(page);
+        await page.getByRole('searchbox', { name: 'Search senders' }).fill('zzz');
+        await expect(page.getByText('No sender matches “zzz”.')).toBeVisible();
+        await noViolations(page);
+        await noSideScroll(page);
+      });
+
       test('the image prompt in each state passes axe', async ({ page }) => {
         await open(page, '/feed/letter/demo-letter-1', mode);
         await expect(page.getByRole('button', { name: 'Load images' })).toBeVisible();
@@ -118,11 +133,68 @@ test('the senders row stays inside the page on a phone', async ({ page }) => {
   );
 });
 
-// Visual QA (Dec 10): a long reason chip wrapped inside its own border on a phone.
-test('reason chips stay on one line on a phone', async ({ page }) => {
+// Spec 035 (#51): the detection badges are gone.
+test('waiting senders show no detection badges', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources/senders');
-  const chip = page.locator('.nr-chip', { hasText: 'Newsletter address' }).first();
-  expect((await chip.boundingBox())?.height ?? 99).toBeLessThan(24);
+  await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
+  await expect(page.locator('.nr-chip')).toHaveCount(0);
+  await expect(page.getByText('Says newsletter')).toHaveCount(0);
+});
+
+// Spec 035: every tap target the feature adds is at least 44 px tall, on a phone.
+test('Open in Gmail, the search box and Clear are full-size targets on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await page.goto('/sources/senders?q=news');
+  const targets = [
+    page.getByRole('button', { name: 'Open in Gmail for PBS' }),
+    page.getByRole('searchbox', { name: 'Search senders' }),
+    page.getByRole('button', { name: 'Clear search' }),
+  ];
+  for (const target of targets) {
+    expect((await target.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+// Spec 035: Open in Gmail opens the newest message in the connected account, in a new tab.
+test('Open in Gmail opens the message in a new tab on the web', async ({ page, context }) => {
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await context.route('https://mail.google.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Gmail</title>' }),
+  );
+  await page.goto('/sources/senders');
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Open in Gmail for PBS' }).click(),
+  ]);
+  await tab.waitForLoadState();
+  expect(tab.url()).toBe(
+    'https://mail.google.com/mail/?authuser=reader%40example.com#search/rfc822msgid%3Ademo-2%40mail.example.test',
+  );
+});
+
+// Spec 035 visual QA: on a phone the time and Open in Gmail share one line in
+// every row (they wrapped onto two lines in the narrow name column).
+test('on a phone, each waiting row keeps its time and Open in Gmail on one line', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await page.goto('/sources/senders');
+  await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
+  const lines = await page.locator('.nr-sender__meta').evaluateAll((metas) =>
+    metas.map((meta) => {
+      const [time, button] = [meta.children[0], meta.querySelector('button')];
+      return Math.abs(
+        (time?.getBoundingClientRect().bottom ?? 0) -
+          (button?.getBoundingClientRect().bottom ?? 99),
+      );
+    }),
+  );
+  expect(lines).toHaveLength(12);
+  for (const gap of lines) expect(gap).toBeLessThan(16);
 });

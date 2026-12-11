@@ -1,0 +1,109 @@
+/* Spec 035: the senders search box and the "Open in Gmail" button. Tokens only. */
+
+.nr-senders__search {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
+  box-sizing: border-box;
+  min-height: var(--nr-target);
+  margin: 0 0 var(--nr-space-3);
+  padding: 0 0 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink2);
+  background: var(--nr-color-ground);
+}
+
+.nr-senders__search:focus-within {
+  border-color: var(--nr-color-ink);
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-senders__search-icon,
+.nr-senders__icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+}
+
+.nr-senders__search-icon {
+  color: var(--nr-color-meta);
+}
+
+.nr-senders__search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+  appearance: none;
+}
+
+.nr-senders__search-input::placeholder {
+  color: var(--nr-color-meta);
+  opacity: 1;
+}
+
+/* The browser's own clear button would sit beside ours. */
+.nr-senders__search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.nr-senders__search-input:focus {
+  outline: none;
+}
+
+.nr-senders__search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  cursor: pointer;
+}
+
+.nr-senders__search-clear:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline-offset: calc(-1 * var(--nr-bar-width));
+}
+
+.nr-senders__off {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  text-align: right;
+}
+
+.nr-sender__meta .nr-sender__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+}
+
+.nr-sender__match {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Spec 035: the meta line (time or stored count, then Open in Gmail) spans the
+   whole row under the buttons, so on a phone it stays on one line like the
+   mockup instead of wrapping in the narrow name column. Wider screens keep
+   the spec 025 layout (meta under the address, buttons centred on both). */
+@media (max-width: 599px) {
+  .nr-sender .nr-sender__meta {
+    grid-column: 1 / -1;
+  }
+
+  .nr-sender .nr-sender__actions {
+    grid-row: 1;
+  }
+}
