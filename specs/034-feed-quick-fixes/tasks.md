@@ -76,8 +76,8 @@ None: the three stories touch separate code and need no shared change.
 
 - [X] T014 Run `pnpm --filter client lint typecheck test` and the changed Playwright suites; 100% changed-line coverage
 - [X] T015 Visual QA with the `visual-qa` skill: `pnpm gate snug`, axe, screenshots of the feed (empty pane, source list, scroll bar) and a newsletter in light, dark and e-ink; write `specs/034-feed-quick-fixes/visual-qa/report.json` with `pnpm gate qa-report --write`
-- [ ] T016 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 70, `pnpm record:link`
-- [ ] T017 Push, watch CI with the `watch-ci` skill until CI summary passes; update issues #48, #62, #55; run `/speckit-converge`
+- [X] T016 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 70, `pnpm record:link`
+- [X] T017 Push, watch CI with the `watch-ci` skill until CI summary passes; update issues #48, #62, #55; run `/speckit-converge`
 
 ## Dependencies & Execution Order
 
