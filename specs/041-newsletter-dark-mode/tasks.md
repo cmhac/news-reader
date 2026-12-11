@@ -80,8 +80,8 @@ description: "Task list for spec 041, dark mode for newsletters"
 
 - [X] T014 [P] Add a Playwright UI test `apps/client/tests/ui/newsletter-dark.spec.ts`: open a demo newsletter in dark mode; the frame body background is `rgb(0, 0, 0)`; no text in the frame below 4.5:1 against its background; switching to light and e-ink re-renders; axe clean in all three modes
 - [X] T015 Run the visual-qa skill: `pnpm gate snug`, the Playwright UI suites with axe, screenshots of the letter view in light, dark and e-ink at phone and desktop width compared with `specs/041-newsletter-dark-mode/design/`; fix findings with regression tests; write `specs/041-newsletter-dark-mode/visual-qa/report.json` with `pnpm gate qa-report --write`
-- [ ] T016 Rerun the spike recording tooling (`newsletter-dark-spike/` in the project files) against this branch's `prepareNewsletter` on the approved dev newsletters, out of the repo, and publish it for Chris with the PR (Chris asked to see recordings on real dev content)
-- [ ] T017 Record the UI with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 76 through the REST API, `pnpm record:link <link>`
+- [X] T016 Rerun the spike recording tooling (`newsletter-dark-spike/` in the project files) against this branch's `prepareNewsletter` on the approved dev newsletters, out of the repo, and publish it for Chris with the PR (Chris asked to see recordings on real dev content)
+- [X] T017 Record the UI with `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 76 through the REST API, `pnpm record:link <link>`
 - [ ] T018 Update `specs/041-newsletter-dark-mode/README.md` status, push, watch CI (`CI summary`) until green, run `/speckit-converge`
 
 ---
