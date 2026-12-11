@@ -66,7 +66,7 @@ describe('Senders', () => {
     expect(rows).toHaveLength(12);
     expect(rows[0]).toHaveTextContent('Platformer Weekend');
     expect(rows[0]).toHaveTextContent('casey@platformer-weekend.news');
-    expect(rows[0]).toHaveTextContent('2 hours ago');
+    expect(rows[0]).toHaveTextContent(/ ago/); // first seen, relative to the real clock
     expect(rows[6]).toHaveTextContent('updates@render.com');
     expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
     expect(await screen.findByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();

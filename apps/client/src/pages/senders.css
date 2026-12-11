@@ -93,3 +93,17 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Spec 035: the meta line (time or stored count, then Open in Gmail) spans the
+   whole row under the buttons, so on a phone it stays on one line like the
+   mockup instead of wrapping in the narrow name column. Wider screens keep
+   the spec 025 layout (meta under the address, buttons centred on both). */
+@media (max-width: 599px) {
+  .nr-sender .nr-sender__meta {
+    grid-column: 1 / -1;
+  }
+
+  .nr-sender .nr-sender__actions {
+    grid-row: 1;
+  }
+}

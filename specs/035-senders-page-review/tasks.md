@@ -83,7 +83,7 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 ## Phase 6: Polish & cross-cutting
 
-- [ ] T020 Run the visual-qa skill on the senders screen in light, dark and e-ink at phone and wide widths against `design/png/`, fix findings (each layout fix gets a regression test in `apps/client/tests/ui/`), run `pnpm gate snug`, then `pnpm gate qa-report --write` and fill `specs/035-senders-page-review/visual-qa/report.json`
+- [X] T020 Run the visual-qa skill on the senders screen in light, dark and e-ink at phone and wide widths against `design/png/`, fix findings (each layout fix gets a regression test in `apps/client/tests/ui/`), run `pnpm gate snug`, then `pnpm gate qa-report --write` and fill `specs/035-senders-page-review/visual-qa/report.json`
 - [ ] T021 Add scripted recording steps for the senders search and Open in Gmail in `tooling/src/recording-scripts.ts` if the existing senders route steps don't show them, run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 72 via REST, `pnpm record:link <link>`
 - [ ] T022 Update spec 025's touchpoints only where they describe badges (none in code docs beyond `labels.ts` comments); update `specs/035-senders-page-review/quickstart.md` if commands changed; comment progress on issues #51 and #52
 - [ ] T023 Push, watch CI with the watch-ci skill until "CI summary" passes on the head, then `/speckit-converge`

@@ -176,3 +176,25 @@ test('Open in Gmail opens the message in a new tab on the web', async ({ page, c
     'https://mail.google.com/mail/?authuser=reader%40example.com#search/rfc822msgid%3Ademo-2%40mail.example.test',
   );
 });
+
+// Spec 035 visual QA: on a phone the time and Open in Gmail share one line in
+// every row (they wrapped onto two lines in the narrow name column).
+test('on a phone, each waiting row keeps its time and Open in Gmail on one line', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true, row: CONNECTED });
+  await page.goto('/sources/senders');
+  await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
+  const lines = await page.locator('.nr-sender__meta').evaluateAll((metas) =>
+    metas.map((meta) => {
+      const [time, button] = [meta.children[0], meta.querySelector('button')];
+      return Math.abs(
+        (time?.getBoundingClientRect().bottom ?? 0) -
+          (button?.getBoundingClientRect().bottom ?? 99),
+      );
+    }),
+  );
+  expect(lines).toHaveLength(12);
+  for (const gap of lines) expect(gap).toBeLessThan(16);
+});

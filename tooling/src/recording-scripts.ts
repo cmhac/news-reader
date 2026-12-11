@@ -8,7 +8,7 @@
 
 export type Step =
   | { click: string; role?: string; in?: string; exact?: boolean }
-  | { type: string; into: string }
+  | { type: string; into: string; role?: string }
   | { select: string; in: string }
   | { key: string }
   | { scroll: number }
@@ -109,6 +109,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Sample lead headline', exact: false },
     { wait: 1500 },
   ],
+  // Spec 035: senders have no detection badges and each has Open in Gmail; search finds
+  // senders across Waiting, Approved and Rejected, with the per-tab counts, the match in
+  // another tab, and no match anywhere.
+  '/sources/senders?rec=search': [
+    { wait: 800 },
+    { type: 'news', into: 'Search senders', role: 'searchbox' },
+    { click: 'Approved 1', role: 'tab' },
+    { type: 'deals', into: 'Search senders', role: 'searchbox' },
+    { click: 'Show Rejected' },
+    { type: 'zzz', into: 'Search senders', role: 'searchbox' },
+    { click: 'Clear search' },
+    { scroll: 300 },
+  ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },
@@ -129,7 +142,7 @@ export async function runScript(page: ScriptPage, steps: readonly Step[]): Promi
       await target.scrollIntoViewIfNeeded();
       await target.click();
     } else if ('type' in step) {
-      const field = page.getByRole('textbox', { name: step.into, exact: true });
+      const field = page.getByRole(step.role ?? 'textbox', { name: step.into, exact: true });
       await field.click();
       await page.keyboard.press('ControlOrMeta+A');
       await field.pressSequentially(step.type, { delay: 40 });
