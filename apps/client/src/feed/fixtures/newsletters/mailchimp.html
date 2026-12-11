@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Synthetic fixture (spec 041): shaped like a Mailchimp-style table letter. Sample text only, not real mail. -->
+<html>
+  <head>
+    <style type="text/css">
+      #bodyTable {
+        background-color: #fafafa;
+      }
+      #templateHeader {
+        background-color: #d4b48c;
+        border-bottom: 2px solid #eaeaea;
+      }
+      .mcnTextContent {
+        color: #202020;
+        font-family: Helvetica;
+      }
+      .mcnTextContent a {
+        color: #007c89;
+        font-weight: normal;
+        text-decoration: underline;
+      }
+      @media only screen and (max-width: 480px) {
+        #templateHeader {
+          background-color: #d4b48c !important;
+        }
+        .mcnTextContent {
+          color: #202020 !important;
+        }
+      }
+    </style>
+  </head>
+  <body bgcolor="#FAFAFA" text="#202020" link="#007C89">
+    <table id="bodyTable" width="100%" bgcolor="#FAFAFA" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center">
+          <table width="100%" style="max-width: 600px">
+            <tr>
+              <td id="templateHeader" bgcolor="#D4B48C" style="padding: 24px; text-align: center">
+                <font color="#8B5E3C" size="6">sample</font>
+              </td>
+            </tr>
+            <tr>
+              <td
+                class="mcnTextContent"
+                bgcolor="#FFFFFF"
+                style="padding: 18px; border: 1px solid #dddddd"
+              >
+                <h2 style="color: #222222">A sample magazine welcome</h2>
+                <p>
+                  Thanks for subscribing to <a href="https://example.com/m">Sample</a>. Sample
+                  paragraph text.
+                </p>
+                <table width="100%" bordercolor="#CCCCCC" border="1">
+                  <tr>
+                    <td bgcolor="#F7F7F7">Sample boxed table cell</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#333333" style="padding: 12px; color: #ffffff; font-size: 12px">
+                A dark sample footer band.
+                <a href="https://example.com/p" style="color: #ffffff">Preferences</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -6,6 +6,7 @@ import {
   prepareNewsletter,
   sanitizeNewsletter,
 } from './newsletterHtml';
+import { FIXTURES } from './fixtures/newsletters';
 
 const body = (out: string) => new DOMParser().parseFromString(out, 'text/html');
 
@@ -58,14 +59,15 @@ describe('sanitizeNewsletter', () => {
     expect(doc.querySelector('base')?.getAttribute('target')).toBe('_blank');
   });
 
-  it('puts the email on white paper with a sans default, or near-black paper in dark mode', () => {
+  it('puts the email on white paper with a sans default, or black paper in dark mode', () => {
     const light = sanitizeNewsletter('<p>Hi</p>');
     expect(light).toContain('background:#fff;color:#141815');
     expect(light).toMatch(/font:15px\/1\.55 'Schibsted Grotesk',system-ui/);
     expect(light).not.toContain('Georgia');
+    // Spec 041 (FR-002, FR-013): true black paper in dark mode, links in ink, not the accent.
     const dark = sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' });
-    expect(dark).toContain('background:#121212;color:#f2f2ef');
-    expect(dark).toContain('a{color:#7f9bff}');
+    expect(dark).toContain('background:#000;color:#f2f2ef');
+    expect(dark).toContain('a{color:#f2f2ef}');
     const eink = sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' });
     expect(eink).toContain('background:#fff;color:#000');
     expect(eink).toContain('a{color:#000}');
@@ -220,5 +222,70 @@ describe('prepareNewsletter on phones (spec 039)', () => {
 
   it('has no header unless asked', () => {
     expect(body(sanitizeNewsletter('<p>x</p>')).querySelector('.nr-letter-head')).toBeNull();
+  });
+});
+
+describe('light and e-ink are unchanged by dark mode (spec 041, FR-009)', () => {
+  // The snapshot was written from main's pipeline before spec 041 changed newsletterHtml.ts.
+  it.each(Object.keys(FIXTURES))('%s cleans to the same light and e-ink output', (name) => {
+    const html = FIXTURES[name] as string;
+    for (const mode of ['light', 'eink'] as const) {
+      for (const images of ['hide', 'load'] as const) {
+        expect(prepareNewsletter(html, { mode, images }).html).toMatchSnapshot(`${mode}-${images}`);
+      }
+    }
+  });
+});
+
+describe('dark mode rewrites the email colors (spec 041)', () => {
+  const email = `<style>.x{color:#222222;background-color:#ffffff}</style>
+    <table bgcolor="#ffffff"><tr><td style="color:#363737;border-top:1px solid #e6e6e6">Hi</td></tr></table>`;
+
+  it('rewrites inline styles, style sheets and attributes in dark mode only', () => {
+    const dark = prepareNewsletter(email, { mode: 'dark' }).html;
+    expect(dark).not.toMatch(/#222222|#363737|#e6e6e6|bgcolor="#ffffff"/);
+    expect(dark).toContain('bgcolor="#000000"');
+    expect(dark).toContain('.x{color:#');
+    const light = prepareNewsletter(email, { mode: 'light' }).html;
+    expect(light).toContain('#363737');
+    expect(light).toContain('bgcolor="#ffffff"');
+  });
+
+  it('keeps the frame color scheme, CSP and the app head, in the app colors', () => {
+    const out = prepareNewsletter(email, {
+      mode: 'dark',
+      head: { date: 'December 10, 2026', subject: 'Subject' },
+    }).html;
+    const doc = body(out);
+    expect(out).toContain(':root{color-scheme:dark}');
+    expect(
+      doc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content'),
+    ).toBe(NEWSLETTER_CSP);
+    expect(doc.querySelector('.nr-letter-head__subject')?.textContent).toBe('Subject');
+    expect(out).toContain(
+      '.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:#9a9a96 !important',
+    );
+    expect(out).toContain(
+      '.nr-letter-head__subject{display:block !important;margin:0 !important;color:#f2f2ef !important',
+    );
+    expect(out).toContain('border:1px dashed #9a9a96;color:#9a9a96');
+  });
+
+  it('loads images under the same CSP as before', () => {
+    const out = prepareNewsletter('<img src="https://i.test/a.jpg">', {
+      mode: 'dark',
+      images: 'load',
+    });
+    expect(out.html).toContain(NEWSLETTER_CSP_IMAGES);
+  });
+
+  it('dims pictures to 90% in dark mode only (clarify Q1, FR-010)', () => {
+    expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' })).toContain(
+      'img,svg{filter:brightness(.9)}',
+    );
+    expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'light' })).not.toContain('brightness');
+    const eink = sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' });
+    expect(eink).not.toContain('brightness');
+    expect(eink).toContain('filter:grayscale(1)');
   });
 });
