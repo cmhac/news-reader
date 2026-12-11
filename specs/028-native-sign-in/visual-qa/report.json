@@ -1,6 +1,6 @@
 {
-  "hash": "f948ca9c85b6b67e11e88474f5091dd8b0eaa14267abf2c13a378dc4874f75e4",
-  "commit": "6663f13ee0c57723961412b76d6e1c6e3d887e5e",
+  "hash": "745fdd5e69264683bbbbfd01106e7c1537073892d91f5c4d351c63b42356dbb0",
+  "commit": "43a40713fb2844d2ae9442eb211259ff53de7116",
   "modes": [
     "light",
     "dark",
@@ -17,6 +17,7 @@
     "bc592cf: the Android CI smoke never saw its app link. Cause: Android web views before Chrome 130 parse no host in a custom-scheme address, so parseAppLink ignored the link. Fixed by reading the part after the scheme as an https address; regression unit test added (appLink.test.ts). No screen changed.",
     "Could not verify: the iOS smoke screenshot after simctl openurl shows the system prompt 'Open in News reader?' (the simulator asks before opening a link from outside), so the iOS check proves the link is registered but not the notice; the desktop and Android smoke tests check the notice itself.",
     "982e8f4: PR 40 merged to main; main merged in and the PR now targets main, so the report covers only this feature's frontend files. No screen changed; recordings redone on the merge.",
-    "e75616b: main (spec 029 article view, spec 030) merged in. Conflicts only in generated Capacitor files (regenerated with cap sync), the Android smoke script (app-link step kept before the article step) and the desktop shell (both the single-instance window and the article view's current window kept). No screen of this feature changed; recording redone."
+    "e75616b: main (spec 029 article view, spec 030) merged in. Conflicts only in generated Capacitor files (regenerated with cap sync), the Android smoke script (app-link step kept before the article step) and the desktop shell (both the single-instance window and the article view's current window kept). No screen of this feature changed; recording redone.",
+    "a7d1c3c: main merged again for PR 46 (Android smoke restart wait); only the smoke script changed, merged cleanly with the app-link step. No screen changed; recording redone."
   ]
 }
