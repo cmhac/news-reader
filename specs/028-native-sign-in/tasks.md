@@ -64,7 +64,7 @@ description: "Tasks for spec 028 native sign-in"
 - [x] T029 Visual QA (`visual-qa` skill), `pnpm gate qa-report --write` → `specs/028-native-sign-in/visual-qa/report.json`
 - [x] T030 `pnpm record:ui` incl. the waiting-notice states; publish as artifact; PR comment; `pnpm record:link`
 - [x] T031 Update `CLAUDE.md` Commands section with the app link check commands and quickstart pointer
-- [ ] T032 Push, watch CI (incl. iOS on the `ios` label) until CI summary passes; `/speckit-converge`
+- [x] T032 Push, watch CI (incl. iOS on the `ios` label) until CI summary passes; `/speckit-converge`
 
 ## Dependencies
 
