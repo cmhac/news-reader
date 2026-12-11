@@ -9,22 +9,39 @@ import { FeedScreen } from './Feed';
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 
 describe('hidden outlets in the feed', () => {
-  it('leaves a hidden outlet out of the total and marks it in the source list', async () => {
+  it('leaves a hidden outlet out of the total and out of the source list (issue #55)', async () => {
     const shown = demoFeedApi(NOW);
     const all = (await shown.unreadCounts()).filter((c) => c.kind !== 'bluesky');
-    const miami = all.find((c) => c.name === 'Chicago Tribune')!;
+    const chicago = all.find((c) => c.name === 'Chicago Tribune')!;
     const total = all.reduce((n, c) => n + c.unread, 0);
     renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])) });
     await screen.findAllByRole('article');
-    expect(screen.getByText(new RegExp(`^${total - miami.unread} unread`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^${total - chicago.unread} unread`))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'All sources ▾' }));
+    const list = screen.getByRole('listbox');
+    expect(within(list).queryByRole('option', { name: /Chicago Tribune/ })).toBeNull();
+    expect(within(list).queryByText(/hidden from your feed/)).toBeNull();
+    // The other sources with items are still there.
+    const others = all.filter((c) => c.key !== chicago.key && c.total > 0);
+    expect(within(list).getAllByRole('option')).toHaveLength(others.length + 1);
+    expect(within(list).getByRole('option', { name: /All sources/ })).toHaveTextContent(
+      `${total - chicago.unread} unread`,
+    );
+  });
+
+  it('keeps a hidden outlet in the list only while the feed shows it, marked as hidden', async () => {
+    renderAt({
+      path: '/feed?source=demo-outlet-1',
+      routes,
+      feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])),
+    });
+    await screen.findAllByRole('article');
+    fireEvent.click(screen.getByRole('button', { name: 'Source ▾' }));
     const option = within(screen.getByRole('listbox')).getByRole('option', {
       name: /Chicago Tribune/,
     });
+    expect(option).toHaveAttribute('aria-selected', 'true');
     expect(option).toHaveTextContent('Outlet · hidden from your feed');
-    expect(
-      within(screen.getByRole('listbox')).getByRole('option', { name: /All sources/ }),
-    ).toHaveTextContent(`${total - miami.unread} unread`);
   });
 
   it('says so on a hidden outlet’s own feed, which still shows its items', async () => {

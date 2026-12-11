@@ -35,8 +35,9 @@ export function SourceFilter({ filter, counts, total, onChoose, onClose }: Sourc
       filter: { kind: 'all' } as Filter,
     },
     ...counts
-      // Only sources with items in the feed (FR-019); the chosen one stays so it can be seen.
-      .filter((c) => c.kind !== 'bluesky' && (c.total > 0 || c.key === current))
+      // Only sources in the reader's feed with items (spec 023 FR-019, spec 034 #55: no hidden
+      // ones); the chosen one stays, even if hidden, so the reader sees where they are.
+      .filter((c) => c.kind !== 'bluesky' && (c.key === current || (c.total > 0 && !c.hidden)))
       .map((c) => ({
         key: c.key,
         name: c.name,
