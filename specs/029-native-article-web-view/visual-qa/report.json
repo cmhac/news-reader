@@ -1,5 +1,5 @@
 {
-  "hash": "82845dedb3a9d7c009945025c7b6942cc411c3455ccfbcff89f599ef3997891d",
+  "hash": "b9abc6c302aca71d3c7ac1a81ebce771fcec47f03ff8ea709dd227b93497ab77",
   "commit": "6663f13ee0c57723961412b76d6e1c6e3d887e5e",
   "modes": [
     "light",
@@ -20,6 +20,7 @@
     "Merged PR 40's latest (main's spec 025 newsletter screens and Sources badge). Conflicts in AppShell (kept 025's badges and waiting context with 029's rule that letter and article frames hide the phone tabs), backend.ts (both demo imports) and app.css (both blocks). Client 371 unit tests pass; re-recorded at 74862f2 and reviewed: the article frame, phone tabs and did-not-load state are unchanged.",
     "PR 40 merged into main; PR 42 now targets main. Report rewritten against main (same frontend files as reviewed at 74862f2; the merge of main changed no files).",
     "Converge commit 134a2bc: Android hardware back now returns to the feed when the page has no history, and the Android smoke checks a publisher cookie survives an app restart. No visible change; re-recorded at 134a2bc (24 clips) and reviewed: matches the previous recording.",
-    "Follow-up dde3114 (after PR 42 merged): main's Android smoke failed because, after the app restart, it read window.Capacitor.Plugins.ArticleView before the app's scripts had run. Only apps/client/native-tests/android-smoke.mjs changed (it now waits for the plugin to register). No screen changed; re-recorded at dde3114 (24 clips) and reviewed: same as the previous recording."
+    "Follow-up dde3114 (after PR 42 merged): main's Android smoke failed because, after the app restart, it read window.Capacitor.Plugins.ArticleView before the app's scripts had run. Only apps/client/native-tests/android-smoke.mjs changed (it now waits for the plugin to register). No screen changed; re-recorded at dde3114 (24 clips) and reviewed: same as the previous recording.",
+    "a312c01: the Android smoke now reports the view's states and saves a screenshot when a load times out. Test-only; re-recorded at a312c01 and reviewed: no screen changed."
   ]
 }
