@@ -10,7 +10,7 @@ Chris found that on his phone and on desktop he could drag the feed to the right
 
 ## What changes
 
-Long unbroken text in any part of a feed card (the preview line, the source name, the link box under a Bluesky post) now breaks at any character when it would not otherwise fit. Ordinary text looks exactly the same. Nothing is cut off or hidden. An automated browser test loads cards full of very long strings at phone and desktop sizes, in light, dark and e-ink display modes, and fails if the feed ever becomes scrollable sideways again.
+Long unbroken text in any part of a feed card (the preview line, the source name, the link box under a Bluesky post) now breaks at any character when it would not otherwise fit. The source name beside a logo is also allowed to shrink to fit. Ordinary text looks exactly the same. Nothing is cut off or hidden. An automated browser test loads cards full of very long strings at phone and desktop sizes, in light, dark and e-ink display modes, and fails if the feed ever becomes scrollable sideways again.
 
 ## Where it fits
 
@@ -18,11 +18,14 @@ It touches only the styles of the feed card, which is shared by the feed screen 
 
 ## Status
 
-Draft, waiting for approval
+Approved, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
+- [Research](research.md)
+- [Quickstart](quickstart.md)
 - [Quality checklist](checklists/requirements.md)
 - [Client feed](../023-client-feed/)
 - [Feed item colors and logos](../038-feed-item-colors/)
