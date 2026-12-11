@@ -1,5 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { registerArticle, type ArticleElectron, type WindowLike } from './article.js';
 import {
   APP_ORIGIN,
   APP_SCHEME,
@@ -20,9 +22,10 @@ interface NavigateEvent {
 }
 
 /** The parts of Electron the shell uses, so tests can pass a fake. */
-export interface ElectronLike {
+export interface ElectronLike extends ArticleElectron {
   app: {
     isPackaged: boolean;
+    setPath: (name: 'userData', path: string) => void;
     whenReady: () => Promise<unknown>;
     on: (event: string, listener: () => void) => unknown;
     quit: () => void;
@@ -45,7 +48,7 @@ export interface ElectronLike {
       ) => void;
     };
   };
-  BrowserWindow: new (options: Record<string, unknown>) => {
+  BrowserWindow: new (options: Record<string, unknown>) => WindowLike & {
     webContents: {
       setWindowOpenHandler: (handler: (details: { url: string }) => { action: 'deny' }) => void;
       on: (
@@ -78,7 +81,14 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
     { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
   ]);
   const root = webRoot(opts.env, app.isPackaged, opts.resourcesPath, opts.here);
+  // Test settings for an unpackaged build only: a separate profile and the smoke test's site.
+  const testing = !app.isPackaged;
+  if (testing && opts.env.NR_USER_DATA) app.setPath('userData', opts.env.NR_USER_DATA);
   let open = 0;
+  let current: WindowLike | null = null;
+  registerArticle(electron, () => current, {
+    testOrigin: testing ? opts.env.NR_ARTICLE_TEST_ORIGIN : undefined,
+  });
 
   const openOutside = (url: string) => {
     const target = externalTarget(url);
@@ -98,8 +108,11 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
         sandbox: true,
         nodeIntegration: false,
         webSecurity: true,
+        // Exposes only nrDesktop.article (spec 029); the app's pages still have no Node.
+        preload: join(opts.here, 'preload.js'),
       },
     });
+    current = win;
     open += 1;
     win.webContents.setWindowOpenHandler(({ url }) => {
       openOutside(url);
@@ -126,6 +139,7 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
   createWindow();
   app.on('window-all-closed', () => {
     open = 0;
+    current = null;
     if (opts.platform !== 'darwin') app.quit();
   });
   app.on('activate', () => {

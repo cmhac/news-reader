@@ -16,6 +16,9 @@ import {
   OfflineNotice,
 } from './FeedStates';
 import { ItemMenu } from './ItemMenu';
+import { articleBridge, platform } from '../native/articleBridge';
+import { openTarget } from '../native/openTarget';
+import { Article } from './Article';
 import { Letter } from './Letter';
 import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
 import { SourceFilter } from './SourceFilter';
@@ -41,6 +44,10 @@ function FeedView() {
   const wide = useWide();
   const filter = useMemo(() => filterFromSearch(location.search), [location.search]);
   const letterId = useMatch('/feed/letter/:id')?.params.id;
+  const articleId = useMatch('/feed/article/:id')?.params.id;
+  // The native apps show news in the in-app frame (spec 029); the web build opens a new tab.
+  const bridge = useMemo(() => articleBridge(), []);
+  const where = useMemo(() => platform(), []);
   const feed = useFeed(app.feed, filter);
   const [filterOpen, setFilterOpen] = useState(false);
   const [menu, setMenu] = useState<FeedItemView | null>(null);
@@ -55,7 +62,7 @@ function FeedView() {
   const key = filterKey(filter);
   const name =
     filter.kind === 'all' ? null : (feed.counts.find((c) => c.key === key)?.name ?? 'This source');
-  const listHidden = Boolean(letterId) && !wide;
+  const listHidden = Boolean(letterId || articleId) && !wide;
   const outlets = feed.counts.filter((c) => c.kind === 'outlet');
   const allHidden = outlets.length > 0 && outlets.every((c) => c.hidden);
   const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
@@ -106,10 +113,19 @@ function FeedView() {
   };
 
   const open = (item: FeedItemView) => {
+    const target = item.model.kind === 'newsletter' ? 'letter' : openTarget(where, item.url);
+    if (target === 'none') {
+      setNotice('This link cannot be opened.');
+      return;
+    }
     feed.setRead(item.id, true);
-    if (item.model.kind === 'newsletter') {
+    if (target === 'letter' || target === 'frame') {
       savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
-      navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`);
+      navigate(
+        `/feed/${target === 'letter' ? 'letter' : 'article'}/${encodeURIComponent(item.id)}${search}`,
+      );
+    } else if (target === 'system') {
+      void bridge?.openExternal(item.url);
     } else {
       window.open(item.url, '_blank', 'noopener,noreferrer');
     }
@@ -286,6 +302,17 @@ function FeedView() {
       onBack={() => navigate(`/feed${search}`)}
       onMarkRead={(read) => feed.setRead(letterId, read)}
     />
+  ) : articleId ? (
+    <Article
+      key={articleId}
+      id={articleId}
+      api={app.feed}
+      entry={feed.find(articleId)}
+      wide={wide}
+      bridge={bridge}
+      onBack={() => navigate(`/feed${search}`)}
+      onMarkRead={(read) => feed.setRead(articleId, read)}
+    />
   ) : null;
 
   return (
@@ -295,7 +322,9 @@ function FeedView() {
         <div className="nr-feed__aside">
           {letter ?? (
             <p className="nr-feed__aside-empty">
-              Newsletters open here. News opens at the publisher in a new tab.
+              {bridge
+                ? 'News and newsletters open here.'
+                : 'Newsletters open here. News opens at the publisher in a new tab.'}
             </p>
           )}
         </div>

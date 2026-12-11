@@ -96,7 +96,7 @@ description: 'Task list for spec 031 device builds'
 - [x] T025 Write the runbook `docs/setup/install-on-devices.md`: one-time checklist of Chris's hands (Android key + 2 secrets, Xcode + Apple ID, Developer Mode, `.env.device`, install permissions), then numbered steps per platform (download, warning, update, iOS weekly reinstall, USB `adb install -r`, finding the version), troubleshooting (Open Anyway gone, no Run anyway, signature conflict), and a check-off list
 - [x] T026 [P] Update `CLAUDE.md` (commands) and `tooling/README.md` (gate `device-build`) and `docs/setup/manual-setup.md` (the two Android secrets, names only)
 - [x] T027 Run the visual-qa skill for the changed frontend paths (no screen changes; include a screenshot of the desktop About window), write `specs/031-device-builds/visual-qa/report.json`, record with `pnpm record:ui`, publish the recording artifact and comment it on the PR
-- [ ] T028 Push, watch CI (watch-ci skill) until CI summary is green; push tag `v0.0.0-dev.1`, verify per quickstart.md, then delete the test release and tag
+- [x] T028 Push, watch CI (watch-ci skill) until CI summary is green; push tag `v0.0.0-dev.1`, verify per quickstart.md, then delete the test release and tag (done Dec 10 with a one-off branch trigger instead, because this environment cannot push tags; the release page path moves to T038)
 - [x] T029 Run `/speckit-converge` and implement every convergence task
 
 ---
@@ -128,7 +128,7 @@ MVP = Foundational + US1 (desktop on Mac and Windows). Then Android (US2), relea
 
 ## Phase 9: Convergence
 
-- [ ] T035 Confirm the Android job on a real runner builds, signs, installs on the emulator and installs a second build as an update (the first try stopped on a Maven Central 429) per FR-011 (partial)
-- [ ] T036 Remove the temporary `branches: ['031-device-builds']` trigger from `.github/workflows/device-builds.yml` after T035 per FR-002 (contradicts)
-- [ ] T037 Update the PR 44 description: every Spec Kit skill run, the Dec 10 channel amendment, the electron-builder-through-npx change and the Windows fix in `tooling/src/install-hooks.ts` (justify it) per Constitution (partial, unrequested)
+- [x] T035 Confirm the Android job on a real runner builds, signs, installs on the emulator and installs a second build as an update (the first try stopped on a Maven Central 429) per FR-011 (partial)
+- [x] T036 Remove the temporary `branches: ['031-device-builds']` trigger from `.github/workflows/device-builds.yml` after T035 per FR-002 (contradicts)
+- [x] T037 Update the PR 44 description: every Spec Kit skill run, the Dec 10 channel amendment, the electron-builder-through-npx change and the Windows fix in `tooling/src/install-hooks.ts` (justify it) per Constitution (partial, unrequested)
 - [ ] T038 Hand Chris the first dev tag (`v0.0.1-dev.1` on `main` after merge) to verify the release page path, since this environment cannot push tags per FR-003 and SC-001 (partial)

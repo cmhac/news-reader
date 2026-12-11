@@ -58,5 +58,10 @@
     "lines": 100,
     "branches": 100,
     "functions": 100
+  },
+  "article-view": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
   }
 }

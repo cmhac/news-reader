@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup } from '@testing-library/react';
+import { act, cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
+
+// The commit hook runs these tests beside other packages' suites, and a 1 s wait for an async
+// result was sometimes too short there (spec 029). Waits look for the same result, just longer.
+configure({ asyncUtilTimeout: 4000 });
 
 /** jsdom has no matchMedia; tests switch between phone and desktop width with setWide. */
 let wide = false;
