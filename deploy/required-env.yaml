@@ -11,6 +11,24 @@ variables:
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. A Supabase access token scoped to the dev project only (Supabase, Account, Access Tokens), with Database read-write (migrations), Migrations read-write, API keys read and Auth Config read-write; see the dev deploy section below.'
     failure_if_missing: A dev run that needs it fails and names it.
+  - name: ANDROID_KEYSTORE_BASE64
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 3
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The Android signing key (PKCS12, alias newsreader) as base64, made once on your own computer; steps in docs/setup/install-on-devices.md. Keep the key file backed up.'
+    failure_if_missing: Device builds sign the APK with a one-off key and name it not-updatable, so each new APK needs an uninstall first.
+  - name: ANDROID_KEYSTORE_PASSWORD
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 3
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The password chosen when making the Android signing key (store and key password are the same).'
+    failure_if_missing: Same as ANDROID_KEYSTORE_BASE64.
   - name: SUPABASE_DB_PASSWORD_DEV
     kind: secret
     consumers: [github-actions]

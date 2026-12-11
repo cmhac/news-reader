@@ -333,8 +333,9 @@ describe('workflow rules', () => {
 
   describe('release.yml', () => {
     const run = (fn: (d: Loose) => void) => checkReleaseWorkflow(edit(RELEASE, fn)).join('\n');
-    it('runs on v* tags only', () => {
+    it('runs on full-release v* tags only', () => {
       expect(run((d) => (d.on.push.tags = ['*']))).toMatch(/v\* tags only/);
+      expect(run((d) => (d.on.push.tags = ['v*']))).toMatch(/!v\*-\*/);
       expect(run((d) => (d.on.push.branches = ['main']))).toMatch(/v\* tags only/);
       expect(run((d) => (d.on.workflow_dispatch = {}))).toMatch(/only a tag push/);
     });

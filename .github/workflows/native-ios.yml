@@ -1,6 +1,6 @@
 # The iOS shell check (spec 027): build the app for the simulator, unsigned, launch it and take a
-# screenshot. Called from ci.yml for pull requests labelled ios, and from native-ios-scheduled.yml
-# for v* tags, the weekly run on main and runs by hand. macOS minutes cost about 10x Linux.
+# screenshot. Called from native-ios-scheduled.yml for v* tags (dev and full release channels)
+# and runs by hand (spec 031). macOS minutes cost about 10x Linux.
 name: Native iOS (reusable)
 
 on:

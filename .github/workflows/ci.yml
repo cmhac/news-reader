@@ -1,14 +1,12 @@
 # Runs the same gates as the git hooks, so a skipped hook (--no-verify) shows up as a red check.
 # What runs is decided by tooling/scopes.yaml through .github/generated/paths-filter.yml
 # (regenerate with: pnpm gate ci-filters --write). The only check to read is "CI summary".
-# Native shell checks (spec 027): Android and desktop on frontend changes; iOS only on pull requests
-# labelled ios (plus tags and weekly in native-ios-scheduled.yml), because macOS minutes cost 10x.
+# Native shell checks (spec 027): Android and desktop on frontend changes. iOS never runs here: it
+# runs on release tags and by hand in native-ios-scheduled.yml (spec 031), because macOS minutes cost 10x.
 name: CI
 
 on:
   pull_request: # every base branch, so stacked pull requests (based on another feature branch) get checks too
-    # labeled: adding the ios label runs CI again so the iOS check runs and counts (spec 027).
-    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
@@ -326,11 +324,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  run-ios:
-    name: iOS shell
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ios')
-    uses: ./.github/workflows/native-ios.yml
-
   ci-summary:
     name: CI summary
     needs:
@@ -346,7 +339,6 @@ jobs:
         run-deploy,
         run-android,
         run-desktop,
-        run-ios,
       ]
     if: always()
     runs-on: ubuntu-24.04
@@ -366,10 +358,9 @@ jobs:
           SPECS: ${{ needs.scopes.outputs.specs }}
           TOOLING: ${{ needs.scopes.outputs.tooling }}
           DEPLOY: ${{ needs.scopes.outputs.deploy }}
-          IOS: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ios') }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          # android and desktop are needed when the frontend changed; ios when the pull request has the ios label.
-          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","android":"%s","desktop":"%s","ios":"%s"}' \
-            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$FRONTEND" "$FRONTEND" "$IOS")
+          # android and desktop are needed when the frontend changed. iOS runs on release tags only (spec 031).
+          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","android":"%s","desktop":"%s"}' \
+            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$FRONTEND" "$FRONTEND")
           pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

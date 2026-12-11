@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "io.chrishacker.newsreader"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Spec 031: device builds set these from the build run; local builds keep 1 / "1.0".
+        versionCode((System.getenv("NR_VERSION_CODE") ?: "1") as Integer)
+        versionName(System.getenv("NR_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +23,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Spec 031: the release key comes from the device-build workflow (the repo secrets, or a
+    // one-off key), never from the repository. Without it a release build is left unsigned.
+    def keystoreFile = System.getenv("NR_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystoreFile) {
+            release {
+                storeFile file(keystoreFile)
+                storePassword System.getenv("NR_KEYSTORE_PASSWORD")
+                keyAlias "newsreader"
+                keyPassword System.getenv("NR_KEYSTORE_PASSWORD")
+                storeType "pkcs12"
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystoreFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

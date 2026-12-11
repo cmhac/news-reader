@@ -32,7 +32,12 @@ if (process.argv[1]?.endsWith('install-hooks.ts')) {
   const result = installHooks({
     hasGit: existsSync('.git'),
     env: process.env,
-    run: (args) => spawnSync('pnpm', ['exec', ...args], { stdio: 'inherit' }).status ?? 1,
+    // On Windows pnpm is a .cmd shim, which only starts through a shell (device builds, spec 031).
+    run: (args) =>
+      spawnSync('pnpm', ['exec', ...args], {
+        stdio: 'inherit',
+        shell: process.platform === 'win32',
+      }).status ?? 1,
   });
   console.log(result.message);
   process.exit(result.status === 'failed' ? 1 : 0);

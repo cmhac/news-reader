@@ -1,12 +1,11 @@
-# The iOS shell check outside pull requests (spec 027, plan decision of Dec 7): every v* tag,
-# Mondays 09:00 UTC on main, and by hand from the Actions tab. Pull requests use the ios label.
+# The iOS shell check (spec 027, narrowed by spec 031 on Dec 10 to cut macOS minutes): only on
+# release tags, in both channels (vX.Y.Z-dev.N dev pre-releases and plain vX.Y.Z full releases),
+# and by hand from the Actions tab. No pull request, label or weekly run.
 name: Native iOS
 
 on:
   push:
     tags: ['v*']
-  schedule:
-    - cron: '0 9 * * 1'
   workflow_dispatch:
 
 permissions:
