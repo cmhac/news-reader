@@ -1,6 +1,6 @@
 {
-  "hash": "c37356d00c27be8e7e1a90f5138497f7128b71e5fd653d72e029050dfdf533fb",
-  "commit": "828ae2664bb3c7e5fd1276ccbd8f34d31337ba3f",
+  "hash": "069e9320501f5af9a1dbf2faef2def1a50b186a6ede4908cf1f7f3d3c0fb922e",
+  "commit": "3a44339059163e6e7fc67f45043e6b0d8fb6674b",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,6 @@
     "Modes: the dot is the accent in light (#2543B8) and dark (#7F9BFF) and black in e-ink; the menu uses the ground colour with a line border, 2 px in e-ink. Checked by tests/ui/letter.spec.ts 'the images button and menu in <mode>'. Axe clean on every letter state at 390 and 1440 (letter.spec.ts, senders.spec.ts, a11y.spec.ts).",
     "Snug passes (exit 0). Letter warnings explained, none hidden: the open images menu (#_r_6_) overlaps the letter and sits outside the bar's box, which is what a popover does; the dot overlaps its icon's corner by design; the long-sender snapshot state truncates span.nr-frame__sender with an ellipsis (FR-002); duplicate links/headings and the spacing anomalies are inside the sample newsletter content.",
     "Known and accepted: at 320 px the sender name is cut to a few letters ('Platfor...') because the bar keeps all four controls at 44 px targets; the full name is in the frame title and the feed row.",
-    "Re-checked after merging main (specs 034, 035, 036): the frame now also carries spec 034 color-scheme line; the phone 12 px margin moved to its own body rule after the header rules (computed padding still 12 px, Playwright letter.spec.ts). Letter screens re-recorded."
+    "Re-checked after merging main (specs 034, 035 (PR 72), 036): the frame now also carries spec 034 color-scheme line; the phone 12 px margin moved to its own body rule after the header rules (computed padding still 12 px, Playwright letter.spec.ts). Letter screens re-recorded."
   ]
 }
