@@ -108,9 +108,6 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         <Section label="Phone: images hidden, the banner under the bar (spec 047)">
           <LetterFrame {...frame({ images: images('prompting'), children: <NewsletterPage /> })} />
         </Section>
-        <Section label="Phone: images hidden with a notice only">
-          <LetterFrame {...frame({ images: images('notice'), children: <NewsletterPage /> })} />
-        </Section>
         <Section label="Phone: images menu open, loaded for this newsletter">
           <LetterFrame
             {...frame({
@@ -144,15 +141,8 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         <Section label="Phone: newsletter still unread, Mark unread is not offered">
           <LetterFrame {...frame({ read: false, children: <NewsletterPage /> })} />
         </Section>
-        <Section label="Desktop: images hidden, the full banner under the toolbar" wide>
-          <LetterFrame
-            {...frame({
-              layout: 'toolbar',
-              images: images('prompting'),
-              children: <NewsletterPage headline="What the transit map leaves out" />,
-            })}
-          />
-        </Section>
+        {/* One banner per page: its region name must stay unique (axe landmark-unique). The
+            desktop banner is checked on /feed/letter at 1280 px. */}
         <Section label="Desktop: one toolbar with the images menu open" wide>
           <LetterFrame
             {...frame({
