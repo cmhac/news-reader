@@ -23,6 +23,7 @@ Approved, in progress.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research notes](research.md)
 - [Mockups](design/README.md)
 - [038-feed-item-colors](../038-feed-item-colors/)
 - [023-client-feed](../023-client-feed/)
