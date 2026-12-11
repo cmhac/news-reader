@@ -1,0 +1,29 @@
+# Keep Gmail in step with the app's newsletters
+
+## In short
+
+When the app brings a newsletter into your feed, it also puts a label on that email in your Gmail, and when you read (or mark unread) a newsletter in the app, the same email becomes read (or unread) in Gmail.
+
+## What problem this solves
+
+Until now the app could only look at your Gmail, never change it. So a newsletter you had already read in the app still sat unread in your Gmail inbox, and you had no easy way to find, in Gmail, the mail the app picked up. You had to clear the same newsletters twice.
+
+## What changes
+
+- Each newsletter from a sender you approved gets the app's label in Gmail.
+- Reading it in the app marks it read in Gmail; "Mark unread" in the app marks it unread there too. Changes show in Gmail within about ten minutes, because a background job makes them.
+- The app needs a wider Gmail permission for this. People who connected Gmail before see one small notice with one button that goes straight to Google's permission screen. Ignoring it changes nothing: newsletters keep arriving as before.
+- The app never deletes, archives or moves your email, and never touches mail that is not a newsletter you approved.
+
+## Where it fits
+
+It extends the Gmail connection from [015-google-sign-in-gmail-access](../015-google-sign-in-gmail-access/) and the background job that collects newsletters from [016-gmail-newsletter-ingest](../016-gmail-newsletter-ingest/), and stays within the request limits set up in [022-gmail-request-pacing](../022-gmail-request-pacing/). It builds on the newsletter senders page from [035-senders-page-review](../035-senders-page-review/).
+
+## Status
+
+Draft, waiting for approval.
+
+## Links
+
+- [Full specification](spec.md)
+- [GitHub issue #57](https://github.com/cmhac/news-reader/issues/57)
