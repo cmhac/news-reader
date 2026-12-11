@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import logging
+import struct
+from collections.abc import Sequence
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -16,6 +19,8 @@ from gmail_fakes import (
     ms,
     refused,
 )
+from news_reader_gmail_newsletters.featured import Picture
+from news_reader_gmail_newsletters.featuring import catch_up
 from news_reader_gmail_newsletters.gmail import (
     GmailAuthRefused,
     GmailErrorDetail,
@@ -583,3 +588,175 @@ async def test_a_failure_applying_read_changes_keeps_the_stored_messages() -> No
         await run(store, mail)
     assert list(store.news_items) == [(OWNER, "m1")]
     assert (store.accounts[OWNER].history_id or "").startswith("w:")
+
+
+# --- spec 044: featured pictures --------------------------------------------------------------
+
+
+class FakeMeasurer:
+    def __init__(self, sizes: dict[str, tuple[int, int]] | None = None) -> None:
+        self.sizes = sizes or {}
+        self.calls: list[list[str]] = []
+
+    async def measure(self, urls: Sequence[str]) -> dict[str, tuple[int, int]]:
+        self.calls.append(list(urls))
+        return {url: self.sizes[url] for url in urls if url in self.sizes}
+
+
+def png(width: int, height: int) -> bytes:
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + ihdr + b"\x00" * 4
+
+
+LETTER = (
+    '<img src="https://cdn.example/logo.png" width="600" height="80">'
+    '<img src="https://cdn.example/hero.jpg">'
+    '<img src="cid:chart">'
+    '<img src="https://t.example/open.gif" width="1" height="1">'
+)
+
+
+def always_load_setup(**account: object) -> tuple[FakeStore, FakeMail]:
+    store = FakeStore()
+    store.connect(OWNER, **account)
+    store.approve(
+        OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40), always_load=True
+    )
+    return store, FakeMail()
+
+
+async def run_measured(
+    store: FakeStore, mail: FakeMail, measurer: FakeMeasurer, *, out_of_time: bool = False
+) -> ReaderStats:
+    return await sync_reader(
+        store.accounts[OWNER],
+        mail,
+        store,
+        make_settings(),
+        now=lambda: NOW,
+        out_of_time=lambda: out_of_time,
+        measurer=measurer,
+    )
+
+
+async def test_always_load_letter_gets_its_largest_picture() -> None:
+    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(
+        make_raw(
+            "m1",
+            html=LETTER,
+            images=[image_part("chart", attachment_id=None, data=png(600, 300), size=40)],
+        )
+    )
+    measurer = FakeMeasurer(
+        {"https://cdn.example/hero.jpg": (1200, 600), "https://cdn.example/logo.png": (600, 80)}
+    )
+    stats = await run_measured(store, mail, measurer)
+    # the tracking pixel is skipped without a request; the wide banner is measured, then refused
+    assert measurer.calls == [["https://cdn.example/logo.png", "https://cdn.example/hero.jpg"]]
+    assert store.featured["item-1"] == [Picture("https://cdn.example/hero.jpg", None, 1200, 600)]
+    assert store.checked["item-1"] == NOW
+    assert store.stored["item-1"][0].width == 600  # attachment size recorded
+    assert (stats.featured_checked, stats.featured) == (1, 1)
+
+
+async def test_stored_attachment_can_win_and_ties_make_a_collage() -> None:
+    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(
+        make_raw(
+            "m1",
+            html='<img src="cid:a"><img src="https://cdn.example/b.jpg"><img src="cid:unknown">',
+            images=[image_part("a", attachment_id=None, data=png(800, 400), size=40)],
+        )
+    )
+    measurer = FakeMeasurer({"https://cdn.example/b.jpg": (800, 400)})
+    await run_measured(store, mail, measurer)
+    assert store.featured["item-1"] == [
+        Picture(None, "item-1-img-1", 800, 400),
+        Picture("https://cdn.example/b.jpg", None, 800, 400),
+    ]
+
+
+async def test_letter_without_a_good_picture_is_still_checked() -> None:
+    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html='<img src="https://cdn.example/small.png">'))
+    stats = await run_measured(
+        store, mail, FakeMeasurer({"https://cdn.example/small.png": (200, 100)})
+    )
+    assert "item-1" not in store.featured
+    assert store.checked["item-1"] == NOW
+    assert (stats.featured_checked, stats.featured) == (1, 0)
+
+
+async def test_other_senders_never_trigger_a_remote_request() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(
+        make_raw(
+            "m1",
+            html=LETTER,
+            images=[image_part("chart", attachment_id=None, data=png(600, 300), size=40)],
+        )
+    )
+    measurer = FakeMeasurer({"https://cdn.example/hero.jpg": (1200, 600)})
+    stats = await run_measured(store, mail, measurer)
+    assert measurer.calls == []
+    assert store.featured == {} and store.checked == {}
+    assert store.stored["item-1"][0].width == 600  # sizes are recorded for every approved sender
+    assert stats.featured_checked == 0
+
+
+async def test_catch_up_fills_recent_letters_newest_first() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    for n in range(25):
+        mail.add(
+            make_raw(
+                f"m{n}",
+                html=f'<img src="https://cdn.example/{n}.jpg">',
+                when_ms=ms(1) + n * 60_000,
+            )
+        )
+    old = make_raw("old", html='<img src="https://cdn.example/old.jpg">')
+    mail.add(old)
+    await run(store, mail)  # stored while the sender was not set to always load
+    assert store.checked == {}
+    sender = store.senders[(OWNER, "daily@news.substack.com")]
+    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    sizes = {f"https://cdn.example/{n}.jpg": (600, 300) for n in range(25)}
+    measurer = FakeMeasurer(sizes)
+    stats = await run_measured(store, mail, measurer)
+    assert len(store.checked) == 20  # at most 20 letters per reader per run
+    newest = sorted(store.item_ids.values(), key=lambda i: str(store._item(i).root.feed_time))[-20:]
+    assert set(store.checked) == set(newest)
+    assert (stats.featured_checked, stats.featured) == (20, 20)
+    await run_measured(store, mail, measurer)
+    assert len(store.checked) == 26  # the next run finishes the rest, each once
+
+
+async def test_catch_up_ignores_letters_older_than_30_days_and_stops_when_out_of_time() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html='<img src="https://cdn.example/1.jpg">'))
+    await run(store, mail)
+    sender = store.senders[(OWNER, "daily@news.substack.com")]
+    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    measurer = FakeMeasurer({"https://cdn.example/1.jpg": (600, 300)})
+    await run_measured(store, mail, measurer, out_of_time=True)
+    assert store.checked == {} and measurer.calls == []
+    key = next(iter(store.news_items))
+    item = store.news_items[key]
+    store.news_items[key] = type(item)(
+        item.root.model_copy(update={"feed_time": (NOW - timedelta(days=31)).isoformat()})
+    )
+    await run_measured(store, mail, measurer)
+    assert store.checked == {}
+
+
+async def test_catch_up_stops_between_letters_when_time_runs_out() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html="<p>a</p>", when_ms=ms(1)))
+    mail.add(make_raw("m2", html="<p>b</p>", when_ms=ms(2)))
+    await run(store, mail)
+    sender = store.senders[(OWNER, "daily@news.substack.com")]
+    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    answers = iter([False, False, True])
+    checked, featured = await catch_up(store, FakeMeasurer(), OWNER, NOW, lambda: next(answers))
+    assert (checked, featured) == (1, 0) and len(store.checked) == 1
