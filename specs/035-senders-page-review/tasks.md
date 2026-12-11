@@ -60,7 +60,7 @@ description: "Tasks for spec 035, improve the newsletter senders page"
 
 **Independent Test**: type part of a rejected sender's name; Rejected shows it, counts match, reload keeps it, Clear restores.
 
-- [ ] T013 [P] [US2] Write `apps/client/src/senders/search.test.ts` first: trim, case-insensitive, matches name or address, null display name, literal `%`, `*`, quotes, empty or all-space = no search, per-group counts, first-match split for highlighting
+- [ ] T013 [P] [US2] Write `apps/client/src/senders/search.test.ts` first: trim, case-insensitive, matches name or address, null display name, literal `%`, `*`, quotes, empty or all-space = no search, per-group counts, first-match split for highlighting, and filtering 500 senders takes under 100 ms (SC-003)
 - [ ] T014 [US2] Implement `apps/client/src/senders/search.ts` (`searchText`, `matches`, `filterGroups`, `splitMatch`)
 - [ ] T015 [US2] Write tests first in `apps/client/src/pages/Senders.test.tsx`: the search field (label "Search senders", placeholder), typing filters and changes tab counts, `?q=` written with replace and read on load, Clear search button and empty `q` removes the parameter, "N matches for “q”" head, "No waiting sender matches" with "Show Rejected", "No sender matches" with Clear search, "Reject all waiting" hidden while searching and back after clearing, Approve/Reject/Undo on a matching sender keep working, the matched text wrapped in `<strong>`, search hidden when not connected, loading or error
 - [ ] T016 [US2] Implement the search box, filtered groups, counts, highlight and the two no-match states in `apps/client/src/pages/Senders.tsx` with styles in `apps/client/src/pages/senders.css`
