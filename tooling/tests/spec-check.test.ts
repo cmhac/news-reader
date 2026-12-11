@@ -3,11 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  changedSpecDirs,
   checkBranchName,
   checkGitExtension,
+  checkReadme,
+  checkReadmeExtension,
+  checkReadmes,
   checkSpec,
   checkSpecs,
   main,
+  README_HEADINGS,
 } from '../src/spec-check.js';
 
 describe('checkSpec', () => {
@@ -55,8 +60,11 @@ describe('checkSpecs with a folder that has no spec.md', () => {
   });
 });
 
-const EXT = (hook: string) =>
-  `installed:\n  - git\nhooks:\n  before_specify:\n    - extension: git\n      command: speckit.git.feature\n${hook}`;
+const READMEXT =
+  '  after_specify:\n    - extension: readme\n      command: speckit.readme.update\n      enabled: true\n      optional: false\n';
+const EXT = (hook: string, readme = READMEXT) =>
+  `installed:\n  - git\n  - readme\nhooks:\n  before_specify:\n    - extension: git\n      command: speckit.git.feature\n${hook}${readme}`;
+const README = `# A feature\n\n${README_HEADINGS.map((h) => `## ${h}\n\nText.\n`).join('\n')}`;
 
 describe('checkGitExtension', () => {
   const mk = (yml?: string) => {
@@ -100,6 +108,13 @@ describe('checkBranchName', () => {
     expect(checkBranchName('006-x', spec('006'))).toBeNull();
     expect(checkBranchName('claude/006-x', [...spec('006'), ...spec('006')])).toBeNull();
   });
+  it("lets a branch update another spec folder's root README only", () => {
+    expect(checkBranchName('037-x', [...spec('037'), 'specs/029-y/README.md'])).toBeNull();
+    expect(checkBranchName('037-x', ['specs/029-y/README.md'])).toBeNull();
+    expect(checkBranchName('037-x', [...spec('037'), 'specs/029-y/design/README.md'])).toMatch(
+      /also changes spec 029/,
+    );
+  });
   it('rejects a branch for another spec', () =>
     expect(checkBranchName('006-x', [...spec('006'), ...spec('007')])).toMatch(
       /also changes spec 007/,
@@ -109,6 +124,9 @@ describe('checkBranchName', () => {
 describe('main with the Spec Kit rules', () => {
   const root = mkdtempSync(join(tmpdir(), 'main-'));
   mkdirSync(join(root, '.specify'), { recursive: true });
+  mkdirSync(join(root, 'specs/006-x'), { recursive: true });
+  writeFileSync(join(root, 'specs/006-x/spec.md'), '**UI impact**: none\n');
+  writeFileSync(join(root, 'specs/006-x/README.md'), README);
   const ok = (r = root) =>
     main(
       [],
@@ -150,5 +168,116 @@ describe('main with the Spec Kit rules', () => {
         () => ['specs/006-x/spec.md'],
       ),
     ).toBe(0);
+  });
+});
+
+describe('checkReadme', () => {
+  it('requires the file', () => expect(checkReadme(null)).toMatch(/README\.md is missing/));
+  it('rejects an empty file', () => expect(checkReadme('  \n')).toMatch(/empty/));
+  it('accepts the guide shape', () => expect(checkReadme(README)).toBeNull());
+  it.each(README_HEADINGS)('requires the heading %s', (h) =>
+    expect(checkReadme(README.replace(`## ${h}\n`, ''))).toContain(`## ${h}`),
+  );
+  it('rejects a leftover placeholder', () =>
+    expect(checkReadme(`${README}\n[ONE SHORT PHRASE, E.G. SHIPPED]\n`)).toMatch(/placeholder/));
+  it('rejects $ARGUMENTS', () =>
+    expect(checkReadme(`${README}\n$ARGUMENTS\n`)).toMatch(/placeholder/));
+  it('accepts capitalised link text', () =>
+    expect(
+      checkReadme(`${README}\n- [README](../001-a/README.md) and [A] and [Full spec](spec.md)\n`),
+    ).toBeNull());
+});
+
+describe('changedSpecDirs', () => {
+  it('lists each changed spec folder once', () =>
+    expect(
+      changedSpecDirs([
+        'specs/006-x/spec.md',
+        'specs/006-x/design/a.png',
+        'specs/README.md',
+        'tooling/a.ts',
+        'specs/010-y/README.md',
+      ]),
+    ).toEqual(['specs/006-x', 'specs/010-y']));
+});
+
+describe('checkReadmes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rd-'));
+  mkdirSync(join(root, 'specs/001-a/design'), { recursive: true });
+  mkdirSync(join(root, 'specs/002-b'), { recursive: true });
+  writeFileSync(join(root, 'specs/001-a/design/README.md'), 'mockups');
+  writeFileSync(join(root, 'specs/002-b/README.md'), README);
+  it('checks only changed folders and ignores design/README.md', () => {
+    expect(checkReadmes(['specs/001-a/spec.md', 'specs/002-b/spec.md'], root)).toEqual([
+      { dir: 'specs/001-a', problem: expect.stringMatching(/missing/) },
+    ]);
+    expect(checkReadmes(['specs/002-b/spec.md'], root)).toEqual([]);
+  });
+  it('skips a folder that a branch deleted', () =>
+    expect(checkReadmes(['specs/009-gone/spec.md'], root)).toEqual([]));
+});
+
+describe('checkReadmeExtension', () => {
+  const mk = (yml?: string) => {
+    const root = mkdtempSync(join(tmpdir(), 'rx-'));
+    mkdirSync(join(root, '.specify'), { recursive: true });
+    if (yml !== undefined) writeFileSync(join(root, '.specify/extensions.yml'), yml);
+    return root;
+  };
+  it('leaves a missing or broken file to the git extension rule', () => {
+    expect(checkReadmeExtension(mk())).toBeNull();
+    expect(checkReadmeExtension(mk('a: [1'))).toBeNull();
+  });
+  it('requires readme in installed', () =>
+    expect(checkReadmeExtension(mk('installed:\n  - git\n'))).toMatch(/readme extension/));
+  it('rejects an empty file', () =>
+    expect(checkReadmeExtension(mk('# nothing\n'))).toMatch(/readme extension/));
+  it('requires the after_specify hook', () =>
+    expect(checkReadmeExtension(mk(EXT('', '')))).toMatch(/after_specify/));
+  it('rejects an optional or disabled hook', () => {
+    expect(
+      checkReadmeExtension(mk(EXT('', READMEXT.replace('optional: false', 'optional: true')))),
+    ).toMatch(/optional/);
+    expect(
+      checkReadmeExtension(mk(EXT('', READMEXT.replace('enabled: true', 'enabled: false')))),
+    ).toMatch(/disabled/);
+  });
+  it('accepts the mandatory hook', () => expect(checkReadmeExtension(mk(EXT('')))).toBeNull());
+});
+
+describe('main with the README rules', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mr-'));
+  mkdirSync(join(root, '.specify'), { recursive: true });
+  mkdirSync(join(root, 'specs/007-a'), { recursive: true });
+  mkdirSync(join(root, 'specs/008-b'), { recursive: true });
+  writeFileSync(join(root, 'specs/007-a/spec.md'), '**UI impact**: none\n');
+  writeFileSync(join(root, 'specs/008-b/spec.md'), '**UI impact**: none\n');
+  writeFileSync(join(root, '.specify/extensions.yml'), EXT('      optional: false\n'));
+  const run = (dir: string) =>
+    main(
+      [],
+      root,
+      () => dir,
+      () => [`specs/${dir}/spec.md`],
+    );
+  it('fails when a changed spec folder has no README, and names it', async () => {
+    const errs: string[] = [];
+    const e = console.error;
+    console.error = (m: string) => errs.push(m);
+    try {
+      expect(await run('007-a')).toBe(1);
+    } finally {
+      console.error = e;
+    }
+    expect(errs.join('\n')).toContain('specs/007-a: README.md is missing');
+    expect(errs.join('\n')).toContain('readme-template.md');
+  });
+  it('ignores unchanged folders without a README', async () => {
+    writeFileSync(join(root, 'specs/007-a/README.md'), README);
+    expect(await run('007-a')).toBe(0);
+  });
+  it('fails when the readme extension is missing', async () => {
+    writeFileSync(join(root, '.specify/extensions.yml'), EXT('      optional: false\n', ''));
+    expect(await run('007-a')).toBe(1);
   });
 });

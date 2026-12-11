@@ -1,0 +1,33 @@
+schema_version: "1.0"
+
+extension:
+  id: readme
+  name: "Spec README"
+  version: "1.0.0"
+  description: "Writes and refreshes a plain-English README.md at the root of each spec folder"
+  author: news-reader
+  repository: https://github.com/cmhac/news-reader
+  license: MIT
+
+requires:
+  speckit_version: ">=1.4.0"
+
+provides:
+  commands:
+    - name: speckit.readme.update
+      file: commands/speckit.readme.update.md
+      description: "Write or refresh the spec folder's plain-English README.md"
+
+hooks:
+  after_specify:
+    command: speckit.readme.update
+    optional: false
+    description: "Write the plain-English README.md for the new spec"
+  after_clarify:
+    command: speckit.readme.update
+    optional: false
+    description: "Refresh README.md if the clarification answers changed what the feature does"
+  after_plan:
+    command: speckit.readme.update
+    optional: false
+    description: "Refresh README.md if the plan changed what the feature does"

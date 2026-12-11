@@ -1,5 +1,6 @@
 installed:
 - git
+- readme
 settings:
   auto_execute_hooks: true
 hooks:
@@ -102,6 +103,14 @@ hooks:
     prompt: Commit specification changes?
     description: Auto-commit after specification
     condition: null
+  - extension: readme
+    command: speckit.readme.update
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.readme.update?
+    description: Write the plain-English README.md for the new spec
+    condition: null
   after_clarify:
   - extension: git
     command: speckit.git.commit
@@ -111,6 +120,15 @@ hooks:
     prompt: Commit clarification changes?
     description: Auto-commit after spec clarification
     condition: null
+  - extension: readme
+    command: speckit.readme.update
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.readme.update?
+    description: Refresh README.md if the clarification answers changed what the feature
+      does
+    condition: null
   after_plan:
   - extension: git
     command: speckit.git.commit
@@ -119,6 +137,14 @@ hooks:
     priority: 10
     prompt: Commit plan changes?
     description: Auto-commit after implementation planning
+    condition: null
+  - extension: readme
+    command: speckit.readme.update
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.readme.update?
+    description: Refresh README.md if the plan changed what the feature does
     condition: null
   after_tasks:
   - extension: git
