@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Three [NEEDS CLARIFICATION] markers (FR-004 link target, FR-012 keep search text, US2 scenario 6 Reject all during search) go to `/speckit-clarify`, answered by the coordinator.
+- The three [NEEDS CLARIFICATION] markers were answered in clarify on Dec 11 (coordinator: Q1 C, Q2 A, Q3 A).
 - Gmail URL shapes are named only in Assumptions, as context for the link target question; the plan picks the exact form.
