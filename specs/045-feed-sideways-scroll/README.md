@@ -18,7 +18,7 @@ It touches only the styles of the feed card, which is shared by the feed screen 
 
 ## Status
 
-Approved, in progress
+Built and tested, in review (pull request 82)
 
 ## Links
 

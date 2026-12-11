@@ -49,7 +49,7 @@ No tasks.
 
 - [X] T006 Run the visual-qa skill: `pnpm gate snug`, screenshots of the feed with long-string cards and with ordinary cards in light, dark and e-ink at desktop and phone; write and fill specs/045-feed-sideways-scroll/visual-qa/report.json with `pnpm gate qa-report --write`.
 - [X] T007 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` for packages/ui and apps/client; commit with the Lefthook hooks.
-- [ ] T008 Run `/speckit-converge` and implement any convergence tasks, then refresh the README status in specs/045-feed-sideways-scroll/README.md, all before the first code push (rule of Dec 11: converge and bookkeeping before pushing).
+- [X] T008 Run `/speckit-converge` and implement any convergence tasks, then refresh the README status in specs/045-feed-sideways-scroll/README.md, all before the first code push (rule of Dec 11: converge and bookkeeping before pushing).
 - [ ] T009 Push once, run `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 82 through the REST API and run `pnpm record:link <link>`.
 - [ ] T010 Watch PR 82's checks (watch-ci skill) until CI summary passes on the final head; mark the PR ready and merge it under Chris's Dec 11 approval of today's merges, saying so in the thread.
 
