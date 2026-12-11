@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- FR-007 (newsletter frame scroll bar) needs the coordinator's answer; it touches a file owned by the newsletter reading lane (features F and G).
+- All items pass after clarify (Dec 11): FR-007 resolved (fix the frame here).

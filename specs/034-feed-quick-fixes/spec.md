@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved by the coordinator (UI phase mandate), Dec 11, 2026
 
 **UI impact**: minor
 
@@ -23,6 +23,14 @@
 2. Issue #62 (Chris's feedback): in dark mode a white bar sits behind the feed's scroll bar, at least on desktop, and is "very visually disruptive". Today the app never tells the browser which color scheme a page uses, so the browser draws light scroll bars and tracks on the true black ground.
 3. Issue #55 (Chris's feedback): the "Show in feed" list opened from "All sources" lists sources the reader has hidden from their feed (spec 024), marked "hidden from your feed". Chris expects only the sources in his feed. The "All sources" unread count already leaves hidden sources out.
 4. Issue #61 (Mark unread taller than the title; browser-style controls in the reading pane header) was built by spec 033, merged to main on Dec 11, 2026 (PR 64): the newsletter frame has one bar, no back/forward/refresh or address field, and "Mark unread" is compact. This feature only confirms that on the issue; Chris closes it.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should the newsletter reading frame's own scroll bar be fixed here too (same bug inside the frame; its styles belong to the newsletter reading lane)? → A: Yes, fix it here and tell the newsletter reading lane so it keeps the line when it merges main.
+- Q: When the feed is filtered to a hidden source (opened from Sources), does that one source stay listed and checked in the source list? → A: Yes, only the chosen one, still labeled "hidden from your feed".
+- Q: Which scroll bar look: the platform's own scroll bar in the right light or dark scheme, or custom thumb and track colors? → A: The platform's own scroll bar in the right scheme.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,7 +79,7 @@ The reader taps "All sources" at the top of the feed. The "Show in feed" list sh
 
 1. **Given** the reader hid an outlet, **When** they open the source list, **Then** that outlet is not in it, and no entry says "hidden from your feed".
 2. **Given** the reader shows the outlet again in Sources, **When** they open the source list, **Then** the outlet is listed again.
-3. **Given** the reader opened a hidden source's items from the Sources page, so the feed is filtered to it, **When** they open the source list, **Then** that one source stays listed and marked as chosen, so the reader can see where they are, and choosing "All sources" returns to their feed.
+3. **Given** the reader opened a hidden source's items from the Sources page, so the feed is filtered to it, **When** they open the source list, **Then** that one source stays listed and marked as chosen, labeled "hidden from your feed", so the reader can see where they are, and choosing "All sources" returns to their feed.
 
 ### Edge Cases
 
@@ -86,12 +94,12 @@ The reader taps "All sources" at the top of the feed. The "Show in feed" list sh
 ### Functional Requirements
 
 - **FR-001**: On wide screens, the reading pane with nothing open MUST show the text "Nothing selected", centered horizontally and vertically within the pane, in the secondary text color.
-- **FR-002**: Each page of the app MUST declare its color scheme so the browser and the native shells draw scroll bars, their tracks and other built-in controls in the colors of the current display mode: dark for dark mode (chosen or from the device under "match device"), light for light and e-ink.
+- **FR-002**: Each page of the app MUST declare its color scheme so the browser and the native shells draw their own scroll bars (no custom scroll bar colors), their tracks and other built-in controls in the colors of the current display mode: dark for dark mode (chosen or from the device under "match device"), light for light and e-ink.
 - **FR-003**: Scroll bar colors MUST follow a change of display mode at once, without a reload.
 - **FR-004**: The fix MUST NOT hide overflow, hide or remove scroll bars, or change any design token.
 - **FR-005**: The "Show in feed" list MUST list only "All sources" and the sources in the reader's feed that have items; sources the reader hid MUST NOT be listed, except that the source the feed is currently filtered to stays listed so the current choice is visible.
-- **FR-006**: The "hidden from your feed" label MUST only appear, if at all, on that one currently chosen hidden source.
-- **FR-007**: The newsletter reading frame's scroll bar [NEEDS CLARIFICATION: in scope here (a one-line color scheme declaration in the newsletter frame's styles, a file owned by the newsletter reading lane), or left to the newsletter dark mode feature (issue #59)?]
+- **FR-006**: The "hidden from your feed" label MUST appear only on that one currently chosen hidden source.
+- **FR-007**: The newsletter reading frame's own page MUST declare the same color scheme as the frame's mode (dark in dark mode, light in light and e-ink), so its scroll bar matches too.
 - **FR-008**: Every fixed problem MUST have a regression test: the empty pane text and centering, the declared color scheme per display mode, and the list leaving hidden sources out.
 - **FR-009**: Issue #61 MUST get a comment confirming spec 033 built it on main, with the evidence; Chris closes it.
 
