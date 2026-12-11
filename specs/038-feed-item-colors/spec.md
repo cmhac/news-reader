@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft (news and newsletter colors picked by Chris, Dec 11, 2026)
+**Status**: Approved (colors picked by Chris; spec and clarify approved by the coordinator, Dec 11, 2026)
 
 **UI impact**: significant
 
@@ -34,6 +34,8 @@ Facts this spec builds on:
 ### Session 2026-12-11
 
 - Q: Which colors mark news and newsletters? → A: Chris, Dec 11, 2026, after the mockup options: coral #F96E46 for newsletters ("the orange is more attention-drawing") and cobalt for news, the reverse of the first proposal. Options sage, raspberry and amber were not chosen.
+- Q: Which color should Bluesky posts use (none are ingested today)? → A: Sage #52796F, Chris's other candidate (coordinator, Dec 11, 2026).
+- Q: Should the feed's "All sources" filter list show logos and type-color unread counts like Sources? → A: Yes, the same row look as Sources (coordinator, Dec 11, 2026; FR-017a).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,10 +125,10 @@ On the Sources page, the Newsletters section comes before the Outlets section, a
 
 **Type colors (#50)**
 
-- **FR-004**: The design tokens MUST define one color per item type, each for light and dark: newsletter (coral, base #F96E46 in both modes), news (cobalt, light #2543B8, dark #7F9BFF), and Bluesky post (a third color, reserved for the deferred follows feature, shown only if such items exist). In e-ink all three are black.
+- **FR-004**: The design tokens MUST define one color per item type, each for light and dark: newsletter (coral, base #F96E46 in both modes), news (cobalt, light #2543B8, dark #7F9BFF), and Bluesky post (sage, base #52796F, reserved for the deferred follows feature, shown only if such items exist). In e-ink all three are black.
 - **FR-005**: Each type color MUST reach at least 4.5:1 contrast against the ground in its mode when used for text (the unread time), and at least 3:1 when used only for the bar. Where a candidate color fails as text, the token MUST use a darker (light mode) or lighter (dark mode) shade of the same hue for text, and the mockups MUST show the shade used.
 - **FR-006**: Unread feed items MUST show their type color on the side bar and the time. The headline stays ink and bold.
-- **FR-007**: Outside the feed, type colors MAY be used only where they tell news from newsletters: the Sources page section headings and the unread counts on Sources rows. No other control uses them.
+- **FR-007**: Outside the feed, type colors MAY be used only where they tell news from newsletters: the Sources page section headings, the unread counts on Sources rows and the unread counts in the feed's source filter list. No other control uses them.
 
 **Read items (#56)**
 
@@ -146,6 +148,7 @@ On the Sources page, the Newsletters section comes before the Outlets section, a
 
 - **FR-016**: The Sources page MUST list the Newsletters section above the Outlets section for every reader.
 - **FR-017**: Outlet rows and newsletter sender rows on the Sources page MUST show the same logo or monogram as the feed.
+- **FR-017a**: The feed's source filter list ("All sources") MUST show each source's logo or monogram and color its unread count with the source's type color, matching the Sources rows, with newsletters listed before outlets as on Sources.
 
 **All modes**
 
@@ -171,10 +174,10 @@ On the Sources page, the Newsletters section comes before the Outlets section, a
 
 ## Assumptions
 
-- Bluesky post items (the third type) are not ingested today; the third color is defined and mocked but will rarely show until the follows feature ships.
+- Bluesky post items (the third type, sage) are not ingested today; the sage tokens are defined but will rarely show until the follows feature ships.
 - The news color is used for all news outlets; outlets do not get their own colors.
 - Logos are circles for outlets (Bluesky pictures are round in Bluesky) and the same circle for monograms, so rows line up.
 - The Bluesky CDN serves profile pictures to any client without sign-in, as it does for the post images the feed already shows.
 - The Load images notice in newsletters and other notices keep their bar, in ink instead of cobalt.
-- Feature A (spec 034, feed quick fixes) merges first; this feature merges main in before implementation because both touch the feed.
+- Feature A (spec 034, feed quick fixes, PR 70) merges first; this feature merges main in before implementation because both touch the feed and the source filter list.
 - No backward-compatibility work: existing outlet accounts get their picture on the worker's next run.
