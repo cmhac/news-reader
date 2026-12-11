@@ -21,7 +21,7 @@ It extends the Gmail connection from [015-google-sign-in-gmail-access](../015-go
 
 ## Status
 
-Approved Dec 11 2026; planned, being built.
+Approved Dec 11 2026; built and in review in pull request 75 (not merged). After it merges and deploys, existing readers tap "Turn on" once to grant the wider Gmail permission.
 
 ## Links
 

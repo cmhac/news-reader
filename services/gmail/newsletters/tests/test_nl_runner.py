@@ -295,7 +295,7 @@ async def test_a_sync_reader_gets_its_changes_pushed_and_logged(
 ) -> None:
     caplog.set_level(logging.INFO)
     store, mails, google = sync_world()
-    mails["token-for-1111"].read_changes = [("m-x", True)]
+    mails["token-for-1111"].read_changes = [("m-x", True), ("pending-y", False)]
     result = await go(store, mails, google)
     [outcome] = result.outcomes
     assert outcome.status == "ok"
@@ -303,7 +303,7 @@ async def test_a_sync_reader_gets_its_changes_pushed_and_logged(
     assert store.changes == {}
     assert (
         "reader 11111111 gmail: labelled=1 marked_read=1 marked_unread=0 from_gmail=1"
-        " dropped=0 failed=0" in [r.getMessage() for r in caplog.records]
+        " skipped=1 dropped=0 failed=0" in [r.getMessage() for r in caplog.records]
     )
 
 

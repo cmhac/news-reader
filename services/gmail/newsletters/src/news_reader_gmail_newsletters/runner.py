@@ -189,12 +189,13 @@ async def run_pass(
         if outcome.sync_enabled:
             log.info(
                 "reader %s gmail: labelled=%d marked_read=%d marked_unread=%d from_gmail=%d"
-                " dropped=%d failed=%d",
+                " skipped=%d dropped=%d failed=%d",
                 outcome.reader,
                 outcome.sync.labelled,
                 outcome.sync.read,
                 outcome.sync.unread,
                 outcome.stats.from_gmail,
+                outcome.stats.from_gmail_skipped,
                 outcome.sync.dropped,
                 outcome.sync.failed,
             )

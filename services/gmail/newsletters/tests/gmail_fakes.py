@@ -465,7 +465,12 @@ class FakeStore(FakeStorage):
     ) -> tuple[int, int, int]:
         self._maybe_fail("apply_read_states")
         self.applied.append((owner_id, list(read), list(unread)))
-        return len(read), len(unread), 0
+        skipped = sum(1 for m in read + unread if m.startswith("pending"))
+        return (
+            len(read) - sum(m.startswith("pending") for m in read),
+            len(unread) - sum(m.startswith("pending") for m in unread),
+            skipped,
+        )
 
 
 class TickClock:

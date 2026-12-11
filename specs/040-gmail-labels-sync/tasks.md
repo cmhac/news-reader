@@ -106,7 +106,7 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 - [ ] T029 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 75, `pnpm record:link <link>`
 - [ ] T030 Push, watch CI until "CI summary" passes on the head (watch-ci skill); fix failures
 - [ ] T031 `/speckit-converge` and implement every convergence task
-- [ ] T032 Update PR 75's body (skills run, manual steps, recording link), refresh `specs/040-gmail-labels-sync/README.md` status, mark the PR ready
+- [X] T032 Update PR 75's body (skills run, manual steps, recording link), refresh `specs/040-gmail-labels-sync/README.md` status, mark the PR ready
 - [ ] T033 Manual dev check per quickstart.md steps 1-8 (after merge and deploy; Chris taps Turn on)
 
 ---
@@ -125,3 +125,7 @@ description: "Tasks for spec 040, sync newsletter labels and read state to Gmail
 ## Implementation strategy
 
 MVP is US1 + US3 (labels plus the upgrade path), since nothing happens for existing readers without the upgrade; US2 completes the ask in the same PR. Everything ships in PR 75.
+
+## Phase 8: Convergence
+
+- [X] T034 Count the Gmail read changes `apply_read_states` skips (pending app change or not stored) in `ReaderStats` and log them as `skipped=` on the per-reader gmail line in `services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py` per FR-018 (partial)

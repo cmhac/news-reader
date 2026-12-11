@@ -58,6 +58,7 @@ class ReaderStats:
     skipped_errors: int = 0  # messages or images Gmail refused, skipped for good
     capped: bool = False
     from_gmail: int = 0  # read changes made in Gmail and applied in the app (spec 040)
+    from_gmail_skipped: int = 0  # Gmail read changes left alone: app change pending, or not stored
     senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
 
 
@@ -274,10 +275,11 @@ async def sync_reader(
             last_ms = received if received is not None else last_ms
         if changes is not None and (changes.read or changes.unread):
             # After storing, so a new message read in Gmail meanwhile is found (research R10).
-            read, unread, _ = await storage.apply_read_states(
+            read, unread, skipped = await storage.apply_read_states(
                 account.owner_id, changes.read, changes.unread
             )
             stats.from_gmail += read + unread
+            stats.from_gmail_skipped += skipped
     except Exception:
         if last_ms is not None:
             kept = _watermark(position)
