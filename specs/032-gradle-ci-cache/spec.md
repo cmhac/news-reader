@@ -27,6 +27,7 @@ Every run of the Android shell check starts on a fresh machine and downloads the
 
 - Q: Should the Android check also keep the emulator image between runs? → A: Yes. Keep the Android system image and a booted emulator snapshot between runs too, not only Gradle's libraries (Chris, decision card).
 - Q: How much cache storage may the repository use in total? → A: At most about 7 GB across all caches (pnpm, uv, Playwright, Gradle, emulator), not only the new ones (Chris, Dec 10 7:11 PM ET).
+- Q: The Android copies measured 3.82 GB (system image 1.65 GB of it, saving about 8 s a run); keep caching the system image? → A: Yes, keep it (Chris, Dec 10 8:36 PM ET). SC-004's Android figure is raised to 4 GB; the 7 GB total stands.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,7 +119,7 @@ The Android shell check boots its test emulator from a kept system image and a s
 - **SC-001**: On a second Android shell check run with unchanged Android build files, zero Gradle library or build tool downloads come from public package servers (shown in the run log).
 - **SC-002**: The Android shell check's Gradle build step takes at least 30% less time on a run that restores a kept copy than on a run without one.
 - **SC-003**: Over the first 10 frontend pull request runs after merge, no Android check fails because of a 429 or another download error from Maven Central.
-- **SC-004**: The kept Gradle and emulator copies together use no more than 3 GB, and the repository's total cache use is at or under 7 GB after every scheduled clean-up.
+- **SC-004**: The kept Gradle and emulator copies together use no more than 4 GB, and the repository's total cache use is at or under 7 GB after every scheduled clean-up.
 - **SC-005**: On a run that restores the emulator copy, the time from starting the emulator step to the smoke test starting falls by at least 30% compared with a cold run, and the system image is not downloaded.
 
 ## Assumptions

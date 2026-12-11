@@ -70,8 +70,8 @@ description: "Tasks for spec 032: cache Android build dependencies in CI"
 ## Phase 7: Polish
 
 - [X] T016 [P] List `cache-budget` in the gate names in CLAUDE.md and tooling/README.md
-- [ ] T017 Push, watch PR 45's checks (watch-ci skill), and check the Android shell log for the cache misses and saves (quickstart step 1); push again or re-run once to see the restores (step 2), and record times and cache sizes in specs/032-gradle-ci-cache/results.md
-- [ ] T018 Update the PR 45 description with the skills run and results
+- [X] T017 Push, watch PR 45's checks (watch-ci skill), and check the Android shell log for the cache misses and saves (quickstart step 1); push again or re-run once to see the restores (step 2), and record times and cache sizes in specs/032-gradle-ci-cache/results.md
+- [X] T018 Update the PR 45 description with the skills run and results
 
 ## Dependencies
 
