@@ -93,9 +93,9 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 - [X] T032 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`; 100% changed-line coverage
 - [X] T033 Visual QA (visual-qa skill): `pnpm gate snug`, Playwright UI suites with axe, screenshots of feed, Sources, filter list, Settings, sign-in, newsletter frame in light/dark/e-ink at phone and desktop widths compared with `design/png/`; add a regression test for each layout bug fixed; `pnpm gate qa-report --write` and fill `specs/038-feed-item-colors/visual-qa/report.json`
-- [ ] T034 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 73 via REST, `pnpm record:link`
-- [ ] T035 Push, watch CI (watch-ci skill) until CI summary passes on the head
-- [ ] T036 Run `/speckit-converge` and implement every task it adds
+- [X] T034 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 73 via REST, `pnpm record:link`
+- [X] T035 Push, watch CI (watch-ci skill) until CI summary passes on the head
+- [X] T036 Run `/speckit-converge` and implement every task it adds
 - [ ] T037 Update the PR 73 body (skills run, contract change summary), mark ready; comment on issues #49, #50, #56, #68; after merge, run the quickstart dev check for SC-004 (read-only) or ask Chris to
 
 ## Dependencies and execution order
