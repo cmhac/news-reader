@@ -36,6 +36,7 @@ admin?: Admin
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
 "gmail-account"?: GmailAccount
+"gmail-sync-change"?: GmailSyncChange
 "google-token"?: GoogleToken
 "item-bluesky-repost"?: ItemBlueskyRepost
 "item-bluesky"?: ItemBluesky
@@ -248,6 +249,32 @@ watch_expires_at?: (string | null)
 connected_at?: string
 last_sync_at?: (string | null)
 needs_reconnect_since?: (string | null)
+/**
+ * Set when the saved Google grant holds gmail.modify (spec 040); null for a read-only grant.
+ */
+sync_enabled_at?: (string | null)
+/**
+ * Gmail id of the reader's "News reader" label (spec 040), kept by the Gmail worker.
+ */
+label_id?: (string | null)
+}
+/**
+ * One stored newsletter's Gmail change still to make (spec 040): the app label and/or a read state. One row per reader and item; only the latest wish is kept.
+ */
+export interface GmailSyncChange {
+owner_id: string
+item_id: string
+/**
+ * The item's external_id (Gmail message id).
+ */
+message_id: string
+add_label?: boolean
+/**
+ * true = mark read, false = mark unread, null = leave as is.
+ */
+want_read?: (boolean | null)
+queued_at?: string
+attempts?: number
 }
 /**
  * Metadata only. The refresh token lives in Vault and is never part of any schema.

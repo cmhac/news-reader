@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/gmail-account.schema.json",
   "title": "GmailAccount",
-  "x-version": "1.1.0",
+  "x-version": "1.2.0",
   "x-db": {
     "table": "gmail_accounts"
   },
@@ -43,6 +43,18 @@
       "type": ["string", "null"],
       "maxLength": 40,
       "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "sync_enabled_at": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "description": "Set when the saved Google grant holds gmail.modify (spec 040); null for a read-only grant."
+    },
+    "label_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Gmail id of the reader's \"News reader\" label (spec 040), kept by the Gmail worker."
     }
   }
 }
