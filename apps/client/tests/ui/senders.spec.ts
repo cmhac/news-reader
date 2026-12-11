@@ -89,8 +89,8 @@ for (const width of [390, 1280]) {
         await noViolations(page);
       });
 
-      // Spec 039: the image choices live in the images menu in the letter's bar.
       test('the image prompt in each state passes axe', async ({ page }) => {
+        // Spec 039: the image choices live in the images menu in the letter's bar.
         await open(page, '/feed/letter/demo-letter-1', mode);
         const menu = page.getByRole('group', { name: 'Images' });
         await page.getByRole('button', { name: 'Images hidden' }).click();
