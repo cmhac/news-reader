@@ -32,4 +32,4 @@
 ## Notes
 
 - The approach (our own color rewrite while the letter is cleaned, not a script library) was chosen by Chris on Dec 11, 2026 after a recorded spike, so the spec names it as a product constraint (no scripts in the frame), not as an implementation choice. File paths appear only in Assumptions, for ownership.
-- Open for /speckit-clarify: whether pictures are dimmed in dark mode, and how strongly colored backgrounds keep their hue.
+- Clarify (Dec 11): pictures dimmed to 90%, pale backgrounds keep a faint hue, strong colors keep their color, our rewrite applies over senders' own dark styles.

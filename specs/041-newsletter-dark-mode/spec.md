@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (Chris, Dec 11, 2026, decision card: plan and build; coordinator approved the spec and mockups and answered clarify)
 
 **UI impact**: significant
 
@@ -27,6 +27,16 @@ Facts this spec builds on:
 4. Spike, Dec 11, 2026 (https://claude.ai/artifact/6zVP9ESohuNwgg5Mq4Lvd3): the same 8 newsletters recorded three ways side by side: as today; with the Dark Reader library (which has to run as a script inside the letter); and with our own color rewrite done while the letter is cleaned. The library and the rewrite looked nearly the same. Chris chose our own rewrite (decision card, 19:50 UTC).
 5. Neither approach changes pictures: a white chart stays bright, a dark logo on a see-through picture can almost vanish on black, and buttons that are pictures stay as drawn.
 6. The design system (spec 008, Kinds): dark mode is true black, with no blue or purple tint. E-ink mode is pure black and white. Spec 038 retires the app-wide accent color; ink is used instead.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Which tool should newsletter dark mode use? → A: Our own color rewrite while the letter is cleaned, not the Dark Reader library (Chris, decision card, before specify).
+- Q: Should pictures be dimmed in dark mode? → A: Yes, slightly: pictures show at about 90% brightness in dark mode, so white charts and picture buttons glare less (coordinator).
+- Q: Should pale colored backgrounds keep a faint hint of their hue, or all go to neutral black? → A: Keep a faint hint of their hue (coordinator).
+- Q: Should strongly colored buttons and badges keep their color, or go dark like other backgrounds? → A: Keep their color, darkened enough for light text on them (coordinator).
+- Q: When a newsletter ships its own dark-mode styles, do we still apply our rewrite? → A: Yes, always ours, so every letter gets true black and the same contrast rules (coordinator).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,7 +93,7 @@ The reader has a newsletter open and switches the app's mode (in Settings, or be
 
 ### User Story 4 - Pictures in dark mode (Priority: P3)
 
-The reader opens a newsletter with pictures in dark mode. Pictures show as sent, since the colors inside a picture cannot be rewritten.
+The reader opens a newsletter with pictures in dark mode. The colors inside a picture cannot be rewritten, so pictures are shown slightly dimmed (about 90% brightness), which takes the glare off white charts and picture buttons without making photos look wrong.
 
 **Why this priority**: The text and backgrounds are the main problem; pictures are a known limit that both approaches share.
 
@@ -91,12 +101,12 @@ The reader opens a newsletter with pictures in dark mode. Pictures show as sent,
 
 **Acceptance Scenarios**:
 
-1. **Given** dark mode and a newsletter with loaded pictures, **When** it opens, **Then** pictures show as described in FR-010.
+1. **Given** dark mode and a newsletter with loaded pictures, **When** it opens, **Then** pictures show at 90% brightness; in light and e-ink they show as today.
 2. **Given** dark mode and hidden pictures, **When** it opens, **Then** the "Image hidden" boxes use the app's dark meta color and line, as today.
 
 ### Edge Cases
 
-- A newsletter that ships its own dark-mode styles (styles meant for dark mode in email apps): our rewrite still applies, so the result is our true black and contrast rules, not the sender's dark palette.
+- A newsletter that ships its own dark-mode styles (styles meant for dark mode in email apps): our rewrite still applies to all of its styles, including those, so the result is our true black and contrast rules, not the sender's dark palette.
 - Colors written in forms the rewrite does not understand (for example color functions newer than email clients support, or names it does not know): left as sent; the frame's dark paper and ink still apply where the newsletter sets nothing. The test fixtures list which forms are covered.
 - Background pictures set in styles: these are already removed when the letter is cleaned (spec 025), so the color behind them is what shows, rewritten.
 - Semi-transparent colors: the rewrite keeps their transparency.
@@ -111,14 +121,14 @@ The reader opens a newsletter with pictures in dark mode. Pictures show as sent,
 
 - **FR-001**: In dark mode, every newsletter MUST be shown in a dark rendering automatically, with no reader action, setting or toggle.
 - **FR-002**: In dark mode, the frame's own paper behind the newsletter MUST be pure black (#000), matching the app's dark ground (today it is #121212); the app's dark ink MUST be the default text color.
-- **FR-003**: In dark mode, every background color the newsletter sets MUST be rewritten: light backgrounds become very dark, with white and near-neutral light backgrounds becoming pure black; dark backgrounds stay dark; a colored background keeps a dim hint of its hue.
+- **FR-003**: In dark mode, every background color the newsletter sets MUST be rewritten: light backgrounds become very dark, with white and near-neutral light backgrounds becoming pure black; dark backgrounds stay dark; a pale colored background keeps a faint hint of its hue; a strongly colored background (a button or badge) keeps its color, darkened enough that light text on it meets 4.5:1.
 - **FR-004**: In dark mode, every text color the newsletter sets MUST be rewritten: dark text becomes light, light text stays light, and the result MUST have a contrast of at least 4.5:1 against pure black. Text keeps its hue where it had one (links, colored headings).
 - **FR-005**: In dark mode, every border and rule color the newsletter sets MUST be rewritten to a dark grey (keeping a dim hint of hue) that is visible on black and is never brighter than the text.
 - **FR-006**: The rewrite MUST cover colors set in inline styles, in the newsletter's own style blocks (including rules inside media queries), and in legacy color attributes (background color, text color, link colors, border color, and font color).
 - **FR-007**: The rewrite MUST understand the color forms newsletters use: hex (3, 4, 6 and 8 digits), rgb and rgba, hsl and hsla, and the named colors of the CSS standard; transparency MUST be kept. Colors it cannot read MUST be left as sent.
 - **FR-008**: The rewrite MUST happen while the newsletter is cleaned, before it reaches the frame, so the frame never needs to run a script, and the result MUST be the same on the web, desktop and phone apps.
 - **FR-009**: In light mode and e-ink mode, the cleaned newsletter MUST be identical to what is shown today.
-- **FR-010**: In dark mode, pictures MUST be shown as sent (no filter), and the app's own "Image hidden" boxes MUST keep their dark colors.
+- **FR-010**: In dark mode, pictures MUST be shown slightly dimmed, at 90% brightness (no other change), and the app's own "Image hidden" boxes MUST keep their dark colors.
 - **FR-011**: When the app's mode changes while a newsletter is open, the newsletter MUST re-render in the new mode, keeping the reader's image choice.
 - **FR-012**: The app's own additions inside the frame (the frame's color-scheme line from spec 034, the date and subject head from spec 039, the "Image hidden" boxes) MUST keep working and use the app's colors for the mode, not rewritten ones.
 - **FR-013**: The rewrite MUST NOT use the app's accent color anywhere (spec 038); the app's own colors in the frame come from the design system's ink, meta and line values.
@@ -146,5 +156,5 @@ The reader opens a newsletter with pictures in dark mode. Pictures show as sent,
 - No data or contract change: the rewrite happens on the reader's device each time a letter is shown; stored newsletters are not changed.
 - No new library: the approach is our own rewrite (Chris, Dec 11). Dark Reader is not added.
 - "Dark mode" is the mode the app already resolves for the frame today (the app's chosen mode, or the device's when the app follows it).
-- Pictures cannot be recolored; making dark logos on see-through pictures readable is out of scope unless clarify decides otherwise.
+- Pictures cannot be recolored; they are only dimmed slightly. Making dark logos on see-through pictures readable is out of scope.
 - Spec 038 (PR 73) removes the app's accent token; the frame's own link color in dark mode comes from ink or the newsletter's own (rewritten) link color.
