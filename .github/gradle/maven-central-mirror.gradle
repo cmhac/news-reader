@@ -1,0 +1,35 @@
+// Gradle init script for CI: fetch Maven Central content from Google's Cloud Storage mirror of
+// Maven Central first, and fall back to Maven Central itself.
+//
+// Why: Maven Central answers 429 Too Many Requests when the shared egress of GitHub's runners
+// sends too much traffic (https://central.sonatype.org/faq/429-error/). Google's mirror
+// (https://maven-central.storage.googleapis.com/index.html) serves the same files.
+// The mirror answers 404 for anything it does not hold, so Gradle moves on to the
+// repositories each build file declares (google(), mavenCentral()), which stay as they are.
+//
+// CI jobs that run Gradle copy this file into ~/.gradle/init.d/ before the build. It is not used
+// on developer machines.
+
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def addMirror = { RepositoryHandler repos ->
+    repos.maven {
+        name = 'GoogleMavenCentralMirror'
+        url = mirrorUrl
+        content {
+            // Google's own Android artifacts live only on Google's Maven repository (google()).
+            excludeGroupByRegex 'androidx\\..*'
+            excludeGroupByRegex 'com\\.android(\\..*)?'
+            excludeGroupByRegex 'com\\.google\\.android\\..*'
+            excludeGroupByRegex 'com\\.google\\.firebase(\\..*)?'
+            excludeGroup 'com.google.gms'
+        }
+    }
+}
+
+// Runs as each project is created, before its build file, so the mirror comes first in both the
+// buildscript (plugin classpath) and the project repositories.
+allprojects {
+    addMirror(buildscript.repositories)
+    addMirror(repositories)
+}

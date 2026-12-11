@@ -206,6 +206,36 @@ describe('Gradle caching (spec 032 FR-001 to FR-005, FR-007)', () => {
   });
 });
 
+describe("Google's Maven Central mirror in every Gradle job", () => {
+  const MIRROR = '.github/gradle/maven-central-mirror.gradle';
+  const gradleJobs = workflows.flatMap((w) =>
+    jobsOf(w)
+      .filter(([, j]) =>
+        (j.steps ?? []).some((s) => /gradlew|native:android:build/.test(s.run ?? '')),
+      )
+      .map(([name, j]) => ({ where: `${w.name}/${name}`, steps: j.steps ?? [] })),
+  );
+  it('installs the mirror init script before every Gradle build', () => {
+    expect(gradleJobs.length).toBeGreaterThan(0);
+    for (const { where, steps } of gradleJobs) {
+      const build = steps.findIndex((s) => /gradlew|native:android:build/.test(s.run ?? ''));
+      const mirror = steps.findIndex(
+        (s) => (s.run ?? '').includes(MIRROR) && (s.run ?? '').includes('~/.gradle/init.d/'),
+      );
+      expect(mirror, where).toBeGreaterThanOrEqual(0);
+      expect(mirror, where).toBeLessThan(build);
+    }
+  });
+  it('puts the mirror first for project and plugin repositories and keeps Android artifacts on google()', () => {
+    const init = text(join(ROOT, MIRROR));
+    expect(init).toContain("'https://maven-central.storage-download.googleapis.com/maven2/'");
+    expect(init).toMatch(
+      /allprojects\s*\{\s*addMirror\(buildscript\.repositories\)\s*addMirror\(repositories\)/,
+    );
+    expect(init).toContain("excludeGroupByRegex 'androidx\\\\..*'");
+  });
+});
+
 describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', () => {
   const ci = workflows.find((w) => w.name === 'ci.yml');
   const job = (ci?.doc.jobs as Record<string, StepJob>)['run-android'] ?? {};
