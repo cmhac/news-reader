@@ -12,11 +12,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `.specify/feature.json` points at `specs/042-converge-before-push` and `pnpm gate feature-context` prints this feature
+- [X] T001 Confirm `.specify/feature.json` points at `specs/042-converge-before-push` and `pnpm gate feature-context` prints this feature
 
 ## Phase 2: Foundational (tests first)
 
-- [ ] T002 Write `tooling/claude-hooks/tests/workflow-order.test.ts`: for `.specify/memory/constitution.md`, `CLAUDE.md` and `.claude/skills/watch-ci/SKILL.md`, assert none says to converge after CI passes (no "watches CI until green, then runs converge", no "then run `/speckit-converge`" after a push step); assert in the constitution's Development Workflow and in `CLAUDE.md`'s Workflow that the converge step comes before the push step; assert both define final bookkeeping (task ticks, spec README status, visual QA report and recording for frontend changes); run it and confirm it fails on the current files
+- [X] T002 Write `tooling/claude-hooks/tests/workflow-order.test.ts`: for `.specify/memory/constitution.md`, `CLAUDE.md` and `.claude/skills/watch-ci/SKILL.md`, assert none says to converge after CI passes (no "watches CI until green, then runs converge", no "then run `/speckit-converge`" after a push step); assert in the constitution's Development Workflow and in `CLAUDE.md`'s Workflow that the converge step comes before the push step; assert both define final bookkeeping (task ticks, spec README status, visual QA report and recording for frontend changes); run it and confirm it fails on the current files
 
 **Checkpoint**: failing tests pin the old order
 
@@ -24,25 +24,25 @@
 
 **Independent Test**: T002's order assertions pass.
 
-- [ ] T003 [US1] Reorder `.specify/memory/constitution.md` Development Workflow: tests and code; converge and every convergence task until converged; final bookkeeping; push and watch CI, fixing failures; mark ready. Keep step 2's spec-only push. Bump version to 3.1.0 and Last Amended to 2026-12-11
-- [ ] T004 [US1] Reorder `CLAUDE.md` Workflow steps (implement → converge until converged → bookkeeping defined per FR-003 → push and watch checks with `watch-ci` → mark ready), naming the spec-approval push as the one expected early push and allowing an explained early push only when CI alone can run something (spec Edge Cases)
-- [ ] T005 [US1] Run `tooling/claude-hooks/tests/workflow-order.test.ts` and confirm the US1 assertions now pass (analyze D1: the bookkeeping assertion moved into T002 so it is written first)
+- [X] T003 [US1] Reorder `.specify/memory/constitution.md` Development Workflow: tests and code; converge and every convergence task until converged; final bookkeeping; push and watch CI, fixing failures; mark ready. Keep step 2's spec-only push. Bump version to 3.1.0 and Last Amended to 2026-12-11
+- [X] T004 [US1] Reorder `CLAUDE.md` Workflow steps (implement → converge until converged → bookkeeping defined per FR-003 → push and watch checks with `watch-ci` → mark ready), naming the spec-approval push as the one expected early push and allowing an explained early push only when CI alone can run something (spec Edge Cases)
+- [X] T005 [US1] Run `tooling/claude-hooks/tests/workflow-order.test.ts` and confirm the US1 assertions now pass (analyze D1: the bookkeeping assertion moved into T002 so it is written first)
 
 ## Phase 4: User Story 2 - No bookkeeping-only pushes (P1)
 
 **Independent Test**: watch-ci and CLAUDE.md assertions in T006 pass.
 
-- [ ] T006 [US2] Add assertions to `tooling/claude-hooks/tests/workflow-order.test.ts` that `.claude/skills/watch-ci/SKILL.md` and `CLAUDE.md` forbid bookkeeping-only pushes and say what to do instead (fold into the next real fix, or report it without pushing); confirm they fail
-- [ ] T007 [US2] Update `.claude/skills/watch-ci/SKILL.md`: a "Before you push" note (converge and bookkeeping done; one push), a step that pushes CI fixes with any owed bookkeeping in the same commit, and a Never rule against bookkeeping-only pushes. Keep the four required sections
-- [ ] T008 [US2] Add the no-bookkeeping-only-push rule to `CLAUDE.md` under "Rules no git hook can enforce"
+- [X] T006 [US2] Add assertions to `tooling/claude-hooks/tests/workflow-order.test.ts` that `.claude/skills/watch-ci/SKILL.md` and `CLAUDE.md` forbid bookkeeping-only pushes and say what to do instead (fold into the next real fix, or report it without pushing); confirm they fail
+- [X] T007 [US2] Update `.claude/skills/watch-ci/SKILL.md`: a "Before you push" note (converge and bookkeeping done; one push), a step that pushes CI fixes with any owed bookkeeping in the same commit, and a Never rule against bookkeeping-only pushes. Keep the four required sections
+- [X] T008 [US2] Add the no-bookkeeping-only-push rule to `CLAUDE.md` under "Rules no git hook can enforce"
 
 ## Phase 5: User Story 3 - The post-push reminder agrees (P3)
 
-- [ ] T009 [US3] Assert in `tooling/claude-hooks/tests/workflow-order.test.ts` that the "watch the pull request" message in `tooling/lefthook.template.yml` does not mention converging (research R3: no change to the message)
+- [X] T009 [US3] Assert in `tooling/claude-hooks/tests/workflow-order.test.ts` that the "watch the pull request" message in `tooling/lefthook.template.yml` does not mention converging (research R3: no change to the message)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T010 Run `pnpm check:tooling` and `pnpm lint` for tooling; fix any failure; run quickstart.md steps 1 to 4
+- [X] T010 Run `pnpm check:tooling` and `pnpm lint` for tooling; fix any failure; run quickstart.md steps 1 to 4
 - [ ] T011 Run `/speckit-converge`, implement every convergence task until converged; then bookkeeping: tick tasks in this file, set `README.md` status, update project memory note
 - [ ] T012 Push once (`PW_CHROMIUM_PATH` set), mark PR 78 description with skills run, watch CI with the `watch-ci` skill until "CI summary" passes on the head; fix failures (bookkeeping folds into those commits); mark PR 78 ready and report. Chris merges (constitution Governance)
 
