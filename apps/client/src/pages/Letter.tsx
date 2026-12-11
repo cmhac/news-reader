@@ -1,5 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { EmptyState, LetterFrame, type ImagePromptState } from '@news-reader/ui';
+import { EmptyState, LetterFrame, type ImagesState } from '@news-reader/ui';
 import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
@@ -66,6 +66,7 @@ export function Letter({
   const [images, setImages] = useState<Images>('hide');
   const [failed, setFailed] = useState<Set<string> | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
@@ -115,6 +116,9 @@ export function Letter({
   }, [senders, senderId]);
 
   const mode = images === 'hide' ? 'hide' : 'load';
+  const subject = shown?.item.title ?? 'Newsletter';
+  const date = shown ? LONG_DATE.format(new Date(shown.feed_time)) : undefined;
+  // Phones (spec 039): date and subject scroll with the letter, inside its frame.
   const prepared = useMemo(
     () =>
       html
@@ -122,9 +126,11 @@ export function Letter({
             mode: frameMode(document.documentElement),
             images: mode === 'load' && failed ? 'load' : 'hide',
             failed: failed ?? undefined,
+            narrow: !wide,
+            head: wide ? undefined : { date, subject },
           })
         : null,
-    [html, mode, failed],
+    [html, mode, failed, wide, date, subject],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
@@ -151,7 +157,7 @@ export function Letter({
       },
     );
   };
-  const promptState: ImagePromptState =
+  const imagesState: ImagesState =
     !prepared || prepared.hiddenImages === 0
       ? 'hidden'
       : images === 'always'
@@ -161,12 +167,17 @@ export function Letter({
           : 'prompting';
   const read = shown ? shown.is_read : localRead;
   const sender = shown?.source_name ?? 'Newsletter';
-  const subject = shown?.item.title ?? 'Newsletter';
-  const Subject = wide ? 'h2' : 'h1';
 
-  // Phones only: a click on a web link in the newsletter opens it in the browser view.
+  // Phones only (the frame is same-origin there): a click on a web link in the newsletter opens it
+  // in the browser view, a hidden picture opens the images menu, and scrolling closes the menu.
   const catchLinks = (event: SyntheticEvent<HTMLIFrameElement>) => {
+    event.currentTarget.contentWindow?.addEventListener('scroll', () => setMenuOpen(false));
     event.currentTarget.contentDocument?.addEventListener('click', (click) => {
+      if ((click.target as Element | null)?.closest?.('.nr-remote-image')) {
+        click.preventDefault();
+        setMenuOpen(true);
+        return;
+      }
       const link = (click.target as Element | null)?.closest?.('a[href]');
       const href = link?.getAttribute('href') ?? '';
       if (!/^https?:/i.test(href)) return;
@@ -194,16 +205,21 @@ export function Letter({
   } else {
     content = (
       <div className="nr-letter__paper">
-        <div className="nr-letter__head">
-          <p className="nr-letter__sender">{sender}</p>
-          {shown ? (
-            <time className="nr-letter__date" dateTime={shown.feed_time}>
-              {LONG_DATE.format(new Date(shown.feed_time))}
-            </time>
-          ) : null}
-          {/* Beside the feed (desktop) the page's h1 is "Feed"; alone (phone) the subject is the h1. */}
-          <Subject className="nr-letter__subject">{subject}</Subject>
-        </div>
+        {wide ? (
+          <div className="nr-letter__head">
+            <p className="nr-letter__sender">{sender}</p>
+            {date ? (
+              <time className="nr-letter__date" dateTime={shown?.feed_time}>
+                {date}
+              </time>
+            ) : null}
+            {/* Beside the feed (desktop) the page's h1 is "Feed". */}
+            <h2 className="nr-letter__subject">{subject}</h2>
+          </div>
+        ) : (
+          // Phones: the subject shows inside the letter; the page keeps its h1 (spec 039, FR-012).
+          <h1 className="nr-sr-only">{subject}</h1>
+        )}
         <iframe
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
@@ -217,16 +233,6 @@ export function Letter({
 
   return (
     <section className="nr-letter" aria-label={`Newsletter from ${sender}`}>
-      {imageError ? (
-        <p role="alert" className="nr-message nr-letter__alert">
-          {imageError}
-        </p>
-      ) : null}
-      {linkFailed ? (
-        <p role="alert" className="nr-message nr-letter__alert">
-          {LINK_NOT_OPENED}
-        </p>
-      ) : null}
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
@@ -235,6 +241,23 @@ export function Letter({
       <LetterFrame
         read={read}
         layout={wide ? 'toolbar' : 'stacked'}
+        sender={sender}
+        notices={
+          imageError || linkFailed ? (
+            <>
+              {imageError ? (
+                <p role="alert" className="nr-message nr-letter__alert">
+                  {imageError}
+                </p>
+              ) : null}
+              {linkFailed ? (
+                <p role="alert" className="nr-message nr-letter__alert">
+                  {LINK_NOT_OPENED}
+                </p>
+              ) : null}
+            </>
+          ) : undefined
+        }
         onBackToFeed={onBack}
         onMarkUnread={() => {
           setLocalRead(false);
@@ -245,8 +268,10 @@ export function Letter({
             (done) => setNotice(done === 'copied' ? 'Link copied.' : null),
           )
         }
-        imagePrompt={{
-          state: promptState,
+        images={{
+          state: imagesState,
+          open: menuOpen,
+          onOpenChange: setMenuOpen,
           sender: senderRow ? senderName(senderRow) : sender,
           onLoadImages: () => {
             setImageError(null);

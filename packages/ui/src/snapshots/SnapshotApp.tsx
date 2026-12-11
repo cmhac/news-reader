@@ -54,15 +54,18 @@ const Section = ({
 
 const frame = (over: Partial<LetterFrameProps> & { children: ReactNode }): LetterFrameProps => ({
   read: true,
+  sender: 'Platformer',
   onBackToFeed: noop,
   onMarkUnread: noop,
   onShare: noop,
   ...over,
 });
 
-const prompt = (state: 'prompting' | 'loaded' | 'always' | 'hidden' | 'notice') => ({
+const images = (state: 'prompting' | 'loaded' | 'always' | 'hidden' | 'notice', open = false) => ({
   state,
   sender: 'Platformer',
+  open,
+  onOpenChange: noop,
   onLoadImages: noop,
   onAlwaysForSender: noop,
   onStop: noop,
@@ -102,45 +105,57 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
     title: 'Newsletter frame',
     body: () => (
       <>
-        <Section label="Newsletter, images hidden until approved (phone)">
+        <Section label="Phone: images hidden until approved">
+          <LetterFrame {...frame({ images: images('prompting'), children: <NewsletterPage /> })} />
+        </Section>
+        <Section label="Phone: images menu open, images hidden">
           <LetterFrame
-            {...frame({ imagePrompt: prompt('prompting'), children: <NewsletterPage /> })}
+            {...frame({ images: images('prompting', true), children: <NewsletterPage /> })}
           />
         </Section>
-        <Section label="Newsletter, images hidden with a notice only">
-          <LetterFrame
-            {...frame({ imagePrompt: prompt('notice'), children: <NewsletterPage /> })}
-          />
-        </Section>
-        <Section label="Newsletter, images loaded">
+        <Section label="Phone: images menu open, loaded for this newsletter">
           <LetterFrame
             {...frame({
-              imagePrompt: prompt('loaded'),
-              children: (
-                <NewsletterPage
-                  headline="What the transit map leaves out"
-                  linkText="see the full map"
-                />
-              ),
-            })}
-          />
-        </Section>
-        <Section label="Newsletter, sender set to always load images">
-          <LetterFrame
-            {...frame({
-              imagePrompt: prompt('always'),
+              images: images('loaded', true),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
           />
         </Section>
-        <Section label="Newsletter still unread: Mark unread is not offered">
+        <Section label="Phone: images menu open, sender set to always">
+          <LetterFrame
+            {...frame({
+              images: images('always', true),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
+            })}
+          />
+        </Section>
+        <Section label="Phone: images hidden with a notice only, menu open">
+          <LetterFrame
+            {...frame({ images: images('notice', true), children: <NewsletterPage /> })}
+          />
+        </Section>
+        <Section label="Phone: long sender name, a message under the bar">
+          <LetterFrame
+            {...frame({
+              sender: 'The Very Long Name of a Weekly Regional Policy Newsletter',
+              images: images('loaded'),
+              notices: (
+                <p role="status" className="nr-snap__notice">
+                  That setting was not saved. Try again; images load for this newsletter only.
+                </p>
+              ),
+              children: <NewsletterPage />,
+            })}
+          />
+        </Section>
+        <Section label="Phone: newsletter still unread, Mark unread is not offered">
           <LetterFrame {...frame({ read: false, children: <NewsletterPage /> })} />
         </Section>
-        <Section label="One toolbar (desktop)" wide>
+        <Section label="Desktop: one toolbar with the images menu open" wide>
           <LetterFrame
             {...frame({
               layout: 'toolbar',
-              imagePrompt: prompt('notice'),
+              images: images('prompting', true),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
           />

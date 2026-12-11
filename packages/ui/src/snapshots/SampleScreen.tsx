@@ -28,6 +28,7 @@ export function SampleScreen() {
   const [place, setPlace] = useState<Place>('feed');
   const [open, setOpen] = useState<FeedItemModel | null>(null);
   const [read, setRead] = useState<Record<string, boolean>>({});
+  const [imagesOpen, setImagesOpen] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   const filter = (
@@ -55,7 +56,14 @@ export function SampleScreen() {
       onBackToFeed={() => setOpen(null)}
       onMarkUnread={() => setRead((r) => ({ ...r, [open.headline]: false }))}
       onShare={noop}
-      imagePrompt={{ state: 'prompting', onLoadImages: noop, onAlwaysForSender: noop }}
+      sender={open.source}
+      images={{
+        state: 'prompting',
+        open: imagesOpen,
+        onOpenChange: setImagesOpen,
+        onLoadImages: noop,
+        onAlwaysForSender: noop,
+      }}
     >
       <NewsletterPage />
     </LetterFrame>
