@@ -43,3 +43,9 @@ All facts checked on Dec 11, 2026.
 ## R8. Ports
 
 - **Decision**: Forward 5173 (web client), 54321 (Supabase API), 54323 (Studio) and 54324 (Mailpit, sign-in emails), labelled, with `onAutoForward` notify for the web client and silent for the rest. Codespaces keeps forwarded ports private unless the user changes them; the config never sets a port public.
+
+## R9. uv link mode
+
+- **Decision**: `containerEnv.UV_LINK_MODE=copy`.
+- **Rationale**: In the container the uv cache (home folder) and the workspace sit on different filesystems, so uv cannot hardlink and printed a fallback warning on every `uv run` during the validation run (quickstart). Copy mode is what uv falls back to anyway; the setting only removes the noise.
+

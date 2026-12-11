@@ -76,3 +76,7 @@ description: 'Task list for spec 036 Codespaces dev container and prebuilds'
 ## Implementation strategy
 
 MVP is US1 plus the gate (T001 to T006). US2 is a small change to the same file but needs the real build to prove. US3 and US4 follow; all ship in one pull request.
+
+## Phase 8: Convergence
+
+- [X] T015 Record the `containerEnv.UV_LINK_MODE=copy` setting and its reason (uv cache and workspace on different disks; silences uv's hardlink fallback warning) in specs/036-codespaces-devcontainer/research.md per plan: research decisions (unrequested)
