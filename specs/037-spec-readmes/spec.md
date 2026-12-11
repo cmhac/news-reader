@@ -109,6 +109,7 @@ If a pull request adds or changes a spec folder that has no README, the existing
 - **FR-008**: The spec check MUST fail when a spec folder changed on the branch has no root `README.md`, or when the README is empty, still holds template placeholders, or is missing any of the guide's fixed headings (summary, problem, what changes, where it fits, status, links); folders the branch does not change are not checked; and its failure message MUST name the folder and point to the README guide, in the same style as the check's existing failures.
 - **FR-009**: The broken-change self-test MUST include a case proving the spec check rejects a spec folder without a README.
 - **FR-010**: The agent instructions (`CLAUDE.md`) and the tooling documentation MUST mention the README and where its guide lives.
+- **FR-012**: The spec check's rule that a branch changes only its own spec folder MUST NOT count another folder's root `README.md`, so this feature can backfill every folder and a later feature can update the README of a feature it replaces (found during implementation, Dec 11).
 - **FR-011**: Existing mockup indexes (`specs/NNN/design/README.md`) MUST NOT be changed or moved by this feature.
 
 ### Key Entities
