@@ -22,11 +22,12 @@ It is a small change to the feed screen first built in [023-client-feed](../023-
 
 ## Status
 
-Draft, waiting for approval
+In progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Quality checklist](checklists/requirements.md)
 - [Mockups](design/README.md)
 - [Client feed](../023-client-feed/)

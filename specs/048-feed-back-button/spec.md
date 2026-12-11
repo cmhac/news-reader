@@ -12,6 +12,12 @@
 
 **Mockups**: [design/README.md](design/README.md) (Design canvas https://claude.ai/artifact/FY7Nj5w6CFK1fk4y54mQrs)
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: After the reader taps the new back button, what should the phone's or browser's own back do? → A: The button behaves exactly like choosing "All sources" today: it adds a normal step, so a system back right after it returns to the one-source view (option A, answered by the project coordinator).
+
 ## Background
 
 The feed can be narrowed to one source, either an outlet or a newsletter sender, from the "Show in feed" list or from a row on the Sources page. The header then shows the source's name as the title. Today the only way back to every source is to open the source list again and pick "All sources", which takes two taps and is easy to miss. Chris wants a one-tap way back, placed where people expect it: a back control just left of the source's name.
@@ -62,7 +68,7 @@ A reader using a keyboard or a screen reader can reach and use the back button l
 ### Functional Requirements
 
 - **FR-001**: When the feed is filtered to one source (outlet or newsletter sender), the feed header MUST show a back button immediately to the left of the source's name, on the title's first line.
-- **FR-002**: Activating the back button MUST show the full, unfiltered feed, the same result as choosing "All sources" in the source list.
+- **FR-002**: Activating the back button MUST show the full, unfiltered feed, the same result as choosing "All sources" in the source list, including adding a normal history step (a system back right after returns to the one-source view).
 - **FR-003**: The full, unfiltered feed MUST NOT show the back button.
 - **FR-004**: The back button MUST be an icon-only left chevron drawn in ink, matching the back control already used in the newsletter reading view, with a touch target of at least 44 by 44 px.
 - **FR-005**: The back button MUST have the accessible name "Back to all sources" and show the app's standard ink focus ring when focused from the keyboard.
