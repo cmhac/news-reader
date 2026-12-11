@@ -4,7 +4,6 @@ frontend:
   - apps/client/**
   - apps/desktop/**
   - packages/ui/**
-  - packages/article-view/**
   - packages/contracts/**
   - packages/contracts-py/**
   - tooling/**

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,11 +19,12 @@ function fakeElectron(platform = 'linux') {
     loads: string[];
     win?: { minimized: boolean; restore: () => void; focus: () => void };
   }[] = [];
-  const ipc: Record<string, Handler> = {};
+  const userData = mkdtempSync(join(tmpdir(), 'nr-profile-'));
   const electron = {
     app: {
       isPackaged: false,
       setPath: vi.fn(),
+      getPath: vi.fn(() => userData),
       whenReady: () => Promise.resolve(),
       on: (name: string, fn: Handler) => {
         appHandlers[name] = fn;
@@ -47,13 +48,8 @@ function fakeElectron(platform = 'linux') {
         },
       },
     },
-    WebContentsView: class {},
-    ipcMain: { handle: (channel: string, fn: Handler) => (ipc[channel] = fn) },
     BrowserWindow: class {
-      contentView = { addChildView: vi.fn(), removeChildView: vi.fn() };
-      isDestroyed = () => false;
       webContents = {
-        send: vi.fn(),
         setWindowOpenHandler: (fn: Handler) => {
           openHandler = fn;
         },
@@ -84,7 +80,7 @@ function fakeElectron(platform = 'linux') {
     open: (url: string) => openHandler!({ url }),
     serve: (url: string) => protocolHandler!({ url }),
     permission: () => permission!,
-    ipc,
+    userData,
     platform,
   };
 }
@@ -128,35 +124,56 @@ describe('createShell', () => {
         sandbox: true,
         nodeIntegration: false,
         webSecurity: true,
-        preload: join('/x', 'preload.js'),
       },
     });
+    // Spec 033: no preload; the app's pages get no API from the shell.
+    expect((w.options.webPreferences as Record<string, unknown>).preload).toBeUndefined();
     expect(APP_NAME).toBe('News reader');
   });
 
-  it('wires the article view to the open window (spec 029)', async () => {
-    const f = fakeElectron('darwin');
+  it('deletes the old publisher storage of the spec 029 article view before the window opens', async () => {
+    const f = fakeElectron();
+    const old = join(f.userData, 'Partitions', 'publishers');
+    mkdirSync(join(old, 'Cookies'), { recursive: true });
+    writeFileSync(join(old, 'Cookies', 'data'), 'session=1');
+    mkdirSync(join(f.userData, 'Partitions', 'other'), { recursive: true });
     await createShell(f.electron, {
       env: { NR_WEB_ROOT: webDir() },
       here: '/x',
-      platform: 'darwin',
+      platform: 'linux',
       resourcesPath: '/res',
     });
-    expect(Object.keys(f.ipc)).toContain('article:open');
-    const outside = { senderFrame: { url: 'app://news-reader/feed' } };
-    await f.ipc['article:close']!(outside);
-    f.appHandlers['window-all-closed']!();
-    // With no window open, opening an article does nothing.
-    await f.ipc['article:open']!(outside, 'https://a.example/', {
-      x: 0,
-      y: 0,
-      width: 1,
-      height: 1,
-      visible: true,
-    });
+    expect(existsSync(old)).toBe(false);
+    expect(existsSync(join(f.userData, 'Partitions', 'other'))).toBe(true);
+    expect(f.raw.app.getPath).toHaveBeenCalledWith('userData');
   });
 
-  it('uses a test profile and test site only in an unpackaged build', async () => {
+  it('starts normally when there is no old publisher storage', async () => {
+    const f = fakeElectron();
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir() },
+      here: '/x',
+      platform: 'linux',
+      resourcesPath: '/res',
+    });
+    expect(f.windows).toHaveLength(1);
+  });
+
+  it('still opens the window when the old storage cannot be removed', async () => {
+    const f = fakeElectron();
+    f.raw.app.getPath.mockImplementation(() => {
+      throw new Error('locked');
+    });
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir() },
+      here: '/x',
+      platform: 'linux',
+      resourcesPath: '/res',
+    });
+    expect(f.windows).toHaveLength(1);
+  });
+
+  it('uses a test profile only in an unpackaged build', async () => {
     const f = fakeElectron();
     await createShell(f.electron, {
       env: { NR_WEB_ROOT: webDir(), NR_USER_DATA: '/tmp/profile' },
@@ -172,7 +189,7 @@ describe('createShell', () => {
     const packaged = fakeElectron();
     packaged.raw.app.isPackaged = true;
     await createShell(packaged.electron, {
-      env: { NR_USER_DATA: '/tmp/profile', NR_ARTICLE_TEST_ORIGIN: 'http://127.0.0.1:1' },
+      env: { NR_USER_DATA: '/tmp/profile' },
       here: '/x',
       platform: 'linux',
       resourcesPath: '/res',

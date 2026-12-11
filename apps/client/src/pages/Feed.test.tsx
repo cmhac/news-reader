@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,9 @@ import { demoFeedApi } from '../data/demoApi';
 import { FeedError, type FeedApi } from '../data/feedApi';
 import { setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
+
+const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
+vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const start = (path = '/feed', feed: FeedApi = demoFeedApi(NOW)) =>
@@ -17,7 +21,11 @@ beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal('open', vi.fn());
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  browser.open.mockClear();
+});
 
 describe('feed', () => {
   it('shows a skeleton, then items newest first with the unread count and update time', async () => {
@@ -41,6 +49,83 @@ describe('feed', () => {
       'noopener,noreferrer',
     );
     await waitFor(async () => expect((await feed.entry('demo-news-1'))?.is_read).toBe(true));
+  });
+
+  it('opens news in the browser view on a phone, keeps the feed and marks it read (spec 033)', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    document.documentElement.style.setProperty('--nr-color-ground', '#000000');
+    const { feed } = start();
+    await loaded();
+    fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
+    await waitFor(() =>
+      expect(browser.open).toHaveBeenCalledWith({
+        url: expect.stringContaining('chicagotribune.com'),
+        toolbarColor: '#000000',
+      }),
+    );
+    expect(window.open).not.toHaveBeenCalled();
+    expect(where()).toBe('/feed');
+    expect(document.querySelector('.nr-feed__list')).toBeVisible();
+    await waitFor(async () => expect((await feed.entry('demo-news-1'))?.is_read).toBe(true));
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await waitFor(() => expect(browser.open).toHaveBeenCalledTimes(2));
+    document.documentElement.style.removeProperty('--nr-color-ground');
+  });
+
+  it('says when a phone has no browser to open news', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    browser.open.mockRejectedValueOnce(new Error('No Activity found'));
+    start();
+    await loaded();
+    fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+  });
+
+  it('says when an item has no address it can open', async () => {
+    const api = demoFeedApi(NOW);
+    const page = api.page.bind(api);
+    api.page = async (...args) => {
+      const result = await page(...args);
+      return {
+        ...result,
+        entries: result.entries.map((e) =>
+          e.id === 'demo-news-1' ? { ...e, item: { ...e.item, url: 'not a url' } } : e,
+        ),
+      };
+    };
+    start('/feed', api);
+    await loaded();
+    fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(window.open).not.toHaveBeenCalled();
+  });
+
+  it('opens an old article address once, marks it read and shows the feed (research R8)', async () => {
+    const { feed } = start('/feed/article/demo-news-1?sender=demo-sender-1');
+    await waitFor(() => expect(where()).toBe('/feed?sender=demo-sender-1'));
+    await waitFor(() =>
+      expect(window.open).toHaveBeenCalledWith(
+        expect.stringContaining('chicagotribune.com'),
+        '_blank',
+        'noopener,noreferrer',
+      ),
+    );
+    expect(window.open).toHaveBeenCalledOnce();
+    await waitFor(async () => expect((await feed.entry('demo-news-1'))?.is_read).toBe(true));
+  });
+
+  it('says when an old article address names nothing', async () => {
+    start('/feed/article/missing');
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(where()).toBe('/feed');
+  });
+
+  it('says when an old article address cannot be loaded', async () => {
+    const api = demoFeedApi(NOW);
+    api.entry = () => Promise.reject(new FeedError('offline', true));
+    start('/feed/article/demo-news-1', api);
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
   });
 
   it('opens a newsletter in the frame on a phone, then goes back with the filter kept', async () => {
