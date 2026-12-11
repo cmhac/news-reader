@@ -85,7 +85,7 @@ description: "Tasks for spec 038, feed item colors and logos"
 
 - [ ] T027 [P] [US4] Write failing tests in `apps/client/src/pages/Sources.test.tsx` (or the existing Sources tests) and `apps/client/src/pages/SourceFilter.test.tsx`: section order, logos on rows, `nr-count--news` / `nr-count--newsletter` classes, filter option order newsletters first
 - [ ] T028 [US4] Move the Newsletters section above Outlets in `apps/client/src/pages/Sources.tsx`; add `SourceLogo` to newsletter rows there and to `apps/client/src/pages/sources/OutletRow.tsx`; type-colored count classes in `countClass` and `apps/client/src/pages/sources/sources.css`; section markers per mockup
-- [ ] T029 [US4] Update `packages/ui/src/components/SourceRow/SourceRow.tsx` (+ test) to take a logo and kind if the Sources page uses it; keep the snapshot page in sync
+- [ ] T029 [US4] Update `packages/ui/src/components/SourceRow/SourceRow.tsx` (+ test) to take a logo and kind, and its snapshot page in `packages/ui/src/snapshots/`, so the design-system reference matches the app's `OutletRow` and newsletter rows
 - [ ] T030 [US4] Add logos, colored counts and newsletters-first order to `apps/client/src/pages/SourceFilter.tsx` (research R8)
 - [ ] T031 [US4] Extend `apps/client/tests/ui/` Sources and filter specs: order and logos; axe clean
 
@@ -96,7 +96,7 @@ description: "Tasks for spec 038, feed item colors and logos"
 - [ ] T034 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on PR 73 via REST, `pnpm record:link`
 - [ ] T035 Push, watch CI (watch-ci skill) until CI summary passes on the head
 - [ ] T036 Run `/speckit-converge` and implement every task it adds
-- [ ] T037 Update the PR 73 body (skills run, contract change summary), mark ready; comment on issues #49, #50, #56, #68
+- [ ] T037 Update the PR 73 body (skills run, contract change summary), mark ready; comment on issues #49, #50, #56, #68; after merge, run the quickstart dev check for SC-004 (read-only) or ask Chris to
 
 ## Dependencies and execution order
 

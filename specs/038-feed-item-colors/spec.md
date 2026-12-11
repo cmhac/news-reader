@@ -104,7 +104,7 @@ On the Sources page, the Newsletters section comes before the Outlets section, a
 
 ### Edge Cases
 
-- An outlet has several Bluesky accounts: the outlet uses the picture of its first active account (oldest), and falls back to initials if none has one.
+- An outlet has several Bluesky accounts: the outlet uses the picture of its oldest active account that has one, and falls back to initials if none has one.
 - An outlet changes its Bluesky profile picture: the stored address is updated the next time the worker reads that account's profile; old addresses that stop loading fall back to initials.
 - Sender or outlet names with one word ("Semafor"), punctuation or emoji: the monogram uses the first letters of up to two words, letters and digits only; one-word names give one letter; a name with no letters gives a generic mail or news glyph.
 - Right-to-left names: initials are taken in reading order.
