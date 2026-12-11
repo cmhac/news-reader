@@ -312,8 +312,8 @@ test('resizing across the wide breakpoint keeps the images choice', async ({ pag
 
 // Spec 039 US3: the dot and menu follow the mode; e-ink is black and white with 2 px lines.
 for (const [mode, ground, dot] of [
-  ['light', 'rgb(241, 242, 238)', 'rgb(37, 67, 184)'],
-  ['dark', 'rgb(0, 0, 0)', 'rgb(127, 155, 255)'],
+  ['light', 'rgb(241, 242, 238)', 'rgb(20, 24, 21)'],
+  ['dark', 'rgb(0, 0, 0)', 'rgb(242, 242, 239)'],
   ['eink', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
 ] as const) {
   test(`the images button and menu in ${mode}`, async ({ page }) => {

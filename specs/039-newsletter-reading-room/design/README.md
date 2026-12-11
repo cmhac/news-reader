@@ -19,6 +19,6 @@ Reference artifact: [Newsletter reading room (spec 039)](https://claude.ai/artif
 ## Notes
 
 - Mark unread stays as spec 033 built it: 26 px drawn, 13 px label, 44 px touch area.
-- The hidden-images dot uses the accent color; in e-ink it is black, and the image-off icon's shape carries the meaning.
+- The hidden-images dot uses the ink color (the accent token is being retired by spec 038), and the image-off icon's shape carries the meaning.
 - The newsletter's own colors are not changed here (dark newsletters are issue #59, feature G).
 - Where these boards and the built components in `packages/ui` differ, the built components win (spec 008).

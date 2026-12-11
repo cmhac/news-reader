@@ -100,6 +100,6 @@ body,
   margin: var(--nr-space-3) 0;
   padding: var(--nr-space-3);
   border: var(--nr-border-width) solid var(--nr-color-ink);
-  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-accent);
+  border-inline-start: calc(var(--nr-bar-width) * 2) solid var(--nr-color-ink);
   font: 400 var(--nr-text-small) / 1.4 var(--nr-font-sans);
 }

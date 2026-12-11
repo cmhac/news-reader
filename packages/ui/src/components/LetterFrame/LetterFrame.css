@@ -117,7 +117,7 @@
   width: var(--nr-space-2);
   height: var(--nr-space-2);
   border-radius: 50%;
-  background: var(--nr-color-accent);
+  background: var(--nr-color-ink);
   box-shadow: 0 0 0 var(--nr-border-width) var(--nr-color-ground);
 }
 
@@ -140,7 +140,7 @@
 
 .nr-images__menu:focus-visible,
 .nr-images__button:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-accent);
+  outline: var(--nr-bar-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
 }
 
