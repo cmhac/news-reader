@@ -1,6 +1,6 @@
 {
-  "hash": "5d37e06d6fd3360c0ed7d277c8d54baf510e7c1ecae90bdb15e00185f4e96000",
-  "commit": "71c8e2fc56f7d00b0628fcaf7b086b3c5f2e88db",
+  "hash": "b72a392bb8207649938376b848b30a1ed59285e1b393c4d75473a755ba3b15d5",
+  "commit": "21dbcdafb00e539477c068a0bdf357ea3cba0ea5",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,7 @@
     "Found and fixed: a packaged build's default menu has no Help menu on Windows and Linux, so About was never added. Fix: add a Help menu holding About when it is missing; unit test 'adds a Help menu with About when the menu has none (packaged builds)' in apps/desktop/src/about.test.ts covers it (this is native menu code, not a client layout, so no apps/client/tests/ui test applies).",
     "Snug, axe and the Playwright UI suites run unchanged in the pre-push hook and CI; with no client changes their results match main.",
     "Could not verify locally: the macOS About panel, the Windows About dialog, the Mac disk image and Windows installer, and the Android release APK on an emulator. The device-builds workflow checks each on real macOS, Windows and Linux runners (signature, silent install twice, packaged launch, emulator install and update); a v0.0.0-test tag run before ready covers them. Dark and e-ink modes are unaffected: the About entry is an operating-system dialog.",
-    "Dec 10 re-review after removing electron-builder from apps/desktop/package.json (it now runs pinned through npx in CI): no screen or desktop source changed, so the earlier review (landing page in the packaged window, Help > About dialog) still stands; nothing new to review."
+    "Dec 10 re-review after removing electron-builder from apps/desktop/package.json (it now runs pinned through npx in CI): no screen or desktop source changed, so the earlier review (landing page in the packaged window, Help > About dialog) still stands; nothing new to review.",
+    "Dec 11 re-review after merging main (native sign-in, spec 028, changed apps/desktop/src/main.ts): installAbout is still wired next to the sign-in link handling; desktop unit tests (55) and the desktop smoke under Xvfb (4 tests incl. article view) pass. This PR still changes no client screen."
   ]
 }
