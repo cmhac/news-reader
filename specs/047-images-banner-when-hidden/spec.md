@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 11, 2026, under Chris's UI-phase mandate)
 
 **UI impact**: significant
 
@@ -28,6 +28,12 @@ Facts this spec builds on:
 5. Spec 041 (PR 76, newsletter dark mode) changes how the newsletter itself is colored inside its frame. It does not change the bar or the images choices.
 
 ## Clarifications
+
+### Session 2026-12-11
+
+- Q: What shape should the banner take on phones? → A: One compact row (about 56 px): image-off icon, "Images hidden.", "Load images" and "Always" (accessible name "Always load images from <sender>"); it may wrap on 320 px screens. The wide layout keeps the full sentence and "Always for this sender".
+- Q: Can the reader dismiss the banner without loading images? → A: No; there is no close button, and the banner goes only when images load.
+- Q: While the banner shows, does the bar also keep the small images button? → A: No; the banner is the one place for the choices while images are hidden.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -96,7 +102,8 @@ The banner uses the Kinds design system in every mode: ink text and ink-outlined
 ### Functional Requirements
 
 - **FR-001**: While a newsletter's remote images are hidden (it has remote images, they were not loaded for this newsletter, and its sender is not set to always load), the newsletter view MUST show a banner directly under its bar and above the newsletter, in both the phone and the wide layout.
-- **FR-002**: The banner MUST say that the newsletter's remote images and trackers are hidden, and MUST offer "Load images" and, when the sender is known, "Always for this sender". Each MUST do exactly what the same choice in the images menu does today.
+- **FR-002**: The banner MUST say that the newsletter's remote images and trackers are hidden, and MUST offer "Load images" and, when the sender is known, "Always for this sender". Each MUST do exactly what the same choice in the images menu does today. In the wide layout the banner shows the full sentence "Remote images and trackers are hidden until you load them." and the full button labels; in the phone layout it shows "Images hidden." and the labels "Load images" and "Always", the latter with the accessible name "Always load images from <sender>".
+- **FR-002a**: The banner MUST NOT have a close or dismiss control; it goes away only when images load.
 - **FR-003**: While the banner shows, the bar MUST NOT show the images button.
 - **FR-004**: While images are shown (loaded for this newsletter or always for this sender), the banner MUST NOT show and the images button and menu of spec 039 MUST stay exactly as they are (loaded: "Always for this sender"; always: "Stop").
 - **FR-005**: Choosing Stop MUST hide images again and bring the banner back.
@@ -125,6 +132,4 @@ The banner uses the Kinds design system in every mode: ink text and ink-outlined
 
 - This feature owns `packages/ui` LetterFrame (including the images button) and `apps/client/src/pages/Letter.tsx`. It does not need to change `newsletterHtml.ts`; if it does, it keeps spec 041's dark-mode changes when merging main.
 - No data or contract change: the sender's "always load images" setting already exists.
-- The banner has no close button: it goes away only when images load, as before spec 039 (Chris asked for it to be prominent).
 - The banner stays fixed under the bar rather than scrolling away with the newsletter, as before spec 039; on phones it is kept to one compact row.
-- The banner's text on phones may be shorter than on desktop (for example "Images and trackers hidden.") so it fits on one line; the full sentence is kept for the wide layout and as the region's description.

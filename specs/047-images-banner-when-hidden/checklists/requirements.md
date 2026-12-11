@@ -32,4 +32,4 @@
 ## Notes
 
 - Ownership of files is noted in Assumptions for coordination only; the requirements themselves name no technology.
-- Open questions for clarify: phone banner shape (one compact row vs the older two-line block), and whether the banner can be dismissed.
+- Clarify Q1-Q3 answered Dec 11 (coordinator): one compact phone row, no dismiss, no images button while the banner shows.

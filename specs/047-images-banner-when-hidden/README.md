@@ -21,11 +21,12 @@ This is part of the newsletter reading view. It changes the images controls from
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 11, 2026; being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research](research.md), [UI contract](contracts/letter-frame-images.md), [quickstart](quickstart.md)
 - [Quality checklist](checklists/requirements.md)
 - [039-newsletter-reading-room](../039-newsletter-reading-room/)
 - [025-newsletter-screens](../025-newsletter-screens/)
