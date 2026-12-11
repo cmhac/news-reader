@@ -62,7 +62,7 @@ describe('main', () => {
 });
 
 describe('the broken-change examples of the spec', () => {
-  it('lists all twelve', () => {
+  it('lists all thirteen', () => {
     expect(EXAMPLES.map((e) => e.name)).toEqual([
       'bad formatting',
       'type error',
@@ -76,10 +76,11 @@ describe('the broken-change examples of the spec', () => {
       'stale generated contract file',
       'breaking schema edit without a version bump',
       'migration without a database test',
+      'spec folder without a README',
     ]);
   });
 
-  it('are all stopped by the intended gate (12 of 12)', async () => {
+  it('are all stopped by the intended gate (13 of 13)', async () => {
     const results = await runExamples(EXAMPLES, mkdtempSync(join(tmpdir(), 'st-')));
     const missedOnes = results.filter((r) => !r.rejected).map((r) => `${r.name}: ${r.message}`);
     expect(missedOnes).toEqual([]);
