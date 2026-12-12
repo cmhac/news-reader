@@ -23,6 +23,7 @@ Approved Dec 12 2026, being built.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [manual reset guide](quickstart.md)
 - [GitHub issue 89](https://github.com/cmhac/news-reader/issues/89)
 - [Sender label from address](../020-sender-address-tagging/)
 - [Senders page review](../035-senders-page-review/)
