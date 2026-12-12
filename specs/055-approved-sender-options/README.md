@@ -18,7 +18,7 @@ It changes the Approved tab of the newsletter senders page under Sources, built 
 
 ## Status
 
-Approved Dec 12, 2026; built after the email links change (054) merges.
+Implemented Dec 12, 2026 (on top of the Gmail links change, 054); waiting for review and merge.
 
 ## Links
 

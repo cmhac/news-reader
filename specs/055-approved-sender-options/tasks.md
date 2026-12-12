@@ -46,8 +46,8 @@ description: "Task list for spec 055: image switch in a dropdown for approved se
 ## Phase 5: Polish
 
 - [x] T012 [P] Add recording script '/sources/senders?group=approved&rec=settings' in tooling/src/recording-scripts.ts
-- [ ] T013 Visual QA (Snug, axe, screenshots vs design/png) and specs/055-approved-sender-options/visual-qa/report.json
-- [ ] T014 Merge main after PR 101 merges, then `/speckit-converge`, tick tasks and README status in specs/055-approved-sender-options/
+- [x] T013 Visual QA (Snug, axe, screenshots vs design/png) and specs/055-approved-sender-options/visual-qa/report.json
+- [x] T014 Merge main after PR 101 merges, then `/speckit-converge`, tick tasks and README status in specs/055-approved-sender-options/
 - [ ] T015 Record, publish, comment on PR 103, `pnpm record:link`
 
 ## Dependencies

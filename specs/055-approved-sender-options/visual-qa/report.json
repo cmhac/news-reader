@@ -1,0 +1,16 @@
+{
+  "hash": "1710270785b6cb79804eddf64a9b93732878ba5dc685cad7a742e53fb05dbd9f",
+  "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sources/senders?group=approved closed and with Platformer's settings open, in light, dark and e-ink at 390 and 1280 px (plus 320 px in Playwright), against https://claude.ai/artifact/Qx93cSykk3BxQqppR6vhjU and specs/055-approved-sender-options/design/png (Option A). Closed rows: caret, name, address, count, Reject, no switch and no image hint. Open: the panel sits under the row, indented to the name with the 2 px ink rule, 'Always load images' left and the switch right. Matches the mockup in all three modes.",
+    "Rechecked after merging main (spec 054): Waiting rows with a list open still show the recent emails and Open in Gmail links unchanged after the caret was moved into the shared SenderCaret and the grid class renamed .nr-sender--caret.",
+    "Snug: exit 0, no errors; the warnings it prints are on /__ui sample screens, sign-in, letter-frame and a duplicate Privacy link on public pages, none from this change. axe: sender-settings.spec.ts checks closed and open approved rows in every mode at 320, 390 and 1280 px; senders.spec.ts and sender-previews.spec.ts still pass; clean.",
+    "Layout checks added in sender-settings.spec.ts: closed approved rows are no taller than a closed waiting row, no sideways scroll, caret and switch line are 44 px targets. No layout bug found, so no fix was needed.",
+    "Could not verify here: real phones and the desktop app (same component on every platform; nothing native changed)."
+  ]
+}
