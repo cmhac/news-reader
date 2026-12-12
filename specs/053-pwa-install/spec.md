@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 12 2026)
 
 **UI impact**: minor
 
@@ -26,6 +26,16 @@ Three things behave differently once the app is installed, and this feature hand
 1. **Links outside the app.** A news story's address belongs to the publisher, not to the app. In an installed web app, Android opens such an address in a browser overlay on top of the app (a Custom Tab, like the native app since spec 033). iPhone opens it in an in-app browser view or Safari, depending on how it was opened. Newsletters already open inside the app's own pages and stay there.
 2. **Sign-in.** On iPhone, an app added to the Home Screen keeps its own storage, separate from Safari, and links in email always open in Safari. So a reader who taps the emailed sign-in link ends up signed in to Safari, not to the installed app ([WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849); Apple WWDC23 "What's new in web apps"). The sign-in email therefore also carries a short code that the reader can type into the installed app. On Android, Chrome sends links in the app's own address range to the installed app, so the emailed link works as it does in the browser.
 3. **Updates.** An installed web app keeps a small local copy of its own screens so it opens quickly. That copy must never hold the reader's data or sign-in, and a new release must reach the installed app the next time it opens.
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: How many digits should the sign-in code have? → A: 6, set in the repository's auth settings and applied by the dev deploy automation (answered by the coordinator).
+- Q: Where does the code field show? → A: In the "check your email" state everywhere: browser tab, installed app and native shells (coordinator).
+- Q: How does the installed app pick up a new release? → A: Silently; the next launch loads the new version, with no notice or prompt (coordinator).
+- Q: Should the app show its own "Add to Home Screen" hint on iPhone? → A: No; the quickstart explains installing, with no extra UI (coordinator).
+- Coordinator asked for a quick Kinds mockup of the sign-in "sent" state with the code field (light, dark, e-ink; phone and desktop) before that UI is built.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -126,8 +136,8 @@ After a new version of the web app is deployed, the next time the reader opens t
 
 **Sign-in**
 
-- **FR-009**: The sign-in email MUST carry a one-time code next to the sign-in link, with a line saying the code can be typed into the app instead of tapping the link. The email's wording and template MUST be kept in the repository and applied by the existing dev deploy automation, not set by hand.
-- **FR-010**: After the email is sent, the sign-in block MUST offer a field for the code and a button to sign in with it, while keeping the existing "send again" and "use a different address" actions.
+- **FR-009**: The sign-in email MUST carry a 6-digit one-time code next to the sign-in link, with a line saying the code can be typed into the app instead of tapping the link. The email's wording and template MUST be kept in the repository and applied by the existing dev deploy automation, not set by hand.
+- **FR-010**: After the email is sent, the sign-in block MUST, on every platform (browser tab, installed app, native shells), offer a field for the code and a button to sign in with it, while keeping the existing "send again" and "use a different address" actions.
 - **FR-011**: A valid code MUST sign the reader in within the same window and show the feed; a wrong, expired or used code MUST show a plain-words message and let the reader retry or send a new email. Codes ignore spaces; input that is not a code of the expected length is rejected without a request.
 - **FR-012**: Google sign-in and the emailed link MUST keep working in browser tabs, in the installed app where the platform allows, and in the native shells (spec 028) without change.
 
@@ -135,7 +145,7 @@ After a new version of the web app is deployed, the next time the reader opens t
 
 - **FR-013**: The web app MUST register a background script only in a normal browser or installed web app, never in the native shells.
 - **FR-014**: The background script MUST keep only the app's own screens (its page and built files from the app's own site); it MUST NOT store or answer any request to another site (including the database, sign-in, Google and publishers) or any reader data.
-- **FR-015**: Opening the app online MUST load the newest deployed version on that launch or after at most one reload, without the reader clearing data, reinstalling or signing in again.
+- **FR-015**: Opening the app online MUST load the newest deployed version on that launch or after at most one reload, silently (no notice or prompt), without the reader clearing data, reinstalling or signing in again.
 - **FR-016**: Opening the app offline MUST load the app's own screens from the local copy, so the app's own offline states show instead of the browser's error page.
 - **FR-017**: The site MUST tell browsers never to cache the background script and app description for long, so new releases are picked up.
 
@@ -166,6 +176,6 @@ After a new version of the web app is deployed, the next time the reader opens t
 - The app keeps one site address (dev today, prod later); each environment's description points at its own site, since the description is part of the built site.
 - iPhone's handling of links opened from an installed web app (in-app view or Safari) is decided by iOS; the app hands the address over and accepts either.
 - Google sign-in inside an installed iPhone app depends on iOS; if it doesn't return to the installed app, the email code is the supported path and the quickstart records the finding.
-- The code length is the one set for the project's sign-in emails (8 digits on dev today); the field accepts the configured length.
+- The code is 6 digits (Clarifications); dev used 8 before this feature, and the repository's auth settings now set it.
 - No push notifications, offline reading of stories or newsletters, or app store listing for the web app are part of this feature.
 - Vercel serves the description, icons and background script from the app's build output; no preview deployments are involved (spec 046).
