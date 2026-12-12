@@ -117,6 +117,13 @@ class GmailStore(Storage, Protocol):
     ) -> tuple[Sender, bool]: ...
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None: ...
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]: ...
+    async def note_preview(
+        self, sender_id: str, message_id: str, subject: str, snippet: str, at: datetime
+    ) -> None: ...
+    async def senders_needing_previews(
+        self, owner_id: str, before: datetime, limit: int
+    ) -> list[Sender]: ...
+    async def mark_previews_filled(self, sender_id: str, at: datetime) -> None: ...
     async def list_senders(
         self, owner_id: str | None = None, status: str | None = None
     ) -> list[Sender]: ...
@@ -239,6 +246,51 @@ class GmailStorage(PostgrestStorage):
                 "or": f"(latest_message_at.is.null,latest_message_at.lt.{when})",
             },
             body={"latest_message_id": message_id, "latest_message_at": when},
+            prefer="return=minimal",
+        )
+
+    async def note_preview(
+        self, sender_id: str, message_id: str, subject: str, snippet: str, at: datetime
+    ) -> None:
+        """Save a text-only preview for a waiting sender (spec 052). The database ignores other
+        senders and repeats, and keeps only the sender's 5 newest."""
+        await self._send(
+            "POST",
+            "/rpc/note_newsletter_preview",
+            body={
+                "p_sender_id": sender_id,
+                "p_message_id": message_id,
+                "p_subject": subject,
+                "p_snippet": snippet,
+                "p_received_at": _iso(at),
+            },
+        )
+
+    async def senders_needing_previews(
+        self, owner_id: str, before: datetime, limit: int
+    ) -> list[Sender]:
+        """Waiting senders first seen before `before` whose previews were never filled."""
+        rows = await self._send(
+            "GET",
+            "/newsletter_senders",
+            params={
+                "select": "*",
+                "owner_id": f"eq.{owner_id}",
+                "status": "eq.pending",
+                "previews_filled_at": "is.null",
+                "first_seen_at": f"lt.{_iso(before)}",
+                "order": "first_seen_at.desc",
+                "limit": str(limit),
+            },
+        )
+        return [_sender(row) for row in rows]
+
+    async def mark_previews_filled(self, sender_id: str, at: datetime) -> None:
+        await self._send(
+            "PATCH",
+            "/newsletter_senders",
+            params={"id": f"eq.{sender_id}"},
+            body={"previews_filled_at": _iso(at)},
             prefer="return=minimal",
         )
 

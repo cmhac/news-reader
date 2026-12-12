@@ -66,6 +66,8 @@ class ReaderStats:
     # This run's senders by (address, From name as received); the database matches names
     # loosely (spec 050), so two spellings of one name only cost one more lookup.
     senders: dict[tuple[str, str | None], Sender] = field(default_factory=dict, repr=False)
+    # Senders this run created; their previews are filled from the next run on (spec 052).
+    created: set[str] = field(default_factory=set, repr=False)
 
 
 class SkipLimitReached(Exception):
@@ -202,12 +204,63 @@ async def process_message(
             account.owner_id, address, message.from_name, detection.detected_as
         )
         stats.pending_senders += created
+        if created:
+            stats.created.add(sender.id)
         stats.senders[key] = sender
     if message.message_id:
         await storage.note_latest_message(sender.id, message.message_id, message.received_at)
+    if sender.status == "pending":
+        # A text-only glimpse for the reader's review; deleted on any decision (spec 052).
+        await storage.note_preview(
+            sender.id, message.gmail_id, message.subject, message.snippet, message.received_at
+        )
     if sender.status == "approved":
         await _store_message(message, sender, mail, storage, settings, stats, now, measurer)
     return received
+
+
+PREVIEW_SENDERS_PER_RUN = 10
+PREVIEW_READS_PER_SENDER = 10
+
+
+async def _fill_previews(
+    account: Account,
+    mail: MailSource,
+    storage: GmailStore,
+    settings: GmailSettings,
+    stats: ReaderStats,
+    started: datetime,
+    out_of_time: Callable[[], bool],
+    measurer: Measurer | None,
+) -> None:
+    """Give waiting senders from earlier runs their recent emails' previews, once (spec 052 R3).
+
+    A sender stays unfilled when it runs out of time or Gmail refuses one of its messages, so a
+    later run tries again. Each message goes through the normal path, so mail from another name
+    on the same address files under its own sender (spec 050).
+    """
+    short = account.owner_id[:8]
+    for sender in await storage.senders_needing_previews(
+        account.owner_id, started, PREVIEW_SENDERS_PER_RUN
+    ):
+        if sender.id in stats.created:
+            continue
+        if out_of_time():
+            return
+        query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
+        try:
+            newest = (await mail.list_messages(query))[:PREVIEW_READS_PER_SENDER]
+            for message_id in reversed(newest):
+                await process_message(
+                    account, message_id, mail, storage, settings, stats, started, measurer
+                )
+        except PacingDeadline:
+            return
+        except GmailRequestError as error:
+            _count_refusal(error, settings, stats)
+            log.warning("previews for reader %s left for the next run: %s", short, error)
+            continue
+        await storage.mark_previews_filled(sender.id, started)
 
 
 def _watermark(history_id: str | None) -> datetime | None:
@@ -335,6 +388,10 @@ async def sync_reader(
             raise
 
     await storage.save_position(account.owner_id, new_position, started)
+    if not stats.capped and not out_of_time():
+        await _fill_previews(
+            account, mail, storage, settings, stats, started, out_of_time, measurer
+        )
     if measurer is not None:
         # Letters stored before the reader turned "always load images" on (clarify Q4).
         checked, featured = await catch_up(

@@ -422,3 +422,33 @@ async def test_apply_read_states_calls_the_worker_function() -> None:
     assert await storage(rec).apply_read_states(OWNER, ["a", "b"], ["c"]) == (2, 1, 3)
     assert rec.last_json() == {"p_owner": OWNER, "p_read": ["a", "b"], "p_unread": ["c"]}
     assert await storage(Recorder()).apply_read_states(OWNER, [], []) == (0, 0, 0)
+
+
+async def test_previews_go_through_the_database_function() -> None:
+    """Spec 052: the database keeps only waiting senders' 5 newest; the worker just sends one."""
+    rec = Recorder()
+    await storage(rec).note_preview("s1", "g1", "Subject", "First line", NOW)
+    call = rec.requests[-1]
+    assert call.method == "POST" and call.url.path == "/rest/v1/rpc/note_newsletter_preview"
+    assert rec.last_json() == {
+        "p_sender_id": "s1",
+        "p_message_id": "g1",
+        "p_subject": "Subject",
+        "p_snippet": "First line",
+        "p_received_at": NOW.isoformat(),
+    }
+
+
+async def test_senders_needing_previews_and_marking_them_filled() -> None:
+    rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=[SENDER_ROW])})
+    s = storage(rec)
+    [sender] = await s.senders_needing_previews(OWNER, NOW, 10)
+    assert sender.id == "s1"
+    params = rec.requests[-1].url.params
+    assert params["status"] == "eq.pending" and params["previews_filled_at"] == "is.null"
+    assert params["first_seen_at"] == f"lt.{NOW.isoformat()}" and params["limit"] == "10"
+    assert params["owner_id"] == f"eq.{OWNER}"
+    await s.mark_previews_filled("s1", NOW)
+    patch = rec.requests[-1]
+    assert patch.method == "PATCH" and patch.url.params["id"] == "eq.s1"
+    assert rec.last_json() == {"previews_filled_at": NOW.isoformat()}

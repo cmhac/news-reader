@@ -47,6 +47,7 @@ item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-featured-image"?: NewsletterFeaturedImage
 "newsletter-image"?: NewsletterImage
+"newsletter-preview"?: NewsletterPreview
 "newsletter-sender"?: NewsletterSender
 "outlet-request"?: OutletRequest
 "pending-post"?: PendingPost
@@ -411,6 +412,25 @@ width?: (number | null)
  */
 height?: (number | null)
 }
+/**
+ * A text-only preview of one recent email from a newsletter sender the reader has not decided on yet (spec 052): subject, Gmail's short snippet and received time. At most 5 per sender; deleted when the sender is approved or rejected, or deleted.
+ */
+export interface NewsletterPreview {
+id?: string
+owner_id: string
+sender_id: string
+/**
+ * The provider's message id (Gmail's id, not the Message-ID header).
+ */
+message_id: string
+subject?: string
+/**
+ * A short plain-text excerpt of the message, as the provider gives it.
+ */
+snippet?: string
+received_at: string
+created_at?: string
+}
 export interface NewsletterSender {
 id?: string
 owner_id: string
@@ -433,6 +453,10 @@ name_key?: string
  * When the provider received that message (spec 035).
  */
 latest_message_at?: (string | null)
+/**
+ * When the worker last filled this waiting sender's previews from the lookback window; cleared when it returns to waiting (spec 052).
+ */
+previews_filled_at?: (string | null)
 }
 /**
  * A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.

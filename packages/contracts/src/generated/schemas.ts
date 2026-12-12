@@ -1424,11 +1424,70 @@ export const schemas = {
       }
     }
   },
+  "newsletter-preview": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/newsletter-preview.schema.json",
+    "title": "NewsletterPreview",
+    "x-version": "1.0.0",
+    "description": "A text-only preview of one recent email from a newsletter sender the reader has not decided on yet (spec 052): subject, Gmail's short snippet and received time. At most 5 per sender; deleted when the sender is approved or rejected, or deleted.",
+    "x-db": {
+      "table": "newsletter_previews"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "sender_id",
+      "message_id",
+      "received_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "sender_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "message_id": {
+        "description": "The provider's message id (Gmail's id, not the Message-ID header).",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "subject": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "snippet": {
+        "description": "A short plain-text excerpt of the message, as the provider gives it.",
+        "type": "string",
+        "maxLength": 200
+      },
+      "received_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "newsletter-sender": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-sender.schema.json",
     "title": "NewsletterSender",
-    "x-version": "1.3.0",
+    "x-version": "1.4.0",
     "x-db": {
       "table": "newsletter_senders"
     },
@@ -1503,6 +1562,15 @@ export const schemas = {
       },
       "latest_message_at": {
         "description": "When the provider received that message (spec 035).",
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "previews_filled_at": {
+        "description": "When the worker last filled this waiting sender's previews from the lookback window; cleared when it returns to waiting (spec 052).",
         "type": [
           "string",
           "null"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_text
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.header import decode_header, make_header
@@ -38,6 +39,8 @@ class ParsedMessage:
     html: str | None = field(repr=False)
     attachments: list[Attachment] = field(default_factory=list, repr=False)
     message_id: str | None = None
+    # Gmail's short plain-text excerpt, unescaped, one line, at most 200 characters (spec 052).
+    snippet: str = ""
 
 
 MAX_MESSAGE_ID = 998  # RFC 5322 line limit
@@ -47,6 +50,15 @@ def _message_id(headers: dict[str, list[str]]) -> str | None:
     """The Message-ID header without angle brackets (spec 035), or None if missing or unusable."""
     value = (headers.get("message-id") or [""])[0].strip().strip("<>").strip()
     return value if 0 < len(value) <= MAX_MESSAGE_ID else None
+
+
+MAX_SNIPPET = 200
+
+
+def _snippet(raw: dict[str, Any]) -> str:
+    """Gmail's `snippet` as plain text: entities decoded, whitespace collapsed, cut to 200."""
+    value = html_text.unescape(str(raw.get("snippet") or ""))
+    return " ".join(value.split())[:MAX_SNIPPET]
 
 
 def _decode_header(value: str) -> str:
@@ -135,6 +147,7 @@ def parse_message(raw: dict[str, Any]) -> ParsedMessage:
             html=html,
             attachments=attachments,
             message_id=_message_id(headers),
+            snippet=_snippet(raw),
         )
     except MessageParseError:
         raise
