@@ -18,7 +18,7 @@ It changes the newsletter senders page under Sources, built in 025-newsletter-sc
 
 ## Status
 
-Approved Dec 12, 2026; being built
+Built Dec 12, 2026 (pull request 97); waiting for review and merge.
 
 ## Links
 
