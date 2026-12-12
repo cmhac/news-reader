@@ -23,6 +23,7 @@ Approved Dec 12, 2026; being built.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research](research.md)
 - [Mockups](design/README.md)
 - [GitHub issue 109](https://github.com/cmhac/news-reader/issues/109)
 - [Client feed](../023-client-feed/)
