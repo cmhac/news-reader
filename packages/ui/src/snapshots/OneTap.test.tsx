@@ -33,12 +33,12 @@ describe('sample screen built only from the design system', () => {
     expect(screen.getByRole('heading', { name: 'Feed' })).toBeInTheDocument();
   });
 
-  it('opens a newsletter in the frame in one tap, with the images button', () => {
+  it('opens a newsletter in the frame in one tap, with the images banner (spec 047)', () => {
     render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
     expect(screen.getByText('Platformer', { selector: '.nr-frame__sender' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Images hidden' }));
-    expect(screen.getByRole('button', { name: 'Load images' })).toBeInTheDocument();
+    const banner = screen.getByRole('region', { name: 'Remote images hidden' });
+    expect(banner).toContainElement(screen.getByRole('button', { name: 'Load images' }));
     expect(screen.getByRole('button', { name: 'Back to feed' })).toBeInTheDocument();
   });
 

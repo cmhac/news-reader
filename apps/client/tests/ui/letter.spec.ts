@@ -2,9 +2,23 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-/** Spec 039: the image choices sit in the menu behind the images button. */
+const BANNER = { name: 'Remote images hidden' } as const;
+
+/**
+ * Spec 047: while images are hidden the choices sit in the banner under the bar (phones: "Always");
+ * once images show, in the menu behind the images button (spec 039).
+ */
 const chooseImages = async (page: Page, name: string | RegExp) => {
+  const banner = page.getByRole('region', BANNER);
   const button = page.getByRole('button', { name: /^Images/ });
+  await expect(banner.or(button)).toBeVisible();
+  if (await banner.isVisible()) {
+    const alias =
+      name === 'Always for this sender' ? /^Always( for this sender$| load images)/ : name;
+    await banner.getByRole('button', { name: alias, exact: typeof alias === 'string' }).click();
+    await expect(banner).toHaveCount(0);
+    return;
+  }
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await page.getByRole('group', { name: 'Images' }).getByRole('button', { name }).click();
   await expect(page.getByRole('group', { name: 'Images' })).toHaveCount(0);
@@ -25,7 +39,8 @@ test('a newsletter opens in the frame with no remote requests and links in a new
     'target',
     '_blank',
   );
-  await expect(page.getByRole('button', { name: 'Images hidden' })).toBeVisible();
+  await expect(page.getByRole('region', BANNER)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Images/ })).toHaveCount(0);
   expect(remote).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -96,6 +111,7 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   await page.goto('/feed/letter/demo-letter-1');
   const frame = page.frameLocator('iframe[title^="Newsletter:"]');
   await expect(frame.getByText('Remote image hidden: Sample newsletter picture')).toBeVisible();
+  await expect(page.getByRole('region', BANNER)).toBeVisible();
   expect(requests.filter((u) => u.includes('newsletter-hero.svg'))).toEqual([]);
   await chooseImages(page, 'Load images');
   await expect(
@@ -114,7 +130,8 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   await expect(page.getByRole('button', { name: /^Images always load from / })).toBeVisible();
   expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
   await chooseImages(page, /^Stop loading images from /);
-  await expect(page.getByRole('button', { name: 'Images hidden' })).toBeVisible();
+  // Spec 047: Stop brings the banner back.
+  await expect(page.getByRole('region', BANNER)).toBeVisible();
   expect(rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: false });
 });
 
@@ -159,14 +176,12 @@ for (const width of [390, 1280]) {
       await expect(subject).toBeVisible();
       const letter = page.getByRole('region', { name: /^Newsletter from/ });
       await expect(letter.locator('.nr-frame__bar')).toHaveCount(1);
-      for (const name of [
-        phone ? 'Back to feed' : 'Feed',
-        'Images hidden',
-        'Mark unread',
-        'Share',
-      ]) {
+      for (const name of [phone ? 'Back to feed' : 'Feed', 'Mark unread', 'Share']) {
         await expect(letter.getByRole('button', { name })).toBeVisible();
       }
+      // Spec 047: images hidden -> the banner under the bar, no images button in it.
+      await expect(letter.getByRole('region', BANNER)).toBeVisible();
+      await expect(letter.locator('.nr-frame__bar .nr-images')).toHaveCount(0);
       for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
         await expect(letter.getByRole('button', { name })).toHaveCount(0);
       }
@@ -251,7 +266,7 @@ for (const [width, height] of [
   });
 }
 
-test('desktop keeps its header and 20 px margins, with the images button in the toolbar', async ({
+test('desktop keeps its header and 20 px margins, with the full banner under the toolbar', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -265,8 +280,66 @@ test('desktop keeps its header and 20 px margins, with the images button in the 
   const names = await toolbar
     .getByRole('button')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim()));
-  expect(names).toEqual(['Feed', 'Images hidden', 'Mark unread', 'Share']);
+  expect(names).toEqual(['Feed', 'Mark unread', 'Share']);
+  const banner = page.getByRole('region', BANNER);
+  await expect(banner).toContainText('Remote images and trackers are hidden until you load them.');
+  await expect(banner.getByRole('button', { name: 'Load images', exact: true })).toBeVisible();
+  await expect(banner.getByRole('button', { name: 'Always for this sender' })).toBeVisible();
+  // The banner sits between the toolbar and the newsletter.
+  const barBottom = (await toolbar.boundingBox())!;
+  const bannerBox = (await banner.boundingBox())!;
+  expect(Math.abs(bannerBox.y - (barBottom.y + barBottom.height))).toBeLessThanOrEqual(1);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+// Spec 047 (FR-006, FR-007, SC-002): on phones the banner is one compact row (at most 56 px plus
+// its line) with 44 px targets; at 320 px its buttons wrap together and nothing is cut off.
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const) {
+  for (const mode of ['light', 'eink'] as const) {
+    test(`phone ${width} px ${mode}: the images banner stays compact`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await stubSupabase(page, { session: true });
+      await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
+      const banner = page.getByRole('region', BANNER);
+      await expect(banner).toContainText('Images hidden.');
+      const bar = (await page.locator('.nr-frame__bar').boundingBox())!;
+      expect(bar.height).toBeLessThanOrEqual(mode === 'eink' ? 50 : 49);
+      const box = (await banner.boundingBox())!;
+      if (width >= 390) expect(box.height).toBeLessThanOrEqual(mode === 'eink' ? 58 : 57);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      const frame = (await page.locator('iframe[title^="Newsletter:"]').boundingBox())!;
+      expect(frame.y).toBeLessThanOrEqual(box.y + box.height + 1);
+      const always = banner.getByRole('button', { name: /^Always load images from / });
+      await expect(always).toHaveText('Always');
+      for (const b of await banner.getByRole('button').all()) {
+        const r = await b.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const before = getComputedStyle(el, '::before');
+          return {
+            w: rect.width,
+            h: rect.height - 2 * parseFloat(before.top || '0'),
+            right: rect.right,
+          };
+        });
+        expect(r.w).toBeGreaterThanOrEqual(44);
+        expect(r.h).toBeGreaterThanOrEqual(44);
+        expect(r.right).toBeLessThanOrEqual(width);
+      }
+      // The two buttons share one row, whichever row that is.
+      const [load, alw] = await Promise.all([
+        banner.getByRole('button', { name: 'Load images', exact: true }).boundingBox(),
+        always.boundingBox(),
+      ]);
+      expect(Math.abs(load!.y - alw!.y)).toBeLessThanOrEqual(1);
+      const overflow = await banner.evaluate((el) => el.scrollWidth > el.clientWidth);
+      expect(overflow).toBe(false);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+}
 
 for (const width of [390, 1440]) {
   test(`the images menu opens by click and keyboard and closes on Escape at ${width} px`, async ({
@@ -275,11 +348,11 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await stubSupabase(page, { session: true });
     await page.goto('/feed/letter/demo-letter-1');
-    const button = page.getByRole('button', { name: 'Images hidden' });
+    await chooseImages(page, 'Load images');
+    const button = page.getByRole('button', { name: 'Images loaded for this newsletter' });
     await button.click();
     const menu = page.getByRole('group', { name: 'Images' });
-    await expect(menu).toContainText('Remote images and trackers are hidden until you load them.');
-    await expect(menu.getByRole('button', { name: 'Load images' })).toBeVisible();
+    await expect(menu).toContainText('Images loaded for this newsletter.');
     await expect(menu.getByRole('button', { name: 'Always for this sender' })).toBeVisible();
     const box = (await menu.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -310,18 +383,28 @@ test('resizing across the wide breakpoint keeps the images choice', async ({ pag
   ).toBeVisible();
 });
 
-// Spec 039 US3: the dot and menu follow the mode; e-ink is black and white with 2 px lines.
-for (const [mode, ground, dot] of [
+// Spec 047 US3 (and spec 039): the banner and the menu follow the mode in ink, no accent; e-ink is
+// black and white with 2 px lines. Once images show, the button has no dot.
+for (const [mode, ground, ink] of [
   ['light', 'rgb(241, 242, 238)', 'rgb(20, 24, 21)'],
   ['dark', 'rgb(0, 0, 0)', 'rgb(242, 242, 239)'],
   ['eink', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
 ] as const) {
-  test(`the images button and menu in ${mode}`, async ({ page }) => {
+  test(`the images banner, button and menu in ${mode}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stubSupabase(page, { session: true });
     await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
-    await expect(page.locator('.nr-images__dot')).toHaveCSS('background-color', dot);
-    await page.getByRole('button', { name: 'Images hidden' }).click();
+    const banner = page.getByRole('region', BANNER);
+    await expect(banner).toHaveCSS('background-color', ground);
+    await expect(banner.locator('.nr-images-banner__text')).toHaveCSS('color', ink);
+    await expect(banner.getByRole('button', { name: 'Load images', exact: true })).toHaveCSS(
+      'border-top-color',
+      ink,
+    );
+    if (mode === 'eink') await expect(banner).toHaveCSS('border-bottom-width', '2px');
+    await chooseImages(page, 'Load images');
+    await expect(page.locator('.nr-images__dot')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Images loaded for this newsletter' }).click();
     const menu = page.getByRole('group', { name: 'Images' });
     await expect(menu).toHaveCSS('background-color', ground);
     if (mode === 'eink') await expect(menu).toHaveCSS('border-top-width', '2px');
