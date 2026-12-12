@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-/** The first page (30) plus the two unread newsletters pinned from older pages (spec 043). */
-const FIRST_LOAD = 32;
+/** The first page (30); the 3 pinned newsletters (each sender's 2 newest, spec 061) are on it. */
+const FIRST_LOAD = 30;
 /** Items under the pinned group, newest first. */
 const dated = (page: Page) =>
   page.locator('.nr-feed__scroll article:not([aria-labelledby="nr-pinned-heading"] article)');

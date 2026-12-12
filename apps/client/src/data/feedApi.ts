@@ -1,9 +1,12 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { newestPerSender } from '../feed/order';
 
 export const PAGE_SIZE = 30;
 /** At most this many unread newsletters are pinned above the feed (spec 043 research R2). */
 export const PINNED_LIMIT = 200;
+/** How many newsletters are ranked to find each sender's newest 2 (spec 061). */
+export const RANK_LIMIT = 5000;
 
 /** Which part of the feed is shown, kept in the URL as ?source= or ?sender=. */
 export type Filter =
@@ -229,23 +232,36 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     pinned: (filter) =>
       run(async () => {
         if (filter.kind === 'source') return [];
-        const only: Record<string, string | boolean> = {
+        const letters: Record<string, string | boolean> = {
           source_kind: 'newsletter',
-          is_read: false,
           item_hidden: false,
         };
-        if (filter.kind === 'sender') only.sender_id = filter.id;
+        if (filter.kind === 'sender') letters.sender_id = filter.id;
         const rows = check(
           await client
             .from('feed_items')
             .select('*')
-            .match(only)
+            .match({ ...letters, is_read: false })
             .order('feed_time', { ascending: false })
             .order('id', { ascending: false })
             .limit(PINNED_LIMIT),
         ) as FeedEntry[];
+        // Only a sender's 2 newest newsletters, read or not, are pinned (spec 061).
+        const ranked = check(
+          await client
+            .from('feed_items')
+            .select('id, sender_id, feed_time')
+            .match(letters)
+            .order('feed_time', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(RANK_LIMIT),
+        ) as Pick<FeedEntry, 'id' | 'sender_id' | 'feed_time'>[];
+        const top = newestPerSender(ranked);
         // Pinned letters show their featured pictures too (spec 044), stored ones signed.
-        return signPictures(client, rows);
+        return signPictures(
+          client,
+          rows.filter((row) => top.has(row.id)),
+        );
       }),
     setHidden: (id, hidden) =>
       run(async () => {

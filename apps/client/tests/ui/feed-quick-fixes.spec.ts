@@ -47,8 +47,8 @@ test.describe('color scheme follows the display mode (#62)', () => {
   test('the feed list scrolls with its scroll bar intact', async ({ page }) => {
     await stubSupabase(page, { session: true, theme: 'dark' });
     await page.goto('/feed');
-    // 30 on the first page plus two pinned unread newsletters from older pages (spec 043).
-    await expect(page.getByRole('article')).toHaveCount(32);
+    // 30 on the first page; the pinned newsletters are all on it (spec 043, spec 061).
+    await expect(page.getByRole('article')).toHaveCount(30);
     const list = page.locator('.nr-feed__scroll');
     const style = await list.evaluate((el) => {
       const s = getComputedStyle(el);

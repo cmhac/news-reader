@@ -21,13 +21,18 @@ test('unread newsletters sit on top under their heading and stay put for the vis
 }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toContainText('6');
-  await expect(pinned(page)).toHaveCount(6);
+  await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toContainText('3');
+  await expect(pinned(page)).toHaveCount(3);
   for (const item of await pinned(page).all()) {
     await expect(item).toHaveAttribute('data-kind', 'newsletter');
     await expect(item).toHaveAttribute('data-read', 'false');
   }
   await expect(page.locator('.nr-feed__day').first()).toBeVisible();
+  // Older unread newsletters of a sender stay in the dated list, unread (spec 061).
+  await expect(dated(page).filter({ hasText: 'Sample newsletter issue 5' })).toHaveAttribute(
+    'data-read',
+    'false',
+  );
   await noViolations(page);
   // Open the second pinned newsletter and come back: drawn read, same place.
   const second = pinned(page).nth(1);
@@ -39,7 +44,7 @@ test('unread newsletters sit on top under their heading and stay put for the vis
   await page.goto('/sources');
   await page.goto('/feed');
   // A fresh visit regroups: the read newsletter moved to its date.
-  await expect(pinned(page)).toHaveCount(5);
+  await expect(pinned(page)).toHaveCount(2);
   await expect(pinned(page).filter({ hasText: title })).toHaveCount(0);
 });
 
@@ -47,13 +52,13 @@ test('a read pinned newsletter keeps its place while the reader stays', async ({
   test.skip(info.project.name === 'phone', 'On phones the letter covers the list.');
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(pinned(page)).toHaveCount(6);
+  await expect(pinned(page)).toHaveCount(3);
   const second = pinned(page).nth(1);
   const box = await second.boundingBox();
   await second.locator('.nr-feed-item__open').click();
   await expect(second).toHaveAttribute('data-read', 'true');
   expect(await second.boundingBox()).toEqual(box);
-  await expect(pinned(page)).toHaveCount(6);
+  await expect(pinned(page)).toHaveCount(3);
 });
 
 test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after reload', async ({

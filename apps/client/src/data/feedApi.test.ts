@@ -195,29 +195,55 @@ describe('supabaseFeedApi', () => {
   });
 
   it('reads the pinned unread newsletters of the whole feed or one sender, none for an outlet', async () => {
-    const { client, calls } = fakeClient([{ data: [entry('p1')] }, { data: [] }]);
+    const rank = [{ id: 'p1', sender_id: 'n1', feed_time: 'T' }];
+    const { client, calls } = fakeClient([
+      { data: [entry('p1')] },
+      { data: rank },
+      { data: [] },
+      { data: rank },
+    ]);
     const api = supabaseFeedApi(client);
     expect(await api.pinned({ kind: 'all' })).toEqual([entry('p1')]);
     expect(calls).toContainEqual([
       'match',
-      { source_kind: 'newsletter', is_read: false, item_hidden: false },
+      { source_kind: 'newsletter', item_hidden: false, is_read: false },
     ]);
     expect(calls).toContainEqual(['limit', PINNED_LIMIT]);
     expect(calls).toContainEqual(['order', 'feed_time', { ascending: false }]);
     await api.pinned({ kind: 'sender', id: 'n1' });
     expect(calls).toContainEqual([
       'match',
-      { source_kind: 'newsletter', is_read: false, item_hidden: false, sender_id: 'n1' },
+      { source_kind: 'newsletter', item_hidden: false, sender_id: 'n1', is_read: false },
     ]);
     const before = calls.length;
     expect(await api.pinned({ kind: 'source', id: 's1' })).toEqual([]);
     expect(calls).toHaveLength(before);
   });
 
+  it("pins only a sender's 2 newest newsletters, counting read ones (spec 061)", async () => {
+    const t = (n: number) => `2026-12-10T0${n}:00:00Z`;
+    const { client, calls } = fakeClient([
+      { data: [entry('u2'), entry('u3'), entry('u4')] },
+      {
+        data: [
+          { id: 'r1', sender_id: 'n1', feed_time: t(9) },
+          { id: 'u2', sender_id: 'n1', feed_time: t(8) },
+          { id: 'u3', sender_id: 'n1', feed_time: t(7) },
+          { id: 'u4', sender_id: 'n2', feed_time: t(6) },
+        ],
+      },
+    ]);
+    const ids = (await supabaseFeedApi(client).pinned({ kind: 'all' })).map((e) => e.id);
+    expect(ids).toEqual(['u2', 'u4']);
+    expect(calls).toContainEqual(['select', 'id, sender_id, feed_time']);
+    expect(calls).toContainEqual(['match', { source_kind: 'newsletter', item_hidden: false }]);
+  });
+
   it('signs the stored featured pictures of pinned letters too', async () => {
     const stored = { url: null, storage_path: 'me/p/1', width: 600, height: 300 };
     const { client, calls } = fakeClient([
       { data: [{ ...entry('p1'), featured_images: [stored] }] },
+      { data: [{ id: 'p1', sender_id: 'n1', feed_time: 'T' }] },
       { data: [{ path: 'me/p/1', signedUrl: 'https://s.test/p1', error: null }] },
     ]);
     const [pinned] = await supabaseFeedApi(client).pinned({ kind: 'all' });
