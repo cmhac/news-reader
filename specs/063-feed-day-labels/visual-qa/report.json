@@ -1,0 +1,14 @@
+{
+  "hash": "44b48fc5be22fffd34789f765e425f44a094fa0bba6d27e99461a210f71f134f",
+  "commit": "92076dc08dd802130617aaba1647847904e9f896",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed in light, dark and e-ink at 390 and 1280 px (Playwright screenshots of /feed with the sample data). Today's cards show a clock time (7:33p); earlier cards, including the pinned unread newsletters that have no day heading, show Yesterday. No overflow, clipping or contrast problems; the label sits in the same place and style as the old time text.",
+    "pnpm gate snug: 0 errors; the warnings printed are existing ones on the sample screen and sign-in page, not from this change. axe is clean (feed-day-labels.spec.ts, feed.spec.ts).",
+    "Could not verify: labels at 2 to 6 days and short dates in the running app, because the sample feed spans only about 27 hours; those are covered by unit tests in model.test.ts."
+  ]
+}

@@ -39,6 +39,6 @@ No foundational work: the change stays in `apps/client/src/feed/model.ts` (resea
 
 ## Phase 4: Polish & Cross-Cutting
 
-- [ ] T006 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; coverage floors and 100% changed-line coverage hold
-- [ ] T007 Run the `visual-qa` skill on the feed in light, dark and e-ink; `pnpm gate snug`; write `specs/063-feed-day-labels/visual-qa/report.json` with `pnpm gate qa-report --write`
-- [ ] T008 Run `/speckit-converge` and implement every convergence task, then bookkeeping, recording (`pnpm record:ui`) and one push
+- [x] T006 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; coverage floors and 100% changed-line coverage hold
+- [x] T007 Run the `visual-qa` skill on the feed in light, dark and e-ink; `pnpm gate snug`; write `specs/063-feed-day-labels/visual-qa/report.json` with `pnpm gate qa-report --write`
+- [x] T008 Run `/speckit-converge` and implement every convergence task, then bookkeeping, recording (`pnpm record:ui`) and one push

@@ -18,7 +18,7 @@ This is a small change to the feed screen of the client app, in the way a card's
 
 ## Status
 
-Draft, waiting for approval
+In progress, pull request open
 
 ## Links
 
