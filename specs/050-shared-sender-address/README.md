@@ -10,7 +10,7 @@ The New York Times sends its own newsletters, Wirecutter and NYT Cooking all fro
 
 ## What changes
 
-The app now tells newsletters apart by the email address and the sender name in the From line together. The first email from an address works as before. If a later email from the same address carries a different name, the app files it as a new newsletter that waits for the reader to approve or reject it on the senders page. Each newsletter keeps its own stored emails, its own "Open in Gmail" link and its own image setting. Names are compared loosely (spacing and capitals don't matter), and an email with no name counts as its own newsletter. The screens look the same; a shared address simply shows up as several rows.
+The app now tells newsletters apart by the email address and the sender name in the From line together. The first email from an address works as before. If a later email from the same address carries a different name, the app files it as a new newsletter that waits for the reader to approve or reject it on the senders page. Each newsletter keeps its own stored emails, its own "Open in Gmail" link and its own image setting. Names are compared loosely (spacing and capitals don't matter), and an email with no name counts as its own newsletter. The screens look the same; a shared address simply shows up as several rows. Emails already stored under the wrong name are not moved automatically; the guide in this folder explains how to reset an affected address by hand.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This is a change to the Gmail worker, the background job that reads a reader's G
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 12 2026, being built.
 
 ## Links
 

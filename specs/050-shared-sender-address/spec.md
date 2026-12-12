@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Approved by the coordinator, Dec 12, 2026 (under Chris's delegation)
 
 **UI impact**: none
 
@@ -24,6 +24,16 @@ Chris filed [#89](https://github.com/cmhac/news-reader/issues/89) after trying t
 The app keeps one newsletter sender per reader and email address. The Gmail worker looks a sender up by address alone and records the sender name only the first time it sees the address. So every email from `nytdirect@nytimes.com` appears in the feed as "NYT Cooking", the name that happened to arrive first, and all three newsletters share a single approve or reject decision. A reader who wants Wirecutter but not NYT Cooking cannot say so.
 
 Chris's fix: keep using the sender name from the first email, as today. When an email arrives from a known address with a **different sender name**, treat it as a new newsletter that needs its own approval on the senders page.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the coordinator (Chris delegated Spec Kit decisions for this fix).
+
+- Q: What happens to emails already filed under a first-seen name (stored emails do not record their From name)? → A: They stay where they are; no repair code. The quickstart tells Chris how to fix an affected address by hand: delete that sender in the database (its stored emails go with it), let new mail create one waiting sender per name, and approve each, which brings back its recent mail through the existing approval import (option A).
+- Q: How strictly are sender names compared? → A: Ignoring letter case, trimming and collapsing spaces; the first-seen spelling is kept for display (option A).
+- Q: Where does an email with no sender name go when its address already has named newsletters? → A: Its own newsletter for that address (shown by address), waiting for review (option A).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,7 +108,7 @@ Things the app keeps per sender (the "always load images" setting, the "Open in 
 - **FR-008**: Rejecting a sender MUST delete only that sender's stored mail.
 - **FR-009**: A new name from an address that already has an approved or rejected sender MUST NOT inherit that decision; it waits for review.
 - **FR-010**: The data contract MUST describe the new sender identity (contract version raised, generated types regenerated, fixtures added), and the database change MUST ship with database tests, as the contract rules require.
-- **FR-011**: Existing senders MUST keep their identity, name, decision and stored mail through the change; no reader has to review an existing sender again because of it.
+- **FR-011**: Existing senders MUST keep their identity, name, decision and stored mail through the change; no reader has to review an existing sender again because of it. Emails already filed under a first-seen name are not moved; the feature's quickstart MUST describe the manual fix (delete the sender, review the new per-name senders, let approval import recent mail again).
 - **FR-012**: Every rule above MUST be covered by tests that run against saved messages, never live mail.
 
 ### Key Entities
@@ -119,5 +129,5 @@ Things the app keeps per sender (the "always load images" setting, the "Open in 
 
 - Matching on the exact (normalised) name is what Chris asked for; no fuzzy matching or grouping of similar names.
 - The senders page, feed and Sources list already show each sender by its name and work per sender, so no screen changes are needed. Two senders on one address appear as two rows, told apart by name.
-- Items do not record the From name they arrived with, so emails already stored under the first-seen name stay where they are unless clarify decides otherwise.
+- Items do not record the From name they arrived with, so emails already stored under the first-seen name stay where they are (clarification Q1); Chris fixes affected addresses by hand, consistent with his Dec 9 rule against backward-compatibility data code.
 - The Gmail worker is the only writer of senders; the senders page only changes a sender's status and settings.
