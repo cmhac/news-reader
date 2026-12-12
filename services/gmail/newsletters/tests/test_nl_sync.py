@@ -843,3 +843,26 @@ async def test_newest_message_and_image_setting_stay_per_newsletter() -> None:
     assert store.latest[cook.id] == ("c1@nyt", from_ms(ms(2)))
     assert store.senders[(OWNER, NYT, "nyt cooking")].always_load_remote_images is False
     assert store.senders[(OWNER, NYT, "wirecutter")].always_load_remote_images is True
+
+
+# --- spec 060: older letters get a fresh preview --------------------------------------------
+
+
+async def test_run_redoes_previews_of_older_letters() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.old_body(
+        "old-1",
+        "<p>Housing costs rose again this month in every large city we track.</p>",
+        "Housing",
+    )
+    stats = await run(store, mail)
+    assert stats.previews_redone == 1
+    assert (store.descriptions["old-1"] or "").startswith("Housing costs rose")
+    assert (await run(store, mail)).previews_redone == 0
+
+
+async def test_no_preview_redo_when_out_of_time() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.old_body("old-1", "<p>Housing costs rose again this month in every city.</p>")
+    stats = await run(store, mail, out_of_time=True)
+    assert stats.previews_redone == 0 and store.preview_versions["old-1"] is None

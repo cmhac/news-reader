@@ -195,7 +195,7 @@ async def test_rate_limit_stop_logs_google_detail_and_keeps_counts(
     messages = [r.getMessage() for r in caplog.records]
     assert (
         "reader 11111111: google_unavailable seen=3 stored=3 pending=0 skipped=0 skipped_errors=0"
-        " featured=0/0 units=0 waited=0s" in messages
+        " featured=0/0 previews=0 units=0 waited=0s" in messages
     )
     assert (
         "reader 11111111 stopped: gmail message 403 userRateLimitExceeded: Quota exceeded"

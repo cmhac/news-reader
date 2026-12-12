@@ -19,7 +19,8 @@ def msg(**kwargs: object):  # type: ignore[no-untyped-def]
 
 
 def test_item_fields_and_conversion() -> None:
-    m = msg(subject="Hello", text="Body text here", html="<p>Body text here</p>")
+    body = "Body text here, long enough to be a real first paragraph."
+    m = msg(subject="Hello", text=body, html=f"<p>{body}</p>")
     raw = build_raw(m, body_html(m, 1000))
     item = to_item(
         raw,
@@ -33,7 +34,7 @@ def test_item_fields_and_conversion() -> None:
     assert root.platform == "newsletter"
     assert root.external_id == "abc123"
     assert root.title == "Hello"
-    assert root.description == "Body text here"
+    assert root.description == "Body text here, long enough to be a real first paragraph."
     assert str(root.url) == gmail_link("abc123") == "https://mail.google.com/mail/u/0/#all/abc123"
 
 
@@ -44,12 +45,16 @@ def test_empty_subject_and_long_subject() -> None:
     assert len(build_raw(m, "<p>x</p>").root.title) == 3000
 
 
-def test_description_from_text_or_html_and_cap() -> None:
-    assert plain_description(msg(text="a  b\n\nc")) == "a b c"
-    assert plain_description(msg(text=None, html="<p>From <b>html</b></p>")) == "From html"
-    assert plain_description(msg(text=None)) is None
-    long = plain_description(msg(text="word " * 200))
-    assert long is not None and len(long) == 300 and long.endswith("…")
+def test_description_uses_the_preview_rules() -> None:
+    text = "View this post on the web at https://example.com/p\n\nThe first real paragraph of it."
+    html = (
+        '<div style="display:none">The teaser the editors wrote</div>'
+        "<p>The first real paragraph of the plain email body.</p>"
+    )
+    assert plain_description(msg(text=text, html=html)) == "The teaser the editors wrote"
+    assert plain_description(msg(text="  a  b\n\nc  ")) is None
+    long = plain_description(msg(text=None, html=f"<p>{'word ' * 200}</p>"))
+    assert long is not None and len(long) <= 200 and long.endswith("word…")
     assert build_raw(msg(text=None), "<p>x</p>").root.description is None
 
 
