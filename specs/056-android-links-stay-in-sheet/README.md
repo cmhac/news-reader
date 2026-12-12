@@ -10,7 +10,7 @@ The app opens news on Android in a Chrome Custom Tab, a browser panel shown on t
 
 ## What changes
 
-The Android side of the browser add-on is adjusted so it keeps its connection to Chrome alive and starts a fresh one when needed. Every story then opens with that connection, so it stays in the panel, and so do links you tap inside the story. Nothing you can see changes: the panel keeps its colors, close button and share button. iPhone, desktop and web are unchanged.
+A small patch to the Android side of the browser add-on, applied automatically when dependencies are installed, makes it keep its connection to Chrome alive and start a fresh one when needed. Every story then opens with that connection, so it stays in the panel, and so do links you tap inside the story. Nothing you can see changes: the panel keeps its colors, close button and share button. iPhone, desktop and web are unchanged.
 
 ## Where it fits
 
@@ -18,10 +18,11 @@ It refines how stories open on phones, which was set up in [033-system-browser-a
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 12 2026, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research](research.md), [device check](quickstart.md)
 - [033-system-browser-articles](../033-system-browser-articles/)
 - [GitHub issue 105](https://github.com/cmhac/news-reader/issues/105)
