@@ -10,7 +10,7 @@ Until now the app took the first 300 characters of an email's plain-text version
 
 ## What changes
 
-When a newsletter arrives from Gmail, the background job that stores it now picks the preview more carefully. First it looks for the email's hidden preview line, the short teaser that newsletter editors write for inbox apps and hide at the top of the email. If there isn't one, it uses the first real paragraph of the email, skipping link lists, sponsor notes and similar. As a last resort it uses Gmail's own short excerpt. Invisible padding characters and web addresses are removed, and the text is kept to about 200 characters. A one-off clean-up recomputes the preview for newsletters already stored, from the copy of each email the app already keeps. Nothing is sent to any outside service, and the screens themselves don't change.
+When a newsletter arrives from Gmail, the background job that stores it now picks the preview more carefully. First it looks for the email's hidden preview line, the short teaser that newsletter editors write for inbox apps and hide at the top of the email. If there isn't one, it uses the first real paragraph of the email, skipping link lists, sponsor notes and similar. As a last resort it uses Gmail's own short excerpt. Invisible padding characters and web addresses are removed, and the text is kept to about 200 characters. The same job also cleans up newsletters already stored, a batch at a time, from the copy of each email the app already keeps. It notes which version of the rules each one has, so a later improvement re-runs by itself. Nothing is sent to any outside service, and the screens themselves don't change.
 
 ## Where it fits
 
