@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
@@ -9,11 +9,8 @@ import type { NewsletterApi } from '../data/sendersApi';
 import { AFTER_SIGN_IN, AppStateProvider } from '../shell/AppContext';
 import { AppShell } from '../shell/AppShell';
 import { setWide } from '../test-setup';
-import { openLink } from '../native/openLink';
 import { OldSendersAddress, SENDERS_PATH, Senders } from './Senders';
 import { Sources } from './Sources';
-
-vi.mock('../native/openLink', () => ({ openLink: vi.fn(async () => true) }));
 
 const CONNECTED = {
   email: 'reader@example.com',
@@ -264,7 +261,6 @@ describe('Senders', () => {
 });
 
 const LABELS = ['Substack', 'beehiiv', 'Newsletter address', 'Says newsletter', 'Mailing list'];
-const GMAIL = 'https://mail.google.com/mail/?authuser=reader%40example.com#search/';
 
 describe('Senders: no detection badges (spec 035 US3)', () => {
   it('shows none of the detection labels in any group', async () => {
@@ -275,40 +271,67 @@ describe('Senders: no detection badges (spec 035 US3)', () => {
   });
 });
 
-describe('Senders: Open in Gmail (spec 035 US1)', () => {
-  beforeEach(() => vi.mocked(openLink).mockClear());
-
-  it('opens the newest message, or all mail from the address without a reference', async () => {
+describe('Senders: recent email previews (spec 052)', () => {
+  it('has no "Open in" link in any group', async () => {
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Open in Gmail for PBS' }));
-    expect(openLink).toHaveBeenLastCalledWith(`${GMAIL}rfc822msgid%3Ademo-2%40mail.example.test`);
-    fireEvent.click(screen.getByRole('button', { name: 'Open in Gmail for updates@render.com' }));
-    expect(openLink).toHaveBeenLastCalledWith(`${GMAIL}from%3Aupdates%40render.com`);
-    expect(within(list()).getAllByRole('button', { name: /^Open in Gmail for / })).toHaveLength(12);
+    await screen.findByRole('tab', { name: 'Waiting 12' });
+    for (const tab of ['Waiting 12', 'Approved 2', 'Rejected 1']) {
+      fireEvent.click(screen.getByRole('tab', { name: tab }));
+      expect(within(list()).queryAllByRole('button', { name: /^Open in/ })).toHaveLength(0);
+      expect(within(list()).queryAllByRole('link', { name: /^Open in/ })).toHaveLength(0);
+      expect(list()).not.toHaveTextContent(/Open in Gmail/);
+    }
   });
 
-  it('is on approved and rejected senders too', async () => {
-    open('/sources/senders?group=approved');
-    fireEvent.click(
-      await screen.findByRole('button', { name: `Open in Gmail for ${DEMO_SENDERS[0].name}` }),
-    );
-    expect(openLink).toHaveBeenLastCalledWith(
-      `${GMAIL}rfc822msgid%3Ademo-approved%40mail.example.test`,
-    );
+  it('says what the app keeps until you decide', async () => {
+    open();
+    expect(
+      await screen.findByText(
+        'Gmail mail that looks like a newsletter. Until you decide, the app keeps only the subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/Nothing from a sender is stored/)).toBeNull();
+  });
+
+  it('gives each waiting sender a closed caret, and none to approved or rejected senders', async () => {
+    open();
+    await screen.findByRole('tab', { name: 'Waiting 12' });
+    const carets = within(list()).getAllByRole('button', { name: /^Recent emails from / });
+    expect(carets).toHaveLength(12);
+    for (const caret of carets) expect(caret).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('tab', { name: 'Approved 2' }));
+    expect(within(list()).queryAllByRole('button', { name: /^Recent emails from / })).toEqual([]);
     fireEvent.click(screen.getByRole('tab', { name: 'Rejected 1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open in Gmail for Example Shop Deals' }));
-    expect(openLink).toHaveBeenLastCalledWith(
-      `${GMAIL}rfc822msgid%3Ademo-deals%40shop.example.com`,
-    );
+    expect(within(list()).queryAllByRole('button', { name: /^Recent emails from / })).toEqual([]);
   });
 
-  it('still works when Google stopped the connection', async () => {
-    open(
-      '/sources/senders',
-      demoNewsletterApi(NOW),
-      reader({ connection: { ...CONNECTED, needsReconnectSince: '2026-12-10T00:00:00Z' } }),
+  it('opens a sender’s recent emails, and Approve, Reject and search still work with it open', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Recent emails from PBS' }));
+    const emails = await screen.findByRole('list', { name: 'Recent emails' });
+    expect(within(emails).getAllByRole('listitem')).toHaveLength(2);
+    expect(
+      screen.getByText('Review some examples of recent emails from this sender'),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve PBS' }));
+    expect(await screen.findByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Recent emails' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Recent emails from Platformer Weekend' }));
+    expect(await screen.findByRole('list', { name: 'Recent emails' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search senders' }), {
+      target: { value: 'platformer' },
+    });
+    expect(screen.getByRole('list', { name: 'Recent emails' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reject Platformer Weekend' }));
+    expect(await screen.findByRole('tab', { name: 'Waiting 0' })).toBeInTheDocument();
+  });
+
+  it('tells you Reject all deletes the previews it kept', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject all waiting' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      'The app deletes the recent email previews it kept for them.',
     );
-    expect(await screen.findByRole('button', { name: 'Open in Gmail for PBS' })).toBeVisible();
   });
 });
 

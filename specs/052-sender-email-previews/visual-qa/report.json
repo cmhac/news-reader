@@ -1,0 +1,18 @@
+{
+  "hash": "25740a181428016f993615b60ea2fe42e04c383befa7a83ba44ed8ab5ecdb11f",
+  "commit": "f75d151e3aeb6f0513a03e2447a6940a5f3440cc",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sources/senders Waiting with three carets open (5 previews, 2 previews, none yet), Approved and Rejected, in light, dark and e-ink at 390 and 1280 px (plus 320 px in Playwright), against https://claude.ai/artifact/XBUQwMsRKgr3RhDhwynZdN and specs/052-sender-email-previews/design/png. Snug: no errors, no warnings on the new elements. axe: sender-previews.spec.ts checks open lists in every mode at 320, 390 and 1280 px and the error state; senders.spec.ts passes.",
+    "Fixed: the open list was auto-placed between the address and the time, and on wide screens the name drifted right because app.css's two-column .nr-sender grid won over the waiting-row grid (same specificity, later in the cascade). The waiting grid now uses .nr-sender.nr-sender--waiting with pinned rows, and the time sits inside the name block. Regression test: 'the name sits beside the caret, the time under the address, the list below both'.",
+    "Fixed: Snug containment warning, the caret stuck 4 px out of the row on the left (negative margin); and spacing warnings from the caret coming after the name in the DOM. The caret now leads the row in the DOM and stays inside it.",
+    "Checked: subjects clamp at two lines, first lines stay on one line with an ellipsis (tested at 320, 390 and 1280 px); the caret and Try again are at least 44 px tall; e-ink uses the ink rule and black text only, no colour-only meaning.",
+    "Open, not new: on a phone, long addresses wrap mid-word in the narrower name column (same wrapping as specs 025 and 035; the mockup shows them cut with an ellipsis). Kept wrapping so no address text is hidden.",
+    "Open, not new: Snug spacing warnings on #nr-senders-panel, the search box and the sidebar exist on this route before this change and involve no element this feature touched.",
+    "Could not verify: real phone shells (Android Custom Tabs, iOS) and real Gmail snippets; the previews come from the database, so a device build shows them once the worker has filled them on dev."
+  ]
+}

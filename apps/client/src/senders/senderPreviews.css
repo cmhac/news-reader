@@ -1,0 +1,125 @@
+/* Spec 052: a waiting sender's caret and its tight list of recent emails. Tokens only. */
+
+/* Waiting rows: caret | name, address and time | Approve and Reject; the open list below. */
+.nr-sender.nr-sender--waiting {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.nr-sender--waiting .nr-sender__who {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.nr-sender--waiting .nr-sender__actions {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.nr-previews__caret {
+  display: inline-flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  box-sizing: border-box;
+  width: calc(var(--nr-space-5) + var(--nr-space-2));
+  min-height: var(--nr-target);
+  margin: calc(-1 * var(--nr-space-2)) 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink2);
+  cursor: pointer;
+}
+
+.nr-previews__caret svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.nr-previews__caret:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(-1 * var(--nr-focus-width));
+}
+
+.nr-previews {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  min-width: 0;
+  margin-top: var(--nr-space-3);
+  padding-left: var(--nr-space-3);
+  border-left: calc(2 * var(--nr-border-width)) solid var(--nr-color-ink);
+}
+
+.nr-previews__intro,
+.nr-previews__note {
+  margin: 0;
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-previews__note {
+  color: var(--nr-color-ink);
+}
+
+.nr-previews__list {
+  margin: var(--nr-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--nr-space-3);
+  padding: var(--nr-space-2) 0;
+}
+
+.nr-preview + .nr-preview {
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-preview__subject {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1.35 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.nr-preview__time {
+  margin: 0;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.6 var(--nr-font-sans);
+  white-space: nowrap;
+}
+
+.nr-preview__snippet {
+  grid-column: 1 / -1;
+  margin: var(--nr-space-1) 0 0;
+  overflow: hidden;
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nr-previews__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-2);
+  margin-top: var(--nr-space-1);
+}
+
+.nr-previews__loading .nr-skeleton__bar {
+  margin: var(--nr-space-2) 0;
+}

@@ -83,6 +83,7 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
+    expect(routes).toContain('/sources/senders?rec=previews');
     expect(routes).toContain('/sources/senders?rec=search');
     expect(scriptFor('/sources?rec=accounts')).toBe(RECORDING_SCRIPTS['/sources?rec=accounts']);
     expect(scriptFor('/feed')).toBeUndefined();

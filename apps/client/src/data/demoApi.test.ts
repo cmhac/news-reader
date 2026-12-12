@@ -127,13 +127,32 @@ describe('demo senders', () => {
     expect(await api.sender('nobody')).toBeNull();
   });
 
-  it('gives most senders a newest-message reference and leaves one without (spec 035)', async () => {
-    const rows = await demoNewsletterApi(now).list();
-    const without = rows.filter((r) => r.latest_message_id === null);
-    expect(without.map((r) => r.address)).toEqual(['updates@render.com']);
-    expect(
-      rows.every((r) => r.latest_message_id === null || r.latest_message_id.includes('@')),
-    ).toBe(true);
+  it('gives waiting senders sample previews: 5, 2 for PBS, none for one (spec 052)', async () => {
+    const api = demoNewsletterApi(now);
+    const rows = await api.list();
+    const counts = Object.fromEntries(
+      await Promise.all(
+        rows
+          .filter((r) => r.status === 'pending')
+          .map(async (r) => [r.address, (await api.previews(r.id)).length] as const),
+      ),
+    );
+    expect(counts['updates@render.com']).toBe(0);
+    expect(counts['newsletters@newsletters.pbs.org']).toBe(2);
+    expect(counts['casey@platformer-weekend.news']).toBe(5);
+    const id = rows[0]?.id ?? '';
+    const first = await api.previews(id);
+    expect(first.map((p) => p.received_at)).toEqual(
+      [...first.map((p) => p.received_at)].sort().reverse(),
+    );
+    expect(first.some((p) => p.subject === '')).toBe(true);
+    expect(await api.previews('demo-rejected-1')).toEqual([]);
+    expect(await api.previews('nobody')).toEqual([]);
+    // A sender put back to waiting with no samples has none.
+    await api.decide(['demo-rejected-1'], 'pending');
+    expect(await api.previews('demo-rejected-1')).toEqual([]);
+    await api.decide([id], 'approved');
+    expect(await api.previews(id)).toEqual([]);
   });
 
   it('decides, rejects all waiting, and drops a rejected sender’s letters from the feed', async () => {

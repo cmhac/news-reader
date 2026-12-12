@@ -16,7 +16,6 @@ export type Sender = Required<
     | 'first_seen_at'
     | 'decided_at'
     | 'always_load_remote_images'
-    | 'latest_message_id'
   >
 >;
 
@@ -31,10 +30,23 @@ export interface NewsletterApi {
   /** Stored newsletters per sender, for the given senders. */
   storedCounts(ids: string[]): Promise<Record<string, number>>;
   sender(id: string): Promise<Sender | null>;
+  /** Up to 5 of a waiting sender's newest emails, newest first (spec 052). */
+  previews(senderId: string): Promise<SenderPreview[]>;
 }
 
+/** A text-only preview of one recent email from a waiting sender (spec 052). */
+export interface SenderPreview {
+  id: string;
+  subject: string;
+  snippet: string;
+  received_at: string;
+}
+
+/** The most previews a waiting sender shows. */
+export const PREVIEW_LIMIT = 5;
+
 export const SENDER_COLUMNS =
-  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images,latest_message_id';
+  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images';
 
 /** Senders against Supabase (PostgREST). Row-level security limits every row to the reader's own. */
 export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
@@ -85,5 +97,17 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
         const rows = check(await senders().select(SENDER_COLUMNS).eq('id', id)) as Sender[];
         return rows[0] ?? null;
       }),
+    previews: (senderId) =>
+      run(
+        async () =>
+          check(
+            await client
+              .from('newsletter_previews')
+              .select('id,subject,snippet,received_at')
+              .eq('sender_id', senderId)
+              .order('received_at', { ascending: false })
+              .limit(PREVIEW_LIMIT),
+          ) as SenderPreview[],
+      ),
   };
 }

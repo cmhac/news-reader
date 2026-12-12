@@ -11,7 +11,6 @@ const sender = (over: Partial<Sender>): Sender => ({
   first_seen_at: '2026-12-10T00:00:00Z',
   decided_at: null,
   always_load_remote_images: false,
-  latest_message_id: null,
   ...over,
 });
 
