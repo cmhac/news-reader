@@ -54,7 +54,7 @@ description: "Task list for spec 050: split newsletters that share one sender ad
 ## Phase 6: Polish
 
 - [X] T016 Run `pnpm lint`, `pnpm typecheck`, `uv run pytest` for the Gmail worker with coverage, `pnpm gate contracts --check --base origin/main`, `pnpm gate migration-tests --base origin/main`, and the database job (`supabase db reset --local && supabase test db && pnpm --filter @news-reader/contracts test:db`)
-- [ ] T017 Update specs/050-shared-sender-address/README.md status, tick tasks, and run `/speckit-converge` before the single push
+- [X] T017 Update specs/050-shared-sender-address/README.md status, tick tasks, and run `/speckit-converge` before the single push
 
 ## Dependencies
 

@@ -18,7 +18,7 @@ This is a change to the Gmail worker, the background job that reads a reader's G
 
 ## Status
 
-Approved Dec 12 2026, being built.
+Built Dec 12 2026, pull request open, waiting for Chris to merge.
 
 ## Links
 
