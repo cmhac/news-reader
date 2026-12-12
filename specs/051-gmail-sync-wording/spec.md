@@ -88,7 +88,7 @@ A reader who turns on syncing and comes back from Google sees "Gmail sync is on.
 - **FR-003**: The status line after a successful return from Google MUST begin "Gmail sync is on." and keep the rest of its sentence unchanged.
 - **FR-004**: No text the reader can see or hear anywhere in the app MUST contain the phrase "in step" for Gmail syncing.
 - **FR-005**: Nothing else changes: when the notice shows, what dismissing does, the Turn on flow, layout, styles and stored data stay as spec 040 defined them.
-- **FR-006**: Spec 040's own documents that quote the reader-facing wording (its README, UI states contract, quickstart and design notes) MUST be updated to the new wording, with a note pointing to this feature, so they do not describe text the app no longer shows.
+- **FR-006**: Spec 040's README MUST be updated to the new wording and point to this feature. Spec 040's other documents stay as its historical record; this feature's [contracts/ui-copy.md](contracts/ui-copy.md) lists the old and new wording side by side (a feature may change only another feature's README).
 
 ## Success Criteria *(mandatory)*
 

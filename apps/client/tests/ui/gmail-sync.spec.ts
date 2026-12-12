@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-// Spec 040: the one-time "Keep Gmail in step" offer for readers with a read-only Gmail grant.
+// Spec 040: the one-time "Keep Gmail in sync" offer for readers with a read-only Gmail grant.
 const READ_ONLY = {
   email: 'reader@example.com',
   connected_at: '2026-12-08T12:00:00Z',
@@ -29,7 +29,7 @@ for (const width of [390, 1280]) {
       test('the feed offers Gmail sync once, and Not now keeps it away', async ({ page }) => {
         await stubSupabase(page, { session: true, row: READ_ONLY });
         await page.goto(`/feed?mode=${mode}`);
-        const notice = page.getByRole('complementary', { name: 'Keep Gmail in step' });
+        const notice = page.getByRole('complementary', { name: 'Keep Gmail in sync' });
         await expect(notice).toBeVisible();
         await expect(notice.getByRole('button', { name: 'Turn on' })).toBeVisible();
         const close = notice.getByRole('button', { name: 'Not now' });
@@ -45,17 +45,17 @@ for (const width of [390, 1280]) {
         await expect(notice).toBeHidden();
       });
 
-      test('Settings keeps the offer, and says when Gmail is in step', async ({ page }) => {
+      test('Settings keeps the offer, and says when Gmail sync is on', async ({ page }) => {
         const stub = { session: true, row: READ_ONLY };
         await stubSupabase(page, stub);
         await page.goto(`/settings?mode=${mode}`);
-        await expect(page.getByText('Keep Gmail in step: off')).toBeVisible();
+        await expect(page.getByText('Gmail sync: off')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Turn on' })).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
         await stubSupabase(page, { session: true, row: SYNCING });
         await page.goto(`/settings?mode=${mode}`);
-        await expect(page.getByText('Keep Gmail in step: on')).toBeVisible();
+        await expect(page.getByText('Gmail sync: on')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Turn on' })).toHaveCount(0);
         await noViolations(page);
       });
@@ -63,18 +63,18 @@ for (const width of [390, 1280]) {
   }
 }
 
-test('a reader already in step never sees the notice', async ({ page }, info) => {
+test('a reader already in sync never sees the notice', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one width is enough');
   await stubSupabase(page, { session: true, row: SYNCING });
   await page.goto('/feed');
   await expect(page.getByRole('heading', { name: 'Feed' })).toBeVisible();
-  await expect(page.getByRole('complementary', { name: 'Keep Gmail in step' })).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Keep Gmail in sync' })).toHaveCount(0);
 });
 
 test('the Settings sync line keeps the section rhythm (Snug spacing finding)', async ({ page }) => {
   await stubSupabase(page, { session: true, row: READ_ONLY });
   await page.goto('/settings');
-  await expect(page.getByText('Keep Gmail in step: off')).toBeVisible();
+  await expect(page.getByText('Gmail sync: off')).toBeVisible();
   const gaps = await page.evaluate(() => {
     const line = document.querySelector('.nr-gmail-sync') as HTMLElement;
     const box = line.getBoundingClientRect();

@@ -16,7 +16,7 @@ Three pieces of text change, and nothing else:
 - The line in Settings, under Gmail, reads "Gmail sync: off" with its Turn on button, or "Gmail sync: on".
 - The message shown after coming back from Google's permission screen starts "Gmail sync is on."
 
-How the notice behaves, where it appears and how it looks stay the same. The older feature's own write-up is updated so it quotes the new words.
+How the notice behaves, where it appears and how it looks stay the same. The older feature's write-up now points here.
 
 ## Where it fits
 
@@ -24,7 +24,7 @@ It changes wording added by the Gmail labels and read sync feature in `040-gmail
 
 ## Status
 
-Approved, being built.
+Built, in review in pull request 94.
 
 ## Links
 

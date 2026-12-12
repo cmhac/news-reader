@@ -14,6 +14,6 @@
 
 ## R3. Spec 040 documents
 
-- **Decision**: update the quoted wording in spec 040's README, `contracts/ui-states.md`, `quickstart.md` and `design/README.md`, each with "(wording changed by spec 051)". Leave `spec.md`, `plan.md`, `tasks.md`, `analysis.md`, the visual QA report and the mockup PNGs as the historical record.
-- **Rationale**: the docs someone would use to check the live app should match the app; the planning record and the QA report describe what was reviewed at the time.
-- **Alternatives considered**: rewriting every spec 040 file (churns history for no reader benefit); re-rendering spec 040's mockups (they are approved records and the change is words only).
+- **Decision**: update only spec 040's README (title and status, pointing to spec 051). Every other spec 040 file stays as its historical record; [contracts/ui-copy.md](contracts/ui-copy.md) maps old to new wording.
+- **Rationale**: the spec check (`tooling/src/spec-check.ts`) rejects a branch that changes another feature's spec folder except that folder's root README.md ("a feature may update the README of one it replaces"). Found during implement: the first attempt also edited spec 040's `contracts/ui-states.md`, `quickstart.md` and `design/README.md` and the check failed, so those edits were reverted.
+- **Alternatives considered**: editing spec 040's contract, quickstart and design notes (blocked by the spec check, and those files are its record anyway); re-rendering spec 040's mockups (approved records; words only).
