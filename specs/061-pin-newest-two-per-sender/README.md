@@ -18,7 +18,7 @@ It adjusts the pinned group added in [043](../043-feed-pin-hide-banner/). It cha
 
 ## Status
 
-Approved, in progress
+Built, in review
 
 ## Links
 
