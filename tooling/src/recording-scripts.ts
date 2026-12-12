@@ -144,6 +144,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Approve PBS' },
     { wait: 1200 },
   ],
+  // Spec 054: on a computer each recent email has "Open in Gmail" on its first-line row.
+  '/sources/senders?rec=preview-links': [
+    { wait: 800 },
+    { click: 'Recent emails from Platformer Weekend' },
+    { wait: 1500 },
+    { click: 'Recent emails from PBS' },
+    { wait: 1500 },
+  ],
   // Spec 040: the sample reader's Gmail grant is read-only, so the feed offers to keep Gmail in
   // step; Not now hides the notice for good on this device.
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],

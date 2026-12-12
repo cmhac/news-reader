@@ -284,7 +284,7 @@ describe('Senders: no detection badges (spec 035 US3)', () => {
 });
 
 describe('Senders: recent email previews (spec 052)', () => {
-  it('has no "Open in" link in any group', async () => {
+  it('has no sender-wide "Open in" link in any group (spec 052)', async () => {
     open();
     await screen.findByRole('tab', { name: 'Waiting 12' });
     for (const tab of ['Waiting 12', 'Approved 2', 'Rejected 1']) {
@@ -292,6 +292,23 @@ describe('Senders: recent email previews (spec 052)', () => {
       expect(within(list()).queryAllByRole('button', { name: /^Open in/ })).toHaveLength(0);
       expect(within(list()).queryAllByRole('link', { name: /^Open in/ })).toHaveLength(0);
       expect(list()).not.toHaveTextContent(/Open in Gmail/);
+    }
+  });
+
+  it('links each open preview to Gmail in the connected account, never approved or rejected rows (spec 054)', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Recent emails from PBS' }));
+    const emails = await screen.findByRole('list', { name: 'Recent emails' });
+    const links = within(emails).getAllByRole('link', { name: /^Open in Gmail: / });
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link.getAttribute('href')).toMatch(
+        /^https:\/\/mail\.google\.com\/mail\/\?authuser=reader%40example\.com#all\/demo-/,
+      );
+    }
+    for (const tab of ['Approved 2', 'Rejected 1']) {
+      fireEvent.click(screen.getByRole('tab', { name: tab }));
+      expect(within(list()).queryAllByRole('link', { name: /Open in Gmail/ })).toEqual([]);
     }
   });
 

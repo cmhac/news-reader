@@ -183,6 +183,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
             senders={senders}
             search={search}
             previews={api.previews}
+            account={connection.email}
             ask={setAsking}
           />
         </div>
@@ -256,6 +257,7 @@ function GroupPanel({
   senders,
   search,
   previews,
+  account,
   ask,
 }: {
   group: Group;
@@ -263,6 +265,8 @@ function GroupPanel({
   senders: SendersState;
   search: Search;
   previews: NewsletterApi['previews'];
+  /** The connected Gmail account, for each preview's "Open in Gmail" (spec 054). */
+  account: string;
   ask: (asking: Asking) => void;
 }) {
   const now = new Date();
@@ -309,6 +313,7 @@ function GroupPanel({
               sender={s}
               text={search.text}
               previews={previews}
+              account={account}
               seen={firstSeenLabel(s.first_seen_at, now)}
               approve={senders.approve}
               reject={senders.reject}
@@ -430,6 +435,7 @@ function WaitingRow({
   sender,
   text,
   previews,
+  account,
   seen,
   approve,
   reject,
@@ -437,11 +443,12 @@ function WaitingRow({
   sender: Sender;
   text: string;
   previews: NewsletterApi['previews'];
+  account: string;
   seen: string;
   approve: (id: string) => void;
   reject: (id: string) => void;
 }) {
-  const { caret, panel } = useSenderPreviews(sender, previews);
+  const { caret, panel } = useSenderPreviews(sender, previews, { account });
   return (
     <SenderRow
       sender={sender}

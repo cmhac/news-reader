@@ -40,6 +40,8 @@ export interface SenderPreview {
   subject: string;
   snippet: string;
   received_at: string;
+  /** Gmail's id for the email, for its "Open in Gmail" link (spec 054). */
+  message_id: string;
 }
 
 /** The most previews a waiting sender shows. */
@@ -103,7 +105,7 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
           check(
             await client
               .from('newsletter_previews')
-              .select('id,subject,snippet,received_at')
+              .select('id,subject,snippet,received_at,message_id')
               .eq('sender_id', senderId)
               .order('received_at', { ascending: false })
               .limit(PREVIEW_LIMIT),
