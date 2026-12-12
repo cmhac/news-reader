@@ -18,7 +18,7 @@ It adds to the feed's source filter from 023-client-feed, as later changed by 03
 
 ## Status
 
-Approved Dec 12, 2026; being built.
+Built Dec 12, 2026 (pull request 110); waiting for review and merge.
 
 ## Links
 
