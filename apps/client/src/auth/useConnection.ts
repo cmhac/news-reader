@@ -47,7 +47,7 @@ const LINK_INVALID = 'That link is no longer valid. Ask for a new one below.';
 export const WRONG_DEVICE = 'Open the link on the device where you asked for it.';
 export const NOT_COMPLETED = 'Sign-in did not complete. Try again.';
 export const SYNC_ON =
-  'Gmail is in step. Your newsletters get the label within about 10 minutes, older ones included.';
+  'Gmail sync is on. Your newsletters get the label within about 10 minutes, older ones included.';
 export const SYNC_OFF = 'Gmail syncing was not turned on. Newsletters keep arriving as before.';
 /** How long a closed in-app browser waits for the app link before it counts as a cancel. */
 export const CLOSE_GRACE_MS = 1500;

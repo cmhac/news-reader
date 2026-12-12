@@ -30,7 +30,7 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
           </p>
           {connection.syncEnabled ? (
             <div className="nr-gmail-sync">
-              <p className="nr-gmail-sync__state">Keep Gmail in step: on</p>
+              <p className="nr-gmail-sync__state">Gmail sync: on</p>
               <p className="nr-text">
                 Newsletters get the “{LABEL_NAME}” label in Gmail. Read and unread match in both
                 places within about 10 minutes. The app never deletes, moves or archives mail.
@@ -38,7 +38,7 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
             </div>
           ) : canOfferSync(connection) && reader.turnOnSync ? (
             <div className="nr-gmail-sync">
-              <p className="nr-gmail-sync__state">Keep Gmail in step: off</p>
+              <p className="nr-gmail-sync__state">Gmail sync: off</p>
               <p className="nr-text">
                 Turn on to label your newsletters “{LABEL_NAME}” in Gmail and keep read and unread
                 the same in both places.

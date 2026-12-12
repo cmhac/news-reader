@@ -145,7 +145,7 @@ test('the senders banner sits above the Gmail sync offer, reviews and closes', a
   await page.goto('/feed');
   const banner = page.getByRole('complementary', { name: 'Newsletter senders to review' });
   await expect(banner).toContainText(/\d+ new newsletter senders? to review/);
-  const offer = page.getByRole('complementary', { name: 'Keep Gmail in step' });
+  const offer = page.getByRole('complementary', { name: 'Keep Gmail in sync' });
   await expect(offer).toBeVisible();
   const [b, o] = [(await banner.boundingBox())!, (await offer.boundingBox())!];
   expect(b.y + b.height).toBeLessThanOrEqual(o.y);

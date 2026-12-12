@@ -6,7 +6,7 @@ export const GMAIL_READONLY = 'https://www.googleapis.com/auth/gmail.readonly';
 export const GMAIL_MODIFY = 'https://www.googleapis.com/auth/gmail.modify';
 /** What new connections ask for: read, plus labels and read state (spec 040 FR-001). */
 export const GMAIL_SCOPE = GMAIL_MODIFY;
-/** Grants that let the app keep Gmail in step (connect_gmail checks the same list). */
+/** Grants that let the app keep Gmail in sync (connect_gmail checks the same list). */
 const SYNC_SCOPES = [GMAIL_MODIFY, 'https://mail.google.com/'];
 const OAUTH_OPTIONS = {
   scopes: GMAIL_SCOPE,
@@ -18,7 +18,7 @@ const INTENT_KEY = 'gmail-intent';
 const TOKENINFO = 'https://oauth2.googleapis.com/tokeninfo';
 
 export type Outcome =
-  /** `sync`: the grant lets the app keep Gmail in step (spec 040). */
+  /** `sync`: the grant lets the app keep Gmail in sync (spec 040). */
   | { kind: 'connected'; email: string; sync: boolean }
   | { kind: 'not-connected'; reason: string }
   | { kind: 'link-invalid' }
@@ -33,7 +33,7 @@ export interface Connection {
   email: string;
   connectedAt: string;
   needsReconnectSince: string | null;
-  /** The reader granted gmail.modify: labels and read state are kept in step (spec 040). */
+  /** The reader granted gmail.modify: labels and read state are kept in sync (spec 040). */
   syncEnabled?: boolean;
 }
 
