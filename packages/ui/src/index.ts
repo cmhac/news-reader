@@ -38,4 +38,20 @@ export {
   type SignInPanelProps,
   type SignInPhase,
 } from './components/SignInPanel/SignInPanel';
-export { CloseIcon, EyeOffIcon, MailIcon } from './components/icons';
+export {
+  CloseIcon,
+  ExternalIcon,
+  EyeOffIcon,
+  ImageOffIcon,
+  LinkOffIcon,
+  MailIcon,
+  MailOpenIcon,
+  MailUnreadIcon,
+  Share as ShareIcon,
+  StopFollowingIcon,
+} from './components/icons';
+export {
+  ActionMenu,
+  type ActionMenuItem,
+  type ActionMenuProps,
+} from './components/ActionMenu/ActionMenu';

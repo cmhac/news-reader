@@ -28,7 +28,12 @@ describe('sample screen built only from the design system', () => {
   it('goes back to the feed and marks the opened newsletter read, then unread again', () => {
     render(<SampleScreen />);
     fireEvent.click(screen.getByRole('button', { name: /Why every app/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mark unread' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mark read' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Mark unread' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
     expect(screen.getByRole('heading', { name: 'Feed' })).toBeInTheDocument();
   });

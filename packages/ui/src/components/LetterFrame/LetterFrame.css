@@ -34,11 +34,6 @@
   text-overflow: ellipsis;
 }
 
-.nr-frame--stacked .nr-frame__unread {
-  flex-shrink: 0;
-  margin-inline: var(--nr-space-1);
-}
-
 .nr-frame__back {
   display: flex;
   align-items: center;
@@ -68,25 +63,6 @@
 
 .nr-frame__spacer {
   flex: 1;
-}
-
-/*
- * Issue #61: Mark unread is no taller than the newsletter subject's line (1.375rem at 1.2), with
- * a smaller label. An invisible extension keeps the 44 px touch target.
- */
-.nr-frame__unread {
-  position: relative;
-  min-height: 0;
-  height: var(--nr-control-compact);
-  padding: 0 var(--nr-space-2);
-  font-size: var(--nr-text-meta);
-  line-height: 1;
-}
-
-.nr-frame__unread::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--nr-target) - var(--nr-control-compact)) / -2) 0;
 }
 
 .nr-frame__content {
@@ -202,7 +178,7 @@
   flex-wrap: nowrap;
 }
 
-/* Drawn 36 px tall; an invisible extension keeps the 44 px touch target (as Mark unread). */
+/* Drawn 36 px tall; an invisible extension keeps the 44 px touch target. */
 .nr-images-banner--compact .nr-button {
   position: relative;
   min-height: 0;

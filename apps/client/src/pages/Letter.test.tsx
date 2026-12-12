@@ -4,6 +4,7 @@ import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi } from '../data/sendersApi';
+import { DEMO_SHARED_TOKEN, demoShareApi, type ShareApi } from '../data/shareApi';
 import type { ShellKind } from '../native/appLink';
 import { IMAGES_NOT_SAVED, LINK_NOT_OPENED, Letter } from './Letter';
 
@@ -28,6 +29,9 @@ afterEach(() => vi.unstubAllGlobals());
 interface ShowOptions {
   feed?: FeedApi;
   senders?: NewsletterApi;
+  shares?: ShareApi;
+  onMarkRead?: (read: boolean) => void;
+  onStopped?: (senderId: string, name: string) => void;
   listed?: boolean;
   kind?: ShellKind;
   wide?: boolean;
@@ -38,6 +42,9 @@ const show = async (
   {
     feed = demoFeedApi(NOW),
     senders = demoNewsletterApi(NOW),
+    shares,
+    onMarkRead = () => undefined,
+    onStopped = () => undefined,
     listed = true,
     kind = 'browser',
     wide = false,
@@ -49,10 +56,12 @@ const show = async (
       id={id}
       api={feed}
       senders={senders}
+      shares={shares ?? demoShareApi(feed)}
       entry={entry}
       wide={wide}
       onBack={() => undefined}
-      onMarkRead={() => undefined}
+      onMarkRead={onMarkRead}
+      onStopped={onStopped}
       kind={kind}
     />,
   );
@@ -383,14 +392,17 @@ describe('Letter frame and links (spec 033)', () => {
     }
   });
 
-  it('has only back, images, Mark unread and Share around the newsletter', async () => {
+  it('has only back, the images banner and ⋯ around the newsletter (spec 057)', async () => {
     await show('demo-letter-1');
     await screen.findByTitle(/^Newsletter:/);
     for (const name of ['Refresh', 'Back in page', 'Forward', 'Open in browser']) {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
-    for (const name of ['Back to feed', 'Mark unread', 'Share']) {
+    for (const name of ['Back to feed', 'More actions']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    for (const name of ['Mark unread', 'Share']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
     }
     expect(screen.getByRole('region', BANNER)).toBeInTheDocument();
   });
@@ -467,5 +479,150 @@ describe('Letter follows the app mode (spec 041, FR-011)', () => {
     });
     await waitFor(() => expect(srcdoc()).toContain('filter:grayscale(1)'));
     expect(srcdoc()).toContain('newsletter-hero.svg');
+  });
+});
+
+describe('Letter ⋯ menu (spec 057)', () => {
+  const stubShare = (share: unknown, writeText: unknown) => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  };
+  afterEach(() => stubShare(undefined, undefined));
+
+  const openMenu = async () => {
+    await screen.findByTitle(/^Newsletter:/);
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    return screen.getAllByRole('menuitem').map((m) => m.textContent);
+  };
+  const pick = async (name: string) => {
+    await openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name }));
+  };
+
+  it('offers Mark unread, Stop following and Share for a read, unshared newsletter', async () => {
+    const feed = demoFeedApi(NOW);
+    await feed.setRead('demo-letter-2', true);
+    await show('demo-letter-2', { feed });
+    expect(await openMenu()).toEqual(['Mark unread', 'Stop following this newsletter', 'Share']);
+  });
+
+  it('offers Mark read for an unread newsletter and changes the read state both ways', async () => {
+    const onMarkRead = vi.fn();
+    await show('demo-letter-2', { onMarkRead, listed: false });
+    // Opened by address: marked read on open, so Mark unread first.
+    expect(onMarkRead).toHaveBeenLastCalledWith(true);
+    await pick('Mark unread');
+    expect(onMarkRead).toHaveBeenLastCalledWith(false);
+    await pick('Mark read');
+    expect(onMarkRead).toHaveBeenLastCalledWith(true);
+  });
+
+  it('shows Share public link and Stop sharing only while a link is live', async () => {
+    await show('demo-letter-1');
+    expect(await openMenu()).toEqual([
+      'Mark read',
+      'Stop following this newsletter',
+      'Share public link',
+      'Stop sharing',
+    ]);
+  });
+
+  it('shares a new public link with the name and subject, and says it was copied', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubShare(undefined, writeText);
+    const shares = demoShareApi(demoFeedApi(NOW));
+    await show('demo-letter-2', { shares });
+    await pick('Share');
+    await screen.findByText('Link copied. Anyone with it can read this newsletter.');
+    const token = await shares.link('demo-letter-2');
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/shared/${token}`);
+    expect(await openMenu()).toContain('Stop sharing');
+  });
+
+  it('turns a public link off', async () => {
+    const shares = demoShareApi(demoFeedApi(NOW));
+    await show('demo-letter-1', { shares });
+    expect(await openMenu()).toContain('Stop sharing');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop sharing' }));
+    await screen.findByText('Public link turned off.');
+    expect(await shares.shared(DEMO_SHARED_TOKEN)).toBeNull();
+    expect(await openMenu()).toContain('Share');
+  });
+
+  it('alerts when sharing or turning off fails', async () => {
+    const shares: ShareApi = {
+      link: vi.fn().mockResolvedValue('ab'.repeat(32)),
+      create: vi.fn().mockRejectedValue(new Error('x')),
+      remove: vi.fn().mockRejectedValue(new Error('x')),
+      shared: vi.fn(),
+    };
+    await show('demo-letter-2', { shares });
+    expect(await openMenu()).toContain('Stop sharing');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Share public link' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not share the link.');
+    await pick('Stop sharing');
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.'),
+    );
+  });
+
+  it('keeps the menu working when the link state cannot be read', async () => {
+    const shares: ShareApi = {
+      link: vi.fn().mockRejectedValue(new Error('x')),
+      create: vi.fn(),
+      remove: vi.fn(),
+      shared: vi.fn(),
+    };
+    await show('demo-letter-2', { shares });
+    expect(await openMenu()).toContain('Share');
+  });
+
+  it('stops following after the confirm dialog and hands over to the feed', async () => {
+    const senders = demoNewsletterApi(NOW);
+    const decide = vi.spyOn(senders, 'decide');
+    const onStopped = vi.fn();
+    await show('demo-letter-1', { senders, onStopped });
+    await pick('Stop following this newsletter');
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Platformer?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
+    await waitFor(() => expect(onStopped).toHaveBeenCalledWith(DEMO_SENDERS[0].id, 'Platformer'));
+    expect(decide).toHaveBeenCalledWith([DEMO_SENDERS[0].id], 'rejected');
+  });
+
+  it('cancelling the dialog changes nothing', async () => {
+    const senders = demoNewsletterApi(NOW);
+    const decide = vi.spyOn(senders, 'decide');
+    await show('demo-letter-1', { senders });
+    await pick('Stop following this newsletter');
+    const dialog = await screen.findByRole('alertdialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(decide).not.toHaveBeenCalled();
+  });
+
+  it('alerts and stays when stop following fails', async () => {
+    const senders = demoNewsletterApi(NOW);
+    vi.spyOn(senders, 'decide').mockRejectedValue(new Error('offline'));
+    const onStopped = vi.fn();
+    await show('demo-letter-1', { senders, onStopped });
+    await pick('Stop following this newsletter');
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Stop following',
+      }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That change was not saved. Try again.',
+    );
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onStopped).not.toHaveBeenCalled();
+  });
+
+  it('has no Stop following while the sender is unknown', async () => {
+    const feed = demoFeedApi(NOW);
+    const entry = await feed.entry('demo-letter-2');
+    vi.spyOn(feed, 'entry').mockResolvedValue(entry ? { ...entry, sender_id: null } : null);
+    await show('demo-letter-2', { feed });
+    expect(await openMenu()).not.toContain('Stop following this newsletter');
   });
 });

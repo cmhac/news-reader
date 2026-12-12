@@ -4,13 +4,18 @@ import { LetterFrame, type LetterFrameProps } from './LetterFrame';
 
 const handlers = () => ({
   onBackToFeed: vi.fn(),
-  onMarkUnread: vi.fn(),
-  onShare: vi.fn(),
+});
+
+const more = (over: Partial<LetterFrameProps['more']> = {}): LetterFrameProps['more'] => ({
+  items: [{ label: 'Mark unread', onSelect: vi.fn() }],
+  open: false,
+  onOpenChange: vi.fn(),
+  ...over,
 });
 
 const base = (h: ReturnType<typeof handlers>): LetterFrameProps => ({
-  read: true,
   ...h,
+  more: more(),
   children: <p>Newsletter content</p>,
 });
 
@@ -28,7 +33,7 @@ const images = (over: Partial<LetterFrameProps['images']> = {}) => ({
 });
 
 describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
-  it('phone: one bar with back, sender, images, Mark unread and Share, in that order', () => {
+  it('phone: one bar with back, sender, images and ⋯, in that order (spec 057)', () => {
     const { container } = render(
       <LetterFrame
         {...base(handlers())}
@@ -42,14 +47,12 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
       'Back to feed',
       'Platformer',
       '',
-      'Mark unread',
-      'Share',
+      '',
     ]);
     expect(controls(container)).toEqual([
       'Back to feed',
       'Images loaded for this newsletter',
-      'Mark unread',
-      'Share',
+      'More actions',
     ]);
     expect(screen.getByText('Platformer')).toHaveClass('nr-frame__sender');
     expect(screen.getByText('Newsletter content')).toBeInTheDocument();
@@ -60,7 +63,7 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     expect(screen.getByText('Newsletter')).toHaveClass('nr-frame__sender');
   });
 
-  it('desktop: Feed, images, Mark unread and Share, and no sender in the toolbar', () => {
+  it('desktop: Feed, images and ⋯, and no sender in the toolbar (spec 057)', () => {
     const { container } = render(
       <LetterFrame
         {...base(handlers())}
@@ -72,8 +75,7 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     expect(controls(container)).toEqual([
       'Feed',
       'Images always load from this sender',
-      'Mark unread',
-      'Share',
+      'More actions',
     ]);
     expect(screen.queryByText('Platformer')).toBeNull();
   });
@@ -168,23 +170,70 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
-  it('fires each callback once', () => {
+  it('has no Mark unread button and no Share icon in the bar (spec 057)', () => {
+    render(<LetterFrame {...base(handlers())} />);
+    expect(screen.queryByRole('button', { name: 'Mark unread' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+  });
+
+  it('opens the ⋯ menu through its owner and shows its entries', () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <LetterFrame {...base(handlers())} more={more({ onOpenChange })} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    rerender(<LetterFrame {...base(handlers())} more={more({ onOpenChange, open: true })} />);
+    expect(screen.getByRole('menuitem', { name: 'Mark unread' })).toBeInTheDocument();
+  });
+
+  it('never shows the images menu and the ⋯ menu together (spec 057)', () => {
+    const img = vi.fn();
+    const dots = vi.fn();
+    const { rerender } = render(
+      <LetterFrame
+        {...base(handlers())}
+        images={images({ state: 'loaded', open: true, onOpenChange: img })}
+        more={more({ onOpenChange: dots })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(img).toHaveBeenCalledWith(false);
+    expect(dots).toHaveBeenCalledWith(true);
+    img.mockClear();
+    dots.mockClear();
+    rerender(
+      <LetterFrame
+        {...base(handlers())}
+        images={images({ state: 'loaded', open: false, onOpenChange: img })}
+        more={more({ onOpenChange: dots, open: true })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Images loaded for this newsletter' }));
+    expect(dots).toHaveBeenCalledWith(false);
+    expect(img).toHaveBeenCalledWith(true);
+  });
+
+  it('closing one menu leaves the other alone', () => {
+    const img = vi.fn();
+    const dots = vi.fn();
+    render(
+      <LetterFrame
+        {...base(handlers())}
+        images={images({ state: 'loaded', open: false, onOpenChange: img })}
+        more={more({ onOpenChange: dots, open: true })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(dots).toHaveBeenCalledWith(false);
+    expect(img).not.toHaveBeenCalled();
+  });
+
+  it('fires Back to feed once', () => {
     const h = handlers();
     render(<LetterFrame {...base(h)} />);
     fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    for (const fn of Object.values(h)) expect(fn).toHaveBeenCalledOnce();
-  });
-
-  it('uses the compact Mark unread', () => {
-    render(<LetterFrame {...base(handlers())} />);
-    expect(screen.getByRole('button', { name: 'Mark unread' })).toHaveClass('nr-frame__unread');
-  });
-
-  it('does not offer "Mark unread" for an item that is already unread', () => {
-    render(<LetterFrame {...base(handlers())} read={false} />);
-    expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
+    expect(h.onBackToFeed).toHaveBeenCalledOnce();
   });
 
   it('fires Feed from the desktop toolbar', () => {

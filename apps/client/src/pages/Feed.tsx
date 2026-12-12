@@ -16,6 +16,8 @@ import {
   OfflineNotice,
 } from './FeedStates';
 import { ItemMenu } from './ItemMenu';
+import { NOT_SAVED, StopFollowing, stoppedText } from './StopFollowing';
+import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter } from './Letter';
@@ -55,9 +57,14 @@ function FeedView() {
   // Touch screens hide with a swipe; wide layouts get the ⋯ button (spec 043).
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [menu, setMenu] = useState<FeedItemView | null>(null);
+  const [menu, setMenuItem] = useState<FeedItemView | null>(null);
+  /** Whether the newsletter in the menu has a live public link (spec 057). */
+  const [menuShared, setMenuShared] = useState(false);
+  const [stopAsk, setStopAsk] = useState<{ senderId: string; name: string } | null>(null);
+  const [stopping, setStopping] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const savedScroll = useRef(0);
@@ -159,6 +166,56 @@ function FeedView() {
     const done = await shareItem({ title, text, url });
     setNotice(
       done === 'copied' ? 'Link copied.' : done === 'failed' ? 'Could not share the link.' : null,
+    );
+  };
+
+  // Spec 057: a newsletter's menu knows whether its public link is live.
+  const setMenu = (item: FeedItemView | null) => {
+    setMenuItem(item);
+    setMenuShared(false);
+    if (item?.model.kind !== 'newsletter') return;
+    app.shares.link(item.id).then(
+      (token) => setMenuShared(token !== null),
+      () => undefined,
+    );
+  };
+  const shareLetter = (item: FeedItemView) => {
+    setAlert(null);
+    void sharePublicLink(
+      app.shares,
+      { id: item.id, sender: item.model.source, subject: item.model.headline },
+      kind,
+    ).then((result) => {
+      if (result.failed) setAlert(result.text);
+      else setNotice(result.text);
+    });
+  };
+  const stopSharing = (item: FeedItemView) => {
+    setAlert(null);
+    app.shares.remove(item.id).then(
+      () => setNotice(LINK_OFF),
+      () => setAlert(NOT_SAVED),
+    );
+  };
+  /** After the server deleted a stopped sender's newsletters: out of the lists, and say so. */
+  const stopped = (senderId: string, sender: string) => {
+    feed.dropSender(senderId);
+    setAlert(null);
+    setNotice(stoppedText(sender));
+  };
+  const stopFollowing = (ask: { senderId: string; name: string }) => {
+    setStopping(true);
+    app.senders.decide([ask.senderId], 'rejected').then(
+      () => {
+        setStopping(false);
+        setStopAsk(null);
+        stopped(ask.senderId, ask.name);
+      },
+      () => {
+        setStopping(false);
+        setStopAsk(null);
+        setAlert(NOT_SAVED);
+      },
     );
   };
 
@@ -328,6 +385,11 @@ function FeedView() {
             {notice}
           </p>
         ) : null}
+        {alert ? (
+          <p role="alert" className="nr-message">
+            {alert}
+          </p>
+        ) : null}
         {body}
       </div>
       {filterOpen ? (
@@ -347,9 +409,32 @@ function FeedView() {
           onToggleRead={() => feed.setRead(menu.id, !menu.model.read)}
           onOpen={() => open(menu)}
           openLabel={kind === 'browser' ? 'Open in new tab' : 'Open'}
-          onShare={() => void share(menu.model.headline, menu.model.source, menu.url)}
+          onShare={() =>
+            menu.model.kind === 'newsletter'
+              ? shareLetter(menu)
+              : void share(menu.model.headline, menu.model.source, menu.url)
+          }
+          shared={menuShared}
+          onStopSharing={() => stopSharing(menu)}
+          onStopFollowing={
+            menu.model.kind === 'newsletter' && feed.find(menu.id)?.sender_id
+              ? () =>
+                  setStopAsk({
+                    senderId: feed.find(menu.id)?.sender_id as string,
+                    name: menu.model.source,
+                  })
+              : undefined
+          }
           onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
           onClose={() => setMenu(null)}
+        />
+      ) : null}
+      {stopAsk ? (
+        <StopFollowing
+          name={stopAsk.name}
+          busy={stopping}
+          onConfirm={() => stopFollowing(stopAsk)}
+          onCancel={() => setStopAsk(null)}
         />
       ) : null}
       {confirming ? (
@@ -373,10 +458,15 @@ function FeedView() {
       id={letterId}
       api={app.feed}
       senders={app.senders}
+      shares={app.shares}
       entry={feed.find(letterId)}
       wide={wide}
       onBack={() => navigate(`/feed${search}`)}
       onMarkRead={(read) => feed.setRead(letterId, read)}
+      onStopped={(senderId, sender) => {
+        navigate(`/feed${search}`);
+        stopped(senderId, sender);
+      }}
       kind={kind}
     />
   ) : null;

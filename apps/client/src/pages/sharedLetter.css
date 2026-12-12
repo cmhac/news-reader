@@ -1,0 +1,71 @@
+/* Spec 057: the public page of a shared newsletter. Kinds tokens only; follows the device's mode. */
+.nr-shared__main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+.nr-shared__label {
+  color: var(--nr-color-meta);
+  font: 600 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  letter-spacing: var(--nr-tracking-label);
+  text-transform: uppercase;
+}
+
+.nr-shared__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-2);
+  padding: var(--nr-space-6) var(--nr-space-4) var(--nr-space-4);
+}
+
+.nr-shared__sender {
+  margin: 0;
+  color: var(--nr-color-ink);
+  font: 700 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-shared__date {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-meta) / 1.3 var(--nr-font-sans);
+}
+
+.nr-shared__subject,
+.nr-shared__title {
+  margin: 0;
+  color: var(--nr-color-ink);
+  font: 700 var(--nr-text-lead) / 1.15 var(--nr-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.nr-shared__frame {
+  display: block;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 70vh;
+  border: 0;
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+  background: var(--nr-color-ground);
+}
+
+.nr-shared__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nr-space-4);
+  padding: var(--nr-space-8) var(--nr-space-4);
+}
+
+.nr-shared__note {
+  margin: 0;
+  padding: var(--nr-space-3) 0;
+}
+
+.nr-shared__note .nr-public__link {
+  display: inline;
+  min-height: 0;
+}

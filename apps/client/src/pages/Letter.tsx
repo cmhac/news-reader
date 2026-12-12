@@ -1,26 +1,42 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { EmptyState, LetterFrame, type ImagesState } from '@news-reader/ui';
+import {
+  EmptyState,
+  LetterFrame,
+  LinkOffIcon,
+  MailOpenIcon,
+  MailUnreadIcon,
+  ShareIcon,
+  StopFollowingIcon,
+  type ActionMenuItem,
+  type ImagesState,
+} from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
+import type { ShareApi } from '../data/shareApi';
+import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
 import { useFrameMode } from '../feed/useFrameMode';
 import { preloadImages } from '../feed/preloadImages';
 import { senderName } from '../senders/labels';
-import { shareItem } from '../feed/share';
 import { shellKind, type ShellKind } from '../native/appLink';
 import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
+import { NOT_SAVED, StopFollowing } from './StopFollowing';
 
 export interface LetterProps {
   id: string;
   api: FeedApi;
   senders: NewsletterApi;
+  /** Public newsletter links (spec 057). */
+  shares: ShareApi;
   /** The entry when it is in the loaded list; otherwise it is fetched. */
   entry: FeedEntry | undefined;
   wide: boolean;
   onBack: () => void;
   onMarkRead: (read: boolean) => void;
+  /** The reader stopped following this newsletter's sender and the server deleted its issues. */
+  onStopped: (senderId: string, name: string) => void;
   /** Where the app runs; decides how links inside the newsletter open (spec 033). */
   kind?: ShellKind;
 }
@@ -51,10 +67,12 @@ export function Letter({
   id,
   api,
   senders,
+  shares,
   entry,
   wide,
   onBack,
   onMarkRead,
+  onStopped,
   kind = shellKind(),
 }: LetterProps) {
   const phone = kind === 'phone';
@@ -68,6 +86,13 @@ export function Letter({
   const [failed, setFailed] = useState<Set<string> | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  /** Whether the newsletter has a live public link; unknown until asked (spec 057). */
+  const [shared, setShared] = useState(false);
+  /** The sender the reader is asked about stopping (spec 057). */
+  const [asking, setAsking] = useState<string | null>(null);
+  const [stopping, setStopping] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   // Spec 041: an open letter follows the app's mode (or the device's) as it changes.
   const frame = useFrameMode();
   const shown = entry ?? fetched ?? undefined;
@@ -101,6 +126,17 @@ export function Letter({
       live = false;
     };
   }, [api, id]);
+
+  useEffect(() => {
+    let live = true;
+    shares.link(id).then(
+      (token) => live && setShared(token !== null),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [shares, id]);
 
   // The sender's setting decides whether images load at once.
   useEffect(() => {
@@ -169,8 +205,65 @@ export function Letter({
         : images === 'once'
           ? 'loaded'
           : 'prompting';
-  const read = shown ? shown.is_read : localRead;
+  // Opened by its address, the entry is not in the list: its read state is kept here.
+  const read = entry ? entry.is_read : localRead;
   const sender = shown?.source_name ?? 'Newsletter';
+  const name = senderRow ? senderName(senderRow) : sender;
+
+  const setReadState = (next: boolean) => {
+    setLocalRead(next);
+    onMarkRead(next);
+  };
+  const share = () => {
+    setActionError(null);
+    void sharePublicLink(shares, { id, sender, subject }, kind).then((result) => {
+      if (result.live) setShared(true);
+      if (result.failed) setActionError(result.text);
+      else setNotice(result.text);
+    });
+  };
+  const stopSharing = () => {
+    setActionError(null);
+    shares.remove(id).then(
+      () => {
+        setShared(false);
+        setNotice(LINK_OFF);
+      },
+      () => setActionError(NOT_SAVED),
+    );
+  };
+  const stopFollowing = (id: string) => {
+    setStopping(true);
+    senders.decide([id], 'rejected').then(
+      () => onStopped(id, name),
+      () => {
+        setStopping(false);
+        setAsking(null);
+        setActionError(NOT_SAVED);
+      },
+    );
+  };
+  // Spec 057: the ⋯ menu, in the order of contracts/ui.md.
+  const moreItems: ActionMenuItem[] = [
+    read
+      ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
+      : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: () => setReadState(true) },
+    ...(senderId
+      ? [
+          {
+            label: 'Stop following this newsletter',
+            icon: <StopFollowingIcon />,
+            onSelect: () => setAsking(senderId),
+          },
+        ]
+      : []),
+    ...(shared
+      ? [
+          { label: 'Share public link', icon: <ShareIcon />, onSelect: share },
+          { label: 'Stop sharing', icon: <LinkOffIcon />, onSelect: stopSharing },
+        ]
+      : [{ label: 'Share', icon: <ShareIcon />, onSelect: share }]),
+  ];
 
   // Phones only (the frame is same-origin there): a click on a web link in the newsletter opens it
   // in the browser view, and scrolling closes the images menu. A hidden picture moves focus to the
@@ -246,12 +339,16 @@ export function Letter({
         </p>
       ) : null}
       <LetterFrame
-        read={read}
         layout={wide ? 'toolbar' : 'stacked'}
         sender={sender}
         notices={
-          imageError || linkFailed ? (
+          imageError || linkFailed || actionError ? (
             <>
+              {actionError ? (
+                <p role="alert" className="nr-message nr-letter__alert">
+                  {actionError}
+                </p>
+              ) : null}
               {imageError ? (
                 <p role="alert" className="nr-message nr-letter__alert">
                   {imageError}
@@ -266,20 +363,12 @@ export function Letter({
           ) : undefined
         }
         onBackToFeed={onBack}
-        onMarkUnread={() => {
-          setLocalRead(false);
-          onMarkRead(false);
-        }}
-        onShare={() =>
-          void shareItem({ title: subject, text: sender, url: shown?.item.url ?? '' }).then(
-            (done) => setNotice(done === 'copied' ? 'Link copied.' : null),
-          )
-        }
+        more={{ items: moreItems, open: moreOpen, onOpenChange: setMoreOpen }}
         images={{
           state: imagesState,
           open: menuOpen,
           onOpenChange: setMenuOpen,
-          sender: senderRow ? senderName(senderRow) : sender,
+          sender: name,
           onLoadImages: () => {
             setImageError(null);
             setImages('once');
@@ -290,6 +379,14 @@ export function Letter({
       >
         {content}
       </LetterFrame>
+      {asking ? (
+        <StopFollowing
+          name={name}
+          busy={stopping}
+          onConfirm={() => stopFollowing(asking)}
+          onCancel={() => setAsking(null)}
+        />
+      ) : null}
     </section>
   );
 }
