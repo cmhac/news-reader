@@ -13,6 +13,7 @@ const reader = (over: Partial<ConnectionState> = {}): ConnectionState => ({
   connect: vi.fn(),
   disconnect: vi.fn(),
   sendLink: vi.fn(async () => null),
+  verifyCode: vi.fn(async () => null),
   signOut: vi.fn(),
   ...over,
 });
@@ -173,5 +174,71 @@ describe('toNotice', () => {
       body: 'Try again.',
     });
     expect(toNotice('One sentence only')).toEqual({ title: 'One sentence only', body: '' });
+  });
+
+  describe('code from the email (spec 053, data-model.md Sign-in code)', () => {
+    const sentAs = async (r: ConnectionState) => {
+      const hook = renderHook(() => useSignIn(r));
+      act(() => hook.result.current.onEmailChange('reader@example.com'));
+      await act(async () => hook.result.current.onSend());
+      return hook;
+    };
+
+    it('does nothing before an email was sent', async () => {
+      const r = reader();
+      const { result } = renderHook(() => useSignIn(r));
+      await act(async () => result.current.onVerify());
+      expect(r.verifyCode).not.toHaveBeenCalled();
+    });
+
+    it('checks the format first, ignoring spaces, and clears the error on typing', async () => {
+      const r = reader();
+      const { result } = await sentAs(r);
+      expect(result.current.code).toBe('');
+      act(() => result.current.onCodeChange('12 34'));
+      await act(async () => result.current.onVerify());
+      expect(result.current.codeInvalid).toBe(true);
+      expect(r.verifyCode).not.toHaveBeenCalled();
+      act(() => result.current.onCodeChange(' 123 456 '));
+      expect(result.current.codeInvalid).toBe(false);
+      await act(async () => result.current.onVerify());
+      expect(r.verifyCode).toHaveBeenCalledWith('reader@example.com', '123456');
+      expect(result.current.codeFailure).toBeUndefined();
+      expect(result.current.verifying).toBe(false);
+    });
+
+    it('is busy while checking and ignores a second press', async () => {
+      const d = deferred<string | null>();
+      const r = reader({ verifyCode: vi.fn(() => d.promise) });
+      const { result } = await sentAs(r);
+      act(() => result.current.onCodeChange('123456'));
+      let first!: Promise<void>;
+      act(() => {
+        first = result.current.onVerify();
+      });
+      expect(result.current.verifying).toBe(true);
+      await act(async () => result.current.onVerify());
+      expect(r.verifyCode).toHaveBeenCalledOnce();
+      await act(async () => {
+        d.resolve('That code didn’t work.');
+        await first;
+      });
+      expect(result.current.verifying).toBe(false);
+      expect(result.current.codeFailure).toBe('That code didn’t work.');
+    });
+
+    it('starts the code over when the email is sent again or the address changes', async () => {
+      const r = reader({ verifyCode: vi.fn(async () => 'No.') });
+      const { result } = await sentAs(r);
+      act(() => result.current.onCodeChange('123456'));
+      await act(async () => result.current.onVerify());
+      expect(result.current.codeFailure).toBe('No.');
+      await act(async () => result.current.onSendAgain());
+      expect(result.current).toMatchObject({ code: '', codeInvalid: false });
+      expect(result.current.codeFailure).toBeUndefined();
+      act(() => result.current.onCodeChange('999999'));
+      act(() => result.current.onChangeEmail());
+      expect(result.current.code).toBe('');
+    });
   });
 });

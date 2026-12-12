@@ -105,6 +105,10 @@ export function useDemoReader(): ConnectionState {
       note();
       return null;
     },
+    verifyCode: async () => {
+      note();
+      return null;
+    },
     signOut: note,
   };
 }

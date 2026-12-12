@@ -105,6 +105,30 @@ describe('sign-in page', () => {
     expect(fake.auth.signInWithOtp).toHaveBeenCalled();
   });
 
+  it('signs in with the code from the email (spec 053)', async () => {
+    start();
+    await signal('INITIAL_SESSION', null);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'a@b.co' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    const field = await screen.findByLabelText('Code from the email');
+    fireEvent.change(field, { target: { value: '123 456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with code' }));
+    await waitFor(() =>
+      expect(fake.auth.verifyOtp).toHaveBeenCalledWith({
+        email: 'a@b.co',
+        token: '123456',
+        type: 'email',
+      }),
+    );
+    fake.auth.verifyOtp.mockResolvedValueOnce({
+      error: Object.assign(new Error('x'), { status: 403 }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with code' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('That code didn’t work.'),
+    );
+  });
+
   it('reports a failed link without claiming it was sent', async () => {
     fake.auth.signInWithOtp.mockResolvedValueOnce({ error: new Error('x') });
     start();

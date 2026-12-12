@@ -101,9 +101,9 @@ test.describe('sign-in states (US2)', () => {
     const status = page.getByRole('status');
     await expect(status).toContainText('Check your email');
     await expect(status).toContainText('reader@example.com');
-    await expect(status).toContainText('Open it on this device');
+    await expect(status).toContainText('Open the link on this device, or type the code here.');
     await page.getByRole('button', { name: 'Send again' }).click();
-    await expect(status).toContainText('A new link was sent. Use the newest one.');
+    await expect(status).toContainText('A new email was sent. Use the newest link or code.');
     await page.getByRole('button', { name: 'Use a different email' }).click();
     await expect(page.getByLabel('Email address')).toBeFocused();
     await expect(page.getByLabel('Email address')).toHaveValue('');

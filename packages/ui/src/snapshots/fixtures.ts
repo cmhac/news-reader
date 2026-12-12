@@ -131,7 +131,17 @@ export const noop = (): void => {};
 
 type SignInState = Pick<
   SignInPanelProps,
-  'phase' | 'email' | 'invalid' | 'sentTo' | 'sentAgain' | 'message' | 'failure'
+  | 'phase'
+  | 'email'
+  | 'invalid'
+  | 'sentTo'
+  | 'sentAgain'
+  | 'message'
+  | 'failure'
+  | 'code'
+  | 'codeInvalid'
+  | 'codeFailure'
+  | 'verifying'
 >;
 
 /** Every state of the sign-in block (spec 026), as the snapshot page shows them. */
@@ -144,6 +154,41 @@ export const signInStates: [string, SignInState][] = [
   [
     'Sent again',
     { phase: 'sent', email: 'reader@example.com', sentTo: 'reader@example.com', sentAgain: true },
+  ],
+  // Spec 053: the code from the email.
+  [
+    'Code typed',
+    { phase: 'sent', email: 'reader@example.com', sentTo: 'reader@example.com', code: '418 205' },
+  ],
+  [
+    'Code not 6 digits',
+    {
+      phase: 'sent',
+      email: 'reader@example.com',
+      sentTo: 'reader@example.com',
+      code: '4182',
+      codeInvalid: true,
+    },
+  ],
+  [
+    'Signing in with the code',
+    {
+      phase: 'sent',
+      email: 'reader@example.com',
+      sentTo: 'reader@example.com',
+      code: '418205',
+      verifying: true,
+    },
+  ],
+  [
+    'Code did not work',
+    {
+      phase: 'sent',
+      email: 'reader@example.com',
+      sentTo: 'reader@example.com',
+      code: '418205',
+      codeFailure: 'That code didn’t work. Check it, or send a new email and use the newest code.',
+    },
   ],
   ['Address not valid', { phase: 'idle', email: 'reader@example', invalid: true }],
   [

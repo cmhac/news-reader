@@ -128,4 +128,66 @@ describe('SignInPanel', () => {
     setup();
     expect(screen.getByLabelText('Email address')).not.toHaveFocus();
   });
+
+  describe('code from the email (spec 053)', () => {
+    const sent = { phase: 'sent' as const, email: 'r@x.co', sentTo: 'r@x.co' };
+
+    it('offers a labelled numeric code field and a primary sign-in button', () => {
+      const onCodeChange = vi.fn();
+      const onVerify = vi.fn();
+      setup({ ...sent, code: '', onCodeChange, onVerify });
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'We sent a sign-in link and a 6-digit code to r@x.co. Open the link on this device, or type the code here.',
+      );
+      const field = screen.getByLabelText('Code from the email');
+      expect(field).toHaveAttribute('inputmode', 'numeric');
+      expect(field).toHaveAttribute('autocomplete', 'one-time-code');
+      expect(field).toHaveAttribute('placeholder', '123 456');
+      expect(field).not.toHaveAttribute('aria-invalid');
+      fireEvent.change(field, { target: { value: '123 456' } });
+      expect(onCodeChange).toHaveBeenCalledWith('123 456');
+      const button = screen.getByRole('button', { name: 'Sign in with code' });
+      expect(button).toHaveClass('nr-button--primary');
+      fireEvent.click(button);
+      expect(onVerify).toHaveBeenCalledOnce();
+      expect(screen.getByRole('button', { name: 'Send again' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Use a different email' })).toBeInTheDocument();
+    });
+
+    it('shows the format error tied to the field', () => {
+      setup({ ...sent, code: '12', codeInvalid: true, onVerify: vi.fn() });
+      const field = screen.getByLabelText('Code from the email');
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(field).toHaveAccessibleDescription('Enter the 6-digit code from the email.');
+    });
+
+    it('shows why a code did not work as an alert', () => {
+      setup({ ...sent, code: '123456', codeFailure: 'That code didn’t work.', onVerify: vi.fn() });
+      expect(screen.getByRole('alert')).toHaveTextContent('That code didn’t work.');
+      expect(screen.getByLabelText('Code from the email')).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('is busy while the code is checked', () => {
+      setup({ ...sent, code: '123456', verifying: true, onVerify: vi.fn() });
+      expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
+    });
+
+    it('says to use the newest link or code after sending again', () => {
+      setup({ ...sent, sentAgain: true, onVerify: vi.fn() });
+      expect(screen.getByText('A new email was sent. Use the newest link or code.')).toBeVisible();
+    });
+
+    it('without a verify handler keeps the link-only wording and no field', () => {
+      setup({ ...sent });
+      expect(screen.getByRole('status')).toHaveTextContent('Open it on this device');
+      expect(screen.queryByLabelText('Code from the email')).toBeNull();
+    });
+
+    it('treats a missing code as empty and ignores typing without a handler', () => {
+      setup({ ...sent, onVerify: vi.fn() });
+      const field = screen.getByLabelText('Code from the email');
+      expect(field).toHaveValue('');
+      fireEvent.change(field, { target: { value: '1' } });
+    });
+  });
 });

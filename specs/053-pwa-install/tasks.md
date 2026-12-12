@@ -17,7 +17,7 @@ description: "Task list for spec 053: make the web app installable as a PWA"
 
 ## Phase 1: Setup
 
-- [ ] T001 Export icons from the native app icon (`apps/client/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`) with ImageMagick into `apps/client/public/icons/` (icon-192.png, icon-512.png, maskable-512.png with the logo inside the central 80%, apple-touch-icon.png 180, favicon-32.png), per data-model.md `App description.icons`
+- [ ] T001 Render a serif "N" monogram (Literata 700, #f1f2ee on #000000; the native icon is still Capacitor's placeholder) at 1024 px and export it with ImageMagick into `apps/client/public/icons/` (icon-192.png, icon-512.png, maskable-512.png with the logo inside the central 80%, apple-touch-icon.png 180, favicon-32.png), per data-model.md `App description.icons`
 - [ ] T002 [P] Export the mockup PNGs and a design README into `specs/053-pwa-install/design/`
 
 ## Phase 2: Foundational

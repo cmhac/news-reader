@@ -49,7 +49,7 @@ A reader opens the web app on an Android phone, an iPhone or a desktop browser a
 
 **Acceptance Scenarios**:
 
-1. **Given** the reader visits the web app in a browser that supports installing, **When** they choose the browser's install option, **Then** the installed app is named "News reader" (short name "News") and shows the same icon as the native apps.
+1. **Given** the reader visits the web app in a browser that supports installing, **When** they choose the browser's install option, **Then** the installed app is named "News reader" (short name "News") and shows the News reader icon (a serif "N" on black).
 2. **Given** the installed app, **When** the reader opens it, **Then** it opens in a standalone window on the app's start screen with no address bar.
 3. **Given** the device is in dark mode (or the reader chose dark mode), **When** the installed app opens, **Then** the window background and status bar are true black, with no white flash; in light mode they use the light ground color.
 
@@ -124,7 +124,7 @@ After a new version of the web app is deployed, the next time the reader opens t
 
 - **FR-001**: The web app MUST describe itself to browsers as an installable app: name "News reader", short name "News", the description used on the landing page, a start address at the app's root, and standalone window style.
 - **FR-002**: The app's address range MUST cover all of the app's own pages, and nothing outside the app's own site, so that publisher addresses are outside it.
-- **FR-003**: The app MUST provide icons that match the native apps' icon, in the sizes browsers need for the home screen, splash and install dialogs, including a version safe for Android's shaped (maskable) icons and an iPhone home screen icon.
+- **FR-003**: The app MUST provide an icon in the design system's style (the native apps still carry the framework's placeholder icon, so there is no app icon to match: a serif "N" in the light ground color on true black), in the sizes browsers need for the home screen, splash and install dialogs, including a version safe for Android's shaped (maskable) icons and an iPhone home screen icon.
 - **FR-004**: The window and status bar colors MUST follow the app's display mode: the light ground color in light mode and true black (#000000) in dark mode, with no orange and no tinted black, and no white flash on launch in dark mode.
 - **FR-005**: The app MUST NOT add its own install prompt, banner or button; installing uses the browser's own option only. The quickstart MUST say how to install on Android, iPhone and desktop.
 

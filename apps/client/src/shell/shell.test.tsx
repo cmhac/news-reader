@@ -30,7 +30,7 @@ describe('AppProvider', () => {
       </AppProvider>,
     );
     expect(screen.getByText(/^demo reader@example.com/)).toBeInTheDocument();
-    for (const name of ['google', 'connect', 'disconnect', 'link', 'out']) {
+    for (const name of ['google', 'connect', 'disconnect', 'link', 'code', 'out']) {
       fireEvent.click(screen.getByRole('button', { name }));
     }
     expect(screen.getByText(/nothing was sent/)).toBeInTheDocument();
@@ -94,6 +94,7 @@ function Act() {
       <button onClick={r.connect}>connect</button>
       <button onClick={r.disconnect}>disconnect</button>
       <button onClick={() => r.sendLink('a@b.c')}>link</button>
+      <button onClick={() => r.verifyCode('a@b.c', '123456')}>code</button>
       <button onClick={r.signOut}>out</button>
     </>
   );

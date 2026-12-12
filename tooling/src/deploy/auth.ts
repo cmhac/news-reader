@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { type Ctx, errText, mask, redact } from './runner.js';
 import { applied, failed, type Result, upToDate } from './summary.js';
 import type { Target } from './targets.js';
@@ -35,13 +36,34 @@ const ENV_REF = /^env\(([A-Z0-9_]+)\)$/;
 
 export interface Wanted {
   /** Management API field to value. Secret fields are kept apart so they are never compared or printed. */
-  plain: Record<string, string | boolean>;
+  plain: Record<string, string | number | boolean>;
   secret: Record<string, string>;
   missing: string[];
 }
 
+/** Email templates the dev block may declare (spec 053), by their Management API names. */
+const TEMPLATES = ['magic_link', 'confirmation'] as const;
+
+/** The email block: code length, and each template's subject and file (read from `root`). */
+function wantedEmail(email: Json, root: string, plain: Wanted['plain']): void {
+  if (typeof email.otp_length === 'number') plain.mailer_otp_length = email.otp_length;
+  const templates = (email.template ?? {}) as Json;
+  for (const name of TEMPLATES) {
+    const tpl = (templates[name] ?? {}) as Json;
+    if (typeof tpl.subject === 'string') plain[`mailer_subjects_${name}`] = tpl.subject;
+    if (typeof tpl.content_path === 'string') {
+      const file = resolve(root, tpl.content_path);
+      try {
+        plain[`mailer_templates_${name}_content`] = readFileSync(file, 'utf8');
+      } catch {
+        throw new Error(`template ${tpl.content_path} for ${name} is missing`);
+      }
+    }
+  }
+}
+
 /** Reads the `remotes.<target>.auth` block and maps only its declared keys to API fields. */
-export function wantedAuth(ctx: Ctx, t: Target, configText: string): Wanted {
+export function wantedAuth(ctx: Ctx, t: Target, configText: string, root = '.'): Wanted {
   const cfg = JSON.parse(stripJsonc(configText)) as Json;
   const remote = ((cfg.remotes as Json | undefined)?.[t.name] ?? {}) as Json;
   const auth = (remote.auth ?? {}) as Json;
@@ -62,6 +84,7 @@ export function wantedAuth(ctx: Ctx, t: Target, configText: string): Wanted {
   if (typeof auth.enable_manual_linking === 'boolean') {
     w.plain.security_manual_linking_enabled = auth.enable_manual_linking;
   }
+  wantedEmail((auth.email ?? {}) as Json, root, w.plain);
   const google = ((auth.external as Json | undefined)?.google ?? {}) as Json;
   if (typeof google.enabled === 'boolean') w.plain.external_google_enabled = google.enabled;
   const id = resolve(google.client_id);
@@ -72,6 +95,8 @@ export function wantedAuth(ctx: Ctx, t: Target, configText: string): Wanted {
 }
 
 const SECRETISH = new Set(['external_google_client_id']);
+/** Whole email templates are too long to print; say only that they changed. */
+const quiet = (key: string): boolean => SECRETISH.has(key) || key.startsWith('mailer_templates_');
 
 export async function auth(
   ctx: Ctx,
@@ -90,7 +115,13 @@ export async function auth(
   mask(ctx, token);
   let wanted: Wanted;
   try {
-    wanted = wantedAuth(ctx, t, readFileSync(configPath, 'utf8'));
+    // Paths in the config (email templates) are relative to the folder holding supabase/.
+    wanted = wantedAuth(
+      ctx,
+      t,
+      readFileSync(configPath, 'utf8'),
+      resolve(dirname(configPath), '..'),
+    );
   } catch (e) {
     return failed(
       'Auth config',
@@ -120,7 +151,7 @@ export async function auth(
     for (const [k, v] of Object.entries(wanted.plain)) {
       if (now[k] === v) continue;
       patch[k] = v;
-      details.push(SECRETISH.has(k) ? `${k} changed` : `${k}: ${String(now[k])} -> ${String(v)}`);
+      details.push(quiet(k) ? `${k} changed` : `${k}: ${String(now[k])} -> ${String(v)}`);
     }
     for (const [k, v] of Object.entries(wanted.secret)) {
       patch[k] = v;

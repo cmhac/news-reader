@@ -60,6 +60,10 @@ export interface Stub {
   otp?: { status: number; code?: string };
   /** Delay before the email-link answer, in ms. */
   otpDelayMs?: number;
+  /** Refuse the sign-in code (spec 053) with this auth error; otherwise it signs in. */
+  verify?: { status: number; code?: string };
+  /** Every sign-in code checked: the request body. */
+  verified?: unknown[];
 }
 
 const USER = {
@@ -121,6 +125,20 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
         return json(state.otp.status, { code: state.otp.code, msg: 'stub failure' });
       }
       return json(200, {});
+    }
+    if (url.pathname === '/auth/v1/verify') {
+      state.verified?.push(request.postDataJSON());
+      if (state.verify) {
+        return json(state.verify.status, { code: state.verify.code, msg: 'stub failure' });
+      }
+      return json(200, {
+        access_token: 'stub-access',
+        refresh_token: 'stub-refresh',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: USER,
+      });
     }
     if (url.pathname === '/auth/v1/logout') {
       return route.fulfill({ status: 204, headers: CORS });

@@ -36,8 +36,14 @@ describe('display mode', () => {
   it('sets or clears data-mode on the root', () => {
     applyDisplayMode(root, '', 'light');
     expect(root.getAttribute('data-mode')).toBe('light');
+    // Spec 053: the window colour follows the mode.
+    expect(document.querySelector('meta[name="theme-color"][data-nr-mode]')).toHaveProperty(
+      'content',
+      '#f1f2ee',
+    );
     applyDisplayMode(root, '', 'system');
     expect(root.hasAttribute('data-mode')).toBe(false);
+    expect(document.querySelector('meta[name="theme-color"][data-nr-mode]')).toBeNull();
   });
 
   it('remembers the chosen mode on the device', () => {

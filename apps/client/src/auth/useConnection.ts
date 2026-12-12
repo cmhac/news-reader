@@ -12,6 +12,7 @@ import {
   readReturnError,
   saveConnection,
   sendMagicLink,
+  verifyCode,
   signInWithGoogle,
   signOut,
   takeIntent,
@@ -36,6 +37,8 @@ export interface ConnectionState {
   disconnect: () => void;
   /** Settles with null when the link was sent, or why it was not. */
   sendLink: (email: string) => Promise<string | null>;
+  /** Signs in with the code from the email (spec 053); settles with null or why not. */
+  verifyCode: (email: string, code: string) => Promise<string | null>;
   signOut: () => void;
   /** A native shell is waiting for Google in the browser (spec 028). */
   waitingForBrowser?: boolean;
@@ -214,6 +217,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
         setLinkSent(error === null);
         return error;
       }),
+    verifyCode: (email: string, code: string) => verifyCode(client, email, code),
     signOut: () =>
       void signOut(client).then(() => {
         setMessage(null);

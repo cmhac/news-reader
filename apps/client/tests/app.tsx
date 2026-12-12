@@ -26,6 +26,7 @@ export function reader(over: Partial<ConnectionState> = {}): ConnectionState {
     connect: vi.fn(),
     disconnect: vi.fn(),
     sendLink: vi.fn(),
+    verifyCode: vi.fn(),
     signOut: vi.fn(),
     ...over,
   };

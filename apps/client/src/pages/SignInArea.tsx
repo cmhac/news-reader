@@ -11,6 +11,7 @@ function Panel({ reader }: { reader: ConnectionState }) {
       onGoogle={() => void props.onGoogle()}
       onSend={() => void props.onSend()}
       onSendAgain={() => void props.onSendAgain()}
+      onVerify={() => void props.onVerify()}
     />
   );
 }
