@@ -23,7 +23,7 @@ It touches the feed screen and its Sources panel (first built in `023-client-fee
 
 ## Status
 
-Approved Dec 12 2026, being built.
+Built Dec 12 2026, in review.
 
 ## Links
 

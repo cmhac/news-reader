@@ -1,15 +1,10 @@
 {
   "hash": "fc0f844fe8334f81faf676d47c8a95d429263c2f15a6b36751c2aaa8bf0a2a30",
-  "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
+  "commit": "92076dc08dd802130617aaba1647847904e9f896",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
-  "findings": [
-    "Reviewed in light, dark and e-ink at 390 and 1280 px (Playwright screenshots of: whole feed, Sources panel, outlet feed, Mark all read dialog, undo bar, Sources page); compared with the approved mockups (Design canvas 2tsFdWKYHFLAS2WNZr9YR7). They match: header 'N unread newsletters \u00b7 updated T', outlet rows with no count, All sources 'N unread newsletters', 'Mark everything as read?' with a number-free button and 'Marked read' undo.",
-    "Snug: 0 errors; the warnings printed are the existing aspect-ratio and duplicate-heading ones on routes this change does not touch. axe: no violations in the new Playwright spec (feed, panel, dialog, Sources page).",
-    "Fixed nothing visual; no layout bugs found, so no new layout regression test. Number regressions are guarded by tests/ui/unread-counts.spec.ts and the unit tests.",
-    "Could not verify: real iOS and Android devices (no layout change beyond removed text). Zero-count newsletter rows keep '0 unread' as before."
-  ]
+  "findings": []
 }
