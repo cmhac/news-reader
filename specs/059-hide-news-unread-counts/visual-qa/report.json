@@ -1,10 +1,14 @@
 {
-  "hash": "fc0f844fe8334f81faf676d47c8a95d429263c2f15a6b36751c2aaa8bf0a2a30",
-  "commit": "92076dc08dd802130617aaba1647847904e9f896",
+  "hash": "95df478548a8f5885f351e294c0e74b2d278c715af63bfa831ab8ce1341947d4",
+  "commit": "e7a6c5fae5c764b7f38bec6ea29118c0f2cbfab3",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
-  "findings": []
+  "findings": [
+    "Reviewed feed, Sources panel, Mark all read dialog, undo bar, outlet feed and Sources page in light, dark and e-ink at 390 and 1280 px; they match the approved mockups.",
+    "Snug: 0 errors (only pre-existing warnings); axe clean in the Playwright suites; no layout bugs found. Re-checked after merging main (spec 061).",
+    "Could not verify on real devices."
+  ]
 }

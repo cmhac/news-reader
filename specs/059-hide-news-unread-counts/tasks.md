@@ -59,8 +59,8 @@ description: "Tasks for spec 059: unread counts for newsletters only"
 - [x] T016 Update existing tests and e2e locators that expect "N unread" for outlets or a mixed total (`apps/client/tests/ui/*.spec.ts`, `apps/client/e2e/*`), without weakening what they check
 - [x] T017 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and the coverage gates for `apps/client`
 - [x] T018 Visual QA (`visual-qa` skill): Snug, axe, screenshots of the feed, Sources panel, Sources page and Mark all read in light, dark and e-ink; write `specs/059-hide-news-unread-counts/visual-qa/report.json`
-- [ ] T019 Record with `pnpm record:ui`, publish the artifact, comment it on PR 112, `pnpm record:link`
-- [ ] T020 Final bookkeeping: tick tasks, README status, project memory note, PR body
+- [X] T019 Record with `pnpm record:ui`, publish the artifact, comment it on PR 112, `pnpm record:link`
+- [X] T020 Final bookkeeping: tick tasks, README status, project memory note, PR body
 
 ## Dependencies
 
