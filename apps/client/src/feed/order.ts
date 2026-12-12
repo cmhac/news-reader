@@ -17,3 +17,23 @@ export const newest = (...candidates: (FeedEntry | undefined)[]): FeedEntry | un
     (top, e) => (e && (!top || before(e, top)) ? e : top),
     undefined,
   );
+
+/** At most this many newsletters per sender are pinned above the feed (spec 061). */
+export const PINNED_PER_SENDER = 2;
+
+type Ranked = Pick<FeedEntry, 'id' | 'sender_id' | 'feed_time'>;
+
+/**
+ * The ids of each sender's newest `limit` rows, newest first with ties by id (spec 061).
+ * Pass every not hidden newsletter, read or not, so reading the newest never promotes an older one.
+ */
+export function newestPerSender(rows: Ranked[], limit = PINNED_PER_SENDER): Set<string> {
+  const taken = new Map<string | null, number>();
+  const keep = new Set<string>();
+  for (const row of [...rows].sort((a, b) => (before(a as FeedEntry, b as FeedEntry) ? -1 : 1))) {
+    const count = taken.get(row.sender_id) ?? 0;
+    if (count < limit) keep.add(row.id);
+    taken.set(row.sender_id, count + 1);
+  }
+  return keep;
+}

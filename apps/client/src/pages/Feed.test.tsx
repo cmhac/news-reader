@@ -32,8 +32,8 @@ describe('feed', () => {
     start();
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     const items = await loaded();
-    // The first page (30) plus the two unread newsletters pinned from older pages (spec 043).
-    expect(items).toHaveLength(32);
+    // The first page (30); all 3 pinned newsletters are already on it (spec 043, spec 061).
+    expect(items).toHaveLength(30);
     expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
     expect(screen.getByText(/\d+ unread newsletters · updated/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
