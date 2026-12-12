@@ -1,6 +1,13 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from './demoData';
-import { PAGE_SIZE, type FeedApi, type Filter, type SourceCount } from './feedApi';
+import {
+  PAGE_SIZE,
+  PINNED_LIMIT,
+  type FeedApi,
+  type Filter,
+  type SourceCount,
+  type ViewOptions,
+} from './feedApi';
 import type { NewsletterApi, Sender, SenderStatus } from './sendersApi';
 
 const newestFirst = (a: FeedEntry, b: FeedEntry) =>
@@ -29,13 +36,18 @@ export function demoFeedApi(
     entry.read_at = read ? new Date().toISOString() : null;
   };
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
+  // Items the reader hid one by one (spec 043).
+  const hiddenItems = new Set<string>();
   const alwaysLoad = new Set<string>([DEMO_SENDERS[1].id]);
   const copy = (entry: FeedEntry): FeedEntry => ({
     ...entry,
     hidden: isHidden(entry),
+    item_hidden: hiddenItems.has(entry.id),
     featured_images:
       entry.sender_id && alwaysLoad.has(entry.sender_id) ? (entry.featured_images ?? null) : null,
   });
+  const visible = (entry: FeedEntry, options: ViewOptions = {}) =>
+    options.showHidden === true || !hiddenItems.has(entry.id);
   // The whole feed leaves out hidden outlets; one outlet's feed shows it anyway.
   const matches = (entry: FeedEntry, filter: Filter) =>
     filter.kind === 'all'
@@ -63,22 +75,41 @@ export function demoFeedApi(
       for (const r of rows) if (r.sender_id) counts[r.sender_id] = (counts[r.sender_id] ?? 0) + 1;
       return counts;
     },
-    async page(filter, after) {
+    async page(filter, after, options) {
       const shown = rows.filter(
         (r) =>
           matches(r, filter) &&
+          visible(r, options) &&
           (!after ||
             r.feed_time < after.feedTime ||
             (r.feed_time === after.feedTime && r.id < after.id)),
       );
       return { entries: shown.slice(0, PAGE_SIZE).map(copy), hasMore: shown.length > PAGE_SIZE };
     },
-    async newSince(filter, feedTime) {
-      return rows.filter((r) => matches(r, filter) && r.feed_time > feedTime).length;
+    async newSince(filter, feedTime, options) {
+      return rows.filter((r) => matches(r, filter) && visible(r, options) && r.feed_time > feedTime)
+        .length;
+    },
+    async pinned(filter) {
+      if (filter.kind === 'source') return [];
+      return rows
+        .filter(
+          (r) =>
+            r.source_kind === 'newsletter' &&
+            !r.is_read &&
+            visible(r) &&
+            (filter.kind === 'all' || r.sender_id === filter.id),
+        )
+        .slice(0, PINNED_LIMIT)
+        .map(copy);
+    },
+    async setHidden(id, on) {
+      if (on) hiddenItems.add(id);
+      else hiddenItems.delete(id);
     },
     async unreadCounts() {
       const unread = (key: (r: FeedEntry) => boolean) =>
-        rows.filter((r) => key(r) && !r.is_read).length;
+        rows.filter((r) => key(r) && !r.is_read && visible(r)).length;
       const total = (key: (r: FeedEntry) => boolean) => rows.filter(key).length;
       const outlets: SourceCount[] = DEMO_OUTLETS.map((o) => ({
         key: `source:${o.id}`,
@@ -107,7 +138,9 @@ export function demoFeedApi(
       if (entry) setRead(entry, read);
     },
     async markAllRead(upTo, filter) {
-      const marked = rows.filter((r) => !r.is_read && r.feed_time <= upTo && matches(r, filter));
+      const marked = rows.filter(
+        (r) => !r.is_read && visible(r) && r.feed_time <= upTo && matches(r, filter),
+      );
       marked.forEach((r) => setRead(r, true));
       return marked.map((r) => r.id);
     },

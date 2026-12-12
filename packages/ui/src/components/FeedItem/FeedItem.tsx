@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
+import { EyeOffIcon, MoreIcon } from '../icons';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
 import { SourceLogo, type SourceLogoKind } from '../SourceLogo/SourceLogo';
 import '../shared.css';
@@ -28,6 +29,8 @@ export interface FeedItemModel {
   link?: { host: string; title: string };
   /** The source's logo (spec 038): an outlet's Bluesky picture, else the name's initials. */
   logo?: { name: string; src?: string | null };
+  /** The reader hid this item; shown only while "Show hidden items" is on (spec 043). Drawn without type colour. */
+  hidden?: boolean;
 }
 
 const LOGO_KIND: Record<FeedItemKind, SourceLogoKind> = {
@@ -42,6 +45,8 @@ export interface FeedItemProps extends FeedItemModel {
   onMenu?: () => void;
   /** Text direction of the headline, for right-to-left languages. */
   dir?: 'ltr' | 'rtl';
+  /** With `onMenu`, adds a separate ⋯ button with this name, such as "More actions for …" (spec 043, wide layouts). */
+  menuLabel?: string;
 }
 
 function Picture({
@@ -107,17 +112,21 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
   return { source, suffix: readMinutes ? `· ${readMinutes} min` : undefined };
 }
 
-export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
-  const { kind, read, time, headline, dek, image, images, link, logo } = item;
+export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemProps) {
+  const { kind, time, headline, dek, image, images, link, logo, hidden = false } = item;
+  // A hidden item never counts as unread, so it is drawn read: no type colour, gray pictures.
+  const read = item.read || hidden;
+  const menuButton = Boolean(menuLabel && onMenu);
   const pictures = kind === 'newsletter' && images?.length ? images : undefined;
   const lead = item.variant === 'lead' && (kind === 'article' || pictures !== undefined);
   const thumb = kind === 'article' && !lead && image;
   const label = labelFor(item);
   return (
     <article
-      className={`nr-feed-item${lead ? ' nr-feed-item--lead' : ''}`}
+      className={`nr-feed-item${lead ? ' nr-feed-item--lead' : ''}${menuButton ? ' nr-feed-item--menu' : ''}`}
       data-kind={kind}
       data-read={read}
+      data-hidden={hidden || undefined}
     >
       <button
         type="button"
@@ -148,7 +157,17 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
         ) : null}
         <span className="nr-feed-item__body">
           {read ? null : <span className="nr-sr-only">Unread</span>}
-          <span className="nr-feed-item__time">{time}</span>
+          {hidden ? (
+            <span className="nr-feed-item__meta">
+              <span className="nr-feed-item__time">{time}</span>
+              <span className="nr-feed-item__hidden-tag">
+                <EyeOffIcon />
+                Hidden
+              </span>
+            </span>
+          ) : (
+            <span className="nr-feed-item__time">{time}</span>
+          )}
           {logo ? (
             <span className="nr-feed-item__from">
               <SourceLogo
@@ -181,6 +200,17 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
           ) : null}
         </span>
       </button>
+      {menuButton ? (
+        <button
+          type="button"
+          className="nr-feed-item__more"
+          aria-label={menuLabel}
+          aria-haspopup="dialog"
+          onClick={onMenu}
+        >
+          <MoreIcon />
+        </button>
+      ) : null}
     </article>
   );
 }

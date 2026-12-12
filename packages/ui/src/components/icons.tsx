@@ -78,3 +78,29 @@ export const ImageOffIcon = () => (
     <path d="M3 5l18 14" />
   </Svg>
 );
+/** Hide an item from the feed (spec 043). */
+export const EyeOffIcon = () => (
+  <Svg name="eye-off">
+    <path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.3 7.8C4.2 9.4 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1" />
+  </Svg>
+);
+/** More actions, drawn as three dots (spec 043). */
+export const MoreIcon = () => (
+  <svg
+    data-icon="more"
+    className="nr-icon"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    stroke="none"
+    aria-hidden="true"
+  >
+    <circle cx="5" cy="12" r="1.6" />
+    <circle cx="12" cy="12" r="1.6" />
+    <circle cx="19" cy="12" r="1.6" />
+  </svg>
+);
+export const CloseIcon = () => (
+  <Svg name="close">
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);

@@ -2,6 +2,8 @@ import type { FeedEntry } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const PAGE_SIZE = 30;
+/** At most this many unread newsletters are pinned above the feed (spec 043 research R2). */
+export const PINNED_LIMIT = 200;
 
 /** Which part of the feed is shown, kept in the URL as ?source= or ?sender=. */
 export type Filter =
@@ -10,6 +12,11 @@ export type Filter =
 export interface Cursor {
   feedTime: string;
   id: string;
+}
+
+/** Spec 043: hidden items are left out unless the reader turned on Show hidden items. */
+export interface ViewOptions {
+  showHidden?: boolean;
 }
 
 export interface FeedPage {
@@ -35,9 +42,13 @@ export interface SourceCount {
 
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
 export interface FeedApi {
-  page(filter: Filter, after?: Cursor): Promise<FeedPage>;
+  page(filter: Filter, after?: Cursor, options?: ViewOptions): Promise<FeedPage>;
   /** How many entries are newer than the given feed time. */
-  newSince(filter: Filter, feedTime: string): Promise<number>;
+  newSince(filter: Filter, feedTime: string, options?: ViewOptions): Promise<number>;
+  /** Unread, not hidden newsletters to pin above the feed, newest first; none in an outlet's view. */
+  pinned(filter: Filter): Promise<FeedEntry[]>;
+  /** Hides one item from the reader's feed, or shows it again (spec 043). */
+  setHidden(id: string, hidden: boolean): Promise<void>;
   unreadCounts(): Promise<SourceCount[]>;
   setRead(id: string, read: boolean): Promise<void>;
   /** Marks every unread entry up to the time read and returns the ids it marked. */
@@ -159,17 +170,25 @@ async function signPictures(client: SupabaseClient, entries: FeedEntry[]): Promi
 
 /** The feed against Supabase (PostgREST). Row-level security decides what the reader sees. */
 export function supabaseFeedApi(client: SupabaseClient): FeedApi {
-  const match = (filter: Filter): Record<string, string | boolean> => {
+  const where = (filter: Filter): Record<string, string | boolean> => {
     if (filter.kind === 'source') return { source_id: filter.id };
     if (filter.kind === 'sender') return { sender_id: filter.id };
     // The whole feed leaves out outlets the reader hid; one outlet's feed shows it anyway.
     return { hidden: false };
   };
+  const match = (filter: Filter, options: ViewOptions = {}) =>
+    options.showHidden ? where(filter) : { ...where(filter), item_hidden: false };
+  const owner = async () => {
+    const { data } = await client.auth.getSession();
+    const id = data.session?.user.id;
+    if (!id) throw new FeedError('Not signed in', false);
+    return id;
+  };
 
   return {
-    page: (filter, after) =>
+    page: (filter, after, options) =>
       run(async () => {
-        let query = client.from('feed_items').select('*').match(match(filter));
+        let query = client.from('feed_items').select('*').match(match(filter, options));
         if (after) {
           query = query.or(
             `feed_time.lt."${after.feedTime}",and(feed_time.eq."${after.feedTime}",id.lt.${after.id})`,
@@ -184,12 +203,12 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
         const entries = await signPictures(client, rows.slice(0, PAGE_SIZE));
         return { entries, hasMore: rows.length > PAGE_SIZE };
       }),
-    newSince: (filter, feedTime) =>
+    newSince: (filter, feedTime, options) =>
       run(async () => {
         const result = await client
           .from('feed_items')
           .select('id', { count: 'exact', head: true })
-          .match(match(filter))
+          .match(match(filter, options))
           .gt('feed_time', feedTime);
         check(result);
         return result.count ?? 0;
@@ -207,17 +226,50 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           avatar: row.avatar_url ?? null,
         }));
       }),
+    pinned: (filter) =>
+      run(async () => {
+        if (filter.kind === 'source') return [];
+        const only: Record<string, string | boolean> = {
+          source_kind: 'newsletter',
+          is_read: false,
+          item_hidden: false,
+        };
+        if (filter.kind === 'sender') only.sender_id = filter.id;
+        const rows = check(
+          await client
+            .from('feed_items')
+            .select('*')
+            .match(only)
+            .order('feed_time', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(PINNED_LIMIT),
+        ) as FeedEntry[];
+        // Pinned letters show their featured pictures too (spec 044), stored ones signed.
+        return signPictures(client, rows);
+      }),
+    setHidden: (id, hidden) =>
+      run(async () => {
+        if (hidden) {
+          check(
+            await client
+              .from('reader_hidden_items')
+              .upsert(
+                { owner_id: await owner(), item_id: id },
+                { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+              ),
+          );
+        } else {
+          check(await client.from('reader_hidden_items').delete().eq('item_id', id));
+        }
+      }),
     setRead: (id, read) =>
       run(async () => {
         if (read) {
-          const { data } = await client.auth.getSession();
-          const owner = data.session?.user.id;
-          if (!owner) throw new FeedError('Not signed in', false);
           check(
             await client
               .from('reader_item_state')
               .upsert(
-                { owner_id: owner, item_id: id },
+                { owner_id: await owner(), item_id: id },
                 { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
               ),
           );

@@ -1,13 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
+
+/** The first page (30) plus the two unread newsletters pinned from older pages (spec 043). */
+const FIRST_LOAD = 32;
+/** Items under the pinned group, newest first. */
+const dated = (page: Page) =>
+  page.locator('.nr-feed__scroll article:not([aria-labelledby="nr-pinned-heading"] article)');
 
 test('feed shows mixed kinds newest first with unread marks', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   const items = page.getByRole('article');
-  await expect(items).toHaveCount(30);
-  await expect(items.first()).toHaveAttribute('data-kind', 'article');
+  await expect(items).toHaveCount(FIRST_LOAD);
+  await expect(items.first()).toHaveAttribute('data-kind', 'newsletter');
+  await expect(dated(page).first()).toHaveAttribute('data-kind', 'article');
   await expect(page.locator('[data-kind="newsletter"]').first()).toBeVisible();
   await expect(items.first()).toHaveAttribute('data-read', 'false');
   await expect(page.locator('[data-read="true"]').first()).toBeAttached();
@@ -17,7 +24,7 @@ test('feed shows mixed kinds newest first with unread marks', async ({ page }) =
 test('scrolling to the end loads older items', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(30);
+  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
   await page.getByRole('article').last().scrollIntoViewIfNeeded();
   await expect(page.getByRole('article')).toHaveCount(40);
   await expect(page.getByText('That is everything.')).toBeVisible();
@@ -37,7 +44,7 @@ const addFresh = (rows: { feed?: unknown[] }) => {
 test('a new item waits behind the "N new" pill when scrolled down', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(30);
+  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
   await page.locator('.nr-feed__scroll').evaluate((el) => (el.scrollTop = 600));
   const before = await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop);
   expect(before).toBeGreaterThan(0);
@@ -48,16 +55,16 @@ test('a new item waits behind the "N new" pill when scrolled down', async ({ pag
   // The list stays where the reader is until they ask.
   expect(await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop)).toBe(before);
   await pill.click();
-  await expect(page.getByRole('article').first()).toContainText('Sample fresh headline');
+  await expect(dated(page).first()).toContainText('Sample fresh headline');
 });
 
 test('a new item joins at once when the reader is at the top', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(30);
+  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
   addFresh(rows);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(page.getByRole('article').first()).toContainText('Sample fresh headline');
+  await expect(dated(page).first()).toContainText('Sample fresh headline');
   await expect(page.getByRole('button', { name: /new$/ })).toHaveCount(0);
 });
 
@@ -103,7 +110,11 @@ test('e-ink sample images let the hatched image fill show (no flat grey block)',
 }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=eink');
-  const image = page.locator('.nr-feed-item__lead-image, .nr-feed-item__thumb').first();
+  // News sample images (pinned newsletters above carry opaque featured pictures, spec 043/044).
+  const image = page
+    .locator("article[data-kind='article']")
+    .locator('.nr-feed-item__lead-image, .nr-feed-item__thumb')
+    .first();
   await expect(image).toBeVisible();
   const look = await image.evaluate(async (node) => {
     const img = node as HTMLImageElement;

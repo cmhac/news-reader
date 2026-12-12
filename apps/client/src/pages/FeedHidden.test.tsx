@@ -61,6 +61,7 @@ describe('hidden outlets in the feed', () => {
     const empty: FeedApi = {
       ...feed,
       page: async () => ({ entries: [], hasMore: false }),
+      pinned: async () => [],
       unreadCounts: async () =>
         (await feed.unreadCounts())
           .filter((c) => c.kind === 'outlet')

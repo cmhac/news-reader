@@ -21,8 +21,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const go = (place: Place) => navigate(`/${place}`);
   // On a phone the newsletter frame takes the whole screen; news opens outside the app (spec 033).
   const frameOpen = /^\/feed\/letter\//.test(pathname);
-  const [count, setCount] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
-  const waiting = useMemo(() => ({ count, set: setCount }), [count, setCount]);
+  const [count, setCount, known] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
+  const waiting = useMemo(() => ({ count, set: setCount, known }), [count, setCount, known]);
   const badges = { sources: count };
   return (
     <WaitingContext.Provider value={waiting}>

@@ -70,6 +70,39 @@ describe('demo feed', () => {
     expect(top.slice(0, 2)).toEqual(['zz', 'zy']);
   });
 
+  it('pins unread newsletters, hides items and shows them on request (spec 043)', async () => {
+    const api = demoFeedApi(NOW);
+    const pinned = await api.pinned({ kind: 'all' });
+    expect(pinned.length).toBeGreaterThan(0);
+    expect(pinned.every((e) => e.source_kind === 'newsletter' && !e.is_read)).toBe(true);
+    const times = pinned.map((e) => e.feed_time);
+    expect([...times].sort().reverse()).toEqual(times);
+    const one = pinned[0]!;
+    expect(await api.pinned({ kind: 'sender', id: one.sender_id! })).toContainEqual(one);
+    expect(await api.pinned({ kind: 'source', id: 'demo-outlet-1' })).toEqual([]);
+
+    const key = `sender:${one.sender_id}`;
+    const before = (await api.unreadCounts()).find((c) => c.key === key)!.unread;
+    await api.setHidden(one.id, true);
+    expect((await api.pinned({ kind: 'all' })).map((e) => e.id)).not.toContain(one.id);
+    expect(
+      (await api.page({ kind: 'sender', id: one.sender_id! })).entries.map((e) => e.id),
+    ).not.toContain(one.id);
+    const shown = (
+      await api.page({ kind: 'sender', id: one.sender_id! }, undefined, { showHidden: true })
+    ).entries;
+    expect(shown.find((e) => e.id === one.id)?.item_hidden).toBe(true);
+    expect((await api.unreadCounts()).find((c) => c.key === key)!.unread).toBe(before - 1);
+    expect(
+      await api.newSince({ kind: 'sender', id: one.sender_id! }, '0', { showHidden: true }),
+    ).toBe((await api.newSince({ kind: 'sender', id: one.sender_id! }, '0')) + 1);
+    await api.markAllRead(NOW.toISOString(), { kind: 'sender', id: one.sender_id! });
+    expect((await api.entry(one.id))?.is_read).toBe(false);
+    expect((await api.entry(one.id))?.item_hidden).toBe(true);
+    await api.setHidden(one.id, false);
+    expect((await api.entry(one.id))?.item_hidden).toBe(false);
+  });
+
   it('defaults to the current time', async () => {
     expect((await demoFeedApi().page({ kind: 'all' })).entries.length).toBe(PAGE_SIZE);
   });

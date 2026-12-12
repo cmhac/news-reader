@@ -56,6 +56,7 @@ platform?: Platform
 "raw-item-bluesky"?: RawItemBluesky
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
+"reader-hidden-item"?: ReaderHiddenItem
 "reader-hidden-source"?: ReaderHiddenSource
 "reader-item-state"?: ReaderItemState
 "reader-settings"?: ReaderSettings
@@ -164,6 +165,10 @@ source_avatar_url?: (string | null)
  * True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts.
  */
 hidden: boolean
+/**
+ * True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.
+ */
+item_hidden?: boolean
 /**
  * A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.
  * 
@@ -501,6 +506,14 @@ image_url?: (string | null)
 published_at?: (string | null)
 sender_address: string
 html: string
+}
+/**
+ * One feed item a reader has hidden from their own feed (spec 043). No row means shown. Separate from read state.
+ */
+export interface ReaderHiddenItem {
+owner_id: string
+item_id: string
+created_at?: string
 }
 /**
  * An outlet a reader has hidden from their own feed. No row means shown.
