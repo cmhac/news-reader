@@ -16,7 +16,7 @@ Security definer, stable, executable by anon and authenticated. Returns no rows 
 
 ## `public.clean_shared_newsletter(p_html text, p_addresses text[]) returns text`
 
-Immutable, `search_path = ''`, not executable by anon or authenticated (called only inside `shared_newsletter` and by tests as the owner role). Applies the rules in [research.md R2](../research.md) in this order: anchors with an address, personal anchors, footer cut, tracking pixels, address replacement.
+Immutable, `search_path = ''`, not executable by anon or authenticated (called only inside `shared_newsletter` and by tests as the owner role). Applies the rules in [research.md R2](../research.md) in this order: footer cut (it needs the personal links to find the footer), anchors with an address, personal anchors, tracking pixels, address replacement. The subject gets the same cleaning (only the address replacement can apply).
 
 ## Unchanged
 
