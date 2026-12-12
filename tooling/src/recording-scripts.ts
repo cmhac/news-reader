@@ -109,6 +109,16 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Sample lead headline', exact: false },
     { wait: 1500 },
   ],
+  // Spec 055: an approved sender's caret opens its image setting; the switch flips; it closes.
+  '/sources/senders?group=approved&rec=settings': [
+    { wait: 800 },
+    { click: 'Settings for Platformer' },
+    { wait: 1200 },
+    { click: 'Always load images', role: 'switch' },
+    { wait: 1200 },
+    { click: 'Settings for Platformer' },
+    { wait: 1000 },
+  ],
   // Spec 035: senders have no detection badges and each has Open in Gmail; search finds
   // senders across Waiting, Approved and Rejected, with the per-tab counts, the match in
   // another tab, and no match anywhere.
