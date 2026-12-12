@@ -8,7 +8,6 @@ export interface OutletRowProps {
   name: string;
   /** The outlet's Bluesky profile picture (spec 038); initials when null. */
   logo?: string | null;
-  unread: number;
   hidden: boolean;
   /** Administrators see accounts; null for readers. */
   accounts: Account[] | null;
@@ -25,12 +24,11 @@ export interface OutletRowProps {
 export const countClass = (unread: number, kind: SourceLogoKind) =>
   unread > 0 ? `nr-count nr-count--some nr-count--${kind}` : 'nr-count';
 
-/** An outlet on Sources: open its feed, show or hide it, and (administrators) its accounts. */
+/** An outlet on Sources (no unread count, spec 059): open its feed, show or hide it, and (administrators) its accounts. */
 export function OutletRow({
   id,
   name,
   logo,
-  unread,
   hidden,
   accounts,
   expanded,
@@ -52,14 +50,16 @@ export function OutletRow({
           <SourceLogo name={name} kind="news" src={logo} size="row" />
           <span className="nr-outlet__text">
             <span className="nr-outlet__name">{name}</span>
-            <span className="nr-outlet__meta">
-              <span className={countClass(unread, 'news')}>{unread} unread</span>
-              {notes.map((n) => (
-                <span key={n} className={n === 'Needs a look' ? 'nr-outlet__flag' : undefined}>
-                  {n}
-                </span>
-              ))}
-            </span>
+            {/* No unread count: news is never counted (spec 059). */}
+            {notes.length > 0 ? (
+              <span className="nr-outlet__meta">
+                {notes.map((n) => (
+                  <span key={n} className={n === 'Needs a look' ? 'nr-outlet__flag' : undefined}>
+                    {n}
+                  </span>
+                ))}
+              </span>
+            ) : null}
           </span>
         </button>
         <Switch

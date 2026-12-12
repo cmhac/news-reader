@@ -474,3 +474,34 @@ describe('useFeed: an outlet view never pins (spec 043)', () => {
     expect(result.current.pinned).toEqual([]);
   });
 });
+
+describe('useFeed: newsletter-only unread count (spec 059, #111)', () => {
+  it('counts unread newsletters in the whole feed, never stories', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const letters = (await api.unreadCounts())
+      .filter((c) => c.kind === 'newsletter')
+      .reduce((n, c) => n + c.unread, 0);
+    expect(result.current.shownUnread).toBe(letters);
+    expect(result.current.unread).toBeGreaterThan(letters);
+    const story = result.current.items.find((i) => i.sourceKey.startsWith('source:'))!;
+    act(() => result.current.setRead(story.id, true));
+    expect(result.current.shownUnread).toBe(letters);
+    const letter = result.current.pinned[0]!;
+    act(() => result.current.setRead(letter.id, true));
+    expect(result.current.shownUnread).toBe(letters - 1);
+  });
+
+  it('shows no count in an outlet view and the newsletter count in its own view', async () => {
+    const api = demoFeedApi(NOW);
+    const { result, rerender } = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(result);
+    expect(result.current.shownUnread).toBeNull();
+    expect(result.current.unread).toBeGreaterThan(0);
+    rerender({ f: { kind: 'sender', id: 'demo-sender-1' } });
+    await ready(result);
+    const own = (await api.unreadCounts()).find((c) => c.key === 'sender:demo-sender-1')!;
+    expect(result.current.shownUnread).toBe(own.unread);
+  });
+});

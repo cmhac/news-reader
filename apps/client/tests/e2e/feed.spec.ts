@@ -54,8 +54,9 @@ test('mark all read asks first, then offers Undo', async ({ page }) => {
   await page.goto('/feed');
   await page.getByRole('article').first().waitFor();
   await page.getByRole('button', { name: 'Mark all read' }).click();
-  await page.getByRole('button', { name: /^Mark \d+ read$/ }).click();
-  await expect(page.getByText(/items marked read/)).toBeVisible();
+  // With stories in the view the dialog names no number (spec 059).
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Mark all read' }).click();
+  await expect(page.getByText('Marked read')).toBeVisible();
   await expect(page.locator('[data-read="false"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('[data-read="false"]').first()).toBeAttached();

@@ -35,7 +35,7 @@ describe('feed', () => {
     // The first page (30) plus the two unread newsletters pinned from older pages (spec 043).
     expect(items).toHaveLength(32);
     expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
-    expect(screen.getByText(/\d+ unread · updated/)).toBeInTheDocument();
+    expect(screen.getByText(/\d+ unread newsletters · updated/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
     expect(items[0]).toHaveTextContent(/Unread/);
   });
@@ -357,12 +357,12 @@ describe('feed', () => {
     await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
   });
 
-  it('marks all read after a confirm naming the count, then undoes', async () => {
+  it('marks all read after a confirm (no number with stories in it, spec 059), then undoes', async () => {
     start();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
     const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveTextContent(/Mark \d+ items as read\?/);
+    expect(dialog).toHaveTextContent('Mark everything as read?');
     expect(dialog).toHaveTextContent('Everything in All sources up to now.');
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -373,26 +373,28 @@ describe('feed', () => {
       within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Mark \d+ read$/ }));
-    expect(await screen.findByText(/\d+ items marked read/)).toBeInTheDocument();
-    expect(screen.getByText(/^0 unread/)).toBeInTheDocument();
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark all read' }),
+    );
+    expect(await screen.findByText('Marked read')).toBeInTheDocument();
+    expect(screen.getByText(/^Updated /)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(screen.queryByText(/marked read/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/marked read/i)).toBeNull());
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Mark all read' })).toBeEnabled(),
     );
   });
 
-  it('uses the singular for one item and the source name as scope', async () => {
+  it('uses the singular for one item and the newsletter name as scope', async () => {
     const feed = demoFeedApi(NOW);
     await feed.markAllRead(NOW.toISOString(), { kind: 'all' });
-    await feed.setRead('demo-news-1', false);
-    start('/feed?source=demo-outlet-1', feed);
+    await feed.setRead('demo-letter-1', false);
+    start('/feed?sender=demo-sender-1', feed);
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Mark 1 item as read?');
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Everything in Chicago Tribune');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Everything in Platformer');
     fireEvent.click(screen.getByRole('button', { name: 'Mark 1 read' }));
     expect(await screen.findByText('1 item marked read')).toBeInTheDocument();
   });
@@ -402,7 +404,9 @@ describe('feed', () => {
     start('/feed', { ...feed, markAllRead: () => Promise.reject(new FeedError('fetch', true)) });
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Mark \d+ read$/ }));
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark all read' }),
+    );
     expect(await screen.findByText(/Could not mark items read/)).toBeInTheDocument();
   });
 
