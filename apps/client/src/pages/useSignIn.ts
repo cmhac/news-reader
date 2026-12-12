@@ -1,5 +1,6 @@
 import type { SignInNotice, SignInPanelProps, SignInPhase } from '@news-reader/ui';
 import { useState } from 'react';
+import { isCode, normalizeCode } from '../auth/google';
 import type { ConnectionState } from '../auth/useConnection';
 
 const FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,8 +16,17 @@ export const toNotice = (text: string): SignInNotice => {
 
 type Props = Omit<
   SignInPanelProps,
-  'onChangeEmail' | 'onEmailChange' | 'onGoogle' | 'onSend' | 'onSendAgain' | 'onCancelGoogle'
+  | 'onChangeEmail'
+  | 'onEmailChange'
+  | 'onGoogle'
+  | 'onSend'
+  | 'onSendAgain'
+  | 'onCancelGoogle'
+  | 'onCodeChange'
+  | 'onVerify'
 > & {
+  onCodeChange: (value: string) => void;
+  onVerify: () => Promise<void>;
   onCancelGoogle?: () => void;
   onGoogle: () => Promise<void>;
   onEmailChange: (value: string) => void;
@@ -33,6 +43,16 @@ export function useSignIn(reader: ConnectionState): Props {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sends, setSends] = useState(0);
   const [failure, setFailure] = useState<SignInNotice | undefined>();
+  // Spec 053: the code from the email.
+  const [code, setCode] = useState('');
+  const [codeInvalid, setCodeInvalid] = useState(false);
+  const [codeFailure, setCodeFailure] = useState<string | undefined>();
+  const [verifying, setVerifying] = useState(false);
+  const clearCode = () => {
+    setCode('');
+    setCodeInvalid(false);
+    setCodeFailure(undefined);
+  };
 
   const send = async (address: string, again: boolean) => {
     setPhase('sending');
@@ -47,6 +67,7 @@ export function useSignIn(reader: ConnectionState): Props {
       return;
     }
     setSentTo(address);
+    clearCode();
     setSends((n) => (again ? n + 1 : 1));
     setPhase('sent');
   };
@@ -61,6 +82,28 @@ export function useSignIn(reader: ConnectionState): Props {
     sentAgain: sends > 1,
     message: reader.message ? toNotice(reader.message) : undefined,
     failure,
+    code,
+    codeInvalid,
+    codeFailure,
+    verifying,
+    onCodeChange: (value) => {
+      setCode(value);
+      setCodeInvalid(false);
+    },
+    onVerify: async () => {
+      if (verifying || sentTo === null) return;
+      const typed = normalizeCode(code);
+      if (!isCode(typed)) {
+        setCodeInvalid(true);
+        return;
+      }
+      setVerifying(true);
+      setCodeFailure(undefined);
+      // On success the session arrives and the sign-in page moves on to the feed.
+      const reason = await reader.verifyCode(sentTo, typed);
+      setVerifying(false);
+      if (reason !== null) setCodeFailure(reason);
+    },
     onGoogle: async () => {
       if (phase === 'google' || reader.waitingForBrowser) return;
       setPhase('google');
@@ -87,6 +130,7 @@ export function useSignIn(reader: ConnectionState): Props {
     onChangeEmail: () => {
       setSentTo(null);
       setSends(0);
+      clearCode();
       setEmail('');
       setPhase('idle');
     },

@@ -65,8 +65,15 @@ describe('snapshot pages', () => {
       5,
     );
     expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
-    expect(screen.getAllByRole('heading', { name: 'Check your email' })).toHaveLength(3);
-    expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent.');
+    // Link sent, sent again, and the four code states of spec 053.
+    expect(screen.getAllByRole('heading', { name: 'Check your email' })).toHaveLength(7);
+    expect(screen.getAllByLabelText('Code from the email')).toHaveLength(7);
+    expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
+    const alerts = screen.getAllByRole('alert').map((a) => a.textContent);
+    expect(alerts).toContain(
+      'That code didn’t work. Check it, or send a new email and use the newest code.',
+    );
+    expect(alerts.some((t) => t?.startsWith('The link was not sent.'))).toBe(true);
   });
 
   it('is the package snapshot entry', () => {

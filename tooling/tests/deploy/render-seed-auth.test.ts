@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -392,13 +392,93 @@ describe('auth', () => {
   it('reads the committed dev block: only the managed keys, no secret values in the file', () => {
     const real = readFileSync(join(import.meta.dirname, '../../../supabase/config.jsonc'), 'utf8');
     const { ctx } = fakeCtx(ENV);
-    const w = wantedAuth(ctx, t, real);
+    const w = wantedAuth(ctx, t, real, join(import.meta.dirname, '../../..'));
     expect(w.missing).toEqual([]);
     expect(w.plain.site_url).toBe('https://news-reader-dev.vercel.app');
     expect(w.plain.uri_allow_list).toContain('https://news-reader-dev.vercel.app/sign-in');
     expect(w.plain.external_google_enabled).toBe(true);
     expect(real).not.toContain('gid-not-real-111');
     expect(real).toMatch(/env\(GOOGLE_OAUTH_CLIENT_SECRET_DEV\)/);
+  });
+  it('maps the email code length and templates, read from files beside supabase/ (spec 053)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'auth-tpl-'));
+    mkdirSync(join(root, 'supabase/templates'), { recursive: true });
+    writeFileSync(join(root, 'supabase/templates/magic_link.html'), '<p>{{ .Token }}</p>');
+    const text = JSON.stringify({
+      remotes: {
+        dev: {
+          auth: {
+            email: {
+              otp_length: 6,
+              template: {
+                magic_link: {
+                  subject: 'Your sign-in link',
+                  content_path: './supabase/templates/magic_link.html',
+                },
+                confirmation: { subject: 'Confirm' },
+                invite: { subject: 'not managed' },
+              },
+            },
+          },
+        },
+      },
+    });
+    const { ctx } = fakeCtx(ENV);
+    expect(wantedAuth(ctx, t, text, root).plain).toEqual({
+      mailer_otp_length: 6,
+      mailer_subjects_magic_link: 'Your sign-in link',
+      mailer_templates_magic_link_content: '<p>{{ .Token }}</p>',
+      mailer_subjects_confirmation: 'Confirm',
+    });
+    expect(
+      wantedAuth(ctx, t, '{"remotes":{"dev":{"auth":{"email":{"otp_length":"6"}}}}}').plain,
+    ).toEqual({});
+    const missing = text.replace('magic_link.html', 'gone.html');
+    expect(() => wantedAuth(ctx, t, missing, root)).toThrow(
+      'template ./supabase/templates/gone.html for magic_link is missing',
+    );
+  });
+  it('the committed templates carry the link and the code', () => {
+    const real = readFileSync(join(import.meta.dirname, '../../../supabase/config.jsonc'), 'utf8');
+    const root = join(import.meta.dirname, '../../..');
+    const w = wantedAuth(fakeCtx(ENV).ctx, t, real, root);
+    expect(w.plain.mailer_otp_length).toBe(6);
+    for (const name of ['magic_link', 'confirmation']) {
+      const html = String(w.plain[`mailer_templates_${name}_content`]);
+      expect(html).toContain('{{ .ConfirmationURL }}');
+      expect(html).toContain('{{ .Token }}');
+    }
+  });
+  it('says a template changed without printing it', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'auth-quiet-'));
+    mkdirSync(join(root, 'supabase/templates'), { recursive: true });
+    writeFileSync(join(root, 'supabase/templates/m.html'), 'new body');
+    writeFileSync(
+      join(root, 'supabase/config.jsonc'),
+      JSON.stringify({
+        remotes: {
+          dev: {
+            auth: {
+              email: {
+                otp_length: 6,
+                template: { magic_link: { content_path: './supabase/templates/m.html' } },
+              },
+            },
+          },
+        },
+      }),
+    );
+    const now = JSON.stringify({
+      mailer_otp_length: 8,
+      mailer_templates_magic_link_content: 'old',
+    });
+    const { ctx } = fakeCtx(ENV, [], current(now));
+    const r = await auth(ctx, t, join(root, 'supabase/config.jsonc'));
+    expect(r.status).toBe('applied');
+    expect(r.details).toEqual([
+      'mailer_otp_length: 8 -> 6',
+      'mailer_templates_magic_link_content changed',
+    ]);
   });
   it('sends a PATCH with only the declared keys and never prints secrets', async () => {
     const { ctx, https } = fakeCtx(ENV, [], current());

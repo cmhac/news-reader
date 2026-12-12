@@ -1,5 +1,6 @@
 import { applyMode, readMode, type Mode } from '@news-reader/ui';
 import { isTheme, type Theme } from '../data/settingsApi';
+import { syncThemeColor } from '../pwa/themeColor';
 
 /** Where the chosen mode is remembered on this device, so the app starts in it. */
 export const MODE_KEY = 'nr.mode';
@@ -37,5 +38,8 @@ export const effectiveMode = (search: string, theme: Theme | null): Mode | null 
   readMode(search) ?? (theme && theme !== 'system' ? theme : null);
 
 export function applyDisplayMode(root: HTMLElement, search: string, theme: Theme | null): void {
-  applyMode(root, effectiveMode(search, theme));
+  const mode = effectiveMode(search, theme);
+  applyMode(root, mode);
+  // The window and status bar follow the mode too (spec 053 FR-004).
+  syncThemeColor(root.ownerDocument, mode);
 }

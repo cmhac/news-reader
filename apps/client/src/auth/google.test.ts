@@ -10,6 +10,10 @@ import {
   returnUrl,
   saveConnection,
   sendMagicLink,
+  verifyCode,
+  CODE_FAILED,
+  isCode,
+  normalizeCode,
   signInWithGoogle,
   signOut,
   takeIntent,
@@ -135,6 +139,39 @@ describe('email link', () => {
     const fake = fakeClient();
     fake.auth.signInWithOtp.mockResolvedValueOnce({ error: Object.assign(new Error('x'), fields) });
     expect(await sendMagicLink(fake.client, 'a@b.co', 'https://a')).toBe(reason);
+  });
+});
+
+describe('sign-in code (spec 053)', () => {
+  it('signs in with the email and the code', async () => {
+    const fake = fakeClient();
+    expect(await verifyCode(fake.client, 'a@b.co', '123456')).toBeNull();
+    expect(fake.auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'a@b.co',
+      token: '123456',
+      type: 'email',
+    });
+  });
+
+  it.each([
+    [{ status: 403, code: 'otp_expired' }, CODE_FAILED],
+    [{ status: 400 }, CODE_FAILED],
+    [{ status: 429 }, 'Too many tries. Wait a few minutes, then try again.'],
+    [{ code: 'over_request_rate_limit' }, 'Too many tries. Wait a few minutes, then try again.'],
+    [
+      { name: 'AuthRetryableFetchError', status: 0 },
+      'No connection. Check your internet, then try again.',
+    ],
+  ])('says why a code did not work (%o)', async (fields, reason) => {
+    const fake = fakeClient();
+    fake.auth.verifyOtp.mockResolvedValueOnce({ error: Object.assign(new Error('x'), fields) });
+    expect(await verifyCode(fake.client, 'a@b.co', '123456')).toBe(reason);
+  });
+
+  it('accepts 6 digits, ignoring spaces', () => {
+    expect(normalizeCode(' 123 456 ')).toBe('123456');
+    expect(isCode('123456')).toBe(true);
+    for (const bad of ['12345', '1234567', '12a456', '']) expect(isCode(bad)).toBe(false);
   });
 });
 

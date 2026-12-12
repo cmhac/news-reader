@@ -1,0 +1,18 @@
+{
+  "hash": "0d85d797f12a4e8b17f65971417ce3348306f751d4e30f5edc83fae3bbba4554",
+  "commit": "2db2e47a4d85407b7b877493adb06e1f3fe3da1f",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: in the sign-in block's sent state the new text, 'Code from the email' label, numeric field, error line and primary 'Sign in with code' button sit inside the bordered box above 'Send again' and 'Use a different email'; nothing clipped, overlapping or wider than the 390 px screen; e-ink stays black on white with no meaning carried by colour; matches the approved mockup (specs/053-pwa-install/design/, https://claude.ai/artifact/5TPspWAaEdpSTGP2rL296o).",
+    "Reviewed /sign-in?mode=light|dark|eink at 390x844 and 1280x860 with the sent state, a wrong code typed and the 403 error shown (stubbed Supabase). Layout matches the mockup: field 2 px ink border when invalid, tabular digits with label tracking, error in bold with the '!' prefix, primary button full width, secondary actions unchanged. Only console errors are the stubbed 403 responses.",
+    "Snug (pnpm gate snug): no errors. Warnings: /__ui/sign-in 'Check your email' appears 7 times, by design (the snapshot page shows every sign-in state; it showed it 3 times before this feature). /__ui/sample-screen spacing warnings are unchanged from main and not in this feature's files.",
+    "axe and overflow: tests/ui/pwa.spec.ts checks the code field with its format error and server error in light, dark and e-ink at desktop and Pixel 7 widths (14 tests pass); public-pages.spec.ts updated for the new sent-state wording.",
+    "Fix during review: the code field's letter-spacing used a raw 0.2em, caught by the design system's raw-values guard; now var(--nr-tracking-label).",
+    "Not visible UI but checked: manifest and icons are served (pwa.spec.ts); a production preview build registers sw.js, takes control after one reload, keeps 16 shell files, and loads the app's own sign-in screen with the network off.",
+    "Could not verify here: install prompts, home screen icon masking, status bar colour and splash on real Android and iPhone; whether Google sign-in returns to an installed iPhone app; whether publisher sign-ins persist in the iPhone overlay. All listed as device checks in quickstart.md."
+  ]
+}

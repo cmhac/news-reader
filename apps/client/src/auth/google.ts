@@ -135,6 +135,36 @@ export async function sendMagicLink(
   return error ? linkFailure(error) : null;
 }
 
+/** The sign-in code from the email (spec 053): 6 digits once spaces are removed. */
+export const CODE_LENGTH = 6;
+export const normalizeCode = (value: string): string => value.replace(/\s+/g, '');
+export const isCode = (value: string): boolean => new RegExp(`^\\d{${CODE_LENGTH}}$`).test(value);
+
+export const CODE_FAILED =
+  'That code didn’t work. Check it, or send a new email and use the newest code.';
+
+/**
+ * Signs in with the code from the sign-in email, for an installed iPhone app whose storage is
+ * separate from Safari, or an email read on another device (spec 053 contracts/sign-in-code.md).
+ * Resolves null when signed in, or why not.
+ */
+export async function verifyCode(
+  client: SupabaseClient,
+  email: string,
+  code: string,
+): Promise<string | null> {
+  const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (!error) return null;
+  const { name, status, code: reason } = error as AuthFailure;
+  if (status === 429 || reason === 'over_request_rate_limit') {
+    return 'Too many tries. Wait a few minutes, then try again.';
+  }
+  if (name === 'AuthRetryableFetchError' && status === 0) {
+    return 'No connection. Check your internet, then try again.';
+  }
+  return CODE_FAILED;
+}
+
 interface AuthFailure {
   name?: string;
   status?: number;

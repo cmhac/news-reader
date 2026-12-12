@@ -118,7 +118,9 @@ describe('sign-in page (US2)', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('a@b.co'));
     fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('A new link was sent'),
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'A new email was sent. Use the newest link or code.',
+      ),
     );
     expect(fake.auth.signInWithOtp).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));

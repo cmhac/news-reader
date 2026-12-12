@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
     <title>News reader</title>
+    <!-- Spec 053: installable web app (manifest, icons, window colour by device scheme). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="News" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f2ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <meta
       name="description"
       content="News reader: the news outlets you follow and the newsletters you choose, in one list, newest first. Stories open at the publisher."
