@@ -14,11 +14,11 @@ The group at the top only keeps a sender's two newest newsletters (whether or no
 
 ## Where it fits
 
-It adjusts the pinned group added in [043](../043-feed-pin-hide-banner/). It changes only which items are pinned, not how the feed looks.
+It adjusts the pinned group added in [043](../043-feed-pin-hide-banner/). It changes only which items are pinned, not how the feed looks. It is a small change in the app's feed data code, with no database change.
 
 ## Status
 
-Draft, waiting for approval
+Approved, in progress
 
 ## Links
 
