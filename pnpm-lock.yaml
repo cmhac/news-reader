@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@capacitor/browser@9.0.2': 75e69fbfa733a5b75f87e6054454597863e0e75b8aaed1df900a28cb2b8d8d4d
+
 importers:
 
   .:
@@ -220,7 +223,7 @@ importers:
         version: 9.0.2(@capacitor/core@9.1.1)
       '@capacitor/browser':
         specifier: 9.0.2
-        version: 9.0.2(@capacitor/core@9.1.1)
+        version: 9.0.2(patch_hash=75e69fbfa733a5b75f87e6054454597863e0e75b8aaed1df900a28cb2b8d8d4d)(@capacitor/core@9.1.1)
       '@capacitor/core':
         specifier: 9.1.1
         version: 9.1.1
@@ -2899,7 +2902,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.1
 
-  '@capacitor/browser@9.0.2(@capacitor/core@9.1.1)':
+  '@capacitor/browser@9.0.2(patch_hash=75e69fbfa733a5b75f87e6054454597863e0e75b8aaed1df900a28cb2b8d8d4d)(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 

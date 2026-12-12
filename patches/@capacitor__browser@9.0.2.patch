@@ -1,0 +1,162 @@
+diff --git a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
+index 99626d7133a3d4d3cb29efae7fc195083ccf3944..cf60e556e2acc78636277ab71aaf0470664ccfe6 100644
+--- a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
++++ b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
+@@ -2,16 +2,20 @@ package com.capacitorjs.plugins.browser;
+ 
+ import static androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON;
+ 
++import android.content.ActivityNotFoundException;
+ import android.content.ComponentName;
+ import android.content.Context;
+ import android.content.Intent;
+ import android.net.Uri;
+ import android.os.Build;
+ import android.os.Bundle;
++import android.os.Handler;
++import android.os.Looper;
+ import androidx.activity.result.ActivityResultLauncher;
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+ import androidx.browser.customtabs.*;
++import com.getcapacitor.Logger;
+ import java.util.concurrent.atomic.AtomicBoolean;
+ 
+ /**
+@@ -43,8 +47,14 @@ public class Browser {
+ 
+     private Context context;
+     private static final String FALLBACK_CUSTOM_TAB_PACKAGE_NAME = "com.android.chrome";
++    // Spec 056 (news reader patch): how long a launch waits for the Custom Tabs service connection.
++    static final long CONNECT_WAIT_MS = 1500;
+     private CustomTabsClient customTabsClient;
+     private CustomTabsSession browserSession;
++    private boolean bound = false;
++    private final Handler handler = new Handler(Looper.getMainLooper());
++    @Nullable
++    private Runnable pendingLaunch;
+     private boolean isInitialLoad = false;
+     private final AtomicBoolean browserFinishedFired = new AtomicBoolean(false);
+ 
+@@ -54,12 +64,24 @@ public class Browser {
+     private CustomTabsServiceConnection connection = new CustomTabsServiceConnection() {
+         @Override
+         public void onCustomTabsServiceConnected(ComponentName name, CustomTabsClient client) {
++            // A session belongs to one connection: make a fresh one for this connection (spec 056).
+             customTabsClient = client;
++            browserSession = null;
+             client.warmup(0);
++            runPendingLaunch();
++        }
++
++        @Override
++        public void onServiceDisconnected(ComponentName name) {
++            customTabsClient = null;
++            browserSession = null;
+         }
+ 
+         @Override
+-        public void onServiceDisconnected(ComponentName name) {}
++        public void onBindingDied(ComponentName name) {
++            customTabsClient = null;
++            browserSession = null;
++        }
+     };
+ 
+     /**
+@@ -111,6 +133,42 @@ public class Browser {
+      * @param toolbarColor
+      */
+     public void open(Uri url, @Nullable Integer toolbarColor) {
++        // Spec 056: Chrome keeps a link in the Custom Tab, even when an installed app claims it (App
++        // Links), only when the tab is launched with a live session. While bound but not yet
++        // connected, wait briefly for the connection, then launch without a session as before.
++        cancelPendingLaunch();
++        if (bound && customTabsClient == null) {
++            pendingLaunch = () -> {
++                pendingLaunch = null;
++                try {
++                    launch(url, toolbarColor);
++                } catch (ActivityNotFoundException ex) {
++                    Logger.error("Browser", ex.getLocalizedMessage(), null);
++                    notifyBrowserFinished();
++                }
++            };
++            handler.postDelayed(pendingLaunch, CONNECT_WAIT_MS);
++            return;
++        }
++        launch(url, toolbarColor);
++    }
++
++    private void runPendingLaunch() {
++        Runnable launchNow = pendingLaunch;
++        if (launchNow != null) {
++            handler.removeCallbacks(launchNow);
++            launchNow.run();
++        }
++    }
++
++    private void cancelPendingLaunch() {
++        if (pendingLaunch != null) {
++            handler.removeCallbacks(pendingLaunch);
++            pendingLaunch = null;
++        }
++    }
++
++    private void launch(Uri url, @Nullable Integer toolbarColor) {
+         CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder(getCustomTabsSession());
+ 
+         builder.setShareState(SHARE_STATE_ON);
+@@ -137,17 +195,26 @@ public class Browser {
+      * Bind to the custom tabs service, required to be called in the `onResume` lifecycle event.
+      */
+     public boolean bindService() {
++        // Spec 056: bind once and keep the binding until the activity is destroyed, so the session
++        // stays live while the Custom Tab is in front of the app.
++        if (bound) return true;
+         String customTabPackageName = CustomTabsClient.getPackageName(context, null);
+         if (null == customTabPackageName) {
+             customTabPackageName = FALLBACK_CUSTOM_TAB_PACKAGE_NAME;
+         }
+-        return CustomTabsClient.bindCustomTabsService(context, customTabPackageName, connection);
++        bound = CustomTabsClient.bindCustomTabsService(context, customTabPackageName, connection);
++        return bound;
+     }
+ 
+     /**
+      * Unbind the custom tabs service, required to be called in the `onPause` lifecycle event.
+      */
+     public void unbindService() {
++        cancelPendingLaunch();
++        if (!bound) return;
++        bound = false;
++        customTabsClient = null;
++        browserSession = null;
+         context.unbindService(connection);
+     }
+ 
+diff --git a/android/src/main/java/com/capacitorjs/plugins/browser/BrowserPlugin.java b/android/src/main/java/com/capacitorjs/plugins/browser/BrowserPlugin.java
+index 639bfa0c3526c7ecea774dc39e9ab2e12f6f9d9b..2436be65bcd49bb3d662cb701906bba73fdd0f55 100644
+--- a/android/src/main/java/com/capacitorjs/plugins/browser/BrowserPlugin.java
++++ b/android/src/main/java/com/capacitorjs/plugins/browser/BrowserPlugin.java
+@@ -92,13 +92,19 @@ public class BrowserPlugin extends Plugin {
+ 
+     @Override
+     protected void handleOnResume() {
++        // Binds once; later resumes keep the existing binding.
+         if (!implementation.bindService()) {
+             Logger.error(getLogTag(), "Error binding to custom tabs service", null);
+         }
+     }
+ 
++    // Spec 056 (news reader patch): stay bound while the app is paused behind the Custom Tab, so the
++    // tab keeps a live session; unbind only when the activity goes away.
+     @Override
+-    protected void handleOnPause() {
++    protected void handleOnPause() {}
++
++    @Override
++    protected void handleOnDestroy() {
+         implementation.unbindService();
+     }
+ 
