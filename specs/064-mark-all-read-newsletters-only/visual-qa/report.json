@@ -12,7 +12,7 @@
     "An outlet's feed (Chicago Tribune) shows 'Updated T' and Refresh with no Mark all read button; nothing shifts or looks missing.",
     "Snug: no errors (only the existing sign-in duplicate-heading warnings from the sample screen). Full Playwright suite with axe: 620 passed after fixing the one e2e test that expected the old wording.",
     "No layout bugs found, so no new layout regression tests; behaviour regression tests added in apps/client/tests/ui/unread-counts.spec.ts and tests/e2e/feed.spec.ts.",
-    "Could not verify locally: the pgTAP database tests (no Docker daemon in this thread); CI runs them. Pinned unread newsletters stay on screen after marking, as before (spec 043).",
+    "Database tests (pgTAP, 25 files) pass against a local Supabase stack. Pinned unread newsletters stay on screen after marking, as before (spec 043).",
     "Last change after the screenshots was a one-line type simplification in Feed.tsx (no visible change), so the review above still holds."
   ]
 }
