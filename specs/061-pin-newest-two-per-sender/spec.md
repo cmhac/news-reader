@@ -23,6 +23,13 @@
 2. When a reader first connects Gmail, the backfill brings in every newsletter still in the inbox. All unread ones are pinned, so the top of the feed fills with old issues from senders the reader may not have opened in months.
 3. Unread counts (feed header, source filter, Sources page) are set by other work (spec 059) and are not part of this change.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Which newsletters count toward a sender's "2 most recent"? → A: All non-hidden ones, read or unread.
+- Q: Does the sender-filtered view use the same cap? → A: Yes, the same rule everywhere.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only fresh newsletters are pinned (Priority: P1)
@@ -84,6 +91,6 @@ Opening a sender's own view pins by the same rule. Reading a pinned newsletter d
 
 ## Assumptions
 
-- "Most recent 2 for their sender" counts all of the sender's non-hidden newsletters, read or unread (Q1 for clarify).
+- "Most recent 2 for their sender" counts all of the sender's non-hidden newsletters, read or unread.
 - No new screen or look; only which items are pinned changes.
 - No data migration: the rule is applied when the feed loads.
