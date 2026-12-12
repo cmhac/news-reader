@@ -12,7 +12,7 @@ Until now the website only ran in a browser tab, and the app-store and downloade
 
 - The site gets an app description and icons that match the phone apps, with light and true black colors.
 - News stories open outside the app window (the browser overlay on Android, Safari's view on iPhone, the default browser on a computer); newsletters stay inside, as in the phone apps.
-- The sign-in email also carries a short code, and the "check your email" screen has a field to type it, which works anywhere.
+- The sign-in email also carries a 6-digit code, and the "check your email" screen has a field to type it, which works anywhere.
 - A small background script keeps a copy of the app's own screens so it opens offline; it never keeps the reader's data, and new releases arrive on the next launch.
 
 ## Where it fits
@@ -26,4 +26,5 @@ Approved Dec 12 2026, being built.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research notes](research.md) and [how to check it on a phone](quickstart.md)
 - [GitHub issue 98](https://github.com/cmhac/news-reader/issues/98)
