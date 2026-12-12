@@ -11,7 +11,7 @@ const POINTS = [
   },
   {
     title: 'Your newsletters, kept private',
-    body: 'Connect Gmail with read-only access and approve the senders you want. Only their newsletters are kept, for you alone; other mail is never stored.',
+    body: 'Connect Gmail with read-only access and approve the senders you want. Only their newsletters are kept, for you alone, plus a short preview while you decide; other mail is never stored.',
   },
   {
     title: 'Read at the publisher',

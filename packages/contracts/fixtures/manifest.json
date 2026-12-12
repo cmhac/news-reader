@@ -405,6 +405,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-preview--missing-message-id.json",
+    "schema": "newsletter-preview",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-preview--snippet-too-long.json",
+    "schema": "newsletter-preview",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/newsletter-sender--bad-address.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
@@ -952,6 +962,11 @@
   {
     "file": "valid/newsletter-image--size.json",
     "schema": "newsletter-image",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-preview--minimal.json",
+    "schema": "newsletter-preview",
     "expect": "valid"
   },
   {

@@ -8,7 +8,8 @@ import {
   type SourceCount,
   type ViewOptions,
 } from './feedApi';
-import type { NewsletterApi, Sender, SenderStatus } from './sendersApi';
+import { PREVIEW_LIMIT } from './sendersApi';
+import type { NewsletterApi, Sender, SenderPreview, SenderStatus } from './sendersApi';
 
 const newestFirst = (a: FeedEntry, b: FeedEntry) =>
   b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id);
@@ -186,9 +187,6 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(hours),
       decided_at: null,
       always_load_remote_images: false,
-      // One sender seen before spec 035 has no reference, so the screen shows the from: search.
-      latest_message_id:
-        address === 'updates@render.com' ? null : `demo-${i + 1}@mail.example.test`,
     })),
     {
       id: DEMO_SENDERS[0].id,
@@ -199,7 +197,6 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(400),
       decided_at: at(300),
       always_load_remote_images: false,
-      latest_message_id: 'demo-approved@mail.example.test',
     },
     {
       id: DEMO_SENDERS[1].id,
@@ -210,7 +207,6 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(500),
       decided_at: at(320),
       always_load_remote_images: true,
-      latest_message_id: 'demo-money@mail.example.test',
     },
     {
       id: 'demo-rejected-1',
@@ -221,9 +217,52 @@ export function demoSenders(now: Date): Sender[] {
       first_seen_at: at(600),
       decided_at: at(340),
       always_load_remote_images: false,
-      latest_message_id: 'demo-deals@shop.example.com',
     },
   ];
+}
+
+const SAMPLE_PREVIEWS: [string, string][] = [
+  [
+    'Sample subject: the gifts our editors would buy again',
+    'Sample first line of the email, cut to one line when it runs past the width of the panel.',
+  ],
+  [
+    'Sample subject: a quieter space heater for small rooms',
+    'Sample first line: we tested twelve heaters over three weeks to find the quietest one.',
+  ],
+  [
+    'Sample subject: deals worth your time this weekend',
+    'Sample first line: a short list of discounts we checked ourselves.',
+  ],
+  ['', 'Sample first line: an email that came with no subject at all.'],
+  [
+    'Sample subject: your kitchen tools, ranked by use',
+    'Sample first line: the tools readers asked about most this year.',
+  ],
+];
+
+/**
+ * Sample previews for the waiting senders (spec 052): most have 5, PBS has 2 and
+ * updates@render.com has none yet, so every state of the list shows in the demo.
+ */
+export function demoPreviews(now: Date): Record<string, SenderPreview[]> {
+  const out: Record<string, SenderPreview[]> = {};
+  for (const sender of demoSenders(now).filter((s) => s.status === 'pending')) {
+    const count =
+      sender.address === 'updates@render.com'
+        ? 0
+        : sender.address.endsWith('pbs.org')
+          ? 2
+          : PREVIEW_LIMIT;
+    const seen = new Date(sender.first_seen_at).getTime();
+    out[sender.id] = SAMPLE_PREVIEWS.slice(0, count).map(([subject, snippet], i) => ({
+      id: `${sender.id}-preview-${i + 1}`,
+      subject,
+      snippet,
+      received_at: new Date(seen - i * 26 * HOUR).toISOString(),
+    }));
+  }
+  return out;
 }
 
 /** Senders held in memory for development builds with no backend. Rejecting drops feed letters. */
@@ -232,6 +271,7 @@ export function demoNewsletterApi(
   feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts' | 'setAlwaysLoad'> = demoFeedApi(now),
 ): NewsletterApi {
   const rows = demoSenders(now);
+  const previews = demoPreviews(now);
   const find = (id: string) => rows.find((r) => r.id === id);
   const decide = (ids: string[], status: SenderStatus) => {
     for (const row of rows.filter((r) => ids.includes(r.id))) {
@@ -270,6 +310,12 @@ export function demoNewsletterApi(
     async sender(id) {
       const row = find(id);
       return row ? { ...row } : null;
+    },
+    async previews(senderId) {
+      const row = find(senderId);
+      // Like the database: previews exist only while a sender is waiting.
+      if (row?.status !== 'pending') return [];
+      return (previews[senderId] ?? []).map((p) => ({ ...p }));
     },
   };
 }

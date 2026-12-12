@@ -138,6 +138,8 @@ describe('privacy policy (US4)', () => {
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/read-only access/);
     expect(text).toMatch(/Only\s+newsletters from senders you approve are stored/);
+    expect(text).toMatch(/up to five of its newest emails/);
+    expect(text).toMatch(/deleted as soon as you approve or reject the sender/);
     expect(text).toMatch(/Remote images in newsletters stay hidden until you allow them/);
     expect(text).toMatch(/Choose Disconnect Gmail in Settings/);
     expect(text).not.toMatch(/sign-in page/);

@@ -9,7 +9,7 @@ import json
 import os
 import shutil
 import subprocess
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -214,5 +214,51 @@ async def test_gmail_sync_queue_against_the_local_stack() -> None:
             assert await storage.pending_changes(owner) == []  # no echo
             [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
             assert account.label_id == "Label_it"
+        finally:
+            await http.delete(f"{api}/auth/v1/admin/users/{owner}", headers=admin)
+
+
+@pytest.mark.skipif(STATUS is None, reason=SKIP_REASON)
+async def test_previews_round_trip_against_the_local_stack() -> None:
+    """Spec 052: a waiting sender's preview is saved, found for filling, then marked filled."""
+    assert STATUS is not None
+    api, secret = STATUS["API_URL"], STATUS["SECRET_KEY"]
+    admin = {"apikey": secret, "Authorization": f"Bearer {secret}"}
+    email = f"pv-{os.getpid()}-{datetime.now(UTC).timestamp():.0f}@example.org"
+    settings = WorkerSettings.from_env(
+        {
+            "SUPABASE_URL": api,
+            "SUPABASE_SECRET_KEY": secret,
+            "POLLER_CONTACT": "https://example.org",
+        }
+    )
+    storage = GmailStorage(settings)
+    async with httpx.AsyncClient(timeout=20) as http:
+        user = (
+            await http.post(
+                f"{api}/auth/v1/admin/users",
+                json={"email": email, "password": "pw-previews-1", "email_confirm": True},
+                headers=admin,
+            )
+        ).json()
+        owner = user["id"]
+        try:
+            sender, _ = await storage.note_sender(owner, "pv@news.example.org", "PV", "other")
+            at = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+            await storage.note_preview(sender.id, "g1", "Subject", "First line", at)
+            rows = (
+                await http.get(
+                    f"{api}/rest/v1/newsletter_previews",
+                    params={"sender_id": f"eq.{sender.id}", "select": "subject,snippet"},
+                    headers=admin,
+                )
+            ).json()
+            assert rows == [{"subject": "Subject", "snippet": "First line"}]
+            later = datetime.now(UTC) + timedelta(seconds=5)
+            assert [s.id for s in await storage.senders_needing_previews(owner, later, 10)] == [
+                sender.id
+            ]
+            await storage.mark_previews_filled(sender.id, later)
+            assert await storage.senders_needing_previews(owner, later, 10) == []
         finally:
             await http.delete(f"{api}/auth/v1/admin/users/{owner}", headers=admin)

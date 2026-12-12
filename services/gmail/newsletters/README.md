@@ -12,7 +12,8 @@ uv run gmail-newsletters senders reject <sender id> ...   # deletes that sender'
 ## What it stores, and what it never does
 
 - Mail is stored only for senders the reader approved, as the reader's own item with the email's HTML body and images attached to the email. Nothing is deleted on a schedule; rejecting a sender, disconnecting Gmail or deleting the reader removes it (database rules).
-- A newsletter candidate from a sender with no decision creates only a pending sender record (address, display name, how it was detected). Everything else, including personal mail and receipts, writes nothing.
+- A newsletter candidate from a sender with no decision creates a pending sender record (address, display name, how it was detected) and a text-only preview of the email: Gmail message id, subject, Gmail's short snippet (at most 200 characters) and received time, so the reader can review examples (spec 052). The database keeps only the sender's 5 newest previews and deletes them as soon as the sender is approved or rejected, or deleted. Everything else, including personal mail and receipts, writes nothing.
+- Senders that were already waiting get their previews filled once, from the lookback window: after the main pass, up to 10 waiting senders per reader, the newest 10 messages each (`from:<address>`), then `newsletter_senders.previews_filled_at` is set. A sender sent back to waiting (Undo) is filled again.
 - It never downloads remote images, follows links or clicks anything in an email.
 - Logs and run records carry reader short ids and counts only. Never a subject, address, body or token.
 

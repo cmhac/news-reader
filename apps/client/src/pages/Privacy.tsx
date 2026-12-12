@@ -24,8 +24,10 @@ export function Privacy() {
           <p>
             The first time a sender looks like a newsletter, it waits for your decision. Only
             newsletters from senders you approve are stored, for you alone. If you reject a sender,
-            its stored newsletters are deleted at once. Your Google access credential is stored
-            encrypted and is never shown to anyone, including you.
+            its stored newsletters are deleted at once. While a sender waits for your decision, the
+            app keeps the subject, time and first line of up to five of its newest emails so you can
+            review them; they are deleted as soon as you approve or reject the sender. Your Google
+            access credential is stored encrypted and is never shown to anyone, including you.
           </p>
         </section>
         <section className="nr-policy__section">
@@ -36,8 +38,8 @@ export function Privacy() {
           <h2>Disconnecting and deleting your data</h2>
           <p>
             Choose Disconnect Gmail in Settings. This deletes the stored credential, your Gmail
-            connection and your stored newsletters immediately. You can also remove access at any
-            time in your Google account settings.
+            connection, your stored newsletters and any email previews immediately. You can also
+            remove access at any time in your Google account settings.
           </p>
         </section>
         <section className="nr-policy__section">

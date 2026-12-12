@@ -3,11 +3,9 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { ConnectionState } from '../auth/useConnection';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
-import type { Connection } from '../auth/google';
-import { openLink } from '../native/openLink';
 import { Confirm } from '../senders/Confirm';
 import { firstSeenLabel, senderName } from '../senders/labels';
-import { mailLink } from '../senders/mailLink';
+import { useSenderPreviews } from '../senders/SenderPreviews';
 import { filterGroups, searchText, splitMatch } from '../senders/search';
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
@@ -183,7 +181,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
             list={groups[group]}
             senders={senders}
             search={search}
-            connection={connection}
+            previews={api.previews}
             ask={setAsking}
           />
         </div>
@@ -202,8 +200,8 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
           )}
           <h1 className="nr-page__title">Newsletter senders</h1>
           <p className="nr-page__intro">
-            Gmail mail that looks like a newsletter. Nothing from a sender is stored until you
-            approve it.
+            Gmail mail that looks like a newsletter. Until you decide, the app keeps only the
+            subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.
           </p>
           {connection?.needsReconnectSince ? (
             <div role="alert" className="nr-callout">
@@ -224,7 +222,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
           {...(asking.kind === 'all'
             ? {
                 title: `Reject all ${plural(asking.count, 'waiting sender', 'waiting senders')}?`,
-                body: 'Nothing is stored from them, so nothing is deleted. Their mail stays in Gmail; the app just stops asking. You can undo straight after.',
+                body: 'The app deletes the recent email previews it kept for them. Their mail stays in Gmail; the app just stops asking. You can undo straight after.',
                 confirm: `Reject ${asking.count}`,
               }
             : {
@@ -256,14 +254,14 @@ function GroupPanel({
   list,
   senders,
   search,
-  connection,
+  previews,
   ask,
 }: {
   group: Group;
   list: Sender[];
   senders: SendersState;
   search: Search;
-  connection: Connection;
+  previews: NewsletterApi['previews'];
   ask: (asking: Asking) => void;
 }) {
   const now = new Date();
@@ -272,7 +270,6 @@ function GroupPanel({
       {children}
     </SenderRow>
   );
-  const open = (s: Sender) => <OpenInMail sender={s} connection={connection} />;
   if (search.text && list.length === 0) return <NoMatch group={group} search={search} />;
   const found = search.text ? (
     <h2 className="nr-label">
@@ -305,18 +302,17 @@ function GroupPanel({
           )}
         </div>
         <ul className="nr-senders__list">
-          {list.map((s) =>
-            row(
-              s,
-              <>
-                <p className="nr-sender__meta">
-                  <span>{firstSeenLabel(s.first_seen_at, now)}</span>
-                  {open(s)}
-                </p>
-                <Actions sender={s} approve={senders.approve} reject={senders.reject} />
-              </>,
-            ),
-          )}
+          {list.map((s) => (
+            <WaitingRow
+              key={s.id}
+              sender={s}
+              text={search.text}
+              previews={previews}
+              seen={firstSeenLabel(s.first_seen_at, now)}
+              approve={senders.approve}
+              reject={senders.reject}
+            />
+          ))}
         </ul>
       </>
     );
@@ -346,7 +342,6 @@ function GroupPanel({
                       ? 'Counting stored newsletters…'
                       : plural(count, 'stored newsletter', 'stored newsletters')}
                   </span>
-                  {open(s)}
                 </p>
                 <div className="nr-sender__actions">
                   <Button
@@ -389,7 +384,6 @@ function GroupPanel({
           row(
             s,
             <>
-              <p className="nr-sender__meta">{open(s)}</p>
               <div className="nr-sender__actions">
                 <Button
                   aria-label={`Approve ${senderName(s)}`}
@@ -425,14 +419,20 @@ function Marked({ value, text }: { value: string; text: string }) {
 function SenderRow({
   sender,
   text,
+  lead,
+  under,
   children,
 }: {
   sender: Sender;
   text: string;
+  lead?: React.ReactNode;
+  /** Shown inside the name block, under the address (waiting rows' time, spec 052). */
+  under?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <li className="nr-sender">
+    <li className={lead ? 'nr-sender nr-sender--waiting' : 'nr-sender'}>
+      {lead}
       <div className="nr-sender__who">
         <p className="nr-sender__name">
           <Marked value={senderName(sender)} text={text} />
@@ -440,24 +440,44 @@ function SenderRow({
         <p className="nr-sender__address">
           <Marked value={sender.address} text={text} />
         </p>
+        {under}
       </div>
       {children}
     </li>
   );
 }
 
-/** "Open in Gmail": the sender's newest message, or all its mail, outside the app (spec 035 US1). */
-function OpenInMail({ sender, connection }: { sender: Sender; connection: Connection }) {
-  const link = mailLink(sender, connection);
+/** A waiting sender: caret, name and time, Approve and Reject, and its recent emails (spec 052). */
+function WaitingRow({
+  sender,
+  text,
+  previews,
+  seen,
+  approve,
+  reject,
+}: {
+  sender: Sender;
+  text: string;
+  previews: NewsletterApi['previews'];
+  seen: string;
+  approve: (id: string) => void;
+  reject: (id: string) => void;
+}) {
+  const { caret, panel } = useSenderPreviews(sender, previews);
   return (
-    <button
-      type="button"
-      className="nr-linkbutton nr-sender__mail"
-      onClick={() => void openLink(link.url)}
+    <SenderRow
+      sender={sender}
+      text={text}
+      lead={caret}
+      under={
+        <p className="nr-sender__meta">
+          <span>{seen}</span>
+        </p>
+      }
     >
-      {link.label} <span className="nr-sr-only">for {senderName(sender)}</span>
-      <ExternalIcon />
-    </button>
+      <Actions sender={sender} approve={approve} reject={reject} />
+      {panel}
+    </SenderRow>
   );
 }
 
@@ -503,12 +523,6 @@ const SearchIcon = () => (
 const ClearIcon = () => (
   <svg aria-hidden="true" className="nr-senders__icon" viewBox="0 0 24 24" width="18" height="18">
     <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
-
-const ExternalIcon = () => (
-  <svg aria-hidden="true" className="nr-senders__icon" viewBox="0 0 24 24" width="15" height="15">
-    <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
   </svg>
 );
 

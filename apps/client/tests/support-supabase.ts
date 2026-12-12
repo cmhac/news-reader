@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
-import { demoSenders } from '../src/data/demoApi';
+import { demoPreviews, demoSenders } from '../src/data/demoApi';
 import type { Account } from '../src/data/catalogueApi';
 import { demoAccounts, demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
@@ -38,6 +38,8 @@ export interface Stub {
   senders?: Sender[];
   /** Fail every change to a sender with this HTTP status. */
   sendersStatus?: number;
+  /** Fail every request for a sender's recent email previews with this HTTP status (spec 052). */
+  previewsStatus?: number;
   /** Every change sent to newsletter_senders: the query string and the body. */
   patches?: { query: string; body: unknown }[];
   /** The reader is an administrator (spec 024). */
@@ -132,6 +134,13 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     }
     if (url.pathname.startsWith('/storage/v1/object/sign/newsletter-images')) {
       return pictureRoute(route, url, json);
+    }
+    if (url.pathname === '/rest/v1/newsletter_previews') {
+      // Spec 052: the sample previews, only while the sender is waiting, as the database keeps them.
+      if (state.previewsStatus) return json(state.previewsStatus, { message: 'stub failure' });
+      const id = eq(url, 'sender_id');
+      const waiting = state.senders?.some((r) => r.id === id && r.status === 'pending');
+      return json(200, waiting && id ? (demoPreviews(new Date())[id] ?? []) : []);
     }
     if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
       return sendersRoute(route, url, state, json);

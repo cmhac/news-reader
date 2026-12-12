@@ -14,7 +14,7 @@ function fakeClient(results: Result[]) {
   };
   const builder = (): Record<string, unknown> => {
     const b: Record<string, unknown> = {};
-    for (const name of ['select', 'eq', 'in', 'update']) {
+    for (const name of ['select', 'eq', 'in', 'update', 'order', 'limit']) {
       b[name] = (...args: unknown[]) => {
         calls.push([name, ...args]);
         return b;
@@ -114,5 +114,24 @@ describe('supabaseNewsletterApi', () => {
     expect((offline as FeedError).offline).toBe(true);
     const server = await api.decide(['s1'], 'approved').catch((e: unknown) => e);
     expect((server as FeedError).offline).toBe(false);
+  });
+
+  it('reads a sender’s previews, newest first, at most 5 (spec 052)', async () => {
+    const preview = {
+      id: 'p1',
+      subject: 'Hi',
+      snippet: 'First line',
+      received_at: '2026-12-12T09:00:00Z',
+    };
+    const { api, calls } = fakeClient([{ data: [preview] }, { error: { message: 'down' } }]);
+    expect(await api.previews('s1')).toEqual([preview]);
+    expect(calls).toEqual([
+      ['from', 'newsletter_previews'],
+      ['select', 'id,subject,snippet,received_at'],
+      ['eq', 'sender_id', 's1'],
+      ['order', 'received_at', { ascending: false }],
+      ['limit', 5],
+    ]);
+    await expect(api.previews('s1')).rejects.toBeInstanceOf(FeedError);
   });
 });

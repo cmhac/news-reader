@@ -301,6 +301,9 @@ class FakeStore(FakeStorage):
         self.stored: dict[str, list[StoredImage]] = {}
         self.featured: dict[str, list[Picture]] = {}
         self.checked: dict[str, datetime] = {}
+        # spec 052: previews of waiting senders' newest emails, and when each was filled
+        self.previews: dict[str, list[tuple[str, str, str, datetime]]] = {}
+        self.filled: dict[str, datetime] = {}
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
         account = Account(
@@ -328,6 +331,16 @@ class FakeStore(FakeStorage):
             f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address,
             name or KNOWN_NAMES.get(address), "other", "approved", NOW.isoformat(), decided_at,
             always_load,
+        )  # fmt: skip
+        return self.put(sender)
+
+    def wait(
+        self, owner_id: str, address: str, *, name: str | None = None, first_seen: datetime = NOW
+    ) -> Sender:
+        """A sender already waiting for review before this run (spec 052)."""
+        sender = Sender(
+            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address,
+            name or KNOWN_NAMES.get(address), "other", "pending", first_seen.isoformat(), None,
         )  # fmt: skip
         return self.put(sender)
 
@@ -390,6 +403,38 @@ class FakeStore(FakeStorage):
         old = self.latest.get(sender_id)
         if old is None or old[1] < at:
             self.latest[sender_id] = (message_id, at)
+
+    async def note_preview(
+        self, sender_id: str, message_id: str, subject: str, snippet: str, at: datetime
+    ) -> None:
+        """Like `note_newsletter_preview`: waiting senders only, a repeat ignored, 5 newest kept."""
+        self._maybe_fail("note_preview")
+        sender = next((s for s in self.senders.values() if s.id == sender_id), None)
+        if sender is None or sender.status != "pending":
+            return
+        rows = self.previews.setdefault(sender_id, [])
+        if all(row[0] != message_id for row in rows):
+            rows.append((message_id, subject[:300], snippet[:200], at))
+        rows.sort(key=lambda row: row[3], reverse=True)
+        del rows[5:]
+
+    async def senders_needing_previews(
+        self, owner_id: str, before: datetime, limit: int
+    ) -> list[Sender]:
+        self._maybe_fail("senders_needing_previews")
+        found = [
+            s
+            for s in self.senders.values()
+            if s.owner_id == owner_id
+            and s.status == "pending"
+            and s.id not in self.filled
+            and datetime.fromisoformat(s.first_seen_at) < before
+        ]
+        return sorted(found, key=lambda s: s.first_seen_at, reverse=True)[:limit]
+
+    async def mark_previews_filled(self, sender_id: str, at: datetime) -> None:
+        self._maybe_fail("mark_previews_filled")
+        self.filled[sender_id] = at
 
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]:
         return [

@@ -122,6 +122,18 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Clear search' },
     { scroll: 300 },
   ],
+  // Spec 052: a waiting sender's caret opens its recent emails; one has none yet; Approve with
+  // a list open.
+  '/sources/senders?rec=previews': [
+    { wait: 800 },
+    { click: 'Recent emails from Platformer Weekend' },
+    { wait: 1200 },
+    { click: 'Recent emails from updates@render.com' },
+    { click: 'Recent emails from Platformer Weekend' },
+    { click: 'Recent emails from PBS' },
+    { click: 'Approve PBS' },
+    { wait: 1200 },
+  ],
   // Spec 040: the sample reader's Gmail grant is read-only, so the feed offers to keep Gmail in
   // step; Not now hides the notice for good on this device.
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],
