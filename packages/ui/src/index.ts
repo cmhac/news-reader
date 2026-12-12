@@ -37,3 +37,4 @@ export {
   type SignInPanelProps,
   type SignInPhase,
 } from './components/SignInPanel/SignInPanel';
+export { CloseIcon, EyeOffIcon, MailIcon } from './components/icons';

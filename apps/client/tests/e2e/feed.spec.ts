@@ -5,10 +5,11 @@ test('news opens at the publisher in a new tab and is marked read', async ({ pag
   await context.route('https://www.chicagotribune.com/**', (r) => r.fulfill({ body: 'publisher' }));
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  const first = page.getByRole('article').first();
+  // Spec 043: unread newsletters are pinned above, so take the first news item.
+  const first = page.locator('article[data-kind="article"]').first();
   await expect(first).toHaveAttribute('data-read', 'false');
   const popup = page.waitForEvent('popup');
-  await first.getByRole('button').click();
+  await first.locator('.nr-feed-item__open').click();
   expect((await popup).url()).toContain('chicagotribune.com');
   await expect(first).toHaveAttribute('data-read', 'true');
 });
@@ -18,7 +19,11 @@ test('a newsletter opens in the frame; Mark unread; Back to Feed keeps the place
 }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?sender=demo-sender-1');
-  await page.getByRole('button', { name: /Sample newsletter subject line/ }).click();
+  // Spec 043: the wide layout adds a "More actions for …" button with the same subject.
+  await page
+    .locator('.nr-feed-item__open', { hasText: 'Sample newsletter subject line' })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/feed\/letter\/demo-letter-1\?sender=demo-sender-1$/);
   await page.getByRole('button', { name: 'Mark unread' }).click();
   await expect(page.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
@@ -38,7 +43,7 @@ test('item menu marks read without opening', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   const first = page.getByRole('article').first();
-  await first.getByRole('button').focus();
+  await first.locator('.nr-feed-item__open').focus();
   await page.keyboard.press('Shift+F10');
   await page.getByRole('button', { name: 'Mark read' }).click();
   await expect(first).toHaveAttribute('data-read', 'true');

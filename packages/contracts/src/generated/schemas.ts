@@ -365,7 +365,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.2.0",
+    "x-version": "3.3.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -450,6 +450,10 @@ export const schemas = {
       "hidden": {
         "type": "boolean",
         "description": "True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
+      },
+      "item_hidden": {
+        "type": "boolean",
+        "description": "True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state."
       },
       "featured_images": {
         "type": [
@@ -1920,6 +1924,38 @@ export const schemas = {
         "$ref": "raw-item-bluesky.schema.json"
       }
     ]
+  },
+  "reader-hidden-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-hidden-item.schema.json",
+    "title": "ReaderHiddenItem",
+    "x-version": "1.0.0",
+    "description": "One feed item a reader has hidden from their own feed (spec 043). No row means shown. Separate from read state.",
+    "x-db": {
+      "table": "reader_hidden_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "item_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
   },
   "reader-hidden-source": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -1,3 +1,4 @@
+import { EyeOffIcon } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 import type { FeedItemView } from '../feed/model';
 
@@ -6,17 +7,20 @@ export interface ItemMenuProps {
   onToggleRead: () => void;
   onOpen: () => void;
   onShare: () => void;
+  /** Hides the item from the feed, or shows it again when it is hidden (spec 043). */
+  onToggleHidden: () => void;
   onClose: () => void;
   /** The label for opening news: a new tab on the web, the browser view or browser in the apps. */
   openLabel?: string;
 }
 
-/** Item actions without opening it: read state, open, share. */
+/** Item actions without opening it: read state, open, share, hide. */
 export function ItemMenu({
   item,
   onToggleRead,
   onOpen,
   onShare,
+  onToggleHidden,
   onClose,
   openLabel = 'Open in new tab',
 }: ItemMenuProps) {
@@ -39,7 +43,9 @@ export function ItemMenu({
           if (e.key === 'Escape') onClose();
         }}
       >
-        <p className="nr-text">Long press, right click, or the menu key on a focused item.</p>
+        <p className="nr-text">
+          Long press, right click, the ⋯ button, or the menu key on a focused item.
+        </p>
         <button ref={first} type="button" className="nr-row" onClick={act(onToggleRead)}>
           {read ? 'Mark unread' : 'Mark read'}
         </button>
@@ -48,6 +54,10 @@ export function ItemMenu({
         </button>
         <button type="button" className="nr-row" onClick={act(onShare)}>
           Share
+        </button>
+        <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleHidden)}>
+          <EyeOffIcon />
+          {item.hidden ? 'Unhide' : 'Hide'}
         </button>
       </div>
     </>

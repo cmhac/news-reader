@@ -20,6 +20,7 @@ const TABLES = [
   'outlet_requests',
   'pending_posts',
   'pipeline_errors',
+  'reader_hidden_items',
   'reader_hidden_sources',
   'reader_item_state',
   'reader_settings',

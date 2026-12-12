@@ -6,3 +6,73 @@
   color: var(--nr-color-ink2);
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
 }
+
+/* Swipe left to hide on touch screens (spec 043). The row clips its sliding layer only while a swipe is under way. */
+.nr-swipe {
+  position: relative;
+}
+
+.nr-swipe[data-swiping] {
+  overflow: clip;
+}
+
+.nr-swipe__strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nr-space-2);
+  padding-inline-end: var(--nr-space-4);
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
+}
+
+.nr-swipe__layer {
+  position: relative;
+  background: var(--nr-color-ground);
+}
+
+/* Spec 043: the pinned group's heading, ink with a 2px ink rule, the count at the right. */
+.nr-feed__pinned {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--nr-space-4) 0 0;
+  padding-bottom: var(--nr-space-2);
+  border-bottom: calc(var(--nr-border-width) * 2) solid var(--nr-color-ink);
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  letter-spacing: var(--nr-tracking-label);
+  text-transform: uppercase;
+}
+
+.nr-feed__pinned-count {
+  font-weight: 400;
+}
+
+.nr-row--icon .nr-icon {
+  width: var(--nr-space-5);
+  height: var(--nr-space-5);
+}
+
+/* "Show hidden items" at the end of the source list (spec 043). */
+.nr-filter__hidden {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  padding: var(--nr-space-3) 0 0;
+}
+
+.nr-filter__hidden-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  min-width: 0;
+}
+
+.nr-filter__hidden-name {
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}

@@ -3,10 +3,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoFeedApi } from '../data/demoApi';
 import { FeedError, PAGE_SIZE, type FeedApi, type Filter } from '../data/feedApi';
-import { loadQueue } from './readQueue';
+import { loadHideQueue, loadQueue } from './readQueue';
 import { useFeed } from './useFeed';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
+/** The demo's first page holds 4 of its 6 unread newsletters; they are drawn in the pinned group. */
+const PINNED_ON_FIRST_PAGE = 4;
+const DATED_FIRST_PAGE = PAGE_SIZE - PINNED_ON_FIRST_PAGE;
 const ALL: Filter = { kind: 'all' };
 
 const setup = (api: FeedApi, filter: Filter = ALL, pollMs = 60_000, undoMs = 60_000) =>
@@ -31,13 +34,15 @@ describe('useFeed', () => {
     const { result } = setup(api);
     expect(result.current.status).toBe('loading');
     await ready(result);
-    expect(result.current.items).toHaveLength(PAGE_SIZE);
-    expect(result.current.items[0]?.model.variant).toBe('lead');
+    expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
+    // The pinned group sits above, so no dated card is the lead (spec 043 with spec 044).
+    expect(result.current.items.every((i) => i.model.variant === 'compact')).toBe(true);
     expect(result.current.hasMore).toBe(true);
     expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.updatedAt).toEqual(NOW);
     await act(() => result.current.loadMore());
-    expect(result.current.items).toHaveLength(40);
+    expect(result.current.items).toHaveLength(40 - 6);
+    expect(result.current.pinned).toHaveLength(6);
     expect(result.current.hasMore).toBe(false);
     expect(result.current.find('demo-news-1')?.id).toBe('demo-news-1');
   });
@@ -120,6 +125,7 @@ describe('useFeed', () => {
       ...api,
       page: (f, after) =>
         empty ? Promise.resolve({ entries: [], hasMore: false }) : api.page(f, after),
+      pinned: (f) => (empty ? Promise.resolve([]) : api.pinned(f)),
     };
     const { result } = setup(wrapped, ALL, 30);
     await ready(result);
@@ -127,7 +133,7 @@ describe('useFeed', () => {
     await act(() => result.current.loadMore());
     expect(await result.current.markAllRead()).toBe(0);
     empty = false;
-    await waitFor(() => expect(result.current.items).toHaveLength(PAGE_SIZE));
+    await waitFor(() => expect(result.current.items).toHaveLength(DATED_FIRST_PAGE));
   });
 
   it('marks everything shown read, then undoes exactly those', async () => {
@@ -192,7 +198,7 @@ describe('useFeed', () => {
     await act(() => result.current.loadMore());
     await act(() => result.current.showNew());
     await expect(act(() => result.current.markAllRead())).rejects.toBe(offline);
-    expect(result.current.items).toHaveLength(PAGE_SIZE);
+    expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
     expect(result.current.status).toBe('ready');
   });
 
@@ -221,7 +227,11 @@ describe('useFeed', () => {
     await ready(second.result);
     release();
     await new Promise((r) => setTimeout(r, 10));
-    expect(second.result.current.items.every((i) => i.model.kind === 'newsletter')).toBe(true);
+    expect(
+      [...second.result.current.pinned, ...second.result.current.items].every(
+        (i) => i.model.kind === 'newsletter',
+      ),
+    ).toBe(true);
   });
 
   it('starts offline when the browser says so', async () => {
@@ -235,5 +245,232 @@ describe('useFeed', () => {
     const api = demoFeedApi(NOW);
     const { result } = renderHook(() => useFeed(api, ALL));
     await ready(result);
+  });
+});
+
+const ids = (items: { id: string }[]) => items.map((i) => i.id);
+
+describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
+  it('pins every unread newsletter first, newest first, and leaves them out of the dated list', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    expect(ids(result.current.pinned)).toEqual([
+      'demo-letter-1',
+      'demo-letter-2',
+      'demo-letter-4',
+      'demo-letter-5',
+      'demo-letter-7',
+      'demo-letter-8',
+    ]);
+    expect(result.current.pinned.every((i) => i.model.kind === 'newsletter')).toBe(true);
+    const pinned = new Set(ids(result.current.pinned));
+    expect(result.current.items.some((i) => pinned.has(i.id))).toBe(false);
+    expect(result.current.find('demo-letter-8')?.id).toBe('demo-letter-8');
+  });
+
+  it('makes the card at the top the lead: the first pinned letter, or the first dated item', async () => {
+    const api = demoFeedApi(NOW);
+    const sender = setup(api, { kind: 'sender', id: 'demo-sender-2' });
+    await ready(sender.result);
+    expect(sender.result.current.pinned[0]?.model.variant).toBe('lead');
+    expect(sender.result.current.pinned.slice(1).every((i) => i.model.variant === 'compact')).toBe(
+      true,
+    );
+    const outlet = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(outlet.result);
+    expect(outlet.result.current.items[0]?.model.variant).toBe('lead');
+  });
+
+  it('pins in a sender’s view and not in an outlet’s', async () => {
+    const api = demoFeedApi(NOW);
+    const sender = setup(api, { kind: 'sender', id: 'demo-sender-1' });
+    await ready(sender.result);
+    expect(sender.result.current.pinned.length).toBeGreaterThan(0);
+    const outlet = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(outlet.result);
+    expect(outlet.result.current.pinned).toEqual([]);
+  });
+
+  it('keeps a pinned newsletter in place, drawn read, until the feed loads again', async () => {
+    const api = demoFeedApi(NOW);
+    const { result, rerender } = setup(api);
+    await ready(result);
+    const before = ids(result.current.pinned);
+    act(() => result.current.setRead('demo-letter-2', true));
+    expect(ids(result.current.pinned)).toEqual(before);
+    expect(result.current.pinned[1]?.model.read).toBe(true);
+    // New-item checks and older pages do not regroup (FR-004).
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(result.current.checking).toBe(false));
+    await act(() => result.current.loadMore());
+    expect(ids(result.current.pinned)).toEqual(before);
+    expect(ids(result.current.items)).not.toContain('demo-letter-2');
+    // A filter change (or a fresh screen) regroups.
+    rerender({ f: { kind: 'source', id: 'demo-outlet-1' } });
+    await ready(result);
+    rerender({ f: ALL });
+    await ready(result);
+    expect(ids(result.current.pinned)).not.toContain('demo-letter-2');
+    expect(ids(result.current.items)).toContain('demo-letter-2');
+  });
+
+  it('marks pinned newsletters read with Mark all read and keeps them in place', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    await act(async () => {
+      await result.current.markAllRead();
+    });
+    expect(result.current.pinned).toHaveLength(6);
+    expect(result.current.pinned.every((i) => i.model.read)).toBe(true);
+  });
+
+  it('adds a newsletter that arrives during the visit to the top of the pinned group', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    api.add({
+      ...((await api.entry('demo-letter-1')) as FeedEntry),
+      id: 'fresh-letter',
+      feed_time: '2026-12-10T19:10:00.000Z',
+    });
+    api.add({
+      ...((await api.entry('demo-news-1')) as FeedEntry),
+      id: 'fresh-news',
+      feed_time: '2026-12-10T19:11:00.000Z',
+    });
+    await act(() => result.current.showNew());
+    expect(result.current.pinned[0]?.id).toBe('fresh-letter');
+    expect(result.current.items[0]?.id).toBe('fresh-news');
+    expect(ids(result.current.items)).not.toContain('fresh-letter');
+  });
+
+  it('loads without a pinned group when the pinned request fails', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup({ ...api, pinned: () => Promise.reject(new Error('x')) });
+    await waitFor(() => expect(result.current.status).toBe('error'));
+  });
+});
+
+describe('useFeed: hiding items (spec 043, #54)', () => {
+  it('hides an item at once, drops it from the counts, and undoes in place', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const target = result.current.items[1]!;
+    const before = result.current.unread;
+    act(() => result.current.setHidden(target.id, true));
+    expect(ids(result.current.items)).not.toContain(target.id);
+    expect(result.current.unread).toBe(target.model.read ? before : before - 1);
+    expect(result.current.hiddenUndo).toEqual({ id: target.id });
+    await waitFor(async () => expect((await api.entry(target.id))?.item_hidden).toBe(true));
+    await act(() => result.current.undoHide());
+    expect(result.current.items[1]?.id).toBe(target.id);
+    expect(result.current.unread).toBe(before);
+    expect(result.current.hiddenUndo).toBeNull();
+    await waitFor(async () => expect((await api.entry(target.id))?.item_hidden).toBe(false));
+    await act(() => result.current.undoHide());
+  });
+
+  it('hides a pinned newsletter out of the pinned group and puts it back on undo', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    act(() => result.current.setHidden('demo-letter-2', true));
+    expect(ids(result.current.pinned)).not.toContain('demo-letter-2');
+    expect(ids(result.current.items)).not.toContain('demo-letter-2');
+    await act(() => result.current.undoHide());
+    expect(result.current.pinned[1]?.id).toBe('demo-letter-2');
+    expect((await api.entry('demo-letter-2'))?.is_read).toBe(false);
+  });
+
+  it('lets the undo bar lapse', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api, ALL, 60_000, 30);
+    await ready(result);
+    act(() => result.current.setHidden('demo-news-2', true));
+    await waitFor(() => expect(result.current.hiddenUndo).toBeNull());
+    act(() => result.current.setHidden('not-listed', true));
+    expect(result.current.hiddenUndo).toEqual({ id: 'not-listed' });
+  });
+
+  it('queues a hide that could not be sent and goes offline', async () => {
+    const api = demoFeedApi(NOW);
+    const failing = { ...api, setHidden: vi.fn().mockRejectedValue(new FeedError('fetch', true)) };
+    const { result } = setup(failing);
+    await ready(result);
+    act(() => result.current.setHidden('demo-news-2', true));
+    await waitFor(() => expect(result.current.offline).toBe(true));
+    expect(loadHideQueue()).toEqual({ 'demo-news-2': 'hidden' });
+    await act(() => result.current.undoHide());
+    expect(loadHideQueue()).toEqual({ 'demo-news-2': 'shown' });
+  });
+
+  it('shows hidden items in place when asked, and unhides them there', async () => {
+    const api = demoFeedApi(NOW);
+    await api.setHidden('demo-news-2', true);
+    const hidden = setup(api);
+    await ready(hidden.result);
+    expect(ids(hidden.result.current.items)).not.toContain('demo-news-2');
+    const { result } = renderHook(() =>
+      useFeed(api, ALL, { pollMs: 60_000, undoMs: 60_000, now: () => NOW, showHidden: true }),
+    );
+    await ready(result);
+    const shown = result.current.items.find((i) => i.id === 'demo-news-2')!;
+    expect(shown.hidden).toBe(true);
+    const before = result.current.unread;
+    act(() => result.current.setHidden('demo-news-2', false));
+    expect(result.current.items.find((i) => i.id === 'demo-news-2')?.hidden).toBe(false);
+    expect(result.current.hiddenUndo).toBeNull();
+    expect(result.current.unread).toBe(shown.model.read ? before : before + 1);
+    act(() => result.current.setHidden('demo-news-4', true));
+    expect(result.current.items.find((i) => i.id === 'demo-news-4')?.hidden).toBe(true);
+    expect(result.current.hiddenUndo).toEqual({ id: 'demo-news-4' });
+    const hiddenCount = result.current.unread;
+    await act(() => result.current.undoHide());
+    expect(result.current.items.find((i) => i.id === 'demo-news-4')?.hidden).toBe(false);
+    expect(result.current.unread).toBe(hiddenCount + 1);
+  });
+
+  it('puts back a read item without changing unread counts', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    expect(result.current.find('demo-news-7')?.is_read).toBe(true);
+    const before = result.current.unread;
+    act(() => result.current.setHidden('demo-news-7', true));
+    await act(() => result.current.undoHide());
+    expect(result.current.unread).toBe(before);
+    expect(ids(result.current.items)).toContain('demo-news-7');
+  });
+
+  it('undoes a hide in place for a read item while hidden items show', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = renderHook(() =>
+      useFeed(api, ALL, { pollMs: 60_000, undoMs: 60_000, now: () => NOW, showHidden: true }),
+    );
+    await ready(result);
+    const before = result.current.unread;
+    act(() => result.current.setHidden('demo-news-7', true));
+    await act(() => result.current.undoHide());
+    expect(result.current.items.find((i) => i.id === 'demo-news-7')?.hidden).toBe(false);
+    expect(result.current.unread).toBe(before);
+  });
+});
+
+describe('useFeed: an outlet view never pins (spec 043)', () => {
+  it('adds new items from the outlet to the dated list', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(result);
+    api.add({
+      ...((await api.entry('demo-news-1')) as FeedEntry),
+      id: 'fresh-news',
+      feed_time: '2026-12-10T19:11:00.000Z',
+    });
+    await act(() => result.current.showNew());
+    expect(result.current.items[0]?.id).toBe('fresh-news');
+    expect(result.current.pinned).toEqual([]);
   });
 });
