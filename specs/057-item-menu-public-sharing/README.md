@@ -13,7 +13,7 @@ Sharing a newsletter used to share a link into the reader's own Gmail, which nob
 - In the reading screen, the Share icon and the Mark unread button become one three-dot button with a small menu.
 - "Stop following this newsletter" asks once, then rejects the sender the same way the senders page does, which deletes its saved newsletters.
 - Share on a news story still shares the publisher's address. Share on a newsletter creates a public link, and the reader can turn it off again.
-- The public page shows a cleaned copy: the reader's address, unsubscribe and similar personal links, and tracking pixels are removed; outside images stay hidden until the visitor asks for them; search engines are asked not to index it.
+- The public page shows the newsletter cleaned on the server each time it is opened: the reader's address, unsubscribe and similar personal links, the footer and tracking pixels are removed before anything reaches the visitor; outside images stay hidden until the visitor asks for them; search engines are asked not to index it. No extra copy of the email is kept.
 - The feed's existing item menu offers the same actions.
 
 ## Where it fits
@@ -22,7 +22,7 @@ It builds on the newsletter reading screen ([025](../025-newsletter-screens/), [
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 12 2026; being planned and built.
 
 ## Links
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Approved
 
 **UI impact**: significant
 
@@ -38,6 +38,10 @@ A public newsletter page is a new kind of screen: the first page in the app that
 
 - Q: How do remote images behave on the public page? → A: Hidden by default with the same "Load images" banner, for that visit only (coordinator, Dec 12).
 - Q: How does "Stop following this newsletter" confirm? → A: A confirm dialog naming the newsletter, Cancel focused first (coordinator, Dec 12).
+- Q: What is removed from the public copy? → A: The reader's email address, unsubscribe, manage, view-in-browser, forward and refer links, tracking pixels, and the whole footer block (Chris, Dec 12, option C).
+- Q: How long does a public link last? → A: Until the reader turns it off, stops following the newsletter, disconnects Gmail or deletes their account; no expiry (Chris, Dec 12).
+- Q: Is the public page a snapshot or a live view? → A: A live view of the stored newsletter, cleaned each time it is served, before it leaves the server (Chris, Dec 12, option B). No copy is stored.
+- Spec and mockups approved, including the constitution VIII amendment (coordinator for Chris, Dec 12).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -61,7 +65,7 @@ A reader is reading a newsletter. Where the Share icon was, there is now a ⋯ "
 
 ### User Story 2 - Share a newsletter with a public link (Priority: P1)
 
-A reader wants to send a newsletter to a friend who does not use the app. They choose Share. The app makes a public link to that one newsletter and hands it to the system share sheet (or copies it where there is none, saying "Link copied."). The friend opens the link in any browser, without signing in, and sees a clean page with the newsletter's name, date, subject and body in the Kinds style. The page does not show who shared it, and links in the newsletter that would act on the reader's subscription have been removed.
+A reader wants to send a newsletter to a friend who does not use the app. They choose Share. The app makes a public link to that one newsletter and hands it to the system share sheet (or copies it where there is none, saying "Link copied."). The friend opens the link in any browser, without signing in, and sees a clean page with the newsletter's name, date, subject and body in the Kinds style. The page does not show who shared it, and links in the newsletter that would act on the reader's subscription, and its footer, have been removed.
 
 **Why this priority**: The second half of Chris's ask and the reason for the new screen. Without it, Share on a newsletter stays broken.
 
@@ -73,10 +77,11 @@ A reader wants to send a newsletter to a friend who does not use the app. They c
 2. **Given** a public link, **When** anyone opens it signed out, **Then** they see that newsletter only: the newsletter's name, its date, its subject and its body, and a short footer saying it was shared from News reader, with a link to the landing page.
 3. **Given** the newsletter's HTML contains the reader's email address, **When** the public page shows it, **Then** every occurrence is removed or replaced with a neutral word, including inside links.
 4. **Given** the newsletter has unsubscribe, manage-preferences, "view in browser", forward-to-a-friend or similar personal links, **When** the public page shows it, **Then** those links are removed; ordinary links to articles still work and open in a new tab.
-5. **Given** the newsletter has tracking pixels (tiny or hidden images), **When** the public page shows it, **Then** they are removed and never requested.
-6. **Given** a public link, **When** a search engine or link preview fetches it, **Then** the page asks not to be indexed and not to be archived, and it sends no referrer to the sites its links open.
-7. **Given** any address that is not a live public link (a made-up one, one that was turned off, one whose newsletter was deleted), **When** someone opens it, **Then** they see "This newsletter is no longer shared." and nothing else about it.
-8. **Given** the public page, **When** it is opened at phone and desktop width, in light and dark mode (following the visitor's device), **Then** it follows the Kinds design system and passes the same layout and accessibility checks as the app's own screens.
+5. **Given** the newsletter has a footer (the closing block that holds its unsubscribe or manage links, postal address and why-you-got-this text), **When** the public page shows it, **Then** that whole block and everything after it is removed.
+6. **Given** the newsletter has tracking pixels (tiny or hidden images), **When** the public page shows it, **Then** they are removed and never requested.
+7. **Given** a public link, **When** a search engine or link preview fetches it, **Then** the page asks not to be indexed and not to be archived, and it sends no referrer to the sites its links open.
+8. **Given** any address that is not a live public link (a made-up one, one that was turned off, one whose newsletter was deleted), **When** someone opens it, **Then** they see "This newsletter is no longer shared." and nothing else about it.
+9. **Given** the public page, **When** it is opened at phone and desktop width, in light and dark mode (following the visitor's device), **Then** it follows the Kinds design system and passes the same layout and accessibility checks as the app's own screens.
 
 ---
 
@@ -137,7 +142,7 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 - A newsletter opened by its address that is no longer stored (deleted): the ⋯ button shows only Mark read or unread; Share and Stop following are not offered.
 - The reader disconnects Gmail or deletes their account: all their newsletters and every public link to them stop working (they go with the newsletters, constitution VIII).
 - The same newsletter shared twice: the same link is returned; one newsletter has at most one live link.
-- A newsletter whose body has embedded pictures stored by the app (spec 044): the public page shows them; links to them expire and are renewed each time the page is opened, and they reveal no reader identity.
+- A newsletter whose body has pictures embedded in the email itself: the public page shows them the same way the reading view does (today: not shown); it never exposes the app's stored copies.
 - Remote images on the public page: hidden by default with the same "Load images" banner the reader sees (spec 047), so a visitor's browser does not contact the newsletter's servers until the visitor chooses.
 - A visitor clicks a link in the shared newsletter: it opens in a new tab with no referrer; the page never runs the newsletter's scripts.
 - Very large or malformed newsletter HTML: the public page uses the same cleaning as the reading view; if cleaning fails it shows the not-available page rather than raw HTML.
@@ -180,13 +185,13 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 
 - **FR-020**: The public page MUST show the newsletter's name, date, subject and cleaned body, and a footer "Shared from News reader" linking to the landing page. It MUST NOT show the sharing reader's name, address or any account detail.
 - **FR-021**: Before the body is shown publicly, every occurrence of the reader's own email address (and the address's local part when it appears in links) MUST be removed or replaced with a neutral word.
-- **FR-022**: Before the body is shown publicly, links that act on the reader's subscription or identify the reader MUST be removed: unsubscribe, manage preferences or subscription, update profile, view in browser or web version, forward to a friend, refer a friend, and links carrying the reader's address. Link text without its link stays as plain text where it is part of a sentence; standalone footer links are removed.
+- **FR-022**: Before the body is shown publicly, links that act on the reader's subscription or identify the reader MUST be removed: unsubscribe, manage preferences or subscription, update profile, view in browser or web version, forward to a friend, refer a friend, and links carrying the reader's address. Link text without its link stays as plain text where it is part of a sentence; standalone footer links are removed. The newsletter's footer block (the closing block that holds its unsubscribe or manage links) and everything after it MUST be removed.
 - **FR-023**: Tracking pixels (images 1 or 2 pixels in either dimension, or hidden by style) MUST be removed.
-- **FR-024**: Remote images MUST be hidden by default on the public page, with the same "Load images" choice the reader sees (spec 047), applying only to that visit; pictures the app stored for the newsletter MUST show through short-lived addresses that reveal no reader identity.
+- **FR-024**: Remote images MUST be hidden by default on the public page, with the same "Load images" choice the reader sees (spec 047), applying only to that visit. The page MUST NOT expose the app's stored copies of pictures.
 - **FR-025**: The public page MUST never run the newsletter's scripts, MUST open the newsletter's links in a new tab without sending a referrer, and MUST ask search engines and archives not to index or keep it.
 - **FR-026**: A link that is not live MUST show only "This newsletter is no longer shared." with the footer, and MUST look the same whether the link never existed or was turned off.
 - **FR-027**: The public page MUST follow the Kinds design system in light and dark mode (following the visitor's device) at phone and desktop widths, and pass the layout (Snug) and accessibility (axe) checks.
-- **FR-028**: The cleaned public copy MUST be made when the link is created and stored with the link, so the public page never reads the reader's original mail; it is deleted with the link.
+- **FR-028**: The public page MUST read the stored newsletter live on each visit and clean it (FR-021 to FR-023) before it leaves the server, so a visitor's browser never receives the reader's original mail. No copy of the newsletter is stored with the link.
 
 **Feed menu**
 
@@ -194,12 +199,12 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 
 **Rules**
 
-- **FR-030**: The constitution's content rule (VIII) MUST be amended (MINOR) to allow a reader to publish a cleaned copy of one of their own newsletters through a revocable public link, deleted with the newsletter or when turned off.
+- **FR-030**: The constitution's content rule (VIII) MUST be amended (MINOR) to allow a reader to publish one of their own stored newsletters, cleaned on the server each time it is served, through a revocable public link that stops working when turned off or when the newsletter is deleted.
 - **FR-031**: The demo reader MUST NOT create public links or reject senders.
 
 ### Key Entities
 
-- **Public newsletter link**: one per shared newsletter at a time; belongs to the reader who owns the newsletter; has a random address, the newsletter it points to, the cleaned copy of its body, when it was created, and whether it is live. Deleted (or made unusable) with its newsletter and when turned off.
+- **Public newsletter link**: one per shared newsletter at a time; belongs to the reader who owns the newsletter; has a random address, the newsletter it points to and when it was created. It exists only while live: turning it off deletes it, and it is deleted with its newsletter.
 - **Newsletter sender** (existing): rejecting it is how "stop following" works.
 - **Newsletter** (existing item with its stored body and pictures).
 
@@ -216,8 +221,9 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 ## Assumptions
 
 - The public page lives in the web app at a short path on the app's web address (for example `/shared/<random>`), served without sign-in; native shells share that web address.
-- The cleaned copy is made by the app's existing newsletter cleaning plus the privacy steps of FR-021 to FR-023; it is a snapshot, so later changes to cleaning do not change pages already shared.
-- Links never expire on their own; they last until turned off or until the newsletter goes (see Clarifications if this changes).
+- The public page uses the app's existing newsletter display (scripts never run, remote images hidden) on top of the server-side privacy cleaning of FR-021 to FR-023; improvements to cleaning apply to pages already shared.
+- In the phone and desktop apps the link is the web app's address (dev: the dev web app), since the shells have no web address of their own.
+- Links never expire on their own; they last until turned off or until the newsletter goes.
 - Visitors get no "Load images" choice that is remembered; each visit starts hidden.
 - No view counts or analytics on public pages.
 - Rejecting a sender on the senders page also deletes its public links (they go with the newsletters).
