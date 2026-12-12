@@ -1,7 +1,15 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Sender, SenderPreview } from '../data/sendersApi';
-import { PREVIEWS_INTRO, useSenderPreviews } from './SenderPreviews';
+import { PREVIEWS_INTRO, useSenderPreviews, type PreviewLinks } from './SenderPreviews';
+
+const openLink = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../native/openLink', () => ({ openLink }));
+const shows = vi.hoisted(() => ({ value: true }));
+vi.mock('./gmailMessageLink', async (real) => ({
+  ...(await real<typeof import('./gmailMessageLink')>()),
+  showsPreviewLinks: () => shows.value,
+}));
 
 const sender: Sender = {
   id: 's1',
@@ -20,6 +28,7 @@ const preview = (i: number, over: Partial<SenderPreview> = {}): SenderPreview =>
   subject: `Subject ${i}`,
   snippet: `First line ${i}`,
   received_at: new Date(NOW.getTime() - i * 3_600_000).toISOString(),
+  message_id: `m${i}`,
   ...over,
 });
 
@@ -33,8 +42,12 @@ const deferred = <T,>() => {
   return { promise, resolve, reject };
 };
 
-function SenderPreviews(props: { sender: Sender; load: (id: string) => Promise<SenderPreview[]> }) {
-  const { caret, panel } = useSenderPreviews(props.sender, props.load);
+function SenderPreviews(props: {
+  sender: Sender;
+  load: (id: string) => Promise<SenderPreview[]>;
+  links?: PreviewLinks;
+}) {
+  const { caret, panel } = useSenderPreviews(props.sender, props.load, props.links);
   return (
     <>
       {caret}
@@ -43,11 +56,16 @@ function SenderPreviews(props: { sender: Sender; load: (id: string) => Promise<S
   );
 }
 
-const show = (load: (id: string) => Promise<SenderPreview[]>) =>
+const ACCOUNT = 'reader@example.test';
+
+const show = (
+  load: (id: string) => Promise<SenderPreview[]>,
+  links: PreviewLinks = { account: ACCOUNT },
+) =>
   render(
     <ul>
       <li>
-        <SenderPreviews sender={sender} load={load} />
+        <SenderPreviews sender={sender} load={load} links={links} />
       </li>
     </ul>,
   );
@@ -137,5 +155,74 @@ describe('SenderPreviews', () => {
     expect(await screen.findByRole('list', { name: 'Recent emails' })).toBeInTheDocument();
     expect(await screen.findByText('No recent emails to show yet.')).toBeVisible();
     expect(screen.getAllByText(PREVIEWS_INTRO)).toHaveLength(2);
+  });
+
+  it('gives every preview an Open in Gmail link to that email in the connected account', async () => {
+    openLink.mockClear();
+    show(async () => [preview(1), preview(2, { subject: ' ', snippet: '' }), preview(3)]);
+    fireEvent.click(caret());
+    const list = await screen.findByRole('list', { name: 'Recent emails' });
+    const links = within(list).getAllByRole('link');
+    expect(links.map((l) => l.getAttribute('aria-label'))).toEqual([
+      'Open in Gmail: Subject 1',
+      'Open in Gmail: (no subject)',
+      'Open in Gmail: Subject 3',
+    ]);
+    expect(links[0]).toHaveTextContent('Open in Gmail');
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://mail.google.com/mail/?authuser=reader%40example.test#all/m1',
+    );
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+    // A preview with no first line still has its link, on the same row.
+    expect(links[1]?.closest('.nr-preview__line')).not.toBeNull();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    links[2]!.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(openLink).toHaveBeenCalledWith(
+      'https://mail.google.com/mail/?authuser=reader%40example.test#all/m3',
+    );
+  });
+
+  it('keeps the rest of a preview plain text', async () => {
+    show(async () => [preview(1)]);
+    fireEvent.click(caret());
+    const item = within(await screen.findByRole('list', { name: 'Recent emails' })).getByRole(
+      'listitem',
+    );
+    expect(within(item).getAllByRole('link')).toHaveLength(1);
+    expect(within(item).queryByRole('button')).toBeNull();
+  });
+
+  it('leaves the link out without a connected account or a message id', async () => {
+    show(async () => [preview(1)], { account: null });
+    fireEvent.click(caret());
+    await screen.findByRole('list', { name: 'Recent emails' });
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('leaves the link out for a preview with no message id', async () => {
+    show(async () => [preview(1, { message_id: '' }), preview(2)]);
+    fireEvent.click(caret());
+    const list = await screen.findByRole('list', { name: 'Recent emails' });
+    expect(within(list).getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('shows no links on phones (clarify Q1 B)', async () => {
+    show(async () => [preview(1), preview(2)], { account: ACCOUNT, show: false });
+    fireEvent.click(caret());
+    const list = await screen.findByRole('list', { name: 'Recent emails' });
+    expect(within(list).queryByRole('link')).toBeNull();
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('First line 1');
+  });
+
+  it('asks the device whether to show links when not told', async () => {
+    shows.value = false;
+    onTestFinished(() => void (shows.value = true));
+    show(async () => [preview(1)], { account: ACCOUNT });
+    fireEvent.click(caret());
+    await screen.findByRole('list', { name: 'Recent emails' });
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

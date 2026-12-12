@@ -1,0 +1,16 @@
+{
+  "hash": "cc094b65a33ccbd0df002435ea1de7fa11a5fa01800ac154dc6c7401f3d5ee73",
+  "commit": "5f81a3de2edbf33bdbafeb6a0610e28821c2a2f0",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sources/senders Waiting with Platformer Weekend's 5 previews open, each with Open in Gmail, in light, dark and e-ink at 390 and 1280 px with a mouse (plus 320 px in Playwright), against https://claude.ai/artifact/M2tyt3j3rLzUeTQHUgHCrc and specs/054-preview-gmail-links/design/png. The link sits right-aligned on the first-line row, underlined 12 px semibold with the outside-link icon; the first line ellipsizes before it; subject and time unchanged. Matches the mockup in all three modes.",
+    "Snug: exit 0, no errors; the warnings it prints are on /__ui sample screens and sign-in, none on the senders page. axe: sender-previews.spec.ts checks open lists with links in every mode at 320, 390 and 1280 px; clean.",
+    "Layout checks added to sender-previews.spec.ts: every link stays inside its preview row and has a 44 px tall target at 320/390/1280 in every mode; the row does not grow (negative margin on the link). No layout bug found, so no fix was needed.",
+    "Phones (clarify Q1 B): the Pixel 7 Playwright project (touch, coarse pointer, no hover) shows no Open in Gmail and the spec 052 previews unchanged; the desktop project opens the email address in a new tab and the senders page stays as it was.",
+    "Could not verify here: the real Gmail page for a stored message id (needs Chris's signed-in browser on dev, quickstart steps 1-3), the desktop app handing the link to the default browser (quickstart step 2), and real phones (quickstart steps 4-5)."
+  ]
+}

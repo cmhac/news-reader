@@ -260,6 +260,7 @@ export function demoPreviews(now: Date): Record<string, SenderPreview[]> {
       subject,
       snippet,
       received_at: new Date(seen - i * 26 * HOUR).toISOString(),
+      message_id: `demo-${sender.id}-${i + 1}`,
     }));
   }
   return out;
