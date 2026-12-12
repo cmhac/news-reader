@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import { clockTime, dayLabel, sourceKey, toView } from './model';
+import { clockTime, dayLabel, sourceKey, timeLabel, toView } from './model';
 
 const NOW = new Date(2026, 11, 10, 15, 0);
 const at = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m).toISOString();
@@ -42,7 +42,44 @@ describe('clockTime and dayLabel', () => {
   });
 });
 
+describe('timeLabel', () => {
+  it('keeps the clock time for today', () => {
+    expect(timeLabel(new Date(2026, 11, 10, 0, 5), NOW)).toBe('12:05a');
+    expect(timeLabel(new Date(2026, 11, 10, 14, 41), NOW)).toBe('2:41p');
+  });
+
+  it('counts local calendar days, not 24-hour windows', () => {
+    const early = new Date(2026, 11, 10, 1, 0);
+    expect(timeLabel(new Date(2026, 11, 9, 23, 0), early)).toBe('Yesterday');
+    expect(timeLabel(new Date(2026, 11, 9, 0, 1), NOW)).toBe('Yesterday');
+    expect(timeLabel(new Date(2026, 11, 8, 23, 59), NOW)).toBe('2 days ago');
+    expect(timeLabel(new Date(2026, 11, 4, 9, 0), NOW)).toBe('6 days ago');
+  });
+
+  it('switches to a short date from seven days on, adding the year only for other years', () => {
+    expect(timeLabel(new Date(2026, 11, 3, 9, 0), NOW)).toBe('Dec 3');
+    expect(timeLabel(new Date(2026, 0, 2, 9, 0), NOW)).toBe('Jan 2');
+    expect(timeLabel(new Date(2025, 11, 4, 9, 0), NOW)).toBe('Dec 4, 2025');
+  });
+
+  it('counts calendar days across a daylight-saving change', () => {
+    const now = new Date(2026, 2, 10, 12, 0);
+    expect(timeLabel(new Date(2026, 2, 7, 12, 0), now)).toBe('3 days ago');
+    expect(timeLabel(new Date(2026, 2, 8, 12, 0), now)).toBe('2 days ago');
+  });
+
+  it('shows the clock time for an item dated in the future', () => {
+    expect(timeLabel(new Date(2026, 11, 11, 9, 0), NOW)).toBe('9:00a');
+  });
+});
+
 describe('toView', () => {
+  it('labels older cards with the day', () => {
+    const view = toView(news({ feed_time: at(7, 14, 41) }), NOW);
+    expect(view.model.time).toBe('3 days ago');
+    expect(toView(news({ feed_time: at(9, 8, 0) }), NOW).model.time).toBe('Yesterday');
+  });
+
   it('makes the first article with an image the lead card', () => {
     const view = toView(news(), NOW, true);
     expect(view.model).toEqual({
