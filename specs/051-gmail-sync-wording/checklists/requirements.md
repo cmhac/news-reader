@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Copy-only change. The return message wording ("Gmail is in sync.") was not suggested in the issue; chosen to match the notice and recorded as an assumption for clarify to confirm.
+- Copy-only change. The return message wording was settled in clarification: "Gmail sync is on."

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 12 2026)
 
 **UI impact**: minor
 
@@ -20,6 +20,12 @@
 ## Context
 
 Spec 040 (Gmail labels and read sync, PR 75) added three places where the reader sees the phrase "in step": the one-time notice above the feed ("Keep Gmail in step"), the line in Settings › Gmail ("Keep Gmail in step: on" / "off"), and the status line shown after the reader comes back from Google ("Gmail is in step. ..."). "In step" is an unusual phrase for this; people say "in sync" or "synced". This feature changes the words only. What the notice, the Settings line and the status line do, where they sit and how they look stay exactly as spec 040 built them.
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: What should the message say after a reader returns from Google with syncing turned on? → A: "Gmail sync is on." followed by the unchanged rest of the sentence (option B, matches the Settings line; answered by the coordinator).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,17 +59,17 @@ A reader with Gmail connected opens Settings › Gmail and sees "Gmail sync: off
 
 ---
 
-### User Story 3 - The return message says "in sync" (Priority: P2)
+### User Story 3 - The return message says "Gmail sync is on" (Priority: P2)
 
-A reader who turns on syncing and comes back from Google sees "Gmail is in sync." followed by the existing sentence about the label arriving within about 10 minutes.
+A reader who turns on syncing and comes back from Google sees "Gmail sync is on." followed by the existing sentence about the label arriving within about 10 minutes.
 
 **Why this priority**: Seen once per reader, right after they say yes; it should match the other two places.
 
-**Independent Test**: Simulate a return from Google with the wider permission granted; the status line starts "Gmail is in sync."
+**Independent Test**: Simulate a return from Google with the wider permission granted; the status line starts "Gmail sync is on."
 
 **Acceptance Scenarios**:
 
-1. **Given** a reader returns from Google having granted the wider permission, **When** the app shows the result, **Then** the message reads "Gmail is in sync. Your newsletters get the label within about 10 minutes, older ones included."
+1. **Given** a reader returns from Google having granted the wider permission, **When** the app shows the result, **Then** the message reads "Gmail sync is on. Your newsletters get the label within about 10 minutes, older ones included."
 
 ---
 
@@ -79,7 +85,7 @@ A reader who turns on syncing and comes back from Google sees "Gmail is in sync.
 
 - **FR-001**: The feed notice title and its accessible name MUST read "Keep Gmail in sync".
 - **FR-002**: The Settings › Gmail state line MUST read "Gmail sync: off" while the grant is read-only and "Gmail sync: on" once syncing is on; the explanations and the Turn on button stay as they are.
-- **FR-003**: The status line after a successful return from Google MUST begin "Gmail is in sync." and keep the rest of its sentence unchanged.
+- **FR-003**: The status line after a successful return from Google MUST begin "Gmail sync is on." and keep the rest of its sentence unchanged.
 - **FR-004**: No text the reader can see or hear anywhere in the app MUST contain the phrase "in step" for Gmail syncing.
 - **FR-005**: Nothing else changes: when the notice shows, what dismissing does, the Turn on flow, layout, styles and stored data stay as spec 040 defined them.
 - **FR-006**: Spec 040's own documents that quote the reader-facing wording (its README, UI states contract, quickstart and design notes) MUST be updated to the new wording, with a note pointing to this feature, so they do not describe text the app no longer shows.
@@ -94,7 +100,7 @@ A reader who turns on syncing and comes back from Google sees "Gmail is in sync.
 
 ## Assumptions
 
-- Wording follows the issue's suggestions: "Keep Gmail in sync" (notice), "Gmail sync: on/off" (Settings), and "Gmail is in sync." for the return message (the issue did not suggest one; "in sync" matches the notice).
+- Wording follows the issue's suggestions: "Keep Gmail in sync" (notice), "Gmail sync: on/off" (Settings), and "Gmail sync is on." for the return message (the issue did not suggest one; chosen in clarification to match the Settings line).
 - Mockups are not needed: the change is three short text swaps on screens that already exist and look the same otherwise. Spec 040's mockup notes are updated in words only.
 - Code comments and test names that say "in step" are tidied to "in sync" too, so the next reader of the code is not confused, but this is not reader-facing.
 - Unrelated uses of "in step" elsewhere in the repository (for example in older specs about tooling) are left alone.
