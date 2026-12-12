@@ -29,7 +29,7 @@ export interface Feed {
   offline: boolean;
   updatedAt: Date | null;
   counts: SourceCount[];
-  /** Unread entries in the current view (all sources or the chosen one), stories included: never shown, only enables Mark all read. */
+  /** Unread entries in the current view (all sources or the chosen one), stories included. Never shown; Mark all read uses `shownUnread` now (spec 064). */
   unread: number;
   /** The unread count the view may show (spec 059): newsletters only, null in an outlet's view. */
   shownUnread: number | null;

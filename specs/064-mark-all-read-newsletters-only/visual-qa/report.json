@@ -1,0 +1,17 @@
+{
+  "hash": "eecc401531d1f214fd65a3006a51d75c2376ee701024efa84685387bd916d657",
+  "commit": "37767aed7d506b3173780d92edfee730f627ff85",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed (whole feed), the Mark all read confirmation and the undo bar, and an outlet's feed, in light, dark and e-ink at 390 px and 1280 px (24 screenshots from the stubbed demo feed).",
+    "Confirmation now reads 'Mark N newsletters as read?' with the button 'Mark N read' and the line 'Every unread newsletter up to now. News stories are left as they are.'; undo bar reads 'N newsletters marked read'. Text fits at 390 px in all modes, Cancel keeps focus.",
+    "An outlet's feed (Chicago Tribune) shows 'Updated T' and Refresh with no Mark all read button; nothing shifts or looks missing.",
+    "Snug: no errors (only the existing sign-in duplicate-heading warnings from the sample screen). Full Playwright suite with axe: 620 passed after fixing the one e2e test that expected the old wording.",
+    "No layout bugs found, so no new layout regression tests; behaviour regression tests added in apps/client/tests/ui/unread-counts.spec.ts and tests/e2e/feed.spec.ts.",
+    "Could not verify locally: the pgTAP database tests (no Docker daemon in this thread); CI runs them. Pinned unread newsletters stay on screen after marking, as before (spec 043)."
+  ]
+}

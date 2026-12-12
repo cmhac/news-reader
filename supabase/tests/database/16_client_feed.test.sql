@@ -58,20 +58,20 @@ select is((select source_kind from public.feed_unread_counts() where sender_id =
 -- mark all read
 select is(
   (select count(*)::int from public.mark_all_read(now() - interval '150 minutes', '10000000-0000-4000-8000-000000000001', null)),
-  1, 'mark all read for one outlet up to a time marks only that outlet''s older items');
-select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), true, 'the older item is read');
-select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), false, 'the item after the cut-off stays unread');
+  0, 'mark all read for an outlet marks nothing: stories are never marked (spec 064)');
+select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), false, 'the outlet''s older story stays unread');
+select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), false, 'the outlet''s newer story stays unread');
 select results_eq(
   $$select m::text from public.mark_all_read(now(), null, null) as m order by 1$$,
-  $$values ('30000000-0000-4000-8000-000000000002'), ('30000000-0000-4000-8000-000000000003'), ('30000000-0000-4000-8000-000000000004'), ('30000000-0000-4000-8000-000000000005')$$,
-  'mark all read returns exactly the ids it marked, skipping ones already read');
-select is((select sum(unread)::int from public.feed_unread_counts()), 0, 'nothing is unread after mark all read');
+  $$values ('30000000-0000-4000-8000-000000000004'), ('30000000-0000-4000-8000-000000000005')$$,
+  'mark all read on the whole feed marks only the reader''s newsletters and returns exactly their ids');
+select is((select sum(unread)::int from public.feed_unread_counts() where source_kind = 'outlet'), 3, 'every story is still unread after mark all read');
 select throws_ok($$select * from public.mark_all_read(now(), '10000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001')$$,
   '22023', null, 'an outlet and a sender together are refused');
 
 -- undo
-select is(public.mark_items_unread(array['30000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000003']::uuid[]), 2, 'undo makes the given items unread');
-select is((select count(*)::int from public.feed_items where not is_read), 2, 'only those two are unread');
+select is(public.mark_items_unread(array['30000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000005']::uuid[]), 2, 'undo makes the given newsletters unread');
+select is((select count(*)::int from public.feed_items where not is_read), 5, 'the three stories and the two newsletters are unread');
 
 select throws_ok($$select public.mark_items_unread(array(select gen_random_uuid() from generate_series(1, 5001)))$$,
   '22023', null, 'undo refuses more than 5000 ids');

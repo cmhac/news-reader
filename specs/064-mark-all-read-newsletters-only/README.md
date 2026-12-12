@@ -24,7 +24,7 @@ A follow-up to `059-hide-news-unread-counts`, which made unread counts newslette
 
 ## Status
 
-Draft, in specification.
+Built Dec 12 2026, in review.
 
 ## Links
 

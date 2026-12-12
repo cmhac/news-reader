@@ -145,11 +145,13 @@ describe('useFeed', () => {
       marked = await result.current.markAllRead();
     });
     expect(marked).toBeGreaterThan(0);
-    expect(result.current.unread).toBe(0);
+    // Only newsletters are marked (spec 064): the stories stay unread.
+    expect(result.current.shownUnread).toBe(0);
+    expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.undo?.ids).toHaveLength(marked);
     await act(() => result.current.undoMarkAll());
     expect(result.current.undo).toBeNull();
-    expect(result.current.unread).toBeGreaterThan(0);
+    expect(result.current.shownUnread).toBeGreaterThan(0);
     await act(() => result.current.undoMarkAll());
     await act(async () => {
       await result.current.markAllRead();
