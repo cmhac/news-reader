@@ -1,4 +1,4 @@
-# Keep Gmail in sync with the app's newsletters
+# Keep Gmail in step with the app's newsletters
 
 ## In short
 
@@ -21,7 +21,7 @@ It extends the Gmail connection from [015-google-sign-in-gmail-access](../015-go
 
 ## Status
 
-Shipped Dec 11 2026 in pull request 75. Existing readers tap "Turn on" once to grant the wider Gmail permission. Its wording was changed from "in step" to "in sync" by `051-gmail-sync-wording`.
+Approved Dec 11 2026; built and in review in pull request 75 (not merged). After it merges and deploys, existing readers tap "Turn on" once to grant the wider Gmail permission.
 
 ## Links
 

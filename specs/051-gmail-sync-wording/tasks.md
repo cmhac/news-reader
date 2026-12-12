@@ -55,7 +55,7 @@ No foundational work: each story edits its own files.
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T010 [P] Change the "in step" code comments to "in sync" in apps/client/src/auth/google.ts and remaining test names (gmail-sync.spec.ts "a reader already in sync")
-- [X] T011 [P] Update the title and status of specs/040-gmail-labels-sync/README.md to the new wording, pointing to spec 051; leave spec 040's other files as its record (research R3)
+- [X] T011 [P] Leave spec 040's files unchanged as its record and map old to new wording in specs/051-gmail-sync-wording/contracts/ui-copy.md (research R3; narrowed twice during implement)
 - [X] T012 Run client lint, typecheck, vitest and the gmail-sync and feed-pin-hide Playwright suites (quickstart steps 1-2, 4)
 - [X] T013 Visual QA (visual-qa skill): Snug, screenshots of /feed and /settings in light, dark and e-ink at 390 and 1280 px; write specs/051-gmail-sync-wording/visual-qa/report.json with `pnpm gate qa-report --write` and fill findings
 - [ ] T014 Record `/feed?rec=gmail-sync` and `/settings?rec=gmail-sync` with `pnpm record:ui`, publish as an artifact, comment on PR 94, `pnpm record:link`

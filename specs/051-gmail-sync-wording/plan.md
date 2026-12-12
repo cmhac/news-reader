@@ -6,7 +6,7 @@
 
 ## Summary
 
-Replace the reader-facing phrase "in step" in the three Gmail sync strings that spec 040 added: the feed notice title and accessible name ("Keep Gmail in sync"), the Settings › Gmail state line ("Gmail sync: on" / "Gmail sync: off") and the return message ("Gmail sync is on. ..."). Update the unit and Playwright tests that look these strings up first (so they fail), then change the strings, tidy code comments and test names that say "in step", and point spec 040's README to this feature. No behaviour, layout, style, data or contract change. The exact strings are in [contracts/ui-copy.md](contracts/ui-copy.md).
+Replace the reader-facing phrase "in step" in the three Gmail sync strings that spec 040 added: the feed notice title and accessible name ("Keep Gmail in sync"), the Settings › Gmail state line ("Gmail sync: on" / "Gmail sync: off") and the return message ("Gmail sync is on. ..."). Update the unit and Playwright tests that look these strings up first (so they fail), then change the strings, tidy code comments and test names that say "in step", and leave spec 040's files as its record. No behaviour, layout, style, data or contract change. The exact strings are in [contracts/ui-copy.md](contracts/ui-copy.md).
 
 ## Technical Context
 
@@ -76,10 +76,9 @@ apps/client/
 └── tests/ui/
     ├── gmail-sync.spec.ts
     └── feed-pin-hide.spec.ts
-specs/040-gmail-labels-sync/README.md   # title + status point to spec 051
 ```
 
-**Structure Decision**: frontend-only edit in the existing client app; spec 040's README updated with a pointer to spec 051; its other files (contract, quickstart, mockups, QA report) are historical records and stay as they are (research R3).
+**Structure Decision**: frontend-only edit in the existing client app; spec 040's files are historical records and stay as they are (research R3).
 
 ## Complexity Tracking
 

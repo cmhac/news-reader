@@ -16,7 +16,7 @@ Run Dec 12 2026 after `/speckit-tasks` (read-only pass; saved here as in earlier
 | FR-003 return message | Yes | T008, T009 | |
 | FR-004 no "in step" | Yes | T001, T010, T012 | grep check |
 | FR-005 nothing else changes | Yes | T012, T013 | existing suites + Snug + visual QA |
-| FR-006 spec 040 README | Yes | T011 | narrowed during implement: the spec check allows only another feature's README |
+| FR-006 spec 040 left as record | Yes | T011 | narrowed during implement: spec check and qa-report gate (research R3) |
 | SC-001 | Yes | T012 | |
 | SC-002 | Yes | T013 | |
 | SC-003 | Yes | T012 | |
