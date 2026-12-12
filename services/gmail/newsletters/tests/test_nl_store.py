@@ -83,10 +83,9 @@ async def test_account_exists_reads_rows() -> None:
 async def test_senders() -> None:
     rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=[SENDER_ROW])})
     s = storage(rec)
-    sender = await s.get_sender(OWNER, "a@b.com")
-    assert sender is not None and sender.status == "approved"
+    sender = (await s.approved_since(OWNER, NOW))[0]
+    assert sender.id == "s1" and sender.status == "approved"
     assert sender.decided_at == datetime(2026, 12, 2, tzinfo=UTC)
-    assert (await s.approved_since(OWNER, NOW))[0].id == "s1"
     assert rec.requests[-1].url.params["status"] == "eq.approved"
     assert (await s.list_senders(OWNER, "pending"))[0].address == "a@b.com"
     assert rec.requests[-1].url.params["status"] == "eq.pending"
@@ -94,27 +93,30 @@ async def test_senders() -> None:
     assert "owner_id" not in rec.requests[-1].url.params
 
 
-async def test_get_sender_missing() -> None:
-    assert await storage(Recorder()).get_sender(OWNER, "x@y.com") is None
+async def test_note_sender_finds_or_creates_by_address_and_name() -> None:
+    """Spec 050: one call to the database function, which owns the name rule."""
+    rpc = ("POST", "/rest/v1/rpc/note_newsletter_sender")
+    rec = Recorder({rpc: httpx.Response(200, json={"sender": SENDER_ROW, "created": False})})
+    sender, created = await storage(rec).note_sender(OWNER, "a@b.com", "Wirecutter", "keyword")
+    assert (sender.id, sender.status, created) == ("s1", "approved", False)
+    assert rec.last_json() == {
+        "p_owner_id": OWNER,
+        "p_address": "a@b.com",
+        "p_display_name": "Wirecutter",
+        "p_detected_as": "keyword",
+    }
+    pending = {**SENDER_ROW, "status": "pending", "decided_at": None}
+    rec = Recorder({rpc: httpx.Response(200, json={"sender": pending, "created": True})})
+    sender, created = await storage(rec).note_sender(OWNER, "a@b.com", None, "other")
+    assert (sender.status, sender.decided_at, created) == ("pending", None, True)
+    assert rec.last_json()["p_display_name"] is None
 
 
-async def test_add_pending_sender_never_overwrites() -> None:
-    rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=[SENDER_ROW])})
-    s = storage(rec)
-    sender = await s.add_pending_sender(OWNER, "a@b.com", "N" * 300, "keyword")
-    post = next(r for r in rec.requests if r.method == "POST")
-    assert post.headers["Prefer"].startswith("resolution=ignore-duplicates")
-    assert post.url.params["on_conflict"] == "owner_id,address"
-    body = json.loads(post.content)
-    assert len(body["display_name"]) == 200 and "status" not in body
-    assert sender.status == "approved"  # whatever is stored wins
-
-
-async def test_add_pending_sender_without_name() -> None:
-    rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=[SENDER_ROW])})
-    await storage(rec).add_pending_sender(OWNER, "a@b.com", None, "other")
-    post = next(r for r in rec.requests if r.method == "POST")
-    assert json.loads(post.content)["display_name"] is None
+async def test_note_sender_without_a_row_is_an_error() -> None:
+    rpc = ("POST", "/rest/v1/rpc/note_newsletter_sender")
+    rec = Recorder({rpc: httpx.Response(200, json={"sender": None, "created": False})})
+    with pytest.raises(StorageError, match="sender was not stored"):
+        await storage(rec).note_sender(OWNER, "a@b.com", "A", "other")
 
 
 async def test_decide_sender() -> None:

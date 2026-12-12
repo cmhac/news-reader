@@ -87,15 +87,15 @@ def test_pending_approve_store_rerun_reject(
     assert len(store.senders) == 2 and not store.news_items
     assert {s.status for s in store.senders.values()} == {"pending"}
     assert store.accounts[OWNER2].needs_reconnect_since is not None
-    assert all(a != "f@example.org" for _, a in store.senders)
+    assert all(a != "f@example.org" for _, a, _k in store.senders)
 
     # 2. approve Alpha, then run again: its last 30 days arrive, Beta stays out
-    alpha = store.senders[(OWNER, "hello@alpha.substack.com")]
+    alpha = store.by_address(OWNER, "hello@alpha.substack.com")
     assert run("senders", "approve", alpha.id) == 0
     assert run("run") == 0
     assert sorted(k[1] for k in store.news_items) == ["a0", "a1", "a2"]
     assert len(store.bodies) == 3 and len(store.images) == 1
-    assert store.senders[(OWNER, "news@beta.beehiiv.com")].status == "pending"
+    assert store.by_address(OWNER, "news@beta.beehiiv.com").status == "pending"
 
     # 3. a rerun stores nothing new
     before = dict(store.news_items)

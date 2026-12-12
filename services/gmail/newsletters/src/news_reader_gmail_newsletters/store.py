@@ -112,10 +112,9 @@ class GmailStore(Storage, Protocol):
     async def save_position(
         self, owner_id: str, history_id: str | None, synced_at: datetime
     ) -> None: ...
-    async def get_sender(self, owner_id: str, address: str) -> Sender | None: ...
-    async def add_pending_sender(
+    async def note_sender(
         self, owner_id: str, address: str, display_name: str | None, detected_as: str
-    ) -> Sender: ...
+    ) -> tuple[Sender, bool]: ...
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None: ...
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]: ...
     async def list_senders(
@@ -207,34 +206,26 @@ class GmailStorage(PostgrestStorage):
 
     # senders ------------------------------------------------------------------------------------
 
-    async def get_sender(self, owner_id: str, address: str) -> Sender | None:
-        rows = await self._send(
-            "GET",
-            "/newsletter_senders",
-            params={"select": "*", "owner_id": f"eq.{owner_id}", "address": f"eq.{address}"},
-        )
-        return _sender(rows[0]) if rows else None
-
-    async def add_pending_sender(
+    async def note_sender(
         self, owner_id: str, address: str, display_name: str | None, detected_as: str
-    ) -> Sender:
-        """Record a sender seen for the first time. Never changes an existing decision."""
-        await self._send(
+    ) -> tuple[Sender, bool]:
+        """The reader's sender for this address and From name, and whether this call created it
+        (spec 050). `note_newsletter_sender` owns the name rule (case and spaces ignored), creates
+        a new sender waiting for review, and never changes an existing one."""
+        result = await self._send(
             "POST",
-            "/newsletter_senders",
-            params={"on_conflict": "owner_id,address"},
+            "/rpc/note_newsletter_sender",
             body={
-                "owner_id": owner_id,
-                "address": address,
-                "display_name": display_name[:200] if display_name else None,
-                "detected_as": detected_as,
+                "p_owner_id": owner_id,
+                "p_address": address,
+                "p_display_name": display_name,
+                "p_detected_as": detected_as,
             },
-            prefer="resolution=ignore-duplicates,return=minimal",
         )
-        sender = await self.get_sender(owner_id, address)
-        if sender is None:  # pragma: no cover - the insert above makes this unreachable
+        row = result.get("sender") if isinstance(result, dict) else None
+        if not row:
             raise StorageError("sender was not stored")
-        return sender
+        return _sender(row), bool(result.get("created"))
 
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
         """Keep the sender's newest message reference (spec 035). An equal or older one is ignored,

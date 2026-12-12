@@ -62,10 +62,10 @@ async def test_steady_state_stores_approved_and_records_pending() -> None:
     assert (stats.seen, stats.stored, stats.pending_senders) == (3, 1, 1)
     assert list(store.news_items) == [(OWNER, "m1")]
     assert store.bodies["item-1"] == "<p>One</p>"
-    pending = store.senders[(OWNER, "weekly@mail.beehiiv.com")]
+    pending = store.by_address(OWNER, "weekly@mail.beehiiv.com")
     assert pending.status == "pending" and pending.detected_as == "beehiiv"
-    assert ("11111111-1111-4111-8111-111111111111", "friend@example.org") not in store.senders
-    assert all(a != "f@example.org" for _, a in store.senders)
+    assert all(a != "friend@example.org" for _, a, _k in store.senders)
+    assert all(a != "f@example.org" for _, a, _k in store.senders)
     account = store.accounts[OWNER]
     assert account.history_id == "100" and account.last_sync_at == NOW
     assert not any(r.startswith("list:") for r in mail.requests)
@@ -227,22 +227,20 @@ async def test_unusable_sender_address_is_skipped_not_fatal() -> None:
 
 async def test_rejected_and_pending_senders_store_nothing() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
-    store.senders[(OWNER, "weekly@mail.beehiiv.com")] = await store.add_pending_sender(
-        OWNER, "weekly@mail.beehiiv.com", None, "beehiiv"
+    await store.note_sender(OWNER, "weekly@mail.beehiiv.com", "Weekly", "beehiiv")
+    await store.decide_sender(
+        store.by_address(OWNER, "weekly@mail.beehiiv.com").id, "rejected", NOW
     )
-    await store.decide_sender(store.senders[(OWNER, "weekly@mail.beehiiv.com")].id, "rejected", NOW)
     mail.add(make_raw("m1", sender=BEEHIIV))
     stats = await run(store, mail)
     assert stats.stored == 0 and stats.pending_senders == 0
-    assert store.senders[(OWNER, "weekly@mail.beehiiv.com")].status == "rejected"
+    assert store.by_address(OWNER, "weekly@mail.beehiiv.com").status == "rejected"
 
 
 async def test_every_sender_keeps_its_newest_message() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
-    store.senders[(OWNER, "gone@lists.example.org")] = await store.add_pending_sender(
-        OWNER, "gone@lists.example.org", None, "other"
-    )
-    await store.decide_sender(store.senders[(OWNER, "gone@lists.example.org")].id, "rejected", NOW)
+    await store.note_sender(OWNER, "gone@lists.example.org", "Gone", "other")
+    await store.decide_sender(store.by_address(OWNER, "gone@lists.example.org").id, "rejected", NOW)
     mail.add(
         make_raw("m1", sender=SUBSTACK, headers={"Message-ID": "<a1@substack>"}, when_ms=ms(3))
     )
@@ -256,7 +254,7 @@ async def test_every_sender_keeps_its_newest_message() -> None:
         )
     )
     await run(store, mail)
-    by_address = {a: store.latest.get(s.id) for (_, a), s in store.senders.items()}
+    by_address = {a: store.latest.get(s.id) for (_, a, _k), s in store.senders.items()}
     assert by_address["daily@news.substack.com"] == ("a1@substack", from_ms(ms(3)))
     assert by_address["weekly@mail.beehiiv.com"] == ("b1@beehiiv", from_ms(ms(2)))
     assert by_address["gone@lists.example.org"] == ("g1@lists", from_ms(ms(1)))
@@ -264,7 +262,7 @@ async def test_every_sender_keeps_its_newest_message() -> None:
 
 async def test_an_older_message_does_not_replace_a_newer_one() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
-    sender = store.senders[(OWNER, "daily@news.substack.com")]
+    sender = store.by_address(OWNER, "daily@news.substack.com")
     await store.note_latest_message(sender.id, "new@substack", from_ms(ms(1)))
     mail.add(
         make_raw("m1", sender=SUBSTACK, headers={"Message-ID": "<old@substack>"}, when_ms=ms(4))
@@ -719,8 +717,8 @@ async def test_catch_up_fills_recent_letters_newest_first() -> None:
     mail.add(old)
     await run(store, mail)  # stored while the sender was not set to always load
     assert store.checked == {}
-    sender = store.senders[(OWNER, "daily@news.substack.com")]
-    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    sender = store.by_address(OWNER, "daily@news.substack.com")
+    store.put(replace(sender, always_load_remote_images=True))
     sizes = {f"https://cdn.example/{n}.jpg": (600, 300) for n in range(25)}
     measurer = FakeMeasurer(sizes)
     stats = await run_measured(store, mail, measurer)
@@ -736,8 +734,8 @@ async def test_catch_up_ignores_letters_older_than_30_days_and_stops_when_out_of
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(make_raw("m1", html='<img src="https://cdn.example/1.jpg">'))
     await run(store, mail)
-    sender = store.senders[(OWNER, "daily@news.substack.com")]
-    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    sender = store.by_address(OWNER, "daily@news.substack.com")
+    store.put(replace(sender, always_load_remote_images=True))
     measurer = FakeMeasurer({"https://cdn.example/1.jpg": (600, 300)})
     await run_measured(store, mail, measurer, out_of_time=True)
     assert store.checked == {} and measurer.calls == []
@@ -755,8 +753,93 @@ async def test_catch_up_stops_between_letters_when_time_runs_out() -> None:
     mail.add(make_raw("m1", html="<p>a</p>", when_ms=ms(1)))
     mail.add(make_raw("m2", html="<p>b</p>", when_ms=ms(2)))
     await run(store, mail)
-    sender = store.senders[(OWNER, "daily@news.substack.com")]
-    store.senders[(OWNER, sender.address)] = replace(sender, always_load_remote_images=True)
+    sender = store.by_address(OWNER, "daily@news.substack.com")
+    store.put(replace(sender, always_load_remote_images=True))
     answers = iter([False, False, True])
     checked, featured = await catch_up(store, FakeMeasurer(), OWNER, NOW, lambda: next(answers))
     assert (checked, featured) == (1, 0) and len(store.checked) == 1
+
+
+# Spec 050: one address, several newsletters (issue 89) -------------------------------------------
+
+NYT = "nytdirect@nytimes.example.com"
+LIST = {"List-Id": "<nyt.example.com>"}
+
+
+def nyt(message_id: str, name: str | None, *, when: int = 1, **kw: object) -> dict[str, object]:
+    sender = f"{name} <{NYT}>" if name else NYT
+    headers = {**LIST, "Message-ID": f"<{message_id}@nyt>"}
+    return make_raw(message_id, sender=sender, headers=headers, when_ms=ms(when), **kw)  # type: ignore[arg-type]
+
+
+def nyt_senders(store: FakeStore) -> dict[str | None, str]:
+    return {s.display_name: s.status for s in store.senders.values() if s.address == NYT}
+
+
+async def test_each_name_on_a_shared_address_is_its_own_sender() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(nyt("c1", "NYT Cooking", when=4))
+    mail.add(nyt("w1", "Wirecutter", when=3))
+    mail.add(nyt("t1", "The New York Times", when=2))
+    mail.add(nyt("c2", "nyt   COOKING ", when=1))  # same newsletter, other case and spacing
+    stats = await run(store, mail)
+    assert nyt_senders(store) == {
+        "NYT Cooking": "pending",
+        "Wirecutter": "pending",
+        "The New York Times": "pending",
+    }
+    assert stats.pending_senders == 3 and stats.stored == 0
+
+
+async def test_a_nameless_email_is_its_own_sender_and_names_are_cached_per_run() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(nyt("c1", "NYT Cooking", when=4))
+    mail.add(nyt("n1", None, when=3))
+    mail.add(nyt("c2", "NYT Cooking", when=2))
+    mail.add(nyt("n2", None, when=1))
+    await run(store, mail)
+    assert nyt_senders(store) == {"NYT Cooking": "pending", None: "pending"}
+    assert store.note_sender_calls == 2  # one lookup per (address, name) per run
+
+
+async def test_only_the_approved_newsletter_on_a_shared_address_is_stored() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store.approve(OWNER, NYT, name="Wirecutter")
+    rejected, _ = await store.note_sender(OWNER, NYT, "NYT Cooking", "other")
+    await store.decide_sender(rejected.id, "rejected", NOW)
+    mail.add(nyt("w1", "Wirecutter", when=3))
+    mail.add(nyt("c1", "NYT Cooking", when=2))
+    mail.add(nyt("t1", "The New York Times", when=1))
+    stats = await run(store, mail)
+    assert [k[1] for k in store.news_items] == ["w1"] and stats.stored == 1
+    item = store._item(store.item_ids[(OWNER, "w1")]).root
+    assert str(getattr(item, "sender_id", None)) == store.senders[(OWNER, NYT, "wirecutter")].id
+    assert nyt_senders(store) == {
+        "Wirecutter": "approved",
+        "NYT Cooking": "rejected",
+        "The New York Times": "pending",  # a new name never inherits a decision
+    }
+
+
+async def test_approval_import_files_each_message_under_its_own_name() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
+    store.approve(OWNER, NYT, name="Wirecutter", decided_at=NOW - timedelta(minutes=10))
+    mail.add(nyt("w1", "Wirecutter", when=10), in_history=False)
+    mail.add(nyt("c1", "NYT Cooking", when=9), in_history=False)
+    stats = await run(store, mail)
+    assert any(f"from:{NYT} newer_than:30d" in r for r in mail.requests)
+    assert [k[1] for k in store.news_items] == ["w1"] and stats.stored == 1
+    assert nyt_senders(store) == {"Wirecutter": "approved", "NYT Cooking": "pending"}
+
+
+async def test_newest_message_and_image_setting_stay_per_newsletter() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    wire = store.approve(OWNER, NYT, name="Wirecutter", always_load=True)
+    cook = store.approve(OWNER, NYT, name="NYT Cooking")
+    mail.add(nyt("w1", "Wirecutter", when=5))
+    mail.add(nyt("c1", "NYT Cooking", when=2))
+    await run(store, mail)
+    assert store.latest[wire.id] == ("w1@nyt", from_ms(ms(5)))
+    assert store.latest[cook.id] == ("c1@nyt", from_ms(ms(2)))
+    assert store.senders[(OWNER, NYT, "nyt cooking")].always_load_remote_images is False
+    assert store.senders[(OWNER, NYT, "wirecutter")].always_load_remote_images is True

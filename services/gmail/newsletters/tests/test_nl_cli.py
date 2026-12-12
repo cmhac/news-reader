@@ -72,7 +72,7 @@ def test_senders_list_approve_reject(capsys: pytest.CaptureFixture[str]) -> None
     import asyncio
 
     store = FakeStore()
-    sender = asyncio.run(store.add_pending_sender(OWNER, "a@news.example.com", "Name", "keyword"))
+    sender, _ = asyncio.run(store.note_sender(OWNER, "a@news.example.com", "Name", "keyword"))
 
     def run(*argv: str) -> int:
         return main(list(argv), ENV, storage_factory=factory(store))
@@ -81,9 +81,9 @@ def test_senders_list_approve_reject(capsys: pytest.CaptureFixture[str]) -> None
     out = capsys.readouterr().out
     assert sender.id in out and "a@news.example.com (Name)" in out and "pending" in out
     assert run("senders", "approve", sender.id) == 0
-    assert store.senders[(OWNER, "a@news.example.com")].status == "approved"
+    assert store.by_address(OWNER, "a@news.example.com").status == "approved"
     assert run("senders", "reject", sender.id) == 0
-    assert store.senders[(OWNER, "a@news.example.com")].status == "rejected"
+    assert store.by_address(OWNER, "a@news.example.com").status == "rejected"
     assert run("senders", "list") == 0
     assert "rejected" in capsys.readouterr().out
 
@@ -100,7 +100,7 @@ def test_senders_without_a_nameless_sender_prints_no_parentheses(
     import asyncio
 
     store = FakeStore()
-    asyncio.run(store.add_pending_sender(OWNER, "b@news.example.com", None, "other"))
+    asyncio.run(store.note_sender(OWNER, "b@news.example.com", None, "other"))
     main(["senders", "list"], ENV, storage_factory=factory(store))
     assert "(" not in capsys.readouterr().out
 

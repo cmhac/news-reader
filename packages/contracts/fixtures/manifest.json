@@ -430,6 +430,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-sender--name-key-too-long.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/outlet-request--bad-status.json",
     "schema": "outlet-request",
     "expect": "invalid"
@@ -956,6 +961,11 @@
   },
   {
     "file": "valid/newsletter-sender--minimal.json",
+    "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-sender--name-key.json",
     "schema": "newsletter-sender",
     "expect": "valid"
   },

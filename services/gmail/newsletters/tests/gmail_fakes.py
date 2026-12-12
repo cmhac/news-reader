@@ -264,14 +264,29 @@ class FakeGoogle:
         return f"token-for-{owner_id[:4]}"
 
 
+# From names of the senders the tests use, so `approve` makes the sender their mail matches.
+KNOWN_NAMES = {
+    "daily@news.substack.com": "Daily Letter",
+    "weekly@mail.beehiiv.com": "Weekly",
+    "hello@alpha.substack.com": "Alpha Letter",
+    "news@beta.beehiiv.com": "Beta",
+}
+
+
+def name_key(name: str | None) -> str:
+    """Mirror of the database's generated name_key (spec 050): case and spaces ignored."""
+    return " ".join((name or "").split()).lower()
+
+
 class FakeStore(FakeStorage):
     """worker-core's in-memory storage plus the Gmail tables."""
 
     def __init__(self) -> None:
         super().__init__(FakeClock(NOW))
         self.accounts: dict[str, Account] = {}
-        self.senders: dict[tuple[str, str], Sender] = {}
+        self.senders: dict[tuple[str, str, str], Sender] = {}  # (owner, address, name_key)
         self.news_items: dict[tuple[str, str], Item] = {}
+        self.note_sender_calls = 0
         self.item_ids: dict[tuple[str, str], str] = {}
         self.bodies: dict[str, str] = {}
         self.images: list[tuple[str, int, bytes, str, str | None]] = []
@@ -307,12 +322,24 @@ class FakeStore(FakeStorage):
         *,
         decided_at: datetime = NOW,
         always_load: bool = False,
+        name: str | None = None,
     ) -> Sender:
         sender = Sender(
-            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, None, "other", "approved",
-            NOW.isoformat(), decided_at, always_load,
+            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address,
+            name or KNOWN_NAMES.get(address), "other", "approved", NOW.isoformat(), decided_at,
+            always_load,
         )  # fmt: skip
-        self.senders[(owner_id, address)] = sender
+        return self.put(sender)
+
+    def put(self, sender: Sender) -> Sender:
+        self.senders[(sender.owner_id, sender.address, name_key(sender.display_name))] = sender
+        return sender
+
+    def by_address(self, owner_id: str, address: str) -> Sender:
+        """The one sender on this address (tests with a single name per address)."""
+        [sender] = [
+            s for s in self.senders.values() if (s.owner_id, s.address) == (owner_id, address)
+        ]
         return sender
 
     async def list_accounts(self) -> list[Account]:
@@ -344,18 +371,19 @@ class FakeStore(FakeStorage):
             old.sync_enabled, old.label_id,
         )  # fmt: skip
 
-    async def get_sender(self, owner_id: str, address: str) -> Sender | None:
-        return self.senders.get((owner_id, address))
-
-    async def add_pending_sender(
+    async def note_sender(
         self, owner_id: str, address: str, display_name: str | None, detected_as: str
-    ) -> Sender:
+    ) -> tuple[Sender, bool]:
+        self.note_sender_calls += 1
+        name = (display_name or "").strip()[:200] or None
+        found = self.senders.get((owner_id, address, name_key(name)))
+        if found is not None:
+            return found, False
         sender = Sender(
-            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, display_name, detected_as, "pending",
+            f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, name, detected_as, "pending",
             NOW.isoformat(), None,
         )  # fmt: skip
-        self.senders[(owner_id, address)] = sender
-        return sender
+        return self.put(sender), True
 
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
         self._maybe_fail("note_latest_message")

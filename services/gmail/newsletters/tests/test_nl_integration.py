@@ -118,7 +118,7 @@ async def test_reconnect_flag_and_item_insert_against_the_local_stack() -> None:
             mine = [a for a in await storage.list_accounts() if a.owner_id == owner]
             assert [a.needs_reconnect_since for a in mine] == [None]
 
-            sender = await storage.add_pending_sender(owner, "it@news.example.org", "IT", "other")
+            sender, _ = await storage.note_sender(owner, "it@news.example.org", "IT", "other")
             assert await storage.decide_sender(sender.id, "approved", datetime.now(UTC))
             raw = RawItem.model_validate(
                 {
@@ -172,7 +172,7 @@ async def test_gmail_sync_queue_against_the_local_stack() -> None:
             [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
             assert account.sync_enabled and account.label_id is None
             await storage.save_label_id(owner, "Label_it")
-            sender = await storage.add_pending_sender(owner, "it@news.example.org", "IT", "other")
+            sender, _ = await storage.note_sender(owner, "it@news.example.org", "IT", "other")
             assert await storage.decide_sender(sender.id, "approved", datetime.now(UTC))
             ids = []
             for n in range(3):
