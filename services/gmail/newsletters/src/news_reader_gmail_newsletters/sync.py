@@ -63,7 +63,9 @@ class ReaderStats:
     from_gmail_skipped: int = 0  # Gmail read changes left alone: app change pending, or not stored
     featured_checked: int = 0  # letters checked for a featured picture (spec 044)
     featured: int = 0  # of those, letters that got one
-    senders: dict[str, Sender | None] = field(default_factory=dict, repr=False)
+    # This run's senders by (address, From name as received); the database matches names
+    # loosely (spec 050), so two spellings of one name only cost one more lookup.
+    senders: dict[tuple[str, str | None], Sender] = field(default_factory=dict, repr=False)
 
 
 class SkipLimitReached(Exception):
@@ -191,18 +193,19 @@ async def process_message(
     if not _ADDRESS.match(address):
         stats.skipped += 1
         return received
-    if address not in stats.senders:
-        sender = await storage.get_sender(account.owner_id, address)
-        if sender is None:
-            sender = await storage.add_pending_sender(
-                account.owner_id, address, message.from_name, detection.detected_as
-            )
-            stats.pending_senders += 1
-        stats.senders[address] = sender
-    sender = stats.senders[address]
-    if sender is not None and message.message_id:
+    key = (address, message.from_name)
+    sender = stats.senders.get(key)
+    if sender is None:
+        # One sender per address and From name: a new name from a known address is a new
+        # newsletter waiting for review (spec 050).
+        sender, created = await storage.note_sender(
+            account.owner_id, address, message.from_name, detection.detected_as
+        )
+        stats.pending_senders += created
+        stats.senders[key] = sender
+    if message.message_id:
         await storage.note_latest_message(sender.id, message.message_id, message.received_at)
-    if sender is not None and sender.status == "approved":
+    if sender.status == "approved":
         await _store_message(message, sender, mail, storage, settings, stats, now, measurer)
     return received
 
@@ -317,7 +320,8 @@ async def sync_reader(
     if previous is not None and not stats.capped and not out_of_time():
         try:
             for sender in await storage.approved_since(account.owner_id, previous):
-                stats.senders[sender.address] = sender
+                # Each imported message finds its own sender by name (spec 050), so mail of
+                # other newsletters on the same address follows their own decisions.
                 query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
                 for message_id in reversed(await mail.list_messages(query)):
                     await process_message(
