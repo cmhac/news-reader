@@ -435,7 +435,9 @@ describe('feed', () => {
     // Forty rows can take over a second to render in jsdom on a busy CI runner.
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40), { timeout: 5000 });
     expect(disconnect).toHaveBeenCalled();
-  });
+    // The test's own limit must outlast the 5 s wait above, or vitest's default 5 s cuts it off
+    // first (CI run 48982092236 on PR 94).
+  }, 15000);
 
   // The first item under the pinned unread newsletters (spec 043).
   const firstDated = () =>
