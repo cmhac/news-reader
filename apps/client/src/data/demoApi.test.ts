@@ -70,6 +70,25 @@ describe('demo feed', () => {
     expect(top.slice(0, 2)).toEqual(['zz', 'zy']);
   });
 
+  it('pins at most 2 newsletters per sender, the newest, read ones counting (spec 061)', async () => {
+    const api = demoFeedApi(NOW);
+    const first = (await api.pinned({ kind: 'all' }))[0]!;
+    const sender = first.sender_id!;
+    const letters = (await api.page({ kind: 'sender', id: sender })).entries.filter(
+      (e) => e.source_kind === 'newsletter',
+    );
+    const newestTwo = letters.slice(0, 2).map((e) => e.id);
+    for (const filter of [{ kind: 'all' as const }, { kind: 'sender' as const, id: sender }]) {
+      const mine = (await api.pinned(filter)).filter((e) => e.sender_id === sender);
+      expect(mine.length).toBeLessThanOrEqual(2);
+      expect(mine.every((e) => newestTwo.includes(e.id))).toBe(true);
+    }
+    // Reading the newest does not promote the third one.
+    await api.setRead(newestTwo[0]!, true);
+    const after = (await api.pinned({ kind: 'all' })).filter((e) => e.sender_id === sender);
+    expect(after.every((e) => newestTwo.includes(e.id))).toBe(true);
+  });
+
   it('pins unread newsletters, hides items and shows them on request (spec 043)', async () => {
     const api = demoFeedApi(NOW);
     const pinned = await api.pinned({ kind: 'all' });
