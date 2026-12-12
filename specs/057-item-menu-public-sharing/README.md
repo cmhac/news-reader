@@ -27,4 +27,6 @@ Approved Dec 12 2026; being planned and built.
 ## Links
 
 - [Full specification](spec.md)
-- [Spec quality checklist](checklists/requirements.md)
+- [Plan](plan.md), [research](research.md), [data model](data-model.md), [database](contracts/database.md) and [screens](contracts/ui.md)
+- [How to check it](quickstart.md)
+- [Mockups](design/README.md)

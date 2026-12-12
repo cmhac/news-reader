@@ -137,7 +137,7 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 
 ### Edge Cases
 
-- The demo reader (read-only, spec 023): Stop following and creating public links are not offered, or show the existing read-only message, and nothing is written.
+- The sample (demo) app: Stop following and sharing work in memory only, so screens can be checked and recorded; a sample public link opens a sample newsletter.
 - Offline: Share on a newsletter that has no link yet, Stop sharing and Stop following show "You are offline" style failures (the existing pattern) and change nothing. Sharing a newsletter that already has a link works offline from the stored link only if the app already knows it; otherwise it fails the same way.
 - A newsletter opened by its address that is no longer stored (deleted): the ⋯ button shows only Mark read or unread; Share and Stop following are not offered.
 - The reader disconnects Gmail or deletes their account: all their newsletters and every public link to them stop working (they go with the newsletters, constitution VIII).
@@ -184,7 +184,7 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 **Public page**
 
 - **FR-020**: The public page MUST show the newsletter's name, date, subject and cleaned body, and a footer "Shared from News reader" linking to the landing page. It MUST NOT show the sharing reader's name, address or any account detail.
-- **FR-021**: Before the body is shown publicly, every occurrence of the reader's own email address (and the address's local part when it appears in links) MUST be removed or replaced with a neutral word.
+- **FR-021**: Before the body is shown publicly, every occurrence of the reader's own email addresses (the sign-in address and the connected Gmail address, written plainly or URL-encoded) MUST be replaced with a neutral word, and links carrying one MUST be removed.
 - **FR-022**: Before the body is shown publicly, links that act on the reader's subscription or identify the reader MUST be removed: unsubscribe, manage preferences or subscription, update profile, view in browser or web version, forward to a friend, refer a friend, and links carrying the reader's address. Link text without its link stays as plain text where it is part of a sentence; standalone footer links are removed. The newsletter's footer block (the closing block that holds its unsubscribe or manage links) and everything after it MUST be removed.
 - **FR-023**: Tracking pixels (images 1 or 2 pixels in either dimension, or hidden by style) MUST be removed.
 - **FR-024**: Remote images MUST be hidden by default on the public page, with the same "Load images" choice the reader sees (spec 047), applying only to that visit. The page MUST NOT expose the app's stored copies of pictures.
@@ -200,7 +200,7 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 **Rules**
 
 - **FR-030**: The constitution's content rule (VIII) MUST be amended (MINOR) to allow a reader to publish one of their own stored newsletters, cleaned on the server each time it is served, through a revocable public link that stops working when turned off or when the newsletter is deleted.
-- **FR-031**: The demo reader MUST NOT create public links or reject senders.
+- **FR-031**: The sample (demo) app MUST keep links and stopped senders in memory only; nothing it does reaches a server.
 
 ### Key Entities
 
