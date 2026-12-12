@@ -12,7 +12,7 @@ The feed mixes newsletters, which people subscribed to and mostly mean to read, 
 
 - The feed's header says how many newsletters are unread ("3 unread newsletters"). An outlet's own feed shows no count.
 - In the feed's Sources panel and on the Sources page, outlets lose their "12 unread". Newsletters keep theirs, and "All sources" counts newsletters only.
-- "Mark all read" no longer names how many items it marks when stories are included. (Replaced by `064-mark-all-read-newsletters-only`: it now marks newsletters only and names them.)
+- "Mark all read" no longer names how many items it marks when stories are included.
 - The landing page's example feed drops its unread count.
 
 Stories still look different when unread (bold headline, coloured bar), and can still be marked read or unread.
