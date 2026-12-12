@@ -23,6 +23,7 @@ Approved Dec 12, 2026; being built
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research](research.md)
 - [Newsletter screens](../025-newsletter-screens/)
 - [Senders page review](../035-senders-page-review/)
 - [Newsletters sharing one address](../050-shared-sender-address/)

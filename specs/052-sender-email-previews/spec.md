@@ -108,6 +108,7 @@ If the app cannot show previews (no emails found yet, Gmail unreachable, or offl
 - Searching senders (spec 035) keeps the caret and lists working on matching rows.
 - Previews are text only: no images and no links in them load or open.
 - "Reject all waiting" removes every waiting sender's previews, as a single reject does.
+- Undo after a reject or approve brings the sender back to Waiting with no previews; its list says "No recent emails to show yet." until the next background check (within about 10 minutes) fills them again.
 
 ## Requirements *(mandatory)*
 
