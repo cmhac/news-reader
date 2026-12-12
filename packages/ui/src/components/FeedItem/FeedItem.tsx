@@ -107,7 +107,7 @@ function Featured({
 }
 
 function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
-  if (kind === 'newsletter') return { source: `Letter · ${source}` };
+  if (kind === 'newsletter') return { source };
   if (kind === 'bluesky') return { source: handle ? `Bluesky · ${handle}` : 'Bluesky' };
   return { source, suffix: readMinutes ? `· ${readMinutes} min` : undefined };
 }
@@ -156,6 +156,8 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
           <Featured images={pictures} className="nr-feed-item__lead-image" />
         ) : null}
         <span className="nr-feed-item__body">
+          {/* Spec 049: no visible "Letter" label; screen readers still hear the kind. */}
+          {kind === 'newsletter' ? <span className="nr-sr-only">Newsletter</span> : null}
           {read ? null : <span className="nr-sr-only">Unread</span>}
           {hidden ? (
             <span className="nr-feed-item__meta">
