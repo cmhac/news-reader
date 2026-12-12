@@ -147,10 +147,10 @@ export function FeedItem({ onOpen, onMenu, dir, ...item }: FeedItemProps) {
           <Featured images={pictures} className="nr-feed-item__lead-image" />
         ) : null}
         <span className="nr-feed-item__body">
-          {read ? null : <span className="nr-sr-only">Unread</span>}
-          <span className="nr-feed-item__time">{time}</span>
           {/* Spec 049: no visible "Letter" label; screen readers still hear the kind. */}
           {kind === 'newsletter' ? <span className="nr-sr-only">Newsletter</span> : null}
+          {read ? null : <span className="nr-sr-only">Unread</span>}
+          <span className="nr-feed-item__time">{time}</span>
           {logo ? (
             <span className="nr-feed-item__from">
               <SourceLogo
