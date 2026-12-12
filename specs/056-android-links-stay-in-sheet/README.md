@@ -18,7 +18,7 @@ It refines how stories open on phones, which was set up in [033-system-browser-a
 
 ## Status
 
-Approved Dec 12 2026, in progress
+Built Dec 12 2026, waiting for review and merge; device check on a phone with the NYT app still to do
 
 ## Links
 

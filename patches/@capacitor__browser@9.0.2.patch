@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
-index 99626d7133a3d4d3cb29efae7fc195083ccf3944..cf60e556e2acc78636277ab71aaf0470664ccfe6 100644
+index 99626d7133a3d4d3cb29efae7fc195083ccf3944..a285db1efbb08efe3d6255ae47924b1e5d8ff2f4 100644
 --- a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
 +++ b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
 @@ -2,16 +2,20 @@ package com.capacitorjs.plugins.browser;
@@ -38,7 +38,7 @@ index 99626d7133a3d4d3cb29efae7fc195083ccf3944..cf60e556e2acc78636277ab71aaf0470
      private boolean isInitialLoad = false;
      private final AtomicBoolean browserFinishedFired = new AtomicBoolean(false);
  
-@@ -54,12 +64,24 @@ public class Browser {
+@@ -54,12 +64,33 @@ public class Browser {
      private CustomTabsServiceConnection connection = new CustomTabsServiceConnection() {
          @Override
          public void onCustomTabsServiceConnected(ComponentName name, CustomTabsClient client) {
@@ -60,11 +60,20 @@ index 99626d7133a3d4d3cb29efae7fc195083ccf3944..cf60e556e2acc78636277ab71aaf0470
 +        public void onBindingDied(ComponentName name) {
 +            customTabsClient = null;
 +            browserSession = null;
++            // Android never reconnects a dead binding: replace it. A launch waiting for the
++            // connection keeps waiting (and still falls back after CONNECT_WAIT_MS).
++            bound = false;
++            try {
++                context.unbindService(this);
++            } catch (IllegalArgumentException ex) {
++                // Already unbound.
++            }
++            bindService();
 +        }
      };
  
      /**
-@@ -111,6 +133,42 @@ public class Browser {
+@@ -111,6 +142,42 @@ public class Browser {
       * @param toolbarColor
       */
      public void open(Uri url, @Nullable Integer toolbarColor) {
@@ -107,7 +116,7 @@ index 99626d7133a3d4d3cb29efae7fc195083ccf3944..cf60e556e2acc78636277ab71aaf0470
          CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder(getCustomTabsSession());
  
          builder.setShareState(SHARE_STATE_ON);
-@@ -137,17 +195,26 @@ public class Browser {
+@@ -137,17 +204,26 @@ public class Browser {
       * Bind to the custom tabs service, required to be called in the `onResume` lifecycle event.
       */
      public boolean bindService() {

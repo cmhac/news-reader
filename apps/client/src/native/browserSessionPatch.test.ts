@@ -52,6 +52,16 @@ describe('browser plugin keeps a live Custom Tabs session (spec 056)', () => {
     }
   });
 
+  it('replaces a dead binding, which Android never reconnects by itself', () => {
+    const died = body(browser, /void onBindingDied\(/);
+    expect(died).toMatch(/bound = false;/);
+    expect(died).toMatch(/context\.unbindService\(this\);/);
+    expect(died.indexOf('context.unbindService(this)')).toBeLessThan(
+      died.lastIndexOf('bindService();'),
+    );
+    expect(died).not.toMatch(/cancelPendingLaunch/);
+  });
+
   it('holds a launch until the connection arrives, for at most 1.5 seconds', () => {
     expect(browser).toMatch(/CONNECT_WAIT_MS = 1500;/);
     const open = body(browser, /public void open\(Uri url, @Nullable Integer toolbarColor\)/);
