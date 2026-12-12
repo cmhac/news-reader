@@ -1,0 +1,17 @@
+{
+  "hash": "5f99bd8343bd6cf2e83bef2ea761fe1bdd3713a3b1584882f76e3102797a7757",
+  "commit": "f75d151e3aeb6f0513a03e2447a6940a5f3440cc",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: the notice title 'Keep Gmail in sync' stays on one line beside the X at 390 and 1280 px; the Settings line 'Gmail sync: off' keeps the bold state style and the rule above it; nothing clipped or overlapping; accessible names match the visible text.",
+    "Reviewed /feed?rec=gmail-sync (demo reader with a read-only grant) and /settings?rec=gmail-sync in light, dark (prefers-color-scheme) and e-ink at 390 and 1280 px. Notice: 2 px ink border (4 px in e-ink), mail icon, bold 'Keep Gmail in sync', body and Turn on unchanged, Not now X in place. Settings: 'Gmail sync: off' with explanation and Turn on, same spacing as before. No console errors.",
+    "Snug: 0 errors; 386 warnings, the same count as main f75d151 (the existing nr-sync sibling-gap note and e-ink thumbnail crops are unchanged by this copy change).",
+    "Playwright gmail-sync and feed-pin-hide suites (axe included) pass, 24 passed / 16 skipped by project; client vitest for SyncNotice, SettingsGmail and useConnection pass (34).",
+    "Nothing fixed: copy-only change, no layout bugs found. Could not verify: the 'Gmail sync is on.' return message on a real Google return (covered by the useConnection shell test) and native shells (same bundle).",
+    "After CI run 48982092236 timed out 'loads older items as the end comes into view' in apps/client/src/pages/Feed.test.tsx (its 5 s waitFor sat inside vitest's default 5 s test limit), gave that test a 15 s limit. Test-only change: no screen changes; the gmail-sync screens reviewed above are unchanged, Snug and Playwright re-run by pre-push."
+  ]
+}

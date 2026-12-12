@@ -37,17 +37,17 @@ describe('SettingsGmail', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it('offers to keep Gmail in step while the grant is read-only (spec 040)', () => {
+  it('offers to keep Gmail in sync while the grant is read-only (spec 040)', () => {
     const r = reader({ connection: CONNECTED, turnOnSync: vi.fn() });
     show(0, r);
-    expect(screen.getByText('Keep Gmail in step: off')).toBeVisible();
+    expect(screen.getByText('Gmail sync: off')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(r.turnOnSync).toHaveBeenCalledOnce();
   });
 
-  it('says Gmail is in step once it is on, with no button', () => {
+  it('says Gmail sync is on once it is on, with no button', () => {
     show(0, reader({ connection: { ...CONNECTED, syncEnabled: true }, turnOnSync: vi.fn() }));
-    expect(screen.getByText('Keep Gmail in step: on')).toBeVisible();
+    expect(screen.getByText('Gmail sync: on')).toBeVisible();
     expect(screen.getByText(/never deletes, moves or archives mail/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull();
   });
@@ -57,6 +57,6 @@ describe('SettingsGmail', () => {
       0,
       reader({ connection: { ...CONNECTED, needsReconnectSince: 'x' }, turnOnSync: vi.fn() }),
     );
-    expect(screen.queryByText(/Keep Gmail in step/)).toBeNull();
+    expect(screen.queryByText(/Gmail sync:/)).toBeNull();
   });
 });

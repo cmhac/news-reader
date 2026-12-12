@@ -237,13 +237,14 @@ describe('turning on Gmail sync (spec 040)', () => {
     );
   });
 
-  it('says Gmail is in step when the grant comes back with the wider permission', async () => {
+  it('says Gmail sync is on when the grant comes back with the wider permission', async () => {
     scope('openid https://www.googleapis.com/auth/gmail.modify');
     const { fake, hook } = await connected();
     await act(async () => hook.result.current.turnOnSync?.());
     await act(async () => fake.emit('SIGNED_IN', googleSession()));
     await waitFor(() => expect(hook.result.current.syncOutcome).toBe('on'));
     expect(hook.result.current.message).toBe(SYNC_ON);
+    expect(SYNC_ON).toMatch(/^Gmail sync is on\. /);
   });
 
   it('says syncing was not turned on when the box was left unticked', async () => {

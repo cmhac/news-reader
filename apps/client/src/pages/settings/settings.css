@@ -5,7 +5,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Spec 040: the "Keep Gmail in step" line in Settings › Gmail. */
+/* Spec 040: the "Gmail sync" line in Settings › Gmail. */
 .nr-gmail-sync {
   display: flex;
   flex-direction: column;

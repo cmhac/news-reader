@@ -58,8 +58,9 @@ describe('SyncNotice', () => {
   it('offers one button straight to Google', () => {
     const r = reader({ connection: READ_ONLY, turnOnSync: vi.fn() });
     render(<SyncNotice reader={r} />);
-    const notice = screen.getByRole('complementary', { name: 'Keep Gmail in step' });
+    const notice = screen.getByRole('complementary', { name: 'Keep Gmail in sync' });
     expect(notice).toHaveTextContent('Label your newsletters “News reader” in Gmail');
+    expect(notice).not.toHaveTextContent(/in step/);
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(r.turnOnSync).toHaveBeenCalledOnce();
   });

@@ -8,7 +8,7 @@ import './syncNotice.css';
 export const LABEL_NAME = 'News reader';
 
 /**
- * Above the feed: the one-time offer to keep Gmail in step for readers with a read-only grant,
+ * Above the feed: the one-time offer to keep Gmail in sync for readers with a read-only grant,
  * or, after a trip to Google, one line saying how it ended (spec 040 FR-004 to FR-006).
  */
 export function SyncNotice({ reader }: { reader: ConnectionState }) {
@@ -24,13 +24,13 @@ export function SyncNotice({ reader }: { reader: ConnectionState }) {
   if (!reader.turnOnSync || !showFeedNotice(reader.connection, dismissed)) return null;
   const turnOn = reader.turnOnSync;
   return (
-    <aside aria-label="Keep Gmail in step" className="nr-sync">
+    <aside aria-label="Keep Gmail in sync" className="nr-sync">
       <svg aria-hidden="true" className="nr-sync__icon" viewBox="0 0 24 24" width="20" height="20">
         <rect x="3" y="5" width="18" height="14" rx="1" />
         <path d="M3 7l9 6 9-6" />
       </svg>
       <div className="nr-sync__body">
-        <p className="nr-sync__title">Keep Gmail in step</p>
+        <p className="nr-sync__title">Keep Gmail in sync</p>
         <p className="nr-sync__text">
           Label your newsletters “{LABEL_NAME}” in Gmail and keep read and unread the same in both
           places. Google asks once.
