@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { ChevronLeft, Share } from '../icons';
 import '../shared.css';
+import { ImagesBanner } from './ImagesBanner';
 import { ImagesButton, type ImagesButtonProps } from './ImagesButton';
 import './LetterFrame.css';
 
@@ -15,7 +16,10 @@ export interface LetterFrameProps {
   onBackToFeed: () => void;
   onMarkUnread: () => void;
   onShare: () => void;
-  /** The images button and its menu (spec 039); none without remote images. */
+  /**
+   * The images choices: a banner under the bar while images are hidden (spec 047), else the
+   * button and its menu in the bar (spec 039); none without remote images.
+   */
   images?: ImagesButtonProps;
   /** Messages shown right under the bar, outside the scrolling newsletter. */
   notices?: ReactNode;
@@ -31,6 +35,8 @@ export interface LetterFrameProps {
 export function LetterFrame(props: LetterFrameProps) {
   const { read, layout = 'stacked', sender = 'Newsletter', children } = props;
   const phone = layout === 'stacked';
+  const images = props.images;
+  const hidden = images?.state === 'prompting' || images?.state === 'notice';
   return (
     <div className={`nr-frame${phone ? ' nr-frame--stacked' : ' nr-frame--toolbar'}`}>
       <div className="nr-frame__bar">
@@ -54,7 +60,7 @@ export function LetterFrame(props: LetterFrameProps) {
         ) : (
           <span className="nr-frame__spacer" />
         )}
-        {props.images ? <ImagesButton {...props.images} /> : null}
+        {images && !hidden ? <ImagesButton {...images} /> : null}
         <Button className="nr-frame__unread" onClick={props.onMarkUnread} disabled={!read}>
           Mark unread
         </Button>
@@ -62,6 +68,14 @@ export function LetterFrame(props: LetterFrameProps) {
           <Share />
         </button>
       </div>
+      {images && hidden ? (
+        <ImagesBanner
+          compact={phone}
+          sender={images.sender}
+          onLoadImages={images.state === 'prompting' ? images.onLoadImages : undefined}
+          onAlwaysForSender={images.state === 'prompting' ? images.onAlwaysForSender : undefined}
+        />
+      ) : null}
       {props.notices ? <div className="nr-frame__notices">{props.notices}</div> : null}
       <div className="nr-frame__content">{children}</div>
     </div>

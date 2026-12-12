@@ -105,13 +105,15 @@ for (const width of [390, 1280]) {
       });
 
       test('the image prompt in each state passes axe', async ({ page }) => {
-        // Spec 039: the image choices live in the images menu in the letter's bar.
+        // Spec 047: hidden -> the banner under the bar; shown -> the images menu (spec 039).
         await open(page, '/feed/letter/demo-letter-1', mode);
         const menu = page.getByRole('group', { name: 'Images' });
-        await page.getByRole('button', { name: 'Images hidden' }).click();
-        await expect(menu.getByRole('button', { name: 'Load images' })).toBeVisible();
+        const banner = page.getByRole('region', { name: 'Remote images hidden' });
+        await expect(
+          banner.getByRole('button', { name: 'Load images', exact: true }),
+        ).toBeVisible();
         await noViolations(page);
-        await menu.getByRole('button', { name: 'Load images' }).click();
+        await banner.getByRole('button', { name: 'Load images', exact: true }).click();
         await page.getByRole('button', { name: 'Images loaded for this newsletter' }).click();
         await expect(menu).toContainText('Images loaded for this newsletter.');
         await noViolations(page);

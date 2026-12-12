@@ -29,6 +29,7 @@ export {
   type ImagesState,
 } from './components/LetterFrame/ImagesButton';
 export { Switch, type SwitchProps } from './components/Switch/Switch';
+export { ImagesBanner, type ImagesBannerProps } from './components/LetterFrame/ImagesBanner';
 export { LetterFrame, type LetterFrameProps } from './components/LetterFrame/LetterFrame';
 export { GoogleButton, type GoogleButtonProps } from './components/GoogleButton/GoogleButton';
 export {

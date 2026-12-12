@@ -148,3 +148,72 @@
   margin: 0;
   font: 400 var(--nr-text-meta) / 1.4 var(--nr-font-sans);
 }
+
+/*
+ * Spec 047 (issue #84): while images are hidden, a banner under the bar holds the choices. Ink
+ * and weight, no accent (spec 038). On phones one compact row; the buttons wrap together.
+ */
+.nr-images-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nr-space-3);
+  padding: var(--nr-space-3) var(--nr-space-4);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+}
+
+.nr-images-banner__text {
+  display: flex;
+  flex: 1 1 var(--nr-sidebar-width);
+  align-items: center;
+  gap: var(--nr-space-2);
+  min-width: 0;
+  font: 600 var(--nr-text-dek) / 1.4 var(--nr-font-sans);
+}
+
+.nr-images-banner__text svg {
+  flex-shrink: 0;
+}
+
+.nr-images-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nr-space-2);
+}
+
+.nr-images-banner .nr-button {
+  border-color: var(--nr-color-ink);
+  white-space: nowrap;
+}
+
+.nr-images-banner--compact {
+  gap: var(--nr-space-2);
+  padding: var(--nr-space-2) var(--nr-space-3);
+}
+
+.nr-images-banner--compact .nr-images-banner__text {
+  flex: 1 0 auto;
+  font-size: var(--nr-text-small);
+}
+
+.nr-images-banner--compact .nr-images-banner__actions {
+  flex-wrap: nowrap;
+}
+
+/* Drawn 36 px tall; an invisible extension keeps the 44 px touch target (as Mark unread). */
+.nr-images-banner--compact .nr-button {
+  position: relative;
+  min-height: 0;
+  height: calc(var(--nr-target) - var(--nr-space-2));
+  padding: 0 var(--nr-space-3);
+  font-size: var(--nr-text-small);
+  line-height: 1;
+}
+
+.nr-images-banner--compact .nr-button::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--nr-space-2) / -2) 0;
+}

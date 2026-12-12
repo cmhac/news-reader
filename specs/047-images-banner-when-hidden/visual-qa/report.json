@@ -1,0 +1,21 @@
+{
+  "hash": "f85b25885a6c4f1bc369a3bd5f04c144a85404d126bf8a73c216c792e2391dac",
+  "commit": "8e7c464e3f2f193ebc5d422cf306d8603cb0165c",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed/letter/demo-letter-1 (images hidden, then after Load images) in light, dark and e-ink at 390x844, 320x568 and 1280x800 against design/png Phone-* and Desktop-*: banner sits directly under the bar, ink text and ink-outlined buttons, line below, no accent; phone row is one line at 390 px and the two buttons wrap together at 320 px; desktop shows the full sentence and both full buttons; after Load images the banner is gone and the loaded images button (no dot) is in the bar. Matches the approved mockups.",
+    "Accessibility snapshot: region 'Remote images hidden' after the bar and before the newsletter; phone 'Always' button named 'Always load images from <sender>' (label in name); no alert/status role. axe clean in letter.spec.ts and senders.spec.ts (104 tests passed).",
+    "Snug: no errors (exit 0). Warnings changed only on /__ui/letter-frame: the gallery now shows the images menu open in the loaded and always states (popover occlusion and containment, by design, as the hidden-state open menu was before); the 5x5 icon overlap warning on /feed/letter/demo-letter-1 is gone because the dotted hidden-state button no longer shows. No new warnings on app routes.",
+    "Regression tests added in apps/client/tests/ui/letter.spec.ts: phone banner height (<=56 px + border), 44 px targets, buttons on one row, no overflow at 390 and 320 px; banner and menu colors per mode; desktop banner between toolbar and letter.",
+    "Fixed during QA: test locators for 'Load images' also matched 'Always load images from ...' (substring); tests now match exactly. No visual fixes were needed.",
+    "Could not verify: real phone shells (tap on a hidden picture focusing Load images is covered by the Letter unit test with a same-origin frame); device safe areas.",
+    "Found by the pre-push axe run: the /__ui/letter-frame gallery showed three banners with the same region name (landmark-unique). Fixed by showing one banner per gallery page (the app shows at most one); covered by tests/ui/design-system.spec.ts, which now passes in all modes.",
+    "Re-checked after moving one line in Letter.tsx (the section ref) so main's spec 041 change merges cleanly; no visual change, Letter unit tests pass (24).",
+    "After merging main (spec 041 newsletter dark mode, spec 045): re-reviewed /feed/letter/demo-letter-1 hidden and loaded in light, dark and e-ink at 390, 320 and 1280 px. Banner is unchanged and sits above the new true-black letter paper in dark mode; no overlap or clipping. Client vitest 606, ui vitest 199, Playwright letter + senders + design-system 222 passed.",
+    "After merging main again (specs 043, 044, 048): re-reviewed the letter view hidden and loaded in light, dark and e-ink at 390, 320 and 1280 px; banner unchanged, no overlap with the new feed pinned group or senders banner. Client vitest 665, ui vitest 208, Playwright letter + senders + design-system 222 passed."
+  ]
+}
