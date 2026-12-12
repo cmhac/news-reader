@@ -8,7 +8,7 @@
 
 ## R2. Screen reader cue
 
-- Decision: render `<span class="nr-sr-only">Newsletter</span>` inside the card button, before the source line, only for `kind === 'newsletter'`. Use the existing `nr-sr-only` utility from `shared.css`.
+- Decision: render `<span class="nr-sr-only">Newsletter</span>` as the first thing inside the card button (before "Unread" and the time), only for `kind === 'newsletter'`. Use the existing `nr-sr-only` utility from `shared.css`.
 - Rationale: matches the existing hidden "Unread" cue, keeps the visible line identical to an outlet's, and meets WCAG 1.4.1 (information not by color alone) for assistive tech. Clarify Q1 = A.
 - Alternatives: `aria-label` on the button (rejected: replaces the whole accessible name and would duplicate the headline text); a `title` attribute (rejected: not reliably announced).
 

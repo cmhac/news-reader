@@ -1,6 +1,6 @@
 {
-  "hash": "838a7a2650c232f2e51857a9a992705b0562a88c58b1962bec306e73573fd956",
-  "commit": "dfab73ee362c03ed3c79624d2d63df8e0d892683",
+  "hash": "7ce68f379f03c8a8e4f1dddd5a3f58f306df789c7930c2165b0e84bbbbf8019e",
+  "commit": "8e7c464e3f2f193ebc5d422cf306d8603cb0165c",
   "modes": [
     "light",
     "dark",
@@ -13,6 +13,7 @@
     "pnpm gate snug: 0 errors; 339 warnings before and after the change (all pre-existing, none on the feed source line).",
     "Playwright: new tests/ui/feed-newsletter-name.spec.ts (3 modes, axe clean) plus feed.spec.ts and feed-colors.spec.ts pass.",
     "No layout bugs found, so no fixes. Could not verify: native shells on device (same shared component, no native-specific code).",
-    "Dec 11 23:40 UTC re-review after merging main (PRs 79 newsletter featured images, 88 back button): feed re-shot at 390 and 1280 in light, dark and e-ink; newsletter source line still name only, Sources menu label from 088 fine, no overlap; Snug 0 errors; FeedItem unit tests (27) and feed UI suites pass."
+    "Dec 11 23:40 UTC re-review after merging main (PRs 79 newsletter featured images, 88 back button): feed re-shot at 390 and 1280 in light, dark and e-ink; newsletter source line still name only, Sources menu label from 088 fine, no overlap; Snug 0 errors; FeedItem unit tests (27) and feed UI suites pass.",
+    "Dec 12 00:40 UTC after merging main (PR 80 pinned unread newsletters, hidden items): the hidden 'Newsletter' cue moved to the start of the card (before 'Unread') so it merges cleanly with spec 043's time row; button name now reads 'Newsletter Unread 10:56p Platformer ...'. Re-shot feed at 390 and 1280 in light, dark, e-ink: pinned 'Unread newsletters' section shows names only (Platformer, Money Stuff), featured images and Hidden tag unaffected; Snug 0 errors; all 518 UI tests pass."
   ]
 }

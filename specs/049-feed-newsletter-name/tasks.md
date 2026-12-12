@@ -51,7 +51,7 @@ No foundational work: the change stays inside `packages/ui/src/components/FeedIt
 
 ### Implementation
 
-- [x] T007 [US2] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, render `<span className="nr-sr-only">Newsletter</span>` before the source line for `kind === 'newsletter'`
+- [x] T007 [US2] In `packages/ui/src/components/FeedItem/FeedItem.tsx`, render `<span className="nr-sr-only">Newsletter</span>` first in the card body for `kind === 'newsletter'`
 
 ## Phase 5: Polish & Cross-Cutting
 
