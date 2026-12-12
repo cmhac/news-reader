@@ -70,6 +70,39 @@ describe('demo feed', () => {
     expect(top.slice(0, 2)).toEqual(['zz', 'zy']);
   });
 
+  it('pins unread newsletters, hides items and shows them on request (spec 043)', async () => {
+    const api = demoFeedApi(NOW);
+    const pinned = await api.pinned({ kind: 'all' });
+    expect(pinned.length).toBeGreaterThan(0);
+    expect(pinned.every((e) => e.source_kind === 'newsletter' && !e.is_read)).toBe(true);
+    const times = pinned.map((e) => e.feed_time);
+    expect([...times].sort().reverse()).toEqual(times);
+    const one = pinned[0]!;
+    expect(await api.pinned({ kind: 'sender', id: one.sender_id! })).toContainEqual(one);
+    expect(await api.pinned({ kind: 'source', id: 'demo-outlet-1' })).toEqual([]);
+
+    const key = `sender:${one.sender_id}`;
+    const before = (await api.unreadCounts()).find((c) => c.key === key)!.unread;
+    await api.setHidden(one.id, true);
+    expect((await api.pinned({ kind: 'all' })).map((e) => e.id)).not.toContain(one.id);
+    expect(
+      (await api.page({ kind: 'sender', id: one.sender_id! })).entries.map((e) => e.id),
+    ).not.toContain(one.id);
+    const shown = (
+      await api.page({ kind: 'sender', id: one.sender_id! }, undefined, { showHidden: true })
+    ).entries;
+    expect(shown.find((e) => e.id === one.id)?.item_hidden).toBe(true);
+    expect((await api.unreadCounts()).find((c) => c.key === key)!.unread).toBe(before - 1);
+    expect(
+      await api.newSince({ kind: 'sender', id: one.sender_id! }, '0', { showHidden: true }),
+    ).toBe((await api.newSince({ kind: 'sender', id: one.sender_id! }, '0')) + 1);
+    await api.markAllRead(NOW.toISOString(), { kind: 'sender', id: one.sender_id! });
+    expect((await api.entry(one.id))?.is_read).toBe(false);
+    expect((await api.entry(one.id))?.item_hidden).toBe(true);
+    await api.setHidden(one.id, false);
+    expect((await api.entry(one.id))?.item_hidden).toBe(false);
+  });
+
   it('defaults to the current time', async () => {
     expect((await demoFeedApi().page({ kind: 'all' })).entries.length).toBe(PAGE_SIZE);
   });
@@ -131,5 +164,22 @@ describe('demo senders', () => {
   it('builds its own feed when none is given', async () => {
     const api = demoNewsletterApi();
     expect(await api.waitingCount()).toBe(12);
+  });
+});
+
+describe('demo featured pictures (spec 044)', () => {
+  it('shows Money Stuff pictures only while its sender always loads images', async () => {
+    const feed = demoFeedApi(new Date(2026, 11, 10, 15, 0));
+    const senders = demoNewsletterApi(new Date(2026, 11, 10, 15, 0), feed);
+    const money = { kind: 'sender', id: DEMO_SENDERS[1].id } as const;
+    const counts = async () =>
+      (await feed.page(money)).entries.map((e) => e.featured_images?.length ?? 0);
+    expect(await counts()).toEqual([1, 2, 3, 0]);
+    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, false);
+    expect(await counts()).toEqual([0, 0, 0, 0]);
+    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, true);
+    expect(await counts()).toEqual([1, 2, 3, 0]);
+    const platformer = await feed.page({ kind: 'sender', id: DEMO_SENDERS[0].id });
+    expect(platformer.entries.every((e) => e.featured_images === null)).toBe(true);
   });
 });

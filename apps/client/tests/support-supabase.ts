@@ -46,6 +46,8 @@ export interface Stub {
   catalogueError?: { code: string; message: string };
   /** Outlets this reader hid (spec 024). */
   hidden?: string[];
+  /** Items the reader hid from the feed (spec 043). */
+  hiddenItems?: string[];
   /** The reader's saved theme (spec 024). */
   theme?: string | null;
   /** The administrator's accounts; defaults to the sample accounts. */
@@ -128,6 +130,9 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       if (state.feedStatus) return json(state.feedStatus, { message: 'stub failure' });
       return feedRoute(route, url, state, json);
     }
+    if (url.pathname.startsWith('/storage/v1/object/sign/newsletter-images')) {
+      return pictureRoute(route, url, json);
+    }
     if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
       return sendersRoute(route, url, state, json);
     }
@@ -154,6 +159,34 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
   return { rows: state };
 }
 
+const STUB_PICTURE =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#8a9bb0"/></svg>';
+
+/** Signed addresses for stored newsletter pictures (spec 044), and the pictures they point at. */
+async function pictureRoute(
+  route: Route,
+  url: URL,
+  json: (status: number, body: unknown) => Promise<void>,
+) {
+  const request = route.request();
+  if (request.method() === 'POST') {
+    const { paths } = request.postDataJSON() as { paths: string[] };
+    return json(
+      200,
+      paths.map((path) => ({
+        path,
+        signedURL: `/object/sign/newsletter-images/${path}?token=stub`,
+        error: null,
+      })),
+    );
+  }
+  return route.fulfill({
+    status: 200,
+    headers: { ...CORS, 'content-type': 'image/svg+xml' },
+    body: url.searchParams.get('token') === 'stub' ? STUB_PICTURE : '',
+  });
+}
+
 const FEED_PATHS = [
   '/rest/v1/feed_items',
   '/rest/v1/reader_item_state',
@@ -161,6 +194,7 @@ const FEED_PATHS = [
   '/rest/v1/rpc/feed_unread_counts',
   '/rest/v1/rpc/mark_all_read',
   '/rest/v1/rpc/mark_items_unread',
+  '/rest/v1/reader_hidden_items',
 ];
 const isFeed = (path: string) => FEED_PATHS.includes(path);
 
@@ -177,15 +211,32 @@ async function feedRoute(
   const rows = (state.feed ??= []);
   const newest = () =>
     rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
+  const hiddenItems = (state.hiddenItems ??= []);
+  if (url.pathname === '/rest/v1/reader_hidden_items') {
+    const id =
+      request.method() === 'DELETE'
+        ? eq(url, 'item_id')
+        : (request.postDataJSON() as { item_id: string }).item_id;
+    state.hiddenItems = hiddenItems.filter((h) => h !== id);
+    if (request.method() !== 'DELETE') state.hiddenItems.push(id as string);
+    return json(201, []);
+  }
   if (url.pathname === '/rest/v1/feed_items') {
+    for (const r of rows) r.item_hidden = hiddenItems.includes(r.id);
     let found = newest().filter((r) => {
       const source = eq(url, 'source_id');
       const sender = eq(url, 'sender_id');
       const id = eq(url, 'id');
+      const kind = eq(url, 'source_kind');
+      const read = eq(url, 'is_read');
+      const hidden = eq(url, 'item_hidden');
       return (
         (!source || r.source_id === source) &&
         (!sender || r.sender_id === sender) &&
-        (!id || r.id === id)
+        (!id || r.id === id) &&
+        (!kind || r.source_kind === kind) &&
+        (!read || String(r.is_read) === read) &&
+        (!hidden || String(r.item_hidden === true) === hidden)
       );
     });
     const gt = url.searchParams.get('feed_time')?.replace(/^gt\./, '');
@@ -207,7 +258,17 @@ async function feedRoute(
       });
     }
     const limit = Number(url.searchParams.get('limit') ?? found.length);
-    return json(200, found.slice(0, limit));
+    // Like the view (spec 044): featured pictures only while the sender always loads images.
+    const loads = new Set(
+      (state.senders ?? []).filter((s) => s.always_load_remote_images).map((s) => s.id),
+    );
+    return json(
+      200,
+      found.slice(0, limit).map((r) => ({
+        ...r,
+        featured_images: r.sender_id && loads.has(r.sender_id) ? (r.featured_images ?? null) : null,
+      })),
+    );
   }
   if (url.pathname === '/rest/v1/reader_item_state') {
     const id =
@@ -224,7 +285,7 @@ async function feedRoute(
   }
   if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
     const unread = (match: (r: FeedEntry) => boolean) =>
-      rows.filter((r) => match(r) && !r.is_read).length;
+      rows.filter((r) => match(r) && !r.is_read && !hiddenItems.includes(r.id)).length;
     return json(200, [
       ...DEMO_OUTLETS.map((o) => ({
         source_id: o.id,

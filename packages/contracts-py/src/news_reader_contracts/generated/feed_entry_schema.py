@@ -17,6 +17,16 @@ class SourceKind(Enum):
     bluesky = 'bluesky'
 
 
+class FeaturedImage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    url: Annotated[str | None, Field(max_length=2000, pattern='^https?://\\S+$')]
+    storage_path: Annotated[str | None, Field(max_length=1024, min_length=1)]
+    width: Annotated[int, Field(ge=300)]
+    height: Annotated[int, Field(ge=150)]
+
+
 class FeedEntry(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -84,3 +94,17 @@ class FeedEntry(BaseModel):
             description="True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
         ),
     ]
+    item_hidden: Annotated[
+        bool | None,
+        Field(
+            description='True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.'
+        ),
+    ] = None
+    featured_images: Annotated[
+        list[FeaturedImage] | None,
+        Field(
+            description="A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.",
+            max_length=3,
+            min_length=1,
+        ),
+    ] = None

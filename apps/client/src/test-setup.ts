@@ -8,10 +8,12 @@ configure({ asyncUtilTimeout: 4000 });
 
 /** jsdom has no matchMedia; tests switch between phone and desktop width with setWide. */
 let wide = false;
+/** Touch screens (`pointer: coarse`, spec 043 swipe); read when the feed mounts. */
+let coarse = false;
 const listeners = new Set<() => void>();
 window.matchMedia = ((query: string) => ({
   get matches() {
-    return wide;
+    return query.includes('pointer: coarse') ? coarse : wide;
   },
   media: query,
   addEventListener: (_: string, fn: () => void) => listeners.add(fn),
@@ -23,7 +25,12 @@ export function setWide(next: boolean): void {
   act(() => listeners.forEach((fn) => fn()));
 }
 
+export function setCoarse(next: boolean): void {
+  coarse = next;
+}
+
 beforeEach(() => {
   wide = false;
+  coarse = false;
 });
 afterEach(cleanup);

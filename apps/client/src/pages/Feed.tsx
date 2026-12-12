@@ -1,4 +1,4 @@
-import { Button, FeedItem } from '@news-reader/ui';
+import { Button, ChevronLeft, FeedItem } from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
@@ -21,7 +21,9 @@ import { openLink, openTarget } from '../native/openLink';
 import { Letter } from './Letter';
 import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
 import { SourceFilter } from './SourceFilter';
+import { SwipeRow } from './SwipeRow';
 import { SyncNotice } from '../gmail/SyncNotice';
+import { SendersBanner } from '../senders/SendersBanner';
 import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
@@ -47,7 +49,11 @@ function FeedView() {
   const articleId = useMatch('/feed/article/:id')?.params.id;
   // News opens in the phone's browser view or the default browser (spec 033), never in the app.
   const kind = useMemo(() => shellKind(), []);
-  const feed = useFeed(app.feed, filter);
+  // "Show hidden items" is not remembered: off again on a fresh visit (spec 043 clarify Q2).
+  const [showHidden, setShowHidden] = useState(false);
+  const feed = useFeed(app.feed, filter, { showHidden });
+  // Touch screens hide with a swipe; wide layouts get the ⋯ button (spec 043).
+  const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [menu, setMenu] = useState<FeedItemView | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -173,7 +179,7 @@ function FeedView() {
   let body;
   if (feed.status === 'loading') body = <FeedSkeleton />;
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
-  else if (feed.items.length === 0)
+  else if (feed.items.length === 0 && feed.pinned.length === 0)
     body = name ? (
       <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
     ) : allHidden ? (
@@ -182,16 +188,49 @@ function FeedView() {
       <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
     );
   else {
-    let day: string | null = null;
+    const row = (item: FeedItemView) => {
+      const toggleHidden = () => feed.setHidden(item.id, !item.hidden);
+      const card = (
+        <FeedItem
+          {...item.model}
+          hidden={item.hidden}
+          onOpen={() => open(item)}
+          onMenu={() => setMenu(item)}
+          menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
+        />
+      );
+      return coarse ? (
+        <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
+          {card}
+        </SwipeRow>
+      ) : (
+        card
+      );
+    };
+    const pinned = feed.pinned.length > 0;
+    // After the pinned group the first day is always labelled, "Today" included.
+    let day: string | null | undefined = pinned ? undefined : null;
     body = (
       <>
+        {pinned ? (
+          <section aria-labelledby="nr-pinned-heading">
+            <h2 className="nr-feed__pinned" id="nr-pinned-heading">
+              <span>Unread newsletters</span>
+              <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
+            </h2>
+            {feed.pinned.map((item) => (
+              <div key={item.id}>{row(item)}</div>
+            ))}
+          </section>
+        ) : null}
         {feed.items.map((item) => {
-          const heading = item.day !== day && item.day !== null ? item.day : null;
+          const heading = item.day !== day ? (item.day ?? 'Today') : null;
+          const show = heading !== null && (item.day !== null || day === undefined);
           day = item.day;
           return (
             <div key={item.id}>
-              {heading ? <h2 className="nr-feed__day">{heading}</h2> : null}
-              <FeedItem {...item.model} onOpen={() => open(item)} onMenu={() => setMenu(item)} />
+              {show ? <h2 className="nr-feed__day">{heading}</h2> : null}
+              {row(item)}
             </div>
           );
         })}
@@ -214,9 +253,21 @@ function FeedView() {
       {feed.offline ? <OfflineNotice /> : null}
       <header className="nr-feed__header">
         <div className="nr-feed__row">
-          <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+          <div className="nr-feed__titlegroup">
+            {name ? (
+              <button
+                type="button"
+                className="nr-feed__back"
+                aria-label="Back to all sources"
+                onClick={() => choose({ kind: 'all' })}
+              >
+                <ChevronLeft />
+              </button>
+            ) : null}
+            <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+          </div>
           <Button aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
-            {name ? 'Source ▾' : 'All sources ▾'}
+            Sources ▾
           </Button>
         </div>
         <div className="nr-feed__row nr-feed__meta">
@@ -237,7 +288,7 @@ function FeedView() {
           <button
             type="button"
             className="nr-linkbutton"
-            disabled={feed.unread === 0 || feed.items.length === 0}
+            disabled={feed.unread === 0 || feed.items.length + feed.pinned.length === 0}
             onClick={() => setConfirming(true)}
           >
             Mark all read
@@ -270,6 +321,7 @@ function FeedView() {
                 : 'Pull to check for new items'}
           </p>
         ) : null}
+        <SendersBanner connected={app.reader.connection !== null} />
         <SyncNotice reader={app.reader} />
         {notice ? (
           <p role="status" className="nr-message">
@@ -285,6 +337,8 @@ function FeedView() {
           total={feed.counts.reduce((n, c) => n + (c.hidden ? 0 : c.unread), 0)}
           onChoose={choose}
           onClose={() => setFilterOpen(false)}
+          showHidden={showHidden}
+          onShowHidden={setShowHidden}
         />
       ) : null}
       {menu ? (
@@ -294,6 +348,7 @@ function FeedView() {
           onOpen={() => open(menu)}
           openLabel={kind === 'browser' ? 'Open in new tab' : 'Open'}
           onShare={() => void share(menu.model.headline, menu.model.source, menu.url)}
+          onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
           onClose={() => setMenu(null)}
         />
       ) : null}
@@ -308,6 +363,7 @@ function FeedView() {
       {feed.undo ? (
         <UndoBar count={feed.undo.ids.length} onUndo={() => void feed.undoMarkAll()} />
       ) : null}
+      {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
     </section>
   );
 

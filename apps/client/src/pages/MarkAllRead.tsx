@@ -46,12 +46,19 @@ export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMar
   );
 }
 
-export function UndoBar({ count, onUndo }: { count: number; onUndo: () => void }) {
+export function UndoBar({
+  count = 0,
+  text,
+  onUndo,
+}: {
+  count?: number;
+  /** Other wording, such as "Hidden" after hiding an item (spec 043). */
+  text?: string;
+  onUndo: () => void;
+}) {
   return (
     <div role="status" className="nr-undo">
-      <span>
-        {count} {count === 1 ? 'item' : 'items'} marked read
-      </span>
+      <span>{text ?? `${count} ${count === 1 ? 'item' : 'items'} marked read`}</span>
       <Button onClick={onUndo}>Undo</Button>
     </div>
   );

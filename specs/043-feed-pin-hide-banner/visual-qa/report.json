@@ -1,0 +1,20 @@
+{
+  "hash": "4258c2ffc75fcb97d88a55b3b8a9a3b14040af131fc2c585811bbe5931990bba",
+  "commit": "dfab73ee362c03ed3c79624d2d63df8e0d892683",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Pass criteria: unread newsletters first under an ink 'Unread newsletters' heading with the count and a 2px ink rule, newest first, then the dated list with its first day labelled (Today included); a pinned newsletter read during the visit stays in place, drawn read; \u22ef More actions on every item on wide layouts, none on phones; item menu ends with Hide/Unhide (eye-off icon); Undo bar 'Hidden' for 6 s; left swipe on touch shows an ink 'Hide' strip; 'Show hidden items' switch with hint at the end of the source list; hidden items labelled 'Hidden', no type colour, faded pictures, dashed bar in e-ink; senders banner (mail icon, count, Review, Close) above the Gmail sync offer; nothing clipped or overlapping at 390 px; e-ink black and white.",
+    "Reviewed /feed (pinned group, banner + Gmail offer), the item menu, the Undo bar, the source list with the switch, and the feed with hidden items shown, in light, dark and e-ink at 1280x860 and 390x844 (touch), compared with specs/043-feed-pin-hide-banner/design/png (Feed-*, Hide-*, Hidden-*). No console errors. axe clean in the new tests/ui/feed-pin-hide.spec.ts (pinned, menu, source list with switch, hidden items, banner).",
+    "Fixed: Snug sibling-overlap errors (32 per feed route at 1280) because the \u22ef button was absolutely positioned over the open button. It now sits in its own 44px grid column beside the open button; regression check in feed-pin-hide.spec.ts compares the two boxes.",
+    "Fixed: the senders banner came back after a reload because the waiting count is 0 before its first answer, which cleared the closed count. useWaitingCount now reports whether the count is known, and the banner forgets the closed count only on a known 0 (unit test + Playwright reload check).",
+    "Deviation from mockup (intentional): hidden items keep full text opacity and use the meta colour instead of the mockup's 0.55 opacity, which would fail axe contrast; pictures and logos are still faded. Also, with the \u22ef column, thumbnails and the lead picture end 44px short of the column edge on wide layouts (the mockup drew the \u22ef over the item's top right, which Snug rejects as overlap).",
+    "Snug warnings explained: new spacing-anomaly warnings on /feed are the designed gaps of the pinned section (16px), the first day heading (20px) and the 12px between the senders banner and the Gmail offer. The lead-image aspect-ratio warning existed before (only its size changed).",
+    "Could not verify: real-device swipe feel on iOS/Android (simulated with touch events in Playwright and jsdom), and the native shells' long-press menu.",
+    "Re-checked after merging main (specs 041, 045, 046): Snug passes with no errors, all 472 Playwright UI tests pass with axe, and spec 045's wrapping rules sit fine with the \u22ef column.",
+    "After merging spec 044 (newsletter featured pictures) and 048 (Sources button): reviewed the feed at 1280 and 390 light, plus dark and e-ink at 1280. The top card is the lead: the first pinned newsletter when the group shows (compact when it has no pictures), so no dated card is the lead under the pinned group. Pinned letters now get their stored pictures signed (a bug found by spec 044's test). Thumbnails and collages sit left of the \u22ef column without overlap; banner, Gmail offer and pinned heading order unchanged."
+  ]
+}

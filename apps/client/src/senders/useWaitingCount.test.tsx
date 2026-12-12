@@ -17,8 +17,10 @@ describe('useWaitingCount', () => {
     const counted = { ...api, waitingCount };
     vi.useFakeTimers();
     const { result, unmount } = renderHook(() => useWaitingCount(counted, 1000));
+    expect(result.current[2]).toBe(false);
     await act(async () => undefined);
     expect(result.current[0]).toBe(12);
+    expect(result.current[2]).toBe(true);
     await act(async () => vi.advanceTimersByTime(1000));
     expect(result.current[0]).toBe(12);
     await act(async () => window.dispatchEvent(new Event('focus')));

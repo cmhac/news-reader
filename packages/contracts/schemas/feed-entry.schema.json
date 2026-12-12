@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
   "title": "FeedEntry",
-  "x-version": "3.1.0",
+  "x-version": "3.3.0",
   "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
   "type": "object",
   "required": [
@@ -71,6 +71,41 @@
     "hidden": {
       "type": "boolean",
       "description": "True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
+    },
+    "item_hidden": {
+      "type": "boolean",
+      "description": "True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state."
+    },
+    "featured_images": {
+      "type": ["array", "null"],
+      "minItems": 1,
+      "maxItems": 3,
+      "description": "A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "storage_path", "width", "height"],
+        "properties": {
+          "url": {
+            "type": ["string", "null"],
+            "maxLength": 2000,
+            "pattern": "^https?://\\S+$"
+          },
+          "storage_path": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 300
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 150
+          }
+        }
+      }
     }
   }
 }

@@ -105,7 +105,22 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--empty-featured-images.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--empty-item.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--featured-image-extra-key.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--four-featured-images.json",
     "schema": "feed-entry",
     "expect": "invalid"
   },
@@ -121,6 +136,11 @@
   },
   {
     "file": "invalid/feed-entry--is-read-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--item-hidden-not-boolean.json",
     "schema": "feed-entry",
     "expect": "invalid"
   },
@@ -335,6 +355,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-body--bad-checked-at.json",
+    "schema": "newsletter-body",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/newsletter-body--empty-html.json",
     "schema": "newsletter-body",
     "expect": "invalid"
@@ -345,12 +370,37 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-featured-image--non-http-url.json",
+    "schema": "newsletter-featured-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-featured-image--position-4.json",
+    "schema": "newsletter-featured-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-featured-image--short.json",
+    "schema": "newsletter-featured-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-featured-image--too-small.json",
+    "schema": "newsletter-featured-image",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/newsletter-image--missing-path.json",
     "schema": "newsletter-image",
     "expect": "invalid"
   },
   {
     "file": "invalid/newsletter-image--size-not-integer.json",
+    "schema": "newsletter-image",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-image--zero-width.json",
     "schema": "newsletter-image",
     "expect": "invalid"
   },
@@ -482,6 +532,11 @@
   {
     "file": "invalid/raw-item-newsletter--missing-html.json",
     "schema": "raw-item-newsletter",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-hidden-item--missing-item.json",
+    "schema": "reader-hidden-item",
     "expect": "invalid"
   },
   {
@@ -740,12 +795,27 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--featured-images.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--hidden.json",
     "schema": "feed-entry",
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--item-hidden.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--logo.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--no-featured-images.json",
     "schema": "feed-entry",
     "expect": "valid"
   },
@@ -845,8 +915,23 @@
     "expect": "valid"
   },
   {
+    "file": "valid/newsletter-body--checked.json",
+    "schema": "newsletter-body",
+    "expect": "valid"
+  },
+  {
     "file": "valid/newsletter-body.json",
     "schema": "newsletter-body",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-featured-image--remote.json",
+    "schema": "newsletter-featured-image",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-featured-image--stored.json",
+    "schema": "newsletter-featured-image",
     "expect": "valid"
   },
   {
@@ -856,6 +941,11 @@
   },
   {
     "file": "valid/newsletter-image--minimal.json",
+    "schema": "newsletter-image",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-image--size.json",
     "schema": "newsletter-image",
     "expect": "valid"
   },
@@ -932,6 +1022,11 @@
   {
     "file": "valid/raw-item-newsletter.json",
     "schema": "raw-item-newsletter",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-hidden-item.json",
+    "schema": "reader-hidden-item",
     "expect": "valid"
   },
   {

@@ -1,6 +1,7 @@
 export { applyMode, readMode } from './tokens/mode';
 export { MODES, WIDE_QUERY, type Mode } from './tokens/tokens';
 export { Button, type ButtonProps } from './components/Button/Button';
+export { ChevronLeft } from './components/icons';
 export { badgeText, CountBadge, type CountBadgeProps } from './components/CountBadge/CountBadge';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState/EmptyState';
 export { ErrorState, type ErrorStateProps } from './components/ErrorState/ErrorState';
@@ -37,3 +38,4 @@ export {
   type SignInPanelProps,
   type SignInPhase,
 } from './components/SignInPanel/SignInPanel';
+export { CloseIcon, EyeOffIcon, MailIcon } from './components/icons';

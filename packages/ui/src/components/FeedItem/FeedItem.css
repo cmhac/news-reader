@@ -43,6 +43,47 @@
   filter: grayscale(1);
 }
 
+/* E-ink shows no colour: newsletter pictures and collages are gray, read or not (spec 044 FR-013). */
+:root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__lead-image,
+:root[data-mode='eink'] .nr-feed-item[data-kind='newsletter'] .nr-feed-item__thumb {
+  filter: grayscale(1);
+}
+
+/* A newsletter's tied featured pictures (spec 044): 2 side by side; 3 = one large plus two small. */
+.nr-feed-item__collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 100%;
+  gap: calc(var(--nr-border-width) * 2);
+}
+
+/* The gap between collage cells shows the page, not the picture fill (hatched in e-ink). */
+.nr-feed-item[data-read] .nr-feed-item__collage {
+  background: transparent;
+}
+
+.nr-feed-item__collage[data-count='3'] {
+  grid-template-rows: 1fr 1fr;
+}
+
+.nr-feed-item--lead .nr-feed-item__collage[data-count='3'] {
+  grid-template-columns: 2fr 1fr;
+}
+
+.nr-feed-item__collage[data-count='3'] > .nr-feed-item__cell:first-child {
+  grid-row: 1 / span 2;
+}
+
+.nr-feed-item__cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
 /* Unread: type-coloured side bar and time, bold headline (spec 038). Read keeps the same box (the bar turns transparent). */
 .nr-feed-item__body {
   display: flex;
@@ -158,4 +199,81 @@
 .nr-feed-item__open:focus-visible {
   outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
+}
+
+/* Spec 043: the ⋯ More actions button on wide layouts, a sibling of the open button in its own
+   column, so the two never overlap. */
+.nr-feed-item--menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--nr-target);
+  align-items: start;
+}
+
+.nr-feed-item__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  margin-top: calc(var(--nr-space-4) - (var(--nr-target) - var(--nr-icon)) / 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-meta);
+  cursor: pointer;
+}
+
+.nr-feed-item__more:hover {
+  color: var(--nr-color-ink);
+}
+
+.nr-feed-item__more:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-focus-width) * -1);
+}
+
+/* Spec 043: a hidden item, shown while "Show hidden items" is on. It is drawn read (no type colour),
+   in the meta colour with faded pictures, and labelled. Text keeps full opacity for contrast. */
+.nr-feed-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
+}
+
+.nr-feed-item__hidden-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+  padding: 0 var(--nr-space-1);
+  border: var(--nr-border-width) solid var(--nr-color-ink2);
+  font: 600 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+  letter-spacing: var(--nr-tracking-label);
+  text-transform: uppercase;
+  color: var(--nr-color-ink2);
+}
+
+.nr-feed-item__hidden-tag .nr-icon {
+  width: var(--nr-text-meta);
+  height: var(--nr-text-meta);
+}
+
+.nr-feed-item[data-hidden='true'] .nr-feed-item__headline,
+.nr-feed-item[data-hidden='true'] .nr-feed-item__dek {
+  color: var(--nr-color-meta);
+}
+
+.nr-feed-item[data-hidden='true'] .nr-feed-item__lead-image,
+.nr-feed-item[data-hidden='true'] .nr-feed-item__thumb,
+.nr-feed-item[data-hidden='true'] .nr-logo {
+  opacity: 0.55;
+}
+
+:root[data-mode='eink'] .nr-feed-item[data-hidden='true'] .nr-feed-item__body {
+  border-inline-start: var(--nr-bar-width) dashed var(--nr-color-ink);
+}
+
+:root[data-mode='eink'] .nr-feed-item[data-hidden='true'] .nr-feed-item__lead-image,
+:root[data-mode='eink'] .nr-feed-item[data-hidden='true'] .nr-feed-item__thumb,
+:root[data-mode='eink'] .nr-feed-item[data-hidden='true'] .nr-logo {
+  opacity: 1;
 }

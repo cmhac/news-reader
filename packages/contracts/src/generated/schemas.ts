@@ -365,7 +365,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.1.0",
+    "x-version": "3.3.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -450,6 +450,55 @@ export const schemas = {
       "hidden": {
         "type": "boolean",
         "description": "True when the reader hid this entry's outlet; always false for newsletters and Bluesky posts."
+      },
+      "item_hidden": {
+        "type": "boolean",
+        "description": "True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state."
+      },
+      "featured_images": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "storage_path",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2000,
+              "pattern": "^https?://\\S+$"
+            },
+            "storage_path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 300
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 150
+            }
+          }
+        }
       }
     }
   },
@@ -1186,7 +1235,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-body.schema.json",
     "title": "NewsletterBody",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "x-db": {
       "table": "newsletter_bodies"
     },
@@ -1220,6 +1269,88 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      },
+      "featured_checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the Gmail worker chose (or found no) featured picture for this letter; null = never checked (spec 044)."
+      }
+    }
+  },
+  "newsletter-featured-image": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/newsletter-featured-image.schema.json",
+    "title": "NewsletterFeaturedImage",
+    "x-version": "1.0.0",
+    "description": "One chosen featured picture of a newsletter, for its reader (spec 044). Exactly one of url (a remote picture) and image_id (a stored email picture) is set; the database checks that and the shape (width/height between 1:2 and 3:1).",
+    "x-db": {
+      "table": "newsletter_featured_images"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "owner_id",
+      "position",
+      "width",
+      "height"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "position": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "Reading order in the letter, 1 to 3."
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$",
+        "description": "The remote picture's address; null for a stored email picture."
+      },
+      "image_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The stored email picture (newsletter_images.id); null for a remote picture."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 300,
+        "description": "Real pixel width."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 150,
+        "description": "Real pixel height."
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
       }
     }
   },
@@ -1227,7 +1358,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-image.schema.json",
     "title": "NewsletterImage",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "x-db": {
       "table": "newsletter_images"
     },
@@ -1274,6 +1405,22 @@ export const schemas = {
       "size_bytes": {
         "type": "integer",
         "minimum": 0
+      },
+      "width": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "Real pixel width read from the picture's header; null when unknown (spec 044)."
+      },
+      "height": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "Real pixel height; null when unknown (spec 044)."
       }
     }
   },
@@ -1777,6 +1924,38 @@ export const schemas = {
         "$ref": "raw-item-bluesky.schema.json"
       }
     ]
+  },
+  "reader-hidden-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-hidden-item.schema.json",
+    "title": "ReaderHiddenItem",
+    "x-version": "1.0.0",
+    "description": "One feed item a reader has hidden from their own feed (spec 043). No row means shown. Separate from read state.",
+    "x-db": {
+      "table": "reader_hidden_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "item_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
   },
   "reader-hidden-source": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
