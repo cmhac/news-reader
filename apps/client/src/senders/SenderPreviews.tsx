@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { NewsletterApi, Sender, SenderPreview } from '../data/sendersApi';
 import { firstSeenLabel, senderName } from './labels';
+import { SenderCaret } from './SenderCaret';
 import './senderPreviews.css';
 
 type Load =
@@ -38,18 +39,12 @@ export function useSenderPreviews(
   };
   return {
     caret: (
-      <button
-        type="button"
-        className="nr-previews__caret"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-label={`Recent emails from ${senderName(sender)}`}
+      <SenderCaret
+        open={open}
+        controls={id}
+        label={`Recent emails from ${senderName(sender)}`}
         onClick={toggle}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-          <path d={open ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'} />
-        </svg>
-      </button>
+      />
     ),
     panel: open ? (
       <div id={id} className="nr-previews">

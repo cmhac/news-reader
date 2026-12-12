@@ -134,6 +134,16 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Approve PBS' },
     { wait: 1200 },
   ],
+  // Spec 055: an approved sender's caret opens its image setting; the switch flips; it closes.
+  '/sources/senders?group=approved&rec=settings': [
+    { wait: 800 },
+    { click: 'Settings for Platformer' },
+    { wait: 1200 },
+    { click: 'Always load images', role: 'switch' },
+    { wait: 1200 },
+    { click: 'Settings for Platformer' },
+    { wait: 1000 },
+  ],
   // Spec 040: the sample reader's Gmail grant is read-only, so the feed offers to keep Gmail in
   // step; Not now hides the notice for good on this device.
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],

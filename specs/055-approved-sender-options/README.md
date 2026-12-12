@@ -10,7 +10,7 @@ Every approved sender currently shows its switch on its own line under the name,
 
 ## What changes
 
-Approved senders get the same arrow that waiting senders already use for their recent emails. Closed by default, it opens a panel under the row holding "Always load images" and its switch. The row keeps the name, address, stored-newsletter count and Reject. Turning the switch on or off saves exactly as before. The open question is whether the closed row should say when a sender's images always load. Waiting and rejected senders do not change. Nothing new is stored.
+Approved senders get the same arrow that waiting senders already use for their recent emails. Closed by default, it opens a panel under the row holding "Always load images" and its switch. The row keeps the name, address, stored-newsletter count and Reject. Turning the switch on or off saves exactly as before. The closed row does not mention the setting; you see it only when the panel is open. Waiting and rejected senders do not change. Nothing new is stored.
 
 ## Where it fits
 
@@ -18,11 +18,12 @@ It changes the Approved tab of the newsletter senders page under Sources, built 
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 12, 2026; built after the email links change (054) merges.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research](research.md)
 - [Mockups](design/README.md)
 - [Newsletter screens](../025-newsletter-screens/)
 - [Sender email previews](../052-sender-email-previews/)

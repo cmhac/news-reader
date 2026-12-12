@@ -1,4 +1,4 @@
-import { Button, EmptyState, ErrorState, Switch } from '@news-reader/ui';
+import { Button, EmptyState, ErrorState } from '@news-reader/ui';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { ConnectionState } from '../auth/useConnection';
@@ -6,6 +6,7 @@ import type { NewsletterApi, Sender } from '../data/sendersApi';
 import { Confirm } from '../senders/Confirm';
 import { firstSeenLabel, senderName } from '../senders/labels';
 import { useSenderPreviews } from '../senders/SenderPreviews';
+import { useSenderSettings } from '../senders/SenderSettings';
 import { filterGroups, searchText, splitMatch } from '../senders/search';
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
@@ -330,40 +331,17 @@ function GroupPanel({
       <>
         {found ? <div className="nr-senders__head">{found}</div> : null}
         <ul className="nr-senders__list">
-          {list.map((s) => {
-            // Unknown until the counts arrive: never show a false "0 stored newsletters".
-            const count = senders.stored[s.id] ?? null;
-            return row(
-              s,
-              <>
-                <p className="nr-sender__meta">
-                  <span>
-                    {count === null
-                      ? 'Counting stored newsletters…'
-                      : plural(count, 'stored newsletter', 'stored newsletters')}
-                  </span>
-                </p>
-                <div className="nr-sender__actions">
-                  <Button
-                    aria-label={`Reject ${senderName(s)}`}
-                    onClick={() => ask({ kind: 'approved', sender: s, count })}
-                  >
-                    Reject
-                  </Button>
-                </div>
-                <div className="nr-sender__setting" role="group" aria-label={senderName(s)}>
-                  <span className="nr-sender__setting-text" aria-hidden="true">
-                    Always load images
-                  </span>
-                  <Switch
-                    checked={s.always_load_remote_images}
-                    label="Always load images"
-                    onChange={(on) => senders.setAlwaysLoad(s.id, on)}
-                  />
-                </div>
-              </>,
-            );
-          })}
+          {list.map((s) => (
+            <ApprovedRow
+              key={s.id}
+              sender={s}
+              text={search.text}
+              // Unknown until the counts arrive: never show a false "0 stored newsletters".
+              count={senders.stored[s.id] ?? null}
+              setAlwaysLoad={senders.setAlwaysLoad}
+              reject={(count) => ask({ kind: 'approved', sender: s, count })}
+            />
+          ))}
         </ul>
       </>
     );
@@ -431,7 +409,7 @@ function SenderRow({
   children: React.ReactNode;
 }) {
   return (
-    <li className={lead ? 'nr-sender nr-sender--waiting' : 'nr-sender'}>
+    <li className={lead ? 'nr-sender nr-sender--caret' : 'nr-sender'}>
       {lead}
       <div className="nr-sender__who">
         <p className="nr-sender__name">
@@ -476,6 +454,46 @@ function WaitingRow({
       }
     >
       <Actions sender={sender} approve={approve} reject={reject} />
+      {panel}
+    </SenderRow>
+  );
+}
+
+/** An approved sender: caret, name and stored count, Reject, and its settings (spec 055). */
+function ApprovedRow({
+  sender,
+  text,
+  count,
+  setAlwaysLoad,
+  reject,
+}: {
+  sender: Sender;
+  text: string;
+  count: number | null;
+  setAlwaysLoad: (id: string, on: boolean) => void;
+  reject: (count: number | null) => void;
+}) {
+  const { caret, panel } = useSenderSettings(sender, setAlwaysLoad);
+  return (
+    <SenderRow
+      sender={sender}
+      text={text}
+      lead={caret}
+      under={
+        <p className="nr-sender__meta">
+          <span>
+            {count === null
+              ? 'Counting stored newsletters…'
+              : plural(count, 'stored newsletter', 'stored newsletters')}
+          </span>
+        </p>
+      }
+    >
+      <div className="nr-sender__actions">
+        <Button aria-label={`Reject ${senderName(sender)}`} onClick={() => reject(count)}>
+          Reject
+        </Button>
+      </div>
       {panel}
     </SenderRow>
   );

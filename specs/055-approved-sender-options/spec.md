@@ -21,6 +21,12 @@
 
 On Sources › Newsletter senders › Approved, every approved sender shows its name, address, stored-newsletter count and Reject, and then a second line with the "Always load images" switch (spec 025). On a phone each sender takes about twice the height it needs, so only three fit on the screen. Chris asked ([#102](https://github.com/cmhac/news-reader/issues/102)) to put the switch inside a dropdown per sender. Waiting senders already have a caret that opens their recent emails (spec 052), so approved senders get the same caret, opening their settings.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: When an approved sender's panel is closed, should its row say that its images always load? → A: A. No hint: the closed row shows only name, address, stored-newsletter count and Reject; the setting is seen only in the open panel.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scan approved senders without the switch in the way (Priority: P1)
@@ -62,7 +68,7 @@ The reader opens one approved sender's caret and finds "Always load images" with
 - The setting failed to save: the existing "not saved" notice shows; the panel stays open.
 - Keyboard and screen readers: the caret says whose settings it opens and whether it is open.
 - Every mode (light, dark, e-ink) and width (320 px to desktop): nothing overflows, targets stay 44 px.
-- Whether the closed row hints at the setting: [NEEDS CLARIFICATION: when the panel is closed, should the row say that a sender's images always load (for example "80 stored newsletters · Images always load"), or show nothing about it?]
+- The closed row never mentions the image setting (clarify Q1 A); a sender with images always loading looks the same as one without until its panel opens.
 
 ## Requirements *(mandatory)*
 
@@ -73,7 +79,7 @@ The reader opens one approved sender's caret and finds "Always load images" with
 - **FR-003**: The caret's accessible name MUST name the sender (for example "Settings for NYT Cooking") and say whether it is open.
 - **FR-004**: The panel MUST sit under the row, indented to the name, in the same style as the waiting senders' recent-emails panel.
 - **FR-005**: Turning the switch on or off MUST save and report failure exactly as it does today; nothing about the setting itself changes.
-- **FR-006**: The closed row keeps name, address, stored-newsletter count and Reject; the hint about the image setting follows the clarified rule.
+- **FR-006**: The closed row MUST keep name, address, stored-newsletter count and Reject, and MUST NOT mention the image setting.
 - **FR-007**: Waiting and Rejected senders MUST be unchanged.
 - **FR-008**: The page MUST read well in light, dark and e-ink and at phone, tablet and desktop widths, in the Kinds design system.
 

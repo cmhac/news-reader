@@ -1,16 +1,16 @@
 /* Spec 052: a waiting sender's caret and its tight list of recent emails. Tokens only. */
 
-/* Waiting rows: caret | name, address and time | Approve and Reject; the open list below. */
-.nr-sender.nr-sender--waiting {
+/* Rows with a caret (waiting, spec 052; approved, spec 055): caret | who | actions; the panel below. */
+.nr-sender.nr-sender--caret {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.nr-sender--waiting .nr-sender__who {
+.nr-sender--caret .nr-sender__who {
   grid-column: 2;
   grid-row: 1;
 }
 
-.nr-sender--waiting .nr-sender__actions {
+.nr-sender--caret .nr-sender__actions {
   grid-column: 3;
   grid-row: 1;
 }
@@ -122,4 +122,10 @@
 
 .nr-previews__loading .nr-skeleton__bar {
   margin: var(--nr-space-2) 0;
+}
+
+/* Spec 055: an approved sender's settings, one 44 px line per setting inside the panel. */
+.nr-sender-settings .nr-sender__setting {
+  min-height: var(--nr-target);
+  margin-top: 0;
 }

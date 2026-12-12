@@ -131,10 +131,22 @@ describe('Senders', () => {
     );
     expect(await within(list()).findByText('1 stored newsletter')).toBeInTheDocument();
     expect(within(list()).getByText('7 stored newsletters')).toBeInTheDocument();
-    const platformer = within(list()).getByRole('group', { name: DEMO_SENDERS[0].name });
-    fireEvent.click(within(platformer).getByRole('switch', { name: 'Always load images' }));
+    // Spec 055: the switch sits closed inside each approved sender's settings panel.
+    expect(within(list()).queryByRole('switch')).toBeNull();
+    expect(within(list()).queryByText('Always load images')).toBeNull();
+    const caret = screen.getByRole('button', { name: `Settings for ${DEMO_SENDERS[0].name}` });
+    expect(caret).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(caret);
+    expect(caret).toHaveAttribute('aria-expanded', 'true');
+    expect(within(list()).getAllByRole('switch')).toHaveLength(1);
+    const toggle = within(list()).getByRole('switch', { name: 'Always load images' });
+    fireEvent.click(toggle);
     expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
-    expect(within(platformer).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(caret);
+    expect(within(list()).queryByRole('switch')).toBeNull();
+    fireEvent.click(caret);
+    expect(within(list()).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[1].name}` }));
     const dialog = screen.getByRole('alertdialog', { name: `Reject ${DEMO_SENDERS[1].name}?` });
     expect(dialog).toHaveTextContent('Its 7 stored newsletters will be deleted');
@@ -412,10 +424,13 @@ describe('Senders: search (spec 035 US2)', () => {
     const api = demoNewsletterApi(NOW);
     const save = vi.spyOn(api, 'setAlwaysLoad');
     open(`/sources/senders?group=approved&q=${encodeURIComponent(DEMO_SENDERS[0].name)}`, api);
-    const row = await screen.findByRole('group', { name: DEMO_SENDERS[0].name });
-    fireEvent.click(within(row).getByRole('switch', { name: 'Always load images' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: `Settings for ${DEMO_SENDERS[0].name}` }),
+    );
+    const toggle = screen.getByRole('switch', { name: 'Always load images' });
+    fireEvent.click(toggle);
     expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
-    expect(within(row).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
 
   it('matches a sender without a name by its address, and an all-space search is no search', async () => {
