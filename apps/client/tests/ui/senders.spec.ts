@@ -46,7 +46,9 @@ for (const width of [390, 1280]) {
 
       test('approved and rejected groups and the deletion dialog pass axe', async ({ page }) => {
         await open(page, '/sources/senders?group=approved', mode);
-        await expect(page.getByRole('switch').first()).toBeVisible();
+        // Spec 055: the image switch sits behind each approved sender's caret.
+        await page.getByRole('button', { name: 'Settings for Platformer' }).click();
+        await expect(page.getByRole('switch', { name: 'Always load images' })).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
         await page.getByRole('button', { name: 'Reject Platformer' }).click();

@@ -72,10 +72,9 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
 test('the image switch saves the sender setting', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources/senders?group=approved');
-  await page
-    .getByRole('group', { name: 'Platformer' })
-    .getByRole('switch', { name: 'Always load images' })
-    .click();
+  // Spec 055: the switch sits behind the sender's settings caret.
+  await page.getByRole('button', { name: 'Settings for Platformer' }).click();
+  await page.getByRole('switch', { name: 'Always load images' }).click();
   await expect.poll(() => rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
 });
 
