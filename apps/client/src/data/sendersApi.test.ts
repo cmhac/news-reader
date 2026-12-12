@@ -122,12 +122,13 @@ describe('supabaseNewsletterApi', () => {
       subject: 'Hi',
       snippet: 'First line',
       received_at: '2026-12-12T09:00:00Z',
+      message_id: '18c2f0a1b2c3d4e5',
     };
     const { api, calls } = fakeClient([{ data: [preview] }, { error: { message: 'down' } }]);
     expect(await api.previews('s1')).toEqual([preview]);
     expect(calls).toEqual([
       ['from', 'newsletter_previews'],
-      ['select', 'id,subject,snippet,received_at'],
+      ['select', 'id,subject,snippet,received_at,message_id'],
       ['eq', 'sender_id', 's1'],
       ['order', 'received_at', { ascending: false }],
       ['limit', 5],

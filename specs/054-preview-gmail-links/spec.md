@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **UI impact**: minor
 
@@ -23,7 +23,13 @@ Spec 052 (merged Dec 12) gave each waiting newsletter sender a caret that opens 
 
 The app already keeps each preview's Gmail message id, so the link can point at the one email instead of a search (the old "Open in Gmail" of spec 035 used a search and is gone).
 
-The risk is phones. The bug behind [#95](https://github.com/cmhac/news-reader/issues/95) was a Gmail link that opened Gmail's home page on Chris's phone. Community reports (no Google documentation exists) say a desktop Gmail web link to one message opens correctly in a desktop browser, but on Android the link is usually handed to the Gmail app, which does not understand it and shows the inbox; on iPhone it opens Safari's Gmail web page, also without a reliable way to land on one message. So on phones the link may well land on the inbox again. What the link does on phones is the open question below.
+The risk is phones. The bug behind [#95](https://github.com/cmhac/news-reader/issues/95) was a Gmail link that opened Gmail's home page on Chris's phone. Community reports (no Google documentation exists) say a desktop Gmail web link to one message opens correctly in a desktop browser, but on Android the link is usually handed to the Gmail app, which does not understand it and shows the inbox; on iPhone it opens Safari's Gmail web page, also without a reliable way to land on one message. So on phones the link may well land on the inbox again, which is why phones keep the plain previews (see Clarifications).
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: On phones, should each email preview show the "Open in Gmail" link? → A: B. Show it on computers only (the web app in a computer browser and the desktop app). Phones (the Android and iPhone apps and browsers on phones) keep spec 052's plain previews with no link; the quickstart still tries a message link by hand on Android and iPhone so a later change can turn it on if it works.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -43,18 +49,18 @@ On the senders page on a computer, the reader opens a waiting sender's recent em
 
 ---
 
-### User Story 2 - Know what happens on a phone (Priority: P2)
+### User Story 2 - No misleading link on a phone (Priority: P2)
 
-On a phone (web or the app), the reader is not sent somewhere misleading: the link behaves as decided in clarification and the page does not promise more than it does.
+On a phone (a browser on a phone, or the Android or iPhone app), the reader is not sent somewhere misleading: previews show no Gmail link, exactly as in spec 052, and the page does not promise more than it does.
 
 **Why this priority**: The previous link failed exactly here; a second broken link would undo the trust spec 052 rebuilt.
 
-**Independent Test**: At phone width and in the Android build, open a list and check the link's presence, label and what it opens against the clarified rule.
+**Independent Test**: In a phone-sized touch browser and in the Android build, open a list and check no preview has a Gmail link; on a computer-sized window the links are there.
 
 **Acceptance Scenarios**:
 
-1. **Given** the reader is on a phone, **When** a list is open, **Then** each preview shows (or does not show) the link as the clarified rule says. [NEEDS CLARIFICATION: on phones, does each preview show the Gmail link (it may land on the inbox), show it with a warning, or not show it?]
-2. **Given** the link is shown on a phone and used, **When** Gmail opens, **Then** the result (the email or Gmail's inbox) is recorded in the quickstart for Android and iPhone.
+1. **Given** the reader is in the Android or iPhone app, or a browser on a phone, **When** a list is open, **Then** no preview shows an "Open in Gmail" link and the previews look as in spec 052.
+2. **Given** a tester opens one preview's message address by hand on an Android phone and an iPhone, **When** Gmail opens, **Then** the quickstart records whether it showed the email or the inbox, so a later change can decide whether to show the link on phones.
 
 ---
 
@@ -64,7 +70,8 @@ On a phone (web or the app), the reader is not sent somewhere misleading: the li
 - The reader connected a different Google account than the one signed in to the browser: the link names the connected account, so Gmail switches to it or asks to sign in to it.
 - Google stopped the Gmail connection (needs reconnect): the links still work, since they only open Gmail.
 - Searching senders (spec 035) and Approve, Reject, Undo with a list open keep working.
-- The link sits on one line in every mode and width and never pushes the preview's time or text out of the row at 320 px.
+- The link sits on one line in every mode and width where it shows and never pushes the preview's time or text out of the row.
+- A computer browser window made very narrow still counts as a computer if it has a mouse; a tablet counts as a computer only when the app treats it as one elsewhere (the plan records the exact rule).
 
 ## Requirements *(mandatory)*
 
@@ -74,7 +81,7 @@ On a phone (web or the app), the reader is not sent somewhere misleading: the li
 - **FR-002**: The link MUST open that exact email in Gmail on the web, in the reader's connected Google account, using the message identity the app already keeps with the preview. It MUST NOT be a search.
 - **FR-003**: The link MUST open outside the app the same way other outside links do: a new tab on the web, the default browser on desktop, the platform's browser view on phones.
 - **FR-004**: The rest of a preview MUST stay plain text that does nothing when tapped; previews stay text only (no images, no loaded content).
-- **FR-005**: On phones, the link MUST follow the rule chosen in clarification (see User Story 2), and the quickstart MUST record what actually happens on Android and iPhone.
+- **FR-005**: On phones (the Android and iPhone apps, and browsers on phones) previews MUST show no Gmail link. The quickstart MUST record what a message link does when opened by hand on Android and iPhone.
 - **FR-006**: The link MUST read well in light, dark and e-ink and at phone, tablet and desktop widths, in the Kinds design system, without pushing any part of the preview out of its row.
 - **FR-007**: Approved and Rejected senders keep no caret, no previews and no Gmail link (spec 052 unchanged).
 - **FR-008**: Nothing new is stored: the link uses only what spec 052 already keeps.
@@ -89,12 +96,12 @@ On a phone (web or the app), the reader is not sent somewhere misleading: the li
 
 - **SC-001**: On a computer, a reader reaches the full text of any previewed email in one tap from the open list.
 - **SC-002**: The link opens the previewed email itself for 100% of previews on desktop browsers in testing (never a search or the inbox).
-- **SC-003**: At 320 px width, no preview with its link overflows its row, in light, dark and e-ink.
+- **SC-003**: At every width where the link shows, no preview with its link overflows its row, in light, dark and e-ink; at phone width on a phone, no link shows.
 - **SC-004**: The changed screen passes the layout and accessibility checks with no new violations.
 
 ## Assumptions
 
 - Gmail opens one message from a web address that names the "all mail" view and the message id, in a chosen account. This is community-reported, not documented by Google, and could change; the plan records the exact format and a manual check.
 - The connected Google account's address is known to the app (it is shown in Settings), so the link can name it.
-- The link uses the same outside-link path as articles (spec 033), so on Android phones it opens in a browser view that may hand off to the Gmail app.
+- The link uses the same outside-link path as articles (spec 033): a new tab on the web and the default browser in the desktop app.
 - No database, contract or worker change is needed; the client reads the message identity already stored with each preview.
