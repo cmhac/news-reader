@@ -185,6 +185,7 @@ async def test_body_and_image() -> None:
         "owner_id": OWNER,
         "html": "<p>é</p>",
         "size_bytes": 9,
+        "preview_version": 1,
     }
     stored = await s.store_image("i1", OWNER, 2, b"png", "image/png", "logo")
     assert stored == StoredImage("img-1", "logo", None, None)
@@ -322,6 +323,53 @@ async def test_featured_backlog_and_stored_images() -> None:
 async def test_empty_backlog_reply() -> None:
     rec = Recorder({("POST", "/rest/v1/rpc/featured_image_backlog"): httpx.Response(200)})
     assert await storage(rec).featured_backlog(OWNER, NOW, 20) == []
+
+
+# --- spec 060: preview backfill -----------------------------------------------------------
+
+
+async def test_preview_backlog_reads_only_bodies_with_old_rules() -> None:
+    rec = Recorder(
+        {
+            ("GET", "/rest/v1/newsletter_bodies"): httpx.Response(
+                200,
+                json=[
+                    {"item_id": "i2", "html": "<p>b</p>", "items": {"title": "Two"}},
+                    {"item_id": "i1", "html": "a", "items": None},
+                ],
+            )
+        }
+    )
+    found = await storage(rec).preview_backlog(OWNER, 1, 50)
+    assert found == [("i2", "<p>b</p>", "Two"), ("i1", "a", "")]
+    params = rec.requests[-1].url.params
+    assert params["select"] == "item_id,html,items(title)"
+    assert params["owner_id"] == f"eq.{OWNER}"
+    assert params["or"] == "(preview_version.is.null,preview_version.lt.1)"
+    assert params["order"] == "created_at.desc" and params["limit"] == "50"
+
+
+async def test_preview_backlog_empty_reply() -> None:
+    rec = Recorder({("GET", "/rest/v1/newsletter_bodies"): httpx.Response(200)})
+    assert await storage(rec).preview_backlog(OWNER, 1, 50) == []
+
+
+async def test_save_preview_writes_description_then_version() -> None:
+    rec = Recorder()
+    await storage(rec).save_preview("i1", "A clean line.", 1, keep_description=False)
+    item, body = rec.requests
+    assert item.method == "PATCH" and item.url.path == "/rest/v1/items"
+    assert item.url.params["id"] == "eq.i1" and item.url.params["platform"] == "eq.newsletter"
+    assert json.loads(item.content) == {"description": "A clean line."}
+    assert body.method == "PATCH" and body.url.path == "/rest/v1/newsletter_bodies"
+    assert body.url.params["item_id"] == "eq.i1"
+    assert json.loads(body.content) == {"preview_version": 1}
+
+
+async def test_save_preview_can_keep_the_description() -> None:
+    rec = Recorder()
+    await storage(rec).save_preview("i1", None, 1, keep_description=True)
+    assert [r.url.path for r in rec.requests] == ["/rest/v1/newsletter_bodies"]
 
 
 # --- spec 040: the Gmail sync queue ---------------------------------------------------------

@@ -186,7 +186,7 @@ async def run_pass(
     for outcome in result.outcomes:
         log.info(
             "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d"
-            " featured=%d/%d units=%d waited=%ds",
+            " featured=%d/%d previews=%d units=%d waited=%ds",
             outcome.reader,
             outcome.status,
             outcome.stats.seen,
@@ -196,6 +196,7 @@ async def run_pass(
             outcome.stats.skipped_errors,
             outcome.stats.featured,
             outcome.stats.featured_checked,
+            outcome.stats.previews_redone,
             outcome.units,
             round(outcome.waited),
         )

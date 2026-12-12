@@ -7,8 +7,8 @@ from html import escape
 
 from news_reader_contracts.generated.raw_item_schema import RawItem
 
-from .detect import html_to_text
 from .message import ParsedMessage
+from .preview import choose_preview
 
 __all__ = ["body_html", "build_raw", "gmail_link", "plain_description", "too_large_html"]
 
@@ -24,16 +24,16 @@ def _stamp(moment: datetime) -> str:
 
 
 def plain_description(message: ParsedMessage) -> str | None:
-    source = message.text or (html_to_text(message.html) if message.html else "")
-    text = " ".join(source.split())
-    if not text:
-        return None
-    return text if len(text) <= 300 else text[:299].rstrip() + "…"
+    """The feed preview: preheader, first real paragraph, then Gmail's snippet (spec 060)."""
+    return choose_preview(message.html, message.text, message.subject, message.snippet)
+
+
+TOO_LARGE_NOTE = "<p>This email is too large to show here."
 
 
 def too_large_html(gmail_id: str) -> str:
     link = escape(gmail_link(gmail_id), quote=True)
-    return f'<p>This email is too large to show here. <a href="{link}">Open it in Gmail</a>.</p>'
+    return f'{TOO_LARGE_NOTE} <a href="{link}">Open it in Gmail</a>.</p>'
 
 
 def body_html(message: ParsedMessage, max_bytes: int) -> str:

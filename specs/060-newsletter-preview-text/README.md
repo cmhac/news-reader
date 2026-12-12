@@ -18,7 +18,7 @@ This is part of the Gmail newsletter worker, the job that copies newsletters fro
 
 ## Status
 
-Approved Dec 12 2026, being built
+Built Dec 12 2026, in review (pull request 114)
 
 ## Links
 
