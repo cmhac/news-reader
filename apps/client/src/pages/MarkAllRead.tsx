@@ -2,7 +2,8 @@ import { Button } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 
 export interface ConfirmMarkAllProps {
-  count: number;
+  /** How many items, named only in a newsletter's view; null when stories are included (spec 059). */
+  count: number | null;
   scope: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -14,6 +15,7 @@ export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMar
   // Cancel takes focus, so Enter alone does not mark anything.
   useEffect(() => actions.current?.querySelector<HTMLButtonElement>('[data-cancel]')?.focus(), []);
   const noun = count === 1 ? 'item' : 'items';
+  const title = count === null ? 'Mark everything as read?' : `Mark ${count} ${noun} as read?`;
   return (
     <>
       <button type="button" className="nr-backdrop" aria-label="Cancel" onClick={onCancel} />
@@ -28,14 +30,14 @@ export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMar
         }}
       >
         <h2 className="nr-panel__title" id="nr-markall-title">
-          Mark {count} {noun} as read?
+          {title}
         </h2>
         <p className="nr-text" id="nr-markall-body">
           Everything in {scope} up to now. You can undo it straight after.
         </p>
         <div className="nr-actions" ref={actions}>
           <Button variant="primary" onClick={onConfirm}>
-            Mark {count} read
+            {count === null ? 'Mark all read' : `Mark ${count} read`}
           </Button>
           <Button data-cancel onClick={onCancel}>
             Cancel
@@ -51,14 +53,20 @@ export function UndoBar({
   text,
   onUndo,
 }: {
-  count?: number;
+  /** Items marked; null names no number (stories included, spec 059). */
+  count?: number | null;
   /** Other wording, such as "Hidden" after hiding an item (spec 043). */
   text?: string;
   onUndo: () => void;
 }) {
   return (
     <div role="status" className="nr-undo">
-      <span>{text ?? `${count} ${count === 1 ? 'item' : 'items'} marked read`}</span>
+      <span>
+        {text ??
+          (count === null
+            ? 'Marked read'
+            : `${count} ${count === 1 ? 'item' : 'items'} marked read`)}
+      </span>
       <Button onClick={onUndo}>Undo</Button>
     </div>
   );

@@ -18,7 +18,7 @@ test('feed shows mixed kinds newest first with unread marks', async ({ page }) =
   await expect(page.locator('[data-kind="newsletter"]').first()).toBeVisible();
   await expect(items.first()).toHaveAttribute('data-read', 'false');
   await expect(page.locator('[data-read="true"]').first()).toBeAttached();
-  await expect(page.getByText(/\d+ unread · updated/)).toBeVisible();
+  await expect(page.getByText(/\d+ unread newsletters · updated/)).toBeVisible();
 });
 
 test('scrolling to the end loads older items', async ({ page }) => {

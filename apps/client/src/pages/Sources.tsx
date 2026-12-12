@@ -236,7 +236,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
                 id={outlet.id}
                 name={outlet.name}
                 logo={count?.avatar ?? null}
-                unread={count?.unread ?? 0}
                 hidden={count?.hidden ?? false}
                 accounts={mine}
                 expanded={expanded.has(outlet.id)}

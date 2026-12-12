@@ -1,6 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
+import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
 import { insertSorted, newest } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
@@ -28,8 +29,10 @@ export interface Feed {
   offline: boolean;
   updatedAt: Date | null;
   counts: SourceCount[];
-  /** Unread entries in the current view (all sources or the chosen one). */
+  /** Unread entries in the current view (all sources or the chosen one), stories included: never shown, only enables Mark all read. */
   unread: number;
+  /** The unread count the view may show (spec 059): newsletters only, null in an outlet's view. */
+  shownUnread: number | null;
   undo: PendingUndo | null;
   /** The item just hidden, while its Undo is offered. */
   hiddenUndo: PendingHide | null;
@@ -383,6 +386,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     return shown.reduce((n, c) => n + c.unread, 0);
   }, [counts, filter.kind, key]);
 
+  const shownUnread = useMemo(() => viewUnread(filter, counts), [counts, filter]);
+
   return {
     status,
     pinned,
@@ -394,6 +399,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     updatedAt,
     counts,
     unread,
+    shownUnread,
     undo,
     hiddenUndo,
     find: (id) => entries.find((e) => e.id === id) ?? pinnedEntries.find((e) => e.id === id),

@@ -1,6 +1,7 @@
 import { SourceLogo, Switch, type SourceLogoKind } from '@news-reader/ui';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { filterKey, type Filter, type SourceCount } from '../data/feedApi';
+import { countsUnread, unreadNewslettersLabel } from '../feed/counts';
 
 const KIND_LABEL = { outlet: 'Outlet', newsletter: 'Newsletter', bluesky: 'Bluesky' } as const;
 const LOGO_KIND = { outlet: 'news', newsletter: 'newsletter', bluesky: 'bluesky' } as const;
@@ -11,7 +12,10 @@ interface Option {
   key: string;
   name: string;
   kind: string | null;
-  unread: number;
+  /** The count shown beside the name (spec 059: newsletters only), or null for none. */
+  unread: number | null;
+  /** How the count reads: "unread" on a newsletter, "unread newsletters" on All sources. */
+  all: boolean;
   filter: Filter;
   logo: { kind: SourceLogoKind; src: string | null } | null;
 }
@@ -19,6 +23,7 @@ interface Option {
 export interface SourceFilterProps {
   filter: Filter;
   counts: SourceCount[];
+  /** Unread newsletters across the feed (spec 059: never stories). */
   total: number;
   onChoose: (filter: Filter) => void;
   onClose: () => void;
@@ -27,7 +32,7 @@ export interface SourceFilterProps {
   onShowHidden: (on: boolean) => void;
 }
 
-/** "Show in feed": All sources plus each source with its unread count, then "Show hidden items". */
+/** "Show in feed": All sources plus each source, newsletters with their unread count (spec 059), then "Show hidden items". */
 export function SourceFilter({
   filter,
   counts,
@@ -55,7 +60,8 @@ export function SourceFilter({
       key: 'all',
       name: 'All sources',
       kind: null,
-      unread: total,
+      unread: total > 0 ? total : null,
+      all: true,
       filter: { kind: 'all' },
       logo: null,
     },
@@ -68,7 +74,8 @@ export function SourceFilter({
         key: c.key,
         name: c.name,
         kind: c.hidden ? `${KIND_LABEL[c.kind]} · hidden from your feed` : KIND_LABEL[c.kind],
-        unread: c.unread,
+        unread: countsUnread(c.kind) ? c.unread : null,
+        all: false,
         filter: c.filter,
         logo: { kind: LOGO_KIND[c.kind], src: c.avatar },
       })),
@@ -114,11 +121,13 @@ export function SourceFilter({
                   {o.name}
                   {o.kind ? <span className="nr-option__kind">{o.kind}</span> : null}
                 </span>
-                <span
-                  className={`nr-count${o.unread > 0 ? ' nr-count--some' : ''}${o.unread > 0 && o.logo ? ` nr-count--${o.logo.kind}` : ''}`}
-                >
-                  {o.unread} unread
-                </span>
+                {o.unread === null ? null : (
+                  <span
+                    className={`nr-count${o.unread > 0 ? ' nr-count--some' : ''}${o.unread > 0 && o.logo ? ` nr-count--${o.logo.kind}` : ''}`}
+                  >
+                    {o.all ? unreadNewslettersLabel(o.unread) : `${o.unread} unread`}
+                  </span>
+                )}
               </div>
             );
           })}
