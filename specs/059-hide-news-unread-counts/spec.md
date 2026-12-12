@@ -31,6 +31,15 @@ An audit of the app on Dec 12 found these places that show a count that includes
 
 Places checked that do not show news unread counts and stay as they are: the navigation badge on Sources (it counts newsletter senders waiting for review), the "↑ 3 new" pill (new items since the feed loaded, not unread ones), the "Unread newsletters" pinned group, the page and app title, the installed web app's icon (no badge is set), the desktop app (no tray or dock badge) and notifications (the app sends none).
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: What should the whole-feed header and the "All sources" row say? → A: A. "12 unread newsletters" ("1 unread newsletter"), and no count when zero (coordinator, under Chris's delegation).
+- Q: What should Mark all read say in a view that includes stories (the whole feed, an outlet)? → A: A. No number: "Mark everything as read?", button "Mark all read", undo bar "Marked read"; a single newsletter's view keeps the number.
+- Q: Do unread stories keep their unread look (bold headline, coloured bar, screen-reader "Unread")? → A: A. Yes, unchanged.
+- Q: What does an outlet's own feed header show? → A: A. Only "Updated 2:48 PM", no count and no other hint.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The feed never shows how many news stories are unread (Priority: P1)
@@ -73,7 +82,7 @@ When the reader marks everything read in a view that includes news, the question
 
 **Why this priority**: It is a less frequent action, but the number it shows today is exactly the growing story count.
 
-**Independent Test**: In the whole feed, tap Mark all read: the question reads "Mark everything in All sources as read?", the button "Mark all read", and the undo bar "Marked read". In one newsletter's view the question still reads "Mark 2 items as read?".
+**Independent Test**: In the whole feed, tap Mark all read: the question reads "Mark everything as read?", the button "Mark all read", and the undo bar "Marked read". In one newsletter's view the question still reads "Mark 2 items as read?".
 
 **Acceptance Scenarios**:
 

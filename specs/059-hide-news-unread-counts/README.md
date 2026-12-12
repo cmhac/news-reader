@@ -23,11 +23,12 @@ It touches the feed screen and its Sources panel (first built in `023-client-fee
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 12 2026, being built.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [GitHub issue 111](https://github.com/cmhac/news-reader/issues/111)
 - [Client feed](../023-client-feed/)
 - [Sources page](../024-sources-settings/)
