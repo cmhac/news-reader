@@ -21,7 +21,7 @@ It builds on the web client, the phone apps' link handling in [033-system-browse
 
 ## Status
 
-Approved Dec 12 2026, being built.
+Built; pull request 99 waiting for Chris to merge (Dec 12 2026).
 
 ## Links
 

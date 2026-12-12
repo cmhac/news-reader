@@ -8,7 +8,7 @@
 
 ## R2. Window colors without a white flash
 
-- **Decision**: Manifest `background_color` and `theme_color` `#000000` (splash and Android task color). In `<head>`, two `theme-color` metas with `media="(prefers-color-scheme: light|dark)"` (`#f1f2ee` / `#000000`); when a mode is chosen (prepaint script, then `applyDisplayMode`), one meta without media is set to that mode's ground (`#f1f2ee`, `#000000`, e-ink `#ffffff`).
+- **Decision**: Manifest `background_color` and `theme_color` `#000000` (splash and Android task color). In `<head>`, two `theme-color` metas with `media="(prefers-color-scheme: light|dark)"` (`#f1f2ee` / `#000000`); when a mode is chosen (`applyDisplayMode`), one meta without media is set to that mode's ground (`#f1f2ee`, `#000000`, e-ink `#ffffff`). That meta is set by `applyDisplayMode`, which `main.tsx` runs before the first render; the prepaint script stays limited to `data-mode` (its test pins it), so before the script bundle loads the device-scheme metas apply.
 - **Rationale**: The manifest has one color; black is the only choice that cannot flash white in dark mode (FR-004). The page's own ground is already painted before first render (spec 026/030 prepaint), and the meta keeps the status bar on the mode.
 - **Alternatives**: Light splash. Rejected: a pale flash before a true-black app.
 
