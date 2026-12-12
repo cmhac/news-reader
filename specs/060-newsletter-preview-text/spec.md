@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft. Chris approved the approach on Dec 12, 2026; waiting for his approval of this spec
+**Status**: Approved by Chris, Dec 12, 2026
 
 **UI impact**: none
 

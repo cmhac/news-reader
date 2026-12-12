@@ -14,14 +14,15 @@ When a newsletter arrives from Gmail, the background job that stores it now pick
 
 ## Where it fits
 
-This is part of the Gmail newsletter worker, the job that copies newsletters from approved senders into the feed (see `../016-gmail-newsletter-ingest/`). It only changes the preview text on newsletter cards. News and Bluesky items are untouched.
+This is part of the Gmail newsletter worker, the job that copies newsletters from approved senders into the feed (see `../016-gmail-newsletter-ingest/`), and adds one small field to the stored copy of each newsletter so the clean-up knows what is done. It only changes the preview text on newsletter cards. News and Bluesky items are untouched.
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 12 2026, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Research behind the approach](https://claude.ai/artifact/9kRiZLUuxvtZUvqm2pQFDQ)
 - [GitHub issue 113](https://github.com/cmhac/news-reader/issues/113)
