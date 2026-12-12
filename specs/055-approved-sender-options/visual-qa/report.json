@@ -1,5 +1,5 @@
 {
-  "hash": "1710270785b6cb79804eddf64a9b93732878ba5dc685cad7a742e53fb05dbd9f",
+  "hash": "84ba0505f40782acfc0a7b89c1a110e5496448dd4209557ef672a5b7bdeaa88b",
   "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
   "modes": [
     "light",
@@ -11,6 +11,7 @@
     "Rechecked after merging main (spec 054): Waiting rows with a list open still show the recent emails and Open in Gmail links unchanged after the caret was moved into the shared SenderCaret and the grid class renamed .nr-sender--caret.",
     "Snug: exit 0, no errors; the warnings it prints are on /__ui sample screens, sign-in, letter-frame and a duplicate Privacy link on public pages, none from this change. axe: sender-settings.spec.ts checks closed and open approved rows in every mode at 320, 390 and 1280 px; senders.spec.ts and sender-previews.spec.ts still pass; clean.",
     "Layout checks added in sender-settings.spec.ts: closed approved rows are no taller than a closed waiting row, no sideways scroll, caret and switch line are 44 px targets. No layout bug found, so no fix was needed.",
-    "Could not verify here: real phones and the desktop app (same component on every platform; nothing native changed)."
+    "Could not verify here: real phones and the desktop app (same component on every platform; nothing native changed).",
+    "Pre-push caught tests/e2e/senders.spec.ts still clicking the switch on the closed row; it now opens 'Settings for Platformer' first (test-only change, screens unchanged)."
   ]
 }
