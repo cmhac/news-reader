@@ -174,7 +174,7 @@ A reader shared a newsletter and changes their mind. In that newsletter's ⋯ me
 - **FR-016**: A public link's address MUST be impossible to guess or enumerate in practice (long random value, at least 128 bits) and MUST NOT contain the newsletter's or the reader's id.
 - **FR-017**: A public link MUST stop working at once when the reader turns it off, stops following the sender, disconnects Gmail, or deletes their account, or when the newsletter is otherwise deleted.
 - **FR-018**: A newsletter MUST have at most one live public link; turning it off and sharing again MUST create a new address, and an old address MUST never work again.
-- **FR-019**: For a shared newsletter, the menus (reading view and feed) MUST show "Share public link" (share or copy the existing link) and "Stop sharing"; Stop sharing MUST turn the link off and announce "Public link turned off.".
+- **FR-019**: For a shared newsletter, and only then, the menus (reading view and feed) MUST show "Share public link" (share or copy the existing link) and "Stop sharing"; a newsletter with no live link MUST NOT show "Stop sharing" (Chris, Dec 12 mockup comment); Stop sharing MUST turn the link off and announce "Public link turned off.".
 
 **Public page**
 
