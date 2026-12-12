@@ -10,7 +10,7 @@ On the feed, the Sources button opens a list of every source in your feed with i
 
 ## What changes
 
-A search box, styled like the one on the newsletter senders page, appears to the right of the "Show in feed" heading (or just below it on very narrow phones). As you type, the list narrows to sources whose names contain the text, ignoring capital letters. "All sources" always stays at the top. If nothing matches, the list says so and offers to clear the search. A clear button empties the box. The search is forgotten when the list closes, and it works with a keyboard and a screen reader, which hears how many sources match. The "Show hidden items" switch at the bottom stays as it is. Nothing new is stored and the server does not change.
+A search box, styled like the one on the newsletter senders page, appears to the right of the "Show in feed" heading (or just below it on very narrow phones). As you type, the list narrows to sources whose names contain the text, ignoring capital letters. "All sources" always stays at the top. If nothing matches, the list says so and offers to clear the search. A clear button (or the Escape key) empties the box. On a computer the cursor starts in the box so you can type at once; on a phone the keyboard stays down until you tap it. The search is forgotten when the list closes, sources you have hidden from your feed are not searched, and it works with a keyboard and a screen reader, which hears how many sources match. The "Show hidden items" switch at the bottom stays as it is. Nothing new is stored and the server does not change.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ It adds to the feed's source filter from 023-client-feed, as later changed by 03
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 12, 2026; being built.
 
 ## Links
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Approved (coordinator, Dec 12, under Chris's delegation)
 
 **UI impact**: minor
 
@@ -22,6 +22,14 @@
 The feed's **Sources** button opens a "Show in feed" panel (spec 023, restyled in specs 034, 038 and 043): "All sources" first, then every newsletter and outlet in the reader's feed that has items, each with its logo and unread count, and at the bottom the "Show hidden items" switch. With about 50 newsletters, finding one source means a long scroll on a phone. Chris asked ([#109](https://github.com/cmhac/news-reader/issues/109)) for a search box in the empty space to the right of the panel's "SHOW IN FEED" heading.
 
 The senders page already has a search (spec 035): a bordered box with a search icon, a placeholder and a clear button, matching typed text anywhere in a name, ignoring case and surrounding spaces. This feature reuses that look and that matching.
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Should opening the Sources panel put the cursor in the search box? → A: B. On computers only (the web app in a computer browser and the desktop app, the same rule as spec 054); on phones (the phone apps and touch-only browsers) the chosen option keeps focus as today, so no on-screen keyboard pops up.
+- Q: Should a source hidden from the feed be findable by search? → A: A. No; the search only narrows the list as it is today.
+- Q: What should Escape do while the search box has text? → A: B. The first Escape clears the text (focus stays in the box); with the box empty, Escape closes the panel.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,7 +76,8 @@ A keyboard or screen reader user opens the panel, reaches the search box, types,
 **Acceptance Scenarios**:
 
 1. **Given** the panel is open, **When** the reader moves focus with Tab, **Then** the search box, its clear button (when shown), each listed option and the "Show hidden items" switch are reached in visual order.
-2. **Given** focus is in the search box, **When** the reader presses Escape, **Then** the panel closes, as it does from anywhere else in the panel.
+2. **Given** focus is in the search box with text in it, **When** the reader presses Escape, **Then** the text is cleared, the full list returns and focus stays in the box; **When** they press Escape again with the box empty, **Then** the panel closes, as it does from anywhere else in the panel.
+5. **Given** a computer (web app in a computer browser, or the desktop app), **When** the panel opens, **Then** the search box has focus so the reader can type straight away; on a phone the chosen option keeps focus and no keyboard appears.
 3. **Given** the reader types, **When** the list narrows, **Then** a screen reader hears how many sources match (for example "3 sources match"), without moving focus.
 4. **Given** the search box, **Then** it has an accessible name ("Search sources") and is announced as a search field.
 
@@ -79,7 +88,7 @@ A keyboard or screen reader user opens the panel, reaches the search box, types,
 - Text with only spaces counts as no search: the full list shows.
 - "All sources" is never filtered out: it stays first so the reader can always return to the whole feed.
 - The source currently chosen stays in the list only if it matches; if the search hides it, choosing nothing leaves the current filter unchanged.
-- A source hidden from the feed (spec 034) is not in the list, so a search cannot find it; the "Show hidden items" switch is unrelated (it shows hidden items, not hidden sources) and stays at the bottom, unchanged.
+- A source hidden from the feed (spec 034) is not in the list, so a search cannot find it (clarified: by design); the "Show hidden items" switch is unrelated (it shows hidden items, not hidden sources) and stays at the bottom, unchanged.
 - Long names in results wrap as they do today; the search box never pushes the heading or the panel wider than the screen (no sideways scroll, spec 045).
 - At the narrowest phone width (320 px) the search box drops below the heading instead of squeezing it.
 - Only a handful of sources: the search box still shows, so the panel looks the same for every reader.
@@ -97,8 +106,8 @@ A keyboard or screen reader user opens the panel, reaches the search box, types,
 - **FR-006**: Choosing a source from a narrowed list MUST behave exactly as choosing it from the full list (filter the feed, close the panel).
 - **FR-007**: The search text MUST NOT be remembered: each time the panel opens, the box is empty. It is not put in the page address.
 - **FR-008**: The "Show hidden items" switch (spec 043) MUST stay at the bottom of the panel and work as before.
-- **FR-009**: Keyboard and screen reader use MUST keep working: the search box has the accessible name "Search sources", Tab order follows the visual order, Escape closes the panel from the search box, and the number of matching sources is announced politely as the list changes.
-- **FR-010**: Opening the panel MUST keep today's focus behaviour (the chosen option takes focus) so that a phone's on-screen keyboard does not pop up and cover the list until the reader taps the search box.
+- **FR-009**: Keyboard and screen reader use MUST keep working: the search box has the accessible name "Search sources", Tab order follows the visual order, Escape in the search box clears its text first and closes the panel when it is empty, and the number of matching sources is announced politely as the list changes.
+- **FR-010**: On computers (the web app in a computer browser and the desktop app, the same rule as spec 054), opening the panel MUST put focus in the search box. On phones (the phone apps and touch-only browsers) it MUST keep today's behaviour (the chosen option takes focus), so the on-screen keyboard does not pop up and cover the list until the reader taps the box.
 - **FR-011**: The search MUST work in light, dark and e-ink modes, at phone and computer widths, in the web app and in the native shells, with no layout problems reported by the layout check and no accessibility violations.
 
 ### Key Entities
