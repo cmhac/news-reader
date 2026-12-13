@@ -142,7 +142,12 @@ export function demoFeedApi(
     },
     async markAllRead(upTo, filter) {
       const marked = rows.filter(
-        (r) => !r.is_read && visible(r) && r.feed_time <= upTo && matches(r, filter),
+        (r) =>
+          !r.is_read &&
+          r.source_kind === 'newsletter' &&
+          visible(r) &&
+          r.feed_time <= upTo &&
+          matches(r, filter),
       );
       marked.forEach((r) => setRead(r, true));
       return marked.map((r) => r.id);

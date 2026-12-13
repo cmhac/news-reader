@@ -73,10 +73,8 @@ select is((select hidden from public.feed_items where id = '30000000-0000-4000-8
 select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), false, 'other entries are not hidden');
 select is((select hidden from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000002'), true, 'counts say the outlet is hidden');
 select is((select unread::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000002'), 1, 'a hidden outlet still counts its items');
-select results_eq($$select m::text from public.mark_all_read(now(), null, null) as m$$,
-  $$values ('30000000-0000-4000-8000-000000000001')$$, 'mark all read on the whole feed skips hidden outlets');
-select results_eq($$select m::text from public.mark_all_read(now(), '10000000-0000-4000-8000-000000000002', null) as m$$,
-  $$values ('30000000-0000-4000-8000-000000000002')$$, 'mark all read for the hidden outlet itself still works');
+select is((select count(*)::int from public.mark_all_read(now(), null, null)), 0, 'mark all read on the whole feed marks no stories (spec 064)');
+select is((select count(*)::int from public.mark_all_read(now(), '10000000-0000-4000-8000-000000000002', null)), 0, 'mark all read for an outlet marks nothing, hidden or not');
 
 -- the administrator
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);

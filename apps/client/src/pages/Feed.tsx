@@ -4,7 +4,7 @@ import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
-import { headerMeta, newsletterUnread } from '../feed/counts';
+import { canMarkAll, headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
@@ -285,14 +285,16 @@ function FeedView() {
               {feed.checking ? 'Checking…' : 'Refresh'}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="nr-linkbutton"
-            disabled={feed.unread === 0 || feed.items.length + feed.pinned.length === 0}
-            onClick={() => setConfirming(true)}
-          >
-            Mark all read
-          </button>
+          {canMarkAll(filter) ? (
+            <button
+              type="button"
+              className="nr-linkbutton"
+              disabled={!feed.shownUnread || feed.items.length + feed.pinned.length === 0}
+              onClick={() => setConfirming(true)}
+            >
+              Mark all read
+            </button>
+          ) : null}
         </div>
       </header>
       {hiddenHere ? (
@@ -354,7 +356,8 @@ function FeedView() {
       ) : null}
       {confirming ? (
         <ConfirmMarkAll
-          count={filter.kind === 'sender' ? feed.unread : null}
+          count={Number(feed.shownUnread)}
+          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
           scope={name ?? 'All sources'}
           onConfirm={() => void confirmMarkAll()}
           onCancel={() => setConfirming(false)}
@@ -362,7 +365,8 @@ function FeedView() {
       ) : null}
       {feed.undo ? (
         <UndoBar
-          count={filter.kind === 'sender' ? feed.undo.ids.length : null}
+          count={feed.undo.ids.length}
+          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
           onUndo={() => void feed.undoMarkAll()}
         />
       ) : null}

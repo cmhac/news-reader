@@ -357,13 +357,16 @@ describe('feed', () => {
     await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
   });
 
-  it('marks all read after a confirm (no number with stories in it, spec 059), then undoes', async () => {
+  it('marks all read after a confirm (newsletters only, spec 064), then undoes', async () => {
+    const letters = (await demoFeedApi(NOW).unreadCounts())
+      .filter((c) => c.kind === 'newsletter')
+      .reduce((n, c) => n + c.unread, 0);
     start();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
     const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Mark everything as read?');
-    expect(dialog).toHaveTextContent('Everything in All sources up to now.');
+    expect(dialog).toHaveTextContent(`Mark ${letters} newsletters as read?`);
+    expect(dialog).toHaveTextContent('Every unread newsletter up to now.');
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -374,9 +377,9 @@ describe('feed', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
     fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark all read' }),
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: `Mark ${letters} read` }),
     );
-    expect(await screen.findByText('Marked read')).toBeInTheDocument();
+    expect(await screen.findByText(`${letters} newsletters marked read`)).toBeInTheDocument();
     expect(screen.getByText(/^Updated /)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -405,7 +408,7 @@ describe('feed', () => {
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
     fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark all read' }),
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Mark \d+ read$/ }),
     );
     expect(await screen.findByText(/Could not mark items read/)).toBeInTheDocument();
   });
