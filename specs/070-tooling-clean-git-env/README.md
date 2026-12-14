@@ -10,7 +10,7 @@ When you commit from a linked worktree, git runs the commit hooks with environme
 
 ## What changes
 
-One shared piece of test setup strips those variables, so every test and selftest that makes a temporary repository (and the code it exercises) only ever sees its own temporary folder. A new test proves it: it points the variables at a different repository and checks that repository stays untouched. Nothing changes for people using the app.
+One shared piece of test setup (a Vitest setup file, plus the same step at the start of the two selftests) strips those variables, so every test and selftest that makes a temporary repository (and the code it exercises) only ever sees its own temporary folder. A new test proves it: it points the variables at a different repository and checks that repository stays untouched. Nothing changes for people using the app.
 
 ## Where it fits
 
@@ -18,10 +18,11 @@ This is developer tooling: the tests under `tooling/` that run in the pre-commit
 
 ## Status
 
-Draft, waiting for approval
+In progress, spec approved
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Earlier work: 065-speed-up-checks](../065-speed-up-checks/)
 - [Earlier work: 002-ci-checks](../002-ci-checks/)
