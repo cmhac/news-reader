@@ -1,7 +1,7 @@
 import picomatch from 'picomatch';
 import { parse } from 'yaml';
 
-export type Phase = 'pre-commit' | 'pre-push';
+export type Phase = 'pre-commit' | 'pre-push' | 'ci-only';
 
 /** One hook job, as CI runs it. `scope` is a scopes.yaml scope, or "files" for per-file-type jobs. */
 export interface GateJob {
@@ -10,9 +10,12 @@ export interface GateJob {
   scope: string;
   fileGlob: string | null;
   command: string;
+  /** ci-only jobs: early (stops the run on failure), main, or e2e (sharded). */
+  stage?: string;
 }
 
 interface RawJob {
+  stage?: string;
   name?: string;
   glob?: string;
   run?: string;
@@ -39,10 +42,24 @@ export function parseJobs(template: string): GateJob[] {
     { jobs?: RawJob[] }
   > | null;
   const out: GateJob[] = [];
-  for (const phase of ['pre-commit', 'pre-push'] as const) {
+  for (const phase of ['pre-commit', 'pre-push', 'ci-only'] as const) {
     for (const j of doc?.[phase]?.jobs ?? []) {
       const name = j.name ?? '';
       const run = squash(j.run ?? '');
+      if (phase === 'ci-only') {
+        const m = IF_SCOPE.exec(run);
+        if (!m) throw new Error(`ci-only job "${name}" is not wrapped in "pnpm gate if-scope"`);
+        const stage = j.stage ?? 'main';
+        out.push({
+          name,
+          phase,
+          scope: m[1] as string,
+          fileGlob: null,
+          command: m[2] as string,
+          stage,
+        });
+        continue;
+      }
       if (phase === 'pre-push') {
         if (j.use_stdin || run.startsWith('echo ')) continue;
         const m = IF_SCOPE.exec(run);

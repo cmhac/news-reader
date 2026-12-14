@@ -7,7 +7,13 @@ import { TEMPLATE_FILE } from './lefthook-gen.js';
 export interface CiRunArgs {
   scope: string;
   base: string;
+  /** Which job stages to run (default: every stage except e2e). */
+  stages: string[];
+  /** Playwright shard, "i/n", substituted for {shard_args}. */
+  shard?: string;
 }
+export const DEFAULT_STAGES = ['early', 'main'];
+const STAGE_ORDER = ['early', 'main', 'e2e'];
 export interface CiRunDeps {
   jobs: GateJob[];
   changedFiles: (base: string) => string[];
@@ -49,7 +55,10 @@ export function parseCiRunArgs(argv: string[]): CiRunArgs | null {
   };
   const scope = get('--scope');
   const base = get('--base');
-  return scope && base ? { scope, base } : null;
+  const shard = get('--shard');
+  const stages = get('--stage')?.split(',').filter(Boolean) ?? DEFAULT_STAGES;
+  if (shard !== undefined && !/^\d+\/\d+$/.test(shard)) return null;
+  return scope && base ? { scope, base, stages, ...(shard ? { shard } : {}) } : null;
 }
 
 /**
@@ -63,26 +72,40 @@ export async function main(argv: string[], deps: CiRunDeps = real()): Promise<nu
     console.error('Usage: pnpm gate ci-run --scope <scope> --base <ref>');
     return 2;
   }
-  const jobs = jobsForScope(deps.jobs, a.scope);
-  if (jobs.length === 0) {
+  const all = jobsForScope(deps.jobs, a.scope);
+  if (all.length === 0) {
     console.error(
       `No hook jobs belong to scope "${a.scope}". Known: ${[...new Set(deps.jobs.map((j) => j.scope))].join(', ')}`,
     );
     return 2;
   }
+  // Pre-commit and pre-push jobs count as stage "main"; ci-only jobs carry their own stage.
+  const stageOf = (j: GateJob) => j.stage ?? 'main';
+  const jobs = STAGE_ORDER.flatMap((st) =>
+    all.filter((j) => stageOf(j) === st && a.stages.includes(st)),
+  );
   const files = deps.changedFiles(a.base);
   const failed: string[] = [];
   let broken = false;
+  let earlyFailed = false;
   for (const job of jobs) {
+    if (earlyFailed && stageOf(job) !== 'early') {
+      deps.log(`not run (an early check failed): ${job.name}`);
+      continue;
+    }
     const command = withFiles(job, files);
     if (command === null) {
       deps.log(`skipped: ${job.name} (no changed file matches ${job.fileGlob})`);
       continue;
     }
     deps.log(`running: ${job.name}`);
-    const status = deps.exec(ciCommand(command, a.base));
+    const shardArgs = a.shard ? `--shard=${a.shard}` : '';
+    const status = deps.exec(ciCommand(command.replaceAll('{shard_args}', shardArgs), a.base));
     if (status === 127) broken = true;
-    if (status !== 0) failed.push(job.name);
+    if (status !== 0) {
+      failed.push(job.name);
+      if (stageOf(job) === 'early') earlyFailed = true;
+    }
   }
   if (failed.length > 0) deps.log(`FAILED JOBS: ${failed.join(', ')}`);
   if (broken) return 2;

@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkReport, frontendFiles, hashFiles, reportPathFor } from '../src/qa-report.js';
+import {
+  checkReport,
+  frontendFiles,
+  hashFiles,
+  hashOwnChanges,
+  reportPathFor,
+} from '../src/qa-report.js';
 import { parseScopes } from '../src/scopes.js';
 
 const cfg = parseScopes(
@@ -68,5 +74,23 @@ describe('frontendFiles without a frontend scope', () => {
     expect(frontendFiles(['a'], parseScopes('scopes: { specs: { paths: ["specs/**"] } }'))).toEqual(
       [],
     );
+  });
+});
+
+describe('hashOwnChanges', () => {
+  it('falls back to the file content when git cannot diff (not a repository)', () => {
+    const d = mkdtempSync(join(tmpdir(), 'qa-own-'));
+    writeFileSync(join(d, 'a.ts'), 'one');
+    const first = hashOwnChanges(['a.ts'], 'no-such-base', d);
+    expect(first).toBe(hashOwnChanges(['a.ts'], 'no-such-base', d));
+    writeFileSync(join(d, 'a.ts'), 'two');
+    expect(hashOwnChanges(['a.ts'], 'no-such-base', d)).not.toBe(first);
+  });
+});
+
+describe('checkReport with several accepted hashes', () => {
+  it('passes when the report matches any of them', () => {
+    expect(checkReport(['a'], ['new', 'old'], { hash: 'old' }).ok).toBe(true);
+    expect(checkReport(['a'], ['new', 'old'], { hash: 'x' }).ok).toBe(false);
   });
 });

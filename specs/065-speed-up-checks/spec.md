@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Approved
+**Status**: Implemented
 
 **UI impact**: none
 

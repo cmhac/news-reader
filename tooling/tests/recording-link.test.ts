@@ -76,4 +76,14 @@ describe('recording-link main', () => {
     expect(text).not.toMatch(/--attach|hand the clips|Chris uploads/i);
     err.mockRestore();
   });
+  it('only warns on a draft pull request', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const m = make({
+      comments: [{ body: 'lgtm' }],
+      env: { PR_NUMBER: '6', GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', NR_PR_DRAFT: 'true' },
+    });
+    expect(await main(['--base', 'b'], m.deps)).toBe(0);
+    expect(String(err.mock.calls.at(-1)?.[0])).toContain('WARNING only');
+    err.mockRestore();
+  });
 });

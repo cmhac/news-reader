@@ -3,6 +3,22 @@
 scopes:
   frontend:
     paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**']
+    # Tooling that really changes what the frontend gates do (spec 065); other tooling changes skip them.
+    triggers:
+      [
+        'tooling/snug/**',
+        'tooling/src/snug-wrapper.ts',
+        'tooling/src/qa-report.ts',
+        'tooling/src/recording-*.ts',
+        'tooling/src/record-*.ts',
+        'tooling/src/ci-run.ts',
+        'tooling/src/ci-jobs.ts',
+        'tooling/lefthook.template.yml',
+        'pnpm-lock.yaml',
+        '.node-version',
+        '.github/actions/**',
+        '.github/workflows/ci.yml',
+      ]
   workers:
     paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
   contracts:
@@ -37,3 +53,4 @@ scopes:
         '.python-version',
       ]
     all: true
+    except: [frontend]

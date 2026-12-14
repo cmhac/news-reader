@@ -18,7 +18,7 @@ This is developer tooling: the Lefthook git hooks and the GitHub Actions checks.
 
 ## Status
 
-Approved, plan written
+Implemented, waiting for CI timings
 
 ## Links
 

@@ -84,3 +84,23 @@ describe('parseScopes with an empty scope', () => {
     expect(() => parseScopes('scopes:\n  a:\n')).toThrow(/paths/);
   });
 });
+
+describe('except and triggers (spec 065)', () => {
+  const c = parseScopes(`
+scopes:
+  frontend: { paths: ["apps/client/**"], triggers: ["tooling/snug/**"] }
+  workers: { paths: ["services/**"] }
+  tooling: { paths: ["tooling/**"], all: true, except: [frontend] }
+`);
+  it('a tooling change skips the frontend unless a trigger path changed', () => {
+    expect(scopesFor(['tooling/src/other.ts'], c)).toEqual(['tooling', 'workers']);
+    expect(scopesFor(['tooling/snug/baseline.yaml'], c)).toEqual([
+      'frontend',
+      'tooling',
+      'workers',
+    ]);
+  });
+  it('triggers do not make a file a frontend file by themselves', () => {
+    expect(scopesFor(['README.md'], c)).toEqual([]);
+  });
+});

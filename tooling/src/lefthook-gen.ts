@@ -15,13 +15,21 @@ const HEADER =
 export function triggerGlobs(name: string, cfg: ScopeConfig): string[] {
   const out: string[] = [];
   for (const [other, s] of Object.entries(cfg.scopes)) {
-    if (other === name || s.all || s.also?.includes(name)) out.push(...s.paths);
+    if (other === name || (s.all && !s.except?.includes(name)) || s.also?.includes(name))
+      out.push(...s.paths);
   }
+  out.push(...(cfg.scopes[name]?.triggers ?? []));
   return [...new Set(out)];
 }
 
+/** The `ci-only:` section is read by CI (ci-run) and never reaches lefthook.yml. */
+export function stripCiOnly(template: string): string {
+  const i = template.search(/^ci-only:/m);
+  return i < 0 ? template : template.slice(0, i).trimEnd() + '\n';
+}
+
 export function render(template: string, cfg: ScopeConfig): string {
-  const body = template.replace(/\{\{scope:([\w-]+)\}\}/g, (_m, name: string) => {
+  const body = stripCiOnly(template).replace(/\{\{scope:([\w-]+)\}\}/g, (_m, name: string) => {
     if (!cfg.scopes[name]) throw new Error(`template uses unknown scope "${name}"`);
     const globs = triggerGlobs(name, cfg);
     return `'${globs.length === 1 ? globs[0] : `{${globs.join(',')}}`}'`;

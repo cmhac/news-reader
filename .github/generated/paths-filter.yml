@@ -6,14 +6,18 @@ frontend:
   - packages/ui/**
   - packages/contracts/**
   - packages/contracts-py/**
-  - tooling/**
-  - lefthook.yml
-  - .github/**
+  - tooling/snug/**
+  - tooling/src/snug-wrapper.ts
+  - tooling/src/qa-report.ts
+  - tooling/src/recording-*.ts
+  - tooling/src/record-*.ts
+  - tooling/src/ci-run.ts
+  - tooling/src/ci-jobs.ts
+  - tooling/lefthook.template.yml
   - pnpm-lock.yaml
-  - uv.lock
-  - .devcontainer/**
   - .node-version
-  - .python-version
+  - .github/actions/**
+  - .github/workflows/ci.yml
 workers:
   - services/**
   - packages/worker-core/**

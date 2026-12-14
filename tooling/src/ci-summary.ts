@@ -19,6 +19,7 @@ const NATIVE_REPRODUCE: Record<string, string> = {
   android:
     'pnpm native:android:build, then the emulator steps in specs/027-native-shells/quickstart.md',
   desktop: 'pnpm native:desktop:smoke',
+  'frontend-e2e': 'pnpm gate ci-run --scope frontend --stage e2e --base origin/main',
   ios: 'pnpm native:ios:build, then the simulator steps in specs/027-native-shells/quickstart.md (Mac)',
 };
 

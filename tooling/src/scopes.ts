@@ -8,6 +8,10 @@ export interface Scope {
   paths: string[];
   all?: boolean;
   also?: string[];
+  /** With `all`: scopes this one does NOT switch on. */
+  except?: string[];
+  /** Extra paths that switch this scope on without counting as its own files. */
+  triggers?: string[];
 }
 export interface ScopeConfig {
   scopes: Record<string, Scope>;
@@ -35,6 +39,8 @@ export function parseScopes(text: string): ScopeConfig {
       paths: s.paths,
       ...(s.all ? { all: true } : {}),
       ...(s.also ? { also: s.also } : {}),
+      ...(s.except ? { except: s.except } : {}),
+      ...(s.triggers ? { triggers: s.triggers } : {}),
     };
   }
   return { scopes };
@@ -50,9 +56,14 @@ export function scopesFor(files: string[], cfg: ScopeConfig): string[] {
     const isMatch = picomatch(scope.paths, { dot: true });
     if (files.some((f) => isMatch(f))) {
       hit.add(name);
-      if (scope.all) Object.keys(cfg.scopes).forEach((n) => hit.add(n));
+      if (scope.all)
+        Object.keys(cfg.scopes)
+          .filter((n) => !scope.except?.includes(n))
+          .forEach((n) => hit.add(n));
       for (const other of scope.also ?? []) hit.add(other);
     }
+    const extra = scope.triggers ?? [];
+    if (extra.length > 0 && files.some((f) => picomatch(extra, { dot: true })(f))) hit.add(name);
   }
   return [...hit].sort();
 }
