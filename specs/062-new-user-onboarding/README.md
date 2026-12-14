@@ -18,11 +18,12 @@ It changes the feed (023-client-feed) and the Sources page (024-sources-settings
 
 ## Status
 
-Draft, waiting for approval
+Approved by Chris on Dec 14, 2026; planned, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Feed](../023-client-feed/)
 - [Sources page](../024-sources-settings/)
 - [Email previews for waiting senders](../052-sender-email-previews/)

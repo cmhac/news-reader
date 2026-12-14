@@ -165,7 +165,7 @@ Readers who had an account before this change see exactly the outlets they saw b
 
 **Fast first Gmail scan**
 
-- **FR-012**: When a reader connects Gmail for the first time, the app MUST start a first pass over their recent mail right away, without waiting for the regular background job.
+- **FR-012**: When a reader connects Gmail for the first time (or again after disconnecting it, which deletes their senders), the app MUST start a first pass over their recent mail right away, without waiting for the regular background job.
 - **FR-013**: The first pass MUST check newest mail first, read only each email's headers and preview text, and stay within Google's per-reader quota.
 - **FR-014**: Senders found by the first pass MUST appear for review while the pass is still running, each with up to 5 recent-email previews, following the same storage rules as today: text-only previews of senders waiting for review, deleted on any decision (constitution VIII, spec 052).
 - **FR-015**: The first pass MUST NOT store any newsletter body, image or any email that is not a newsletter candidate; storing approved newsletters stays the regular job's work.
