@@ -41,24 +41,13 @@ describe('demo feed', () => {
     expect(all.length).toBeGreaterThan(0);
   });
 
-  it('marks read, unread, all read and back', async () => {
+  it('marks read and unread', async () => {
     const api = demoFeedApi(NOW);
     await api.setRead('demo-news-1', true);
     expect((await api.entry('demo-news-1'))?.is_read).toBe(true);
     await api.setRead('demo-news-1', false);
     expect((await api.entry('demo-news-1'))?.read_at).toBeNull();
     await api.setRead('missing', true);
-    const marked = await api.markAllRead(NOW.toISOString(), { kind: 'all' });
-    expect(marked.length).toBeGreaterThan(0);
-    // Mark all read never marks stories (spec 064): only newsletters are read afterwards.
-    const counts = await api.unreadCounts();
-    expect(counts.filter((c) => c.kind === 'newsletter').every((c) => c.unread === 0)).toBe(true);
-    expect(counts.filter((c) => c.kind !== 'newsletter').some((c) => c.unread > 0)).toBe(true);
-    for (const id of marked) expect((await api.entry(id))?.source_kind).toBe('newsletter');
-    const outlet = counts.find((c) => c.kind === 'outlet')!;
-    expect(await api.markAllRead(NOW.toISOString(), outlet.filter)).toEqual([]);
-    await api.markUnread(marked);
-    expect((await api.entry(marked[0]!))?.is_read).toBe(false);
     expect(await api.entry('missing')).toBeNull();
   });
 
@@ -121,8 +110,6 @@ describe('demo feed', () => {
     expect(
       await api.newSince({ kind: 'sender', id: one.sender_id! }, '0', { showHidden: true }),
     ).toBe((await api.newSince({ kind: 'sender', id: one.sender_id! }, '0')) + 1);
-    await api.markAllRead(NOW.toISOString(), { kind: 'sender', id: one.sender_id! });
-    expect((await api.entry(one.id))?.is_read).toBe(false);
     expect((await api.entry(one.id))?.item_hidden).toBe(true);
     await api.setHidden(one.id, false);
     expect((await api.entry(one.id))?.item_hidden).toBe(false);

@@ -68,7 +68,7 @@ test('a new item joins at once when the reader is at the top', async ({ page }) 
   await expect(page.getByRole('button', { name: /new$/ })).toHaveCount(0);
 });
 
-test('source filter, item menu and mark-all confirm have no axe violations', async ({ page }) => {
+test('source filter and item menu have no axe violations', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');
   await page.getByRole('article').first().waitFor();
@@ -81,9 +81,6 @@ test('source filter, item menu and mark-all confirm have no axe violations', asy
   await expect(page.getByRole('dialog')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Mark all read' }).click();
-  await expect(page.getByRole('alertdialog')).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('loading, empty, filtered-empty and error states', async ({ page }) => {

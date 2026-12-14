@@ -227,8 +227,6 @@ const FEED_PATHS = [
   '/rest/v1/reader_item_state',
   '/rest/v1/newsletter_bodies',
   '/rest/v1/rpc/feed_unread_counts',
-  '/rest/v1/rpc/mark_all_read',
-  '/rest/v1/rpc/mark_items_unread',
   '/rest/v1/reader_hidden_items',
 ];
 const isFeed = (path: string) => FEED_PATHS.includes(path);
@@ -343,29 +341,7 @@ async function feedRoute(
       })),
     ]);
   }
-  if (url.pathname === '/rest/v1/rpc/mark_all_read') {
-    const body = request.postDataJSON() as {
-      p_up_to: string;
-      p_source_id: string | null;
-      p_sender_id: string | null;
-    };
-    const marked = rows.filter(
-      (r) =>
-        !r.is_read &&
-        r.source_kind === 'newsletter' &&
-        r.feed_time <= body.p_up_to &&
-        (!body.p_source_id || r.source_id === body.p_source_id) &&
-        (!body.p_sender_id || r.sender_id === body.p_sender_id),
-    );
-    marked.forEach((r) => (r.is_read = true));
-    return json(
-      200,
-      marked.map((r) => r.id),
-    );
-  }
-  const ids = (request.postDataJSON() as { p_item_ids: string[] }).p_item_ids;
-  rows.filter((r) => ids.includes(r.id)).forEach((r) => (r.is_read = false));
-  return json(200, ids.length);
+  return json(404, { message: 'not found' });
 }
 
 const inList = (url: URL, name: string) =>

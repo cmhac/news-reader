@@ -140,21 +140,6 @@ export function demoFeedApi(
       const entry = find(id);
       if (entry) setRead(entry, read);
     },
-    async markAllRead(upTo, filter) {
-      const marked = rows.filter(
-        (r) =>
-          !r.is_read &&
-          r.source_kind === 'newsletter' &&
-          visible(r) &&
-          r.feed_time <= upTo &&
-          matches(r, filter),
-      );
-      marked.forEach((r) => setRead(r, true));
-      return marked.map((r) => r.id);
-    },
-    async markUnread(ids) {
-      rows.filter((r) => ids.includes(r.id)).forEach((r) => setRead(r, false));
-    },
     async entry(id) {
       const entry = find(id);
       return entry ? copy(entry) : null;

@@ -1,0 +1,15 @@
+{
+  "hash": "7caf6f4d3cef0a2a96a6309c93a388151849e2f9d91eefcac032c159e3a16c80",
+  "commit": "a414b91b2a8ea3a7e867158b09f42aa950e9c218",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed header on the sample app at 390 px and 1280 px in light, dark and e-ink: no Mark all read button, nothing clipped or overlapping, the 'N unread newsletters \u00b7 updated' line and Sources button keep their place; no console errors.",
+    "Snug: no errors; warnings are existing ones on the sample screen and sign-in preview, not on the feed header. axe suites and the feed Playwright suites (ui and e2e) pass in all three modes.",
+    "Added regression tests: Feed.test.tsx and tests/ui/unread-counts.spec.ts assert no button, no 'as read?' dialog and no 'marked read' bar in the whole feed, a newsletter's view and an outlet's feed. The 320 px header test no longer measures the removed button.",
+    "Could not verify: real devices (native shells); the change only removes a button so no new native behaviour."
+  ]
+}

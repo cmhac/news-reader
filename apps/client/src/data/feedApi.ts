@@ -55,8 +55,6 @@ export interface FeedApi {
   unreadCounts(): Promise<SourceCount[]>;
   setRead(id: string, read: boolean): Promise<void>;
   /** Marks every unread entry up to the time read and returns the ids it marked. */
-  markAllRead(upTo: string, filter: Filter): Promise<string[]>;
-  markUnread(ids: string[]): Promise<void>;
   entry(id: string): Promise<FeedEntry | null>;
   /** The stored newsletter HTML (not yet sanitised), or null when it is gone. */
   newsletterBody(id: string): Promise<string | null>;
@@ -292,21 +290,6 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
         } else {
           check(await client.from('reader_item_state').delete().eq('item_id', id));
         }
-      }),
-    markAllRead: (upTo, filter) =>
-      run(async () => {
-        const rows = check(
-          await client.rpc('mark_all_read', {
-            p_up_to: upTo,
-            p_source_id: filter.kind === 'source' ? filter.id : null,
-            p_sender_id: filter.kind === 'sender' ? filter.id : null,
-          }),
-        ) as string[];
-        return rows;
-      }),
-    markUnread: (ids) =>
-      run(async () => {
-        check(await client.rpc('mark_items_unread', { p_item_ids: ids }));
       }),
     entry: (id) =>
       run(async () => {
