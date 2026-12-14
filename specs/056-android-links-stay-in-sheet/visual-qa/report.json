@@ -1,5 +1,5 @@
 {
-  "hash": "312bc58b4868cb1ba03ec6685b279bad017f237c05b1856901c6dbf315535657",
+  "hash": "517934d0f1d22b00af03d4848f9f928c52504eca35c6e8f8c5294519c1754887",
   "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
   "modes": [
     "light",
@@ -12,6 +12,7 @@
     "The Custom Tab itself (Chrome's UI, toolbar color #000000 in the smoke) is native and outside the web view; the Android CI smoke saves android-article-1.png and android-article-2.png screenshots of it.",
     "Could not verify locally: the emulator run (no KVM in cloud threads; CI job Android shell runs it) and the real App Links hand-off with the NYT app (device quickstart for Chris).",
     "Re-reviewed after convergence fix T014 (plugin patch handles a dead browser binding; guard test extended): still no screen changes, same 3 frontend files.",
-    "Re-reviewed after the Android smoke fix (Chrome first-run skip, T016): still no screen changes; the only changed frontend files are the plugin path in capacitor.settings.gradle, the emulator smoke script and the guard test."
+    "Re-reviewed after the Android smoke fix (Chrome first-run skip, T016): still no screen changes; the only changed frontend files are the plugin path in capacitor.settings.gradle, the emulator smoke script and the guard test.",
+    "Re-reviewed after T017 (new Custom Tabs session per launch in the plugin patch): still no screen changes; changed frontend files are the plugin path, the emulator smoke and the guard test."
   ]
 }
