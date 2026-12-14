@@ -21,10 +21,11 @@ It undoes part of `064-mark-all-read-newsletters-only` and touches the feed scre
 
 ## Status
 
-Draft, waiting for approval.
+Spec approved; planned, build under way.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Implementation plan](plan.md)
 - [Mark all read for newsletters only](../064-mark-all-read-newsletters-only/)
 - [Client feed](../023-client-feed/)
