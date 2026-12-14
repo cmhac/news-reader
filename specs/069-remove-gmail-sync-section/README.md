@@ -18,7 +18,7 @@ This is a small tidy-up of the Settings screen. It builds on the Gmail labels an
 
 ## Status
 
-Approved, planned, being built
+Built, in review
 
 ## Links
 
