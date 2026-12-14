@@ -18,8 +18,11 @@ const INTENT_KEY = 'gmail-intent';
 const TOKENINFO = 'https://oauth2.googleapis.com/tokeninfo';
 
 export type Outcome =
-  /** `sync`: the grant lets the app keep Gmail in sync (spec 040). */
-  | { kind: 'connected'; email: string; sync: boolean }
+  /**
+   * `sync`: the grant lets the app keep Gmail in sync (spec 040). `accessToken`: Google's
+   * short-lived token, for the app's first Gmail pass only (spec 062); never stored or shown.
+   */
+  | { kind: 'connected'; email: string; sync: boolean; accessToken: string }
   | { kind: 'not-connected'; reason: string }
   | { kind: 'link-invalid' }
   /** A shell got a code this device has no secret for: the link was opened elsewhere (spec 028). */
@@ -229,7 +232,8 @@ async function grantedGmail(accessToken: string, fetcher: Fetch): Promise<string
 
 /**
  * Hands the refresh token from a just-completed Google sign-in to the database, once, and drops it.
- * The token is never logged, stored by us or shown.
+ * The token is never logged, stored by us or shown. The short-lived access token comes back to the
+ * caller for the first Gmail pass (spec 062), which holds it in memory only.
  */
 export async function saveConnection(
   client: SupabaseClient,
@@ -258,7 +262,12 @@ export async function saveConnection(
   if (error) {
     return notConnected('Saving the connection failed. Gmail was not connected.');
   }
-  return { kind: 'connected', email, sync: scopes.some((scope) => SYNC_SCOPES.includes(scope)) };
+  return {
+    kind: 'connected',
+    email,
+    sync: scopes.some((scope) => SYNC_SCOPES.includes(scope)),
+    accessToken: access,
+  };
 }
 
 /** Reads an error Google or the email link put in the return address. */

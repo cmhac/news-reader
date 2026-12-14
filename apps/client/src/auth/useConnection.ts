@@ -5,6 +5,8 @@ import { APP_LINK_RETURN, inShell, parseAppLink, shellKind } from '../native/app
 import { closeBrowser, onBrowserClosed } from '../native/openOutside';
 import { createReturnHandler, type ReturnResult } from '../native/returnHandler';
 import { AFTER_SIGN_IN } from '../shell/afterSignIn';
+import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
+import { startFirstPass } from '../gmail/firstPass/useFirstPass';
 import {
   connectGmail,
   disconnectGmail,
@@ -44,6 +46,8 @@ export interface ConnectionState {
   waitingForBrowser?: boolean;
   /** Stops waiting for the browser and says sign-in did not complete. */
   cancelGoogle?: () => void;
+  /** The first Gmail pass running in this app since Gmail was connected (spec 062). */
+  firstPass?: FirstPassProgress | null;
 }
 
 const LINK_INVALID = 'That link is no longer valid. Ask for a new one below.';
@@ -75,6 +79,8 @@ export function useConnection(client: SupabaseClient): ConnectionState {
   const [linkSent, setLinkSent] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [syncOutcome, setSyncOutcome] = useState<'on' | 'off' | null>(null);
+  const [firstPass, setFirstPass] = useState<FirstPassProgress | null>(null);
+  const passRef = useRef<AbortController | null>(null);
   const waitingRef = useRef(false);
   const finishReturn = useMemo(() => createReturnHandler(client), [client]);
   const origin = window.location.origin;
@@ -92,6 +98,21 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     },
     [],
   );
+
+  /** At most one pass at a time; the token is dropped when it ends (spec 062). */
+  const beginFirstPass = useCallback(
+    (accessToken: string) => {
+      if (passRef.current) return;
+      const stop = new AbortController();
+      passRef.current = stop;
+      void startFirstPass(client, accessToken, setFirstPass, stop.signal).finally(() => {
+        passRef.current = null;
+      });
+    },
+    [client],
+  );
+  const stopFirstPass = () => passRef.current?.abort();
+  useEffect(() => () => passRef.current?.abort(), []);
 
   const wait = (on: boolean) => {
     waitingRef.current = on;
@@ -164,14 +185,17 @@ export function useConnection(client: SupabaseClient): ConnectionState {
         setSession(next);
         const intent = next ? takeIntent() : null;
         if (next && intent) {
-          settle(intent, await saveConnection(client, next));
+          const outcome = await saveConnection(client, next);
+          settle(intent, outcome);
+          if (outcome.kind === 'connected') beginFirstPass(outcome.accessToken);
         }
+        if (!next) stopFirstPass();
         setConnection(next ? await readConnection(client) : null);
         setLoading(false);
       }, 0);
     });
     return () => data.subscription.unsubscribe();
-  }, [client, settle]);
+  }, [client, settle, beginFirstPass]);
 
   const report = (error: string | null) => setMessage(error);
   /** The desktop shell comes back through the sign-in page: return to this page after. */
@@ -196,6 +220,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     cancelGoogle,
     signInWithGoogle: () => signInWithGoogle(client, origin).then(started),
     syncOutcome,
+    firstPass,
     connect: () => {
       rememberPage();
       void connectGmail(client, origin).then(started);
@@ -207,11 +232,14 @@ export function useConnection(client: SupabaseClient): ConnectionState {
       setSyncOutcome(null);
       void connectGmail(client, origin, connection.email).then(started);
     },
-    disconnect: () =>
+    disconnect: () => {
+      stopFirstPass();
+      setFirstPass(null);
       void disconnectGmail(client).then(async (error) => {
         report(error ?? 'Gmail disconnected. Stored credential and newsletters removed.');
         await refresh();
-      }),
+      });
+    },
     sendLink: (email: string) =>
       sendMagicLink(client, email, origin).then((error) => {
         setLinkSent(error === null);

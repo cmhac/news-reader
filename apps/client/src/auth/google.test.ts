@@ -18,7 +18,7 @@ import {
   signOut,
   takeIntent,
 } from './google';
-import { fakeClient, googleSession, REFRESH } from '../../tests/fakes';
+import { ACCESS, fakeClient, googleSession, REFRESH } from '../../tests/fakes';
 
 const granted = (scope = GMAIL_SCOPE) =>
   vi.fn(async () => new Response(JSON.stringify({ scope: `openid ${scope}` }), { status: 200 }));
@@ -211,7 +211,12 @@ describe('saveConnection', () => {
   it('saves the token once with the Google address and scope, then reports connected', async () => {
     const fake = fakeClient();
     const outcome = await saveConnection(fake.client, googleSession(), granted());
-    expect(outcome).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: true });
+    expect(outcome).toEqual({
+      kind: 'connected',
+      email: 'chris@gmail.com',
+      sync: true,
+      accessToken: ACCESS,
+    });
     expect(fake.rpc).toHaveBeenCalledTimes(1);
     expect(fake.rpc).toHaveBeenCalledWith('connect_gmail', {
       token: REFRESH,
@@ -223,13 +228,23 @@ describe('saveConnection', () => {
   it('keeps a read-only grant connected without sync, passing every Gmail scope granted', async () => {
     const fake = fakeClient();
     const readOnly = await saveConnection(fake.client, googleSession(), granted(GMAIL_READONLY));
-    expect(readOnly).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: false });
+    expect(readOnly).toEqual({
+      kind: 'connected',
+      email: 'chris@gmail.com',
+      sync: false,
+      accessToken: ACCESS,
+    });
     const both = await saveConnection(
       fake.client,
       googleSession(),
       granted(`${GMAIL_READONLY} ${GMAIL_MODIFY}`),
     );
-    expect(both).toEqual({ kind: 'connected', email: 'chris@gmail.com', sync: true });
+    expect(both).toEqual({
+      kind: 'connected',
+      email: 'chris@gmail.com',
+      sync: true,
+      accessToken: ACCESS,
+    });
     expect(fake.rpc).toHaveBeenLastCalledWith('connect_gmail', {
       token: REFRESH,
       gmail_email: 'chris@gmail.com',

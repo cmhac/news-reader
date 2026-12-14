@@ -32,7 +32,21 @@ export interface NewsletterApi {
   sender(id: string): Promise<Sender | null>;
   /** Up to 5 of a waiting sender's newest emails, newest first (spec 052). */
   previews(senderId: string): Promise<SenderPreview[]>;
+  /** How far the app's first Gmail pass got (spec 062); null with no Gmail connection. */
+  firstPass(): Promise<FirstPassRecord | null>;
 }
+
+/** The first-pass fields of the reader's Gmail connection (spec 062 data-model.md). */
+export interface FirstPassRecord {
+  first_pass_started_at: string | null;
+  first_pass_finished_at: string | null;
+  first_pass_checked: number | null;
+  first_pass_senders: number | null;
+  first_pass_back_to: string | null;
+}
+
+export const FIRST_PASS_COLUMNS =
+  'first_pass_started_at,first_pass_finished_at,first_pass_checked,first_pass_senders,first_pass_back_to';
 
 /** A text-only preview of one recent email from a waiting sender (spec 052). */
 export interface SenderPreview {
@@ -111,5 +125,12 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
               .limit(PREVIEW_LIMIT),
           ) as SenderPreview[],
       ),
+    firstPass: () =>
+      run(async () => {
+        const rows = check(
+          await client.from('gmail_accounts').select(FIRST_PASS_COLUMNS).limit(1),
+        ) as FirstPassRecord[];
+        return rows[0] ?? null;
+      }),
   };
 }

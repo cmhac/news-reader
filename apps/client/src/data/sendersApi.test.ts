@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { FeedError } from './feedApi';
-import { SENDER_COLUMNS, supabaseNewsletterApi } from './sendersApi';
+import { FIRST_PASS_COLUMNS, SENDER_COLUMNS, supabaseNewsletterApi } from './sendersApi';
 
 type Result = { data?: unknown; error?: { message: string } | null; count?: number | null };
 
@@ -134,5 +134,23 @@ describe('supabaseNewsletterApi', () => {
       ['limit', 5],
     ]);
     await expect(api.previews('s1')).rejects.toBeInstanceOf(FeedError);
+  });
+
+  it('reads how far the first Gmail pass got, or null with no connection (spec 062)', async () => {
+    const record = {
+      first_pass_started_at: 't0',
+      first_pass_finished_at: 't1',
+      first_pass_checked: 280,
+      first_pass_senders: 9,
+      first_pass_back_to: 't2',
+    };
+    const { api, calls } = fakeClient([{ data: [record] }, { data: [] }]);
+    expect(await api.firstPass()).toEqual(record);
+    expect(calls.slice(0, 3)).toEqual([
+      ['from', 'gmail_accounts'],
+      ['select', FIRST_PASS_COLUMNS],
+      ['limit', 1],
+    ]);
+    expect(await api.firstPass()).toBeNull();
   });
 });

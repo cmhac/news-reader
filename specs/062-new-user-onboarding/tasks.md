@@ -55,11 +55,11 @@ description: "Task list for spec 062 new user onboarding"
 
 **Independent test**: with a fake Gmail, the pass saves senders as found, stops at 60 s, keeps under 5,500 units a minute and never stores the token.
 
-- [ ] T012 [P] [US2] Shared fixture `services/gmail/newsletters/tests/fixtures/detect-cases.json` (header-only cases for rules 1 to 4 plus not-a-candidate) and a pytest in `services/gmail/newsletters/tests/test_nl_detect.py` that runs it against `detect.py`
-- [ ] T013 [P] [US2] Tests first: `apps/client/src/gmail/firstPass/detect.test.ts` (the same fixture), `gmailRest.test.ts` (list paging, metadata parse, 401/403/429/503 mapping), `runFirstPass.test.ts` (claim refused → skipped; newest first; 8 in flight; budget; `Retry-After`; 60 s stop; senders saved as found with ≤ 5 newest previews; finish record; token never in storage or console), `useFirstPass.test.tsx`
-- [ ] T014 [US2] Implement `apps/client/src/gmail/firstPass/detect.ts`, `gmailRest.ts`, `runFirstPass.ts`, `useFirstPass.ts` per `contracts/client.md`
-- [ ] T015 [US2] Hand the access token from `saveConnection` to the pass: tests then code in `apps/client/src/auth/google.ts`, `apps/client/src/auth/useConnection.ts`, `apps/client/src/shell/AppContext.tsx`
-- [ ] T016 [US2] `NewsletterApi.firstPass()` and demo first pass (samples arrive over a few seconds) in `apps/client/src/data/sendersApi.ts`, `apps/client/src/data/demoApi.ts`, with tests
+- [x] T012 [P] [US2] Shared fixture `services/gmail/newsletters/tests/fixtures/detect-cases.json` (header-only cases for rules 1 to 4 plus not-a-candidate) and a pytest in `services/gmail/newsletters/tests/test_nl_detect.py` that runs it against `detect.py`
+- [x] T013 [P] [US2] Tests first: `apps/client/src/gmail/firstPass/detect.test.ts` (the same fixture), `gmailRest.test.ts` (list paging, metadata parse, 401/403/429/503 mapping), `runFirstPass.test.ts` (claim refused → skipped; newest first; 8 in flight; budget; `Retry-After`; 60 s stop; senders saved as found with ≤ 5 newest previews; finish record; token never in storage or console), `useFirstPass.test.tsx`
+- [x] T014 [US2] Implement `apps/client/src/gmail/firstPass/detect.ts`, `gmailRest.ts`, `runFirstPass.ts`, `useFirstPass.ts` per `contracts/client.md`
+- [x] T015 [US2] Hand the access token from `saveConnection` to the pass: tests then code in `apps/client/src/auth/google.ts`, `apps/client/src/auth/useConnection.ts`, `apps/client/src/shell/AppContext.tsx`
+- [x] T016 [US2] `NewsletterApi.firstPass()` and demo first pass (samples arrive over a few seconds) in `apps/client/src/data/sendersApi.ts`, `apps/client/src/data/demoApi.ts`, with tests
 
 ---
 
