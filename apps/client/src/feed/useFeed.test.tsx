@@ -314,6 +314,119 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
   });
 });
 
+describe('useFeed: pinned group follows the unread count (spec 076, #145)', () => {
+  const lateLetter = async (api: ReturnType<typeof demoFeedApi>, id = 'late-letter') =>
+    api.add({
+      ...((await api.entry('demo-letter-1')) as FeedEntry),
+      id,
+      sender_id: `sender-of-${id}`,
+      feed_time: '2026-12-01T08:00:00.000Z',
+      is_read: false,
+      read_at: null,
+    });
+
+  it('pins a late newsletter older than the top item at the next check, without a tap', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const before = ids(result.current.pinned);
+    await lateLetter(api);
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(ids(result.current.pinned)).toContain('late-letter'));
+    // Existing rows keep their order; the new one takes its newest-first place.
+    expect(ids(result.current.pinned).filter((id) => before.includes(id))).toEqual(before);
+    expect(result.current.newCount).toBe(0);
+  });
+
+  it('adds the late newsletter on a manual refresh too', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    await lateLetter(api);
+    await act(() => result.current.refresh());
+    expect(result.current.pinned).toHaveLength(PINNED_ON_FIRST_PAGE + 1);
+  });
+
+  it('pins a newer newsletter at once and leaves it out of the "N new" count', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    await lateLetter(api, 'new-letter');
+    api.add({
+      ...((await api.entry('demo-letter-1')) as FeedEntry),
+      id: 'newer-letter',
+      sender_id: 'sender-of-newer',
+      feed_time: '2026-12-10T19:10:00.000Z',
+      is_read: false,
+    });
+    await act(() => result.current.refresh());
+    expect(result.current.pinned[0]?.id).toBe('newer-letter');
+    expect(result.current.newCount).toBe(0);
+  });
+
+  it('moves a newsletter out of the dated list when it becomes pinned (never shown twice)', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    // demo-letter-5 is an older unread newsletter that sits in the dated list (spec 061).
+    const older = result.current.items.find((i) => i.model.kind === 'newsletter')!;
+    expect(ids(result.current.pinned)).not.toContain(older.id);
+    const pinnedNow = vi
+      .spyOn(api, 'pinned')
+      .mockResolvedValueOnce([
+        ...(await api.pinned(ALL)),
+        (await api.entry(older.id)) as FeedEntry,
+      ]);
+    await act(() => result.current.refresh());
+    pinnedNow.mockRestore();
+    expect(ids(result.current.pinned)).toContain(older.id);
+    expect(ids(result.current.items)).not.toContain(older.id);
+  });
+
+  it('leaves everything in place when nothing is new, and keeps read newsletters', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    act(() => result.current.setRead('demo-letter-2', true));
+    const pinned = ids(result.current.pinned);
+    const items = ids(result.current.items);
+    await act(() => result.current.refresh());
+    expect(ids(result.current.pinned)).toEqual(pinned);
+    expect(ids(result.current.items)).toEqual(items);
+  });
+
+  it('keeps the group and list when the pinned request fails during a check', async () => {
+    const api = demoFeedApi(NOW);
+    const pinned = vi.fn().mockImplementationOnce(api.pinned).mockRejectedValueOnce(new Error('x'));
+    const { result } = setup({ ...api, pinned });
+    await ready(result);
+    const group = ids(result.current.pinned);
+    const items = ids(result.current.items);
+    await lateLetter(api);
+    await act(() => result.current.refresh());
+    expect(ids(result.current.pinned)).toEqual(group);
+    expect(ids(result.current.items)).toEqual(items);
+  });
+
+  it('does not bring back a newsletter the reader hid', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    act(() => result.current.setHidden('demo-letter-2', true));
+    await act(() => result.current.refresh());
+    expect(ids(result.current.pinned)).not.toContain('demo-letter-2');
+  });
+
+  it('adds nothing to an outlet view', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api, { kind: 'source', id: 'demo-outlet-1' });
+    await ready(result);
+    await lateLetter(api);
+    await act(() => result.current.refresh());
+    expect(result.current.pinned).toEqual([]);
+  });
+});
+
 describe('useFeed: hiding items (spec 043, #54)', () => {
   it('hides an item at once, drops it from the counts, and undoes in place', async () => {
     const api = demoFeedApi(NOW);

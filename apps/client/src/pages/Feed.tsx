@@ -1,5 +1,5 @@
 import { Button, ChevronLeft, FeedItem } from '@news-reader/ui';
-import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
@@ -91,6 +91,18 @@ function FeedView() {
     if (newCount > 0 && !listHidden && (scroller.current as HTMLDivElement).scrollTop <= 0)
       void addNew();
   }, [newCount, listHidden, addNew]);
+
+  // A newsletter that joins the pinned group while the reader is scrolled down grows the page above
+  // them: keep what they are looking at where it is (spec 076; scroll anchoring alone does not).
+  const pinnedBefore = useRef(0);
+  const heightBefore = useRef(0);
+  useLayoutEffect(() => {
+    const el = scroller.current as HTMLDivElement;
+    if (feed.pinned.length > pinnedBefore.current && el.scrollTop > 0)
+      el.scrollTop += el.scrollHeight - heightBefore.current;
+    pinnedBefore.current = feed.pinned.length;
+    heightBefore.current = el.scrollHeight;
+  });
 
   // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
   const onTouchStart = (event: TouchEvent) => {

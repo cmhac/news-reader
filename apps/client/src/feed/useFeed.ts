@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
-import { insertSorted, newest } from './order';
+import { insertSorted, mergePinned, newest } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
 
 export const POLL_MS = 120_000;
@@ -145,18 +145,25 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setChecking(true);
     try {
       await flushQueue(api);
-      const top = newest(entriesRef.current[0], pinnedRef.current[0]);
-      if (top) {
+      // Bring the pinned group up to date first (spec 076): a newsletter that arrives late, with a
+      // time older than the top item, raises the unread count but never shows in "N new".
+      const pins = await api.pinned(filterRef.current);
+      const merged = mergePinned(pinnedRef.current, pins);
+      if (merged !== pinnedRef.current) {
+        const ids = new Set(merged.map((e) => e.id));
+        pinnedRef.current = merged;
+        setPinnedEntries(merged);
+        entriesRef.current = entriesRef.current.filter((e) => !ids.has(e.id));
+        setEntries(entriesRef.current);
+      }
+      const first = entriesRef.current[0];
+      if (first) {
+        const top = newest(first, pinnedRef.current[0]) as FeedEntry;
         setNewCount(await api.newSince(filterRef.current, top.feed_time, viewRef.current));
       } else {
-        const [page, pins] = await Promise.all([
-          api.page(filterRef.current, undefined, viewRef.current),
-          api.pinned(filterRef.current),
-        ]);
+        const page = await api.page(filterRef.current, undefined, viewRef.current);
         cursorRef.current = page.entries[page.entries.length - 1];
-        pinnedRef.current = pins;
-        setPinnedEntries(pins);
-        setEntries(dated(page.entries, pins));
+        setEntries(dated(page.entries));
         setHasMore(page.hasMore);
       }
       await loadCounts();
