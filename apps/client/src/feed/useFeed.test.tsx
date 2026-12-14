@@ -131,36 +131,8 @@ describe('useFeed', () => {
     await ready(result);
     expect(result.current.items).toHaveLength(0);
     await act(() => result.current.loadMore());
-    expect(await result.current.markAllRead()).toBe(0);
     empty = false;
     await waitFor(() => expect(result.current.items).toHaveLength(DATED_FIRST_PAGE));
-  });
-
-  it('marks everything shown read, then undoes exactly those', async () => {
-    const api = demoFeedApi(NOW);
-    const { result } = setup(api, ALL, 60_000, 40);
-    await ready(result);
-    let marked = 0;
-    await act(async () => {
-      marked = await result.current.markAllRead();
-    });
-    expect(marked).toBeGreaterThan(0);
-    // Only newsletters are marked (spec 064): the stories stay unread.
-    expect(result.current.shownUnread).toBe(0);
-    expect(result.current.unread).toBeGreaterThan(0);
-    expect(result.current.undo?.ids).toHaveLength(marked);
-    await act(() => result.current.undoMarkAll());
-    expect(result.current.undo).toBeNull();
-    expect(result.current.shownUnread).toBeGreaterThan(0);
-    await act(() => result.current.undoMarkAll());
-    await act(async () => {
-      await result.current.markAllRead();
-    });
-    await waitFor(() => expect(result.current.undo).toBeNull());
-    await act(async () => {
-      expect(await result.current.markAllRead()).toBe(0);
-    });
-    expect(result.current.undo).toBeNull();
   });
 
   it('shows the error state and tries again', async () => {
@@ -178,7 +150,7 @@ describe('useFeed', () => {
     await ready(result);
   });
 
-  it('reports failures of paging, polling, mark all read and undo without losing the list', async () => {
+  it('reports failures of paging and polling without losing the list', async () => {
     const api = demoFeedApi(NOW);
     const offline = new FeedError('fetch', true);
     let broken = false;
@@ -186,20 +158,13 @@ describe('useFeed', () => {
       ...api,
       page: (f, after) => (broken ? Promise.reject(offline) : api.page(f, after)),
       newSince: () => Promise.reject(offline),
-      markAllRead: (t, f) => (broken ? Promise.reject(offline) : api.markAllRead(t, f)),
-      markUnread: () => Promise.reject(offline),
     };
     const { result } = setup(wrapped, ALL, 30);
     await ready(result);
     await waitFor(() => expect(result.current.offline).toBe(true));
-    await act(async () => {
-      await result.current.markAllRead();
-    });
-    await act(() => result.current.undoMarkAll());
     broken = true;
     await act(() => result.current.loadMore());
     await act(() => result.current.showNew());
-    await expect(act(() => result.current.markAllRead())).rejects.toBe(offline);
     expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
     expect(result.current.status).toBe('ready');
   });
@@ -313,13 +278,11 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     expect(ids(result.current.items)).toContain('demo-letter-2');
   });
 
-  it('marks pinned newsletters read with Mark all read and keeps them in place', async () => {
+  it('keeps pinned newsletters in place once they are read', async () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
     await ready(result);
-    await act(async () => {
-      await result.current.markAllRead();
-    });
+    for (const item of result.current.pinned) act(() => result.current.setRead(item.id, true));
     expect(result.current.pinned).toHaveLength(3);
     expect(result.current.pinned.every((i) => i.model.read)).toBe(true);
   });

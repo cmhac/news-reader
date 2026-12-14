@@ -339,25 +339,6 @@ describe('supabaseFeedApi', () => {
     await expect(supabaseFeedApi(client).setRead('x', true)).rejects.toThrow('Not signed in');
   });
 
-  it('marks all read with the filter and undoes by id', async () => {
-    const { client, calls } = fakeClient([{ data: ['a', 'b'] }, { data: [] }, { data: 2 }]);
-    const api = supabaseFeedApi(client);
-    expect(await api.markAllRead('T', { kind: 'source', id: 's' })).toEqual(['a', 'b']);
-    expect(calls).toContainEqual([
-      'rpc',
-      'mark_all_read',
-      { p_up_to: 'T', p_source_id: 's', p_sender_id: null },
-    ]);
-    await api.markAllRead('T', { kind: 'sender', id: 'n' });
-    expect(calls).toContainEqual([
-      'rpc',
-      'mark_all_read',
-      { p_up_to: 'T', p_source_id: null, p_sender_id: 'n' },
-    ]);
-    await api.markUnread(['a']);
-    expect(calls).toContainEqual(['rpc', 'mark_items_unread', { p_item_ids: ['a'] }]);
-  });
-
   it('reads one entry and a newsletter body, or null when gone', async () => {
     const { client } = fakeClient([
       { data: [entry('e')] },
@@ -398,7 +379,7 @@ describe('supabaseFeedApi', () => {
     const a = await api.entry('x').catch((e: unknown) => e);
     expect(a).toBeInstanceOf(FeedError);
     expect((a as FeedError).offline).toBe(true);
-    const b = await api.markUnread(['x']).catch((e: unknown) => e);
+    const b = await api.unreadCounts().catch((e: unknown) => e);
     expect((b as FeedError).message).toBe('boom');
   });
 });

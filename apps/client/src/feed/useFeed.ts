@@ -9,10 +9,6 @@ import { enqueue, enqueueHide, flushQueue } from './readQueue';
 export const POLL_MS = 120_000;
 export const UNDO_MS = 6_000;
 
-export interface PendingUndo {
-  ids: string[];
-}
-
 export interface PendingHide {
   id: string;
 }
@@ -29,11 +25,10 @@ export interface Feed {
   offline: boolean;
   updatedAt: Date | null;
   counts: SourceCount[];
-  /** Unread entries in the current view (all sources or the chosen one), stories included. Never shown; Mark all read uses `shownUnread` now (spec 064). */
+  /** Unread entries in the current view (all sources or the chosen one), stories included.  Never shown. */
   unread: number;
   /** The unread count the view may show (spec 059): newsletters only, null in an outlet's view. */
   shownUnread: number | null;
-  undo: PendingUndo | null;
   /** The item just hidden, while its Undo is offered. */
   hiddenUndo: PendingHide | null;
   /** A new-item check is running (timer, focus or the reader's refresh). */
@@ -45,8 +40,6 @@ export interface Feed {
   refresh: () => Promise<void>;
   retry: () => void;
   setRead: (id: string, read: boolean) => void;
-  markAllRead: () => Promise<number>;
-  undoMarkAll: () => Promise<void>;
   /** Hides an item from the feed, or shows it again (spec 043). */
   setHidden: (id: string, hidden: boolean) => void;
   undoHide: () => Promise<void>;
@@ -82,7 +75,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const [offline, setOffline] = useState(offlineNow);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [counts, setCounts] = useState<SourceCount[]>([]);
-  const [undo, setUndo] = useState<PendingUndo | null>(null);
   const [hiddenUndo, setHiddenUndo] = useState<PendingHide | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [checking, setChecking] = useState(false);
@@ -195,12 +187,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   }, [status, check, pollMs]);
 
   // Undo lasts a few seconds.
-  useEffect(() => {
-    if (!undo) return;
-    const timer = window.setTimeout(() => setUndo(null), undoMs);
-    return () => window.clearTimeout(timer);
-  }, [undo, undoMs]);
-
   useEffect(() => {
     if (!hiddenUndo) return;
     const timer = window.setTimeout(() => setHiddenUndo(null), undoMs);
@@ -351,33 +337,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     [loadCounts, failed],
   );
 
-  const markAllRead = useCallback(async () => {
-    const top = newest(entriesRef.current[0], pinnedRef.current[0]);
-    if (!top) return 0;
-    try {
-      const ids = await api.markAllRead(top.feed_time, filterRef.current);
-      applyRead(new Set(ids), true);
-      setUndo(ids.length > 0 ? { ids } : null);
-      await loadCounts();
-      return ids.length;
-    } catch (error) {
-      failed(error);
-      throw error;
-    }
-  }, [api, applyRead, loadCounts, failed]);
-
-  const undoMarkAll = useCallback(async () => {
-    if (!undo) return;
-    setUndo(null);
-    try {
-      await api.markUnread(undo.ids);
-      applyRead(new Set(undo.ids), false);
-      await loadCounts();
-    } catch (error) {
-      failed(error);
-    }
-  }, [api, undo, applyRead, loadCounts, failed]);
-
   // The card at the very top of the feed is the lead (spec 044): the first pinned newsletter
   // when the pinned group shows, otherwise the first dated item (spec 043).
   const leadPinned = pinnedEntries.length > 0;
@@ -412,7 +371,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     counts,
     unread,
     shownUnread,
-    undo,
     hiddenUndo,
     find: (id) => entries.find((e) => e.id === id) ?? pinnedEntries.find((e) => e.id === id),
     loadMore,
@@ -421,8 +379,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     checking,
     retry: () => setAttempt((n) => n + 1),
     setRead,
-    markAllRead,
-    undoMarkAll,
     setHidden,
     undoHide,
     dropSender,

@@ -208,15 +208,12 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],
   // Spec 069: Settings › Gmail no longer has a sync block; the clip shows the plain Gmail section.
   '/settings?rec=gmail-sync': [{ wait: 800 }, { scroll: 400 }, { wait: 1200 }],
-  // Spec 059: the header and the Sources panel count newsletters only; Mark all read names no number.
+  // Spec 059: the header and the Sources panel count newsletters only.
   '/feed?rec=newsletter-counts': [
     { wait: 1000 },
     { click: 'Sources ▾' },
     { wait: 1500 },
     { key: 'Escape' },
-    { click: 'Mark all read' },
-    { wait: 1500 },
-    { click: 'Cancel' },
     { wait: 800 },
   ],
   // Saving the display mode fails: the mode still applies, with the notice.

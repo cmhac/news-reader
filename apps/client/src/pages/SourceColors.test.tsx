@@ -36,7 +36,10 @@ describe('Sources rows', () => {
 
   it('colours newsletter counts, leaves zero counts plain and gives outlets none (spec 059)', async () => {
     const feed = demoFeedApi(NOW);
-    await feed.markAllRead(NOW.toISOString(), { kind: 'sender', id: 'demo-sender-1' });
+    const own = { kind: 'sender', id: 'demo-sender-1' } as const;
+    for (const e of [...(await feed.pinned(own)), ...(await feed.page(own)).entries]) {
+      await feed.setRead(e.id, true);
+    }
     renderAt({ path: '/sources', routes, feed });
     const chicago = await screen.findByRole('button', { name: /^Chicago Tribune/ });
     expect(within(chicago).queryByText(/unread/)).toBeNull();

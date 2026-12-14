@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CI_EXAMPLES } from './ci-selftest.js';
+import { scrubGitEnv } from './clean-git-env.js';
 import { main as coverageMain } from './coverage-floor.js';
 import { main as contractsMain, type ContractsDeps } from './contracts.js';
 import { main as migrationTestsMain } from './migration-tests.js';
@@ -400,6 +401,9 @@ export async function runExamples(
   examples: Example[],
   tmpRoot: string,
 ): Promise<{ name: string; gate: string; rejected: boolean; message: string }[]> {
+  // The examples build throwaway repos (this runner also runs ci-selftest's); never let hook
+  // variables from a linked worktree point their git commands at the real repository.
+  scrubGitEnv();
   const out = [];
   for (const ex of examples) {
     const tmp = mkdtempSync(join(tmpRoot, 'ex-'));
