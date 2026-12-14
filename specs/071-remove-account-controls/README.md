@@ -13,6 +13,7 @@ Each outlet on Sources could be expanded to show the Bluesky accounts the app re
 - The arrow that opens the accounts dropdown on each outlet is gone, along with the account cards and the "Remove" confirmation.
 - The "Paused" and "Needs a look" notes on outlet rows are gone. "Not in your feed" stays.
 - Choosing an outlet for your feed, opening its feed and requesting a new outlet work as before.
+- The code that only served the dropdown is deleted, not hidden.
 - Nothing in the data changes: accounts that were paused stay paused, and the app keeps reading from its accounts.
 
 ## Where it fits
@@ -21,10 +22,11 @@ This trims the Sources screen built in `024-sources-settings` and extended in `0
 
 ## Status
 
-Draft, waiting for approval.
+Approved, in progress.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Sources screen](../024-sources-settings/)
 - [GitHub issue 127](https://github.com/cmhac/news-reader/issues/127)
