@@ -226,4 +226,12 @@ describe('demo featured pictures (spec 044)', () => {
     const platformer = await feed.page({ kind: 'sender', id: DEMO_SENDERS[0].id });
     expect(platformer.entries.every((e) => e.featured_images === null)).toBe(true);
   });
+
+  it('reports the sample reader’s finished first Gmail pass (spec 062)', async () => {
+    const now = new Date(2026, 11, 14, 15, 0);
+    const record = await demoNewsletterApi(now).firstPass();
+    expect(record).toMatchObject({ first_pass_checked: 280 });
+    expect(record?.first_pass_finished_at).not.toBeNull();
+    expect(Date.parse(record?.first_pass_back_to ?? '')).toBeLessThan(now.getTime());
+  });
 });

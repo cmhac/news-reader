@@ -15,13 +15,17 @@ test('a server refusal of a catalogue change is shown and nothing changes', asyn
   await expect(miami.getByText('Active')).toBeVisible();
 });
 
-test('a hidden outlet stays out of the whole feed', async ({ page }) => {
+test('an outlet the reader does not follow stays out of the feed until they tick it', async ({
+  page,
+}) => {
   await stubSupabase(page, { session: true, hidden: ['demo-outlet-1'] });
   await page.goto('/sources');
-  await expect(page.getByText('Hidden from your feed')).toBeVisible();
-  await expect(
-    page.getByRole('switch', { name: 'Show Chicago Tribune in your feed' }),
-  ).toHaveAttribute('aria-checked', 'false');
-  await page.getByRole('switch', { name: 'Show Chicago Tribune in your feed' }).click();
-  await expect(page.getByText('Chicago Tribune is back in your feed.')).toBeVisible();
+  const tribune = page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' });
+  await expect(tribune).not.toBeChecked();
+  await expect(page.getByText('Not in your feed')).toBeVisible();
+  await expect(page.getByText('4 of 5 in your feed')).toBeVisible();
+  await tribune.click();
+  await expect(page.getByText('Chicago Tribune is in your feed.')).toBeVisible();
+  await expect(tribune).toBeChecked();
+  await expect(page.getByText('5 of 5 in your feed')).toBeVisible();
 });

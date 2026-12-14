@@ -54,9 +54,23 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Check handle', in: '@tampabaytimes.bsky.social' },
     { wait: 1200 },
   ],
-  // A reader who is not an administrator hides an outlet.
+  // A reader takes an outlet out of their feed with its checkbox (spec 062).
   '/sources?demo=reader&rec=hidden': [
-    { click: 'Show Chicago Tribune in your feed', role: 'switch' },
+    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+    { wait: 800 },
+  ],
+  // A new reader goes through setup (spec 062): the tour, choosing outlets, connecting
+  // Gmail and the sample first pass filling the senders to review, then Finish.
+  '/setup?demo=onboarding&rec=new-reader': [
+    { click: 'Get started' },
+    { click: 'The Washington Post in your feed', role: 'checkbox' },
+    { click: 'Miami Herald in your feed', role: 'checkbox' },
+    { click: 'Continue with 2 outlets' },
+    { click: 'Connect Gmail' },
+    { wait: 3000 },
+    { scroll: 300 },
+    { wait: 3000 },
+    { click: 'Finish' },
     { wait: 800 },
   ],
   // A reader opens Request an outlet from the end of the list and sends one; Your

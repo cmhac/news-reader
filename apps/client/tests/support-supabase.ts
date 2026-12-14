@@ -46,12 +46,14 @@ export interface Stub {
   admin?: boolean;
   /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
   catalogueError?: { code: string; message: string };
-  /** Outlets this reader hid (spec 024). */
+  /** Outlets this reader did not choose for their feed (spec 062; spec 024 called it hiding). */
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
   /** The reader's saved theme (spec 024). */
   theme?: string | null;
+  /** Where the reader is in setup (spec 062); finished unless a test says otherwise. */
+  onboarding?: { state: string; step: number | null };
   /** The administrator's accounts; defaults to the sample accounts. */
   accounts?: Account[];
   /** The reader's own outlet requests and other readers' waiting ones; default the samples. */
@@ -602,23 +604,39 @@ function catalogueRoute(
       return json(200, null);
     };
   }
-  if (path === '/rest/v1/reader_hidden_sources') {
+  if (path === '/rest/v1/reader_sources') {
     return (json, empty) => {
       const hidden = (state.hidden ??= []);
       if (method === 'DELETE') {
-        const id = eq(url, 'source_id');
-        state.hidden = hidden.filter((h) => h !== id);
+        hidden.push(eq(url, 'source_id') as string);
         return empty();
       }
-      hidden.push((body() as { source_id: string }).source_id);
+      const id = (body() as { source_id: string }).source_id;
+      state.hidden = hidden.filter((h) => h !== id);
       return json(201, []);
     };
   }
   if (path === '/rest/v1/reader_settings') {
     return (json) => {
-      if (method === 'GET') return json(200, state.theme ? [{ theme: state.theme }] : []);
+      if (method === 'GET') {
+        const setup = state.onboarding ?? { state: 'finished', step: null };
+        return json(200, [
+          {
+            theme: state.theme ?? null,
+            onboarding_state: setup.state,
+            onboarding_step: setup.step,
+          },
+        ]);
+      }
       state.theme = (body() as { theme: string }).theme;
       return json(201, []);
+    };
+  }
+  if (path === '/rest/v1/rpc/set_onboarding') {
+    return (json) => {
+      const { p_state, p_step } = body() as { p_state: string; p_step: number | null };
+      state.onboarding = { state: p_state, step: p_step };
+      return json(200, null);
     };
   }
   return null;

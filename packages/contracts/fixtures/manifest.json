@@ -185,6 +185,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/gmail-account--negative-first-pass.json",
+    "schema": "gmail-account",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/gmail-sync-change--missing-message-id.json",
     "schema": "gmail-sync-change",
     "expect": "invalid"
@@ -445,6 +450,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/onboarding-state--unknown.json",
+    "schema": "onboarding-state",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/newsletter-share--missing-item.json",
     "schema": "newsletter-share",
     "expect": "invalid"
@@ -565,18 +575,18 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/reader-hidden-source--bad-owner.json",
-    "schema": "reader-hidden-source",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/reader-hidden-source--missing-source.json",
-    "schema": "reader-hidden-source",
-    "expect": "invalid"
-  },
-  {
     "file": "invalid/reader-item-state--bad-time.json",
     "schema": "reader-item-state",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-settings--bad-onboarding-state.json",
+    "schema": "reader-settings",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-settings--bad-onboarding-step.json",
+    "schema": "reader-settings",
     "expect": "invalid"
   },
   {
@@ -855,6 +865,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/gmail-account--first-pass.json",
+    "schema": "gmail-account",
+    "expect": "valid"
+  },
+  {
     "file": "valid/gmail-account--full.json",
     "schema": "gmail-account",
     "expect": "valid"
@@ -995,6 +1010,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/onboarding-state.json",
+    "schema": "onboarding-state",
+    "expect": "valid"
+  },
+  {
     "file": "valid/newsletter-share.json",
     "schema": "newsletter-share",
     "expect": "valid"
@@ -1070,16 +1090,6 @@
     "expect": "valid"
   },
   {
-    "file": "valid/reader-hidden-source--with-time.json",
-    "schema": "reader-hidden-source",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/reader-hidden-source.json",
-    "schema": "reader-hidden-source",
-    "expect": "valid"
-  },
-  {
     "file": "valid/reader-item-state--with-time.json",
     "schema": "reader-item-state",
     "expect": "valid"
@@ -1087,6 +1097,11 @@
   {
     "file": "valid/reader-item-state.json",
     "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-settings--onboarding.json",
+    "schema": "reader-settings",
     "expect": "valid"
   },
   {

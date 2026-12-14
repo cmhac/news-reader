@@ -14,6 +14,10 @@ export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "igno
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
 export type SenderDetectedAs = ("substack" | "beehiiv" | "address" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
+/**
+ * Where a reader is in the setup steps (spec 062). No value means not started.
+ */
+export type OnboardingState = ("not_started" | "in_progress" | "finished" | "skipped")
 export type Service = ("news" | "gmail" | "bluesky" | "admin")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
@@ -50,6 +54,7 @@ item?: Item
 "newsletter-preview"?: NewsletterPreview
 "newsletter-sender"?: NewsletterSender
 "newsletter-share"?: NewsletterShare
+"onboarding-state"?: OnboardingState
 "outlet-request"?: OutletRequest
 "pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
@@ -59,7 +64,6 @@ platform?: Platform
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
 "reader-hidden-item"?: ReaderHiddenItem
-"reader-hidden-source"?: ReaderHiddenSource
 "reader-item-state"?: ReaderItemState
 "reader-settings"?: ReaderSettings
 "reader-source"?: ReaderSource
@@ -306,6 +310,26 @@ sync_enabled_at?: (string | null)
  * Gmail id of the reader's "News reader" label (spec 040), kept by the Gmail worker.
  */
 label_id?: (string | null)
+/**
+ * When the in-app first pass started (spec 062); once per connection.
+ */
+first_pass_started_at?: (string | null)
+/**
+ * When the in-app first pass ended.
+ */
+first_pass_finished_at?: (string | null)
+/**
+ * Emails the first pass checked.
+ */
+first_pass_checked?: (number | null)
+/**
+ * Senders the first pass found.
+ */
+first_pass_senders?: (number | null)
+/**
+ * Received time of the oldest email the first pass checked.
+ */
+first_pass_back_to?: (string | null)
 }
 /**
  * One stored newsletter's Gmail change still to make (spec 040): the app label and/or a read state. One row per reader and item; only the latest wish is kept.
@@ -557,14 +581,6 @@ owner_id: string
 item_id: string
 created_at?: string
 }
-/**
- * An outlet a reader has hidden from their own feed. No row means shown.
- */
-export interface ReaderHiddenSource {
-owner_id: string
-source_id: string
-created_at?: string
-}
 export interface ReaderItemState {
 owner_id: string
 item_id: string
@@ -573,8 +589,20 @@ read_at?: string
 export interface ReaderSettings {
 owner_id: string
 theme: Theme
+/**
+ * Spec 062; null means not started.
+ */
+onboarding_state?: (OnboardingState | null)
+/**
+ * 1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress.
+ */
+onboarding_step?: (number | null)
+onboarding_updated_at?: (string | null)
 updated_at?: string
 }
+/**
+ * An outlet the reader chose for their feed (spec 062). No row means the outlet is left out of the feed.
+ */
 export interface ReaderSource {
 owner_id: string
 source_id: string

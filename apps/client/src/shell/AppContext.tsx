@@ -1,7 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useConnection, type ConnectionState } from '../auth/useConnection';
-import type { Backend, Services } from '../data/backend';
+import type { Backend, DemoVariant, Services } from '../data/backend';
+import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
 import { useDisplayMode, type DisplayState } from '../settings/useDisplayMode';
 
 export type ReadyState = Services & {
@@ -81,23 +90,71 @@ function SupabaseApp({
 
 const DEMO_NOTE = 'This is the sample app; nothing was sent.';
 
-/** The sample reader for development builds with no backend: signed in, Gmail connected. */
-export function useDemoReader(): ConnectionState {
+const DEMO_CONNECTION = {
+  email: 'reader@example.com',
+  connectedAt: '2026-12-08T15:00:00Z',
+  needsReconnectSince: null,
+  syncEnabled: false,
+};
+
+/** How long each step of the sample first pass takes, and how many steps (spec 062). */
+export const DEMO_PASS_TICK_MS = 1000;
+export const DEMO_PASS_TICKS = 6;
+
+/** The sample first pass at tick `n` of DEMO_PASS_TICKS: about 50 emails a second, newest first. */
+export function demoPassAt(n: number, now: Date = new Date()): FirstPassProgress {
+  return {
+    status: n >= DEMO_PASS_TICKS ? 'done' : 'running',
+    checked: n * 48,
+    senders: Math.min(n * 3, 15),
+    backTo: n === 0 ? null : new Date(now.getTime() - n * 3 * 86_400_000).toISOString(),
+  };
+}
+
+/**
+ * The sample reader for development builds with no backend: signed in, Gmail connected. In the
+ * `onboarding` variant (spec 062) Gmail starts unconnected, and Connect Gmail connects it at once
+ * and plays a few seconds of a sample first pass.
+ */
+export function useDemoReader(variant: DemoVariant = 'admin'): ConnectionState {
+  const fresh = variant === 'onboarding';
   const [message, setMessage] = useState<string | null>(null);
+  const [connection, setConnection] = useState<ConnectionState['connection']>(
+    fresh ? null : DEMO_CONNECTION,
+  );
+  const [firstPass, setFirstPass] = useState<FirstPassProgress | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
   const note = () => setMessage(DEMO_NOTE);
+  const connect = () => {
+    if (!fresh || connection) {
+      note();
+      return;
+    }
+    setConnection(DEMO_CONNECTION);
+    setMessage(`Gmail connected: ${DEMO_CONNECTION.email}.`);
+    let tick = 0;
+    setFirstPass(demoPassAt(0));
+    timer.current = setInterval(() => {
+      tick += 1;
+      setFirstPass(demoPassAt(tick));
+      if (tick >= DEMO_PASS_TICKS && timer.current) clearInterval(timer.current);
+    }, DEMO_PASS_TICK_MS);
+  };
   return {
     loading: false,
     signedInAs: 'reader@example.com',
-    connection: {
-      email: 'reader@example.com',
-      connectedAt: '2026-12-08T15:00:00Z',
-      needsReconnectSince: null,
-      syncEnabled: false,
-    },
+    connection,
     message,
     linkSent: false,
+    firstPass,
     signInWithGoogle: async () => note(),
-    connect: note,
+    connect,
     turnOnSync: note,
     syncOutcome: null,
     disconnect: note,
@@ -113,8 +170,16 @@ export function useDemoReader(): ConnectionState {
   };
 }
 
-function DemoApp({ services, children }: { services: Services; children: ReactNode }) {
-  const reader = useDemoReader();
+function DemoApp({
+  services,
+  variant,
+  children,
+}: {
+  services: Services;
+  variant?: DemoVariant;
+  children: ReactNode;
+}) {
+  const reader = useDemoReader(variant);
   return (
     <Ready services={services} reader={reader} demo>
       {children}
@@ -147,6 +212,12 @@ export function AppProvider({ backend, children }: { backend: Backend; children:
       </SupabaseApp>
     );
   }
-  if (services) return <DemoApp services={services}>{children}</DemoApp>;
+  if (services) {
+    return (
+      <DemoApp services={services} variant={'variant' in backend ? backend.variant : undefined}>
+        {children}
+      </DemoApp>
+    );
+  }
   return <AppContext.Provider value={errorState}>{children}</AppContext.Provider>;
 }

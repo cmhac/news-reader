@@ -28,12 +28,32 @@ export function FeedEmpty({ since, onCheck }: { since: Date; onCheck: () => void
   );
 }
 
-export function AllHidden({ onSources }: { onSources: () => void }) {
+/** No outlet chosen and nothing came in (spec 062 FR-005). */
+export function NothingChosen({
+  hasNewsletters,
+  onSources,
+  onSetup,
+}: {
+  hasNewsletters: boolean;
+  onSources: () => void;
+  onSetup: () => void;
+}) {
   return (
     <EmptyState
-      title="All your outlets are hidden."
-      body="Show some on Sources to bring their news back into your feed."
-      actions={<Button onClick={onSources}>Sources</Button>}
+      title="Your feed is empty"
+      body={
+        hasNewsletters
+          ? 'You haven’t chosen any news outlets yet.'
+          : 'You haven’t chosen any news outlets or approved any newsletters yet.'
+      }
+      actions={
+        <>
+          <Button variant="primary" onClick={onSources}>
+            Choose outlets in Sources
+          </Button>
+          <Button onClick={onSetup}>Run setup again</Button>
+        </>
+      }
     />
   );
 }

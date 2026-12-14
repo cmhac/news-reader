@@ -325,5 +325,16 @@ export function demoNewsletterApi(
       if (row?.status !== 'pending') return [];
       return (previews[senderId] ?? []).map((p) => ({ ...p }));
     },
+    async firstPass() {
+      // The sample reader connected Gmail long ago: its pass checked the newest emails.
+      const at = new Date(now.getTime() - 9 * 86_400_000).toISOString();
+      return {
+        first_pass_started_at: at,
+        first_pass_finished_at: at,
+        first_pass_checked: 280,
+        first_pass_senders: rows.length,
+        first_pass_back_to: new Date(now.getTime() - 18 * 86_400_000).toISOString(),
+      };
+    },
   };
 }

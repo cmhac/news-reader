@@ -1,7 +1,7 @@
 begin;
 select plan(55);
 -- Spec 024: administrators manage outlets' Bluesky accounts through admin-only functions; each
--- reader can hide outlets from their own feed. The local seed holds fake rows; start empty.
+-- reader can hide outlets from their own feed (spec 062: by not choosing them in reader_sources). The local seed holds fake rows; start empty.
 delete from public.items;
 delete from public.sources;
 delete from auth.users;
@@ -25,7 +25,7 @@ insert into public.item_posts (item_id, account_id, author_did, uri, posted_at, 
 
 -- tables
 select has_table('public', 'admins', 'admins exists');
-select has_table('public', 'reader_hidden_sources', 'reader_hidden_sources exists');
+select has_table('public', 'reader_sources', 'reader_sources (chosen outlets) exists');
 select has_table('public', 'outlet_requests', 'outlet_requests exists');
 select hasnt_function('public', 'admin_add_account', 'there is no in-app way to add an account');
 
@@ -64,22 +64,23 @@ select throws_ok($$select public.request_outlet('Five', 'five.test', repeat('n',
 select lives_ok($$select public.request_outlet('Site ' || g, 'site' || g || '.test') from generate_series(1, 9) g$$, 'a reader can have ten waiting');
 select throws_ok($$select public.request_outlet('Eleven', 'eleven.test')$$, '54000', null, 'an eleventh waiting request is refused');
 
--- hiding an outlet
-select lives_ok($$insert into public.reader_hidden_sources (owner_id, source_id) values ('00000000-0000-4000-8000-0000000000b2', '10000000-0000-4000-8000-000000000002')$$,
-  'a reader hides an outlet');
-select throws_ok($$insert into public.reader_hidden_sources (owner_id, source_id) values ('00000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-000000000001')$$,
-  '42501', null, 'a reader cannot hide an outlet for someone else');
-select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), true, 'the hidden outlet''s entry is marked hidden');
-select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), false, 'other entries are not hidden');
-select is((select hidden from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000002'), true, 'counts say the outlet is hidden');
+-- choosing outlets (spec 062): an outlet the reader did not choose is hidden
+select lives_ok($$insert into public.reader_sources (owner_id, source_id) values ('00000000-0000-4000-8000-0000000000b2', '10000000-0000-4000-8000-000000000001')$$,
+  'a reader chooses an outlet');
+select throws_ok($$insert into public.reader_sources (owner_id, source_id) values ('00000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-000000000001')$$,
+  '42501', null, 'a reader cannot choose an outlet for someone else');
+select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), true, 'the entry of an outlet not chosen is marked hidden');
+select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000001'), false, 'the chosen outlet''s entries are not hidden');
+select is((select hidden from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000002'), true, 'counts say the outlet is not in the feed');
 select is((select unread::int from public.feed_unread_counts() where source_id = '10000000-0000-4000-8000-000000000002'), 1, 'a hidden outlet still counts its items');
 select is((select count(*)::int from public.mark_all_read(now(), null, null)), 0, 'mark all read on the whole feed marks no stories (spec 064)');
 select is((select count(*)::int from public.mark_all_read(now(), '10000000-0000-4000-8000-000000000002', null)), 0, 'mark all read for an outlet marks nothing, hidden or not');
 
 -- the administrator
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
+insert into public.reader_sources (owner_id, source_id) values ('00000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-000000000002');
 select is(public.is_admin(), true, 'the administrator is recognised');
-select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), false, 'hiding is per reader');
+select is((select hidden from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), false, 'choices are per reader');
 select is((select count(*)::int from public.admin_accounts()), 2, 'the administrator lists every account');
 select results_eq($$select handle, source_name, consecutive_failures, item_count::int from public.admin_accounts() where id = '20000000-0000-4000-8000-000000000001'$$,
   $$values ('one.test'::text, 'Outlet One'::text, 4, 1)$$, 'accounts carry their outlet, health and the outlet''s item count');

@@ -29,8 +29,8 @@ export interface Account {
   itemCount: number;
 }
 
-/** Reading the shared catalogue, the administrator's account tools, the reader's hidden
- * outlets and outlet requests. Nobody adds outlets or accounts in the app (CLI only). */
+/** Reading the shared catalogue, the administrator's account tools, the outlets the reader
+ * chose for their feed (spec 062) and outlet requests. Nobody adds outlets or accounts in the app (CLI only). */
 export interface CatalogueApi {
   isAdmin(): Promise<boolean>;
   outlets(): Promise<Outlet[]>;
@@ -38,7 +38,8 @@ export interface CatalogueApi {
   setActive(id: string, active: boolean): Promise<void>;
   remove(id: string): Promise<void>;
   updateHandle(id: string, handle: string, evidence: Evidence): Promise<void>;
-  setHidden(sourceId: string, hidden: boolean): Promise<void>;
+  /** Puts an outlet in the reader's feed or takes it out (spec 062). */
+  setChosen(sourceId: string, chosen: boolean): Promise<void>;
   /** Stores a waiting request for the signed-in reader; returns its id. */
   requestOutlet(name: string, website: string, note: string): Promise<string>;
   myRequests(): Promise<MyRequest[]>;
@@ -226,20 +227,20 @@ export function supabaseCatalogueApi(client: SupabaseClient): CatalogueApi {
           }),
         );
       }),
-    setHidden: (sourceId, hidden) =>
+    setChosen: (sourceId, chosen) =>
       run(async () => {
-        if (hidden) {
+        if (chosen) {
           const me = await owner();
           check(
             await client
-              .from('reader_hidden_sources')
+              .from('reader_sources')
               .upsert(
                 { owner_id: me, source_id: sourceId },
                 { onConflict: 'owner_id,source_id', ignoreDuplicates: true },
               ),
           );
         } else {
-          check(await client.from('reader_hidden_sources').delete().eq('source_id', sourceId));
+          check(await client.from('reader_sources').delete().eq('source_id', sourceId));
         }
       }),
     requestOutlet: async (name, website, note) =>

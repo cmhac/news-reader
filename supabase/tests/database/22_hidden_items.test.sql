@@ -19,6 +19,9 @@ insert into public.items (id, platform, external_id, url, title, source_id, publ
   ('30000000-0000-4000-8000-000000000002', 'news', 'n2', 'https://one.test/2', 'Hidden', '10000000-0000-4000-8000-000000000001', now() - interval '2 hours');
 insert into public.items (id, platform, external_id, url, title, owner_id, sender_id, published_at) values
   ('30000000-0000-4000-8000-000000000003', 'newsletter', 'm1', 'https://l.test/1', 'Issue', '00000000-0000-4000-8000-0000000000a1', '50000000-0000-4000-8000-000000000001', now() - interval '3 hours');
+-- Spec 062: the reader chose the outlet, so its news is in their feed.
+insert into public.reader_sources (owner_id, source_id) values
+  ('00000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-000000000001');
 
 -- the table
 select has_table('public', 'reader_hidden_items', 'reader_hidden_items exists');

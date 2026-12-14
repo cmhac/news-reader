@@ -270,23 +270,24 @@ describe('supabaseCatalogueApi', () => {
     ]);
   });
 
-  it('hides and shows an outlet for the reader', async () => {
+  it('chooses and unchooses an outlet for the reader (spec 062)', async () => {
     const { client, calls } = fakeClient([{}, {}]);
     const api = supabaseCatalogueApi(client);
-    await api.setHidden('s1', true);
+    await api.setChosen('s1', true);
     expect(calls).toContainEqual([
       'upsert',
       { owner_id: 'me', source_id: 's1' },
       { onConflict: 'owner_id,source_id', ignoreDuplicates: true },
     ]);
-    await api.setHidden('s1', false);
+    expect(calls).toContainEqual(['from', 'reader_sources']);
+    await api.setChosen('s1', false);
     expect(calls).toContainEqual(['delete']);
     expect(calls).toContainEqual(['eq', 'source_id', 's1']);
   });
 
-  it('refuses to hide without a session', async () => {
+  it('refuses to choose without a session', async () => {
     const { client } = fakeClient([], null);
-    await expect(supabaseCatalogueApi(client).setHidden('s1', true)).rejects.toThrow('signed out');
+    await expect(supabaseCatalogueApi(client).setChosen('s1', true)).rejects.toThrow('signed out');
   });
 
   it('turns refusals and thrown errors into CatalogueErrors', async () => {

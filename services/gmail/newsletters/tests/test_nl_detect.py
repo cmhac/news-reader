@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 from gmail_fakes import make_raw
 from news_reader_gmail_newsletters.detect import detect, html_to_text
-from news_reader_gmail_newsletters.message import parse_message
+from news_reader_gmail_newsletters.message import MessageParseError, parse_message
 
 
 def check(**kwargs: Any) -> tuple[bool, str, int]:
@@ -115,3 +117,29 @@ def test_only_the_from_address_counts_for_the_address_rule() -> None:
     assert check(sender="Shop <news@example.org>", subject="Hi", text="Total $5")[0] is False
     headers = {"Return-Path": "<newsletter-bounces@example.org>"}
     assert check(sender="W <w@example.org>", headers=headers, text="hi") == (True, "keyword", 4)
+
+
+# Spec 062: the app's first Gmail pass reads only headers and runs rules 1 to 4 in TypeScript
+# (apps/client/src/gmail/firstPass/detect.ts). Both run this fixture so the two never drift.
+_SHARED = Path(__file__).parent / "fixtures" / "detect-cases.json"
+
+
+@pytest.mark.parametrize("case", json.loads(_SHARED.read_text()), ids=lambda case: case["name"])
+def test_shared_header_cases(case: dict[str, Any]) -> None:
+    expected = case["expect"]
+    if expected.get("unreadable"):
+        with pytest.raises(MessageParseError):
+            parse_message(case["message"])
+        return
+    message = parse_message(case["message"])
+    found = detect(message)
+    assert {
+        "from_address": message.from_address,
+        "from_name": message.from_name,
+        "subject": message.subject,
+        "snippet": message.snippet,
+        "received_at": message.received_at.isoformat().replace("+00:00", "Z"),
+        "is_candidate": found.is_candidate,
+        "detected_as": found.detected_as if found.is_candidate else None,
+        "rule": found.rule,
+    } == expected

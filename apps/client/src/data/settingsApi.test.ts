@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { describe, expect, it } from 'vitest';
-import { isTheme, supabaseSettingsApi } from './settingsApi';
+import { describe, expect, it, vi } from 'vitest';
+import { isTheme, readOnboarding, supabaseSettingsApi } from './settingsApi';
 
 function fakeClient(
   results: { data?: unknown; error?: { message: string } | null }[],
@@ -95,5 +95,41 @@ describe('supabaseSettingsApi', () => {
     });
     const { client: out } = fakeClient([], null);
     expect(await supabaseSettingsApi(out).account()).toBeNull();
+  });
+});
+
+describe('onboarding (spec 062)', () => {
+  it('reads no row or an unknown value as not started', () => {
+    expect(readOnboarding(undefined)).toEqual({ state: 'not_started', step: null });
+    expect(readOnboarding({ onboarding_state: 'x', onboarding_step: 9 })).toEqual({
+      state: 'not_started',
+      step: null,
+    });
+    expect(readOnboarding({ onboarding_state: 'in_progress', onboarding_step: 3 })).toEqual({
+      state: 'in_progress',
+      step: 3,
+    });
+  });
+
+  it('reads the row and saves through set_onboarding', async () => {
+    const { client, calls } = fakeClient(
+      [
+        { data: [{ onboarding_state: 'finished', onboarding_step: null }] },
+        { error: { message: 'down' } },
+      ],
+      GOOGLE,
+    );
+    const rpc = vi.fn(async () => ({ error: null }));
+    (client as unknown as { rpc: typeof rpc }).rpc = rpc;
+    const api = supabaseSettingsApi(client);
+    expect(await api.onboarding()).toEqual({ state: 'finished', step: null });
+    expect(calls).toContainEqual(['select', 'onboarding_state,onboarding_step']);
+    await expect(api.onboarding()).rejects.toThrow('down');
+    await api.saveOnboarding('in_progress', 2);
+    expect(rpc).toHaveBeenCalledWith('set_onboarding', { p_state: 'in_progress', p_step: 2 });
+    await api.saveOnboarding('finished');
+    expect(rpc).toHaveBeenLastCalledWith('set_onboarding', { p_state: 'finished', p_step: null });
+    rpc.mockResolvedValueOnce({ error: { message: 'no' } } as never);
+    await expect(api.saveOnboarding('skipped')).rejects.toThrow('no');
   });
 });

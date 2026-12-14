@@ -44,10 +44,10 @@ describe('chooseBackend', () => {
 });
 
 describe('services', () => {
-  it('shares hidden outlets between the sample catalogue and feed', async () => {
+  it('shares chosen outlets between the sample catalogue and feed', async () => {
     const services = demoServices(new Date('2026-12-10T19:00:00Z'));
     const [outlet] = await services.catalogue.outlets();
-    await services.catalogue.setHidden(outlet!.id, true);
+    await services.catalogue.setChosen(outlet!.id, false);
     const page = (await services.feed.page({ kind: 'all' })).entries;
     expect(page.some((e) => e.source_id === outlet!.id)).toBe(false);
     expect(await services.catalogue.isAdmin()).toBe(true);
@@ -68,6 +68,26 @@ describe('services', () => {
     await expect(
       demoServices(new Date(), 'admin').settings.saveTheme('dark'),
     ).resolves.toBeUndefined();
+  });
+
+  it('has a new-reader variant with no outlets and setup not started (spec 062)', async () => {
+    expect(demoVariant('?demo=onboarding')).toBe('onboarding');
+    const ok = () => ({}) as never;
+    expect(chooseBackend({}, true, ok, '?demo=onboarding')).toMatchObject({
+      kind: 'demo',
+      variant: 'onboarding',
+    });
+    const fresh = demoServices(new Date(), 'onboarding');
+    expect(await fresh.settings.onboarding()).toEqual({ state: 'not_started', step: null });
+    expect(
+      (await fresh.feed.unreadCounts())
+        .filter((c) => c.key.startsWith('source:'))
+        .every((c) => c.hidden),
+    ).toBe(true);
+    expect(await demoServices(new Date()).settings.onboarding()).toEqual({
+      state: 'finished',
+      step: null,
+    });
   });
 
   it('builds every Supabase service from one client', () => {

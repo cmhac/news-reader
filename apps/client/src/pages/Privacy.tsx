@@ -18,6 +18,12 @@ export function Privacy() {
             newsletters. Messages that are not newsletters are discarded after the check and are
             never stored.
           </p>
+          <p>
+            Right after you connect, the app on your device spends up to a minute reading the
+            senders, subjects and first lines of your newest emails, so newsletters to review show
+            up at once. It uses Google’s short-lived permission for this, which stays on your device
+            and is never saved; the rest of your last 30 days is checked in the background.
+          </p>
         </section>
         <section className="nr-policy__section">
           <h2>What we store</h2>

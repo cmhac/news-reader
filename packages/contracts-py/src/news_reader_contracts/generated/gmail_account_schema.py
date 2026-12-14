@@ -64,3 +64,33 @@ class GmailAccount(BaseModel):
             min_length=1,
         ),
     ] = None
+    first_pass_started_at: Annotated[
+        str | None,
+        Field(
+            description='When the in-app first pass started (spec 062); once per connection.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    first_pass_finished_at: Annotated[
+        str | None,
+        Field(
+            description='When the in-app first pass ended.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    first_pass_checked: Annotated[
+        int | None, Field(description='Emails the first pass checked.', ge=0)
+    ] = None
+    first_pass_senders: Annotated[
+        int | None, Field(description='Senders the first pass found.', ge=0)
+    ] = None
+    first_pass_back_to: Annotated[
+        str | None,
+        Field(
+            description='Received time of the oldest email the first pass checked.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
