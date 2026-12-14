@@ -155,7 +155,10 @@ async function openArticle(app, n) {
   try {
     await untilAsync(
       `the browserPageLoaded event for open ${n} (a live Custom Tabs session)`,
-      async () => (await app.evaluate('window.__nrPageLoads')) > loadsBefore,
+      async () => {
+        dismissChromeWelcome();
+        return (await app.evaluate('window.__nrPageLoads')) > loadsBefore;
+      },
     );
   } catch (error) {
     writeFileSync(
@@ -170,8 +173,44 @@ async function openArticle(app, n) {
   return top;
 }
 
+/**
+ * A fresh emulator shows Chrome's welcome screen ("Add account to device") on its first launch, and
+ * Chrome loads no page behind it, so no browserPageLoaded event can arrive (seen in CI on
+ * Dec 12 2026). Tell Chrome to skip first-run setup through its command-line file (needs the
+ * debug-app switch on a release build) and start it from scratch.
+ */
+function skipChromeWelcome() {
+  const flags = 'chrome --disable-fre --no-default-browser-check --no-first-run';
+  adb('shell', `echo "${flags}" > /data/local/tmp/chrome-command-line`);
+  adb('shell', 'chmod', '755', '/data/local/tmp/chrome-command-line');
+  adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
+  adb('shell', 'am', 'force-stop', 'com.android.chrome');
+}
+
+/** If Chrome's welcome screen still shows, choose "Use without an account" (fallback). */
+function dismissChromeWelcome() {
+  try {
+    const dump = adb('exec-out', 'uiautomator', 'dump', '/dev/tty');
+    const m = /text="Use without an account"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(
+      dump,
+    );
+    if (!m) return;
+    const [x1, y1, x2, y2] = m.slice(1).map(Number);
+    adb(
+      'shell',
+      'input',
+      'tap',
+      String(Math.round((x1 + x2) / 2)),
+      String(Math.round((y1 + y2) / 2)),
+    );
+  } catch {
+    // No welcome screen to dismiss, or no UI dump available: the wait below decides.
+  }
+}
+
 const isApp = (url) => url.startsWith('https://localhost/');
 
+skipChromeWelcome();
 adb('install', '-r', apk);
 await launch();
 const app = await connect('the app page', isApp);

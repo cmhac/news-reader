@@ -75,3 +75,4 @@ US1 is the whole fix; US2 and US3 are verification of the same patch. Ship all i
 
 - [x] T014 In the patched `Browser.java` `onBindingDied`, unbind, clear `bound` and bind again so a dead binding is replaced instead of making every later open wait and launch without a session; extend `apps/client/src/native/browserSessionPatch.test.ts` per spec Edge Cases (browser service lost) (partial)
 - [x] T015 Record that the `specs/033-system-browser-articles/README.md` note (T010) is deferred because a pull request may change only one spec folder (issue 96), in tasks.md and the PR description, per plan: Source Code (partial)
+- [x] T016 Android smoke: CI run on db819cc showed Chrome's first-launch welcome screen blocking the page, so no browserPageLoaded arrived; skip Chrome first-run through its command-line file and dismiss the welcome screen if it still shows, in `apps/client/native-tests/android-smoke.mjs` per FR-007 (partial)
