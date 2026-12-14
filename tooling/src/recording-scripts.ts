@@ -93,12 +93,36 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Not added', in: 'Request: Houston Chronicle' },
     { wait: 800 },
   ],
-  // Spec 033: the newsletter frame has one slim bar (Feed, Mark unread, Share); Mark unread
-  // then turns off, and Load images works as before.
+  // Spec 033 + 057: the newsletter frame's slim bar (Feed, images, ⋯). The ⋯ menu marks the
+  // letter unread, and Load images works as before.
   '/feed/letter/demo-letter-1?rec=letter-frame': [
     { wait: 800 },
-    { click: 'Mark unread' },
+    { click: 'More actions' },
     { wait: 800 },
+    { click: 'Mark unread', role: 'menuitem' },
+    { wait: 800 },
+    { click: 'Load images' },
+    { wait: 1200 },
+  ],
+  // Spec 057: the ⋯ menu on a newsletter with no public link: Share makes one and copies it,
+  // the menu then offers Share public link and Stop sharing; Stop following asks first.
+  '/feed/letter/demo-letter-2?rec=item-menu': [
+    { wait: 800 },
+    { click: 'More actions' },
+    { wait: 1000 },
+    { click: 'Share', role: 'menuitem' },
+    { wait: 1500 },
+    { click: 'More actions' },
+    { wait: 1200 },
+    { click: 'Stop following this newsletter', role: 'menuitem' },
+    { wait: 1500 },
+    { click: 'Cancel' },
+    { wait: 800 },
+  ],
+  // Spec 057: the public page of a shared newsletter, images hidden until Load images.
+  '/shared/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef?rec=public': [
+    { wait: 1000 },
+    { scroll: 300 },
     { click: 'Load images' },
     { wait: 1200 },
   ],

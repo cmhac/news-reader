@@ -71,12 +71,17 @@ describe('recording scripts (spec 024)', () => {
   it('covers every state the coordinator asked to see, on routes the app serves', () => {
     const routes = Object.keys(RECORDING_SCRIPTS);
     expect(
-      routes.every((r) => ['/sources', '/settings', '/feed'].some((p) => r.startsWith(p))),
+      routes.every((r) =>
+        ['/sources', '/settings', '/feed', '/shared/'].some((p) => r.startsWith(p)),
+      ),
     ).toBe(true);
     // Spec 033: the in-app article view and its demo routes are gone.
     expect(routes.some((r) => r.includes('demo=article'))).toBe(false);
     expect(routes).toContain('/feed/letter/demo-letter-1?rec=letter-frame');
     expect(routes).toContain('/feed?rec=open-news');
+    // Spec 057: the ⋯ menu and the public page.
+    expect(routes).toContain('/feed/letter/demo-letter-2?rec=item-menu');
+    expect(routes.some((r) => r.startsWith('/shared/') && r.endsWith('rec=public'))).toBe(true);
     expect(routes).toContain('/sources?demo=reader&rec=hidden');
     expect(routes).toContain('/sources?demo=reader&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');

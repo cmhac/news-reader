@@ -7,6 +7,7 @@ import { demoCatalogueApi, demoDirectory, demoSettingsApi } from './demoCatalogu
 import { supabaseFeedApi, type FeedApi } from './feedApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
 import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
+import { demoShareApi, supabaseShareApi, type ShareApi } from './shareApi';
 
 type Env = Record<string, string | undefined>;
 
@@ -18,6 +19,8 @@ export interface Services {
   directory: Directory;
   /** Newsletter senders and the image setting (spec 025). */
   senders: NewsletterApi;
+  /** Public newsletter links (spec 057). */
+  shares: ShareApi;
 }
 
 export type Backend =
@@ -44,6 +47,7 @@ export function demoServices(now: Date = new Date(), variant: DemoVariant = 'adm
   return {
     feed,
     senders: demoNewsletterApi(now, feed),
+    shares: demoShareApi(feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
     settings: demoSettingsApi(variant === 'unsaved'),
     directory: demoDirectory(),
@@ -54,6 +58,7 @@ export function supabaseServices(client: SupabaseClient): Services {
   return {
     feed: supabaseFeedApi(client),
     senders: supabaseNewsletterApi(client),
+    shares: supabaseShareApi(client),
     catalogue: supabaseCatalogueApi(client),
     settings: supabaseSettingsApi(client),
     directory: blueskyDirectory(),

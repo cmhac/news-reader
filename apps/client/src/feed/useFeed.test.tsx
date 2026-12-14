@@ -473,6 +473,34 @@ describe('useFeed: an outlet view never pins (spec 043)', () => {
   });
 });
 
+describe('useFeed: stop following (spec 057)', () => {
+  it('drops a stopped sender’s newsletters from both lists and reloads the counts', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const of = (id: string) =>
+      [...result.current.pinned, ...result.current.items].filter(
+        (i) => i.sourceKey === `sender:${id}`,
+      );
+    expect(of('demo-sender-1').length).toBeGreaterThan(0);
+    const counts = vi.spyOn(api, 'unreadCounts');
+    api.removeSender('demo-sender-1');
+    act(() => result.current.dropSender('demo-sender-1'));
+    expect(of('demo-sender-1')).toEqual([]);
+    expect(of('demo-sender-2').length).toBeGreaterThan(0);
+    await waitFor(() => expect(counts).toHaveBeenCalled());
+  });
+
+  it('says offline when the counts cannot reload', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    vi.spyOn(api, 'unreadCounts').mockRejectedValue(new FeedError('fetch', true));
+    act(() => result.current.dropSender('demo-sender-1'));
+    await waitFor(() => expect(result.current.offline).toBe(true));
+  });
+});
+
 describe('useFeed: newsletter-only unread count (spec 059, #111)', () => {
   it('counts unread newsletters in the whole feed, never stories', async () => {
     const api = demoFeedApi(NOW);

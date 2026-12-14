@@ -3,7 +3,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, renderAt, where } from '../../tests/app';
-import { demoFeedApi } from '../data/demoApi';
+import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
+import { demoShareApi, type ShareApi } from '../data/shareApi';
 import { FeedError, type FeedApi } from '../data/feedApi';
 import { setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
@@ -140,8 +141,12 @@ describe('feed', () => {
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
     // Spec 047: while images are hidden, the banner under the bar holds the choices.
     expect(await screen.findByRole('region', { name: 'Remote images hidden' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark unread' }));
-    expect(screen.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
+    // Spec 057: read state lives in the ⋯ menu.
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mark unread' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Mark read' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
     expect(where()).toBe('/feed?sender=demo-sender-1');
@@ -209,8 +214,11 @@ describe('feed', () => {
       configurable: true,
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Share' }));
+    expect(
+      await screen.findByText('Link copied. Anyone with it can read this newsletter.'),
+    ).toBeInTheDocument();
   });
 
   it('ignores loads that finish after the frame closed', async () => {
@@ -235,18 +243,36 @@ describe('feed', () => {
     await act(async () => void (await new Promise((r) => setTimeout(r, 40))));
   });
 
-  it('shares a newsletter, confirming a copied link', async () => {
+  it('shares a newsletter’s public link, confirming a copied link (spec 057)', async () => {
+    const copied = 'Link copied. Anyone with it can read this newsletter.';
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
     });
     start('/feed/letter/demo-letter-1');
     await screen.findByTitle(/Newsletter:/);
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    const share = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Share public link' }));
+    };
+    share();
+    expect(await screen.findByText(copied)).toBeInTheDocument();
     vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockResolvedValue(undefined) });
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
+    share();
+    await waitFor(() => expect(screen.queryByText(copied)).toBeNull());
+  });
+
+  it('stops following from the reading view: back to the feed, its issues gone, said (spec 057)', async () => {
+    start('/feed/letter/demo-letter-1');
+    await screen.findByTitle(/Newsletter:/);
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Platformer?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
+    expect(await screen.findByText('Stopped following Platformer.')).toBeInTheDocument();
+    expect(where()).toBe('/feed');
+    await loaded();
+    expect(screen.queryByRole('button', { name: /Sample newsletter subject line/ })).toBeNull();
   });
 
   it('filters by source from the list, listing only sources with items', async () => {
@@ -300,6 +326,111 @@ describe('feed', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sources ▾' }));
     fireEvent.click(screen.getByRole('option', { name: /All sources/ }));
     expect(where()).toBe('/feed');
+  });
+
+  it('feed menu on a newsletter: share its public link, stop sharing, stop following (spec 057)', async () => {
+    const copied = 'Link copied. Anyone with it can read this newsletter.';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    const { shares } = start();
+    await loaded();
+    const issue = () => screen.getAllByRole('button', { name: /Sample newsletter issue 2/ })[0]!;
+    const menu = async () => {
+      fireEvent.contextMenu(issue());
+      return screen.findByRole('dialog', { name: /Actions for Sample newsletter issue 2/ });
+    };
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText(copied)).toBeInTheDocument();
+    expect(await shares.link('demo-letter-2')).toMatch(/^[0-9a-f]{64}$/);
+    const shared = await menu();
+    await within(shared).findByRole('button', { name: 'Stop sharing' });
+    fireEvent.click(within(shared).getByRole('button', { name: 'Stop sharing' }));
+    expect(await screen.findByText('Public link turned off.')).toBeInTheDocument();
+    expect(await shares.link('demo-letter-2')).toBeNull();
+    fireEvent.click(
+      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(
+      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
+    );
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Stop following',
+      }),
+    );
+    expect(await screen.findByText('Stopped following Money Stuff.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sample newsletter issue 2/ })).toBeNull();
+    expect(where()).toBe('/feed');
+  });
+
+  it('feed menu failures alert and change nothing (spec 057)', async () => {
+    const shares: ShareApi = {
+      link: vi.fn().mockResolvedValue('ab'.repeat(32)),
+      create: vi.fn().mockRejectedValue(new Error('x')),
+      remove: vi.fn().mockRejectedValue(new Error('x')),
+      shared: vi.fn(),
+    };
+    const senders = demoNewsletterApi(NOW);
+    vi.spyOn(senders, 'decide').mockRejectedValue(new Error('offline'));
+    renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW), shares, senders });
+    await loaded();
+    const menu = async () => {
+      fireEvent.contextMenu(
+        screen.getAllByRole('button', { name: /Sample newsletter issue 2/ })[0]!,
+      );
+      const dialog = await screen.findByRole('dialog');
+      await within(dialog).findByRole('button', { name: 'Stop sharing' });
+      return dialog;
+    };
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Share public link' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not share the link.');
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Stop sharing' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.'),
+    );
+    fireEvent.click(
+      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
+    );
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Stop following',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.');
+    expect(
+      screen.getAllByRole('button', { name: /Sample newsletter issue 2/ }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('a newsletter menu still offers Share when its link state cannot be read (spec 057)', async () => {
+    const shares = demoShareApi(demoFeedApi(NOW));
+    vi.spyOn(shares, 'link').mockRejectedValue(new Error('offline'));
+    renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW), shares });
+    await loaded();
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: /Sample newsletter issue 2/ })[0]!);
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() => expect(shares.link).toHaveBeenCalled());
+    expect(within(dialog).getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Stop sharing' })).toBeNull();
+  });
+
+  it('a news item’s menu has no newsletter rows and asks nothing about links (spec 057)', async () => {
+    const shares = demoShareApi(demoFeedApi(NOW));
+    const link = vi.spyOn(shares, 'link');
+    renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW), shares });
+    await loaded();
+    fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).queryByRole('button', { name: /Stop following|Stop sharing/ }),
+    ).toBeNull();
+    expect(link).not.toHaveBeenCalled();
   });
 
   it('names an unknown source plainly', async () => {
