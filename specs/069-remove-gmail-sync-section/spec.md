@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft
+**Status**: Draft, clarified (waiting for approval)
 
 **UI impact**: minor
 
@@ -25,8 +25,8 @@ Settings › Gmail today shows the connection line, then a separate block under 
 
 ### Session 2026-12-14
 
-- Q1: What should a reader whose Gmail grant is read-only and who dismissed the feed notice do to turn sync on? → A: [NEEDS CLARIFICATION: Chris's note does not say. Options: A) the feed notice is the only path (a reader who dismissed it has none); B) keep only a "Turn on" button in the Gmail section for read-only grants, with no "sync: off" status; C) Connect Gmail again, which asks for the full grant.]
-- Q2: What should Settings say about sync once the block is gone? → A: [NEEDS CLARIFICATION: Options: A) nothing, sync is silent; B) one added sentence in the Connected line, such as "Newsletters are labeled in Gmail and read state matches."]
+- Q1: What should a reader whose Gmail grant is read-only and who dismissed the feed notice do to turn sync on? → A: The feed notice is the only path (option A, chosen by Chris on a decision card, Dec 14). Settings gets no Turn on button. New sign-ins already get the full grant, so only older read-only readers ever see the notice.
+- Q2: What should Settings say about sync once the block is gone? → A: Nothing; sync is silent in Settings (option A, assumed as the default and not contradicted by Chris's note "sync is either enabled or not along with all other Gmail settings").
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -41,14 +41,14 @@ A reader with Gmail connected and sync on opens Settings › Gmail. They see the
 **Acceptance Scenarios**:
 
 1. **Given** Gmail is connected and sync is on, **When** the reader opens Settings, **Then** the Gmail section shows no "Gmail sync: on" heading and no sync explanation.
-2. **Given** Gmail is connected with a read-only grant, **When** the reader opens Settings, **Then** the Gmail section shows no "Gmail sync: off" heading (what replaces the Turn on button is decided by Q1).
+2. **Given** Gmail is connected with a read-only grant, **When** the reader opens Settings, **Then** the Gmail section shows no "Gmail sync: off" heading (and no Turn on button replaces it).
 3. **Given** Gmail is not connected, **When** the reader opens Settings, **Then** the section looks exactly as before.
 
 ---
 
 ### User Story 2 - Sync keeps working and stays offered (Priority: P1)
 
-Syncing itself (labels in Gmail, read and unread matching) is unchanged for readers who have it on, and a reader with a read-only grant is still offered a way to turn it on.
+Syncing itself (labels in Gmail, read and unread matching) is unchanged for readers who have it on, and a reader with a read-only grant is still offered sync by the feed notice.
 
 **Why this priority**: Removing the block must not switch sync off or strand readers who have not turned it on.
 
@@ -63,7 +63,7 @@ Syncing itself (labels in Gmail, read and unread matching) is unchanged for read
 
 ### Edge Cases
 
-- A reader whose grant is read-only and who dismissed the notice on this device (see Q1).
+- A read-only reader who dismissed the notice on this device has no in-app way to turn sync on; this is accepted (Q1).
 - The "Gmail sync is on." message shown after returning from Google (spec 051) still appears there.
 - A connection that Google stopped still shows the reconnect message and the Connect Gmail button.
 
@@ -75,8 +75,8 @@ Syncing itself (labels in Gmail, read and unread matching) is unchanged for read
 - **FR-002**: The connection line, reconnect message, Connect Gmail, Disconnect Gmail and its confirmation MUST be unchanged.
 - **FR-003**: Gmail sync behavior (labels, read and unread matching, the pending-change queue) MUST be unchanged.
 - **FR-004**: The feed notice that offers sync to read-only readers MUST be unchanged.
-- **FR-005**: A reader with a read-only grant MUST still have a way to turn sync on, as decided by Q1.
-- **FR-006**: What Settings says about sync after the block is gone MUST follow Q2.
+- **FR-005**: Settings MUST NOT offer a Turn on button; a read-only reader turns sync on only from the feed notice.
+- **FR-006**: Settings MUST NOT say anything about sync once the block is gone.
 
 ## Success Criteria *(mandatory)*
 
@@ -84,7 +84,7 @@ Syncing itself (labels in Gmail, read and unread matching) is unchanged for read
 
 - **SC-001**: In every state of the Gmail section (not connected, connected with sync on, connected read-only, needs reconnect), the words "Gmail sync:" do not appear.
 - **SC-002**: A reader with sync on sees no change in how Gmail and the app match read state.
-- **SC-003**: A reader with a read-only grant can turn sync on in one tap from the place Q1 names.
+- **SC-003**: A read-only reader who has not dismissed the notice can still turn sync on in one tap from it.
 
 ## Assumptions
 

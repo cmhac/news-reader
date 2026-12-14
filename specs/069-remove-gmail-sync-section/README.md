@@ -10,7 +10,7 @@ Gmail sync means newsletters get a label in Gmail and read and unread stay the s
 
 ## What changes
 
-The Gmail part of Settings no longer shows "Gmail sync: on" or "Gmail sync: off", or the paragraph that explained it. The connection line, the reconnect message and the Connect and Disconnect buttons stay as they are. Syncing itself does not change, and neither does the one-time notice above the feed that offers it to people who connected before it existed. Two open questions remain: how someone who dismissed that notice can still turn sync on, and whether Settings should say anything about sync at all.
+The Gmail part of Settings no longer shows "Gmail sync: on" or "Gmail sync: off", or the paragraph that explained it. The connection line, the reconnect message and the Connect and Disconnect buttons stay as they are. Syncing itself does not change, and neither does the one-time notice above the feed that offers it to people who connected before it existed. Settings will say nothing about sync, and the notice is the only place to turn it on.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This is a small tidy-up of the Settings screen. It builds on the Gmail labels an
 
 ## Status
 
-Draft, waiting for answers to two questions
+Draft, clarified, waiting for approval
 
 ## Links
 
