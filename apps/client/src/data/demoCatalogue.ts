@@ -9,7 +9,7 @@ import {
   type MyRequest,
   type WaitingRequest,
 } from './outletRequest';
-import type { AccountDetails, SettingsApi, Theme } from './settingsApi';
+import type { AccountDetails, Onboarding, SettingsApi, Theme } from './settingsApi';
 
 /** Sample Bluesky accounts, one in each state the Sources mockups draw. Not real data. */
 export function demoAccounts(now: Date): Account[] {
@@ -98,7 +98,7 @@ export function demoDirectory(): Directory {
   };
 }
 
-/** The catalogue in memory. `hidden` is shared with the demo feed so hiding shows at once. */
+/** The catalogue in memory. `hidden` (outlets not chosen) is shared with the demo feed so a choice shows at once. */
 export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): CatalogueApi {
   const outlets: Outlet[] = DEMO_OUTLETS.map((o) => ({
     id: o.id,
@@ -135,9 +135,9 @@ export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): 
         checkedAt: new Date().toISOString(),
       });
     },
-    async setHidden(sourceId, hide) {
-      if (hide) hidden.add(sourceId);
-      else hidden.delete(sourceId);
+    async setChosen(sourceId, chosen) {
+      if (chosen) hidden.delete(sourceId);
+      else hidden.add(sourceId);
     },
     async requestOutlet(name, website, note) {
       const domain = bareDomain(website);
@@ -269,10 +269,21 @@ export const DEMO_ACCOUNT: AccountDetails = {
   since: '2026-12-08T15:00:00Z',
 };
 
-/** Settings in memory for the sample app. With `failSave`, saving acts like a server error. */
-export function demoSettingsApi(failSave = false): SettingsApi {
+/**
+ * Settings in memory for the sample app. With `failSave`, saving acts like a server error. The
+ * sample reader finished setup long ago unless `onboarding` says otherwise (`?demo=onboarding`).
+ */
+export function demoSettingsApi(
+  failSave = false,
+  onboarding: Onboarding = { state: 'finished', step: null },
+): SettingsApi {
   let theme: Theme | null = null;
+  let setup = { ...onboarding };
   return {
+    onboarding: async () => ({ ...setup }),
+    async saveOnboarding(state, step = null) {
+      setup = { state, step };
+    },
     theme: async () => theme,
     async saveTheme(next) {
       if (failSave) throw new Error('The sample server is set to refuse saves.');

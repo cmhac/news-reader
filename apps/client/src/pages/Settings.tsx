@@ -1,10 +1,11 @@
 import { useApp } from '../shell/AppContext';
 import { SettingsAccount } from './settings/SettingsAccount';
 import { SettingsDisplay } from './settings/SettingsDisplay';
+import { SettingsSetup } from './settings/SettingsSetup';
 import './settings/settings.css';
 import { SettingsGmail } from './SettingsGmail';
 
-/** Account, display mode and Gmail. */
+/** Account, display mode, Gmail and running setup again. */
 export function Settings() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -22,6 +23,7 @@ export function Settings() {
           <SettingsAccount settings={app.settings} reader={reader} />
           <SettingsDisplay display={app.display} />
           <SettingsGmail reader={reader} />
+          <SettingsSetup />
         </div>
       </main>
     </div>

@@ -56,6 +56,7 @@ export function fakeClient(identities: { provider: string }[] = []): FakeClient 
 }
 
 export const REFRESH = 'refresh-token-SECRET';
+export const ACCESS = 'google-access-SECRET';
 
 export function googleSession(
   over: Partial<Session> = {},
@@ -66,7 +67,7 @@ export function googleSession(
     refresh_token: 'supabase-refresh',
     expires_in: 3600,
     token_type: 'bearer',
-    provider_token: 'google-access-SECRET',
+    provider_token: ACCESS,
     provider_refresh_token: REFRESH,
     user: {
       id: 'u1',

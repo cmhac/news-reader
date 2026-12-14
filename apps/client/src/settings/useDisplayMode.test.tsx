@@ -8,6 +8,8 @@ const api = (over: Partial<SettingsApi> = {}): SettingsApi => ({
   theme: vi.fn(async () => null),
   saveTheme: vi.fn(async () => undefined),
   account: vi.fn(async () => null),
+  onboarding: vi.fn(async () => ({ state: 'finished' as const, step: null })),
+  saveOnboarding: vi.fn(async () => undefined),
   ...over,
 });
 

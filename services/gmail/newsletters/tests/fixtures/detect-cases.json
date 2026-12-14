@@ -1,0 +1,480 @@
+[
+  {
+    "name": "substack domain",
+    "message": {
+      "id": "m0",
+      "internalDate": "1765700000000",
+      "snippet": "Tom &amp; Jerry   went\n out",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Casey <casey@mail.substack.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "Weekly notes"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "casey@mail.substack.com",
+      "from_name": "Casey",
+      "subject": "Weekly notes",
+      "snippet": "Tom & Jerry went out",
+      "received_at": "2025-12-14T08:13:20Z",
+      "is_candidate": true,
+      "detected_as": "substack",
+      "rule": 1
+    }
+  },
+  {
+    "name": "beehiiv in Return-Path",
+    "message": {
+      "id": "m1",
+      "internalDate": "1765700060000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Ann <ann@custom.example.org>"
+          },
+          {
+            "name": "Return-Path",
+            "value": "<bounce@mail.beehiiv.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "Hi"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "ann@custom.example.org",
+      "from_name": "Ann",
+      "subject": "Hi",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:14:20Z",
+      "is_candidate": true,
+      "detected_as": "beehiiv",
+      "rule": 1
+    }
+  },
+  {
+    "name": "substack in Sender header",
+    "message": {
+      "id": "m2",
+      "internalDate": "1765700120000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Ann <ann@custom.example.org>"
+          },
+          {
+            "name": "Sender",
+            "value": "x@substack.com"
+          },
+          {
+            "name": "Subject",
+            "value": "Hi"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "ann@custom.example.org",
+      "from_name": "Ann",
+      "subject": "Hi",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:15:20Z",
+      "is_candidate": true,
+      "detected_as": "substack",
+      "rule": 1
+    }
+  },
+  {
+    "name": "ghost.io subdomain",
+    "message": {
+      "id": "m3",
+      "internalDate": "1765700180000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Writer <w@x.ghost.io>"
+          },
+          {
+            "name": "Subject",
+            "value": "Post"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "w@x.ghost.io",
+      "from_name": "Writer",
+      "subject": "Post",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:16:20Z",
+      "is_candidate": true,
+      "detected_as": "other",
+      "rule": 1
+    }
+  },
+  {
+    "name": "newsletter in the address",
+    "message": {
+      "id": "m4",
+      "internalDate": "1765700240000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "The Desk <Newsletter@Example.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "Today"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "newsletter@example.com",
+      "from_name": "The Desk",
+      "subject": "Today",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:17:20Z",
+      "is_candidate": true,
+      "detected_as": "address",
+      "rule": 2
+    }
+  },
+  {
+    "name": "List-Id header",
+    "message": {
+      "id": "m5",
+      "internalDate": "1765700300000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Weekly <w@example.org>"
+          },
+          {
+            "name": "List-Id",
+            "value": "<weekly.example.org>"
+          },
+          {
+            "name": "Subject",
+            "value": "Issue 4"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "w@example.org",
+      "from_name": "Weekly",
+      "subject": "Issue 4",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:18:20Z",
+      "is_candidate": true,
+      "detected_as": "other",
+      "rule": 3
+    }
+  },
+  {
+    "name": "newsletter in the name",
+    "message": {
+      "id": "m6",
+      "internalDate": "1765700360000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Morning Newsletter <news@example.org>"
+          },
+          {
+            "name": "Subject",
+            "value": "Today"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "news@example.org",
+      "from_name": "Morning Newsletter",
+      "subject": "Today",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:19:20Z",
+      "is_candidate": true,
+      "detected_as": "keyword",
+      "rule": 4
+    }
+  },
+  {
+    "name": "newsletter in the subject",
+    "message": {
+      "id": "m7",
+      "internalDate": "1765700420000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Desk <desk@example.org>"
+          },
+          {
+            "name": "Subject",
+            "value": "Our NEWSLETTER for Monday"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "desk@example.org",
+      "from_name": "Desk",
+      "subject": "Our NEWSLETTER for Monday",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:20:20Z",
+      "is_candidate": true,
+      "detected_as": "keyword",
+      "rule": 4
+    }
+  },
+  {
+    "name": "newsletter in another header",
+    "message": {
+      "id": "m8",
+      "internalDate": "1765700480000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Desk <desk@example.org>"
+          },
+          {
+            "name": "X-Campaign",
+            "value": "newsletter-42"
+          },
+          {
+            "name": "Subject",
+            "value": "Monday"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "desk@example.org",
+      "from_name": "Desk",
+      "subject": "Monday",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:21:20Z",
+      "is_candidate": true,
+      "detected_as": "keyword",
+      "rule": 4
+    }
+  },
+  {
+    "name": "List-Unsubscribe alone is not enough",
+    "message": {
+      "id": "m9",
+      "internalDate": "1765700540000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Shop <deals@shop.example>"
+          },
+          {
+            "name": "List-Unsubscribe",
+            "value": "<https://shop.example/newsletter/off>"
+          },
+          {
+            "name": "Subject",
+            "value": "Sale"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "deals@shop.example",
+      "from_name": "Shop",
+      "subject": "Sale",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:22:20Z",
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0
+    }
+  },
+  {
+    "name": "a personal email",
+    "message": {
+      "id": "m10",
+      "internalDate": "1765700600000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Pat Doe <pat@example.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "Dinner on Friday?"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "pat@example.com",
+      "from_name": "Pat Doe",
+      "subject": "Dinner on Friday?",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:23:20Z",
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0
+    }
+  },
+  {
+    "name": "encoded name and subject",
+    "message": {
+      "id": "m11",
+      "internalDate": "1765700660000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "=?UTF-8?B?Q2Fmw6kgTm90ZXM=?= <notes@mail.substack.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "=?utf-8?q?R=C3=A9sum=C3=A9_of_the_week?="
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "notes@mail.substack.com",
+      "from_name": "Café Notes",
+      "subject": "Résumé of the week",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:24:20Z",
+      "is_candidate": true,
+      "detected_as": "substack",
+      "rule": 1
+    }
+  },
+  {
+    "name": "quoted name with a comma",
+    "message": {
+      "id": "m12",
+      "internalDate": "1765700720000",
+      "snippet": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "\"Doe, Jane\" <jane@beehiiv.com>"
+          },
+          {
+            "name": "Subject",
+            "value": "Hi"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "jane@beehiiv.com",
+      "from_name": "Doe, Jane",
+      "subject": "Hi",
+      "snippet": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "received_at": "2025-12-14T08:25:20Z",
+      "is_candidate": true,
+      "detected_as": "beehiiv",
+      "rule": 1
+    }
+  },
+  {
+    "name": "bare address",
+    "message": {
+      "id": "m13",
+      "internalDate": "1765700780000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "alerts@substack.com"
+          },
+          {
+            "name": "Subject",
+            "value": "New post"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "from_address": "alerts@substack.com",
+      "from_name": null,
+      "subject": "New post",
+      "snippet": "Hello there",
+      "received_at": "2025-12-14T08:26:20Z",
+      "is_candidate": true,
+      "detected_as": "substack",
+      "rule": 1
+    }
+  },
+  {
+    "name": "no sender address",
+    "message": {
+      "id": "m14",
+      "internalDate": "1765700840000",
+      "snippet": "Hello there",
+      "payload": {
+        "mimeType": "multipart/alternative",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Undisclosed"
+          },
+          {
+            "name": "Subject",
+            "value": "Hi"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "unreadable": true
+    }
+  }
+]

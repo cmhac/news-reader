@@ -1,20 +1,22 @@
-import { SourceLogo, Switch, type SourceLogoKind } from '@news-reader/ui';
+import { SourceLogo, type SourceLogoKind } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { Account } from '../../data/catalogueApi';
 import { needsLook } from './health';
+import { OutletCheck } from './OutletCheck';
 
 export interface OutletRowProps {
   id: string;
   name: string;
   /** The outlet's Bluesky profile picture (spec 038); initials when null. */
   logo?: string | null;
+  /** The reader did not choose this outlet for their feed (spec 062). */
   hidden: boolean;
   /** Administrators see accounts; null for readers. */
   accounts: Account[] | null;
   expanded: boolean;
   hideBusy: boolean;
   onOpen: () => void;
-  onHidden: (hidden: boolean) => void;
+  onChosen: (chosen: boolean) => void;
   onExpand: () => void;
   /** The account cards, shown when expanded. */
   children?: ReactNode;
@@ -24,7 +26,7 @@ export interface OutletRowProps {
 export const countClass = (unread: number, kind: SourceLogoKind) =>
   unread > 0 ? `nr-count nr-count--some nr-count--${kind}` : 'nr-count';
 
-/** An outlet on Sources (no unread count, spec 059): open its feed, show or hide it, and (administrators) its accounts. */
+/** An outlet on Sources (no unread count, spec 059): open its feed, choose it for the feed (spec 062), and (administrators) its accounts. */
 export function OutletRow({
   id,
   name,
@@ -34,18 +36,19 @@ export function OutletRow({
   expanded,
   hideBusy,
   onOpen,
-  onHidden,
+  onChosen,
   onExpand,
   children,
 }: OutletRowProps) {
   const notes: string[] = [];
   if (accounts?.some(needsLook)) notes.push('Needs a look');
   if (accounts && accounts.length > 0 && accounts.every((a) => !a.active)) notes.push('Paused');
-  if (hidden) notes.push('Hidden from your feed');
+  if (hidden) notes.push('Not in your feed');
   const panel = `nr-outlet-${id}`;
   return (
     <div className={`nr-outlet${expanded ? ' nr-outlet--open' : ''}`}>
       <div className="nr-outlet__row">
+        <OutletCheck name={name} checked={!hidden} disabled={hideBusy} onChange={onChosen} />
         <button type="button" className="nr-outlet__open" onClick={onOpen}>
           <SourceLogo name={name} kind="news" src={logo} size="row" />
           <span className="nr-outlet__text">
@@ -62,12 +65,6 @@ export function OutletRow({
             ) : null}
           </span>
         </button>
-        <Switch
-          label={`Show ${name} in your feed`}
-          checked={!hidden}
-          disabled={hideBusy}
-          onChange={(show) => onHidden(!show)}
-        />
         {accounts ? (
           <button
             type="button"
