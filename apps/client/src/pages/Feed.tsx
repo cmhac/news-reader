@@ -9,7 +9,7 @@ import { useFeed } from '../feed/useFeed';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
 import {
-  AllHidden,
+  NothingChosen,
   FeedEmpty,
   FeedFailed,
   FeedSkeleton,
@@ -184,7 +184,11 @@ function FeedView() {
     body = name ? (
       <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
     ) : allHidden ? (
-      <AllHidden onSources={() => navigate('/sources')} />
+      <NothingChosen
+        hasNewsletters={feed.counts.some((c) => c.kind === 'newsletter')}
+        onSources={() => navigate('/sources')}
+        onSetup={() => navigate('/setup')}
+      />
     ) : (
       <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
     );
@@ -299,7 +303,7 @@ function FeedView() {
       </header>
       {hiddenHere ? (
         <p className="nr-feed__note">
-          You hid {name} from your feed. Its items show only here; turn it back on in Sources.
+          {name} isn’t in your feed. Its items show only here; choose it in Sources to add it.
         </p>
       ) : null}
       {feed.newCount > 0 ? (

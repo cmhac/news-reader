@@ -46,7 +46,7 @@ export interface Stub {
   admin?: boolean;
   /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
   catalogueError?: { code: string; message: string };
-  /** Outlets this reader hid (spec 024). */
+  /** Outlets this reader did not choose for their feed (spec 062; spec 024 called it hiding). */
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
@@ -536,15 +536,15 @@ function catalogueRoute(
       return json(200, null);
     };
   }
-  if (path === '/rest/v1/reader_hidden_sources') {
+  if (path === '/rest/v1/reader_sources') {
     return (json, empty) => {
       const hidden = (state.hidden ??= []);
       if (method === 'DELETE') {
-        const id = eq(url, 'source_id');
-        state.hidden = hidden.filter((h) => h !== id);
+        hidden.push(eq(url, 'source_id') as string);
         return empty();
       }
-      hidden.push((body() as { source_id: string }).source_id);
+      const id = (body() as { source_id: string }).source_id;
+      state.hidden = hidden.filter((h) => h !== id);
       return json(201, []);
     };
   }

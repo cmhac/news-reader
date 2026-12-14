@@ -114,11 +114,11 @@ describe('demo catalogue', () => {
     await expect(api.remove('demo-account-1')).rejects.toThrow('no longer listed');
   });
 
-  it('hides outlets from the demo feed it shares a set with', async () => {
+  it('leaves unchosen outlets out of the demo feed it shares a set with', async () => {
     const hidden = new Set<string>();
     const api = demoCatalogueApi(NOW, hidden);
     const feed = demoFeedApi(NOW, hidden);
-    await api.setHidden('demo-outlet-1', true);
+    await api.setChosen('demo-outlet-1', false);
     const all = await feed.page({ kind: 'all' });
     expect(all.entries.some((e) => e.source_id === 'demo-outlet-1')).toBe(false);
     const one = await feed.page({ kind: 'source', id: 'demo-outlet-1' });
@@ -127,7 +127,7 @@ describe('demo catalogue', () => {
     expect((await feed.unreadCounts()).find((c) => c.key === 'source:demo-outlet-1')?.hidden).toBe(
       true,
     );
-    await api.setHidden('demo-outlet-1', false);
+    await api.setChosen('demo-outlet-1', true);
     expect(
       (await feed.page({ kind: 'all' })).entries.some((e) => e.source_id === 'demo-outlet-1'),
     ).toBe(true);

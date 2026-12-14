@@ -43,11 +43,12 @@ const expand = async (name: string) => {
 };
 
 describe('Sources for readers', () => {
-  it('shows each outlet with a show/hide switch and no account controls', async () => {
+  it('shows each outlet with an "in my feed" checkbox and no account controls', async () => {
     setup({ admin: false });
     expect(
-      await screen.findByRole('switch', { name: 'Show Miami Herald in your feed' }),
+      await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }),
     ).toBeChecked();
+    expect(screen.getByText('5 of 5 in your feed')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Accounts for/ })).toBeNull();
     expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull();
@@ -62,28 +63,29 @@ describe('Sources for readers', () => {
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
   });
 
-  it('hides an outlet from the feed and shows it again', async () => {
+  it('takes an outlet out of the feed and puts it back (spec 062)', async () => {
     setup({ admin: false });
-    const toggle = await screen.findByRole('switch', { name: 'Show Miami Herald in your feed' });
+    const toggle = await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' });
     fireEvent.click(toggle);
-    expect(await screen.findByText('Miami Herald is hidden from your feed.')).toBeInTheDocument();
-    await waitFor(() => expect(toggle).toHaveAttribute('aria-checked', 'false'));
-    expect(within(await outlet('Miami Herald')).getByText('Hidden from your feed')).toBeVisible();
+    expect(await screen.findByText('Miami Herald is out of your feed.')).toBeInTheDocument();
+    await waitFor(() => expect(toggle).not.toBeChecked());
+    expect(within(await outlet('Miami Herald')).getByText('Not in your feed')).toBeVisible();
+    expect(screen.getByText('4 of 5 in your feed')).toBeInTheDocument();
     fireEvent.click(toggle);
-    expect(await screen.findByText('Miami Herald is back in your feed.')).toBeInTheDocument();
+    expect(await screen.findByText('Miami Herald is in your feed.')).toBeInTheDocument();
   });
 
-  it('keeps the server state when hiding fails', async () => {
+  it('keeps the server state when choosing fails', async () => {
     setup({
       admin: false,
       catalogue: {
-        setHidden: () => Promise.reject(new CatalogueError('The change was not saved. Try again.')),
+        setChosen: () => Promise.reject(new CatalogueError('The change was not saved. Try again.')),
       },
     });
-    const toggle = await screen.findByRole('switch', { name: 'Show Miami Herald in your feed' });
+    const toggle = await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' });
     fireEvent.click(toggle);
     expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
-    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(toggle).toBeChecked();
   });
 });
 

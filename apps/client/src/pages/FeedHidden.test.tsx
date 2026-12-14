@@ -53,11 +53,11 @@ describe('hidden outlets in the feed', () => {
     });
     expect(await screen.findAllByRole('article')).not.toHaveLength(0);
     expect(
-      screen.getByText(/You hid Chicago Tribune from your feed. Its items show only here/),
+      screen.getByText(/Chicago Tribune isn’t in your feed. Its items show only here/),
     ).toBeInTheDocument();
   });
 
-  it('points to Sources when every outlet is hidden and nothing else came in', async () => {
+  it('says the feed is empty and points to Sources when nothing is chosen (spec 062)', async () => {
     const feed = demoFeedApi(NOW);
     const empty: FeedApi = {
       ...feed,
@@ -69,8 +69,26 @@ describe('hidden outlets in the feed', () => {
           .map((c) => ({ ...c, hidden: true })),
     };
     renderAt({ path: '/feed', routes, feed: empty });
-    expect(await screen.findByText('All your outlets are hidden.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
+    expect(await screen.findByText('Your feed is empty')).toBeInTheDocument();
+    expect(
+      screen.getByText('You haven’t chosen any news outlets or approved any newsletters yet.'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose outlets in Sources' }));
     expect(where()).toBe('/sources');
+  });
+
+  it('offers to run setup again from the empty feed', async () => {
+    const feed = demoFeedApi(NOW);
+    const empty: FeedApi = {
+      ...feed,
+      page: async () => ({ entries: [], hasMore: false }),
+      pinned: async () => [],
+      unreadCounts: async () =>
+        (await feed.unreadCounts()).map((c) => ({ ...c, hidden: c.kind === 'outlet' })),
+    };
+    renderAt({ path: '/feed', routes, feed: empty });
+    expect(await screen.findByText('You haven’t chosen any news outlets yet.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Run setup again' }));
+    expect(where()).toBe('/setup');
   });
 });

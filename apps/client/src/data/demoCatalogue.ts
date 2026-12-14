@@ -98,7 +98,7 @@ export function demoDirectory(): Directory {
   };
 }
 
-/** The catalogue in memory. `hidden` is shared with the demo feed so hiding shows at once. */
+/** The catalogue in memory. `hidden` (outlets not chosen) is shared with the demo feed so a choice shows at once. */
 export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): CatalogueApi {
   const outlets: Outlet[] = DEMO_OUTLETS.map((o) => ({
     id: o.id,
@@ -135,9 +135,9 @@ export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): 
         checkedAt: new Date().toISOString(),
       });
     },
-    async setHidden(sourceId, hide) {
-      if (hide) hidden.add(sourceId);
-      else hidden.delete(sourceId);
+    async setChosen(sourceId, chosen) {
+      if (chosen) hidden.delete(sourceId);
+      else hidden.add(sourceId);
     },
     async requestOutlet(name, website, note) {
       const domain = bareDomain(website);

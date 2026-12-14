@@ -74,12 +74,12 @@ test('the account theme follows the reader to a new device', async ({ page }) =>
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
 });
 
-test('a reader hides an outlet and it leaves the feed', async ({ page }) => {
+test('a reader takes an outlet out of their feed (spec 062)', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/sources');
   await expect(page.getByRole('button', { name: /^Accounts for/ })).toHaveCount(0);
-  await page.getByRole('switch', { name: 'Show Chicago Tribune in your feed' }).click();
-  await expect(page.getByText('Chicago Tribune is hidden from your feed.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }).click();
+  await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
   expect(rows.hidden).toEqual(['demo-outlet-1']);
 });
 

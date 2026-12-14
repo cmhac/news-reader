@@ -60,7 +60,7 @@ describe('back to all sources', () => {
 
   it('returns to the full feed from a source hidden from the feed', async () => {
     start('/feed?source=demo-outlet-1', new Set(['demo-outlet-1']));
-    expect(await screen.findByText(/You hid Chicago Tribune from your feed/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chicago Tribune isn’t in your feed/)).toBeInTheDocument();
     fireEvent.click(back() as HTMLElement);
     await expectFullFeed();
   });

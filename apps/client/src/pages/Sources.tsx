@@ -109,15 +109,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       return next;
     });
 
-  const setHidden = async (outlet: Outlet, hidden: boolean) => {
+  const setChosen = async (outlet: Outlet, chosen: boolean) => {
     setHiding((s) => new Set(s).add(outlet.id));
     try {
-      await catalogue.setHidden(outlet.id, hidden);
-      say(
-        hidden
-          ? `${outlet.name} is hidden from your feed.`
-          : `${outlet.name} is back in your feed.`,
-      );
+      await catalogue.setChosen(outlet.id, chosen);
+      say(chosen ? `${outlet.name} is in your feed.` : `${outlet.name} is out of your feed.`);
     } catch (error) {
       fail(error);
     } finally {
@@ -227,6 +223,10 @@ function SourcesScreen({ app }: { app: ReadyState }) {
           <h2 className="nr-label nr-label--news" id="nr-group-outlet">
             Outlets
           </h2>
+          <p className="nr-outlets-count">
+            {outlets.filter((o) => !byKey.get(`source:${o.id}`)?.hidden).length} of {outlets.length}{' '}
+            in your feed
+          </p>
           {outlets.map((outlet) => {
             const count = byKey.get(`source:${outlet.id}`);
             const mine = admin ? accounts.filter((a) => a.sourceId === outlet.id) : null;
@@ -241,7 +241,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
                 expanded={expanded.has(outlet.id)}
                 hideBusy={hiding.has(outlet.id)}
                 onOpen={() => navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`)}
-                onHidden={(hidden) => void setHidden(outlet, hidden)}
+                onChosen={(chosen) => void setChosen(outlet, chosen)}
                 onExpand={() => toggle(outlet.id)}
               >
                 {mine?.map((account) => (

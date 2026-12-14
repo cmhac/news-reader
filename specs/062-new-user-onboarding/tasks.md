@@ -41,11 +41,11 @@ description: "Task list for spec 062 new user onboarding"
 
 **Independent test**: demo reader with no outlets sees the empty feed linking to Sources; ticking 2 outlets shows only their news.
 
-- [ ] T007 [P] [US1] Tests first: `apps/client/src/data/catalogueApi.test.ts` (`setChosen` inserts and deletes `reader_sources`), `apps/client/src/data/demoCatalogue.test.ts` (demo chosen set), `apps/client/src/pages/Sources.test.tsx` ("In my feed" checkbox, "n of N in your feed", "Not in your feed" note), `apps/client/src/pages/Feed.test.tsx` (FR-005 empty state with a Sources link)
-- [ ] T008 [US1] Replace `setHidden` with `setChosen` in `apps/client/src/data/catalogueApi.ts`, `apps/client/src/data/demoCatalogue.ts` and `apps/client/src/data/backend.ts` (demo "hidden" set becomes "not chosen")
-- [ ] T009 [US1] Sources outlet rows: checkbox and wording in `apps/client/src/pages/sources/OutletRow.tsx`, `apps/client/src/pages/Sources.tsx`, `apps/client/src/pages/sources/sources.css`
-- [ ] T010 [US1] Feed empty state "Your feed is empty" with a link to Sources in `apps/client/src/pages/FeedStates.tsx` and `apps/client/src/pages/Feed.tsx`
-- [ ] T011 [US1] Update Playwright UI tests that hid outlets: `apps/client/tests/ui/sources-settings.spec.ts`, `apps/client/tests/ui/feed.spec.ts` and any other spec using the hide switch
+- [x] T007 [P] [US1] Tests first: `apps/client/src/data/catalogueApi.test.ts` (`setChosen` inserts and deletes `reader_sources`), `apps/client/src/data/demoCatalogue.test.ts` (demo chosen set), `apps/client/src/pages/Sources.test.tsx` ("In my feed" checkbox, "n of N in your feed", "Not in your feed" note), `apps/client/src/pages/Feed.test.tsx` (FR-005 empty state with a Sources link)
+- [x] T008 [US1] Replace `setHidden` with `setChosen` in `apps/client/src/data/catalogueApi.ts`, `apps/client/src/data/demoCatalogue.ts` and `apps/client/src/data/backend.ts` (demo "hidden" set becomes "not chosen")
+- [x] T009 [US1] Sources outlet rows: checkbox and wording in `apps/client/src/pages/sources/OutletRow.tsx`, `apps/client/src/pages/Sources.tsx`, `apps/client/src/pages/sources/sources.css`
+- [x] T010 [US1] Feed empty state "Your feed is empty" with a link to Sources in `apps/client/src/pages/FeedStates.tsx` and `apps/client/src/pages/Feed.tsx`
+- [x] T011 [US1] Update Playwright UI tests that hid outlets: `apps/client/tests/ui/sources-settings.spec.ts`, `apps/client/tests/ui/feed.spec.ts` and any other spec using the hide switch
 
 ---
 
