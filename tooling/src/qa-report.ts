@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import picomatch from 'picomatch';
+import { withoutSpecReadmes } from './spec-paths.js';
 import { execFileSync } from 'node:child_process';
 import { changedAgainstBase, mergeBase } from './changed-files.js';
 import { formatFailure } from './message.js';
@@ -84,12 +85,17 @@ export function checkReport(
 
 /**
  * The feature folder: from .specify/feature.json (gitignored, so absent in CI), else the one
- * specs/ folder the change touches.
+ * specs/ folder the change touches (other specs' root READMEs do not count).
  */
 export function featureDir(root = '.', changed: string[] = []): string {
   const f = join(root, '.specify/feature.json');
   if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8')).feature_directory;
-  const dirs = [...new Set(changed.map((p) => /^(specs\/[^/]+)\//.exec(p)?.[1]))].filter(Boolean);
+  const foldersOf = (paths: string[]) =>
+    [...new Set(paths.map((p) => /^(specs\/[^/]+)\//.exec(p)?.[1]))].filter(Boolean);
+  // Another spec's root README does not make it the feature folder (spec 067); if only READMEs
+  // changed, fall back to them so a single README-only folder still resolves.
+  const own = foldersOf(withoutSpecReadmes(changed));
+  const dirs = own.length ? own : foldersOf(changed);
   if (dirs.length === 1) return dirs[0] as string;
   throw new Error(
     '.specify/feature.json not found and the changed files do not name exactly one specs/ folder: cannot locate the feature folder',

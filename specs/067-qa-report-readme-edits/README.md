@@ -18,7 +18,7 @@ This is part of the build tooling under `tooling/`, not the app people use. It b
 
 ## Status
 
-Spec approved, in progress
+Built, waiting for checks and review
 
 ## Links
 

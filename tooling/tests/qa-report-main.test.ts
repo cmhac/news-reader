@@ -116,6 +116,28 @@ describe('featureDir without .specify/feature.json (CI)', () => {
       ]),
     ).toBe('specs/002-ci-checks');
   });
+  it("ignores another spec folder's root README (spec 067)", () => {
+    expect(
+      featureDir(noFeatureFile(), [
+        'specs/051-gmail-sync-wording/spec.md',
+        'specs/040-gmail-labels-sync/README.md',
+        'apps/client/src/a.ts',
+      ]),
+    ).toBe('specs/051-gmail-sync-wording');
+  });
+  it('still counts a deeper README and falls back when only READMEs changed', () => {
+    expect(() =>
+      featureDir(noFeatureFile(), [
+        'specs/051-a/spec.md',
+        'specs/040-b/design/README.md',
+        'specs/040-b/README.md',
+      ]),
+    ).toThrow(/exactly one specs/);
+    expect(featureDir(noFeatureFile(), ['specs/051-a/README.md'])).toBe('specs/051-a');
+    expect(() =>
+      featureDir(noFeatureFile(), ['specs/051-a/README.md', 'specs/040-b/README.md']),
+    ).toThrow(/exactly one specs/);
+  });
   it('refuses to guess when the change touches none or several', () => {
     expect(() => featureDir(noFeatureFile(), ['a.ts'])).toThrow(/exactly one specs/);
     expect(() => featureDir(noFeatureFile(), ['specs/001-a/x.md', 'specs/002-b/y.md'])).toThrow(
