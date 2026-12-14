@@ -21,7 +21,7 @@ It undoes part of `064-mark-all-read-newsletters-only` and touches the feed scre
 
 ## Status
 
-Spec approved; planned, build under way.
+Built Dec 14 2026, in review.
 
 ## Links
 
