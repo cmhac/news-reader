@@ -67,3 +67,4 @@ MVP is Phases 2 and 3 (pre-push trimmed, CI unchanged in coverage). Then CI orde
 
 - [x] T018 Create `specs/065-speed-up-checks/timings.md` with the baseline from the audit and an empty after table (T001, FR-011) (missing)
 - [x] T019 Mention the `--stage e2e --shard` reproduce command for the frontend scope in `CLAUDE.md` Commands (FR-010) (partial)
+- [x] T020 Make the pre-push scope ignore files that only arrived by merging main in, with a test, in `tooling/src/changed-files.ts` and `tooling/tests/changed-files.test.ts` (FR-001, SC-001) (partial)

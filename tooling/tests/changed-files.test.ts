@@ -121,6 +121,29 @@ describe('changed files', () => {
   });
 });
 
+describe('pushedFiles after merging main in (spec 065)', () => {
+  it('leaves out files that only arrived from main', () => {
+    git('checkout', '-qb', 'feature');
+    write('mine.ts');
+    git('add', '.');
+    git('commit', '-qm', 'mine');
+    git('checkout', '-q', 'main');
+    write('supabase/from-main.sql');
+    git('add', '.');
+    git('commit', '-qm', 'main moves on');
+    git('checkout', '-q', 'feature');
+    git('merge', '-q', '--no-edit', 'main');
+    expect(pushedFiles(dir)).toEqual(['mine.ts']);
+  });
+});
+
+describe('pushedFiles on the merge base itself (spec 065)', () => {
+  it('returns the plain pushed list when HEAD is the merge base', () => {
+    git('checkout', '-qb', 'feature');
+    expect(pushedFiles(dir)).toEqual([]);
+  });
+});
+
 describe('outside a git repository', () => {
   it('throws instead of returning an empty list', () => {
     expect(() => stagedFiles(mkdtempSync(join(tmpdir(), 'nogit-')))).toThrow();
