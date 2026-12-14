@@ -18,7 +18,7 @@ Fills in the pages started in 023, managing the Bluesky accounts from 018. The n
 
 ## Status
 
-Shipped Dec 10, 2026.
+Shipped Dec 10, 2026. The administrator's account dropdown (pause, resume, remove, Check handle) was removed again by `071-remove-account-controls`.
 
 ## Links
 

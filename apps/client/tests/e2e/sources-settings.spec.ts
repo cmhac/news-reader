@@ -1,20 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-test('a server refusal of a catalogue change is shown and nothing changes', async ({ page }) => {
-  await stubSupabase(page, {
-    session: true,
-    admin: true,
-    catalogueError: { code: '42501', message: 'only an administrator can change sources' },
-  });
-  await page.goto('/sources');
-  await page.getByRole('button', { name: 'Accounts for Miami Herald' }).click();
-  const miami = page.getByRole('group', { name: '@miamiherald.com' });
-  await miami.getByRole('button', { name: 'Pause' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Only an administrator can change sources.');
-  await expect(miami.getByText('Active')).toBeVisible();
-});
-
 test('an outlet the reader does not follow stays out of the feed until they tick it', async ({
   page,
 }) => {

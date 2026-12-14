@@ -1,9 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAuthClient } from '../auth/supabase';
-import { blueskyDirectory, type Directory } from './bluesky';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { demoFeedApi, demoNewsletterApi } from './demoApi';
-import { demoCatalogueApi, demoDirectory, demoSettingsApi } from './demoCatalogue';
+import { demoCatalogueApi, demoSettingsApi } from './demoCatalogue';
 import { DEMO_OUTLETS } from './demoData';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
@@ -17,7 +16,6 @@ export interface Services {
   feed: FeedApi;
   catalogue: CatalogueApi;
   settings: SettingsApi;
-  directory: Directory;
   /** Newsletter senders and the image setting (spec 025). */
   senders: NewsletterApi;
   /** Public newsletter links (spec 057). */
@@ -56,7 +54,6 @@ export function demoServices(now: Date = new Date(), variant: DemoVariant = 'adm
       variant === 'unsaved',
       fresh ? { state: 'not_started', step: null } : undefined,
     ),
-    directory: demoDirectory(),
   };
 }
 
@@ -67,7 +64,6 @@ export function supabaseServices(client: SupabaseClient): Services {
     shares: supabaseShareApi(client),
     catalogue: supabaseCatalogueApi(client),
     settings: supabaseSettingsApi(client),
-    directory: blueskyDirectory(),
   };
 }
 

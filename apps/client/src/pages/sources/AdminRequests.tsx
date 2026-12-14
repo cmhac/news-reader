@@ -1,6 +1,6 @@
 import { Button } from '@news-reader/ui';
 import type { RequestGroup, RequestStatus } from '../../data/outletRequest';
-import { when } from './health';
+import { when } from './when';
 
 export interface AdminRequestsProps {
   groups: RequestGroup[];

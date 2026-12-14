@@ -22,11 +22,11 @@ This trims the Sources screen built in `024-sources-settings` and extended in `0
 
 ## Status
 
-Approved, in progress.
+Built, in review.
 
 ## Links
 
 - [Full specification](spec.md)
 - [Plan](plan.md)
-- [Sources screen](../024-sources-settings/)
+- Related: [024-sources-settings](../024-sources-settings/)
 - [GitHub issue 127](https://github.com/cmhac/news-reader/issues/127)

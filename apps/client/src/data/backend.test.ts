@@ -51,7 +51,6 @@ describe('services', () => {
     const page = (await services.feed.page({ kind: 'all' })).entries;
     expect(page.some((e) => e.source_id === outlet!.id)).toBe(false);
     expect(await services.catalogue.isAdmin()).toBe(true);
-    expect(demoServices().directory).toBeDefined();
   });
 
   it('picks a sample variant from ?demo= (reader, unsaved; anything else is the administrator)', async () => {
@@ -94,7 +93,6 @@ describe('services', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([
       'catalogue',
-      'directory',
       'feed',
       'senders',
       'settings',

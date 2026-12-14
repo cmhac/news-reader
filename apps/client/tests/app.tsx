@@ -3,10 +3,9 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { ConnectionState } from '../src/auth/useConnection';
-import type { Directory } from '../src/data/bluesky';
 import type { CatalogueApi } from '../src/data/catalogueApi';
 import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
-import { demoCatalogueApi, demoDirectory, demoSettingsApi } from '../src/data/demoCatalogue';
+import { demoCatalogueApi, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
 import type { NewsletterApi } from '../src/data/sendersApi';
 import { demoShareApi, type ShareApi } from '../src/data/shareApi';
@@ -48,7 +47,6 @@ export interface Setup {
   demo?: boolean;
   catalogue?: CatalogueApi;
   settings?: SettingsApi;
-  directory?: Directory;
   admin?: boolean;
   display?: DisplayState;
   shares?: ShareApi;
@@ -67,7 +65,6 @@ export function renderAt({
   demo = false,
   catalogue = demoCatalogueApi(NOW, new Set()),
   settings = demoSettingsApi(),
-  directory = demoDirectory(),
   admin = false,
   display: d = display(),
   shares = demoShareApi(feed),
@@ -78,7 +75,6 @@ export function renderAt({
     senders,
     catalogue,
     settings,
-    directory,
     shares,
     reader: r,
     demo,

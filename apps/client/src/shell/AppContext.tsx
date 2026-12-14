@@ -191,7 +191,6 @@ const servicesOf = (backend: Services): Services => ({
   feed: backend.feed,
   catalogue: backend.catalogue,
   settings: backend.settings,
-  directory: backend.directory,
   senders: backend.senders,
   shares: backend.shares,
 });

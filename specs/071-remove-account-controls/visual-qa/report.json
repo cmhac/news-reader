@@ -1,0 +1,14 @@
+{
+  "hash": "89146ccb56039cf6be48840e3d8707839745a3f473e9a0d5e8fa449d6e537267",
+  "commit": "a414b91b2a8ea3a7e867158b09f42aa950e9c218",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sources as the administrator sample (Requests section, newsletters, outlets) at 390 and 1280 wide in light, dark and e-ink (6 screenshots, plus outlets scrolled into view with one outlet unticked on phone e-ink and desktop light). Outlet rows are plain: tick, logo, name, and 'Not in your feed' when unticked. No arrow, no Paused or Needs a look notes. No console errors in any of the 6 views. No layout problems found, nothing fixed.",
+    "Snug: zero errors. Warnings on /sources are the same spacing-anomaly types as before this change (page intro, request buttons, outlet list, sidebar); none come from removed code. Playwright sources-settings and e2e specs pass with axe in all three modes; the new test asserts no account controls for the administrator.",
+    "Could not verify: the administrator view against the dev database (needs a real account row); native shells (no layout change there)."
+  ]
+}
