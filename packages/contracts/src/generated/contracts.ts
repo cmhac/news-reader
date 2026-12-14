@@ -366,6 +366,10 @@ created_at?: string
  * When the Gmail worker chose (or found no) featured picture for this letter; null = never checked (spec 044).
  */
 featured_checked_at?: (string | null)
+/**
+ * Version of the Gmail worker's preview rules that produced this letter's feed preview (items.description); null = made before spec 060. The worker recomputes older ones (spec 060).
+ */
+preview_version?: (number | null)
 }
 /**
  * One chosen featured picture of a newsletter, for its reader (spec 044). Exactly one of url (a remote picture) and image_id (a stored email picture) is set; the database checks that and the shape (width/height between 1:2 and 3:1).

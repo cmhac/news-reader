@@ -1,19 +1,24 @@
 import { Button } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 
+const plural = (noun: string, n: number): string => (n === 1 ? noun : `${noun}s`);
+
 export interface ConfirmMarkAllProps {
+  /** How many will be marked: newsletters only, never stories (spec 064). */
   count: number;
+  /** "newsletter" in the whole feed, "item" in one newsletter's view. */
+  noun: 'newsletter' | 'item';
   scope: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** Asks before marking, naming the count; nothing is ever marked by scrolling. */
-export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMarkAllProps) {
+export function ConfirmMarkAll({ count, noun, scope, onConfirm, onCancel }: ConfirmMarkAllProps) {
   const actions = useRef<HTMLDivElement>(null);
   // Cancel takes focus, so Enter alone does not mark anything.
   useEffect(() => actions.current?.querySelector<HTMLButtonElement>('[data-cancel]')?.focus(), []);
-  const noun = count === 1 ? 'item' : 'items';
+  const title = `Mark ${count} ${plural(noun, count)} as read?`;
   return (
     <>
       <button type="button" className="nr-backdrop" aria-label="Cancel" onClick={onCancel} />
@@ -28,10 +33,13 @@ export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMar
         }}
       >
         <h2 className="nr-panel__title" id="nr-markall-title">
-          Mark {count} {noun} as read?
+          {title}
         </h2>
         <p className="nr-text" id="nr-markall-body">
-          Everything in {scope} up to now. You can undo it straight after.
+          {noun === 'item'
+            ? `Everything in ${scope} up to now.`
+            : 'Every unread newsletter up to now. News stories are left as they are.'}{' '}
+          You can undo it straight after.
         </p>
         <div className="nr-actions" ref={actions}>
           <Button variant="primary" onClick={onConfirm}>
@@ -48,17 +56,20 @@ export function ConfirmMarkAll({ count, scope, onConfirm, onCancel }: ConfirmMar
 
 export function UndoBar({
   count = 0,
+  noun = 'item',
   text,
   onUndo,
 }: {
+  /** Items marked. */
   count?: number;
+  noun?: 'newsletter' | 'item';
   /** Other wording, such as "Hidden" after hiding an item (spec 043). */
   text?: string;
   onUndo: () => void;
 }) {
   return (
     <div role="status" className="nr-undo">
-      <span>{text ?? `${count} ${count === 1 ? 'item' : 'items'} marked read`}</span>
+      <span>{text ?? `${count} ${plural(noun, count)} marked read`}</span>
       <Button onClick={onUndo}>Undo</Button>
     </div>
   );

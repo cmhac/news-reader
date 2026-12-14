@@ -21,6 +21,7 @@ from .gmail_sync import LabelMail
 from .imagesize import image_size
 from .message import MessageParseError, ParsedMessage, parse_message
 from .pacing import PacingDeadline
+from .previewing import catch_up_previews
 from .settings import GmailSettings
 from .store import Account, GmailStore, Sender, StoredImage
 
@@ -63,6 +64,7 @@ class ReaderStats:
     from_gmail_skipped: int = 0  # Gmail read changes left alone: app change pending, or not stored
     featured_checked: int = 0  # letters checked for a featured picture (spec 044)
     featured: int = 0  # of those, letters that got one
+    previews_redone: int = 0  # older letters whose feed preview was picked again (spec 060)
     # This run's senders by (address, From name as received); the database matches names
     # loosely (spec 050), so two spellings of one name only cost one more lookup.
     senders: dict[tuple[str, str | None], Sender] = field(default_factory=dict, repr=False)
@@ -399,4 +401,6 @@ async def sync_reader(
         )
         stats.featured_checked += checked
         stats.featured += featured
+    # Letters stored under older preview rules get a fresh preview (spec 060, clarify Q1).
+    stats.previews_redone += await catch_up_previews(storage, account.owner_id, out_of_time)
     return stats

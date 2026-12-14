@@ -4,6 +4,7 @@ import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
+import { canMarkAll, headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
@@ -329,8 +330,7 @@ function FeedView() {
         </div>
         <div className="nr-feed__row nr-feed__meta">
           <span>
-            {feed.unread} unread
-            {feed.updatedAt ? ` · updated ${updated(feed.updatedAt)}` : ''}
+            {headerMeta(filter, feed.shownUnread, feed.updatedAt ? updated(feed.updatedAt) : null)}
           </span>
           {wide ? (
             <button
@@ -342,14 +342,16 @@ function FeedView() {
               {feed.checking ? 'Checking…' : 'Refresh'}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="nr-linkbutton"
-            disabled={feed.unread === 0 || feed.items.length + feed.pinned.length === 0}
-            onClick={() => setConfirming(true)}
-          >
-            Mark all read
-          </button>
+          {canMarkAll(filter) ? (
+            <button
+              type="button"
+              className="nr-linkbutton"
+              disabled={!feed.shownUnread || feed.items.length + feed.pinned.length === 0}
+              onClick={() => setConfirming(true)}
+            >
+              Mark all read
+            </button>
+          ) : null}
         </div>
       </header>
       {hiddenHere ? (
@@ -396,7 +398,7 @@ function FeedView() {
         <SourceFilter
           filter={filter}
           counts={feed.counts}
-          total={feed.counts.reduce((n, c) => n + (c.hidden ? 0 : c.unread), 0)}
+          total={newsletterUnread(feed.counts)}
           onChoose={choose}
           onClose={() => setFilterOpen(false)}
           showHidden={showHidden}
@@ -439,14 +441,19 @@ function FeedView() {
       ) : null}
       {confirming ? (
         <ConfirmMarkAll
-          count={feed.unread}
+          count={Number(feed.shownUnread)}
+          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
           scope={name ?? 'All sources'}
           onConfirm={() => void confirmMarkAll()}
           onCancel={() => setConfirming(false)}
         />
       ) : null}
       {feed.undo ? (
-        <UndoBar count={feed.undo.ids.length} onUndo={() => void feed.undoMarkAll()} />
+        <UndoBar
+          count={feed.undo.ids.length}
+          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
+          onUndo={() => void feed.undoMarkAll()}
+        />
       ) : null}
       {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
     </section>

@@ -56,14 +56,23 @@ test('item menu marks read without opening', async ({ page }) => {
   await expect(first).toHaveAttribute('data-read', 'true');
 });
 
-test('mark all read asks first, then offers Undo', async ({ page }) => {
+test('mark all read marks newsletters only, asks first, then offers Undo', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   await page.getByRole('article').first().waitFor();
+  const stories = page.locator('[data-kind="article"][data-read="false"]');
+  const storiesBefore = await stories.count();
+  const letters = page.locator('[data-kind="newsletter"][data-read="false"]');
+  expect(await letters.count()).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Mark all read' }).click();
-  await page.getByRole('button', { name: /^Mark \d+ read$/ }).click();
-  await expect(page.getByText(/items marked read/)).toBeVisible();
-  await expect(page.locator('[data-read="false"]')).toHaveCount(0);
+  // The dialog names the newsletters it will mark (spec 064).
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: /^Mark \d+ read$/ })
+    .click();
+  await expect(page.getByText(/\d+ newsletters? marked read/)).toBeVisible();
+  await expect(letters).toHaveCount(0);
+  await expect(stories).toHaveCount(storiesBefore);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.locator('[data-read="false"]').first()).toBeAttached();
+  await expect(letters.first()).toBeAttached();
 });

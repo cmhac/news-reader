@@ -350,6 +350,7 @@ async function feedRoute(
     const marked = rows.filter(
       (r) =>
         !r.is_read &&
+        r.source_kind === 'newsletter' &&
         r.feed_time <= body.p_up_to &&
         (!body.p_source_id || r.source_id === body.p_source_id) &&
         (!body.p_sender_id || r.sender_id === body.p_sender_id),

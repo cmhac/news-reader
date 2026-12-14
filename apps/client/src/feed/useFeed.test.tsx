@@ -7,8 +7,8 @@ import { loadHideQueue, loadQueue } from './readQueue';
 import { useFeed } from './useFeed';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
-/** The demo's first page holds 4 of its 6 unread newsletters; they are drawn in the pinned group. */
-const PINNED_ON_FIRST_PAGE = 4;
+/** The demo pins 3 unread newsletters (each sender's 2 newest, spec 061); all sit on the first page. */
+const PINNED_ON_FIRST_PAGE = 3;
 const DATED_FIRST_PAGE = PAGE_SIZE - PINNED_ON_FIRST_PAGE;
 const ALL: Filter = { kind: 'all' };
 
@@ -41,8 +41,8 @@ describe('useFeed', () => {
     expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.updatedAt).toEqual(NOW);
     await act(() => result.current.loadMore());
-    expect(result.current.items).toHaveLength(40 - 6);
-    expect(result.current.pinned).toHaveLength(6);
+    expect(result.current.items).toHaveLength(40 - 3);
+    expect(result.current.pinned).toHaveLength(3);
     expect(result.current.hasMore).toBe(false);
     expect(result.current.find('demo-news-1')?.id).toBe('demo-news-1');
   });
@@ -145,11 +145,13 @@ describe('useFeed', () => {
       marked = await result.current.markAllRead();
     });
     expect(marked).toBeGreaterThan(0);
-    expect(result.current.unread).toBe(0);
+    // Only newsletters are marked (spec 064): the stories stay unread.
+    expect(result.current.shownUnread).toBe(0);
+    expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.undo?.ids).toHaveLength(marked);
     await act(() => result.current.undoMarkAll());
     expect(result.current.undo).toBeNull();
-    expect(result.current.unread).toBeGreaterThan(0);
+    expect(result.current.shownUnread).toBeGreaterThan(0);
     await act(() => result.current.undoMarkAll());
     await act(async () => {
       await result.current.markAllRead();
@@ -255,18 +257,14 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
     await ready(result);
-    expect(ids(result.current.pinned)).toEqual([
-      'demo-letter-1',
-      'demo-letter-2',
-      'demo-letter-4',
-      'demo-letter-5',
-      'demo-letter-7',
-      'demo-letter-8',
-    ]);
+    expect(ids(result.current.pinned)).toEqual(['demo-letter-1', 'demo-letter-2', 'demo-letter-4']);
     expect(result.current.pinned.every((i) => i.model.kind === 'newsletter')).toBe(true);
     const pinned = new Set(ids(result.current.pinned));
     expect(result.current.items.some((i) => pinned.has(i.id))).toBe(false);
-    expect(result.current.find('demo-letter-8')?.id).toBe('demo-letter-8');
+    // Older unread letters are not pinned: they sit in the dated list, still unread (spec 061).
+    const older = result.current.items.filter((i) => ['demo-letter-5'].includes(i.id));
+    expect(older).toHaveLength(1);
+    expect(older.every((i) => !i.model.read)).toBe(true);
   });
 
   it('makes the card at the top the lead: the first pinned letter, or the first dated item', async () => {
@@ -322,7 +320,7 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     await act(async () => {
       await result.current.markAllRead();
     });
-    expect(result.current.pinned).toHaveLength(6);
+    expect(result.current.pinned).toHaveLength(3);
     expect(result.current.pinned.every((i) => i.model.read)).toBe(true);
   });
 

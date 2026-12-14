@@ -27,6 +27,26 @@ export function clockTime(date: Date): string {
   return `${hours % 12 || 12}:${minutes}${hours < 12 ? 'a' : 'p'}`;
 }
 
+/** Whole local calendar days from `date` to `now` (DST-safe; negative when `date` is later). */
+function calendarDaysAgo(date: Date, now: Date): number {
+  const start = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((start(now) - start(date)) / 86_400_000);
+}
+
+/** The time text on a feed card: clock time today, then "Yesterday", "N days ago" (to 6), then a short date. */
+export function timeLabel(date: Date, now: Date): string {
+  const days = calendarDaysAgo(date, now);
+  if (days <= 0) return clockTime(date);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+}
+
 export function dayLabel(date: Date, now: Date): string | null {
   if (sameDay(date, now)) return null;
   const yesterday = new Date(now);
@@ -63,7 +83,7 @@ export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView
   const when = new Date(entry.feed_time);
   const base = {
     read: entry.is_read,
-    time: clockTime(when),
+    time: timeLabel(when, now),
     source: entry.source_name,
     headline: item.title,
     dek: item.description ?? undefined,

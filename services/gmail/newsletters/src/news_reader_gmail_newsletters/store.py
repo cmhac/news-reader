@@ -18,6 +18,7 @@ from news_reader_worker_core import (
 )
 
 from .featured import Picture
+from .preview import PREVIEW_RULES_VERSION
 
 __all__ = [
     "Account",
@@ -130,6 +131,12 @@ class GmailStore(Storage, Protocol):
     async def decide_sender(self, sender_id: str, status: str, at: datetime) -> bool: ...
     async def insert_newsletter_item(self, item: Item) -> str | None: ...
     async def insert_body(self, item_id: str, owner_id: str, html: str) -> None: ...
+    async def preview_backlog(
+        self, owner_id: str, version: int, limit: int
+    ) -> list[tuple[str, str, str]]: ...
+    async def save_preview(
+        self, item_id: str, description: str | None, version: int, keep_description: bool
+    ) -> None: ...
     async def store_image(
         self,
         item_id: str,
@@ -350,7 +357,50 @@ class GmailStorage(PostgrestStorage):
                 "owner_id": owner_id,
                 "html": html,
                 "size_bytes": len(html.encode("utf-8")),
+                "preview_version": PREVIEW_RULES_VERSION,  # its item's preview is new (spec 060)
             },
+        )
+
+    # previews (spec 060) ------------------------------------------------------------------------
+
+    async def preview_backlog(
+        self, owner_id: str, version: int, limit: int
+    ) -> list[tuple[str, str, str]]:
+        """(item_id, html, subject) of bodies whose preview predates `version`, newest first."""
+        rows = await self._send(
+            "GET",
+            "/newsletter_bodies",
+            params={
+                "select": "item_id,html,items(title)",
+                "owner_id": f"eq.{owner_id}",
+                "or": f"(preview_version.is.null,preview_version.lt.{version})",
+                "order": "created_at.desc",
+                "limit": str(limit),
+            },
+        )
+        return [
+            (row["item_id"], row["html"], (row.get("items") or {}).get("title") or "")
+            for row in rows or []
+        ]
+
+    async def save_preview(
+        self, item_id: str, description: str | None, version: int, keep_description: bool
+    ) -> None:
+        """Write the item's new preview (unless kept), then mark its body with `version`."""
+        if not keep_description:
+            await self._send(
+                "PATCH",
+                "/items",
+                params={"id": f"eq.{item_id}", "platform": "eq.newsletter"},
+                body={"description": description},
+                prefer="return=minimal",
+            )
+        await self._send(
+            "PATCH",
+            "/newsletter_bodies",
+            params={"item_id": f"eq.{item_id}"},
+            body={"preview_version": version},
+            prefer="return=minimal",
         )
 
     async def store_image(

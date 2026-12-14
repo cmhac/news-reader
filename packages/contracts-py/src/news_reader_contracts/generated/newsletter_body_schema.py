@@ -37,3 +37,11 @@ class NewsletterBody(BaseModel):
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),
     ] = None
+    preview_version: Annotated[
+        int | None,
+        Field(
+            description="Version of the Gmail worker's preview rules that produced this letter's feed preview (items.description); null = made before spec 060. The worker recomputes older ones (spec 060).",
+            ge=1,
+            le=32767,
+        ),
+    ] = None

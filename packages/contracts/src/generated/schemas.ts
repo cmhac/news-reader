@@ -1235,7 +1235,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-body.schema.json",
     "title": "NewsletterBody",
-    "x-version": "1.1.0",
+    "x-version": "1.2.0",
     "x-db": {
       "table": "newsletter_bodies"
     },
@@ -1278,6 +1278,15 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "description": "When the Gmail worker chose (or found no) featured picture for this letter; null = never checked (spec 044)."
+      },
+      "preview_version": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "maximum": 32767,
+        "description": "Version of the Gmail worker's preview rules that produced this letter's feed preview (items.description); null = made before spec 060. The worker recomputes older ones (spec 060)."
       }
     }
   },

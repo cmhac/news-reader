@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import { before, insertSorted, newest } from './order';
+import { before, insertSorted, newest, newestPerSender } from './order';
 
 const e = (id: string, feed_time: string) => ({ id, feed_time }) as FeedEntry;
 const a = e('a', '2026-12-10T10:00:00Z');
@@ -26,5 +26,26 @@ describe('feed order (spec 043)', () => {
     expect(newest(undefined, b, a, undefined)).toBe(a);
     expect(newest(b, c)).toBe(b);
     expect(newest(undefined)).toBeUndefined();
+  });
+});
+
+describe('newest per sender (spec 061)', () => {
+  const r = (id: string, sender_id: string | null, feed_time: string) =>
+    ({ id, sender_id, feed_time }) as FeedEntry;
+
+  it('keeps each sender its 2 newest, whatever order the rows come in', () => {
+    const rows = [
+      r('a3', 'a', '2026-12-10T08:00:00Z'),
+      r('b1', 'b', '2026-12-10T07:00:00Z'),
+      r('a1', 'a', '2026-12-10T10:00:00Z'),
+      r('a2', 'a', '2026-12-10T09:00:00Z'),
+    ];
+    expect([...newestPerSender(rows)].sort()).toEqual(['a1', 'a2', 'b1']);
+  });
+
+  it('breaks time ties by id, newest id first, and honours another limit', () => {
+    const rows = [r('x', 'a', 'T'), r('y', 'a', 'T'), r('z', 'a', 'T')];
+    expect([...newestPerSender(rows, 1)]).toEqual(['z']);
+    expect(newestPerSender([])).toEqual(new Set());
   });
 });
