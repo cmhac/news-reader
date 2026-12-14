@@ -52,6 +52,14 @@ describe('browser plugin keeps a live Custom Tabs session (spec 056)', () => {
     }
   });
 
+  it('makes a new session for every launch, since a closed tab takes its session with it', () => {
+    const launch = body(browser, /private void launch\(Uri url, @Nullable Integer toolbarColor\)/);
+    expect(launch.indexOf('browserSession = null;')).toBeGreaterThanOrEqual(0);
+    expect(launch.indexOf('browserSession = null;')).toBeLessThan(
+      launch.indexOf('getCustomTabsSession()'),
+    );
+  });
+
   it('replaces a dead binding, which Android never reconnects by itself', () => {
     const died = body(browser, /void onBindingDied\(/);
     expect(died).toMatch(/bound = false;/);

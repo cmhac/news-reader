@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
-index 99626d7133a3d4d3cb29efae7fc195083ccf3944..a285db1efbb08efe3d6255ae47924b1e5d8ff2f4 100644
+index 99626d7133a3d4d3cb29efae7fc195083ccf3944..adb2bd2fed6f1db44c93ae74cef0a85f05ac2b8c 100644
 --- a/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
 +++ b/android/src/main/java/com/capacitorjs/plugins/browser/Browser.java
 @@ -2,16 +2,20 @@ package com.capacitorjs.plugins.browser;
@@ -73,7 +73,7 @@ index 99626d7133a3d4d3cb29efae7fc195083ccf3944..a285db1efbb08efe3d6255ae47924b1e
      };
  
      /**
-@@ -111,6 +142,42 @@ public class Browser {
+@@ -111,6 +142,45 @@ public class Browser {
       * @param toolbarColor
       */
      public void open(Uri url, @Nullable Integer toolbarColor) {
@@ -113,10 +113,13 @@ index 99626d7133a3d4d3cb29efae7fc195083ccf3944..a285db1efbb08efe3d6255ae47924b1e
 +    }
 +
 +    private void launch(Uri url, @Nullable Integer toolbarColor) {
++        // A session serves one Custom Tab: a tab that was closed takes its session with it, so
++        // make a new session for every launch (spec 056; CI showed a reused one gets no events).
++        browserSession = null;
          CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder(getCustomTabsSession());
  
          builder.setShareState(SHARE_STATE_ON);
-@@ -137,17 +204,26 @@ public class Browser {
+@@ -137,17 +207,26 @@ public class Browser {
       * Bind to the custom tabs service, required to be called in the `onResume` lifecycle event.
       */
      public boolean bindService() {

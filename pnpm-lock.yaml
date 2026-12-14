@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@capacitor/browser@9.0.2': 4ea44096995c9d348357d091781bc6f9c73ab25d5f729ac6fe49101181e86921
+  '@capacitor/browser@9.0.2': 4294be37cd06675168e07aad3d27360f0d67344c521b4db80ebd7ea987f190c1
 
 importers:
 
@@ -223,7 +223,7 @@ importers:
         version: 9.0.2(@capacitor/core@9.1.1)
       '@capacitor/browser':
         specifier: 9.0.2
-        version: 9.0.2(patch_hash=4ea44096995c9d348357d091781bc6f9c73ab25d5f729ac6fe49101181e86921)(@capacitor/core@9.1.1)
+        version: 9.0.2(patch_hash=4294be37cd06675168e07aad3d27360f0d67344c521b4db80ebd7ea987f190c1)(@capacitor/core@9.1.1)
       '@capacitor/core':
         specifier: 9.1.1
         version: 9.1.1
@@ -2902,7 +2902,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.1
 
-  '@capacitor/browser@9.0.2(patch_hash=4ea44096995c9d348357d091781bc6f9c73ab25d5f729ac6fe49101181e86921)(@capacitor/core@9.1.1)':
+  '@capacitor/browser@9.0.2(patch_hash=4294be37cd06675168e07aad3d27360f0d67344c521b4db80ebd7ea987f190c1)(@capacitor/core@9.1.1)':
     dependencies:
       '@capacitor/core': 9.1.1
 
