@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadScopes, parseScopes, scopesFor, SCOPES_FILE } from '../src/scopes.js';
 
@@ -102,5 +103,19 @@ scopes:
   });
   it('triggers do not make a file a frontend file by themselves', () => {
     expect(scopesFor(['README.md'], c)).toEqual([]);
+  });
+});
+
+describe('the real scopes.yaml (spec 065)', () => {
+  const real = parseScopes(readFileSync(SCOPES_FILE, 'utf8'));
+  it('an ordinary tooling change does not switch on the frontend or database checks', () => {
+    const hit = scopesFor(['tooling/src/gate.ts'], real);
+    expect(hit).not.toContain('frontend');
+    expect(hit).not.toContain('database');
+    expect(hit).toContain('workers');
+  });
+  it('a change to the frontend or database gate code does', () => {
+    expect(scopesFor(['tooling/src/snug-wrapper.ts'], real)).toContain('frontend');
+    expect(scopesFor(['tooling/src/migration-tests.ts'], real)).toContain('database');
   });
 });

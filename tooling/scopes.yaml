@@ -26,6 +26,18 @@ scopes:
     also: [frontend, workers]
   database:
     paths: ['supabase/**']
+    # Tooling that really changes what the database checks do (spec 065); other tooling changes skip them,
+    # so a push that does not touch supabase/ never needs Docker or the Supabase CLI.
+    triggers:
+      [
+        'tooling/src/migration-tests.ts',
+        'tooling/src/ci-run.ts',
+        'tooling/lefthook.template.yml',
+        'pnpm-lock.yaml',
+        'uv.lock',
+        '.github/actions/**',
+        '.github/workflows/ci.yml',
+      ]
   deploy:
     paths:
       [
@@ -53,4 +65,4 @@ scopes:
         '.python-version',
       ]
     all: true
-    except: [frontend]
+    except: [frontend, database]
