@@ -23,7 +23,7 @@ export interface Services {
 
 export type Backend =
   | ({ kind: 'supabase'; client: SupabaseClient } & Services)
-  | ({ kind: 'demo' } & Services)
+  | ({ kind: 'demo'; variant?: DemoVariant } & Services)
   | { kind: 'error'; message: string };
 
 /**
@@ -79,7 +79,8 @@ export function chooseBackend(
 ): Backend {
   const configured = Boolean(env.VITE_SUPABASE_URL || env.VITE_SUPABASE_PUBLISHABLE_KEY);
   if (!configured && dev) {
-    return { kind: 'demo', ...demoServices(new Date(), demoVariant(search)) };
+    const variant = demoVariant(search);
+    return { kind: 'demo', variant, ...demoServices(new Date(), variant) };
   }
   try {
     const client = make(env);

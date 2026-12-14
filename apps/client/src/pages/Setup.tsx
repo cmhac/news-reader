@@ -105,6 +105,7 @@ function SetupScreen({ app }: { app: ReadyState }) {
   const connect = () => {
     // Google brings the reader back to the review step, where the first pass shows.
     sessionStorage.setItem(AFTER_SIGN_IN, SETUP_PATH);
+    setStep(4);
     void save('in_progress', 4).then(() => reader.connect());
   };
 

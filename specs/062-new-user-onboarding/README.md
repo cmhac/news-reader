@@ -18,7 +18,7 @@ It changes the feed (023-client-feed) and the Sources page (024-sources-settings
 
 ## Status
 
-Approved by Chris on Dec 14, 2026; planned, being built
+Approved by Chris on Dec 14, 2026; built and in review (pull request 129). The real first Gmail pass is timed on dev after merge.
 
 ## Links
 

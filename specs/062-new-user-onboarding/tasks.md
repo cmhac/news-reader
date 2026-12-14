@@ -91,8 +91,8 @@ description: "Task list for spec 062 new user onboarding"
 ## Phase 7: Polish
 
 - [x] T024 Docs: Privacy page note that the app reads email headers on the reader's device at connect time (`apps/client/src/pages/Privacy.tsx`), CLAUDE.md Commands line for spec 062
-- [ ] T025 Visual QA (visual-qa skill) of setup, Sources, Feed empty state and Settings in light, dark and e-ink; `pnpm gate snug`; fix and add regression tests; `pnpm gate qa-report --write`
-- [ ] T026 `/speckit-converge` until converged; tick tasks; README status; memory note
+- [x] T025 Visual QA (visual-qa skill) of setup, Sources, Feed empty state and Settings in light, dark and e-ink; `pnpm gate snug`; fix and add regression tests; `pnpm gate qa-report --write`
+- [x] T026 `/speckit-converge` until converged; tick tasks; README status; memory note
 - [ ] T027 Recording (`pnpm record:ui` with `/setup?demo=onboarding`, `/sources`, `/settings`), publish, PR comment, `pnpm record:link`
 - [ ] T028 Push once, watch CI (watch-ci skill), fix failures, mark PR 129 ready
 - [ ] T029 After merge (Chris): quickstart steps 6 to 9 on dev, including the real first-pass timing
@@ -110,3 +110,7 @@ description: "Task list for spec 062 new user onboarding"
 ## Implementation strategy
 
 MVP is US1 (opt-in outlets, which also fixes #122). Then US2's pass, US3's setup, US4's existing-reader path, polish, one push.
+
+## Phase 8: Convergence
+
+- [x] T030 Make the sample app's first pass live for `?demo=onboarding`: the sample reader starts without Gmail, and Connect Gmail in setup connects it and runs a few seconds of sample progress (running, then done) so step 4 and the recording show senders arriving, in `apps/client/src/shell/AppContext.tsx` and `apps/client/src/data/backend.ts`, with tests, per T016 (partial)

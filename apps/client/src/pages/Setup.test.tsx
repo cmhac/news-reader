@@ -150,6 +150,7 @@ describe('Setup (spec 062)', () => {
     expect(await screen.findByText('Find the newsletters you already get')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(r.connect).toHaveBeenCalled());
+    expect(screen.getByText('Step 4 of 4')).toBeInTheDocument();
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/setup');
     expect(save).toHaveBeenCalledWith('in_progress', 4);
   });

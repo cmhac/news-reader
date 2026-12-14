@@ -72,6 +72,11 @@ describe('services', () => {
 
   it('has a new-reader variant with no outlets and setup not started (spec 062)', async () => {
     expect(demoVariant('?demo=onboarding')).toBe('onboarding');
+    const ok = () => ({}) as never;
+    expect(chooseBackend({}, true, ok, '?demo=onboarding')).toMatchObject({
+      kind: 'demo',
+      variant: 'onboarding',
+    });
     const fresh = demoServices(new Date(), 'onboarding');
     expect(await fresh.settings.onboarding()).toEqual({ state: 'not_started', step: null });
     expect(
