@@ -37,26 +37,27 @@ describe('SettingsGmail', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it('offers to keep Gmail in sync while the grant is read-only (spec 040)', () => {
-    const r = reader({ connection: CONNECTED, turnOnSync: vi.fn() });
-    show(0, r);
-    expect(screen.getByText('Gmail sync: off')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
-    expect(r.turnOnSync).toHaveBeenCalledOnce();
-  });
-
-  it('says Gmail sync is on once it is on, with no button', () => {
-    show(0, reader({ connection: { ...CONNECTED, syncEnabled: true }, turnOnSync: vi.fn() }));
-    expect(screen.getByText('Gmail sync: on')).toBeVisible();
-    expect(screen.getByText(/never deletes, moves or archives mail/)).toBeVisible();
+  it('shows no Gmail sync block while the grant is read-only (spec 069)', () => {
+    show(0, reader({ connection: CONNECTED, turnOnSync: vi.fn() }));
+    expect(screen.queryByText(/Gmail sync/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeVisible();
   });
 
-  it('leaves the offer out while Google needs a reconnect', () => {
+  it('shows no Gmail sync block once sync is on (spec 069)', () => {
+    show(0, reader({ connection: { ...CONNECTED, syncEnabled: true }, turnOnSync: vi.fn() }));
+    expect(screen.queryByText(/Gmail sync/)).toBeNull();
+    expect(screen.queryByText(/never deletes, moves or archives mail/)).toBeNull();
+    expect(screen.getByText(/Connected: reader@example.com/)).toBeVisible();
+  });
+
+  it('still shows the reconnect message and button while Google needs a reconnect', () => {
     show(
       0,
       reader({ connection: { ...CONNECTED, needsReconnectSince: 'x' }, turnOnSync: vi.fn() }),
     );
-    expect(screen.queryByText(/Gmail sync:/)).toBeNull();
+    expect(screen.queryByText(/Gmail sync/)).toBeNull();
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Connect Gmail' })).toBeVisible();
   });
 });
