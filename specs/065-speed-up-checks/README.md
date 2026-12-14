@@ -18,10 +18,11 @@ This is developer tooling: the Lefthook git hooks and the GitHub Actions checks.
 
 ## Status
 
-Draft, waiting for approval
+Approved, plan written
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Audit report](https://claude.ai/artifact/62gvxwpDy7otUJvNP1vKy2)
 - [Earlier rule: 042-converge-before-push](../042-converge-before-push/)

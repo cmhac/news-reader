@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft
+**Status**: Approved
 
 **UI impact**: none
 
@@ -24,7 +24,11 @@ Report: https://claude.ai/artifact/62gvxwpDy7otUJvNP1vKy2
 
 ## Clarifications
 
-None yet.
+### Session 2026-12-14
+
+- Q: Should pre-push still run any Playwright or Snug? → A: No. Pre-push keeps only cheap guards (push guard, spec check, lefthook drift, secrets); the full frontend suite stays in CI and agents run it by hand during visual QA.
+- Q: When must the QA report and recording be current? → A: CI checks them first on every push. While the pull request is a draft a stale report is a warning; once it is marked ready it is a hard failure. Merging main does not make the report stale unless the feature's own screen files changed.
+- The coordinator approved this spec under Chris's delegation, including the constitution amendment (principle X and Development Workflow steps 5 and 6); Chris merges.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,9 +106,9 @@ The browser tests are split so the Frontend gates job finishes noticeably faster
 ### Functional Requirements
 
 - **FR-001**: The pre-push step MUST NOT run the full layout (Snug), browser (Playwright) or accessibility suites, and MUST NOT need Docker or the database CLI unless the push changes database files.
-- **FR-002**: The pre-push step MUST keep the rules that need no heavy tooling: no non-fast-forward push to main, and the lightweight spec and drift checks.
+- **FR-002**: The pre-push step MUST keep only the rules that need no heavy tooling (no non-fast-forward push to main, contract version and migration-test checks, and the database check only when database files changed); the commit hooks keep their spec check, drift check and secrets scan. Pre-push runs no Playwright or Snug, not even targeted.
 - **FR-003**: CI MUST continue to run the full frontend suite (layout, browser, accessibility) as a required part of the summary check for any pull request that changes the frontend.
-- **FR-004**: In CI, the visual QA report check and the recording-link check MUST run before the layout and browser suites, and a failure there MUST stop the heavy suites.
+- **FR-004**: In CI, the visual QA report check and the recording-link check MUST run before the layout and browser suites, and a failure there MUST stop the heavy suites. While the pull request is a draft, a stale report or missing link is reported as a warning and does not fail; once the pull request is marked ready it is a hard failure.
 - **FR-005**: CI MUST run its cheap checks (format, lint, types, unit tests, coverage) before the heavy ones.
 - **FR-006**: The Frontend gates job MUST be skipped for pull requests that change nothing in the frontend scope, and the summary check MUST pass in that case.
 - **FR-007**: A visual QA report MUST remain valid when main is merged in and none of the feature's own changed screen files change; the staleness check compares the feature's changed files against main, not the merge result as a whole.
