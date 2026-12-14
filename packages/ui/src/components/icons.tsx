@@ -104,3 +104,35 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 );
+/** Mark read: an open envelope (spec 057). */
+export const MailOpenIcon = () => (
+  <Svg name="mail-open">
+    <path d="M3 10l9-6 9 6v10H3zM3 10l9 6 9-6" />
+  </Svg>
+);
+/** Mark unread: a closed envelope with a dot (spec 057). */
+export const MailUnreadIcon = () => (
+  <Svg name="mail-unread">
+    <path d="M3 6h12M3 6v13h18v-8M3 6l9 7 3-2.3" />
+    <circle cx="19" cy="6" r="2" />
+  </Svg>
+);
+/** Stop following a newsletter: a circle with a bar (spec 057). */
+export const StopFollowingIcon = () => (
+  <Svg name="stop-following">
+    <circle cx="12" cy="12" r="8" />
+    <path d="M8 12h8" />
+  </Svg>
+);
+/** Stop sharing: a broken link (spec 057). */
+export const LinkOffIcon = () => (
+  <Svg name="link-off">
+    <path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M4 4l16 16" />
+  </Svg>
+);
+/** Open elsewhere (spec 057, feed menu). */
+export const ExternalIcon = () => (
+  <Svg name="external">
+    <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
+  </Svg>
+);

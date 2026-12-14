@@ -31,3 +31,5 @@ allowBuilds:
   esbuild: true
   lefthook: true
   puppeteer: false
+patchedDependencies:
+  '@capacitor/browser@9.0.2': patches/@capacitor__browser@9.0.2.patch

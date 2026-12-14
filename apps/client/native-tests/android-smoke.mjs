@@ -3,7 +3,10 @@
 // exists only when web view debugging is on), checks the landing page headline and saves a web
 // view screenshot and a full-screen one (system bars included). Spec 033: opens a page through the
 // Browser plugin, the same call the app makes for a news item, and checks that a browser activity
-// (Custom Tab) is on top while the app page stays where it was.
+// (Custom Tab) is on top while the app page stays where it was. Spec 056: does that twice, with Back
+// in between, and requires the plugin's browserPageLoaded event each time. The plugin only gets that
+// event through a live Custom Tabs session, and a live session is what keeps a link in the tab when
+// a publisher's app (App Links) is installed.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -118,12 +121,23 @@ const resumed = () =>
  * Spec 033: opens a page the way the app opens a news item on a phone (Browser.open, which shows
  * a Custom Tab) and waits until a browser activity, not the app's, is on top.
  */
-async function openArticle(app) {
+async function openArticle(app, n) {
   // A page found right after a launch may not have run the app's scripts yet, so the plugin
   // registers a moment later: wait for it rather than racing the app's start-up.
   await untilAsync('the Browser plugin to register', () =>
     app.evaluate('Boolean(window.Capacitor?.Plugins?.Browser)'),
   );
+  // Spec 056: count browserPageLoaded events (one per open, delivered only through a live session).
+  await app.evaluate(`(async () => {
+    if (window.__nrPageLoads === undefined) {
+      window.__nrPageLoads = 0;
+      await window.Capacitor.Plugins.Browser.addListener('browserPageLoaded', () => {
+        window.__nrPageLoads += 1;
+      });
+    }
+    return true;
+  })()`);
+  const loadsBefore = await app.evaluate('window.__nrPageLoads');
   const before = await app.evaluate('location.href');
   const opened = await app.evaluate(`window.Capacitor.Plugins.Browser.open({
     url: '${ARTICLE}', toolbarColor: '#000000' }).then(() => 'ok', (e) => String(e))`);
@@ -138,13 +152,65 @@ async function openArticle(app) {
     writeFileSync(join(out, 'android-article-failed.png'), adbBytes('exec-out', 'screencap', '-p'));
     throw new Error(`${error.message}; activity on top: ${top}`, { cause: error });
   }
+  try {
+    await untilAsync(
+      `the browserPageLoaded event for open ${n} (a live Custom Tabs session)`,
+      async () => {
+        dismissChromeWelcome();
+        return (await app.evaluate('window.__nrPageLoads')) > loadsBefore;
+      },
+    );
+  } catch (error) {
+    writeFileSync(
+      join(out, `android-session-${n}-failed.png`),
+      adbBytes('exec-out', 'screencap', '-p'),
+    );
+    throw error;
+  }
+  console.log(`Android browser session OK (open ${n})`);
   const after = await app.evaluate('location.href');
   if (after !== before) throw new Error(`The app page moved from ${before} to ${after}`);
   return top;
 }
 
+/**
+ * A fresh emulator shows Chrome's welcome screen ("Add account to device") on its first launch, and
+ * Chrome loads no page behind it, so no browserPageLoaded event can arrive (seen in CI on
+ * Dec 12 2026). Tell Chrome to skip first-run setup through its command-line file (needs the
+ * debug-app switch on a release build) and start it from scratch.
+ */
+function skipChromeWelcome() {
+  const flags = 'chrome --disable-fre --no-default-browser-check --no-first-run';
+  adb('shell', `echo "${flags}" > /data/local/tmp/chrome-command-line`);
+  adb('shell', 'chmod', '755', '/data/local/tmp/chrome-command-line');
+  adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
+  adb('shell', 'am', 'force-stop', 'com.android.chrome');
+}
+
+/** If Chrome's welcome screen still shows, choose "Use without an account" (fallback). */
+function dismissChromeWelcome() {
+  try {
+    const dump = adb('exec-out', 'uiautomator', 'dump', '/dev/tty');
+    const m = /text="Use without an account"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(
+      dump,
+    );
+    if (!m) return;
+    const [x1, y1, x2, y2] = m.slice(1).map(Number);
+    adb(
+      'shell',
+      'input',
+      'tap',
+      String(Math.round((x1 + x2) / 2)),
+      String(Math.round((y1 + y2) / 2)),
+    );
+  } catch {
+    // No welcome screen to dismiss, or no UI dump available: the wait below decides.
+  }
+}
+
 const isApp = (url) => url.startsWith('https://localhost/');
 
+skipChromeWelcome();
 adb('install', '-r', apk);
 await launch();
 const app = await connect('the app page', isApp);
@@ -182,12 +248,16 @@ try {
   writeFileSync(join(out, 'android-app-link.png'), Buffer.from(linkShot.result.data, 'base64'));
   console.log(`Android app link OK in ${Math.round((Date.now() - linked) / 1000)} s`);
 
-  const top = await openArticle(app);
-  writeFileSync(join(out, 'android-article.png'), adbBytes('exec-out', 'screencap', '-p'));
-  console.log(`Android browser view OK: ${top}`);
-  // Back closes the Custom Tab and returns to the app at the same page.
-  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
-  await until('the app back on top', () => resumed().includes(APP_ID));
+  // Spec 056: the second open runs after the app has paused and resumed, the path where the
+  // unpatched plugin dropped its connection to the browser.
+  for (const n of [1, 2]) {
+    const top = await openArticle(app, n);
+    writeFileSync(join(out, `android-article-${n}.png`), adbBytes('exec-out', 'screencap', '-p'));
+    console.log(`Android browser view OK (open ${n}): ${top}`);
+    // Back closes the Custom Tab and returns to the app at the same page.
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+    await until('the app back on top', () => resumed().includes(APP_ID));
+  }
 } finally {
   app.close();
 }

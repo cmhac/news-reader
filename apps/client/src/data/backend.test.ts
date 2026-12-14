@@ -98,6 +98,7 @@ describe('services', () => {
       'feed',
       'senders',
       'settings',
+      'shares',
     ]);
   });
 });

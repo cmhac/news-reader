@@ -455,6 +455,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-share--missing-item.json",
+    "schema": "newsletter-share",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-share--short-token.json",
+    "schema": "newsletter-share",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/outlet-request--bad-status.json",
     "schema": "outlet-request",
     "expect": "invalid"
@@ -1002,6 +1012,11 @@
   {
     "file": "valid/onboarding-state.json",
     "schema": "onboarding-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-share.json",
+    "schema": "newsletter-share",
     "expect": "valid"
   },
   {

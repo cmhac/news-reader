@@ -9,6 +9,7 @@ import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
 import { demoCatalogueApi, demoDirectory, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
 import type { NewsletterApi } from '../src/data/sendersApi';
+import { demoShareApi, type ShareApi } from '../src/data/shareApi';
 import type { SettingsApi } from '../src/data/settingsApi';
 import type { DisplayState } from '../src/settings/useDisplayMode';
 import { AppStateProvider } from '../src/shell/AppContext';
@@ -50,6 +51,7 @@ export interface Setup {
   directory?: Directory;
   admin?: boolean;
   display?: DisplayState;
+  shares?: ShareApi;
 }
 
 export function display(over: Partial<DisplayState> = {}): DisplayState {
@@ -68,6 +70,7 @@ export function renderAt({
   directory = demoDirectory(),
   admin = false,
   display: d = display(),
+  shares = demoShareApi(feed),
 }: Setup) {
   const value = {
     kind: 'ready' as const,
@@ -76,6 +79,7 @@ export function renderAt({
     catalogue,
     settings,
     directory,
+    shares,
     reader: r,
     demo,
     admin,
@@ -89,7 +93,7 @@ export function renderAt({
       </MemoryRouter>
     </AppStateProvider>,
   );
-  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d };
+  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d, shares };
 }
 
 export const where = () => document.querySelector('[data-testid="where"]')?.textContent;

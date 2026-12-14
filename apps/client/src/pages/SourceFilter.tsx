@@ -1,7 +1,11 @@
 import { SourceLogo, Switch, type SourceLogoKind } from '@news-reader/ui';
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { filterKey, type Filter, type SourceCount } from '../data/feedApi';
 import { countsUnread, unreadNewslettersLabel } from '../feed/counts';
+import { onComputer } from '../native/onComputer';
+import { searchText, splitMatch } from '../senders/search';
+import './senders.css';
+import './sourceFilter.css';
 
 const KIND_LABEL = { outlet: 'Outlet', newsletter: 'Newsletter', bluesky: 'Bluesky' } as const;
 const LOGO_KIND = { outlet: 'news', newsletter: 'newsletter', bluesky: 'bluesky' } as const;
@@ -32,7 +36,10 @@ export interface SourceFilterProps {
   onShowHidden: (on: boolean) => void;
 }
 
-/** "Show in feed": All sources plus each source, newsletters with their unread count (spec 059), then "Show hidden items". */
+/**
+ * "Show in feed": a search box (spec 058), All sources plus each source, newsletters with their
+ * unread count (spec 059), then "Show hidden items".
+ */
 export function SourceFilter({
   filter,
   counts,
@@ -44,11 +51,16 @@ export function SourceFilter({
 }: SourceFilterProps) {
   const current = filterKey(filter);
   const list = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const [raw, setRaw] = useState('');
+  const text = searchText(raw);
   const close = useRef(onClose);
   close.current = onClose;
-  // The chosen option takes focus, and Escape closes the list wherever focus is.
+  // On a computer the search box takes focus (spec 058 Q1 B); on a phone the chosen option does,
+  // so no keyboard covers the list. Escape closes the list wherever focus is.
   useEffect(() => {
-    list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    if (onComputer()) box.current?.focus();
+    else list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') close.current();
     };
@@ -80,6 +92,21 @@ export function SourceFilter({
         logo: { kind: LOGO_KIND[c.kind], src: c.avatar },
       })),
   ];
+  const shown = text
+    ? options.filter((o) => o.key === 'all' || o.name.toLowerCase().includes(text))
+    : options;
+  const found = shown.length - 1;
+  const clear = () => {
+    setRaw('');
+    box.current?.focus();
+  };
+  // Escape with text clears it and keeps the list open (spec 058 Q3 B); empty, it closes.
+  const boxKeys = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Escape' || raw === '') return;
+    event.preventDefault();
+    event.stopPropagation();
+    setRaw('');
+  };
   const keys = (event: KeyboardEvent<HTMLDivElement>, choose: () => void) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -95,11 +122,56 @@ export function SourceFilter({
         onClick={onClose}
       />
       <div className="nr-panel nr-panel--top">
-        <p className="nr-label" id="nr-filter-label">
-          Show in feed
-        </p>
+        <div className="nr-filter__head">
+          <p className="nr-label nr-filter__label" id="nr-filter-label">
+            Show in feed
+          </p>
+          <div role="search" className="nr-senders__search nr-filter__search">
+            <svg
+              aria-hidden="true"
+              className="nr-senders__search-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+            >
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="M15 15l5 5" />
+            </svg>
+            <input
+              ref={box}
+              type="search"
+              className="nr-senders__search-input"
+              aria-label="Search sources"
+              placeholder="Search sources"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={raw}
+              onChange={(e) => setRaw(e.target.value)}
+              onKeyDown={boxKeys}
+            />
+            {raw ? (
+              <button
+                type="button"
+                className="nr-senders__search-clear"
+                aria-label="Clear search"
+                onClick={clear}
+              >
+                <svg
+                  aria-hidden="true"
+                  className="nr-senders__icon"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            ) : null}
+          </div>
+        </div>
         <div role="listbox" aria-labelledby="nr-filter-label" ref={list}>
-          {options.map((o) => {
+          {shown.map((o) => {
             const selected = o.key === current;
             return (
               <div
@@ -118,7 +190,7 @@ export function SourceFilter({
                   <SourceLogo name={o.name} kind={o.logo.kind} src={o.logo.src} size="list" />
                 ) : null}
                 <span className="nr-option__name">
-                  {o.name}
+                  <span>{o.key === 'all' ? o.name : <Match value={o.name} text={text} />}</span>
                   {o.kind ? <span className="nr-option__kind">{o.kind}</span> : null}
                 </span>
                 {o.unread === null ? null : (
@@ -132,6 +204,18 @@ export function SourceFilter({
             );
           })}
         </div>
+        <div role="status" className="nr-filter__status">
+          {!text ? null : found > 0 ? (
+            `${found} ${found === 1 ? 'source matches' : 'sources match'} “${raw.trim()}”`
+          ) : (
+            <>
+              <span className="nr-filter__none">No sources match “{raw.trim()}”</span>
+              <button type="button" className="nr-button" onClick={clear}>
+                Clear search
+              </button>
+            </>
+          )}
+        </div>
         <div className="nr-filter__hidden">
           <span className="nr-filter__hidden-text" aria-hidden="true">
             <span className="nr-filter__hidden-name">Show hidden items</span>
@@ -140,6 +224,19 @@ export function SourceFilter({
           <Switch label="Show hidden items" checked={showHidden} onChange={onShowHidden} />
         </div>
       </div>
+    </>
+  );
+}
+
+/** A name with the first match of the search strong (as on the senders page, spec 035). */
+function Match({ value, text }: { value: string; text: string }) {
+  const [before, match, after] = splitMatch(value, text);
+  if (match === undefined) return <>{value}</>;
+  return (
+    <>
+      {before}
+      <strong>{match}</strong>
+      {after}
     </>
   );
 }

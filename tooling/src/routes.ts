@@ -1,4 +1,4 @@
-/** Key routes for the layout and accessibility gates (spec 023 and 025 screens, spec 026 public pages, spec 062 setup; the demo backend serves them in dev). */
+/** Key routes for the layout and accessibility gates (spec 023 and 025 screens, spec 026 public pages, spec 057 shared newsletter page, spec 062 setup; the demo backend serves them in dev). */
 export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
@@ -10,6 +10,8 @@ export const KEY_ROUTES = [
   '/sign-in',
   '/',
   '/privacy',
+  // Spec 057: the sample app's shared newsletter (DEMO_SHARED_TOKEN in apps/client/src/data/shareApi.ts).
+  '/shared/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
 ] as const;
 export const MODES = ['', '?mode=eink'] as const;
 export const WIDTHS = [

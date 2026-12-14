@@ -29,6 +29,7 @@ export function SampleScreen() {
   const [open, setOpen] = useState<FeedItemModel | null>(null);
   const [read, setRead] = useState<Record<string, boolean>>({});
   const [imagesOpen, setImagesOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   const filter = (
@@ -51,11 +52,24 @@ export function SampleScreen() {
 
   const main = open ? (
     <LetterFrame
-      read={Boolean(read[open.headline])}
       layout={wide ? 'toolbar' : 'stacked'}
       onBackToFeed={() => setOpen(null)}
-      onMarkUnread={() => setRead((r) => ({ ...r, [open.headline]: false }))}
-      onShare={noop}
+      more={{
+        open: moreOpen,
+        onOpenChange: setMoreOpen,
+        items: [
+          read[open.headline]
+            ? {
+                label: 'Mark unread',
+                onSelect: () => setRead((r) => ({ ...r, [open.headline]: false })),
+              }
+            : {
+                label: 'Mark read',
+                onSelect: () => setRead((r) => ({ ...r, [open.headline]: true })),
+              },
+          { label: 'Share', onSelect: noop },
+        ],
+      }}
       sender={open.source}
       images={{
         state: 'prompting',

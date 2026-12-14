@@ -50,6 +50,8 @@ export interface Feed {
   /** Hides an item from the feed, or shows it again (spec 043). */
   setHidden: (id: string, hidden: boolean) => void;
   undoHide: () => Promise<void>;
+  /** Takes a stopped sender's newsletters out of the lists, after the server deleted them (spec 057). */
+  dropSender: (senderId: string) => void;
 }
 
 export interface FeedOptions {
@@ -339,6 +341,16 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     sendHidden(id, false);
   }, [hiddenUndo, bump, find, update, sendHidden]);
 
+  const dropSender = useCallback(
+    (senderId: string) => {
+      const keep = (current: FeedEntry[]) => current.filter((e) => e.sender_id !== senderId);
+      setEntries(keep);
+      setPinnedEntries(keep);
+      loadCounts().catch(failed);
+    },
+    [loadCounts, failed],
+  );
+
   const markAllRead = useCallback(async () => {
     const top = newest(entriesRef.current[0], pinnedRef.current[0]);
     if (!top) return 0;
@@ -413,5 +425,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     undoMarkAll,
     setHidden,
     undoHide,
+    dropSender,
   };
 }

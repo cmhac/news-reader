@@ -161,8 +161,8 @@ test('loaded pictures are grayscale in e-ink', async ({ page }) => {
   await expect(img).toHaveCSS('filter', 'grayscale(1)');
 });
 
-// Spec 033 / issue #61, spec 039: one bar, no browser furniture. Mark unread is no taller than the
-// subject's line but keeps a 44 px touch target. On phones the subject sits inside the letter.
+// Spec 033 / issue #61, spec 039: one bar, no browser furniture. Spec 057: the read state and Share
+// moved into the ⋯ menu, a 44 px button. On phones the subject sits inside the letter.
 for (const width of [390, 1280]) {
   for (const mode of ['light', 'dark', 'eink'] as const) {
     test(`the newsletter frame has one slim bar at ${width} px in ${mode}`, async ({ page }) => {
@@ -176,8 +176,11 @@ for (const width of [390, 1280]) {
       await expect(subject).toBeVisible();
       const letter = page.getByRole('region', { name: /^Newsletter from/ });
       await expect(letter.locator('.nr-frame__bar')).toHaveCount(1);
-      for (const name of [phone ? 'Back to feed' : 'Feed', 'Mark unread', 'Share']) {
+      for (const name of [phone ? 'Back to feed' : 'Feed', 'More actions']) {
         await expect(letter.getByRole('button', { name })).toBeVisible();
+      }
+      for (const name of ['Mark unread', 'Share']) {
+        await expect(letter.getByRole('button', { name, exact: true })).toHaveCount(0);
       }
       // Spec 047: images hidden -> the banner under the bar, no images button in it.
       await expect(letter.getByRole('region', BANNER)).toBeVisible();
@@ -188,15 +191,9 @@ for (const width of [390, 1280]) {
       await expect(page.locator('.nr-frame__pill')).toHaveCount(0);
       await expect(page.locator('.nr-image-prompt')).toHaveCount(0);
 
-      const unread = letter.getByRole('button', { name: 'Mark unread' });
-      const height = (await unread.boundingBox())!.height;
-      const line = await subject.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
-      expect(height).toBeLessThanOrEqual(line);
-      const hit = await unread.evaluate((el) => {
-        const before = getComputedStyle(el, '::before');
-        return el.getBoundingClientRect().height - 2 * parseFloat(before.top);
-      });
-      expect(hit).toBeGreaterThanOrEqual(44);
+      const more = (await letter.getByRole('button', { name: 'More actions' }).boundingBox())!;
+      expect(more.width).toBeGreaterThanOrEqual(44);
+      expect(more.height).toBeGreaterThanOrEqual(44);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     });
   }
@@ -280,7 +277,7 @@ test('desktop keeps its header and 20 px margins, with the full banner under the
   const names = await toolbar
     .getByRole('button')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim()));
-  expect(names).toEqual(['Feed', 'Mark unread', 'Share']);
+  expect(names).toEqual(['Feed', 'More actions']);
   const banner = page.getByRole('region', BANNER);
   await expect(banner).toContainText('Remote images and trackers are hidden until you load them.');
   await expect(banner.getByRole('button', { name: 'Load images', exact: true })).toBeVisible();

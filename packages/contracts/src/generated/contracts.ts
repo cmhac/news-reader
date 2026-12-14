@@ -53,6 +53,7 @@ item?: Item
 "newsletter-image"?: NewsletterImage
 "newsletter-preview"?: NewsletterPreview
 "newsletter-sender"?: NewsletterSender
+"newsletter-share"?: NewsletterShare
 "onboarding-state"?: OnboardingState
 "outlet-request"?: OutletRequest
 "pending-post"?: PendingPost
@@ -485,6 +486,15 @@ latest_message_at?: (string | null)
  * When the worker last filled this waiting sender's previews from the lookback window; cleared when it returns to waiting (spec 052).
  */
 previews_filled_at?: (string | null)
+}
+/**
+ * A public link to one of a reader's stored newsletters (spec 057). No row means not shared. Anyone with the token can read a cleaned copy.
+ */
+export interface NewsletterShare {
+token: string
+item_id: string
+owner_id: string
+created_at?: string
 }
 /**
  * A reader's request that an outlet be added to the preset list. Readers create them through request_outlet and see only their own; the administrator answers every waiting request for a domain at once.

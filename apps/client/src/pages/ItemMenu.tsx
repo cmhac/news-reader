@@ -1,4 +1,12 @@
-import { EyeOffIcon } from '@news-reader/ui';
+import {
+  ExternalIcon,
+  EyeOffIcon,
+  LinkOffIcon,
+  MailOpenIcon,
+  MailUnreadIcon,
+  ShareIcon,
+  StopFollowingIcon,
+} from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 import type { FeedItemView } from '../feed/model';
 
@@ -7,6 +15,11 @@ export interface ItemMenuProps {
   onToggleRead: () => void;
   onOpen: () => void;
   onShare: () => void;
+  /** A newsletter with a live public link: Share public link and Stop sharing (spec 057). */
+  shared?: boolean;
+  onStopSharing?: () => void;
+  /** Newsletters only (spec 057): reject the sender, after the confirm dialog. */
+  onStopFollowing?: () => void;
   /** Hides the item from the feed, or shows it again when it is hidden (spec 043). */
   onToggleHidden: () => void;
   onClose: () => void;
@@ -14,12 +27,15 @@ export interface ItemMenuProps {
   openLabel?: string;
 }
 
-/** Item actions without opening it: read state, open, share, hide. */
+/** Item actions without opening it: read state, open, share, hide, and for newsletters stop following. */
 export function ItemMenu({
   item,
   onToggleRead,
   onOpen,
   onShare,
+  shared = false,
+  onStopSharing,
+  onStopFollowing,
   onToggleHidden,
   onClose,
   openLabel = 'Open in new tab',
@@ -27,6 +43,7 @@ export function ItemMenu({
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const read = item.model.read;
+  const letter = item.model.kind === 'newsletter';
   const act = (fn: () => void) => () => {
     fn();
     onClose();
@@ -46,19 +63,39 @@ export function ItemMenu({
         <p className="nr-text">
           Long press, right click, the ⋯ button, or the menu key on a focused item.
         </p>
-        <button ref={first} type="button" className="nr-row" onClick={act(onToggleRead)}>
+        <button
+          ref={first}
+          type="button"
+          className="nr-row nr-row--icon"
+          onClick={act(onToggleRead)}
+        >
+          {read ? <MailUnreadIcon /> : <MailOpenIcon />}
           {read ? 'Mark unread' : 'Mark read'}
         </button>
-        <button type="button" className="nr-row" onClick={act(onOpen)}>
-          {item.model.kind === 'newsletter' ? 'Open' : openLabel}
+        <button type="button" className="nr-row nr-row--icon" onClick={act(onOpen)}>
+          <ExternalIcon />
+          {letter ? 'Open' : openLabel}
         </button>
-        <button type="button" className="nr-row" onClick={act(onShare)}>
-          Share
+        <button type="button" className="nr-row nr-row--icon" onClick={act(onShare)}>
+          <ShareIcon />
+          {letter && shared ? 'Share public link' : 'Share'}
         </button>
+        {letter && shared && onStopSharing ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onStopSharing)}>
+            <LinkOffIcon />
+            Stop sharing
+          </button>
+        ) : null}
         <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleHidden)}>
           <EyeOffIcon />
           {item.hidden ? 'Unhide' : 'Hide'}
         </button>
+        {letter && onStopFollowing ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onStopFollowing)}>
+            <StopFollowingIcon />
+            Stop following this newsletter
+          </button>
+        ) : null}
       </div>
     </>
   );

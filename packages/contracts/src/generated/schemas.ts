@@ -1632,6 +1632,44 @@ export const schemas = {
       }
     }
   },
+  "newsletter-share": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/newsletter-share.schema.json",
+    "title": "NewsletterShare",
+    "x-version": "1.0.0",
+    "description": "A public link to one of a reader's stored newsletters (spec 057). No row means not shared. Anyone with the token can read a cleaned copy.",
+    "x-db": {
+      "table": "newsletter_shares"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "token",
+      "item_id",
+      "owner_id"
+    ],
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "readOnly": true
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "onboarding-state": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/onboarding-state.schema.json",

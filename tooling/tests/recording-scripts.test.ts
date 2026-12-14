@@ -72,13 +72,16 @@ describe('recording scripts (spec 024)', () => {
     const routes = Object.keys(RECORDING_SCRIPTS);
     expect(
       routes.every((r) =>
-        ['/sources', '/settings', '/feed', '/setup'].some((p) => r.startsWith(p)),
+        ['/sources', '/settings', '/feed', '/shared/', '/setup'].some((p) => r.startsWith(p)),
       ),
     ).toBe(true);
     // Spec 033: the in-app article view and its demo routes are gone.
     expect(routes.some((r) => r.includes('demo=article'))).toBe(false);
     expect(routes).toContain('/feed/letter/demo-letter-1?rec=letter-frame');
     expect(routes).toContain('/feed?rec=open-news');
+    // Spec 057: the ⋯ menu and the public page.
+    expect(routes).toContain('/feed/letter/demo-letter-2?rec=item-menu');
+    expect(routes.some((r) => r.startsWith('/shared/') && r.endsWith('rec=public'))).toBe(true);
     expect(routes).toContain('/sources?demo=reader&rec=hidden');
     // Spec 062: a new reader's setup, with the sample first pass.
     expect(routes).toContain('/setup?demo=onboarding&rec=new-reader');
@@ -89,6 +92,7 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
     expect(routes).toContain('/sources/senders?rec=previews');
     expect(routes).toContain('/sources/senders?rec=search');
+    expect(routes).toContain('/feed?rec=source-search');
     expect(routes).toContain('/sources/senders?group=approved&rec=settings');
     expect(scriptFor('/sources?rec=accounts')).toBe(RECORDING_SCRIPTS['/sources?rec=accounts']);
     expect(scriptFor('/feed')).toBeUndefined();

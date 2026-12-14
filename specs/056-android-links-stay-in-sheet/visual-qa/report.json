@@ -1,0 +1,18 @@
+{
+  "hash": "517934d0f1d22b00af03d4848f9f928c52504eca35c6e8f8c5294519c1754887",
+  "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "No screen changes. The 3 changed frontend files are apps/client/android/capacitor.settings.gradle (regenerated plugin path for the patched @capacitor/browser), apps/client/native-tests/android-smoke.mjs (emulator smoke) and apps/client/src/native/browserSessionPatch.test.ts (unit test). None of them renders anything in the web app; openLink.ts and every component are unchanged, so there is no screen to review in light, dark or e-ink.",
+    "Snug: exit 0, no errors; the warnings it prints are the existing duplicate 'Check your email' headings on the /__ui/sign-in sample gallery, unrelated to this change.",
+    "The Custom Tab itself (Chrome's UI, toolbar color #000000 in the smoke) is native and outside the web view; the Android CI smoke saves android-article-1.png and android-article-2.png screenshots of it.",
+    "Could not verify locally: the emulator run (no KVM in cloud threads; CI job Android shell runs it) and the real App Links hand-off with the NYT app (device quickstart for Chris).",
+    "Re-reviewed after convergence fix T014 (plugin patch handles a dead browser binding; guard test extended): still no screen changes, same 3 frontend files.",
+    "Re-reviewed after the Android smoke fix (Chrome first-run skip, T016): still no screen changes; the only changed frontend files are the plugin path in capacitor.settings.gradle, the emulator smoke script and the guard test.",
+    "Re-reviewed after T017 (new Custom Tabs session per launch in the plugin patch): still no screen changes; changed frontend files are the plugin path, the emulator smoke and the guard test."
+  ]
+}

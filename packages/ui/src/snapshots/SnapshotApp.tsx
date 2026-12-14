@@ -12,6 +12,14 @@ import { SignInPanel } from '../components/SignInPanel/SignInPanel';
 import { SourceRow } from '../components/SourceRow/SourceRow';
 import { Switch } from '../components/Switch/Switch';
 import { LetterFrame, type LetterFrameProps } from '../components/LetterFrame/LetterFrame';
+import type { ActionMenuProps } from '../components/ActionMenu/ActionMenu';
+import {
+  LinkOffIcon,
+  MailOpenIcon,
+  MailUnreadIcon,
+  Share,
+  StopFollowingIcon,
+} from '../components/icons';
 import { applyMode, readMode } from '../tokens/mode';
 import {
   atlantic,
@@ -52,12 +60,28 @@ const Section = ({
   </section>
 );
 
+/** The ⋯ menu of an open newsletter (spec 057), as the client builds it. */
+const dots = ({ open = false, read = true, shared = false } = {}): ActionMenuProps => ({
+  open,
+  onOpenChange: noop,
+  items: [
+    read
+      ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: noop }
+      : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: noop },
+    { label: 'Stop following this newsletter', icon: <StopFollowingIcon />, onSelect: noop },
+    ...(shared
+      ? [
+          { label: 'Share public link', icon: <Share />, onSelect: noop },
+          { label: 'Stop sharing', icon: <LinkOffIcon />, onSelect: noop },
+        ]
+      : [{ label: 'Share', icon: <Share />, onSelect: noop }]),
+  ],
+});
+
 const frame = (over: Partial<LetterFrameProps> & { children: ReactNode }): LetterFrameProps => ({
-  read: true,
   sender: 'Platformer',
   onBackToFeed: noop,
-  onMarkUnread: noop,
-  onShare: noop,
+  more: dots(),
   ...over,
 });
 
@@ -138,11 +162,35 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             })}
           />
         </Section>
-        <Section label="Phone: newsletter still unread, Mark unread is not offered">
-          <LetterFrame {...frame({ read: false, children: <NewsletterPage /> })} />
+        <Section label="Phone: ⋯ menu open on a read newsletter (spec 057)">
+          <LetterFrame
+            {...frame({
+              images: images('loaded'),
+              more: dots({ open: true }),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
+            })}
+          />
+        </Section>
+        <Section label="Phone: ⋯ menu open, unread and already shared (spec 057)">
+          <LetterFrame
+            {...frame({
+              more: dots({ open: true, read: false, shared: true }),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
+            })}
+          />
         </Section>
         {/* One banner per page: its region name must stay unique (axe landmark-unique). The
             desktop banner is checked on /feed/letter at 1280 px. */}
+        <Section label="Desktop: one toolbar with the ⋯ menu open (spec 057)" wide>
+          <LetterFrame
+            {...frame({
+              layout: 'toolbar',
+              images: images('loaded'),
+              more: dots({ open: true }),
+              children: <NewsletterPage headline="What the transit map leaves out" />,
+            })}
+          />
+        </Section>
         <Section label="Desktop: one toolbar with the images menu open" wide>
           <LetterFrame
             {...frame({

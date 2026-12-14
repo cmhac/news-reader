@@ -49,7 +49,7 @@ test('tapping a newsletter opens the newsletter frame in one tap, with no detail
   await page.goto('/__ui/sample-screen?mode=light');
   await page.locator('main.nr-snap > h1').waitFor();
   await page.getByRole('button', { name: /Why every app/ }).click();
-  await expect(page.getByRole('button', { name: 'Mark unread' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More actions' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Newsletter' })).toHaveCount(0);
 });
 

@@ -45,3 +45,60 @@ describe('ItemMenu hide row (spec 043)', () => {
     expect(p.onToggleHidden).toHaveBeenCalledTimes(1);
   });
 });
+
+const letter = (): FeedItemView => ({
+  ...item(),
+  id: 'l1',
+  sourceKey: 'sender:s1',
+  model: { kind: 'newsletter', read: true, time: '1:00p', source: 'Platformer', headline: 'Issue' },
+});
+const rowsOf = () =>
+  screen
+    .getAllByRole('button')
+    .filter((b) => b.classList.contains('nr-row'))
+    .map((r) => r.textContent);
+
+describe('ItemMenu newsletter rows (spec 057)', () => {
+  it('news keeps its four rows, each with an ink icon', () => {
+    render(<ItemMenu item={item()} {...props()} onStopFollowing={vi.fn()} shared />);
+    expect(rowsOf()).toEqual(['Mark read', 'Open in new tab', 'Share', 'Hide']);
+    for (const row of screen.getAllByRole('button').filter((b) => b.classList.contains('nr-row'))) {
+      expect(row.querySelector('svg')).not.toBeNull();
+    }
+  });
+
+  it('a newsletter adds Stop following last', () => {
+    const p = { ...props(), onStopFollowing: vi.fn() };
+    render(<ItemMenu item={letter()} {...p} />);
+    expect(rowsOf()).toEqual([
+      'Mark unread',
+      'Open',
+      'Share',
+      'Hide',
+      'Stop following this newsletter',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop following this newsletter' }));
+    expect(p.onStopFollowing).toHaveBeenCalledOnce();
+    expect(p.onClose).toHaveBeenCalledOnce();
+  });
+
+  it('a shared newsletter offers Share public link and Stop sharing', () => {
+    const p = { ...props(), onStopFollowing: vi.fn(), onStopSharing: vi.fn() };
+    render(<ItemMenu item={letter()} {...p} shared />);
+    expect(rowsOf()).toEqual([
+      'Mark unread',
+      'Open',
+      'Share public link',
+      'Stop sharing',
+      'Hide',
+      'Stop following this newsletter',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop sharing' }));
+    expect(p.onStopSharing).toHaveBeenCalledOnce();
+  });
+
+  it('no Stop following without a known sender', () => {
+    render(<ItemMenu item={letter()} {...props()} />);
+    expect(rowsOf()).not.toContain('Stop following this newsletter');
+  });
+});

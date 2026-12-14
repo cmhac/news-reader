@@ -5,6 +5,7 @@ import { chooseBackend, type Backend } from './data/backend';
 import { FeedScreen } from './pages/Feed';
 import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
+import { SharedLetter } from './pages/SharedLetter';
 import { OldSendersAddress, Senders } from './pages/Senders';
 import { Settings } from './pages/Settings';
 import { Setup } from './pages/Setup';
@@ -46,6 +47,8 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/" element={<Landing />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/sign-in" element={<SignIn />} />
+            {/* Spec 057: a shared newsletter opens for anyone, signed in or not. */}
+            <Route path="/shared/:token" element={<SharedLetter />} />
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
             <Route path="/sources/*" element={reader(<Sources />)} />
             <Route path="/settings" element={reader(<Settings />)} />
