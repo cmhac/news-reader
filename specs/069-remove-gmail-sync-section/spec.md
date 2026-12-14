@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft, clarified (waiting for approval)
+**Status**: Approved (coordinator, Dec 14 2026)
 
 **UI impact**: minor
 

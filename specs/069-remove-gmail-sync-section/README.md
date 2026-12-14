@@ -18,10 +18,11 @@ This is a small tidy-up of the Settings screen. It builds on the Gmail labels an
 
 ## Status
 
-Draft, clarified, waiting for approval
+Approved, planned, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Gmail labels and read sync](../040-gmail-labels-sync/)
 - [Gmail sync wording](../051-gmail-sync-wording/)
