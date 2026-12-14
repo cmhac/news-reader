@@ -10,7 +10,7 @@ Reading a newsletter happens inside a frame on the page. When the app gives that
 
 ## What changes
 
-Nothing looks different. Opening a newsletter adds exactly one history step, however often its content refreshes, so one back swipe leads to the feed. A test counts history steps so the bug can't return unnoticed.
+Nothing looks different. Each time the newsletter's content changes, the app now builds a fresh frame instead of reloading the old one, because a fresh frame leaves no history step behind. Opening a newsletter adds exactly one step, so one back swipe leads to the feed. A test counts history steps so the bug can't return unnoticed.
 
 ## Where it fits
 
@@ -18,11 +18,12 @@ This is the newsletter reading view inside the feed, and the page shown for a sh
 
 ## Status
 
-Draft, waiting for approval
+Ready for review once checks pass
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [GitHub issue 119](https://github.com/cmhac/news-reader/issues/119)
 - [Newsletter reading room](../039-newsletter-reading-room/)
 - [Installable web app](../053-pwa-install/)

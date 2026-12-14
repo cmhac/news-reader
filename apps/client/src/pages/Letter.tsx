@@ -322,7 +322,11 @@ export function Letter({
           // Phones: the subject shows inside the letter; the page keeps its h1 (spec 039, FR-012).
           <h1 className="nr-sr-only">{subject}</h1>
         )}
+        {/* A new frame per content: changing srcDoc on a live frame adds a history step in Chrome, so
+            the first system back gesture would only reload the letter (spec 068). A frame that is
+            new replaces its first entry instead. */}
         <iframe
+          key={clean}
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
           sandbox={phone ? PHONE_LETTER_SANDBOX : LETTER_SANDBOX}
