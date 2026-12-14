@@ -14,7 +14,7 @@ test('news opens at the publisher in a new tab and is marked read', async ({ pag
   await expect(first).toHaveAttribute('data-read', 'true');
 });
 
-test('a newsletter opens in the frame; Mark unread; Back to Feed keeps the place', async ({
+test('a newsletter opens in the frame; Mark unread from ⋯; Back to Feed keeps the place', async ({
   page,
 }) => {
   await stubSupabase(page, { session: true });
@@ -25,8 +25,15 @@ test('a newsletter opens in the frame; Mark unread; Back to Feed keeps the place
     .first()
     .click();
   await expect(page).toHaveURL(/\/feed\/letter\/demo-letter-1\?sender=demo-sender-1$/);
-  await page.getByRole('button', { name: 'Mark unread' }).click();
-  await expect(page.getByRole('button', { name: 'Mark unread' })).toBeDisabled();
+  // Spec 057: the read state lives in the ⋯ menu.
+  const more = page
+    .getByRole('region', { name: /^Newsletter from / })
+    .getByRole('button', { name: 'More actions' });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Mark unread' }).click();
+  await more.click();
+  await expect(page.getByRole('menuitem', { name: 'Mark read' })).toBeVisible();
+  await page.keyboard.press('Escape');
   // Spec 039: "Back to feed" icon on phones, "Feed" in the desktop toolbar.
   await page
     .getByRole('region', { name: /^Newsletter from / })

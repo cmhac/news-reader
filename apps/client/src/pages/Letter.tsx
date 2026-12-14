@@ -99,6 +99,7 @@ export function Letter({
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
   const section = useRef<HTMLElement>(null);
+  const byAddress = useRef(!inList);
 
   // Opened by its address (not from the list): load the entry and mark it read.
   useEffect(() => {
@@ -205,8 +206,9 @@ export function Letter({
         : images === 'once'
           ? 'loaded'
           : 'prompting';
-  // Opened by its address, the entry is not in the list: its read state is kept here.
-  const read = entry ? entry.is_read : localRead;
+  // Opened by its address (not from the list), it was marked read on opening; its read state is
+  // kept here, even after the list loads with an older copy.
+  const read = byAddress.current || !entry ? localRead : entry.is_read;
   const sender = shown?.source_name ?? 'Newsletter';
   const name = senderRow ? senderName(senderRow) : sender;
 

@@ -66,6 +66,10 @@ export interface Stub {
   verify?: { status: number; code?: string };
   /** Every sign-in code checked: the request body. */
   verified?: unknown[];
+  /** Live public newsletter links (spec 057): item id to token. */
+  shares?: Record<string, string>;
+  /** Fail every public-link change with this HTTP status (spec 057). */
+  sharesStatus?: number;
 }
 
 const USER = {
@@ -163,6 +167,8 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/rest/v1/newsletter_senders' || url.pathname === '/rest/v1/items') {
       return sendersRoute(route, url, state, json);
     }
+    const share = sharesRoute(url, request.method(), request.postDataJSON.bind(request), state);
+    if (share) return share(json, () => route.fulfill({ status: 204, headers: CORS }));
     const catalogue = catalogueRoute(
       url,
       request.method(),
@@ -400,6 +406,7 @@ async function sendersRoute(
       if (body.status) {
         row.decided_at = new Date().toISOString();
         if (body.status === 'rejected' && state.feed) {
+          for (const r of state.feed) if (r.sender_id === row.id) delete state.shares?.[r.id];
           state.feed = state.feed.filter((r) => r.sender_id !== row.id);
         }
       }
@@ -420,6 +427,65 @@ async function sendersRoute(
 }
 
 type Json = (status: number, body: unknown) => Promise<void>;
+
+/**
+ * Public newsletter links (spec 057): the owner's link rows and the two functions. The public read
+ * serves the stored body as is; the server's cleaning is covered by the database tests.
+ */
+function sharesRoute(
+  url: URL,
+  method: string,
+  body: () => unknown,
+  state: Stub,
+): ((json: Json, empty: () => Promise<void>) => Promise<void>) | null {
+  const shares = (state.shares ??= {});
+  const path = url.pathname;
+  if (path === '/rest/v1/newsletter_shares') {
+    const item = eq(url, 'item_id') as string;
+    if (method === 'DELETE') {
+      return (json, empty) => {
+        if (state.sharesStatus) return json(state.sharesStatus, { message: 'stub failure' });
+        delete shares[item];
+        return empty();
+      };
+    }
+    return (json) => json(200, shares[item] ? [{ token: shares[item] }] : []);
+  }
+  if (path === '/rest/v1/rpc/share_newsletter') {
+    return (json) => {
+      if (state.sharesStatus) return json(state.sharesStatus, { message: 'stub failure' });
+      const item = (body() as { p_item_id: string }).p_item_id;
+      const seed = Object.keys(shares).length + 1;
+      shares[item] ??= Array.from(
+        { length: 64 },
+        (_, n) => '0123456789abcdef'[(n * seed) % 16],
+      ).join('');
+      return json(200, shares[item]);
+    };
+  }
+  if (path === '/rest/v1/rpc/shared_newsletter') {
+    return (json) => {
+      const token = (body() as { p_token: string }).p_token;
+      const item = Object.keys(shares).find((id) => shares[id] === token);
+      const row = state.feed?.find((r) => r.id === item);
+      const html = item ? state.bodies?.[item] : undefined;
+      return json(
+        200,
+        row && html
+          ? [
+              {
+                sender_name: row.source_name,
+                subject: row.item.title,
+                sent_at: row.feed_time,
+                html,
+              },
+            ]
+          : [],
+      );
+    };
+  }
+  return null;
+}
 
 /** Sources, settings and the administrator functions (spec 024), or null for other paths. */
 function catalogueRoute(

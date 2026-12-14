@@ -1,7 +1,8 @@
 /* Spec 057: the public page of a shared newsletter. Kinds tokens only; follows the device's mode. */
 .nr-shared__main {
   display: flex;
-  flex: 1 0 auto;
+  /* The page fits the screen and only the newsletter scrolls, inside its frame. */
+  flex: 1 0 0;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
@@ -44,9 +45,9 @@
 
 .nr-shared__frame {
   display: block;
-  flex: 1 0 auto;
+  flex: 1 0 0;
   width: 100%;
-  min-height: 70vh;
+  min-height: 20rem;
   border: 0;
   border-top: var(--nr-border-width) solid var(--nr-color-line);
   background: var(--nr-color-ground);

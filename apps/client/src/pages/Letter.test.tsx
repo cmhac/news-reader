@@ -618,6 +618,27 @@ describe('Letter ⋯ menu (spec 057)', () => {
     expect(onStopped).not.toHaveBeenCalled();
   });
 
+  it('keeps the read state it set when opened by address, after the list loads', async () => {
+    const feed = demoFeedApi(NOW);
+    const entry = (await feed.entry('demo-letter-2'))!;
+    const view = await show('demo-letter-2', { feed, listed: false });
+    view.rerender(
+      <Letter
+        id="demo-letter-2"
+        api={feed}
+        senders={demoNewsletterApi(NOW)}
+        shares={demoShareApi(feed)}
+        entry={{ ...entry, is_read: false }}
+        wide={false}
+        onBack={() => undefined}
+        onMarkRead={() => undefined}
+        onStopped={() => undefined}
+        kind="browser"
+      />,
+    );
+    expect((await openMenu())[0]).toBe('Mark unread');
+  });
+
   it('has no Stop following while the sender is unknown', async () => {
     const feed = demoFeedApi(NOW);
     const entry = await feed.entry('demo-letter-2');
