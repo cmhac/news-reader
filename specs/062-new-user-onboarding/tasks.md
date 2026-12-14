@@ -17,7 +17,7 @@ description: "Task list for spec 062 new user onboarding"
 
 ## Phase 1: Setup
 
-- [ ] T001 Update the option A mockups for the 1-minute pull (step 4 progress and done text from research.md R6) and an existing-reader step 2 with outlets pre-ticked: generator `/mnt/project-files/design-062/gen062.py`, re-render, copy 2x PNGs to `specs/062-new-user-onboarding/design/png/`, republish the canvas, update `specs/062-new-user-onboarding/design/README.md`
+- [x] T001 Update the option A mockups for the 1-minute pull (step 4 progress and done text from research.md R6) and an existing-reader step 2 with outlets pre-ticked: generator `/mnt/project-files/design-062/gen062.py`, re-render, copy 2x PNGs to `specs/062-new-user-onboarding/design/png/`, republish the canvas, update `specs/062-new-user-onboarding/design/README.md`
 - [ ] T002 Start Docker and the local Supabase stack for database tests (memory note "cloud thread push gotchas")
 
 ---
