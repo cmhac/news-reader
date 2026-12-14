@@ -1,6 +1,6 @@
 {
-  "hash": "18cd08324916ec75c59d395aa04712de9bbb060dc87dd3df52acbab8c48f6933",
-  "commit": "6ca30c7b6c928dd37b22c0d2ae7852bc9a83908b",
+  "hash": "401af9d236233c098eb79f97b199a136797a88c72c2f5ae8ca815ad15a488119",
+  "commit": "17d6383bbc5542b76c8d845b63c504892c8afa36",
   "modes": [
     "light",
     "dark",
@@ -12,6 +12,7 @@
     "Snug: /setup added to the key routes; no errors and no warnings on /setup, /sources, /settings or /feed (the remaining warnings are the existing /__ui snapshot ones). axe: onboarding.spec.ts runs every step, the review step with waiting senders and Settings > Run setup again in all three modes on phone and desktop; a11y.spec.ts now covers /setup; sources-settings and feed-quick-fixes specs updated for checkboxes.",
     "E-ink: the welcome step's 'Blue' and 'Red' words carry the meaning in text, not colour alone; the step marker uses filled and outlined squares; the progress bar is ink on ground. Dark: true black ground.",
     "Differences from the mockups, accepted: the sample outlet logos are the demo avatars (circles) rather than initials squares; step 3 for an already-connected reader shows the connected address with Continue (the mockup draws only the not-connected card). No layout bugs were found, so no regression test was added beyond the new flow tests.",
-    "Not verified locally: the live first Gmail pass against real Gmail (needs a real reader's consent; quickstart step for Chris on dev after merge) and native shells' return from Google to /setup."
+    "Not verified locally: the live first Gmail pass against real Gmail (needs a real reader's consent; quickstart step for Chris on dev after merge) and native shells' return from Google to /setup.",
+    "After merging main (specs 056 to 060: item menu, public page, source search, counts, preview text) on Dec 14: Snug exits 0 with no errors; no warnings on /setup, /sources or /settings; the remaining warnings are main's (feed thumbnails cropped by object-fit cover, duplicate links on public pages). Client tests (939), database tests (539) and contract checks pass. Re-recorded the setup flow, Sources checkbox, Settings and the empty feed on the merge commit."
   ]
 }
