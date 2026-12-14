@@ -142,4 +142,13 @@ describe('demo settings', () => {
     expect(await api.theme()).toBe('eink');
     expect(await api.account()).toEqual(DEMO_ACCOUNT);
   });
+
+  it('remembers where setup is (spec 062)', async () => {
+    const api = demoSettingsApi();
+    expect(await api.onboarding()).toEqual({ state: 'finished', step: null });
+    await api.saveOnboarding('in_progress', 3);
+    expect(await api.onboarding()).toEqual({ state: 'in_progress', step: 3 });
+    await api.saveOnboarding('skipped');
+    expect(await api.onboarding()).toEqual({ state: 'skipped', step: null });
+  });
 });

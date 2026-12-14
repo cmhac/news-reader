@@ -4,6 +4,7 @@ import { blueskyDirectory, type Directory } from './bluesky';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { demoFeedApi, demoNewsletterApi } from './demoApi';
 import { demoCatalogueApi, demoDirectory, demoSettingsApi } from './demoCatalogue';
+import { DEMO_OUTLETS } from './demoData';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
 import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
@@ -28,24 +29,29 @@ export type Backend =
 /**
  * Sample-app variants chosen with `?demo=` when the app starts, so recordings and checks can
  * show states the default sample hides: `reader` signs in a reader who is not an administrator,
- * and `unsaved` makes saving the display mode fail.
+ * `unsaved` makes saving the display mode fail, and `onboarding` is a new reader who has not
+ * set up yet: no outlets chosen, setup not started (spec 062).
  */
-export type DemoVariant = 'admin' | 'reader' | 'unsaved';
+export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding';
 
 export const demoVariant = (search: string): DemoVariant => {
   const value = new URLSearchParams(search).get('demo');
-  return value === 'reader' || value === 'unsaved' ? value : 'admin';
+  return value === 'reader' || value === 'unsaved' || value === 'onboarding' ? value : 'admin';
 };
 
 /** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
 export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
-  const hidden = new Set<string>();
+  const fresh = variant === 'onboarding';
+  const hidden = new Set<string>(fresh ? DEMO_OUTLETS.map((o) => o.id) : []);
   const feed = demoFeedApi(now, hidden);
   return {
     feed,
     senders: demoNewsletterApi(now, feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
-    settings: demoSettingsApi(variant === 'unsaved'),
+    settings: demoSettingsApi(
+      variant === 'unsaved',
+      fresh ? { state: 'not_started', step: null } : undefined,
+    ),
     directory: demoDirectory(),
   };
 }

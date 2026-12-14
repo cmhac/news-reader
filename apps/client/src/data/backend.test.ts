@@ -70,6 +70,21 @@ describe('services', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('has a new-reader variant with no outlets and setup not started (spec 062)', async () => {
+    expect(demoVariant('?demo=onboarding')).toBe('onboarding');
+    const fresh = demoServices(new Date(), 'onboarding');
+    expect(await fresh.settings.onboarding()).toEqual({ state: 'not_started', step: null });
+    expect(
+      (await fresh.feed.unreadCounts())
+        .filter((c) => c.key.startsWith('source:'))
+        .every((c) => c.hidden),
+    ).toBe(true);
+    expect(await demoServices(new Date()).settings.onboarding()).toEqual({
+      state: 'finished',
+      step: null,
+    });
+  });
+
   it('builds every Supabase service from one client', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([

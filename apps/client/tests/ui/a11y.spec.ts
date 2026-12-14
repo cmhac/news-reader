@@ -8,6 +8,7 @@ const screens: [string, boolean, string][] = [
   ['/feed/letter/demo-letter-1', true, 'Mark unread'],
   ['/sources', true, 'Outlets'],
   ['/settings', true, 'Sign out'],
+  ['/setup', true, 'Get started'],
   ['/sign-in', false, 'Continue with Google'],
 ];
 

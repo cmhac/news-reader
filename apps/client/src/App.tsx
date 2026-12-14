@@ -7,10 +7,12 @@ import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
 import { OldSendersAddress, Senders } from './pages/Senders';
 import { Settings } from './pages/Settings';
+import { Setup } from './pages/Setup';
 import { SignIn } from './pages/SignIn';
 import { Sources } from './pages/Sources';
 import { AppProvider } from './shell/AppContext';
 import { AppShell } from './shell/AppShell';
+import { OnboardingGate } from './shell/OnboardingGate';
 import { RequireReader } from './shell/RequireReader';
 
 setupIonicReact();
@@ -21,7 +23,9 @@ const SNAPSHOT_PREFIX = '/__ui/';
 
 const reader = (screen: React.ReactNode) => (
   <RequireReader>
-    <AppShell>{screen}</AppShell>
+    <OnboardingGate>
+      <AppShell>{screen}</AppShell>
+    </OnboardingGate>
   </RequireReader>
 );
 
@@ -45,6 +49,14 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
             <Route path="/sources/*" element={reader(<Sources />)} />
             <Route path="/settings" element={reader(<Settings />)} />
+            <Route
+              path="/setup"
+              element={
+                <RequireReader>
+                  <Setup />
+                </RequireReader>
+              }
+            />
             <Route path="/sources/senders" element={reader(<Senders />)} />
             <Route path="/settings/senders" element={<OldSendersAddress />} />
             <Route path="*" element={<Navigate to="/feed" replace />} />

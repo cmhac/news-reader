@@ -69,12 +69,12 @@ description: "Task list for spec 062 new user onboarding"
 
 **Independent test**: `?demo=onboarding` opens step 1; Back, Skip, "Step n of 4"; Finish lands on the feed; reload does not reopen; Settings › Run setup again reopens with choices kept.
 
-- [ ] T017 [P] [US3] Tests first: `apps/client/src/data/settingsApi.test.ts` (`onboarding`, `saveOnboarding`), `apps/client/src/pages/Setup.test.tsx` (steps, Back, Skip, step saving, Finish, review list with progress text from research.md R6, Finish leaves undecided senders waiting), `apps/client/src/shell/OnboardingGate.test.tsx`, `apps/client/src/pages/settings/Settings.test.tsx` (Setup section)
-- [ ] T018 [US3] Onboarding state in `apps/client/src/data/settingsApi.ts` and `apps/client/src/data/demoCatalogue.ts` (`?demo=onboarding` variant in `apps/client/src/data/backend.ts`)
-- [ ] T019 [US3] Setup screens in `apps/client/src/pages/Setup.tsx` and `apps/client/src/pages/setup/` (StepWelcome, StepOutlets, StepGmail, StepReview, setup.css) reusing `SendersRow` and `SenderPreviews`
-- [ ] T020 [US3] Route and gate in `apps/client/src/App.tsx` and `apps/client/src/shell/OnboardingGate.tsx`
-- [ ] T021 [US3] Settings "Setup" section in `apps/client/src/pages/settings/SettingsSetup.tsx` and `apps/client/src/pages/Settings.tsx`
-- [ ] T022 [US3] Playwright UI test `apps/client/tests/ui/onboarding.spec.ts` (flow, three modes, phone and desktop) and axe coverage in `apps/client/tests/ui/a11y.spec.ts`
+- [x] T017 [P] [US3] Tests first: `apps/client/src/data/settingsApi.test.ts` (`onboarding`, `saveOnboarding`), `apps/client/src/pages/Setup.test.tsx` (steps, Back, Skip, step saving, Finish, review list with progress text from research.md R6, Finish leaves undecided senders waiting), `apps/client/src/shell/OnboardingGate.test.tsx`, `apps/client/src/pages/settings/Settings.test.tsx` (Setup section)
+- [x] T018 [US3] Onboarding state in `apps/client/src/data/settingsApi.ts` and `apps/client/src/data/demoCatalogue.ts` (`?demo=onboarding` variant in `apps/client/src/data/backend.ts`)
+- [x] T019 [US3] Setup screens in `apps/client/src/pages/Setup.tsx` and `apps/client/src/pages/setup/` (StepWelcome, StepOutlets, StepGmail, StepReview, setup.css) reusing `SendersRow` and `SenderPreviews`
+- [x] T020 [US3] Route and gate in `apps/client/src/App.tsx` and `apps/client/src/shell/OnboardingGate.tsx`
+- [x] T021 [US3] Settings "Setup" section in `apps/client/src/pages/settings/SettingsSetup.tsx` and `apps/client/src/pages/Settings.tsx`
+- [x] T022 [US3] Playwright UI test `apps/client/tests/ui/onboarding.spec.ts` (flow, three modes, phone and desktop) and axe coverage in `apps/client/tests/ui/a11y.spec.ts`
 
 ---
 
@@ -84,13 +84,13 @@ description: "Task list for spec 062 new user onboarding"
 
 **Independent test**: database test (T003) for the copy; demo reader with chosen outlets and `not_started` sees setup once with them ticked.
 
-- [ ] T023 [US4] Test and handle the existing-reader path in `apps/client/src/pages/Setup.test.tsx` and `apps/client/src/pages/setup/StepOutlets.tsx` (pre-ticked current choices, Skip keeps them)
+- [x] T023 [US4] Test and handle the existing-reader path in `apps/client/src/pages/Setup.test.tsx` and `apps/client/src/pages/setup/StepOutlets.tsx` (pre-ticked current choices, Skip keeps them)
 
 ---
 
 ## Phase 7: Polish
 
-- [ ] T024 Docs: Privacy page note that the app reads email headers on the reader's device at connect time (`apps/client/src/pages/Privacy.tsx`), CLAUDE.md Commands line for spec 062
+- [x] T024 Docs: Privacy page note that the app reads email headers on the reader's device at connect time (`apps/client/src/pages/Privacy.tsx`), CLAUDE.md Commands line for spec 062
 - [ ] T025 Visual QA (visual-qa skill) of setup, Sources, Feed empty state and Settings in light, dark and e-ink; `pnpm gate snug`; fix and add regression tests; `pnpm gate qa-report --write`
 - [ ] T026 `/speckit-converge` until converged; tick tasks; README status; memory note
 - [ ] T027 Recording (`pnpm record:ui` with `/setup?demo=onboarding`, `/sources`, `/settings`), publish, PR comment, `pnpm record:link`

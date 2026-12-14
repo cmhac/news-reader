@@ -430,8 +430,8 @@ function SenderRow({
   );
 }
 
-/** A waiting sender: caret, name and time, Approve and Reject, and its recent emails (spec 052). */
-function WaitingRow({
+/** A waiting sender: caret, name and time, Approve and Reject, and its recent emails (spec 052); also in setup (spec 062). */
+export function WaitingRow({
   sender,
   text,
   previews,

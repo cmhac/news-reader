@@ -60,4 +60,12 @@ describe('Settings', () => {
       expect(screen.getByRole('button', { name: 'Connect Gmail' })).toBeInTheDocument(),
     );
   });
+
+  it('offers to run setup again from Getting started (spec 062)', () => {
+    at();
+    expect(screen.getByRole('heading', { name: 'Getting started' })).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /Run setup again/ });
+    expect(link).toHaveAttribute('href', '/setup');
+    expect(link).toHaveTextContent('Keeps your current choices');
+  });
 });
