@@ -18,10 +18,11 @@ This is part of the build tooling under `tooling/`, not the app people use. It b
 
 ## Status
 
-Draft, waiting for approval
+Spec approved, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Spec READMEs feature](../037-spec-readmes/)
 - [Speed up checks feature](../065-speed-up-checks/)
