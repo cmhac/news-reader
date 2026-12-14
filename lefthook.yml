@@ -81,13 +81,13 @@ pre-commit:
         -- pnpm check:tooling
       stage_fixed: true
     - name: javascript types
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock,.devcontainer/**,.node-version,.python-version}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
       run: >-
         pnpm gate run --name "tsc (every JavaScript package)" --reproduce "pnpm gate packages --kind ts --step types"
         --fix "Fix the type errors; do not use any or ts-ignore to silence them."
         -- pnpm gate packages --kind ts --step types
     - name: javascript tests and coverage
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock,.devcontainer/**,.node-version,.python-version}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
       run: >-
         pnpm gate run --name "JavaScript tests, coverage floor and changed-line coverage"
         --reproduce "pnpm gate packages --kind ts --step test"
@@ -136,21 +136,6 @@ pre-push:
         --fix "Raise x-version in each changed schema (major for a breaking change) and packages/contracts/VERSION."
         --fix "If origin/main is missing, run git fetch origin main."
         -- pnpm gate contracts --check --base origin/main
-    - name: layout (Snug)
-      run: pnpm gate if-scope frontend -- pnpm gate snug
-    - name: playwright ui, e2e and axe
-      run: >-
-        pnpm gate if-scope frontend --
-        pnpm gate run --name "Playwright UI, integration and axe accessibility suites"
-        --reproduce "pnpm --filter client e2e"
-        --fix "Open apps/client/playwright-report and fix the failing screen or test."
-        --fix "Add a regression test in apps/client/tests/ui/ for each layout or accessibility bug."
-        --do-not "relax an axe rule or delete a test"
-        -- pnpm --filter client e2e
-    - name: ui recording
-      run: pnpm gate if-scope frontend -- pnpm gate recording-check
-    - name: visual QA report
-      run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
     - name: migration tests (a migration change needs a database test)
       run: >-
         pnpm gate if-scope database --
@@ -169,3 +154,7 @@ pre-push:
     - name: watch the pull request
       run: >-
         echo "Pushed. Now watch this pull request's checks until they finish and fix any failure before you report the work done."
+
+# Jobs only CI runs (spec 065). The hooks never see this section (lefthook-gen strips it); `pnpm gate
+# ci-run` reads it. Stages: early (a failure stops the run: stale QA report, missing recording link),
+# main (the frontend suites besides Playwright) and e2e (Playwright, run as parallel shards).

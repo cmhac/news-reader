@@ -47,10 +47,6 @@ describe('lefthook.yml', () => {
     expect(names(push)).toEqual([
       'push guard (no non-fast-forward push to main)',
       'contract versions',
-      'layout (Snug)',
-      'playwright ui, e2e and axe',
-      'ui recording',
-      'visual QA report',
       'migration tests (a migration change needs a database test)',
       'database',
       'watch the pull request',
@@ -85,17 +81,21 @@ describe('lefthook.yml', () => {
     }
   });
 
-  it('scopes the slow browser checks to the frontend and never runs them on commit', () => {
+  it('keeps the slow browser checks out of both hooks and in the CI-only section (spec 065)', () => {
     const slow = [
       'layout (Snug)',
       'playwright ui, e2e and axe',
       'ui recording',
       'visual QA report',
     ];
+    const template = readFileSync(TEMPLATE_FILE, 'utf8');
+    const ciOnly = template.slice(template.indexOf('\nci-only:'));
     for (const n of slow) {
       expect(names(commit)).not.toContain(n);
-      expect(push.find((j) => j.name === n)?.run).toContain('if-scope frontend');
+      expect(names(push)).not.toContain(n);
+      expect(ciOnly).toContain(`name: ${n}`);
     }
+    expect(readFileSync(OUT_FILE, 'utf8')).not.toContain('ci-only');
   });
 
   it('never mentions --no-verify as something to do', () => {

@@ -3,6 +3,22 @@
 scopes:
   frontend:
     paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**']
+    # Tooling that really changes what the frontend gates do (spec 065); other tooling changes skip them.
+    triggers:
+      [
+        'tooling/snug/**',
+        'tooling/src/snug-wrapper.ts',
+        'tooling/src/qa-report.ts',
+        'tooling/src/recording-*.ts',
+        'tooling/src/record-*.ts',
+        'tooling/src/ci-run.ts',
+        'tooling/src/ci-jobs.ts',
+        'tooling/lefthook.template.yml',
+        'pnpm-lock.yaml',
+        '.node-version',
+        '.github/actions/**',
+        '.github/workflows/ci.yml',
+      ]
   workers:
     paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
   contracts:
@@ -10,6 +26,9 @@ scopes:
     also: [frontend, workers]
   database:
     paths: ['supabase/**']
+    # Tooling that really changes what the database checks do (spec 065); other tooling changes skip them,
+    # so a push that does not touch supabase/ never needs Docker or the Supabase CLI.
+    triggers: ['tooling/src/migration-tests.ts', 'pnpm-lock.yaml', 'uv.lock', '.github/actions/**']
   deploy:
     paths:
       [
@@ -37,3 +56,4 @@ scopes:
         '.python-version',
       ]
     all: true
+    except: [frontend, database]

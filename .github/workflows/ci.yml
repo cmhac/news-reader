@@ -6,7 +6,10 @@
 name: CI
 
 on:
-  pull_request: # every base branch, so stacked pull requests (based on another feature branch) get checks too
+  # every base branch, so stacked pull requests (based on another feature branch) get checks too.
+  # ready_for_review re-runs CI: a stale QA report or missing recording link only warns on a draft (spec 065).
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -110,6 +113,7 @@ jobs:
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NR_PR_DRAFT: ${{ github.event.pull_request.draft }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,9 +125,9 @@ jobs:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-      - name: Frontend gates (Snug, Playwright and axe, recording, visual QA report, types, tests)
+      - name: Frontend gates (visual QA report and recording link first, then types, tests and Snug)
         shell: bash
-        run: pnpm gate ci-run --scope frontend --base "$BASE" 2>&1 | tee ci-run-frontend.log
+        run: pnpm gate ci-run --scope frontend --stage early,main --base "$BASE" 2>&1 | tee ci-run-frontend.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -133,6 +137,46 @@ jobs:
             apps/client/playwright-report
             apps/client/test-results
             apps/client/coverage/coverage-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  run-frontend-e2e:
+    name: Frontend Playwright (shard ${{ matrix.shard }}/3)
+    needs: scopes
+    if: needs.scopes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NR_PR_DRAFT: ${{ github.event.pull_request.draft }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Early checks first (a stale QA report or missing recording link stops this shard)
+        shell: bash
+        run: pnpm gate ci-run --scope frontend --stage early --base "$BASE"
+      - uses: ./.github/actions/browsers
+      - name: Playwright UI, integration and axe suites (this shard)
+        shell: bash
+        run: pnpm gate ci-run --scope frontend --stage e2e --shard ${{ matrix.shard }}/3 --base "$BASE" 2>&1 | tee ci-run-e2e.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-e2e-evidence-${{ matrix.shard }}
+          path: |
+            ci-run-e2e.log
+            apps/client/playwright-report
+            apps/client/test-results
           if-no-files-found: ignore
           retention-days: 7
 
@@ -333,6 +377,7 @@ jobs:
         run-tooling,
         run-specs,
         run-frontend,
+        run-frontend-e2e,
         run-workers,
         run-contracts,
         run-database,
@@ -361,6 +406,6 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # android and desktop are needed when the frontend changed. iOS runs on release tags only (spec 031).
-          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","android":"%s","desktop":"%s"}' \
-            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$FRONTEND" "$FRONTEND")
+          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","android":"%s","desktop":"%s","frontend-e2e":"%s"}' \
+            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$FRONTEND" "$FRONTEND" "$FRONTEND")
           pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

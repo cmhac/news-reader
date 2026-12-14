@@ -23,7 +23,7 @@ The JSON Schema contract in `packages/contracts`, the database migrations in `su
 Normal tests are required for every change. Tests are written before the code they cover, and tasks are ordered that way. Coverage has a floor of 90% per package that only ever goes up (it is ratcheted automatically as coverage improves, never lowered), and 100% on new and changed lines. Never skip, disable, quarantine or weaken a test, a layout baseline or a coverage floor to get green. Every fixed bug adds a regression test. Every fetcher is tested against saved fixtures, never live sites.
 
 ### VII. UI changes need visual QA and recordings
-Any change to what a screen shows passes the deterministic layout check (Snug), accessibility checks (axe) and the Playwright UI suites, and is reviewed by the visual-qa skill in every mode (light, dark, e-ink), run early and after each fix rather than once at the end. Each UI pull request carries a recording of the change for the reviewer: the clips are published as a Claude artifact and the artifact link is posted in a pull request comment through the GitHub REST API. A pull request is never marked ready without that link. Significant UI changes get mockups (Design artifacts, exported to the spec's `design/` folder) approved before any UI code is written.
+Any change to what a screen shows passes the deterministic layout check (Snug), accessibility checks (axe) and the Playwright UI suites, and is reviewed by the visual-qa skill in every mode (light, dark, e-ink), run early and after each fix rather than once at the end. Each UI pull request carries a recording of the change for the reviewer: the clips are published as a Claude artifact and the artifact link is posted in a pull request comment through the GitHub REST API. A pull request is never marked ready without that link: CI warns about a missing link or a stale report on a draft and fails once the pull request is ready. Significant UI changes get mockups (Design artifacts, exported to the spec's `design/` folder) approved before any UI code is written.
 
 ### VIII. Content and product rules
 - No paywall bypass of any kind. Publisher sign-ins happen in the reader's own session.
@@ -35,8 +35,8 @@ Any change to what a screen shows passes the deterministic layout check (Snug), 
 ### IX. Secrets stay out of the repo
 Secrets are set by hand in each service's own settings. They never appear in the repo, in `render.yaml`, in logs, in fixtures or in pull request text. Only names of required variables are documented.
 
-### X. Gates run the same everywhere
-Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same pinned versions, scoped by `tooling/scopes.yaml` to what changed. Failures are fixed, never bypassed: no `--no-verify`. When a check looks wrong, stop and ask Chris.
+### X. CI runs every gate; hooks run the cheap ones
+GitHub Actions CI runs every check, scoped by `tooling/scopes.yaml` to what changed, with the same pinned versions as the git hooks. Git hooks (Lefthook) run the cheap subset of the same checks so an agent gets fast feedback: formatting, linting, types, unit tests and coverage on commit, and only quick guards on push. The slow frontend suites (layout, browser and accessibility) and the visual QA report and recording-link checks run in CI, not in the hooks; agents still run the suites by hand while working on a screen (principle VII). In CI the cheap and likely-to-fail checks run first. Failures are fixed, never bypassed: no `--no-verify`. When a check looks wrong, stop and ask Chris.
 
 ## Technology Constraints
 
@@ -54,7 +54,7 @@ Git hooks (Lefthook) and CI (GitHub Actions) run the same checks with the same p
 3. Plan, tasks and analyze follow in the same pull request.
 4. Tests first, then code, with the git hooks on every commit.
 5. Before the code is pushed, the thread runs converge and implements every convergence task itself until converged, then does the final bookkeeping: ticks finished tasks in `tasks.md`, updates the spec README's status, and for UI changes refreshes the visual QA report and the recording.
-6. The thread pushes once (the pre-push hooks run), watches CI until green and fixes every failure. A bookkeeping-only commit is never pushed on its own; owed bookkeeping goes in with the next real fix. The spec-only push in step 2 is the one expected earlier push.
+6. The thread pushes once (the quick pre-push guards run; the full frontend suites run in CI), watches CI until green and fixes every failure. A bookkeeping-only commit is never pushed on its own; owed bookkeeping goes in with the next real fix. The spec-only push in step 2 is the one expected earlier push.
 7. The thread marks the pull request ready. Chris reviews and merges, or gives an agent explicit permission to merge it (principle II).
 
 Pushing directly to `main` happens only for the phase 0 bootstrap into the empty repo. After that, every change goes through a pull request.
@@ -63,4 +63,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 3.4.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-12
+**Version**: 3.5.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-14

@@ -49,13 +49,23 @@ export function changedAgainstBase(cwd = '.'): string[] {
   return [...new Set([...tracked, ...untracked])];
 }
 
-/** Files in commits about to be pushed: since the upstream, or since the merge base. */
+/**
+ * Files in commits about to be pushed: since the upstream, or since the merge base. Files that
+ * only arrived by merging main in (the branch does not differ from main there) are left out, so a
+ * merge of main does not widen the push into scopes the branch never touched (spec 065).
+ */
 export function pushedFiles(cwd = '.'): string[] {
   const upstream =
     git(cwd, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{push}'], true) ||
     git(cwd, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], true);
   const base = upstream ? git(cwd, ['merge-base', 'HEAD', upstream]) : mergeBase(cwd);
-  return lines(git(cwd, ['diff', '--name-only', '--diff-filter=ACMR', `${base}..HEAD`]));
+  const pushed = lines(git(cwd, ['diff', '--name-only', '--diff-filter=ACMR', `${base}..HEAD`]));
+  const main = mergeBase(cwd);
+  if (main === git(cwd, ['rev-parse', 'HEAD'])) return pushed;
+  const own = new Set(
+    lines(git(cwd, ['diff', '--name-only', '--diff-filter=ACMR', `${main}..HEAD`])),
+  );
+  return pushed.filter((f) => own.has(f));
 }
 
 /** Files committed on this branch since its merge base with `ref` (what a pull request changes). */

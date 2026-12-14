@@ -48,7 +48,14 @@ describe('parseCiRunArgs', () => {
     expect(parseCiRunArgs(['--scope', 'frontend', '--base', 'origin/main'])).toEqual({
       scope: 'frontend',
       base: 'origin/main',
+      stages: ['early', 'main'],
     });
+  });
+  it('reads --stage and --shard', () => {
+    expect(
+      parseCiRunArgs(['--scope', 'f', '--base', 'b', '--stage', 'e2e', '--shard', '2/3']),
+    ).toEqual({ scope: 'f', base: 'b', stages: ['e2e'], shard: '2/3' });
+    expect(parseCiRunArgs(['--scope', 'f', '--base', 'b', '--shard', 'two'])).toBeNull();
   });
   it('rejects missing or unknown options', () => {
     expect(parseCiRunArgs([])).toBeNull();
@@ -134,5 +141,54 @@ describe('ciCommand on the real hook template', () => {
     expect(ciCommand(mt.command, 'origin/develop')).toContain(
       '--reproduce "pnpm gate migration-tests --base origin/develop"',
     );
+  });
+});
+
+describe('stages (spec 065)', () => {
+  const staged = parseJobs(`
+pre-commit:
+  jobs:
+    - name: types
+      glob: {{scope:frontend}}
+      run: pnpm gate packages --step types
+ci-only:
+  jobs:
+    - name: e2e
+      stage: e2e
+      run: pnpm gate if-scope frontend -- pnpm e2e {shard_args}
+    - name: snug
+      stage: main
+      run: pnpm gate if-scope frontend -- pnpm gate snug
+    - name: report
+      stage: early
+      run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
+`);
+  const run = async (argv: string[], failing: string[] = []) => {
+    const h = harness(['apps/client/a.ts'], failing);
+    const code = await main(argv, { ...h.deps, jobs: staged });
+    return { code, ran: h.ran, out: h.out };
+  };
+  it('runs early jobs first, then the rest in template order, and leaves e2e out by default', async () => {
+    const r = await run(['--scope', 'frontend', '--base', 'origin/main']);
+    expect(r.code).toBe(0);
+    expect(r.ran).toEqual([
+      'pnpm gate qa-report --check',
+      'pnpm gate packages --step types',
+      'pnpm gate snug',
+    ]);
+  });
+  it('stops after a failed early job and says what did not run', async () => {
+    const r = await run(['--scope', 'frontend', '--base', 'origin/main'], ['qa-report']);
+    expect(r.code).toBe(1);
+    expect(r.ran).toEqual(['pnpm gate qa-report --check']);
+    expect(r.out).toContain('not run (an early check failed): snug');
+  });
+  it('runs one Playwright shard with its --shard argument', async () => {
+    const r = await run(['--scope', 'frontend', '--base', 'b', '--stage', 'e2e', '--shard', '2/3']);
+    expect(r.ran).toEqual(['pnpm e2e --shard=2/3']);
+  });
+  it('leaves {shard_args} empty without a shard', async () => {
+    const r = await run(['--scope', 'frontend', '--base', 'b', '--stage', 'e2e']);
+    expect(r.ran).toEqual(['pnpm e2e ']);
   });
 });

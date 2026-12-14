@@ -146,3 +146,43 @@ describe('the real template', () => {
     );
   });
 });
+
+describe('ci-only section (spec 065)', () => {
+  const jobs = parseJobs(`
+ci-only:
+  jobs:
+    - name: report
+      stage: early
+      run: pnpm gate if-scope frontend -- pnpm gate qa-report --check
+    - name: snug
+      run: pnpm gate if-scope frontend -- pnpm gate snug
+`);
+  it('reads ci-only jobs with their stage (default main)', () => {
+    expect(jobs).toEqual([
+      expect.objectContaining({
+        phase: 'ci-only',
+        scope: 'frontend',
+        stage: 'early',
+        command: 'pnpm gate qa-report --check',
+      }),
+      expect.objectContaining({ phase: 'ci-only', stage: 'main' }),
+    ]);
+  });
+  it('fails loudly on a ci-only job outside an if-scope wrapper', () => {
+    expect(() => parseJobs('ci-only:\n  jobs:\n    - name: odd\n      run: pnpm gate x\n')).toThrow(
+      /odd/,
+    );
+  });
+  it('the real template keeps the browser jobs in ci-only, early first', () => {
+    const real = parseJobs(readFileSync(TEMPLATE_FILE, 'utf8')).filter(
+      (j) => j.phase === 'ci-only',
+    );
+    expect(real.map((j) => `${j.stage}:${j.name}`)).toEqual([
+      'early:visual QA report',
+      'early:ui recording',
+      'main:layout (Snug)',
+      'e2e:playwright ui, e2e and axe',
+    ]);
+    expect(real.at(-1)?.command).toContain('{shard_args}');
+  });
+});

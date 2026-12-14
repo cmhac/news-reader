@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import picomatch from 'picomatch';
+import { execFileSync } from 'node:child_process';
 import { changedAgainstBase, mergeBase } from './changed-files.js';
 import { formatFailure } from './message.js';
 import { loadScopes, SCOPES_FILE, type ScopeConfig } from './scopes.js';
@@ -12,6 +13,11 @@ export interface Report {
   modes?: string[];
   findings?: string[];
 }
+
+/** CI sets NR_PR_DRAFT=true on a draft pull request: a stale report or missing link only warns. */
+export const isDraft = (env: Record<string, string | undefined>) => env.NR_PR_DRAFT === 'true';
+export const DRAFT_NOTE =
+  'WARNING only: this pull request is a draft. The same problem fails the check once it is marked ready for review.';
 
 export const reportPathFor = (featureDir: string) => `${featureDir}/visual-qa/report.json`;
 
@@ -32,14 +38,43 @@ export function hashFiles(files: string[], root = '.'): string {
   return h.digest('hex');
 }
 
+/**
+ * The branch's own change: the added and removed lines (no context, no line numbers) of each
+ * frontend file against the merge base. Merging main in, with edits elsewhere in the same file,
+ * leaves it unchanged (spec 065). Untracked files hash by content.
+ */
+export function hashOwnChanges(files: string[], base: string, root = '.'): string {
+  const h = createHash('sha256');
+  for (const f of [...files].sort()) {
+    let diff: string;
+    try {
+      diff = execFileSync('git', ['diff', '-U0', '--no-color', base, '--', f], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch {
+      diff = '';
+    }
+    const body = diff
+      .split('\n')
+      .filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l))
+      .join('\n');
+    h.update(`${f}:${body || hashFiles([f], root)}\n`);
+  }
+  return h.digest('hex');
+}
+
 export function checkReport(
   files: string[],
-  hash: string,
+  hash: string | string[],
   report: Report | null,
 ): { ok: boolean; reason: string } {
   if (files.length === 0) return { ok: true, reason: 'no frontend files changed' };
   if (!report) return { ok: false, reason: 'the visual QA report is missing' };
-  if (report.hash !== hash)
+  const accepted = Array.isArray(hash) ? hash : [hash];
+  if (!accepted.includes(report.hash))
     return {
       ok: false,
       reason: 'the visual QA report is stale: frontend files changed after it was written',
@@ -66,6 +101,7 @@ export async function main(args: string[], root = '.'): Promise<number> {
   const changed = changedAgainstBase(root);
   const files = frontendFiles(changed, cfg);
   const hash = hashFiles(files, root);
+  const ownHash = hashOwnChanges(files, mergeBase(root), root);
   if (args[0] !== '--write' && args[0] !== '--check') {
     console.error('Usage: pnpm gate qa-report --check | --write [--modes light,dark,eink]');
     return 2;
@@ -75,14 +111,15 @@ export async function main(args: string[], root = '.'): Promise<number> {
   if (args[0] === '--write') {
     const modes = args[1] === '--modes' && args[2] ? args[2].split(',') : ['light', 'dark', 'eink'];
     mkdirSync(dirname(path), { recursive: true });
-    const report: Report = { hash, commit: mergeBase(root), modes, findings: [] };
+    const report: Report = { hash: ownHash, commit: mergeBase(root), modes, findings: [] };
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n');
     console.log(`Wrote ${path} covering ${files.length} frontend file(s).`);
     return 0;
   }
   const report: Report | null = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
-  const result = checkReport(files, hash, report);
+  const result = checkReport(files, [ownHash, hash], report);
   if (result.ok) return 0;
+  const draft = isDraft(process.env);
   console.error(
     formatFailure({
       check: `Visual QA report: ${result.reason}`,
@@ -95,5 +132,9 @@ export async function main(args: string[], root = '.'): Promise<number> {
       doNot: ['write the report without actually reviewing the screens'],
     }),
   );
+  if (draft) {
+    console.error(DRAFT_NOTE);
+    return 0;
+  }
   return 1;
 }

@@ -3,8 +3,10 @@
     "hook": "visual-qa-before-finishing",
     "event": "Stop",
     "script": "stop-visual-qa.ts",
-    "lefthook": ["pre-push: visual QA report", "pre-push: ui recording"],
-    "ci": "Frontend gates (ci.yml job run-frontend: pnpm gate ci-run --scope frontend, which includes the visual QA report and recording checks)",
+    "lefthook": [
+      "none: the visual QA report and recording checks run first in CI, not in the git hooks (spec 065)"
+    ],
+    "ci": "Frontend gates (ci.yml job run-frontend: pnpm gate ci-run --scope frontend --stage early,main, whose early stage is the visual QA report and recording checks; a warning on a draft pull request, a failure once it is ready)",
     "gap": "Nothing once the report is committed. Recordings are uploaded by Chris, because threads cannot post them."
   },
   {

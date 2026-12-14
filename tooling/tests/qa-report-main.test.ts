@@ -55,6 +55,43 @@ describe('qa-report main', () => {
     expect(stale.err).toContain('stale');
   });
 
+  it('stays valid when main is merged in with edits elsewhere in the same file (spec 065)', async () => {
+    const body = Array.from({ length: 30 }, (_, i) => `line ${i}`).join('\n');
+    git('checkout', '-q', 'main');
+    write('apps/client/src/a.ts', body);
+    git('add', '.');
+    git('commit', '-qm', 'base file');
+    git('checkout', '-q', 'feature');
+    git('merge', '-q', 'main');
+    write('apps/client/src/a.ts', body.replace('line 1\n', 'mine\n'));
+    git('add', '.');
+    git('commit', '-qm', 'feature edit');
+    expect((await quiet(() => main(['--write'], root))).result).toBe(0);
+    git('add', '.');
+    git('commit', '-qm', 'report');
+    git('checkout', '-q', 'main');
+    write('apps/client/src/a.ts', body.replace('line 28', 'main change'));
+    git('add', '.');
+    git('commit', '-qm', 'main edits far away');
+    git('checkout', '-q', 'feature');
+    git('merge', '-q', '--no-edit', 'main');
+    expect((await quiet(() => main(['--check'], root))).result).toBe(0);
+    write('apps/client/src/a.ts', body.replace('line 1\n', 'changed again\n'));
+    expect((await quiet(() => main(['--check'], root))).result).toBe(1);
+  });
+
+  it('only warns on a draft pull request (NR_PR_DRAFT)', async () => {
+    write('apps/client/src/a.ts', 'one');
+    process.env.NR_PR_DRAFT = 'true';
+    try {
+      const r = await quiet(() => main(['--check'], root));
+      expect(r.result).toBe(0);
+      expect(r.err).toContain('WARNING only');
+    } finally {
+      delete process.env.NR_PR_DRAFT;
+    }
+  });
+
   it('accepts --modes when writing', async () => {
     write('apps/client/src/a.ts', 'one');
     expect((await quiet(() => main(['--write', '--modes', 'light'], root))).result).toBe(0);

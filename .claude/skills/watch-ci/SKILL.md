@@ -7,7 +7,7 @@ description: Use after every push, and before saying work is done, to wait for t
 
 A pushed branch is not done until its checks are green. Hooks that would nudge you do not run in project threads, so this skill is the habit.
 
-Before you push, the work should already be final: `/speckit-converge` has run and every convergence task is done, and the bookkeeping is finished (tasks ticked in `tasks.md`, the spec README's status, the visual QA report and recording for frontend changes). Every push reruns CI, so one push of a converged branch is the goal (spec 042).
+Before you push, the work should already be final: `/speckit-converge` has run and every convergence task is done, and the bookkeeping is finished (tasks ticked in `tasks.md`, the spec README's status, the visual QA report and recording for frontend changes). Every push reruns CI, so one push of a converged branch is the goal (spec 042). The pre-push hook is only quick guards (spec 065): Snug, Playwright, the QA report and recording-link checks first run in CI, so expect them there. Marking a pull request ready re-runs CI and makes a stale report or missing recording link a failure; on a draft they only warn.
 
 ## When to use
 

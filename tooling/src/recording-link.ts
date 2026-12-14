@@ -1,7 +1,7 @@
 import { changedSince } from './changed-files.js';
 import { createGitHub, getPaged, type GitHub } from './github.js';
 import { formatFailure } from './message.js';
-import { frontendFiles } from './qa-report.js';
+import { DRAFT_NOTE, frontendFiles, isDraft } from './qa-report.js';
 import { RECORDING_STEPS } from './recording-steps.js';
 import { loadScopes, SCOPES_FILE, type ScopeConfig } from './scopes.js';
 
@@ -87,5 +87,9 @@ export async function main(argv: string[], deps: Deps = real()): Promise<number>
       doNot: ['paste a link to anything but the recording artifact', 'upload video files instead'],
     }),
   );
+  if (isDraft(deps.env)) {
+    console.error(DRAFT_NOTE);
+    return 0;
+  }
   return 1;
 }

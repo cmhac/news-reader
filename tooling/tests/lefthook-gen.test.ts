@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkDrift, main, render, triggerGlobs } from '../src/lefthook-gen.js';
+import { checkDrift, main, render, stripCiOnly, triggerGlobs } from '../src/lefthook-gen.js';
 import { parseScopes } from '../src/scopes.js';
 
 const cfg = parseScopes(`
@@ -32,6 +32,25 @@ describe('triggerGlobs', () => {
   });
   it('rejects an unknown scope placeholder', () => {
     expect(() => render('{{scope:zzz}}', cfg)).toThrow(/zzz/);
+  });
+});
+
+describe('ci-only section and scope extras (spec 065)', () => {
+  it('strips the ci-only section from the rendered hooks', () => {
+    const tpl = 'pre-push:\n  jobs: []\n\n# note\nci-only:\n  jobs:\n    - name: x\n';
+    expect(stripCiOnly(tpl)).toBe('pre-push:\n  jobs: []\n\n# note\n'.trimEnd() + '\n');
+    expect(render(tpl, cfg)).not.toContain('ci-only');
+    expect(stripCiOnly('a: 1\n')).toBe('a: 1\n');
+  });
+  it('lets an all-scope skip the scopes in except, and adds triggers', () => {
+    const c = parseScopes(`
+scopes:
+  frontend: { paths: ["apps/client/**"], triggers: ["tooling/snug/**"] }
+  workers: { paths: ["services/**"] }
+  tooling: { paths: ["tooling/**"], all: true, except: [frontend] }
+`);
+    expect(triggerGlobs('frontend', c)).toEqual(['apps/client/**', 'tooling/snug/**']);
+    expect(triggerGlobs('workers', c)).toEqual(['services/**', 'tooling/**']);
   });
 });
 

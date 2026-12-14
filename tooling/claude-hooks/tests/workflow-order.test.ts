@@ -86,3 +86,20 @@ describe('converge before push (spec 042)', () => {
     expect(msg).not.toMatch(/converge/i);
   });
 });
+
+describe('quick pre-push, full CI (spec 065)', () => {
+  it('CLAUDE.md and the constitution say the heavy frontend suites run in CI, not in pre-push', () => {
+    expect(claudeMd).toMatch(/Pre-push\*\*[^\n]*spec 065/);
+    expect(claudeMd).toMatch(/ci-only:/);
+    expect(constitution).toMatch(/run in CI, not in the hooks/);
+  });
+  it('the template keeps Snug and Playwright out of pre-push', () => {
+    const prePush = section(lefthook, '\npre-push:', '\n# Jobs only CI runs');
+    expect(prePush).not.toMatch(/snug|e2e|qa-report|recording-check/);
+    expect(section(lefthook, '\nci-only:', '\n#END')).toMatch(/snug/);
+  });
+  it('the watch-ci skill and visual-qa skill describe the new timing', () => {
+    expect(watchCi).toMatch(/pre-push hook is only quick guards/);
+    expect(read('.claude/skills/visual-qa/SKILL.md')).toMatch(/no longer runs steps 4 and 5/);
+  });
+});
