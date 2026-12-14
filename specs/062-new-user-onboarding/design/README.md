@@ -1,6 +1,6 @@
 # Design artifacts: new user onboarding (three options)
 
-Status: **options for Chris to choose from (Dec 14, 2026); not approved yet.**
+Status: **Chris picked option A (step by step) on Dec 14, 2026; spec not yet approved.** Options B and C stay on the canvas for reference.
 
 Reference artifact: [Onboarding options](https://claude.ai/artifact/QjGi5zVatYTLp6Q6f628Cm) (Design canvas). Drawn with the Kinds tokens and the helpers of the spec 023, 025, 035 and 052 boards; the generator is `design-062/gen062.py` in the project files, rendered with `design-039/render.js`. PNG copies (2x) are in `png/`. Outlet names are dev's catalogue; sender names, email subjects, counts, dates and "about 40 stories a day" are samples.
 

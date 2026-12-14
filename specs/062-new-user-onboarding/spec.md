@@ -50,7 +50,16 @@ What this means:
 
 ## Clarifications
 
-_None yet. Chris answers every clarify question himself for this feature._
+### Session 2026-12-14 (answered by Chris while the spec was drafted)
+
+- Q: Which onboarding layout? → A: Option A, step by step: full-screen steps after first sign-in (welcome and tour, choose outlets, connect Gmail, live newsletter review), with Back, Skip and a step marker on every screen.
+- Q: Where does the fast first Gmail pass run? → A: In the reader's own app, right after Google's consent, using the short-lived Gmail access Google gives the app at that moment. The long-lived Google token stays where it is today, used only by the background job. The first pass runs only while the app is open; if the reader leaves mid-pass, the background job carries on as today.
+
+### Session 2026-12-14 (clarify)
+
+- Q: Should people who already have accounts see the new onboarding once? → A: Yes, once on their next sign-in after the change, starting from their current outlets and senders. Settings also gets a section to run onboarding again whenever they want.
+- Q: How long should the in-app first Gmail pull keep going? → A: Up to 1 minute (about the newest 300 emails at Google's per-minute limit), then hand off; the background job checks the rest of the 30 days.
+- Q: How should a new reader handle a long list of senders during onboarding? → A: Decide some, finish later: the reader decides as many as they like, and a Finish button leaves the rest waiting on the senders page with the usual banner. No "approve all".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,7 +94,7 @@ During onboarding the reader is asked to connect Gmail. Right after they connect
 2. **Given** senders are still being found, **When** the reader looks at the step, **Then** they see that the app is still looking and roughly how far it has got (for example "Checked your last 2 weeks"), and can approve or reject the senders already shown.
 3. **Given** the first pass has finished, **When** more senders exist in older mail, **Then** the regular background job keeps finding them and they appear on the senders page later, as today.
 4. **Given** a reader who does not want to connect Gmail, **When** they skip the step, **Then** onboarding continues and they can connect Gmail later from Settings.
-5. **Given** the first pass is running, **When** the reader leaves onboarding or closes the app, **Then** no sender already found is lost and the regular job finishes the work.
+5. **Given** the first pass is running, **When** the reader leaves onboarding or closes the app, **Then** no sender already found is lost, the pass stops, and the regular job finishes the work within its normal 10 minutes.
 
 ---
 
@@ -108,16 +117,17 @@ Onboarding briefly explains how the app works: news and newsletters share one fe
 
 ### User Story 4 - Existing readers keep their feed (Priority: P1)
 
-Readers who had an account before this change see exactly the outlets they saw before: every outlet they had not hidden. They do not see onboarding.
+Readers who had an account before this change see exactly the outlets they saw before: every outlet they had not hidden. On their next sign-in they see onboarding once, with those outlets already chosen, so they can review their setup or skip it.
 
 **Why this priority**: The change must not empty anyone's feed.
 
-**Independent Test**: Before the change, note an existing reader's visible and hidden outlets; after it, check the same outlets show and no onboarding appears.
+**Independent Test**: Before the change, note an existing reader's visible and hidden outlets; after it, check the same outlets show, onboarding opens once with them already chosen, and it does not open again after it is finished or skipped.
 
 **Acceptance Scenarios**:
 
 1. **Given** an existing reader with some outlets hidden, **When** the change ships, **Then** their feed shows the same outlets as before and the hidden ones stay out.
-2. **Given** an existing reader, **When** they sign in after the change, **Then** onboarding does not open.
+2. **Given** an existing reader, **When** they first open the app after the change, **Then** onboarding opens once, showing their current outlets as chosen and their current senders.
+3. **Given** an existing reader who skipped or finished that onboarding, **When** they open the app again on any device, **Then** onboarding does not open.
 
 ---
 
@@ -146,12 +156,12 @@ Readers who had an account before this change see exactly the outlets they saw b
 
 **Onboarding**
 
-- **FR-006**: Onboarding MUST open automatically after a new account's first sign-in, on any platform (web, phone apps, desktop app), and never for accounts that existed before this change.
-- **FR-007**: Onboarding MUST include, in this order: a welcome and short tour, choosing outlets, and connecting Gmail with newsletter review. The exact layout and how the steps are presented is chosen by Chris from mockup options.
+- **FR-006**: Onboarding MUST open automatically after a new account's first sign-in, on any platform (web, phone apps, desktop app). Accounts that existed before this change MUST see it once, the next time they open the app after the change ships, starting from their current outlets and senders.
+- **FR-007**: Onboarding MUST be a short series of full-screen steps (mockup option A), in this order: a welcome and short tour, choosing outlets, connecting Gmail, and reviewing the newsletter senders found. Every step shows Back (except the first), Skip and which step of how many it is.
 - **FR-008**: Every step MUST be skippable, and the reader MUST be able to go back to an earlier step.
 - **FR-009**: Finishing or skipping onboarding MUST be remembered per account, so it does not reappear on any device.
-- **FR-010**: Settings MUST offer a way to run onboarding again; running it again MUST show the reader's current choices, not reset them.
-- **FR-011**: Newsletter review in onboarding MUST use the same choices and recent-email previews as the senders page (specs 035, 052, 055), so a decision made in either place shows in both.
+- **FR-010**: Settings MUST have its own section for running onboarding again, available to every reader at any time; running it again MUST show the reader's current choices, not reset them.
+- **FR-011**: Newsletter review in onboarding MUST use the same choices and recent-email previews as the senders page (specs 035, 052, 055), so a decision made in either place shows in both. The reader MAY decide only some senders; a Finish button ends the step and leaves the rest waiting on the senders page with the usual banner. There is no "approve all".
 
 **Fast first Gmail scan**
 
@@ -159,9 +169,9 @@ Readers who had an account before this change see exactly the outlets they saw b
 - **FR-013**: The first pass MUST check newest mail first, read only each email's headers and preview text, and stay within Google's per-reader quota.
 - **FR-014**: Senders found by the first pass MUST appear for review while the pass is still running, each with up to 5 recent-email previews, following the same storage rules as today: text-only previews of senders waiting for review, deleted on any decision (constitution VIII, spec 052).
 - **FR-015**: The first pass MUST NOT store any newsletter body, image or any email that is not a newsletter candidate; storing approved newsletters stays the regular job's work.
-- **FR-016**: The first pass MUST stop after the look-back window (30 days, the same as the regular job) or a time limit, whichever comes first, and the regular job MUST then continue as today without finding the same senders twice.
+- **FR-016**: The first pass MUST stop after 1 minute or at the end of the look-back window (30 days, the same as the regular job), whichever comes first, and the regular job MUST then continue as today without finding the same senders twice.
 - **FR-017**: The first pass MUST run at most once at a time per reader and MUST NOT slow down or interrupt the regular job's work for other readers.
-- **FR-018**: Where and how the first pass runs: [NEEDS CLARIFICATION: in the reader's own app using the Google access granted at connect (no new server, fastest start), in a new small server function triggered at connect, or by starting the existing background job on demand (about 15 s slower, and it interrupts a run in progress)?]
+- **FR-018**: The first pass MUST run in the reader's own app, right after Google's consent, using only the short-lived Gmail access Google returns to the app at that moment. The long-lived Google token MUST stay where it is today, never reaching the app again. Senders the first pass finds MUST be saved through the database in a way that can only add waiting senders and their previews to that reader's own account.
 - **FR-019**: The onboarding Gmail step MUST show progress in plain words (for example "Checked your last 2 weeks, 12 senders so far") and say when the first pass is done.
 
 **General**
@@ -182,13 +192,13 @@ Readers who had an account before this change see exactly the outlets they saw b
 - **SC-002**: For a Gmail account with newsletters in the last week, the first sender to review appears within 10 seconds of the reader finishing Google's consent, and the first pass covers at least the most recent 250 emails within 30 seconds.
 - **SC-003**: A new reader can finish onboarding (tour, pick outlets, connect Gmail, decide on the first senders) in under 3 minutes.
 - **SC-004**: After the change, 100% of existing readers see the same set of outlets they saw before it.
-- **SC-005**: Onboarding never appears again on any device once finished or skipped, unless started from Settings.
+- **SC-005**: Every existing reader sees onboarding exactly once after the change; onboarding never appears again on any device once finished or skipped, unless started from Settings.
 
 ## Assumptions
 
 - The outlet catalogue stays small and preset (5 outlets on dev today); Chris still adds outlets with the admin tool only (spec 024). Onboarding lists all of them; no search or suggestions are needed yet.
 - Outlets added to the catalogue later are not chosen for anyone automatically; readers add them from Sources.
-- "New account" means an account created after this change ships. Existing accounts are treated as having finished onboarding.
+- "New account" means an account created after this change ships. Existing accounts start as "not started" and see onboarding once, like new accounts, but with their current outlets already chosen.
 - The first pass uses the same 30-day look-back and the same newsletter detection rules as the regular job, minus the body rule, which needs the whole email.
 - Google's per-reader quota (6,000 units a minute) and per-email cost (20 units for headers and preview) stay as published on Dec 12, 2026.
 - The regular Gmail job keeps running every 10 minutes and stays the only place approved newsletters are stored.

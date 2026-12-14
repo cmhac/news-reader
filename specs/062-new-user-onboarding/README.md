@@ -10,7 +10,7 @@ Until now a new reader landed straight on a feed filled with every outlet the ap
 
 ## What changes
 
-New readers see a welcome, a few screens explaining the feed and the Sources page, a list of outlets to pick from (none picked), and a step to connect Gmail. As soon as Gmail is connected, the app does a quick first check of the newest mail, reading only senders, subjects and preview lines, so newsletters to approve or reject appear within seconds. The regular background job then carries on as before. People who already had an account keep exactly the outlets they see today and never see the setup.
+New readers see a welcome, a few screens explaining the feed and the Sources page, a list of outlets to pick from (none picked), and a step to connect Gmail. As soon as Gmail is connected, the reader's own app spends up to one minute checking the newest mail, reading only senders, subjects and preview lines, so newsletters to approve or reject appear within seconds. It uses the short-lived Gmail access Google hands the app at that moment; the long-lived Google key stays with the background job, which then checks the rest of the last 30 days. Readers can decide some senders and leave the rest for later. People who already had an account keep exactly the outlets they see today, already ticked, and see the setup once on their next sign-in. Settings has a section to run the setup again at any time.
 
 ## Where it fits
 

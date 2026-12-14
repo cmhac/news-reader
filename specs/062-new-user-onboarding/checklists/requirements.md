@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- FR-018 (where the fast first Gmail pass runs) is open for Chris. The Background's spike table names services and quota figures on purpose: they are the measured evidence Chris asked for, not design choices.
+- FR-018 answered by Chris Dec 14 (in the reader's app). The Background's spike table names services and quota figures on purpose: they are the measured evidence Chris asked for, not design choices.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
