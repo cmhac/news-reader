@@ -1,12 +1,13 @@
 {
-  "hash": "234300d5be666744bf86f754b724062f90c9532306a594b28f13e2433d6c88f1",
-  "commit": "56321710e468ffbea0812c5364b730c59d9474bc",
+  "hash": "e6eb5e0b2bcd2a499d808ff3548e4c8eb7e6a8c6468ac6f678ed6473a3c422e8",
+  "commit": "6ca30c7b6c928dd37b22c0d2ae7852bc9a83908b",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
   "findings": [
+    "Dec 14 re-review after merging main (spec 059 newsletter-only counts, head 451a4a3): Sources panel checked in light, dark and e-ink at 390 and 1280 px, empty and with 'times'. Search box layout unchanged; outlets now show no count and All sources reads 'N unread newsletters', both from spec 059 and consistent with the search rows; match bolding and the match count line still correct. source-filter-search.spec.ts (layout, 320 px wrap, narrowing, focus, axe in 3 modes) passes on both projects. In e-ink at 390 px the panel reaches its existing 70% max height and scrolls (app.css .nr-panel, unchanged by this feature).",
     "Reviewed the feed's Sources panel (Show in feed) with an empty box, 'times' (2 matches) and 'zzz' (no match), in light, dark and e-ink at 1280, 390 and 320 px, against https://claude.ai/artifact/6Fh9pfVbPFfCinBFP2X4Yn and specs/058-source-filter-search/design/png. Box on the heading row right of the label at 390 and 1280 px, full-width under the label at 320 px; senders-search look (border, icon, placeholder, clear button); matches bold; All sources first; match count line; no-match text plus Clear search; Show hidden items unchanged. Matches the mockup in all three modes.",
     "Fixed: at 320 px with text in the box, the input's default width pushed the box and its clear button 36 px past the panel edge (panel scrolled sideways). Cause: the box's min-content included the search input's intrinsic width. Fix: min-width 0 on the box and width 0 on the input (flex grows it). Regression test: source-filter-search.spec.ts 'at 320 px the box drops below the heading with no sideways scroll' now checks with text, plus a long-text check at 390 and 1280 px.",
     "Wrapping uses a container query on the heading row (below 19.5rem the box takes the full row), so it follows the panel's width rather than the window; plan R6 described plain flex-wrap, which left the wrapped box at 240 px instead of full width as mocked up.",
