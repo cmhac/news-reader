@@ -45,7 +45,7 @@ description: "Task list for spec 065 speed-up-checks"
 
 ## Phase 6: User Story 4 - Shorter frontend run (P3)
 
-- [ ] T012 [US4] After the first CI run, record shard timings in `specs/065-speed-up-checks/timings.md`; if the frontend median is not under 8 minutes or shards do not help, adjust the shard count or note why in `timings.md`
+- [x] T012 [US4] After the first CI run, record shard timings in `specs/065-speed-up-checks/timings.md`; if the frontend median is not under 8 minutes or shards do not help, adjust the shard count or note why in `timings.md`
 
 ## Phase 7: Docs and polish
 

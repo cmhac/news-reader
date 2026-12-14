@@ -9,13 +9,13 @@
 | Final commit to CI start, median | 20 min |
 | Stale QA report found | about 10 min into the frontend job |
 
-## After
-
-Filled from this pull request's first full CI run after it is pushed (the pre-push time is measured on this push). Read the run's job durations: the early checks, the frontend job, and the three Playwright shards.
+## After (this pull request, head 959aeaf, run on Dec 14)
 
 | Measure | Value |
 | --- | --- |
-| Local pre-push of this push | not yet measured |
-| CI: early checks (QA report, recording link) done at | not yet measured |
-| CI: Frontend gates job | not yet measured |
-| CI: each Playwright shard | not yet measured |
+| Local pre-push of this push | 6 to 9 seconds (was about 9 minutes), with no Docker, no Supabase CLI and no browser |
+| CI: Frontend gates job (QA report and recording link first, types, tests, Snug) | 6 min 46 s (was 11.2 min median) |
+| CI: Playwright shards 1, 2, 3 (parallel, each also runs the early checks first) | 2 min 38 s, 4 min 21 s, 4 min 24 s |
+| CI: whole pull request, push to CI summary | about 7 min |
+
+Notes: this pull request changes no screen, so the early checks passed trivially; the stale-report fast failure is covered by tooling tests, not measured here. The numbers are one run; the frontend median should be re-read after a few UI pull requests.
