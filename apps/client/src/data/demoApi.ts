@@ -8,6 +8,7 @@ import {
   type SourceCount,
   type ViewOptions,
 } from './feedApi';
+import { newestPerSender } from '../feed/order';
 import { PREVIEW_LIMIT } from './sendersApi';
 import type { NewsletterApi, Sender, SenderPreview, SenderStatus } from './sendersApi';
 
@@ -93,14 +94,15 @@ export function demoFeedApi(
     },
     async pinned(filter) {
       if (filter.kind === 'source') return [];
-      return rows
-        .filter(
-          (r) =>
-            r.source_kind === 'newsletter' &&
-            !r.is_read &&
-            visible(r) &&
-            (filter.kind === 'all' || r.sender_id === filter.id),
-        )
+      const letters = rows.filter(
+        (r) =>
+          r.source_kind === 'newsletter' &&
+          visible(r) &&
+          (filter.kind === 'all' || r.sender_id === filter.id),
+      );
+      const top = newestPerSender(letters);
+      return letters
+        .filter((r) => !r.is_read && top.has(r.id))
         .slice(0, PINNED_LIMIT)
         .map(copy);
     },
@@ -140,7 +142,12 @@ export function demoFeedApi(
     },
     async markAllRead(upTo, filter) {
       const marked = rows.filter(
-        (r) => !r.is_read && visible(r) && r.feed_time <= upTo && matches(r, filter),
+        (r) =>
+          !r.is_read &&
+          r.source_kind === 'newsletter' &&
+          visible(r) &&
+          r.feed_time <= upTo &&
+          matches(r, filter),
       );
       marked.forEach((r) => setRead(r, true));
       return marked.map((r) => r.id);

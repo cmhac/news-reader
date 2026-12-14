@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
-/** The first page (30) plus the two unread newsletters pinned from older pages (spec 043). */
-const FIRST_LOAD = 32;
+/** The first page (30); the 3 pinned newsletters (each sender's 2 newest, spec 061) are on it. */
+const FIRST_LOAD = 30;
 /** Items under the pinned group, newest first. */
 const dated = (page: Page) =>
   page.locator('.nr-feed__scroll article:not([aria-labelledby="nr-pinned-heading"] article)');
@@ -18,7 +18,7 @@ test('feed shows mixed kinds newest first with unread marks', async ({ page }) =
   await expect(page.locator('[data-kind="newsletter"]').first()).toBeVisible();
   await expect(items.first()).toHaveAttribute('data-read', 'false');
   await expect(page.locator('[data-read="true"]').first()).toBeAttached();
-  await expect(page.getByText(/\d+ unread · updated/)).toBeVisible();
+  await expect(page.getByText(/\d+ unread newsletters · updated/)).toBeVisible();
 });
 
 test('scrolling to the end loads older items', async ({ page }) => {

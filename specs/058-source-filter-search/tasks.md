@@ -58,8 +58,8 @@ description: "Task list for spec 058: search the feed's source filter"
 
 - [x] T012 Add a scripted recording clip for the search (open Sources, type, clear, no match) in tooling/src/recording-scripts.ts
 - [x] T013 Run `pnpm gate snug`, the visual-qa skill in light, dark and e-ink at 390, 320 and 1280 px; fix findings with regression tests; write `specs/058-source-filter-search/visual-qa/report.json` with `pnpm gate qa-report --write`
-- [ ] T014 `pnpm record:ui`, publish the recording artifact, comment the link on PR 110, `pnpm record:link`
-- [ ] T015 Bookkeeping: tick tasks, set the spec README status, update the project memory note
+- [x] T014 `pnpm record:ui`, publish the recording artifact, comment the link on PR 110, `pnpm record:link`
+- [x] T015 Bookkeeping: tick tasks, set the spec README status, update the project memory note
 
 ## Dependencies & Execution Order
 

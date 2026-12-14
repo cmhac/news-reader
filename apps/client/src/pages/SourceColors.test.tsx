@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { renderAt } from '../../tests/app';
+import { NOW, renderAt } from '../../tests/app';
+import { demoFeedApi } from '../data/demoApi';
 import { FeedScreen } from './Feed';
 import { Sources } from './Sources';
 
@@ -33,11 +34,13 @@ describe('Sources rows', () => {
     expect(container.querySelectorAll('.nr-logo img[alt=""]').length).toBeGreaterThan(0);
   });
 
-  it('colours unread counts by type and leaves zero counts plain', async () => {
-    renderAt({ path: '/sources', routes });
+  it('colours newsletter counts, leaves zero counts plain and gives outlets none (spec 059)', async () => {
+    const feed = demoFeedApi(NOW);
+    await feed.markAllRead(NOW.toISOString(), { kind: 'sender', id: 'demo-sender-1' });
+    renderAt({ path: '/sources', routes, feed });
     const chicago = await screen.findByRole('button', { name: /^Chicago Tribune/ });
-    const count = within(chicago).getByText(/unread/);
-    expect(count).toHaveClass('nr-count--news');
+    expect(within(chicago).queryByText(/unread/)).toBeNull();
+    expect(chicago.querySelector('.nr-count')).toBeNull();
     const letters = screen.getByRole('heading', { name: 'Newsletters' }).closest('section')!;
     const some = letters.querySelector('.nr-count--some');
     expect(some).toHaveClass('nr-count--newsletter');
@@ -66,11 +69,10 @@ describe('feed filter list', () => {
     expect(firstNews).toBeGreaterThan(0);
     for (const option of options.slice(1)) {
       expect(option.querySelector('.nr-logo')).toHaveClass('nr-logo--list');
+      const kind = option.querySelector('.nr-logo')?.getAttribute('data-kind');
       const count = option.querySelector('.nr-count--some');
-      if (count) {
-        const kind = option.querySelector('.nr-logo')?.getAttribute('data-kind');
-        expect(count).toHaveClass(`nr-count--${kind}`);
-      }
+      if (kind === 'news') expect(option.querySelector('.nr-count')).toBeNull();
+      if (count) expect(count).toHaveClass(`nr-count--${kind}`);
     }
   });
 });

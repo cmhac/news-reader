@@ -62,6 +62,8 @@ describe('landing page (US1)', () => {
     await signal(null);
     const example = screen.getByRole('figure', { name: /Example feed/ });
     expect(example).toHaveTextContent('not real stories');
+    // No unread count: two of the three sample items are news (spec 059).
+    expect(screen.getByText(/^Example feed:/)).not.toHaveTextContent(/\d+ unread/);
     expect(example.querySelector('[inert]')).not.toBeNull();
     const sources = new Set(EXAMPLE_ITEMS.map((i) => i.source));
     expect([...sources]).toEqual(['The Example Gazette', 'The Sample Letter', 'Sampletown Herald']);

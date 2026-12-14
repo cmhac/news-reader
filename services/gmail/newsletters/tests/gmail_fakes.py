@@ -21,6 +21,7 @@ from news_reader_gmail_newsletters.gmail import (
     HistoryExpired,
 )
 from news_reader_gmail_newsletters.pacing import COSTS, Pacer
+from news_reader_gmail_newsletters.preview import PREVIEW_RULES_VERSION
 from news_reader_gmail_newsletters.settings import GmailSettings
 from news_reader_gmail_newsletters.store import (
     MAX_ATTEMPTS,
@@ -304,6 +305,10 @@ class FakeStore(FakeStorage):
         # spec 052: previews of waiting senders' newest emails, and when each was filled
         self.previews: dict[str, list[tuple[str, str, str, datetime]]] = {}
         self.filled: dict[str, datetime] = {}
+        # spec 060: the preview rules version each body was written with, and new previews
+        self.preview_versions: dict[str, int | None] = {}
+        self.descriptions: dict[str, str | None] = {}
+        self.subjects: dict[str, str] = {}
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
         account = Account(
@@ -491,6 +496,37 @@ class FakeStore(FakeStorage):
 
     async def insert_body(self, item_id: str, owner_id: str, html: str) -> None:
         self.bodies[item_id] = html
+        self.preview_versions[item_id] = PREVIEW_RULES_VERSION
+
+    # spec 060 ------------------------------------------------------------------------------------
+
+    def old_body(self, item_id: str, html: str, subject: str = "", owner_id: str = OWNER) -> None:
+        """A body stored before the preview rules existed (no rules version)."""
+        self.bodies[item_id] = html
+        self.preview_versions[item_id] = None
+        self.item_ids[(owner_id, f"ext-{item_id}")] = item_id
+        self.subjects[item_id] = subject
+
+    async def preview_backlog(
+        self, owner_id: str, version: int, limit: int
+    ) -> list[tuple[str, str, str]]:
+        self._maybe_fail("preview_backlog")
+        found = [
+            (item_id, self.bodies[item_id], self.subjects.get(item_id, ""))
+            for (owner, _), item_id in self.item_ids.items()
+            if owner == owner_id
+            and item_id in self.bodies
+            and (self.preview_versions.get(item_id) or 0) < version
+        ]
+        return found[: max(limit, 0)]
+
+    async def save_preview(
+        self, item_id: str, description: str | None, version: int, keep_description: bool
+    ) -> None:
+        self._maybe_fail(f"save_preview:{item_id}")
+        if not keep_description:
+            self.descriptions[item_id] = description
+        self.preview_versions[item_id] = version
 
     async def store_image(
         self,

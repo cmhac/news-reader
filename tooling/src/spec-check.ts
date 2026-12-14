@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { changedSince, stagedFiles } from './changed-files.js';
+import { changedSince, stagedFilesOwnChange } from './changed-files.js';
 import { formatFailure } from './message.js';
 
 const FIELD = /^\*\*UI impact\*\*:\s*(\S+)/m;
@@ -161,7 +161,7 @@ const changedFiles = () => [
   ...changedSince(
     process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : 'origin/main',
   ),
-  ...stagedFiles(),
+  ...stagedFilesOwnChange(),
 ];
 /* v8 ignore stop */
 

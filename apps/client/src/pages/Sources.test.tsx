@@ -15,12 +15,13 @@ import { Sources } from './Sources';
 const routes = <Route path="/sources/*" element={<Sources />} />;
 
 describe('Sources', () => {
-  it('lists outlets and newsletters with unread counts; a row opens the filtered feed', async () => {
+  it('lists outlets with no count and newsletters with unread counts (spec 059); a row opens the filtered feed', async () => {
     renderAt({ path: '/sources', routes });
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Miami Herald\s*0 unread/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Miami Herald$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Platformer\s*\d+ unread/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Platformer/ }));
     expect(where()).toMatch(/^\/feed\?sender=/);
   });
@@ -101,9 +102,7 @@ describe('Sources', () => {
       routes,
       feed: { ...feed, unreadCounts: () => Promise.reject(new Error('x')) },
     });
-    expect(
-      await screen.findByRole('button', { name: /Chicago Tribune\s*0 unread/ }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Chicago Tribune$/ })).toBeInTheDocument();
   });
 
   it('draws nothing to fetch without a backend', () => {

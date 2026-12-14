@@ -53,8 +53,7 @@ select is((select unread from public.feed_unread_counts() where sender_id = '500
   0::bigint, 'a hidden newsletter leaves its sender''s unread count');
 
 -- mark all read
-select results_eq($$select * from public.mark_all_read(now())$$,
-  $$values ('30000000-0000-4000-8000-000000000001'::uuid)$$, 'mark all read skips hidden items');
+select is((select count(*)::int from public.mark_all_read(now())), 0, 'mark all read marks no stories and skips the hidden newsletter');
 select is((select is_read from public.feed_items where id = '30000000-0000-4000-8000-000000000002'), false, 'the hidden item stays unread');
 
 -- another reader

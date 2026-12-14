@@ -23,9 +23,9 @@ describe('feed: pinned unread newsletters (spec 043)', () => {
     start();
     await screen.findAllByRole('article');
     const heading = screen.getByRole('heading', { level: 2, name: /Unread newsletters/ });
-    expect(heading).toHaveTextContent('Unread newsletters6');
+    expect(heading).toHaveTextContent('Unread newsletters3');
     const group = within(pinnedGroup()).getAllByRole('article');
-    expect(group).toHaveLength(6);
+    expect(group).toHaveLength(3);
     expect(group.every((a) => a.getAttribute('data-kind') === 'newsletter')).toBe(true);
     const days = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(days[1]).toBe('Today');

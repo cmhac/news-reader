@@ -13,10 +13,11 @@ describe('hidden outlets in the feed', () => {
     const shown = demoFeedApi(NOW);
     const all = (await shown.unreadCounts()).filter((c) => c.kind !== 'bluesky');
     const chicago = all.find((c) => c.name === 'Chicago Tribune')!;
-    const total = all.reduce((n, c) => n + c.unread, 0);
+    // Only newsletters are counted (spec 059); hiding an outlet does not change the number.
+    const total = all.filter((c) => c.kind === 'newsletter').reduce((n, c) => n + c.unread, 0);
     renderAt({ path: '/feed', routes, feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])) });
     await screen.findAllByRole('article');
-    expect(screen.getByText(new RegExp(`^${total - chicago.unread} unread`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^${total} unread newsletters`))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     const list = screen.getByRole('listbox');
     expect(within(list).queryByRole('option', { name: /Chicago Tribune/ })).toBeNull();
@@ -25,7 +26,7 @@ describe('hidden outlets in the feed', () => {
     const others = all.filter((c) => c.key !== chicago.key && c.total > 0);
     expect(within(list).getAllByRole('option')).toHaveLength(others.length + 1);
     expect(within(list).getByRole('option', { name: /All sources/ })).toHaveTextContent(
-      `${total - chicago.unread} unread`,
+      `${total} unread newsletters`,
     );
   });
 
