@@ -18,11 +18,12 @@ This is a small fix to the feed screen. It builds on the pinned group (spec 043,
 
 ## Status
 
-Draft, waiting for approval
+Approved, planned
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Pinned group](../043-feed-pin-hide-banner/)
 - [Two newest per sender](../061-pin-newest-two-per-sender/)
 - [Newsletter unread counts](../059-hide-news-unread-counts/)
