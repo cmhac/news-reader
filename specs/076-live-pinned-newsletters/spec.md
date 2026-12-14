@@ -10,6 +10,13 @@
 
 **Input**: User description: "In my feed it says '1 unread newsletter' but the newsletter is not shown in the pinned section at the top. I pressed Refresh and it appeared. If the unread count can go up without a refresh, the newsletter can show up at the top without a refresh." (GitHub issue 145)
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: When a newsletter joins the pinned group while the reader has scrolled down the feed, should the view jump? → A: No. The group grows above, and what the reader is looking at stays where it is on screen; if the reader is at the top, the new row simply appears.
+- Q: When a new newsletter is both newer than the top item and joins the pinned group, should the "N new" prompt count it too? → A: No. The prompt counts only new dated items that are not already on screen, so one newsletter is never announced twice.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The pinned section always matches the unread count (Priority: P1)
@@ -58,7 +65,8 @@ Nothing the reader is looking at jumps. Newsletters already in the group stay wh
 - **FR-003**: The unread count shown in the header MUST NOT exceed what the reader can reach in the feed: a newsletter counted as unread is shown in the pinned group or in the dated list once a check has finished.
 - **FR-004**: A newsletter added to the pinned group MUST NOT also appear in the dated list.
 - **FR-005**: Items already shown MUST keep their place; read newsletters stay in the group until the feed is next loaded (spec 043), and hidden newsletters stay hidden.
-- **FR-006**: The "N new" prompt for newer dated items MUST keep working as it does today.
+- **FR-006**: The "N new" prompt for newer dated items MUST keep working as it does today, except that it never counts a newsletter already added to the pinned group.
+- **FR-008**: When the group grows while the reader has scrolled down, the content on screen MUST stay in place (no jump); at the top of the feed the new row just appears.
 - **FR-007**: A failed check MUST leave the group and count unchanged.
 
 ### Key Entities
