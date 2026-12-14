@@ -132,6 +132,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Clear search' },
     { scroll: 300 },
   ],
+  // Spec 058: the feed's Sources list has a search box; typing narrows it, Escape clears,
+  // no match offers Clear search, and choosing a result filters the feed.
+  '/feed?rec=source-search': [
+    { wait: 800 },
+    { click: 'Sources ▾' },
+    { type: 'times', into: 'Search sources', role: 'searchbox' },
+    { key: 'Escape' },
+    { type: 'zzz', into: 'Search sources', role: 'searchbox' },
+    { click: 'Clear search' },
+    { type: 'tampa', into: 'Search sources', role: 'searchbox' },
+    { click: 'Tampa Bay Times', role: 'option', exact: false },
+    { wait: 1200 },
+  ],
   // Spec 052: a waiting sender's caret opens its recent emails; one has none yet; Approve with
   // a list open.
   '/sources/senders?rec=previews': [

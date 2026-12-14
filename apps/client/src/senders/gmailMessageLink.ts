@@ -1,4 +1,5 @@
 import { shellKind, type ShellKind } from '../native/appLink';
+import { onComputer } from '../native/onComputer';
 
 /**
  * The web address of one Gmail message in the connected account (spec 054 research R1): the All
@@ -29,6 +30,5 @@ export function showsPreviewLinks(
   kind: ShellKind = shellKind(),
   touch: boolean = touchOnly(),
 ): boolean {
-  if (kind === 'phone') return false;
-  return kind === 'desktop' || !touch;
+  return onComputer(kind, touch);
 }
