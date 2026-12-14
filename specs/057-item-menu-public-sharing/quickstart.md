@@ -2,7 +2,7 @@
 
 ## Automated
 
-1. `supabase start` (local), then `supabase db reset --local && supabase test db`: `25_newsletter_shares.test.sql` covers access rules, token reuse, cascade on reject, and the cleaning rules.
+1. `supabase start` (local), then `supabase db reset --local && supabase test db`: `26_newsletter_shares.test.sql` covers access rules, token reuse, cascade on reject, and the cleaning rules.
 2. `pnpm --filter @news-reader/contracts test` and `pnpm gate contracts --check`.
 3. `pnpm --filter @news-reader/ui test`, `pnpm --filter @news-reader/client test`.
 4. `pnpm --filter @news-reader/client exec playwright test tests/ui/item-menu-sharing.spec.ts` (sample app): menu states, stop following, share copy, feed menu, public page states, axe.

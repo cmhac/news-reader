@@ -1,6 +1,6 @@
 # Database contract (spec 057)
 
-Migration `supabase/migrations/20261212190000_newsletter_shares.sql`; tests `supabase/tests/database/25_newsletter_shares.test.sql`.
+Migration `supabase/migrations/20261214130000_newsletter_shares.sql`; tests `supabase/tests/database/26_newsletter_shares.test.sql`.
 
 ## Table `public.newsletter_shares`
 

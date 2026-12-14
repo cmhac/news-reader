@@ -38,7 +38,7 @@ A public link is a row in a new owner-only table `newsletter_shares` with a rand
 | II. Chris merges | Today Chris merges; the thread stops at ready to merge. |
 | III. One agent file | No agent files change. |
 | IV. Phases | Feature work in the current phase. |
-| V. Contract | New table gets `newsletter-share.schema.json`, regenerated types, fixtures, `VERSION` 4.8.0 → 4.9.0, migration with pgTAP tests. |
+| V. Contract | New table gets `newsletter-share.schema.json`, regenerated types, fixtures, `VERSION` 4.10.0 → 4.10.0, migration with pgTAP tests. |
 | VI. Tests | Tests first for every unit: SQL cleaning and access rules, API wrappers, menu, confirm dialog, public page, Playwright UI and a11y. 100% changed lines. |
 | VII. Visual QA | Mockups approved; visual QA report and recording for the reading view, feed menu and public page. |
 | VIII. Content rules | **Amended (MINOR, 3.3.0 → 3.4.0)**: a reader may publish one of their own stored newsletters through a revocable public link; it is cleaned on the server each time it is served and stops working when turned off or when the newsletter is deleted (FR-030). Approved with the spec. |
@@ -67,9 +67,9 @@ specs/057-item-menu-public-sharing/
 packages/contracts/schemas/newsletter-share.schema.json     # new
 packages/contracts/fixtures/{valid,invalid}/newsletter-share*  # new
 packages/contracts/src/generated, packages/contracts-py/...    # regenerated
-packages/contracts/VERSION                                      # 4.9.0
-supabase/migrations/20261212190000_newsletter_shares.sql        # table, RLS, functions, cleaning
-supabase/tests/database/25_newsletter_shares.test.sql           # pgTAP
+packages/contracts/VERSION                                      # 4.10.0
+supabase/migrations/20261214130000_newsletter_shares.sql        # table, RLS, functions, cleaning
+supabase/tests/database/26_newsletter_shares.test.sql           # pgTAP
 
 packages/ui/src/components/icons.tsx                    # More, MailOpen/MailDot, StopFollowing, LinkOff
 packages/ui/src/components/ActionMenu/                  # new: ⋯ button + anchored menu (role=menu)

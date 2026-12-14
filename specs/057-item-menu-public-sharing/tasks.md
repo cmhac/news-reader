@@ -19,9 +19,9 @@ description: "Tasks for spec 057: item menu and public newsletter sharing"
 
 ## Phase 2: Foundational (contract and database; blocks US2, US3, US5)
 
-- [ ] T002 [P] Add `packages/contracts/schemas/newsletter-share.schema.json` for data-model.md `newsletter_shares.token`, `.item_id`, `.owner_id`, `.created_at` (x-version 1.0.0, `x-db.table`), valid and invalid fixtures under `packages/contracts/fixtures/`, raise `packages/contracts/VERSION` to 4.9.0, run `pnpm gate contracts --write`
-- [ ] T003 Write pgTAP tests first in `supabase/tests/database/25_newsletter_shares.test.sql`: table, RLS (anon none, owner select/delete only, no insert/update), `share_newsletter` creates and reuses one token per item and refuses others' or non-newsletter items, token format, `shared_newsletter` returns nothing for bad, unknown and turned-off tokens and the cleaned newsletter for a live one, cascade on reject, cleaning rules R2 (address plain and `%40`, personal anchors by href and text, footer cut, pixels, ordinary links kept)
-- [ ] T004 Write migration `supabase/migrations/20261212190000_newsletter_shares.sql` (data-model.md `newsletter_shares.*`; contracts/database.md functions and grants) until T003 passes
+- [ ] T002 [P] Add `packages/contracts/schemas/newsletter-share.schema.json` for data-model.md `newsletter_shares.token`, `.item_id`, `.owner_id`, `.created_at` (x-version 1.0.0, `x-db.table`), valid and invalid fixtures under `packages/contracts/fixtures/`, raise `packages/contracts/VERSION` to 4.10.0, run `pnpm gate contracts --write`
+- [ ] T003 Write pgTAP tests first in `supabase/tests/database/26_newsletter_shares.test.sql`: table, RLS (anon none, owner select/delete only, no insert/update), `share_newsletter` creates and reuses one token per item and refuses others' or non-newsletter items, token format, `shared_newsletter` returns nothing for bad, unknown and turned-off tokens and the cleaned newsletter for a live one, cascade on reject, cleaning rules R2 (address plain and `%40`, personal anchors by href and text, footer cut, pixels, ordinary links kept)
+- [ ] T004 Write migration `supabase/migrations/20261214130000_newsletter_shares.sql` (data-model.md `newsletter_shares.*`; contracts/database.md functions and grants) until T003 passes
 
 ## Phase 3: User Story 1 - Actions for a newsletter while reading it (P1) 🎯 MVP
 
@@ -59,7 +59,7 @@ description: "Tasks for spec 057: item menu and public newsletter sharing"
 - [ ] T021 Visual QA (visual-qa skill): Snug, UI suites, screenshots light/dark/e-ink against `design/`; `pnpm gate qa-report --write` into `specs/057-item-menu-public-sharing/visual-qa/report.json` with findings
 - [ ] T022 Run /speckit-converge and implement every convergence task before pushing
 - [ ] T023 Bookkeeping: tick tasks, README status, memory note; record (`pnpm record:ui`), push once, publish the recording artifact, comment it on PR 108, `pnpm record:link`; watch CI to green (watch-ci skill)
-- [ ] T024 Update the PR body (skills run, contract 4.9.0, constitution 3.4.0), comment on issue #107, mark PR 108 ready; stop for Chris to merge
+- [ ] T024 Update the PR body (skills run, contract 4.10.0, constitution 3.4.0), comment on issue #107, mark PR 108 ready; stop for Chris to merge
 
 ## Dependencies & Execution Order
 
