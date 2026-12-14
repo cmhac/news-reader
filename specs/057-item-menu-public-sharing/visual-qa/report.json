@@ -1,0 +1,17 @@
+{
+  "hash": "a2d8926300ba6afae9118ed81ecb6ec6e6a41814b909228d41dc749e5d5268d6",
+  "commit": "6ca30c7b6c928dd37b22c0d2ae7852bc9a83908b",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed after merging main (specs 059-064): reading view with the \u22ef menu open, the Stop following confirmation, the feed's item menu on a newsletter, the public page and the 'no longer shared' page, in light, dark and e-ink at 390 px and 1280 px (public pages in light and dark; e-ink follows the app's mode). No console errors.",
+    "\u22ef menu opens under its button, stays inside the screen at 390 px, rows are at least 44 px with icons; Mark read/unread, Stop following this newsletter, Share (Share public link + Stop sharing only when already shared, per Chris's mockup comment).",
+    "Stop following confirmation names the newsletter, says saved newsletters are removed and Gmail is unchanged, Cancel comes first and keeps focus. Feed item menu carries the same newsletter rows plus Open and Hide.",
+    "Public page: Kinds header 'News reader \u00b7 Shared newsletter', sender, date, subject, banner 'Images are hidden so the sender cannot track this visit.' with Load images, footer note that personal links, the footer and the reader's address were removed. Page fills the screen at both widths. Gone page reads 'This newsletter is no longer shared.'",
+    "Snug: no errors. New warnings only on the /__ui/letter-frame snapshot page, from the three new sections that show the \u22ef menu open: the open popover overlaps the newsletter header (occlusion, containment outside its toolbar) and the sample headline repeats across sections (content-duplicate). These match the existing images-menu sections on the same page and are how a dropdown works; nothing is clipped in the real screens (checked above). Other warnings (nav, feed links, sample screen, sign-in) are pre-existing.",
+    "Full Playwright suite with axe: 656 passed after the merge (42 in tests/ui/item-menu-sharing.spec.ts). Layout fix during the build (public page not filling the screen) has a regression test there."
+  ]
+}

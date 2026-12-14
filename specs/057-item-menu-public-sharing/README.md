@@ -22,7 +22,7 @@ It builds on the newsletter reading screen ([025](../025-newsletter-screens/), [
 
 ## Status
 
-Approved Dec 12 2026; being planned and built.
+Built Dec 14 2026 (contract 4.10.0, constitution 3.4.0); pull request 108 waiting for review and merge.
 
 ## Links
 
