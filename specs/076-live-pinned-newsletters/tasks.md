@@ -37,8 +37,8 @@ description: "Task list for spec 076"
 
 - [x] T010 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; confirm 100% coverage on changed lines
 - [x] T011 Visual QA with the `visual-qa` skill in light, dark and e-ink at 390 and 1280 on `/feed`; `pnpm gate qa-report --write` and fill findings; Snug and axe clean
-- [ ] T012 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on the pull request, `pnpm record:link`
-- [ ] T013 Tick tasks, set the spec README status, update project memory note
+- [x] T012 `pnpm record:ui`, publish `.recordings/` as an artifact, comment the link on the pull request, `pnpm record:link`
+- [x] T013 Tick tasks, set the spec README status, update project memory note
 
 ## Dependencies
 

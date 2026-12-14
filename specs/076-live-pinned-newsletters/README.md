@@ -10,7 +10,7 @@ The feed header once said "1 unread newsletter" while the group at the top showe
 
 ## What changes
 
-Each time the feed checks for new mail (every couple of minutes, when you return to the window, when the network comes back, or when you press Refresh), it also updates the group at the top. The cause was that the check only looked for items newer than the newest one on screen, so a newsletter that arrived late with an older received time was counted but never fetched. Items already on screen do not move, and newsletters you hid stay hidden.
+Each time the feed checks for new mail (every couple of minutes, when you return to the window, when the network comes back, or when you press Refresh), it also updates the group at the top. The cause was that the check only looked for items newer than the newest one on screen, so a newsletter that arrived late with an older received time was counted but never fetched. Items already on screen do not move (if you are scrolled down, the page keeps your place when a card joins above), and newsletters you hid stay hidden.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This is a small fix to the feed screen. It builds on the pinned group (spec 043,
 
 ## Status
 
-Approved, planned
+Built, in review
 
 ## Links
 
