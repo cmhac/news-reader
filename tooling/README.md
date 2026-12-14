@@ -40,3 +40,7 @@ Files: `scopes.yaml` (what changed), `coverage-floors.json` (only ever raised), 
 Not enforceable by git hooks, and so not enforced here: `--no-verify`, turning Lefthook off, `gh pr merge`. CLAUDE.md states them as rules (an agent merges only with Chris's explicit permission naming the pull request). CI detects them after the fact only: GitHub Free has no branch protection, so a force-push to `main` or an agent merge without permission cannot be blocked, and agent merges look identical to yours because both run as `cmhac`. A separate agent GitHub account is the real fix (open decision).
 
 Python coverage reports lines and branches only (coverage.py has no function metric).
+
+## Tests build throwaway git repos safely
+
+Git hooks run from a linked worktree set `GIT_DIR` and related variables. Tests that build temp repos would then act on the real repository. `src/clean-git-env.ts` lists those variables; the Vitest setup file `tests/setup-clean-git-env.ts` removes them for every test file, and the selftest runner (`runExamples`, which also runs the CI selftests) does the same. New tests need nothing extra. Spec 070.
