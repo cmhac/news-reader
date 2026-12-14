@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import theme_schema
+from . import onboarding_state_schema, theme_schema
 
 
 class ReaderSettings(BaseModel):
@@ -19,6 +19,25 @@ class ReaderSettings(BaseModel):
         Field(pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
     ]
     theme: theme_schema.Theme
+    onboarding_state: Annotated[
+        onboarding_state_schema.OnboardingState | None,
+        Field(description='Spec 062; null means not started.'),
+    ] = None
+    onboarding_step: Annotated[
+        int | None,
+        Field(
+            description='1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress.',
+            ge=1,
+            le=4,
+        ),
+    ] = None
+    onboarding_updated_at: Annotated[
+        str | None,
+        Field(
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
     updated_at: Annotated[
         str | None,
         Field(

@@ -506,7 +506,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/gmail-account.schema.json",
     "title": "GmailAccount",
-    "x-version": "1.2.0",
+    "x-version": "1.3.0",
     "x-db": {
       "table": "gmail_accounts"
     },
@@ -580,6 +580,49 @@ export const schemas = {
         "minLength": 1,
         "maxLength": 200,
         "description": "Gmail id of the reader's \"News reader\" label (spec 040), kept by the Gmail worker."
+      },
+      "first_pass_started_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the in-app first pass started (spec 062); once per connection."
+      },
+      "first_pass_finished_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the in-app first pass ended."
+      },
+      "first_pass_checked": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "Emails the first pass checked."
+      },
+      "first_pass_senders": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "Senders the first pass found."
+      },
+      "first_pass_back_to": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "Received time of the oldest email the first pass checked."
       }
     }
   },
@@ -1589,6 +1632,20 @@ export const schemas = {
       }
     }
   },
+  "onboarding-state": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/onboarding-state.schema.json",
+    "title": "OnboardingState",
+    "x-version": "1.0.0",
+    "description": "Where a reader is in the setup steps (spec 062). No value means not started.",
+    "type": "string",
+    "enum": [
+      "not_started",
+      "in_progress",
+      "finished",
+      "skipped"
+    ]
+  },
   "outlet-request": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/outlet-request.schema.json",
@@ -2040,38 +2097,6 @@ export const schemas = {
       }
     }
   },
-  "reader-hidden-source": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/reader-hidden-source.schema.json",
-    "title": "ReaderHiddenSource",
-    "x-version": "1.0.0",
-    "description": "An outlet a reader has hidden from their own feed. No row means shown.",
-    "x-db": {
-      "table": "reader_hidden_sources"
-    },
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "owner_id",
-      "source_id"
-    ],
-    "properties": {
-      "owner_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "source_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      },
-      "created_at": {
-        "type": "string",
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "readOnly": true
-      }
-    }
-  },
   "reader-item-state": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-item-state.schema.json",
@@ -2106,7 +2131,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-settings.schema.json",
     "title": "ReaderSettings",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "x-db": {
       "table": "reader_settings"
     },
@@ -2124,6 +2149,34 @@ export const schemas = {
       "theme": {
         "$ref": "theme.schema.json"
       },
+      "onboarding_state": {
+        "oneOf": [
+          {
+            "$ref": "onboarding-state.schema.json"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Spec 062; null means not started."
+      },
+      "onboarding_step": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "maximum": 4,
+        "description": "1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress."
+      },
+      "onboarding_updated_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
       "updated_at": {
         "type": "string",
         "maxLength": 40,
@@ -2136,7 +2189,8 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-source.schema.json",
     "title": "ReaderSource",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
+    "description": "An outlet the reader chose for their feed (spec 062). No row means the outlet is left out of the feed.",
     "x-db": {
       "table": "reader_sources"
     },

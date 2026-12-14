@@ -18,7 +18,7 @@ description: "Task list for spec 062 new user onboarding"
 ## Phase 1: Setup
 
 - [x] T001 Update the option A mockups for the 1-minute pull (step 4 progress and done text from research.md R6) and an existing-reader step 2 with outlets pre-ticked: generator `/mnt/project-files/design-062/gen062.py`, re-render, copy 2x PNGs to `specs/062-new-user-onboarding/design/png/`, republish the canvas, update `specs/062-new-user-onboarding/design/README.md`
-- [ ] T002 Start Docker and the local Supabase stack for database tests (memory note "cloud thread push gotchas")
+- [x] T002 Start Docker and the local Supabase stack for database tests (memory note "cloud thread push gotchas")
 
 ---
 
@@ -26,10 +26,10 @@ description: "Task list for spec 062 new user onboarding"
 
 **⚠️ Blocks every story**
 
-- [ ] T003 Write pgTAP tests first in `supabase/tests/database/26_new_user_onboarding.test.sql` for every case in `contracts/database.md` (copy of visible outlets, new reader sees no news, filtered-feed rule, counts, `set_onboarding`, `start_gmail_first_pass`, `finish_gmail_first_pass`, `note_first_pass_sender`, owner isolation)
-- [ ] T004 Write the migration `supabase/migrations/20261214150000_new_user_onboarding.sql`: copy visible outlets into `reader_sources` and drop `reader_hidden_sources` (data-model.md Chosen outlet); replace `feed_items` and `feed_unread_counts()` (data-model.md Feed view and counts); add `reader_settings.onboarding_state`, `reader_settings.onboarding_step`, `reader_settings.onboarding_updated_at` and `set_onboarding` (data-model.md Onboarding state); add `gmail_accounts.first_pass_started_at`, `gmail_accounts.first_pass_finished_at`, `gmail_accounts.first_pass_checked`, `gmail_accounts.first_pass_senders`, `gmail_accounts.first_pass_back_to`, mark existing connections done, and the two first-pass functions (data-model.md First Gmail pass); add `note_first_pass_sender` (data-model.md Waiting senders and previews); widen the `reader_settings` update grant
-- [ ] T005 Update the contract per the `contract-change` skill: new `packages/contracts/schemas/onboarding-state.schema.json`; onboarding fields in `reader-settings.schema.json`; first-pass fields in `gmail-account.schema.json`; description of `reader-source.schema.json`; remove `reader-hidden-source.schema.json` and its fixtures and test references; `pnpm gate contracts --write`; raise `x-version`s and `packages/contracts/VERSION` to 5.0.0
-- [ ] T006 Run `supabase db reset`, `supabase test db`, `pnpm gate migration-tests`, `pnpm gate contracts --check` and the contracts packages' tests until green
+- [x] T003 Write pgTAP tests first in `supabase/tests/database/26_new_user_onboarding.test.sql` for every case in `contracts/database.md` (copy of visible outlets, new reader sees no news, filtered-feed rule, counts, `set_onboarding`, `start_gmail_first_pass`, `finish_gmail_first_pass`, `note_first_pass_sender`, owner isolation)
+- [x] T004 Write the migration `supabase/migrations/20261214150000_new_user_onboarding.sql`: copy visible outlets into `reader_sources` and drop `reader_hidden_sources` (data-model.md Chosen outlet); replace `feed_items` and `feed_unread_counts()` (data-model.md Feed view and counts); add `reader_settings.onboarding_state`, `reader_settings.onboarding_step`, `reader_settings.onboarding_updated_at` and `set_onboarding` (data-model.md Onboarding state); add `gmail_accounts.first_pass_started_at`, `gmail_accounts.first_pass_finished_at`, `gmail_accounts.first_pass_checked`, `gmail_accounts.first_pass_senders`, `gmail_accounts.first_pass_back_to`, mark existing connections done, and the two first-pass functions (data-model.md First Gmail pass); add `note_first_pass_sender` (data-model.md Waiting senders and previews); widen the `reader_settings` update grant
+- [x] T005 Update the contract per the `contract-change` skill: new `packages/contracts/schemas/onboarding-state.schema.json`; onboarding fields in `reader-settings.schema.json`; first-pass fields in `gmail-account.schema.json`; description of `reader-source.schema.json`; remove `reader-hidden-source.schema.json` and its fixtures and test references; `pnpm gate contracts --write`; raise `x-version`s and `packages/contracts/VERSION` to 5.0.0
+- [x] T006 Run `supabase db reset`, `supabase test db`, `pnpm gate migration-tests`, `pnpm gate contracts --check` and the contracts packages' tests until green
 
 **Checkpoint**: the database serves chosen outlets, onboarding state and the first-pass functions.
 

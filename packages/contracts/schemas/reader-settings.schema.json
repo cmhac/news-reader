@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/reader-settings.schema.json",
   "title": "ReaderSettings",
-  "x-version": "1.0.0",
+  "x-version": "1.1.0",
   "x-db": {
     "table": "reader_settings"
   },
@@ -16,6 +16,28 @@
     },
     "theme": {
       "$ref": "theme.schema.json"
+    },
+    "onboarding_state": {
+      "oneOf": [
+        {
+          "$ref": "onboarding-state.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Spec 062; null means not started."
+    },
+    "onboarding_step": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 4,
+      "description": "1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress."
+    },
+    "onboarding_updated_at": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
     },
     "updated_at": {
       "type": "string",
