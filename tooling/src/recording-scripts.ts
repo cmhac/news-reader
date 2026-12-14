@@ -34,25 +34,15 @@ export interface ScriptPage {
 /** How long each step's result stays on screen before the next one. */
 export const PAUSE_MS = 1400;
 
-const expand = (outlet: string): Step => ({ click: `Accounts for ${outlet}` });
-
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
-  // Account health (failures, proof, last read), a paused account with Resume, an outlet
-  // with no accounts, and the Remove confirm dialog.
-  '/sources?rec=accounts': [
-    expand('Miami Herald'),
-    { scroll: 200 },
-    expand('The Washington Post'),
-    expand('Los Angeles Times'),
-    { click: 'Remove', in: '@miamiherald.com' },
-    { wait: 1200 },
-    { key: 'Escape' },
-  ],
-  // A changed handle, Check handle, and its fixed result.
-  '/sources?rec=check-handle': [
-    expand('Tampa Bay Times'),
-    { click: 'Check handle', in: '@tampabaytimes.bsky.social' },
-    { wait: 1200 },
+  // The administrator's outlets are plain rows with no account controls (spec 071): scroll
+  // to them and turn one off and on.
+  '/sources?rec=outlets': [
+    { scroll: 500 },
+    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+    { wait: 800 },
+    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+    { wait: 800 },
   ],
   // A reader takes an outlet out of their feed with its checkbox (spec 062).
   '/sources?demo=reader&rec=hidden': [
