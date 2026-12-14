@@ -2,8 +2,7 @@ import type { Filter, SourceCount } from '../data/feedApi';
 
 /**
  * Unread counts are shown for newsletters only (spec 059, issue 111). News stories and Bluesky
- * posts are extra reading, so a number that counts them would only grow; Mark all read marks
- * newsletters only (spec 064).
+ * posts are extra reading, so a number that counts them would only grow.
  */
 export const countsUnread = (kind: SourceCount['kind']): boolean => kind === 'newsletter';
 
@@ -20,9 +19,6 @@ export const viewUnread = (filter: Filter, counts: SourceCount[]): number | null
   if (filter.kind === 'source') return null;
   return counts.find((c) => c.key === `sender:${filter.id}`)?.unread ?? 0;
 };
-
-/** Mark all read exists in the whole feed and in one newsletter's view, never in an outlet's (spec 064). */
-export const canMarkAll = (filter: Filter): boolean => filter.kind !== 'source';
 
 /** "1 unread newsletter", "3 unread newsletters". */
 export const unreadNewslettersLabel = (n: number): string =>

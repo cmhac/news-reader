@@ -488,60 +488,15 @@ describe('feed', () => {
     await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
   });
 
-  it('marks all read after a confirm (newsletters only, spec 064), then undoes', async () => {
-    const letters = (await demoFeedApi(NOW).unreadCounts())
-      .filter((c) => c.kind === 'newsletter')
-      .reduce((n, c) => n + c.unread, 0);
-    start();
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveTextContent(`Mark ${letters} newsletters as read?`);
-    expect(dialog).toHaveTextContent('Every unread newsletter up to now.');
-    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: 'Escape' });
-    expect(screen.queryByRole('alertdialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'x' });
-    fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: `Mark ${letters} read` }),
-    );
-    expect(await screen.findByText(`${letters} newsletters marked read`)).toBeInTheDocument();
-    expect(screen.getByText(/^Updated /)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(screen.queryByText(/marked read/i)).toBeNull());
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Mark all read' })).toBeEnabled(),
-    );
-  });
-
-  it('uses the singular for one item and the newsletter name as scope', async () => {
-    const feed = demoFeedApi(NOW);
-    await feed.markAllRead(NOW.toISOString(), { kind: 'all' });
-    await feed.setRead('demo-letter-1', false);
-    start('/feed?sender=demo-sender-1', feed);
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Mark 1 item as read?');
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Everything in Platformer');
-    fireEvent.click(screen.getByRole('button', { name: 'Mark 1 read' }));
-    expect(await screen.findByText('1 item marked read')).toBeInTheDocument();
-  });
-
-  it('says when mark all read failed', async () => {
-    const feed = demoFeedApi(NOW);
-    start('/feed', { ...feed, markAllRead: () => Promise.reject(new FeedError('fetch', true)) });
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }));
-    fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: /^Mark \d+ read$/ }),
-    );
-    expect(await screen.findByText(/Could not mark items read/)).toBeInTheDocument();
+  it('has no Mark all read button, question or undo bar in any view (spec 066)', async () => {
+    for (const path of ['/feed', '/feed?sender=demo-sender-1', '/feed?source=demo-outlet-1']) {
+      const view = start(path);
+      await loaded();
+      expect(screen.queryByRole('button', { name: /mark all read/i })).toBeNull();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.queryByText(/marked read/i)).toBeNull();
+      view.unmount();
+    }
   });
 
   it('loads older items with the button and says when everything is shown', async () => {

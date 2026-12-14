@@ -55,28 +55,15 @@ test('an outlet feed shows no count; a newsletter feed keeps its own', async ({ 
   await expect(meta(page)).toHaveText(/^\d+ unread · updated /);
 });
 
-test('Mark all read marks newsletters only and names them (spec 064)', async ({ page }) => {
+test('no view has a Mark all read button, question or undo bar (spec 066)', async ({ page }) => {
   await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await page.getByRole('article').first().waitFor();
-  const unreadStories = page.locator('[data-kind="article"][data-read="false"]');
-  const storiesBefore = await unreadStories.count();
-  await page.getByRole('button', { name: 'Mark all read' }).click();
-  const dialog = page.getByRole('alertdialog');
-  await expect(dialog.getByRole('heading')).toHaveText(/^Mark \d+ newsletters? as read\?$/);
-  await noViolations(page);
-  await dialog.getByRole('button', { name: /^Mark \d+ read$/ }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: /\d+ newsletters? marked read/ }),
-  ).toBeVisible();
-  await expect(unreadStories).toHaveCount(storiesBefore);
-});
-
-test('an outlet feed has no Mark all read button (spec 064)', async ({ page }) => {
-  await stubSupabase(page, { session: true });
-  await page.goto('/feed?source=demo-outlet-1');
-  await page.getByRole('article').first().waitFor();
-  await expect(page.getByRole('button', { name: 'Mark all read' })).toHaveCount(0);
+  for (const path of ['/feed', '/feed?sender=demo-sender-1', '/feed?source=demo-outlet-1']) {
+    await page.goto(path);
+    await page.getByRole('article').first().waitFor();
+    await expect(page.getByRole('button', { name: /mark all read/i })).toHaveCount(0);
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page.getByText(/marked read/i)).toHaveCount(0);
+  }
 });
 
 test('the Sources page gives outlets no count and keeps newsletter counts', async ({ page }) => {

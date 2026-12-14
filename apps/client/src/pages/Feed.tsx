@@ -4,7 +4,7 @@ import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
-import { canMarkAll, headerMeta, newsletterUnread } from '../feed/counts';
+import { headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
@@ -22,7 +22,7 @@ import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter } from './Letter';
-import { ConfirmMarkAll, UndoBar } from './MarkAllRead';
+import { UndoBar } from './UndoBar';
 import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
 import { SyncNotice } from '../gmail/SyncNotice';
@@ -63,7 +63,6 @@ function FeedView() {
   const [menuShared, setMenuShared] = useState(false);
   const [stopAsk, setStopAsk] = useState<{ senderId: string; name: string } | null>(null);
   const [stopping, setStopping] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -220,15 +219,6 @@ function FeedView() {
     );
   };
 
-  const confirmMarkAll = async () => {
-    setConfirming(false);
-    try {
-      await feed.markAllRead();
-    } catch {
-      setNotice('Could not mark items read. Try again when you are back online.');
-    }
-  };
-
   const showNew = async () => {
     await feed.showNew();
     (scroller.current as HTMLDivElement).scrollTop = 0;
@@ -346,16 +336,6 @@ function FeedView() {
               {feed.checking ? 'Checking…' : 'Refresh'}
             </button>
           ) : null}
-          {canMarkAll(filter) ? (
-            <button
-              type="button"
-              className="nr-linkbutton"
-              disabled={!feed.shownUnread || feed.items.length + feed.pinned.length === 0}
-              onClick={() => setConfirming(true)}
-            >
-              Mark all read
-            </button>
-          ) : null}
         </div>
       </header>
       {hiddenHere ? (
@@ -441,22 +421,6 @@ function FeedView() {
           busy={stopping}
           onConfirm={() => stopFollowing(stopAsk)}
           onCancel={() => setStopAsk(null)}
-        />
-      ) : null}
-      {confirming ? (
-        <ConfirmMarkAll
-          count={Number(feed.shownUnread)}
-          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
-          scope={name ?? 'All sources'}
-          onConfirm={() => void confirmMarkAll()}
-          onCancel={() => setConfirming(false)}
-        />
-      ) : null}
-      {feed.undo ? (
-        <UndoBar
-          count={feed.undo.ids.length}
-          noun={filter.kind === 'sender' ? 'item' : 'newsletter'}
-          onUndo={() => void feed.undoMarkAll()}
         />
       ) : null}
       {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
