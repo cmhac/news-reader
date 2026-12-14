@@ -18,7 +18,7 @@ This is developer tooling: the tests under `tooling/` that run in the pre-commit
 
 ## Status
 
-In progress, spec approved
+Implemented, waiting for CI
 
 ## Links
 

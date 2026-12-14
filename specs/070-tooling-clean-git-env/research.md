@@ -20,3 +20,10 @@
 
 - **Decision**: a regression test creates an "other" repository, then runs a git scenario in a temp folder with `GIT_DIR` set to the other repository, using the same pattern the existing tests use, and asserts the other repository's branches, heads, `core.bare` and author config are unchanged. A second test runs a real linked worktree with hook-style variables and asserts the shared repository is unchanged after a temp-repo scenario.
 - **Rationale**: matches the spec's acceptance scenarios, and fails without the setup file (SC-003).
+
+## Findings from T001 and implementation
+
+- No existing tooling test or selftest sets a `GIT_*` variable on purpose, and none needs the real repository's git state, so scrubbing everything is safe.
+- `ci-selftest.ts` only exports examples; both selftests run through `runExamples` in `selftest.ts`, so one call covers them.
+- No extra variables (`GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_NAMESPACE`) were needed; the list stays as in the spec.
+- `tests/main-integrity.test.ts` fails in this shallow cloud clone (several root commits are visible); it fails the same without this change and is unrelated.
