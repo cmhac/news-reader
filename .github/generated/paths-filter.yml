@@ -46,12 +46,9 @@ contracts:
 database:
   - supabase/**
   - tooling/src/migration-tests.ts
-  - tooling/src/ci-run.ts
-  - tooling/lefthook.template.yml
   - pnpm-lock.yaml
   - uv.lock
   - .github/actions/**
-  - .github/workflows/ci.yml
 deploy:
   - render.yaml
   - supabase/**
