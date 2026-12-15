@@ -4,7 +4,7 @@
 
 ## Summary
 
-`SourceFilter` closes today only through its `nr-backdrop` button, which is absolutely positioned over the feed column, so clicks in the sidebar and the newsletter panel never reach it. Add, inside `SourceFilter`'s existing mount effect, two listeners that call the same close function: a `pointerdown` listener on `document` (capture phase, never calls `preventDefault`, so the click still does its job) that closes when the target is outside `.nr-panel`; and a `blur` listener on `window` that closes when `document.activeElement` is an `iframe` (clicks inside the sandboxed newsletter frame never reach the parent document, but focus moves to the frame). Both are removed on unmount. Choosing an option, Escape and the phone backdrop are unchanged.
+`SourceFilter` closes today only through its `nr-backdrop` button, which is absolutely positioned over the feed column, so clicks in the sidebar and the newsletter panel never reach it. Add, inside `SourceFilter`'s existing mount effect, two listeners that call the same close function: a `pointerdown` listener on `document` (capture phase, never calls `preventDefault`, so the click still does its job) that closes when the target is outside `.nr-panel` and outside the header Sources button (marked `data-nr-filter-toggle`; it toggles the list itself, so closing on press would let its click reopen the list); and a `blur` listener on `window` that closes when `document.activeElement` is an `iframe` (clicks inside the sandboxed newsletter frame never reach the parent document, but focus moves to the frame). Both are removed on unmount. Choosing an option, Escape and the phone backdrop are unchanged.
 
 ## Technical Context
 

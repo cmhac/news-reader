@@ -10,7 +10,7 @@ With the list open on a wide screen, a click in the sidebar or in the newsletter
 
 ## What changes
 
-Any click outside the list closes it, including a click inside the embedded newsletter. A click on a link or button still does its normal job at the same time, so you never click twice. Clicks inside the list (the search box, an option, "Show hidden items") behave as before, and so do Escape and the tap-to-dismiss backdrop on phones.
+Any click outside the list closes it, including a click inside the embedded newsletter (the app notices that the page lost focus to the embedded newsletter). A click on a link or button still does its normal job at the same time, so you never click twice. Clicks inside the list (the search box, an option, "Show hidden items") behave as before, and so do Escape and the tap-to-dismiss backdrop on phones.
 
 ## Where it fits
 
@@ -18,10 +18,11 @@ This is a small fix to the Sources list on the feed screen. It builds on the lis
 
 ## Status
 
-Draft, waiting for approval
+Approved, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Source search in the list](../058-source-filter-search/)
 - [Unread counts](../059-hide-news-unread-counts/)
