@@ -1,20 +1,25 @@
 /* Admin section (spec 078). Only design-system tokens (--nr-*), so light, dark and e-ink follow. */
 .nr-admin__body {
-  display: flex;
+  display: block;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
+/* Desktop: the list and the open item side by side, each scrolling on its own. */
 .nr-admin--wide .nr-admin__body {
+  display: flex;
   overflow: visible;
 }
 
 .nr-admin__list,
 .nr-admin__detail {
   box-sizing: border-box;
-  flex: 1;
   min-width: 0;
+}
+
+.nr-admin--wide .nr-admin__detail {
+  flex: 1;
 }
 
 .nr-admin--wide .nr-admin__list {

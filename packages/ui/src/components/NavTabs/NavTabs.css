@@ -6,7 +6,9 @@
 
 .nr-tabs__tab {
   display: flex;
-  flex: 1;
+  /* Equal shares whatever the labels and badges are, so four tabs fit a phone (spec 078). */
+  flex: 1 1 0;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
