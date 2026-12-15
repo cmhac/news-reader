@@ -18,10 +18,11 @@ This is a small change to the Sources page (`apps/client/src/pages/Sources.tsx`)
 
 ## Status
 
-Draft, waiting for approval
+Approved, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Sources and settings](../024-sources-settings/)
 - [Remove account controls](../071-remove-account-controls/)
