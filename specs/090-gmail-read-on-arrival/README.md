@@ -24,7 +24,7 @@ This changes the Gmail sync from the labels-and-read-sync feature, which used to
 
 ## Status
 
-Draft, pre-approved by Chris.
+Built Dec 15 2026; in review in a pull request (Chris merges).
 
 ## Links
 
