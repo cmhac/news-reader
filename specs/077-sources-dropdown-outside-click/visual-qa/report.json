@@ -1,0 +1,15 @@
+{
+  "hash": "fa5b8a12177c36b60734f881b4c9486b51e73041ec0fb27d09695dc9c9f41851",
+  "commit": "065a135f076ccfefbc4a9d43929ff418972a1ffb",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the open Sources list beside an open newsletter (/feed/letter/demo-letter-1, demo reader) in light, dark and e-ink at 1280, and the newsletter screen at 390 (where the list has no entry point), plus the feed list at 390 through the Playwright suite: the list, search box, dimmed feed column and newsletter look the same as before; this change adds no new visuals.",
+    "Behaviour checked by Playwright source-filter-outside.spec.ts on desktop and phone projects: sidebar click, newsletter-frame click and feed click each close the list (the first two failed before the fix); the Sources button closes without reopening; a click inside the list keeps it open; a sidebar link navigates and the list is closed; axe clean.",
+    "Snug: no errors; only existing warnings on other screens (sample-screen, sign-in) that this change does not touch.",
+    "Could not verify: a real touch device (phones have no click-outside target beyond the existing backdrop) and the native webview shells."
+  ]
+}

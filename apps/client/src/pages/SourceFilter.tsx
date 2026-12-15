@@ -64,8 +64,26 @@ export function SourceFilter({
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') close.current();
     };
+    // A press anywhere else closes the list (spec 077). It is a press, not a click, so the click
+    // still reaches its link; the Sources button toggles the list itself and is left out.
+    const onPress = (event: Event) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.('.nr-panel, [data-nr-filter-toggle]')) return;
+      close.current();
+    };
+    // Presses inside the newsletter frame never reach this document, but the window loses focus
+    // to the frame.
+    const onBlur = () => {
+      if (document.activeElement?.tagName === 'IFRAME') close.current();
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPress, true);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPress, true);
+      window.removeEventListener('blur', onBlur);
+    };
   }, []);
   const options: Option[] = [
     {
