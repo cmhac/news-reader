@@ -288,6 +288,15 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { back: true },
     { wait: 33000 },
   ],
+  // Spec 087: in E-reader the feed turns pages (Page Down, Page Up) instead of scrolling; in
+  // Light and Dark the same keys scroll as before. The newsletter's page bar shows in letter-frame.
+  '/feed?demo=reader&rec=pages': [
+    { wait: 800 },
+    { key: 'PageDown' },
+    { key: 'PageDown' },
+    { key: 'PageUp' },
+    { key: 'PageUp' },
+  ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },

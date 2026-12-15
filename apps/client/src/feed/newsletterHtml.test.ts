@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   NEWSLETTER_CSP,
   NEWSLETTER_CSP_IMAGES,
+  PAGED_STYLE,
   frameMode,
+  markSpacers,
   prepareNewsletter,
   sanitizeNewsletter,
 } from './newsletterHtml';
@@ -287,5 +289,46 @@ describe('dark mode rewrites the email colors (spec 041)', () => {
     const eink = sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' });
     expect(eink).not.toContain('brightness');
     expect(eink).toContain('filter:grayscale(1)');
+  });
+});
+
+describe('E-reader pages (spec 087)', () => {
+  const letter =
+    '<h2>Top story</h2><p>First paragraph.</p>' +
+    '<table><tr><td height="60">&nbsp;</td></tr><tr><td>Cell text</td></tr></table>' +
+    '<div style="height:80px"></div><img src="https://example.com/a.png" alt="A">';
+
+  it('adds the page layout and book-like break rules only when paged', () => {
+    const paged = prepareNewsletter(letter, { mode: 'eink', paged: true, images: 'load' }).html;
+    expect(paged).toContain(PAGED_STYLE);
+    expect(PAGED_STYLE).toContain('column-width:100vw');
+    expect(PAGED_STYLE).toContain('orphans:2;widows:2');
+    expect(PAGED_STYLE).toContain('h1,h2,h3,h4,h5,h6{break-after:avoid}');
+    expect(PAGED_STYLE).toMatch(/img,svg,figure,tr,[^{]*\{break-inside:avoid\}/);
+    expect(PAGED_STYLE).toContain('max-height:calc(100vh - 32px)');
+    const plain = prepareNewsletter(letter, { mode: 'eink', images: 'load' }).html;
+    expect(plain).not.toContain('column-width');
+  });
+
+  it('loads every picture at once when paged, so pages are counted after they arrive', () => {
+    const paged = body(prepareNewsletter(letter, { paged: true, images: 'load' }).html);
+    expect(paged.querySelector('img')?.hasAttribute('loading')).toBe(false);
+    const plain = body(prepareNewsletter(letter, { images: 'load' }).html);
+    expect(plain.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+  });
+
+  it('collapses empty spacers but keeps text, pictures and hidden-picture boxes', () => {
+    const doc = body(prepareNewsletter(letter, { paged: true }).html);
+    const spacers = [...doc.querySelectorAll('.nr-spacer')];
+    expect(spacers.map((el) => el.tagName)).toEqual(['TR', 'TD', 'DIV']);
+    expect(doc.querySelector('td.nr-spacer')?.hasAttribute('height')).toBe(false);
+    expect(doc.querySelector('.nr-remote-image')?.classList.contains('nr-spacer')).toBe(false);
+    expect(body(prepareNewsletter(letter).html).querySelector('.nr-spacer')).toBeNull();
+  });
+
+  it('counts what it marked', () => {
+    const el = document.createElement('div');
+    el.innerHTML = '<p></p><p>text</p><div><svg></svg></div><span class="nr-remote-image"></span>';
+    expect(markSpacers(el)).toBe(1);
   });
 });

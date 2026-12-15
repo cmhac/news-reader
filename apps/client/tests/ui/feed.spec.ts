@@ -105,6 +105,8 @@ test('loading, empty, filtered-empty and error states', async ({ page }) => {
 test('e-ink sample images let the hatched image fill show (no flat grey block)', async ({
   page,
 }) => {
+  // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them all on page 1.
+  await page.setViewportSize({ width: 1280, height: 4000 });
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=eink');
   // News sample images (pinned newsletters above carry opaque featured pictures, spec 043/044).

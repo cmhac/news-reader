@@ -94,6 +94,8 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`long unbroken text wraps and the feed never scrolls sideways, ${mode}`, async ({
     page,
   }) => {
+    // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them all on page 1.
+    if (mode === 'eink') await page.setViewportSize({ width: 390, height: 4000 });
     await stubSupabase(page, { session: true, theme: mode, feed: longFeed() });
     await page.goto('/feed');
     const card = page.locator('.nr-feed-item').filter({ hasText: 'x'.repeat(150) });

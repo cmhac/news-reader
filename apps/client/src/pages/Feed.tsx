@@ -1,5 +1,14 @@
 import { Button, ChevronLeft, FeedItem } from '@news-reader/ui';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type TouchEvent,
+} from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
@@ -27,6 +36,11 @@ import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
 import { SyncNotice } from '../gmail/SyncNotice';
 import { SendersBanner } from '../senders/SendersBanner';
+import { PageBar } from '../ereader/PageBar';
+import { turnFromKey, turnFromSwipe, turnFromTap, type Turn } from '../ereader/turnGestures';
+import { BLOCK_ATTR, useFeedPager } from '../ereader/useFeedPager';
+import { useReaderPaging } from '../ereader/useReaderPaging';
+import { EreaderSwitch } from '../ereader/EreaderSwitch';
 import { carry, originFrom, originLabel } from '../nav/origin';
 import './feedHidden.css';
 
@@ -37,6 +51,13 @@ const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 /** The feed, with the newsletter frame beside it (desktop) or over it (phone). */
+/**
+ * The day heading above an item, or null when it stays in the same day. "Today" (day null) is
+ * labelled only right after the pinned group (previous day undefined).
+ */
+const dayHeading = (prev: string | null | undefined, day: string | null): string | null =>
+  day === prev || (day === null && prev !== undefined) ? null : (day ?? 'Today');
+
 export function FeedScreen() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -96,6 +117,33 @@ function FeedView() {
   const outlets = feed.counts.filter((c) => c.kind === 'outlet');
   const allHidden = outlets.length > 0 && outlets.every((c) => c.hidden);
   const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
+  // Spec 087: E-reader turns pages of whole rows instead of scrolling.
+  const paged = useReaderPaging(app.display.theme);
+  /** Grows each time new items join the top of the list, which goes back to page 1. */
+  const [joined, setJoined] = useState(0);
+  const listed = feed.status === 'ready' && (feed.items.length > 0 || feed.pinned.length > 0);
+  const blockKeys = useMemo(
+    () =>
+      paged && listed
+        ? [
+            ...feed.pinned.map((p) => `pin:${p.id}`),
+            ...feed.items.map((i) => i.id),
+            ...(feed.hasMore ? [] : ['end']),
+          ]
+        : [],
+    [paged, listed, feed.pinned, feed.items, feed.hasMore],
+  );
+  const pager = useFeedPager({
+    keys: blockKeys,
+    enabled: paged,
+    container: scroller,
+    resetKey: `${key}|${joined}`,
+    layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking}|${pull > 0}`,
+    hasMore: feed.hasMore,
+    loadMore: feed.loadMore,
+  });
+  const turnedByKey = useRef(false);
+  const turn = (to: Turn) => (to === 'next' ? pager.next() : pager.prev());
 
   // Back to Feed on a phone returns to the same place in the list.
   useEffect(() => {
@@ -106,9 +154,46 @@ function FeedView() {
   // so the list never moves under the reader.
   const { newCount, showNew: addNew } = feed;
   useEffect(() => {
-    if (newCount > 0 && !listHidden && (scroller.current as HTMLDivElement).scrollTop <= 0)
+    if (
+      newCount > 0 &&
+      !listHidden &&
+      pager.page === 1 &&
+      (scroller.current as HTMLDivElement).scrollTop <= 0
+    ) {
+      setJoined((n) => n + 1);
       void addNew();
-  }, [newCount, listHidden, addNew]);
+    }
+  }, [newCount, listHidden, addNew, pager.page]);
+
+  // After a page turned by a key, the first item of the new page takes focus (spec 087 FR-013).
+  const firstShown = pager.visible?.[0];
+  useEffect(() => {
+    if (!turnedByKey.current) return;
+    turnedByKey.current = false;
+    scroller.current?.querySelector<HTMLElement>(`[${BLOCK_ATTR}] :is(a[href], button)`)?.focus();
+  }, [firstShown]);
+
+  // Keys turn pages wherever focus is, except in a newsletter, a field or an open menu or dialog.
+  useEffect(() => {
+    if (!paged || listHidden) return;
+    const onKey = (event: KeyboardEvent) => {
+      const to = turnFromKey(event.key);
+      const target = event.target as Element | null;
+      if (
+        !to ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        target?.closest?.('.nr-letter, input, textarea, select, [role="dialog"], [role="menu"]')
+      )
+        return;
+      event.preventDefault();
+      turnedByKey.current = true;
+      turn(to);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   // A newsletter that joins the pinned group while the reader is scrolled down grows the page above
   // them: keep what they are looking at where it is (spec 076; scroll anchoring alone does not).
@@ -136,15 +221,30 @@ function FeedView() {
   });
 
   // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (event: TouchEvent) => {
-    const atTop = (scroller.current as HTMLDivElement).scrollTop <= 0;
-    pullStart.current = atTop ? (event.touches[0] as Touch).clientY : null;
+    const touch = event.touches[0] as Touch;
+    swipeStart.current = { x: touch.clientX, y: touch.clientY };
+    // In E-reader, pulling to check for new items works on page 1 only.
+    const atTop = (scroller.current as HTMLDivElement).scrollTop <= 0 && pager.page === 1;
+    pullStart.current = atTop ? touch.clientY : null;
   };
   const onTouchMove = (event: TouchEvent) => {
     if (pullStart.current === null) return;
     setPull(Math.max(0, (event.touches[0] as Touch).clientY - pullStart.current));
   };
-  const onTouchEnd = () => {
+  const onTouchEnd = (event: TouchEvent) => {
+    const from = swipeStart.current;
+    const touch = event.changedTouches[0];
+    const swiped =
+      paged && from && touch ? turnFromSwipe(touch.clientX - from.x, touch.clientY - from.y) : null;
+    swipeStart.current = null;
+    if (swiped) {
+      pullStart.current = null;
+      setPull(0);
+      turn(swiped);
+      return;
+    }
     if (pull >= PULL_PX) void feed.refresh();
     pullStart.current = null;
     setPull(0);
@@ -272,8 +372,24 @@ function FeedView() {
   };
 
   const showNew = async () => {
+    setJoined((n) => n + 1);
     await feed.showNew();
     (scroller.current as HTMLDivElement).scrollTop = 0;
+  };
+
+  // E-reader: a tap in an edge zone turns the page instead of opening what is under it.
+  // Only on the feed's rows and the list's own margins (never a banner, a notice or an item's ⋯
+  // button), so every control near the edge still works.
+  const onEdgeTap = (event: MouseEvent) => {
+    const target = event.target as Element;
+    const onRows = target === scroller.current || target.closest(`[${BLOCK_ATTR}]`);
+    if (!paged || !onRows || target.closest('.nr-feed-item__more')) return;
+    const box = (scroller.current as HTMLDivElement).getBoundingClientRect();
+    const to = turnFromTap(event.clientX, { left: box.left, width: box.width }, event.detail);
+    if (!to) return;
+    event.preventDefault();
+    event.stopPropagation();
+    turn(to);
   };
 
   let body;
@@ -303,7 +419,7 @@ function FeedView() {
           menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
         />
       );
-      return coarse ? (
+      return coarse && !paged ? (
         <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
           {card}
         </SwipeRow>
@@ -314,44 +430,79 @@ function FeedView() {
     const pinned = feed.pinned.length > 0;
     // After the pinned group the first day is always labelled, "Today" included.
     let day: string | null | undefined = pinned ? undefined : null;
-    body = (
-      <>
-        {pinned ? (
-          <section aria-labelledby="nr-pinned-heading">
-            <h2 className="nr-feed__pinned" id="nr-pinned-heading">
-              <span>Unread newsletters</span>
-              <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
-            </h2>
-            {feed.pinned.map((item) => (
+    if (paged) {
+      const pinnedHeading = (
+        <h2 className="nr-feed__pinned">
+          <span>Unread newsletters</span>
+          <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
+        </h2>
+      );
+      const blocks = new Map<string, ReactNode>();
+      feed.pinned.forEach((item, i) =>
+        blocks.set(
+          `pin:${item.id}`,
+          <>
+            {i === 0 ? pinnedHeading : null}
+            <div data-row={item.id}>{row(item)}</div>
+          </>,
+        ),
+      );
+      for (const item of feed.items) {
+        const heading = dayHeading(day, item.day);
+        day = item.day;
+        blocks.set(
+          item.id,
+          <div data-row={item.id}>
+            {heading !== null ? <h2 className="nr-feed__day">{heading}</h2> : null}
+            {row(item)}
+          </div>,
+        );
+      }
+      blocks.set('end', <p className="nr-feed__end">That is everything.</p>);
+      // The pager is enabled exactly when paged, so it always names the rows to draw.
+      body = (pager.visible as string[]).map((k) => (
+        <div key={k} {...{ [BLOCK_ATTR]: k }}>
+          {blocks.get(k)}
+        </div>
+      ));
+    } else
+      body = (
+        <>
+          {pinned ? (
+            <section aria-labelledby="nr-pinned-heading">
+              <h2 className="nr-feed__pinned" id="nr-pinned-heading">
+                <span>Unread newsletters</span>
+                <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
+              </h2>
+              {feed.pinned.map((item) => (
+                <div key={item.id} data-row={item.id}>
+                  {row(item)}
+                </div>
+              ))}
+            </section>
+          ) : null}
+          {feed.items.map((item) => {
+            const heading = dayHeading(day, item.day);
+            day = item.day;
+            return (
               <div key={item.id} data-row={item.id}>
+                {heading !== null ? <h2 className="nr-feed__day">{heading}</h2> : null}
                 {row(item)}
               </div>
-            ))}
-          </section>
-        ) : null}
-        {feed.items.map((item) => {
-          const heading = item.day !== day ? (item.day ?? 'Today') : null;
-          const show = heading !== null && (item.day !== null || day === undefined);
-          day = item.day;
-          return (
-            <div key={item.id} data-row={item.id}>
-              {show ? <h2 className="nr-feed__day">{heading}</h2> : null}
-              {row(item)}
+            );
+          })}
+          <div ref={sentinel} />
+          {feed.hasMore ? (
+            <div className="nr-feed__more">
+              <Button onClick={() => void feed.loadMore()} disabled={feed.loadingMore}>
+                {feed.loadingMore ? 'Loading…' : 'Show older items'}
+              </Button>
             </div>
-          );
-        })}
-        <div ref={sentinel} />
-        {feed.hasMore ? (
-          <div className="nr-feed__more">
-            <Button onClick={() => void feed.loadMore()} disabled={feed.loadingMore}>
-              {feed.loadingMore ? 'Loading…' : 'Show older items'}
-            </Button>
-          </div>
-        ) : (
-          <p className="nr-feed__end">That is everything.</p>
-        )}
-      </>
-    );
+          ) : (
+            <p className="nr-feed__end">That is everything.</p>
+          )}
+        </>
+      );
   }
 
   const list = (
@@ -407,8 +558,9 @@ function FeedView() {
         </button>
       ) : null}
       <div
-        className="nr-feed__scroll"
+        className={`nr-feed__scroll${paged ? ' nr-feed__scroll--paged' : ''}`}
         ref={scroller}
+        onClickCapture={onEdgeTap}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -422,8 +574,12 @@ function FeedView() {
                 : 'Pull to check for new items'}
           </p>
         ) : null}
-        <SendersBanner connected={app.reader.connection !== null} />
-        <SyncNotice reader={app.reader} />
+        {pager.page === 1 ? (
+          <>
+            <SendersBanner connected={app.reader.connection !== null} />
+            <SyncNotice reader={app.reader} />
+          </>
+        ) : null}
         {notice ? (
           <p role="status" className="nr-message">
             {notice}
@@ -436,6 +592,18 @@ function FeedView() {
         ) : null}
         {body}
       </div>
+      {paged && blockKeys.length > 0 ? (
+        <PageBar
+          label="Feed pages"
+          prev="Newer"
+          next={pager.loading ? 'Loading…' : 'Older'}
+          page={`Page ${pager.page}`}
+          prevDisabled={!pager.canPrev}
+          nextDisabled={!pager.canNext || pager.loading}
+          onPrev={() => turn('prev')}
+          onNext={() => turn('next')}
+        />
+      ) : null}
       {filterOpen ? (
         <SourceFilter
           filter={filter}
@@ -482,6 +650,7 @@ function FeedView() {
         />
       ) : null}
       {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
+      <EreaderSwitch display={app.display} />
     </section>
   );
 
@@ -501,6 +670,7 @@ function FeedView() {
         stopped(senderId, sender);
       }}
       kind={kind}
+      paged={paged}
     />
   ) : null;
 

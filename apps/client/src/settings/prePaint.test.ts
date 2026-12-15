@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cachedTheme, effectiveMode, MODE_KEY } from './displayMode';
+import { deviceTheme, effectiveMode, MODE_KEY } from './displayMode';
+import { EREADER_KEY } from '../ereader/record';
 
 // Spec 030: index.html picks the display mode before first paint. These tests run the real inline
 // script and hold it to the app's own rules, so the two can never drift apart (FR-008).
@@ -14,8 +15,8 @@ const inline = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
 
 type Store = { getItem: (key: string) => string | null; setItem: (k: string, v: string) => void };
 
-const memory = (value: string | null): Store => ({
-  getItem: (key) => (key === MODE_KEY ? value : null),
+const memory = (value: string | null, ereader: string | null = null): Store => ({
+  getItem: (key) => (key === MODE_KEY ? value : key === EREADER_KEY ? ereader : null),
   setItem: () => undefined,
 });
 const refusing: Store = {
@@ -52,15 +53,25 @@ describe('pre-paint display mode (spec 030)', () => {
   });
 
   it.each(STORED)('picks the same mode as the app for stored %s, with no address mode', (v) => {
-    expect(prePaint('', memory(v))).toBe(effectiveMode('', cachedTheme(memory(v))));
+    expect(prePaint('', memory(v))).toBe(effectiveMode('', deviceTheme(memory(v))));
   });
 
   it.each(ADDRESS.flatMap((a) => STORED.map((s) => [a, s] as const)))(
     'picks the same mode as the app for address "%s" and stored %s',
     (address, stored) => {
       expect(prePaint(address, memory(stored))).toBe(
-        effectiveMode(address, cachedTheme(memory(stored))),
+        effectiveMode(address, deviceTheme(memory(stored))),
       );
+    },
+  );
+
+  it.each(STORED.flatMap((s) => [null, 'on', 'done'].map((r) => [s, r] as const)))(
+    'honours the E-reader switch record (spec 087): stored %s, record %s',
+    (stored, record) => {
+      expect(prePaint('', memory(stored, record))).toBe(
+        effectiveMode('', deviceTheme(memory(stored, record))),
+      );
+      expect(prePaint('?mode=light', memory(stored, record))).toBe('light');
     },
   );
 

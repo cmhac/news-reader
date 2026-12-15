@@ -13,6 +13,7 @@ let coarse = false;
 const listeners = new Set<() => void>();
 window.matchMedia = ((query: string) => ({
   get matches() {
+    if (query.includes('update')) return false; // spec 087: no test screen is e-ink
     return query.includes('pointer: coarse') ? coarse : wide;
   },
   media: query,

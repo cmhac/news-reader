@@ -1,0 +1,156 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
+import { demoShareApi } from '../data/shareApi';
+import { Letter } from './Letter';
+
+// Spec 087: in E-reader a newsletter is laid out as pages. jsdom has no layout, so the page count
+// comes from a stand-in; the gestures are the real ones.
+const pages = vi.hoisted(() => ({ total: 3 }));
+vi.mock('../ereader/letterPages', async (actual) => {
+  const real = await actual<typeof import('../ereader/letterPages')>();
+  return {
+    ...real,
+    layOutPages: vi.fn(() => ({ total: pages.total, width: 400 })),
+    showPage: vi.fn(),
+  };
+});
+const { layOutPages, showPage } = await import('../ereader/letterPages');
+
+const NOW = new Date('2026-12-10T19:00:00Z');
+let resized: (() => void)[] = [];
+
+class FakeImage {
+  onload: (() => void) | null = null;
+  set src(_: string) {
+    queueMicrotask(() => this.onload?.());
+  }
+}
+
+beforeEach(() => {
+  pages.total = 3;
+  resized = [];
+  vi.stubGlobal('Image', FakeImage);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private cb: () => void) {}
+      observe() {
+        resized.push(this.cb);
+      }
+      disconnect() {}
+    },
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.mocked(layOutPages).mockClear();
+  vi.mocked(showPage).mockClear();
+});
+
+const show = async (paged = true, onBack = vi.fn()) => {
+  const feed = demoFeedApi(NOW);
+  const entry = (await feed.entry('demo-letter-1')) ?? undefined;
+  const view = render(
+    <Letter
+      id="demo-letter-1"
+      api={feed}
+      senders={demoNewsletterApi(NOW)}
+      shares={demoShareApi(feed)}
+      entry={entry}
+      wide={false}
+      onBack={onBack}
+      onMarkRead={() => undefined}
+      onStopped={() => undefined}
+      kind="browser"
+      paged={paged}
+    />,
+  );
+  return { view, onBack };
+};
+
+/** The frame as loaded: its final copy once the pictures are checked, with jsdom's load fired. */
+const loaded = async () => {
+  await act(async () => undefined);
+  const frame = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
+  await act(async () => fireEvent.load(frame));
+  return frame;
+};
+const bar = () => screen.getByRole('navigation', { name: 'Newsletter pages' });
+const label = () => within(bar()).getByText(/^Page \d+ of \d+$/).textContent;
+
+describe('Letter pages in E-reader (spec 087)', () => {
+  it('lays the letter out in pages, still without scripts', async () => {
+    await show();
+    const frame = await loaded();
+    const sandbox = frame.getAttribute('sandbox') ?? '';
+    expect(sandbox).toContain('allow-same-origin');
+    expect(sandbox).not.toContain('allow-scripts');
+    expect(frame.getAttribute('srcdoc')).toContain('column-width:100vw');
+    expect(label()).toBe('Page 1 of 3');
+    expect(within(bar()).getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(showPage).toHaveBeenCalledWith(frame.contentDocument, 0);
+  });
+
+  it('turns with the buttons and keys, and Next on the last page goes back to the feed', async () => {
+    const { onBack } = await show();
+    const frame = await loaded();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    expect(label()).toBe('Page 2 of 3');
+    expect(showPage).toHaveBeenLastCalledWith(frame.contentDocument, 1);
+    const section = screen.getByRole('region', { name: /Newsletter from/ });
+    fireEvent.keyDown(section, { key: 'PageDown' });
+    expect(label()).toBe('Page 3 of 3');
+    fireEvent.keyDown(section, { key: 'Enter' });
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    section.append(menu);
+    fireEvent.keyDown(menu, { key: 'ArrowLeft' });
+    expect(label()).toBe('Page 3 of 3');
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Back to feed' }));
+    expect(onBack).toHaveBeenCalledOnce();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Previous' }));
+    expect(label()).toBe('Page 2 of 3');
+  });
+
+  it('turns from inside the newsletter with keys', async () => {
+    await show();
+    const frame = await loaded();
+    act(() => {
+      frame.contentDocument!.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+      );
+    });
+    expect(label()).toBe('Page 2 of 3');
+  });
+
+  it('counts the pages again when a picture loads or the frame is resized, keeping the page in range', async () => {
+    const { view } = await show();
+    const frame = await loaded();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    pages.total = 2;
+    act(() => {
+      frame.contentDocument!.dispatchEvent(new Event('load'));
+    });
+    expect(label()).toBe('Page 2 of 2');
+    pages.total = 4;
+    act(() => resized.forEach((cb) => cb()));
+    expect(label()).toBe('Page 2 of 4');
+    view.unmount();
+    const calls = vi.mocked(layOutPages).mock.calls.length;
+    resized.forEach((cb) => cb());
+    expect(layOutPages).toHaveBeenCalledTimes(calls);
+  });
+
+  it('scrolls as before outside E-reader', async () => {
+    await show(false);
+    const frame = await loaded();
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
+    expect(frame.getAttribute('srcdoc')).not.toContain('column-width');
+    expect(screen.queryByRole('navigation', { name: 'Newsletter pages' })).toBeNull();
+    expect(layOutPages).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('region', { name: /Newsletter from/ }), { key: 'PageDown' });
+    expect(showPage).not.toHaveBeenCalled();
+  });
+});

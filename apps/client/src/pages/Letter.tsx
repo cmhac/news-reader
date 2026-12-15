@@ -9,7 +9,15 @@ import {
   StopFollowingIcon,
   type ActionMenuItem,
 } from '@news-reader/ui';
-import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type SyntheticEvent,
+} from 'react';
 import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi, Sender } from '../data/sendersApi';
 import type { ShareApi } from '../data/shareApi';
@@ -22,6 +30,9 @@ import { shellKind, type ShellKind } from '../native/appLink';
 import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
 import { NOT_SAVED, StopFollowing } from './StopFollowing';
+import { PageBar } from '../ereader/PageBar';
+import { layOutPages, listenForTurns, showPage } from '../ereader/letterPages';
+import { turnFromKey, type Turn } from '../ereader/turnGestures';
 
 export interface LetterProps {
   id: string;
@@ -38,6 +49,8 @@ export interface LetterProps {
   onStopped: (senderId: string, name: string) => void;
   /** Where the app runs; decides how links inside the newsletter open (spec 033). */
   kind?: ShellKind;
+  /** E-reader (spec 087): the letter is laid out as pages the reader turns. */
+  paged?: boolean;
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', {
@@ -53,6 +66,8 @@ const LONG_DATE = new Intl.DateTimeFormat('en-US', {
  */
 export const LETTER_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
 export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
+/** E-reader pages (spec 087 R3): the app lays out and turns the frame's pages, still with no scripts. */
+export const PAGED_LETTER_SANDBOX = PHONE_LETTER_SANDBOX;
 export const LINK_NOT_OPENED = 'This link cannot be opened.';
 
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
@@ -67,6 +82,7 @@ export function Letter({
   onMarkRead,
   onStopped,
   kind = shellKind(),
+  paged = false,
 }: LetterProps) {
   const phone = kind === 'phone';
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
@@ -154,9 +170,10 @@ export function Letter({
             failed: failed ?? undefined,
             narrow: !wide,
             head: wide ? undefined : { date, subject },
+            paged,
           })
         : null,
-    [html, frame, failed, wide, date, subject],
+    [html, frame, failed, wide, date, subject, paged],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
@@ -232,6 +249,58 @@ export function Letter({
       : [{ label: 'Share', icon: <ShareIcon />, onSelect: share }]),
   ];
 
+  // E-reader pages (spec 087): page k of total, kept while the letter is open.
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(1);
+  const frameEl = useRef<HTMLIFrameElement | null>(null);
+  const stopListening = useRef<(() => void) | null>(null);
+  const turn = (to: Turn) => {
+    if (to === 'prev') setPage((p) => Math.max(0, p - 1));
+    else if (page + 1 >= total) onBack();
+    else setPage(page + 1);
+  };
+  const turnRef = useRef(turn);
+  turnRef.current = turn;
+  const relayout = useCallback(() => {
+    const doc = frameEl.current?.contentDocument;
+    if (!doc?.body) return;
+    const laid = layOutPages(doc);
+    setTotal(laid.total);
+    setPage((p) => Math.min(p, laid.total - 1));
+  }, []);
+  useEffect(() => {
+    const doc = frameEl.current?.contentDocument;
+    if (paged && doc) showPage(doc, page);
+  }, [paged, page, total]);
+  // A new frame size (rotation, window resize) lays the pages out again.
+  useEffect(() => {
+    const el = frameEl.current;
+    if (!paged || !el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => relayout());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [paged, relayout, clean]);
+  useEffect(() => () => stopListening.current?.(), []);
+  const setUpPages = (doc: Document) => {
+    stopListening.current?.();
+    const off = listenForTurns(doc, (to) => turnRef.current(to));
+    // Pictures change the page count as they arrive.
+    const onPicture = () => relayout();
+    doc.addEventListener('load', onPicture, true);
+    stopListening.current = () => {
+      off();
+      doc.removeEventListener('load', onPicture, true);
+    };
+    relayout();
+    showPage(doc, page);
+  };
+  const onKeyDown = (event: ReactKeyboardEvent) => {
+    const to = turnFromKey(event.key);
+    if (!to || (event.target as Element).closest('[role="menu"], [role="dialog"]')) return;
+    event.preventDefault();
+    turn(to);
+  };
+
   // Phones only (the frame is same-origin there): a click on a web link in the newsletter opens it
   // in the browser view.
   const catchLinks = (event: SyntheticEvent<HTMLIFrameElement>) => {
@@ -285,16 +354,29 @@ export function Letter({
           key={clean}
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
-          sandbox={phone ? PHONE_LETTER_SANDBOX : LETTER_SANDBOX}
+          ref={frameEl}
+          sandbox={paged ? PAGED_LETTER_SANDBOX : phone ? PHONE_LETTER_SANDBOX : LETTER_SANDBOX}
           srcDoc={clean}
-          onLoad={phone ? catchLinks : undefined}
+          onLoad={
+            phone || paged
+              ? (event) => {
+                  const doc = event.currentTarget.contentDocument;
+                  if (paged && doc) setUpPages(doc);
+                  if (phone) catchLinks(event);
+                }
+              : undefined
+          }
         />
       </div>
     );
   }
 
   return (
-    <section className="nr-letter" aria-label={`Newsletter from ${sender}`}>
+    <section
+      className="nr-letter"
+      aria-label={`Newsletter from ${sender}`}
+      onKeyDown={paged ? onKeyDown : undefined}
+    >
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
@@ -324,6 +406,17 @@ export function Letter({
       >
         {content}
       </LetterFrame>
+      {paged && clean ? (
+        <PageBar
+          label="Newsletter pages"
+          prev="Previous"
+          next={page + 1 >= total ? 'Back to feed' : 'Next'}
+          page={`Page ${page + 1} of ${total}`}
+          prevDisabled={page === 0}
+          onPrev={() => turn('prev')}
+          onNext={() => turn('next')}
+        />
+      ) : null}
       {asking ? (
         <StopFollowing
           name={name}

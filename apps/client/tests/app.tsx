@@ -57,7 +57,15 @@ export interface Setup {
 }
 
 export function display(over: Partial<DisplayState> = {}): DisplayState {
-  return { theme: 'system', choose: vi.fn(), saveFailed: false, ...over };
+  return {
+    theme: 'system',
+    choose: vi.fn(),
+    saveFailed: false,
+    settled: true,
+    switchToEreader: vi.fn(() => false),
+    undoEreader: vi.fn(),
+    ...over,
+  };
 }
 
 export function renderAt({
