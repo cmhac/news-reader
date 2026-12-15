@@ -75,7 +75,7 @@ export interface RunAccount {
 }
 
 /** A worker error, grouped by where it happened. */
-export interface PipelineError {
+export interface WorkerError {
   id: string;
   service: string;
   type: string;
@@ -118,8 +118,8 @@ export interface AdminApi {
   /** Passes newest first; `before` loads older ones. */
   runs(before?: string): Promise<Run[]>;
   runAccounts(runId: string): Promise<RunAccount[]>;
-  errors(): Promise<PipelineError[]>;
-  error(id: string): Promise<PipelineError | null>;
+  errors(): Promise<WorkerError[]>;
+  error(id: string): Promise<WorkerError | null>;
   users(): Promise<AdminUser[]>;
   setAdmin(userId: string, admin: boolean): Promise<void>;
   suspend(userId: string): Promise<void>;
@@ -186,7 +186,7 @@ export function supabaseAdminApi(
   const rows = <T>(fn: string, args?: Record<string, unknown>) =>
     call<Record<string, unknown>[] | null>(fn, args).then((r) => (r ?? []) as T[]);
 
-  const toError = (r: Record<string, unknown>): PipelineError => ({
+  const toError = (r: Record<string, unknown>): WorkerError => ({
     id: r.id as string,
     service: r.service as string,
     type: r.error_type as string,

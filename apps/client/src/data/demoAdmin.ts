@@ -5,7 +5,7 @@ import {
   type AdminApi,
   type AdminOutlet,
   type AdminUser,
-  type PipelineError,
+  type WorkerError,
   type Run,
   type RunAccount,
 } from './adminApi';
@@ -174,7 +174,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
         };
       });
   };
-  const errors: PipelineError[] = [
+  const errors: WorkerError[] = [
     {
       id: 'err-1',
       service: 'news',

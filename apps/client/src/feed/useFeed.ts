@@ -3,11 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
-import { insertSorted, mergePinned, newest } from './order';
+import { before, insertSorted, mergePinned, newest } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
 
 export const POLL_MS = 120_000;
 export const UNDO_MS = 6_000;
+/** A read newsletter stays in the pinned group this long, then joins the dated list (spec 080). */
+export const PINNED_LINGER_MS = 30_000;
 
 export interface PendingHide {
   id: string;
@@ -50,6 +52,8 @@ export interface Feed {
 export interface FeedOptions {
   pollMs?: number;
   undoMs?: number;
+  /** How long a read newsletter stays pinned (spec 080). */
+  lingerMs?: number;
   now?: () => Date;
   /** Show hidden items, marked as hidden, in their places ("Show hidden items"). */
   showHidden?: boolean;
@@ -62,6 +66,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const {
     pollMs = POLL_MS,
     undoMs = UNDO_MS,
+    lingerMs = PINNED_LINGER_MS,
     now = () => new Date(),
     showHidden = false,
   } = options;
@@ -315,6 +320,46 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     },
     [find, bump, update, sendHidden],
   );
+
+  /** A read newsletter's wait is over (spec 080): it leaves the pinned group for its place in the dated list. */
+  const leavePinned = useCallback((id: string) => {
+    const going = pinnedRef.current.filter((e) => e.id === id && e.is_read);
+    pinnedRef.current = pinnedRef.current.filter((e) => !going.includes(e));
+    setPinnedEntries(pinnedRef.current);
+    // Older than the pages loaded so far: the next page brings it, so it is not listed twice.
+    const cursor = cursorRef.current;
+    for (const entry of going)
+      if (!cursor || !before(cursor, entry)) setEntries((current) => insertSorted(current, entry));
+  }, []);
+
+  // Each read pinned newsletter leaves after its own wait; unread, hidden or a new load cancels it.
+  const lingerTimers = useRef(new Map<string, number>());
+  useEffect(() => {
+    const timers = lingerTimers.current;
+    const waiting = new Set(pinnedEntries.filter((e) => e.is_read).map((e) => e.id));
+    for (const [id, timer] of timers) {
+      if (waiting.has(id)) continue;
+      window.clearTimeout(timer);
+      timers.delete(id);
+    }
+    for (const id of waiting) {
+      if (timers.has(id)) continue;
+      timers.set(
+        id,
+        window.setTimeout(() => {
+          timers.delete(id);
+          leavePinned(id);
+        }, lingerMs),
+      );
+    }
+  }, [pinnedEntries, lingerMs, leavePinned]);
+  useEffect(() => {
+    const timers = lingerTimers.current;
+    return () => {
+      for (const timer of timers.values()) window.clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
 
   const undoHide = useCallback(async () => {
     if (!hiddenUndo) return;

@@ -6,7 +6,6 @@ import type { NewsletterApi, Sender } from '../data/sendersApi';
 import { Confirm } from '../senders/Confirm';
 import { firstSeenLabel, senderName } from '../senders/labels';
 import { useSenderPreviews } from '../senders/SenderPreviews';
-import { useSenderSettings } from '../senders/SenderSettings';
 import { filterGroups, searchText, splitMatch } from '../senders/search';
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
@@ -343,7 +342,6 @@ function GroupPanel({
               text={search.text}
               // Unknown until the counts arrive: never show a false "0 stored newsletters".
               count={senders.stored[s.id] ?? null}
-              setAlwaysLoad={senders.setAlwaysLoad}
               reject={(count) => ask({ kind: 'approved', sender: s, count })}
             />
           ))}
@@ -466,26 +464,22 @@ export function WaitingRow({
   );
 }
 
-/** An approved sender: caret, name and stored count, Reject, and its settings (spec 055). */
+/** An approved sender: name, address, stored count and Reject (no image setting, spec 081). */
 function ApprovedRow({
   sender,
   text,
   count,
-  setAlwaysLoad,
   reject,
 }: {
   sender: Sender;
   text: string;
   count: number | null;
-  setAlwaysLoad: (id: string, on: boolean) => void;
   reject: (count: number | null) => void;
 }) {
-  const { caret, panel } = useSenderSettings(sender, setAlwaysLoad);
   return (
     <SenderRow
       sender={sender}
       text={text}
-      lead={caret}
       under={
         <p className="nr-sender__meta">
           <span>
@@ -501,7 +495,6 @@ function ApprovedRow({
           Reject
         </Button>
       </div>
-      {panel}
     </SenderRow>
   );
 }

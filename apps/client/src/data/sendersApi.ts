@@ -4,29 +4,21 @@ import { check, run } from './feedApi';
 
 export type { SenderStatus };
 
-/** A sender as the screens read it: every field the list and the image prompt need. */
+/** A sender as the screens read it: every field the list needs. */
 export type Sender = Required<
   Pick<
     NewsletterSender,
-    | 'id'
-    | 'address'
-    | 'display_name'
-    | 'detected_as'
-    | 'status'
-    | 'first_seen_at'
-    | 'decided_at'
-    | 'always_load_remote_images'
+    'id' | 'address' | 'display_name' | 'detected_as' | 'status' | 'first_seen_at' | 'decided_at'
   >
 >;
 
-/** Newsletter senders: list, decide, the image setting and counts (contracts/senders-api.md). */
+/** Newsletter senders: list, decide and counts (contracts/senders-api.md). */
 export interface NewsletterApi {
   list(): Promise<Sender[]>;
   waitingCount(): Promise<number>;
   decide(ids: string[], status: SenderStatus): Promise<void>;
   /** Rejects those of the given senders that are still waiting; returns the ids it rejected. */
   rejectAllWaiting(ids: string[]): Promise<string[]>;
-  setAlwaysLoad(id: string, on: boolean): Promise<void>;
   /** Stored newsletters per sender, for the given senders. */
   storedCounts(ids: string[]): Promise<Record<string, number>>;
   sender(id: string): Promise<Sender | null>;
@@ -61,8 +53,7 @@ export interface SenderPreview {
 /** The most previews a waiting sender shows. */
 export const PREVIEW_LIMIT = 5;
 
-export const SENDER_COLUMNS =
-  'id,address,display_name,detected_as,status,first_seen_at,decided_at,always_load_remote_images';
+export const SENDER_COLUMNS = 'id,address,display_name,detected_as,status,first_seen_at,decided_at';
 
 /** Senders against Supabase (PostgREST). Row-level security limits every row to the reader's own. */
 export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
@@ -93,10 +84,6 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
             .select('id'),
         ) as { id: string }[];
         return rows.map((r) => r.id);
-      }),
-    setAlwaysLoad: (id, on) =>
-      run(async () => {
-        check(await senders().update({ always_load_remote_images: on }).eq('id', id));
       }),
     storedCounts: (ids) =>
       run(async () => {

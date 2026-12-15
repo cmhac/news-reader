@@ -329,13 +329,11 @@ class FakeStore(FakeStorage):
         address: str,
         *,
         decided_at: datetime = NOW,
-        always_load: bool = False,
         name: str | None = None,
     ) -> Sender:
         sender = Sender(
             f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address,
             name or KNOWN_NAMES.get(address), "other", "approved", NOW.isoformat(), decided_at,
-            always_load,
         )  # fmt: skip
         return self.put(sender)
 
@@ -562,9 +560,7 @@ class FakeStore(FakeStorage):
         self, owner_id: str, since: datetime, limit: int
     ) -> list[tuple[str, str]]:
         allowed = {
-            s.id
-            for s in self.senders.values()
-            if s.owner_id == owner_id and s.status == "approved" and s.always_load_remote_images
+            s.id for s in self.senders.values() if s.owner_id == owner_id and s.status == "approved"
         }
         found = []
         for (owner, _), item_id in self.item_ids.items():

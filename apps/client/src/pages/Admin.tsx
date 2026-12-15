@@ -1,7 +1,7 @@
 import { Button } from '@news-reader/ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import type { AdminAccount, AdminOutlet, AdminUser, PipelineError, Run } from '../data/adminApi';
+import type { AdminAccount, AdminOutlet, AdminUser, WorkerError, Run } from '../data/adminApi';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { useRequests } from '../shell/useRequestCount';
 import { useWide } from '../shell/useWide';
@@ -33,7 +33,7 @@ export interface AdminStore {
   outlets: Loaded<AdminOutlet[]>;
   accounts: AdminAccount[];
   runs: Loaded<Run[]>;
-  errors: Loaded<PipelineError[]>;
+  errors: Loaded<WorkerError[]>;
   users: Loaded<AdminUser[]>;
   loadCatalogue: () => Promise<void>;
   loadRuns: () => Promise<void>;
@@ -48,7 +48,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   const [outlets, setOutlets] = useState<Loaded<AdminOutlet[]>>(null);
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
   const [runs, setRuns] = useState<Loaded<Run[]>>(null);
-  const [errors, setErrors] = useState<Loaded<PipelineError[]>>(null);
+  const [errors, setErrors] = useState<Loaded<WorkerError[]>>(null);
   const [users, setUsers] = useState<Loaded<AdminUser[]>>(null);
   const loadCatalogue = useCallback(
     () =>

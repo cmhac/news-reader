@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { PipelineError } from '../../data/adminApi';
+import type { WorkerError } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
 import { FeedSkeleton } from '../FeedStates';
 import { when } from '../sources/when';
@@ -9,7 +9,7 @@ import { triageLabel } from './format';
 
 /** One grouped worker error with its message and stack trace (FR-022), read-only. */
 export function ErrorDetail({ app, id }: { app: ReadyState; id: string }) {
-  const [found, setFound] = useState<PipelineError | null | 'gone' | 'error'>(null);
+  const [found, setFound] = useState<WorkerError | null | 'gone' | 'error'>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;

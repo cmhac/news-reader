@@ -38,7 +38,15 @@ export function Privacy() {
         </section>
         <section className="nr-policy__section">
           <h2>Images</h2>
-          <p>Remote images in newsletters stay hidden until you allow them.</p>
+          <p>
+            Pictures in newsletters from senders you approve load when you open them, straight from
+            the sender’s own servers, so the sender can see that your device asked for a picture,
+            and when. Tiny tracking pictures and pictures loaded by a newsletter’s style rules are
+            always blocked. To pick a picture for a newsletter’s card in your feed, the app’s server
+            also checks the size of its pictures. If you share a newsletter by public link, visitors
+            see its pictures hidden until they choose to load them. Rejecting a sender stops its
+            pictures from loading.
+          </p>
         </section>
         <section className="nr-policy__section">
           <h2>Disconnecting and deleting your data</h2>

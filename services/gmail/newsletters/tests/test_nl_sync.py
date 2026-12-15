@@ -3,7 +3,6 @@ from __future__ import annotations
 import logging
 import struct
 from collections.abc import Sequence
-from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -614,12 +613,10 @@ LETTER = (
 )
 
 
-def always_load_setup(**account: object) -> tuple[FakeStore, FakeMail]:
+def approved_setup(**account: object) -> tuple[FakeStore, FakeMail]:
     store = FakeStore()
     store.connect(OWNER, **account)
-    store.approve(
-        OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40), always_load=True
-    )
+    store.approve(OWNER, "daily@news.substack.com", decided_at=NOW - timedelta(days=40))
     return store, FakeMail()
 
 
@@ -637,8 +634,8 @@ async def run_measured(
     )
 
 
-async def test_always_load_letter_gets_its_largest_picture() -> None:
-    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+async def test_approved_sender_letter_gets_its_largest_picture() -> None:
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(
         make_raw(
             "m1",
@@ -659,7 +656,7 @@ async def test_always_load_letter_gets_its_largest_picture() -> None:
 
 
 async def test_stored_attachment_can_win_and_ties_make_a_collage() -> None:
-    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(
         make_raw(
             "m1",
@@ -676,7 +673,7 @@ async def test_stored_attachment_can_win_and_ties_make_a_collage() -> None:
 
 
 async def test_letter_without_a_good_picture_is_still_checked() -> None:
-    store, mail = always_load_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(make_raw("m1", html='<img src="https://cdn.example/small.png">'))
     stats = await run_measured(
         store, mail, FakeMeasurer({"https://cdn.example/small.png": (200, 100)})
@@ -686,20 +683,14 @@ async def test_letter_without_a_good_picture_is_still_checked() -> None:
     assert (stats.featured_checked, stats.featured) == (1, 0)
 
 
-async def test_other_senders_never_trigger_a_remote_request() -> None:
+async def test_a_waiting_sender_never_triggers_a_remote_request() -> None:
+    """Spec 081: every approved sender is measured; senders waiting for review store no letters."""
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
-    mail.add(
-        make_raw(
-            "m1",
-            html=LETTER,
-            images=[image_part("chart", attachment_id=None, data=png(600, 300), size=40)],
-        )
-    )
+    mail.add(make_raw("m1", html=LETTER, sender="Pending <new@elsewhere.example>"))
     measurer = FakeMeasurer({"https://cdn.example/hero.jpg": (1200, 600)})
     stats = await run_measured(store, mail, measurer)
     assert measurer.calls == []
     assert store.featured == {} and store.checked == {}
-    assert store.stored["item-1"][0].width == 600  # sizes are recorded for every approved sender
     assert stats.featured_checked == 0
 
 
@@ -715,10 +706,8 @@ async def test_catch_up_fills_recent_letters_newest_first() -> None:
         )
     old = make_raw("old", html='<img src="https://cdn.example/old.jpg">')
     mail.add(old)
-    await run(store, mail)  # stored while the sender was not set to always load
+    await run(store, mail)  # stored by a run without a measurer: not checked yet
     assert store.checked == {}
-    sender = store.by_address(OWNER, "daily@news.substack.com")
-    store.put(replace(sender, always_load_remote_images=True))
     sizes = {f"https://cdn.example/{n}.jpg": (600, 300) for n in range(25)}
     measurer = FakeMeasurer(sizes)
     stats = await run_measured(store, mail, measurer)
@@ -734,8 +723,6 @@ async def test_catch_up_ignores_letters_older_than_30_days_and_stops_when_out_of
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(make_raw("m1", html='<img src="https://cdn.example/1.jpg">'))
     await run(store, mail)
-    sender = store.by_address(OWNER, "daily@news.substack.com")
-    store.put(replace(sender, always_load_remote_images=True))
     measurer = FakeMeasurer({"https://cdn.example/1.jpg": (600, 300)})
     await run_measured(store, mail, measurer, out_of_time=True)
     assert store.checked == {} and measurer.calls == []
@@ -753,8 +740,6 @@ async def test_catch_up_stops_between_letters_when_time_runs_out() -> None:
     mail.add(make_raw("m1", html="<p>a</p>", when_ms=ms(1)))
     mail.add(make_raw("m2", html="<p>b</p>", when_ms=ms(2)))
     await run(store, mail)
-    sender = store.by_address(OWNER, "daily@news.substack.com")
-    store.put(replace(sender, always_load_remote_images=True))
     answers = iter([False, False, True])
     checked, featured = await catch_up(store, FakeMeasurer(), OWNER, NOW, lambda: next(answers))
     assert (checked, featured) == (1, 0) and len(store.checked) == 1
@@ -832,17 +817,15 @@ async def test_approval_import_files_each_message_under_its_own_name() -> None:
     assert nyt_senders(store) == {"Wirecutter": "approved", "NYT Cooking": "pending"}
 
 
-async def test_newest_message_and_image_setting_stay_per_newsletter() -> None:
+async def test_newest_message_stays_per_newsletter() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
-    wire = store.approve(OWNER, NYT, name="Wirecutter", always_load=True)
+    wire = store.approve(OWNER, NYT, name="Wirecutter")
     cook = store.approve(OWNER, NYT, name="NYT Cooking")
     mail.add(nyt("w1", "Wirecutter", when=5))
     mail.add(nyt("c1", "NYT Cooking", when=2))
     await run(store, mail)
     assert store.latest[wire.id] == ("w1@nyt", from_ms(ms(5)))
     assert store.latest[cook.id] == ("c1@nyt", from_ms(ms(2)))
-    assert store.senders[(OWNER, NYT, "nyt cooking")].always_load_remote_images is False
-    assert store.senders[(OWNER, NYT, "wirecutter")].always_load_remote_images is True
 
 
 # --- spec 060: older letters get a fresh preview --------------------------------------------

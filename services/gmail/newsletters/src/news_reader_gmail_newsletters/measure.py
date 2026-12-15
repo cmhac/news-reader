@@ -1,7 +1,6 @@
 """Measure remote newsletter pictures politely (research R4).
 
-Only pictures of senders the reader set to always load images are measured
-(clarify Q3). Each picture is streamed until its header gives a size, never
+Only pictures of letters from approved senders are measured (spec 081). Each picture is streamed until its header gives a size, never
 more than ``MAX_BYTES``; nothing is stored but the address and the size.
 """
 

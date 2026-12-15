@@ -69,13 +69,11 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
   await expect(page.getByText('Nothing from Money Stuff yet.')).toBeVisible();
 });
 
-test('the image switch saves the sender setting', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
+test('an approved sender has no image switch (spec 081)', async ({ page }) => {
+  await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources/senders?group=approved');
-  // Spec 055: the switch sits behind the sender's settings caret.
-  await page.getByRole('button', { name: 'Settings for Platformer' }).click();
-  await page.getByRole('switch', { name: 'Always load images' }).click();
-  await expect.poll(() => rows.patches?.at(-1)?.body).toEqual({ always_load_remote_images: true });
+  await expect(page.getByRole('button', { name: 'Reject Platformer' })).toBeVisible();
+  await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
 test('Sources links to the senders screen with the count; the old address still works', async ({

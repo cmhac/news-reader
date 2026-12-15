@@ -117,13 +117,12 @@ describe('Senders', () => {
     expect(screen.getByRole('alertdialog', { name: 'Reject all 1 waiting sender?' })).toBeVisible();
   });
 
-  it('shows approved senders with stored counts and the image switch, and asks before deleting', async () => {
+  it('shows approved senders with stored counts and no image switch, and asks before deleting', async () => {
     const api = demoNewsletterApi(NOW);
     const counted: NewsletterApi = {
       ...api,
       storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 7 }),
     };
-    const save = vi.spyOn(counted, 'setAlwaysLoad');
     open('/sources/senders?group=approved', counted);
     expect(await screen.findByRole('tab', { name: 'Approved 2' })).toHaveAttribute(
       'aria-selected',
@@ -131,22 +130,12 @@ describe('Senders', () => {
     );
     expect(await within(list()).findByText('1 stored newsletter')).toBeInTheDocument();
     expect(within(list()).getByText('7 stored newsletters')).toBeInTheDocument();
-    // Spec 055: the switch sits closed inside each approved sender's settings panel.
+    // Spec 081: no image switch and no settings caret on an approved row.
     expect(within(list()).queryByRole('switch')).toBeNull();
     expect(within(list()).queryByText('Always load images')).toBeNull();
-    const caret = screen.getByRole('button', { name: `Settings for ${DEMO_SENDERS[0].name}` });
-    expect(caret).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(caret);
-    expect(caret).toHaveAttribute('aria-expanded', 'true');
-    expect(within(list()).getAllByRole('switch')).toHaveLength(1);
-    const toggle = within(list()).getByRole('switch', { name: 'Always load images' });
-    fireEvent.click(toggle);
-    expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
-    expect(toggle).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(caret);
-    expect(within(list()).queryByRole('switch')).toBeNull();
-    fireEvent.click(caret);
-    expect(within(list()).getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+    expect(
+      screen.queryByRole('button', { name: `Settings for ${DEMO_SENDERS[0].name}` }),
+    ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[1].name}` }));
     const dialog = screen.getByRole('alertdialog', { name: `Reject ${DEMO_SENDERS[1].name}?` });
     expect(dialog).toHaveTextContent('Its 7 stored newsletters will be deleted');
@@ -435,19 +424,6 @@ describe('Senders: search (spec 035 US2)', () => {
     expect(screen.getByText('No waiting sender matches “pbs”.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 1' })).toBeInTheDocument();
-  });
-
-  it('keeps the Always load images switch working on matching senders', async () => {
-    const api = demoNewsletterApi(NOW);
-    const save = vi.spyOn(api, 'setAlwaysLoad');
-    open(`/sources/senders?group=approved&q=${encodeURIComponent(DEMO_SENDERS[0].name)}`, api);
-    fireEvent.click(
-      await screen.findByRole('button', { name: `Settings for ${DEMO_SENDERS[0].name}` }),
-    );
-    const toggle = screen.getByRole('switch', { name: 'Always load images' });
-    fireEvent.click(toggle);
-    expect(save).toHaveBeenCalledWith(DEMO_SENDERS[0].id, true);
-    expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
 
   it('matches a sender without a name by its address, and an all-space search is no search', async () => {

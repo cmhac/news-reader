@@ -69,7 +69,6 @@ class Sender:
     status: str
     first_seen_at: str
     decided_at: datetime | None
-    always_load_remote_images: bool = False  # the reader's "Always load images" (spec 025)
 
 
 @dataclass(frozen=True)
@@ -100,7 +99,6 @@ def _sender(row: dict[str, Any]) -> Sender:
         row["status"],
         row["first_seen_at"],
         _when(row.get("decided_at")),
-        bool(row.get("always_load_remote_images", False)),
     )
 
 
@@ -478,7 +476,7 @@ class GmailStorage(PostgrestStorage):
     async def featured_backlog(
         self, owner_id: str, since: datetime, limit: int
     ) -> list[tuple[str, str]]:
-        """Unchecked letters of always-load senders, newest first (clarify Q4)."""
+        """Unchecked letters of approved senders, newest first (clarify Q4)."""
         rows = await self._send(
             "POST",
             "/rpc/featured_image_backlog",

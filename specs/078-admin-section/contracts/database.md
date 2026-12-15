@@ -1,6 +1,6 @@
 # Database functions (spec 078)
 
-All in `supabase/migrations/20261215120000_admin_section.sql`: `security definer`, `set search_path = ''`, `execute` revoked from `public` and `anon`, granted to `authenticated` unless noted. Every function starts with `require_admin()`; rows marked **owner** use `require_owner()`. Errors: `42501` not allowed, `22023` bad input, `P0002` gone, `23505` duplicate.
+All in `supabase/migrations/20261215130000_admin_section.sql`: `security definer`, `set search_path = ''`, `execute` revoked from `public` and `anon`, granted to `authenticated` unless noted. Every function starts with `require_admin()`; rows marked **owner** use `require_owner()`. Errors: `42501` not allowed, `22023` bad input, `P0002` gone, `23505` duplicate.
 
 | Function | Input | Output | Notes |
 | -------- | ----- | ------ | ----- |

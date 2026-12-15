@@ -38,7 +38,7 @@ Administrators get a fourth place in the app, **Admin**, with four tabs: Outlets
 | II Chris merges | Pass: no merge permission; PR 155 goes ready for Chris |
 | III CLAUDE.md only | Pass |
 | IV Phases | Pass: pre-production admin work Chris asked for (issue 151) |
-| V Contract | Pass: `admin.schema.json` gains `is_owner`, new `suspension.schema.json`, migration and database tests in this PR (contract-change and db-migration skills); version 5.0.0 → 5.1.0 (additive) |
+| V Contract | Pass: `admin.schema.json` gains `is_owner`, new `suspension.schema.json`, migration and database tests in this PR (contract-change and db-migration skills); version 6.0.0 → 6.1.0 (additive) |
 | VI Tests first | Pass: tasks put database and client tests before code; 100% changed-line coverage |
 | VII Visual QA, recordings | Pass: approved mockups in `design/`; visual QA in 3 modes and a recording planned |
 | VIII Content rules | Pass: Users shows account facts only, never content; deleting a user removes all their data through the existing cascades, Vault and storage cleanup triggers |
@@ -68,14 +68,14 @@ specs/078-admin-section/
 
 ```text
 supabase/
-├── migrations/20261215120000_admin_section.sql     # owner flag, suspensions, functions, pre-request
+├── migrations/20261215130000_admin_section.sql     # owner flag, suspensions, functions, pre-request
 └── tests/database/28_admin_section.test.sql
 
 packages/contracts/
 ├── schemas/admin.schema.json                        # + is_owner
 ├── schemas/suspension.schema.json                   # new
 ├── fixtures/…                                       # fixtures for both
-└── VERSION                                          # 5.1.0
+└── VERSION                                          # 6.1.0
 
 apps/client/src/
 ├── data/adminApi.ts (+ .test.ts)                    # rpc wrappers for every admin function

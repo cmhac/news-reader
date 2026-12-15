@@ -23,9 +23,9 @@ description: "Task list for spec 078, admin section"
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T003 Contract: add `is_owner` to `packages/contracts/schemas/admin.schema.json` (data-model.md `admins.is_owner`; x-version 1.1.0) and new `packages/contracts/schemas/suspension.schema.json` (data-model.md `suspensions.user_id`, `suspensions.suspended_at`, `suspensions.suspended_by`), valid and invalid fixtures in `packages/contracts/fixtures/`, `packages/contracts/VERSION` 5.1.0, `pnpm gate contracts --write` (contract-change skill)
+- [ ] T003 Contract: add `is_owner` to `packages/contracts/schemas/admin.schema.json` (data-model.md `admins.is_owner`; x-version 1.1.0) and new `packages/contracts/schemas/suspension.schema.json` (data-model.md `suspensions.user_id`, `suspensions.suspended_at`, `suspensions.suspended_by`), valid and invalid fixtures in `packages/contracts/fixtures/`, `packages/contracts/VERSION` 6.1.0, `pnpm gate contracts --write` (contract-change skill)
 - [ ] T004 Database tests first: `supabase/tests/database/28_admin_section.test.sql` with the access cases (anon, reader, admin, owner) for every function in contracts/database.md, owner marking by the migration, `admin_me()`; expected to fail
-- [ ] T005 Migration `supabase/migrations/20261215120000_admin_section.sql` part 1: data-model.md `admins.is_owner` + unique partial index + guard trigger + mark earliest admin, `require_owner()`, `admin_me()` (db-migration skill)
+- [ ] T005 Migration `supabase/migrations/20261215130000_admin_section.sql` part 1: data-model.md `admins.is_owner` + unique partial index + guard trigger + mark earliest admin, `require_owner()`, `admin_me()` (db-migration skill)
 - [ ] T006 [P] `apps/client/src/data/adminApi.ts` + `adminApi.test.ts`: the `AdminApi` interface from contracts/client.md, error messages, and the `me()` call; wire into `apps/client/src/data/backend.ts`
 - [ ] T007 [P] `apps/client/src/data/demoAdmin.ts` + `demoAdmin.test.ts`: sample outlets, accounts, runs, errors, users (owner, admin, readers, one suspended) and requests matching the mockups; wire into the demo services
 - [ ] T008 [P] `packages/ui`: `NavTabs` and `NavSidebar` accept optional extra places with an `admin` icon (tests in `NavTabs.test.tsx`, `NavSidebar.test.tsx`; snapshot page `/__ui/nav`)

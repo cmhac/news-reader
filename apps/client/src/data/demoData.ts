@@ -49,7 +49,7 @@ const demoLetterHtml = (origin: string) => `<!doctype html><html><head><title>Sa
 </body></html>`;
 
 /**
- * Featured pictures for Money Stuff letters (spec 044), whose sender is set to always load images:
+ * Featured pictures for Money Stuff letters (spec 044; every approved sender's letters can have them, spec 081):
  * one picture, then a collage of 2, then 3, then none. Abstract shapes served by the dev server.
  */
 const demoFeatured = (origin: string, letter: number): FeedEntry['featured_images'] => {

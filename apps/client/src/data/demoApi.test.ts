@@ -135,7 +135,7 @@ describe('demo senders', () => {
       DEMO_SENDERS.map((s) => s.id),
     );
     expect(await api.waitingCount()).toBe(12);
-    expect((await api.sender(DEMO_SENDERS[1].id))?.always_load_remote_images).toBe(true);
+    expect(await api.sender(DEMO_SENDERS[1].id)).not.toHaveProperty('always_load_remote_images');
     expect(await api.sender('nobody')).toBeNull();
   });
 
@@ -186,10 +186,6 @@ describe('demo senders', () => {
     expect((await api.storedCounts([DEMO_SENDERS[0].id]))[DEMO_SENDERS[0].id]).toBe(0);
     const page = await feed.page({ kind: 'all' });
     expect(page.entries.some((e) => e.sender_id === DEMO_SENDERS[0].id)).toBe(false);
-
-    await api.setAlwaysLoad(DEMO_SENDERS[1].id, false);
-    await api.setAlwaysLoad('nobody', true);
-    expect((await api.sender(DEMO_SENDERS[1].id))?.always_load_remote_images).toBe(false);
   });
 
   it('builds its own feed when none is given', async () => {
@@ -198,17 +194,12 @@ describe('demo senders', () => {
   });
 });
 
-describe('demo featured pictures (spec 044)', () => {
-  it('shows Money Stuff pictures only while its sender always loads images', async () => {
+describe('demo featured pictures (spec 044, spec 081)', () => {
+  it('shows Money Stuff pictures with no per-sender setting, and Platformer has none to show', async () => {
     const feed = demoFeedApi(new Date(2026, 11, 10, 15, 0));
-    const senders = demoNewsletterApi(new Date(2026, 11, 10, 15, 0), feed);
     const money = { kind: 'sender', id: DEMO_SENDERS[1].id } as const;
     const counts = async () =>
       (await feed.page(money)).entries.map((e) => e.featured_images?.length ?? 0);
-    expect(await counts()).toEqual([1, 2, 3, 0]);
-    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, false);
-    expect(await counts()).toEqual([0, 0, 0, 0]);
-    await senders.setAlwaysLoad(DEMO_SENDERS[1].id, true);
     expect(await counts()).toEqual([1, 2, 3, 0]);
     const platformer = await feed.page({ kind: 'sender', id: DEMO_SENDERS[0].id });
     expect(platformer.entries.every((e) => e.featured_images === null)).toBe(true);

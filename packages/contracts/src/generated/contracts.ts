@@ -474,7 +474,6 @@ detected_as: SenderDetectedAs
 status?: SenderStatus
 first_seen_at?: string
 decided_at?: (string | null)
-always_load_remote_images?: boolean
 /**
  * Message-ID header of the newest newsletter-looking message seen from this sender, without angle brackets (spec 035).
  */

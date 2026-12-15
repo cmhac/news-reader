@@ -20,7 +20,7 @@ Contract: `admin.schema.json` gains `is_owner` (boolean, readOnly), x-version 1.
 | suspended_at | timestamptz not null default now() | shown as "Suspended since" |
 | suspended_by | uuid → auth.users on delete set null | the admin who suspended |
 
-RLS on, no grants to `anon` or `authenticated`; read and written only through admin functions and `is_suspended()`. Contract: new `suspension.schema.json` (x-version 1.0.0, `x-db.table: suspensions`) with valid and invalid fixtures. Package version 5.0.0 → 5.1.0.
+RLS on, no grants to `anon` or `authenticated`; read and written only through admin functions and `is_suspended()`. Contract: new `suspension.schema.json` (x-version 1.0.0, `x-db.table: suspensions`) with valid and invalid fixtures. Package version 6.0.0 → 6.1.0.
 
 ## State transitions
 
