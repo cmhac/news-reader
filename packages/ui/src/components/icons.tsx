@@ -136,3 +136,9 @@ export const ExternalIcon = () => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
   </Svg>
 );
+/** Add new sources (spec 084). */
+export const PlusIcon = () => (
+  <Svg name="plus">
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);

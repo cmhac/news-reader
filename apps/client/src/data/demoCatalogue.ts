@@ -22,6 +22,7 @@ export function demoCatalogueApi(now: Date, hidden: Set<string>, admin = true): 
   return {
     isAdmin: async () => admin,
     outlets: async () => outlets.map((o) => ({ ...o })),
+    chosen: async () => new Set(outlets.filter((o) => !hidden.has(o.id)).map((o) => o.id)),
     async setChosen(sourceId, chosen) {
       if (chosen) hidden.delete(sourceId);
       else hidden.add(sourceId);

@@ -24,6 +24,14 @@ describe('demo feed', () => {
     expect(second.hasMore).toBe(false);
   });
 
+  it('takes a smaller page when asked (spec 084)', async () => {
+    const page = await demoFeedApi(NOW).page({ kind: 'source', id: 'demo-outlet-1' }, undefined, {
+      limit: 2,
+    });
+    expect(page.entries).toHaveLength(2);
+    expect(page.hasMore).toBe(true);
+  });
+
   it('filters by outlet and sender and counts unread per source', async () => {
     const api = demoFeedApi(NOW);
     const outlet = await api.page({ kind: 'source', id: 'demo-outlet-1' });

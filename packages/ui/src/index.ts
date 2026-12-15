@@ -42,11 +42,13 @@ export {
   CloseIcon,
   ExternalIcon,
   EyeOffIcon,
+  FeedIcon,
   ImageOffIcon,
   LinkOffIcon,
   MailIcon,
   MailOpenIcon,
   MailUnreadIcon,
+  PlusIcon,
   Share as ShareIcon,
   StopFollowingIcon,
 } from './components/icons';

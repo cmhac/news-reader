@@ -171,6 +171,16 @@ describe('supabaseFeedApi', () => {
     expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
   });
 
+  it('takes a smaller page when asked (spec 084)', async () => {
+    const { client, calls } = fakeClient([{ data: [entry('a'), entry('b'), entry('c')] }]);
+    const page = await supabaseFeedApi(client).page({ kind: 'source', id: 's1' }, undefined, {
+      limit: 2,
+    });
+    expect(calls).toContainEqual(['limit', 3]);
+    expect(calls).toContainEqual(['match', { source_id: 's1', item_hidden: false }]);
+    expect(page).toEqual({ entries: [entry('a'), entry('b')], hasMore: true });
+  });
+
   it('leaves hidden outlets out of the whole feed but not out of one outlet', async () => {
     const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
     const api = supabaseFeedApi(client);

@@ -274,3 +274,355 @@
   color: var(--nr-color-meta);
   font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
 }
+
+/* Spec 084: the followed outlets' heading with the count at the right. */
+.nr-outlets-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--nr-space-3);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-ink);
+}
+
+.nr-outlets-head .nr-label {
+  margin-bottom: var(--nr-space-2);
+}
+
+.nr-outlets-head .nr-outlets-count {
+  flex-shrink: 0;
+}
+
+.nr-outlet__chevron {
+  flex-shrink: 0;
+  padding-inline: var(--nr-space-2);
+  color: var(--nr-color-ink2);
+}
+
+/* Spec 084: swipe a followed outlet left to reveal Stop following (touch screens). */
+.nr-outlet--swipe {
+  position: relative;
+  overflow: clip;
+}
+
+.nr-outlet__layer {
+  position: relative;
+  z-index: 1;
+  background: var(--nr-color-ground);
+  transition: transform var(--nr-motion);
+}
+
+.nr-outlet__stop {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 0;
+  width: 132px;
+  padding: 0 var(--nr-space-2);
+  border: 0;
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font: 600 var(--nr-text-small) / 1.2 var(--nr-font-sans);
+  cursor: pointer;
+}
+
+.nr-outlet__stop:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ground);
+  outline-offset: calc(var(--nr-focus-width) * -2);
+}
+
+/* Spec 084: Add new sources, after the list (outlined) or alone in the empty state (filled). */
+.nr-add-sources {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nr-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--nr-target) + var(--nr-space-1));
+  margin-top: var(--nr-space-4);
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1.2 var(--nr-font-sans);
+  cursor: pointer;
+}
+
+.nr-add-sources--primary {
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+}
+
+.nr-add-sources .nr-icon {
+  width: var(--nr-icon);
+  height: var(--nr-icon);
+}
+
+.nr-add-sources:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-outlets-empty {
+  padding-top: var(--nr-space-3);
+}
+
+/* Spec 084: Discover outlets. */
+.nr-discover__title {
+  display: flex;
+  align-items: center;
+}
+
+.nr-discover__title .nr-page__title {
+  margin: 0;
+}
+
+.nr-discover__search {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
+  box-sizing: border-box;
+  min-height: var(--nr-target);
+  margin: var(--nr-space-3) 0 0;
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink2);
+  background: var(--nr-color-ground);
+}
+
+.nr-discover__search:focus-within {
+  border-color: var(--nr-color-ink);
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-discover__search-icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+  color: var(--nr-color-meta);
+}
+
+.nr-discover__search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+  appearance: none;
+}
+
+.nr-discover__search-input::placeholder {
+  color: var(--nr-color-meta);
+  opacity: 1;
+}
+
+.nr-discover__search-input:focus {
+  outline: none;
+}
+
+.nr-discover__count {
+  padding-bottom: var(--nr-space-2);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-ink);
+}
+
+.nr-discover__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nr-space-3);
+  margin: var(--nr-space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two columns once the content is wide enough (research R4). */
+.nr-discover {
+  container-type: inline-size;
+}
+
+@container (min-width: 900px) {
+  .nr-discover__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nr-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+}
+
+.nr-card__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nr-card__name {
+  font: 600 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-card__domain {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-card__stories {
+  margin: var(--nr-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-card__stories li + li {
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-card__story {
+  display: flex;
+  align-items: baseline;
+  gap: var(--nr-space-3);
+  width: 100%;
+  min-height: var(--nr-target);
+  padding: var(--nr-space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-card__story:focus-visible,
+.nr-card__more:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-card__time {
+  flex-shrink: 0;
+  min-width: 3.5em;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-card__headline {
+  min-width: 0;
+  font: 400 var(--nr-text-small) / 1.35 var(--nr-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.nr-card__note {
+  margin: var(--nr-space-3) 0 var(--nr-space-1);
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-card__more {
+  align-self: flex-start;
+  min-height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Follow (filled ink) and Following (outlined, pressed). */
+.nr-follow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nr-space-2);
+  min-height: var(--nr-target);
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font: 600 var(--nr-text-label) / 1.2 var(--nr-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nr-follow--on {
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+}
+
+.nr-follow--wide {
+  width: 100%;
+  min-height: calc(var(--nr-target) + var(--nr-space-1));
+  font-size: var(--nr-text-small);
+  white-space: normal;
+}
+
+.nr-follow:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.nr-follow:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+/* Spec 084: an outlet's preview before following. */
+.nr-preview {
+  padding-bottom: calc(var(--nr-target) * 2 + var(--nr-space-4));
+}
+
+.nr-preview__top {
+  display: flex;
+}
+
+.nr-preview__head {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  padding-bottom: var(--nr-space-3);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-ink);
+}
+
+.nr-preview__name {
+  margin: 0;
+  font: 600 var(--nr-text-title) / 1.2 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-preview__note {
+  margin: var(--nr-space-2) 0;
+  color: var(--nr-color-ink2);
+  font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-preview__stories {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-preview__bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--nr-space-3) var(--nr-space-4);
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+  background: var(--nr-color-ground);
+}

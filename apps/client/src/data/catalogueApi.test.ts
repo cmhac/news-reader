@@ -231,6 +231,13 @@ describe('supabaseCatalogueApi', () => {
     expect(calls).toContainEqual(['eq', 'source_id', 's1']);
   });
 
+  it('reads the ids of the outlets the reader follows (spec 084)', async () => {
+    const { client, calls } = fakeClient([{ data: [{ source_id: 's1' }, { source_id: 's2' }] }]);
+    expect(await supabaseCatalogueApi(client).chosen()).toEqual(new Set(['s1', 's2']));
+    expect(calls).toContainEqual(['from', 'reader_sources']);
+    expect(calls).toContainEqual(['select', 'source_id']);
+  });
+
   it('refuses to choose without a session', async () => {
     const { client } = fakeClient([], null);
     await expect(supabaseCatalogueApi(client).setChosen('s1', true)).rejects.toThrow('signed out');

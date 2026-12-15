@@ -65,3 +65,16 @@ describe('spec 057 icons', () => {
     }
   });
 });
+
+describe('spec 084 icons', () => {
+  it('draw a decorative plus and the feed lines', async () => {
+    const { FeedIcon, PlusIcon } = await import('./icons');
+    const plus = render(<PlusIcon />).container.querySelector('svg')!;
+    expect(plus).toHaveAttribute('data-icon', 'plus');
+    expect(plus).toHaveAttribute('aria-hidden', 'true');
+    expect(render(<FeedIcon />).container.querySelector('svg')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+});

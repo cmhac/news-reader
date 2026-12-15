@@ -34,59 +34,21 @@ const outlet = async (name: string) =>
   ) as HTMLElement;
 
 describe('Sources for readers', () => {
-  it('shows each outlet with an "in my feed" checkbox and no account controls', async () => {
+  it('shows followed outlets with no account controls and no requests section', async () => {
     setup({ admin: false });
-    expect(
-      await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }),
-    ).toBeChecked();
-    expect(screen.getByText('5 of 5 in your feed')).toBeInTheDocument();
+    expect(await outlet('Miami Herald')).toBeInTheDocument();
+    expect(screen.getByText('5 outlets')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Accounts for/ })).toBeNull();
     expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Request an outlet/ })).toBeInTheDocument();
     expect(screen.queryByText('Needs a look')).toBeNull();
   });
 
   it('has no way to add an outlet or account, for anyone', async () => {
     setup({ path: '/sources/add' });
-    await screen.findByRole('heading', { name: 'Outlets' });
+    await screen.findByRole('heading', { name: 'News outlets' });
     expect(screen.queryByRole('region', { name: 'Add account' })).toBeNull();
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
-  });
-
-  it('takes an outlet out of the feed and puts it back (spec 062)', async () => {
-    setup({ admin: false });
-    const toggle = await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' });
-    fireEvent.click(toggle);
-    expect(await screen.findByText('Miami Herald is out of your feed.')).toBeInTheDocument();
-    await waitFor(() => expect(toggle).not.toBeChecked());
-    expect(within(await outlet('Miami Herald')).getByText('Not in your feed')).toBeVisible();
-    expect(screen.getByText('4 of 5 in your feed')).toBeInTheDocument();
-    fireEvent.click(toggle);
-    expect(await screen.findByText('Miami Herald is in your feed.')).toBeInTheDocument();
-  });
-
-  it('keeps the server state when choosing fails', async () => {
-    setup({
-      admin: false,
-      catalogue: {
-        setChosen: () => Promise.reject(new CatalogueError('The change was not saved. Try again.')),
-      },
-    });
-    const toggle = await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' });
-    fireEvent.click(toggle);
-    expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
-    expect(toggle).toBeChecked();
-  });
-});
-
-describe('A choice that fails without a reason', () => {
-  it('says the change was not saved', async () => {
-    setup({ admin: false, catalogue: { setChosen: () => Promise.reject(new Error('')) } });
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The change was not saved. Try again.',
-    );
   });
 });
 
@@ -118,9 +80,10 @@ describe('Sources for the administrator', () => {
     expect(called).toBe(false);
   });
 
-  it('still lets the administrator choose an outlet and open its feed', async () => {
+  it('still lets the administrator stop following an outlet and open its feed', async () => {
     setup();
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Miami Herald' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     expect(await screen.findByText('Miami Herald is out of your feed.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Los Angeles Times/ }));
     expect(where()).toBe('/feed?source=demo-outlet-2');
@@ -147,10 +110,16 @@ describe('Requesting an outlet', () => {
       catalogue: { ...demoCatalogueApi(NOW, new Set(), false), ...catalogue },
     });
 
-  it('opens from the end of the outlet list and sends a request', async () => {
-    setup({ admin: false });
+  it('opens from the end of Discover and sends a request', async () => {
+    const hidden = new Set(['demo-outlet-4']);
+    renderAt({
+      path: '/sources/discover',
+      routes,
+      feed: demoFeedApi(NOW, hidden),
+      catalogue: demoCatalogueApi(NOW, hidden, false),
+    });
     fireEvent.click(await screen.findByRole('button', { name: /^Request an outlet/ }));
-    expect(where()).toBe('/sources/request');
+    expect(where()).toBe('/sources/request?from=discover');
     await screen.findByRole('region', { name: 'Request an outlet' });
     expect(screen.getByRole('textbox', { name: 'Outlet name' })).toHaveFocus();
     const mine = await screen.findByRole('region', { name: 'Your requests' });
@@ -165,8 +134,15 @@ describe('Requesting an outlet', () => {
     const row = (await within(mine).findByText('Houston Chronicle')).closest('li') as HTMLElement;
     expect(row).toHaveTextContent('houstonchronicle.com · sent today');
     expect(row).toHaveTextContent('Waiting');
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Sources' }));
-    expect(where()).toBe('/sources');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Discover' }));
+    expect(where()).toBe('/sources/discover');
+  });
+
+  it('starts with the name searched on Discover', async () => {
+    setup({ admin: false, path: '/sources/request?from=discover&name=Houston' });
+    expect(await screen.findByRole('textbox', { name: 'Outlet name' })).toHaveValue('Houston');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(where()).toBe('/sources/discover');
   });
 
   it('checks the form before sending', async () => {
@@ -221,9 +197,6 @@ describe('Requesting an outlet', () => {
     expect(where()).toBe('/sources/request');
     fireEvent.keyDown(screen.getByRole('region', { name: 'Request an outlet' }), { key: 'Escape' });
     expect(where()).toBe('/sources');
-    fireEvent.click(await screen.findByRole('button', { name: /^Request an outlet/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
-    expect(where()).toBe('/sources');
   });
 });
 
@@ -239,7 +212,7 @@ describe('Answering requests (administrator)', () => {
       'Add the outlet with the command-line tool, then mark it Added.',
     );
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings.indexOf('Requests · 2 waiting')).toBeLessThan(headings.indexOf('Outlets'));
+    expect(headings.indexOf('Requests · 2 waiting')).toBeLessThan(headings.indexOf('News outlets'));
   });
 
   it('marks a website Added or Not added for everyone who asked', async () => {
@@ -280,7 +253,7 @@ describe('Answering requests (administrator)', () => {
 
   it('shows the outlets when the request list does not load', async () => {
     setup({ catalogue: { adminRequests: () => Promise.reject(new Error('x')) } });
-    expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'News outlets' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull();
   });
 });

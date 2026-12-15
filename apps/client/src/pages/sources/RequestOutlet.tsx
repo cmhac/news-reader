@@ -14,6 +14,10 @@ export interface RequestOutletProps {
   /** Opens a listed outlet's own feed when the reader asks for one that is already there. */
   onOpenOutlet: (outlet: Outlet) => void;
   onBack: () => void;
+  /** The name typed on Discover's search, if it found nothing (spec 084). */
+  initialName?: string;
+  /** The back button's name once a request is sent, such as "Back to Discover". */
+  backLabel?: string;
   now?: () => Date;
 }
 
@@ -29,9 +33,11 @@ export function RequestOutlet({
   catalogue,
   onOpenOutlet,
   onBack,
+  initialName = '',
+  backLabel = 'Back to Sources',
   now = () => new Date(),
 }: RequestOutletProps) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [website, setWebsite] = useState('');
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
@@ -157,7 +163,7 @@ export function RequestOutlet({
           <Button variant="primary" type="submit" disabled={sending}>
             {sending ? 'Sending…' : 'Send request'}
           </Button>
-          <Button onClick={onBack}>{sent ? 'Back to Sources' : 'Cancel'}</Button>
+          <Button onClick={onBack}>{sent ? backLabel : 'Cancel'}</Button>
         </div>
       </form>
       {mine && mine.length > 0 ? (

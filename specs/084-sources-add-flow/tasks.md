@@ -9,51 +9,51 @@
 
 ## Phase 2: Foundational (client interfaces both backends need)
 
-- [ ] T002 [P] Write tests, then add `ViewOptions.limit` to `FeedApi.page` (default `PAGE_SIZE`; `hasMore` still correct) in apps/client/src/data/feedApi.ts and apps/client/src/data/feedApi.test.ts (research R1)
-- [ ] T003 [P] Write tests, then honour `limit` in the demo backend in apps/client/src/data/demoApi.ts and apps/client/src/data/demoApi.test.ts
-- [ ] T004 [P] Write tests, then add `CatalogueApi.chosen()` reading the reader's `reader_sources` ids (data-model.md: Followed outlet) in apps/client/src/data/catalogueApi.ts and apps/client/src/data/catalogueApi.test.ts (research R2)
-- [ ] T005 [P] Write tests, then implement `chosen()` from the shared hidden set in apps/client/src/data/demoCatalogue.ts and apps/client/src/data/demoCatalogue.test.ts
+- [x] T002 [P] Write tests, then add `ViewOptions.limit` to `FeedApi.page` (default `PAGE_SIZE`; `hasMore` still correct) in apps/client/src/data/feedApi.ts and apps/client/src/data/feedApi.test.ts (research R1)
+- [x] T003 [P] Write tests, then honour `limit` in the demo backend in apps/client/src/data/demoApi.ts and apps/client/src/data/demoApi.test.ts
+- [x] T004 [P] Write tests, then add `CatalogueApi.chosen()` reading the reader's `reader_sources` ids (data-model.md: Followed outlet) in apps/client/src/data/catalogueApi.ts and apps/client/src/data/catalogueApi.test.ts (research R2)
+- [x] T005 [P] Write tests, then implement `chosen()` from the shared hidden set in apps/client/src/data/demoCatalogue.ts and apps/client/src/data/demoCatalogue.test.ts
 - [ ] T006 Support `GET /rest/v1/reader_sources` (the reader's chosen ids from `state.hidden`) and `limit` on source-filtered `feed_items` in the Playwright stub apps/client/tests/support-supabase.ts
-- [ ] T007 [P] Write tests, then add `discoverSearch.ts` (trim, lower-case, accent-blind match on name or domain) in apps/client/src/pages/sources/discoverSearch.ts and its test (research R5)
+- [x] T007 [P] Write tests, then add `discoverSearch.ts` (trim, lower-case, accent-blind match on name or domain) in apps/client/src/pages/sources/discoverSearch.ts and its test (research R5)
 
 ## Phase 3: User Story 1 - Sources lists only the outlets I follow (P1) 🎯 MVP
 
 **Goal**: Sources shows Newsletters, then only followed outlets (alphabetical), then "Add new sources"; empty state when none.
 **Independent test**: follow 3 of 5 demo outlets; Sources lists exactly those 3 and the button (contracts/ui.md, Sources).
 
-- [ ] T008 [US1] Rewrite apps/client/src/pages/Sources.test.tsx for the followed-only list: ordering by name, "N outlets" line, row opens `/feed?source=`, "Add new sources" navigates to `/sources/discover`, empty state, inactive followed outlet shows "No new stories", no "Request an outlet" link, newsletters unchanged
-- [ ] T009 [US1] Implement the followed list in apps/client/src/pages/Sources.tsx using `catalogue.chosen()`; remove spec 079's on/off ordering, the "of M in your feed" line and the intro about turning outlets off (new intro: "Open an outlet to see only its stories.")
-- [ ] T010 [P] [US1] Create the row component (logo, name, meta, open) in apps/client/src/pages/sources/FollowedRow.tsx with styles in apps/client/src/pages/sources/sources.css (tokens only)
-- [ ] T011 [US1] Update apps/client/src/pages/sources/Sources.admin.test.tsx so the admin requests section still renders above the lists
+- [x] T008 [US1] Rewrite apps/client/src/pages/Sources.test.tsx for the followed-only list: ordering by name, "N outlets" line, row opens `/feed?source=`, "Add new sources" navigates to `/sources/discover`, empty state, inactive followed outlet shows "No new stories", no "Request an outlet" link, newsletters unchanged
+- [x] T009 [US1] Implement the followed list in apps/client/src/pages/Sources.tsx using `catalogue.chosen()`; remove spec 079's on/off ordering, the "of M in your feed" line and the intro about turning outlets off (new intro: "Open an outlet to see only its stories.")
+- [x] T010 [P] [US1] Create the row component (logo, name, meta, open) in apps/client/src/pages/sources/FollowedRow.tsx with styles in apps/client/src/pages/sources/sources.css (tokens only)
+- [x] T011 [US1] Update apps/client/src/pages/sources/Sources.admin.test.tsx so the admin requests section still renders above the lists
 
 ## Phase 4: User Story 2 - Add outlets through Discover (P1)
 
 **Goal**: `/sources/discover` with search, outlet cards (two headlines, Follow/Following, See recent stories) and `/sources/discover/:id` preview with a Follow bar.
 **Independent test**: open Discover, search "tamp", follow Tampa Bay Times, go back: it is on Sources (contracts/ui.md, Discover and Preview).
 
-- [ ] T012 [P] [US2] Write tests for the card in apps/client/src/pages/sources/OutletCard.test.tsx: logo, name, domain, up to two headlines that open at the publisher, "No recent stories yet", Follow/Following labels and `aria-pressed`, busy state
-- [ ] T013 [P] [US2] Write tests for Discover in apps/client/src/pages/sources/Discover.test.tsx: only active unfollowed outlets A to Z, count label, search narrowing and "N match", no-match result with Request an outlet carrying the query, all-followed message, follow saves at once and shows status, failure rolls back with an alert, story load failure per card
-- [ ] T014 [P] [US2] Write tests for the preview in apps/client/src/pages/sources/OutletPreview.test.tsx: header, stories newest first opening at the publisher, Follow bar toggles, unknown id shows the error state, Back to Discover
-- [ ] T015 [US2] Implement apps/client/src/pages/sources/OutletCard.tsx (story times via `timeLabel` from apps/client/src/feed/model.ts; links through apps/client/src/native/openLink.ts)
-- [ ] T016 [US2] Implement apps/client/src/pages/sources/Discover.tsx (stories with `feed.page(..., { limit: 2 })` in parallel; two-column grid from 900 px content width)
-- [ ] T017 [US2] Implement apps/client/src/pages/sources/OutletPreview.tsx (stories with `FeedItem` from `@news-reader/ui`, no menu; sticky Follow bar)
-- [ ] T018 [US2] Route `/sources/discover` and `/sources/discover/:id` inside apps/client/src/pages/Sources.tsx and add their tests to apps/client/src/pages/Sources.test.tsx
+- [x] T012 [P] [US2] Write tests for the card in apps/client/src/pages/sources/OutletCard.test.tsx: logo, name, domain, up to two headlines that open at the publisher, "No recent stories yet", Follow/Following labels and `aria-pressed`, busy state
+- [x] T013 [P] [US2] Write tests for Discover in apps/client/src/pages/sources/Discover.test.tsx: only active unfollowed outlets A to Z, count label, search narrowing and "N match", no-match result with Request an outlet carrying the query, all-followed message, follow saves at once and shows status, failure rolls back with an alert, story load failure per card
+- [x] T014 [P] [US2] Write tests for the preview in apps/client/src/pages/sources/OutletPreview.test.tsx: header, stories newest first opening at the publisher, Follow bar toggles, unknown id shows the error state, Back to Discover
+- [x] T015 [US2] Implement apps/client/src/pages/sources/OutletCard.tsx (story times via `timeLabel` from apps/client/src/feed/model.ts; links through apps/client/src/native/openLink.ts)
+- [x] T016 [US2] Implement apps/client/src/pages/sources/Discover.tsx (stories with `feed.page(..., { limit: 2 })` in parallel; two-column grid from 900 px content width)
+- [x] T017 [US2] Implement apps/client/src/pages/sources/OutletPreview.tsx (stories with `FeedItem` from `@news-reader/ui`, no menu; sticky Follow bar)
+- [x] T018 [US2] Route `/sources/discover` and `/sources/discover/:id` inside apps/client/src/pages/Sources.tsx and add their tests to apps/client/src/pages/Sources.test.tsx
 
 ## Phase 5: User Story 3 - Stop following from Sources (P2)
 
 **Goal**: swipe-to-reveal "Stop following" on touch, ⋯ menu on pointer, Undo bar.
 **Independent test**: stop following an outlet, see it leave with Undo, find it again on Discover (contracts/ui.md, Sources).
 
-- [ ] T019 [P] [US3] Write tests in apps/client/src/pages/sources/FollowedRow.test.tsx: touch swipe past the threshold reveals the button (a vertical drag does not), tapping it stops following, swiping back closes; the reveal button is reachable by keyboard and named "Stop following <name>"; pointer ⋯ opens the menu (Open its stories, Stop following), Escape and outside click close it
-- [ ] T020 [US3] Implement swipe-to-reveal and the ⋯ menu in apps/client/src/pages/sources/FollowedRow.tsx (research R3; `(pointer: coarse)` as the feed does)
-- [ ] T021 [US3] Wire stop following, the Undo bar (6 s, apps/client/src/pages/UndoBar.tsx) and save failures into apps/client/src/pages/Sources.tsx with tests in apps/client/src/pages/Sources.test.tsx
+- [x] T019 [P] [US3] Write tests in apps/client/src/pages/sources/FollowedRow.test.tsx: touch swipe past the threshold reveals the button (a vertical drag does not), tapping it stops following, swiping back closes; the reveal button is reachable by keyboard and named "Stop following <name>"; pointer ⋯ opens the menu (Open its stories, Stop following), Escape and outside click close it
+- [x] T020 [US3] Implement swipe-to-reveal and the ⋯ menu in apps/client/src/pages/sources/FollowedRow.tsx (research R3; `(pointer: coarse)` as the feed does)
+- [x] T021 [US3] Wire stop following, the Undo bar (6 s, apps/client/src/pages/UndoBar.tsx) and save failures into apps/client/src/pages/Sources.tsx with tests in apps/client/src/pages/Sources.test.tsx
 
 ## Phase 6: User Story 4 - Request a missing outlet from Discover (P3)
 
 **Goal**: "Request an outlet" lives at the end of Discover and in its no-match result.
 **Independent test**: Discover → Request an outlet → the form opens with the search text as the name; Back returns to Discover.
 
-- [ ] T022 [US4] Let apps/client/src/pages/sources/RequestOutlet.tsx take an initial name (from `?name=`) and return to the screen it came from, with tests in apps/client/src/pages/Sources.test.tsx
+- [x] T022 [US4] Let apps/client/src/pages/sources/RequestOutlet.tsx take an initial name (from `?name=`) and return to the screen it came from, with tests in apps/client/src/pages/Sources.test.tsx
 
 ## Phase 7: Polish & cross-cutting
 
