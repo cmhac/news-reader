@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Approved (Chris, Dec 14, 2026, 9:05 PM ET, decision card)
 
 **UI impact**: minor
 
@@ -28,6 +28,12 @@ Facts this spec builds on:
 5. Spec 044 shows a featured picture on the feed card only for senders set to always load images; the Gmail worker measures remote pictures (downloading them from the sender's servers) only for those senders.
 6. The Privacy page says "Remote images in newsletters stay hidden until you allow them." That sentence stops being true.
 7. A newsletter shared through a public link (spec 057) is opened by a visitor who has approved nothing; its images stay hidden there with a "Load images" choice for the visitor.
+
+## Clarifications
+
+### Session 2026-12-15
+
+- Q: Approve loading images for every approved newsletter sender, with no off switch, including featured pictures on feed cards? → A: Yes, as written (Chris). The setting is deleted, feed cards show featured pictures for every approved sender, shared links keep hiding images.
 
 ## User Scenarios & Testing *(mandatory)*
 

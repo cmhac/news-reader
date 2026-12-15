@@ -20,7 +20,7 @@ It replaces choices added in the newsletter screens (025), the reading room (039
 
 ## Status
 
-Draft, waiting for approval.
+Approved by Chris (Dec 14, 2026); planning next.
 
 ## Links
 
