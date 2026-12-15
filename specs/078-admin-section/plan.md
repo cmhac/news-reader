@@ -16,7 +16,7 @@ Administrators get a fourth place in the app, **Admin**, with four tabs: Outlets
 
 **Storage**: Supabase Postgres. New table `public.suspensions`; new column `admins.is_owner`; new admin functions; a pre-request function registered on the `authenticator` role.
 
-**Testing**: Vitest + Testing Library (client unit/component, 100% changed lines), pgTAP database tests (`supabase/tests/database/28_admin_section.test.sql`), Playwright UI suites with axe and Snug (`apps/client/tests/ui/admin.spec.ts`), visual QA in light, dark and e-ink.
+**Testing**: Vitest + Testing Library (client unit/component, 100% changed lines), pgTAP database tests (`supabase/tests/database/29_admin_section.test.sql`), Playwright UI suites with axe and Snug (`apps/client/tests/ui/admin.spec.ts`), visual QA in light, dark and e-ink.
 
 **Target Platform**: The one client build: web, the installable web app, and the Capacitor/Electron shells.
 
@@ -69,7 +69,7 @@ specs/078-admin-section/
 ```text
 supabase/
 ├── migrations/20261215130000_admin_section.sql     # owner flag, suspensions, functions, pre-request
-└── tests/database/28_admin_section.test.sql
+└── tests/database/29_admin_section.test.sql
 
 packages/contracts/
 ├── schemas/admin.schema.json                        # + is_owner

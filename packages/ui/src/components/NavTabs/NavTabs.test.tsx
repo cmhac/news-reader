@@ -49,6 +49,8 @@ describe('NavTabs', () => {
     const names = screen.getAllByRole('button').map((b) => b.textContent);
     expect(names[names.length - 1]).toMatch(/Admin/);
     expect(names[names.length - 1]).toContain('2');
+    // Tabs share the width in whole pixels by count (spec 078).
+    expect(screen.getByRole('navigation').style.getPropertyValue('--nr-tab-count')).toBe('4');
     const admin = screen.getByRole('button', { name: /Admin/ });
     expect(admin).toHaveAttribute('aria-current', 'page');
     fireEvent.click(admin);

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { AdminIcon, FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
 import '../shared.css';
 import { CountBadge, badgeText } from '../CountBadge/CountBadge';
@@ -30,9 +31,14 @@ export function NavTabs({
   badgeLabel = defaultBadgeLabel,
   admin = false,
 }: NavTabsProps) {
+  const places = placesFor(admin);
   return (
-    <nav aria-label={label} className="nr-tabs">
-      {placesFor(admin).map(({ id, label }) => {
+    <nav
+      aria-label={label}
+      className="nr-tabs"
+      style={{ '--nr-tab-count': places.length } as CSSProperties}
+    >
+      {places.map(({ id, label }) => {
         const Icon = ICONS[id];
         const count = badges[id] ?? 0;
         const named = badgeText(count) === null ? null : badgeLabel(id, count);

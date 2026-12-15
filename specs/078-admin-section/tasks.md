@@ -24,7 +24,7 @@ description: "Task list for spec 078, admin section"
 ## Phase 2: Foundational (blocks every story)
 
 - [ ] T003 Contract: add `is_owner` to `packages/contracts/schemas/admin.schema.json` (data-model.md `admins.is_owner`; x-version 1.1.0) and new `packages/contracts/schemas/suspension.schema.json` (data-model.md `suspensions.user_id`, `suspensions.suspended_at`, `suspensions.suspended_by`), valid and invalid fixtures in `packages/contracts/fixtures/`, `packages/contracts/VERSION` 6.1.0, `pnpm gate contracts --write` (contract-change skill)
-- [ ] T004 Database tests first: `supabase/tests/database/28_admin_section.test.sql` with the access cases (anon, reader, admin, owner) for every function in contracts/database.md, owner marking by the migration, `admin_me()`; expected to fail
+- [ ] T004 Database tests first: `supabase/tests/database/29_admin_section.test.sql` with the access cases (anon, reader, admin, owner) for every function in contracts/database.md, owner marking by the migration, `admin_me()`; expected to fail
 - [ ] T005 Migration `supabase/migrations/20261215130000_admin_section.sql` part 1: data-model.md `admins.is_owner` + unique partial index + guard trigger + mark earliest admin, `require_owner()`, `admin_me()` (db-migration skill)
 - [ ] T006 [P] `apps/client/src/data/adminApi.ts` + `adminApi.test.ts`: the `AdminApi` interface from contracts/client.md, error messages, and the `me()` call; wire into `apps/client/src/data/backend.ts`
 - [ ] T007 [P] `apps/client/src/data/demoAdmin.ts` + `demoAdmin.test.ts`: sample outlets, accounts, runs, errors, users (owner, admin, readers, one suspended) and requests matching the mockups; wire into the demo services
@@ -37,7 +37,7 @@ description: "Task list for spec 078, admin section"
 
 **Independent test**: as an admin, pause and resume an account, add a test outlet from a real handle, edit it, remove it.
 
-- [ ] T010 [US1] Database tests in `28_admin_section.test.sql`: `admin_sources`, `admin_save_source` (insert, update, slug fixed, bad input), `admin_set_source_active`, `admin_remove_source` (name check, cascade to accounts, items, posts, follows), `admin_add_account` (proof, unverified allowed, duplicate DID names the outlet)
+- [ ] T010 [US1] Database tests in `29_admin_section.test.sql`: `admin_sources`, `admin_save_source` (insert, update, slug fixed, bad input), `admin_set_source_active`, `admin_remove_source` (name check, cascade to accounts, items, posts, follows), `admin_add_account` (proof, unverified allowed, duplicate DID names the outlet)
 - [ ] T011 [US1] Migration part 2: the outlet functions above with grants (research R6)
 - [ ] T012 [P] [US1] `bluesky.ts`: `recentActivity(did)` counting link-card posts and returning the newest three headlines, plus `prefill(identity, activity)` for name, domain and homepage (tests first in `bluesky.test.ts`)
 - [ ] T013 [US1] `adminApi.ts`/`demoAdmin.ts`: outlet and account methods (tests first)
