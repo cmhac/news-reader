@@ -76,7 +76,7 @@
 - [X] T030 Run `pnpm lint`, `pnpm typecheck`, client unit tests with coverage, and the Playwright UI suites; fix failures
 - [X] T031 Run the visual-qa skill (Snug, axe, screenshots in light, dark and e-ink of the feed, newsletter and settings), fix findings with regression tests, and write specs/087-eink-paged-feed/visual-qa/report.json
 - [X] T032 Compare the built screens with the mockups. Update the Design artifact and specs/087-eink-paged-feed/design/ PNGs where they differ
-- [ ] T033 Run /speckit-converge and implement its tasks. Tick tasks, update README status and the memory note, `pnpm record:ui`, publish the recording, comment on PR 164, `pnpm record:link`
+- [X] T033 Run /speckit-converge and implement its tasks. Tick tasks, update README status and the memory note, `pnpm record:ui`, publish the recording, comment on PR 164, `pnpm record:link`
 
 ## Dependencies
 
