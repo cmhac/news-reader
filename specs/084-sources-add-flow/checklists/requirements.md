@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- One marker remains (FR-012): which mockup option Chris picks (A, B or C in `design/`). It is answered on the decision card with the mockups, then folded into the spec before `/speckit-clarify`.
+- FR-012 resolved: Chris picked option C (Discover with recent stories) on Dec 14.

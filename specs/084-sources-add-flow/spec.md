@@ -12,9 +12,15 @@
 
 ## Context
 
-Today the Sources page lists newsletters at the top, then every outlet in the catalogue, each with a tick that puts it in the reader's feed or takes it out ("3 of 12 in your feed"). A reader who follows a few outlets has to scan past every outlet they do not follow to find the ones they do. Spec 079 (pull request 152, not merged) only moves followed outlets above the others; this feature replaces that approach, because outlets the reader does not follow are no longer on the Sources page at all.
+Today the Sources page lists newsletters at the top, then every outlet in the catalogue, each with a tick that puts it in the reader's feed or takes it out ("3 of 12 in your feed"). A reader who follows a few outlets has to scan past every outlet they do not follow to find the ones they do. Spec 079 (pull request 152, merged Dec 14) moved followed outlets above the others; this feature goes further and replaces that ordering, because outlets the reader does not follow are no longer on the Sources page at all.
 
 "Follow" in this spec means the same thing the app already stores as an outlet the reader chose for their feed (spec 062). No new kind of subscription is introduced.
+
+## Design choice
+
+### Session 2026-12-15
+
+- Q: Which mockup option (A full add page, B sheet with checkboxes, C discover with recent stories)? → A: **C, Discover with recent stories** (Chris, decision card). "Add new sources" opens a Discover page: one card per outlet the reader does not follow, with its two newest headlines and a Follow button; "See recent stories" opens a preview of that outlet's recent stories with a Follow button. On Sources, a phone reader swipes a followed outlet left to reveal "Stop following"; on a computer each row has a ⋯ button with "Stop following". Desktop Discover is a two-column grid of cards.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,7 +44,7 @@ A reader opens Sources. Under Newsletters, the Outlets section lists only the ou
 
 ### User Story 2 - Add outlets through the Add new sources flow (Priority: P1)
 
-The reader taps "Add new sources". A flow opens that shows the outlets in the catalogue that they do not follow yet, with a way to search them by name or website. Each outlet has a clear Follow (add) control. When they follow one, it is saved right away, and when they leave the flow, the outlet appears in their list on Sources and its stories appear in their feed.
+The reader taps "Add new sources". A Discover page opens with a card for each catalogue outlet they do not follow yet: logo, name, website, its two newest headlines and a Follow button, with a search box above. "See recent stories" on a card opens a preview of that outlet's recent stories with a Follow button at the bottom, so the reader can judge an outlet before following it. When they follow one, it is saved right away, and when they leave the flow, the outlet appears in their list on Sources and its stories appear in their feed.
 
 **Why this priority**: Without it, a reader could never add an outlet once unfollowed ones leave the Sources page.
 
@@ -46,7 +52,9 @@ The reader taps "Add new sources". A flow opens that shows the outlets in the ca
 
 **Acceptance Scenarios**:
 
-1. **Given** the reader opens the flow, **When** it loads, **Then** it lists every active catalogue outlet the reader does not follow, in alphabetical order, with logo and name.
+1. **Given** the reader opens the flow, **When** it loads, **Then** it shows a card for every active catalogue outlet the reader does not follow, in alphabetical order, each with logo, name, website and its two newest headlines.
+7. **Given** a card, **When** the reader taps "See recent stories", **Then** a preview opens with that outlet's recent stories, newest first, and a Follow button; following there works like following from the card, and Back returns to Discover.
+8. **Given** an outlet has no stories in the app yet, **When** its card shows, **Then** it says "No recent stories yet" in place of headlines and can still be followed.
 2. **Given** the flow, **When** the reader types in the search box, **Then** only outlets whose name or website contains the typed text stay listed, ignoring case and accents.
 3. **Given** an outlet in the flow, **When** the reader follows it, **Then** the choice is saved at once, the control shows it is followed, and the reader can undo it (unfollow) in the same place before leaving.
 4. **Given** the reader followed one or more outlets in the flow, **When** they go back to Sources, **Then** those outlets are in the followed list without a reload.
@@ -65,7 +73,7 @@ A reader wants an outlet out of their feed. From the followed list on Sources th
 
 **Acceptance Scenarios**:
 
-1. **Given** a followed outlet, **When** the reader stops following it from Sources, **Then** it leaves the list and the page confirms the change with a way to undo it for a few seconds.
+1. **Given** a followed outlet on a phone, **When** the reader swipes its row left and taps "Stop following" (on a computer: the row's ⋯ button, then "Stop following"), **Then** it leaves the list and the page confirms the change with a way to undo it for a few seconds.
 2. **Given** the reader undoes it, **When** the undo is saved, **Then** the outlet is back in the list in its place.
 3. **Given** the reader stopped following an outlet, **When** they open Add new sources, **Then** the outlet is listed there again.
 4. **Given** the save fails, **When** the reader stops following an outlet, **Then** the outlet stays in the list and the page says the change was not saved.
@@ -113,7 +121,8 @@ A reader wants an outlet out of their feed. From the followed list on Sources th
 - **FR-009**: The Newsletters section, its senders row and its order above Outlets MUST stay as they are.
 - **FR-010**: The "N of M in your feed" line MUST be replaced: Sources shows how many outlets the reader follows (for example "4 outlets"), and the total catalogue size appears only in the add flow.
 - **FR-011**: The add flow MUST work on phone and computer layouts and in light, dark and e-ink modes, and be fully usable by keyboard and screen reader (each follow control announces the outlet name and its state).
-- **FR-012**: The exact shape of the add flow (full page, sheet or panel, with or without story previews) and the way to stop following on Sources MUST follow the mockup option Chris picks from the design options in `design/`. [NEEDS CLARIFICATION: which mockup option (A, B or C) Chris picks]
+- **FR-012**: The add flow and the way to stop following MUST follow mockup option C in `design/`: a Discover page of outlet cards (two newest headlines each, Follow button, "See recent stories" preview with a Follow button; two columns on a computer), and on Sources swipe-left "Stop following" on phones and a ⋯ button with "Stop following" on computers.
+- **FR-014**: Headlines on Discover cards and in the preview MUST come from stories the app already holds for that outlet; tapping a headline in the preview opens the story at the publisher as the feed does. Nothing new is fetched or stored for previews.
 - **FR-013**: No change to what is stored: following and stopping use the reader's existing outlet choices (spec 062); no new data is kept about the reader.
 
 ### Key Entities
@@ -135,7 +144,7 @@ A reader wants an outlet out of their feed. From the followed list on Sources th
 
 - "Subscribed" in Chris's request means the outlets the reader chose for their feed (spec 062); there is no separate subscription.
 - The catalogue stays small for now (5 outlets on dev, perhaps up to about 50 later), so the add flow needs search but no categories, regions or paging in this feature. Categories can come later if the catalogue grows.
-- Story previews in the add flow (if the picked option shows them) use stories already in the app; nothing new is fetched or stored.
-- Spec 079 (PR 152, "followed outlets first") is superseded by this feature and should be closed unmerged once this spec is approved.
+- Story previews on Discover use stories already in the app for every catalogue outlet (the app collects every catalogue outlet's stories whether or not anyone follows it).
+- Spec 079 (PR 152, "followed outlets first", merged) is superseded: with only followed outlets listed, its ordering no longer applies, and its code is replaced.
 - The feed's own Sources panel (filter) is unchanged; it already lists only sources in the reader's feed.
 - The admin section (spec 078) owns adding outlets to the catalogue; this feature only lets readers follow outlets that are already in it.

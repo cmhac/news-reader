@@ -18,7 +18,7 @@ This is a small change to the Sources page (`apps/client/src/pages/Sources.tsx`)
 
 ## Status
 
-Ready for review
+Shipped Dec 14 2026; replaced by 084 (Sources lists only followed outlets)
 
 ## Links
 
