@@ -27,6 +27,7 @@ import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
 import { SyncNotice } from '../gmail/SyncNotice';
 import { SendersBanner } from '../senders/SendersBanner';
+import { carry, originFrom, originLabel } from '../nav/origin';
 import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
@@ -166,6 +167,15 @@ function FeedView() {
     navigate(`/feed${filterToSearch(next)}`);
   };
 
+  // Opened from Sources or the request page: back returns there, undoing the entries added since
+  // (spec 088). A choice in the source list passes no origin, so it goes to the full feed (spec 048).
+  const origin = useMemo(() => originFrom(location.state), [location.state]);
+  const goBack = () => {
+    if (!origin) return choose({ kind: 'all' });
+    setFilterOpen(false);
+    navigate(-origin.steps);
+  };
+
   const cannotOpen = () => setNotice('This link cannot be opened.');
   const openOutside = (url: string) =>
     void openLink(url, kind).then((opened) => {
@@ -176,7 +186,7 @@ function FeedView() {
     if (item.model.kind === 'newsletter') {
       feed.setRead(item.id, true);
       savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
-      navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`);
+      navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`, { state: carry(origin) });
       return;
     }
     if (openTarget(kind, item.url) === 'none') {
@@ -191,7 +201,7 @@ function FeedView() {
   const { setRead } = feed;
   useEffect(() => {
     if (!articleId) return;
-    navigate(`/feed${search}`, { replace: true });
+    navigate(`/feed${search}`, { replace: true, state: location.state });
     // Not cancelled when the address changes: replacing the address is what changes it.
     void app.feed.entry(articleId).then(
       (entry) => {
@@ -354,8 +364,8 @@ function FeedView() {
               <button
                 type="button"
                 className="nr-feed__back"
-                aria-label="Back to all sources"
-                onClick={() => choose({ kind: 'all' })}
+                aria-label={originLabel(origin)}
+                onClick={goBack}
               >
                 <ChevronLeft />
               </button>
@@ -484,10 +494,10 @@ function FeedView() {
       shares={app.shares}
       entry={feed.find(letterId)}
       wide={wide}
-      onBack={() => navigate(`/feed${search}`)}
+      onBack={() => navigate(`/feed${search}`, { state: carry(origin) })}
       onMarkRead={(read) => feed.setRead(letterId, read)}
       onStopped={(senderId, sender) => {
-        navigate(`/feed${search}`);
+        navigate(`/feed${search}`, { state: carry(origin) });
         stopped(senderId, sender);
       }}
       kind={kind}
