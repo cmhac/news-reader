@@ -46,9 +46,8 @@ for (const width of [390, 1280]) {
 
       test('approved and rejected groups and the deletion dialog pass axe', async ({ page }) => {
         await open(page, '/sources/senders?group=approved', mode);
-        // Spec 055: the image switch sits behind each approved sender's caret.
-        await page.getByRole('button', { name: 'Settings for Platformer' }).click();
-        await expect(page.getByRole('switch', { name: 'Always load images' })).toBeVisible();
+        // Spec 081: no image switch on an approved row.
+        await expect(page.getByRole('switch')).toHaveCount(0);
         await noViolations(page);
         await noSideScroll(page);
         await page.getByRole('button', { name: 'Reject Platformer' }).click();
@@ -106,22 +105,15 @@ for (const width of [390, 1280]) {
         await noSideScroll(page);
       });
 
-      test('the image prompt in each state passes axe', async ({ page }) => {
-        // Spec 047: hidden -> the banner under the bar; shown -> the images menu (spec 039).
+      test('a newsletter with its pictures loaded passes axe', async ({ page }) => {
+        // Spec 081: pictures load at once; there is no banner, button or menu.
         await open(page, '/feed/letter/demo-letter-1', mode);
-        const menu = page.getByRole('group', { name: 'Images' });
-        const banner = page.getByRole('region', { name: 'Remote images hidden' });
         await expect(
-          banner.getByRole('button', { name: 'Load images', exact: true }),
+          page
+            .frameLocator('iframe[title^="Newsletter:"]')
+            .locator('img[alt="Sample newsletter picture"]'),
         ).toBeVisible();
-        await noViolations(page);
-        await banner.getByRole('button', { name: 'Load images', exact: true }).click();
-        await page.getByRole('button', { name: 'Images loaded for this newsletter' }).click();
-        await expect(menu).toContainText('Images loaded for this newsletter.');
-        await noViolations(page);
-        await menu.getByRole('button', { name: 'Always for this sender' }).click();
-        await page.getByRole('button', { name: /^Images always load from / }).click();
-        await expect(menu).toContainText(/Images always load from /);
+        await expect(page.getByRole('region', { name: 'Remote images hidden' })).toHaveCount(0);
         await noViolations(page);
       });
     });

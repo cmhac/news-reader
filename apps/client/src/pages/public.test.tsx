@@ -144,7 +144,14 @@ describe('privacy policy (US4)', () => {
     expect(text).toMatch(/Only\s+newsletters from senders you approve are stored/);
     expect(text).toMatch(/up to five of its newest emails/);
     expect(text).toMatch(/deleted as soon as you approve or reject the sender/);
-    expect(text).toMatch(/Remote images in newsletters stay hidden until you allow them/);
+    expect(text).toMatch(
+      /Pictures in newsletters from senders you approve load when you open them/,
+    );
+    expect(text).toMatch(
+      /Tiny tracking pictures and pictures loaded by a newsletter’s style rules\s+are\s+always blocked/,
+    );
+    expect(text).toMatch(/visitors see its pictures hidden until they choose to load them/);
+    expect(text).not.toMatch(/stay hidden until you allow them/);
     expect(text).toMatch(/Choose Disconnect Gmail in Settings/);
     expect(text).not.toMatch(/sign-in page/);
     expect(text).toMatch(/deletes the\s+stored credential/);

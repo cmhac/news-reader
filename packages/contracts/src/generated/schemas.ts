@@ -1539,7 +1539,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-sender.schema.json",
     "title": "NewsletterSender",
-    "x-version": "1.4.0",
+    "x-version": "2.0.0",
     "x-db": {
       "table": "newsletter_senders"
     },
@@ -1592,9 +1592,6 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
-      },
-      "always_load_remote_images": {
-        "type": "boolean"
       },
       "latest_message_id": {
         "description": "Message-ID header of the newest newsletter-looking message seen from this sender, without angle brackets (spec 035).",

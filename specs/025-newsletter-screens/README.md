@@ -18,7 +18,7 @@ Works on the data from 016 and the image setting from 013, inside the app built 
 
 ## Status
 
-Shipped Dec 10, 2026.
+Shipped Dec 10, 2026. Superseded in part by spec 081 (Dec 15, 2026): approved senders' images load by default, so the per-sender images setting on the letter screen is gone.
 
 ## Links
 

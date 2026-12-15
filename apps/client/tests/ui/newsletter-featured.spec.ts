@@ -2,7 +2,6 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { FeedEntry } from '@news-reader/contracts';
 import { DEMO_SENDERS, demoEntries } from '../../src/data/demoData';
-import { demoSenders } from '../../src/data/demoApi';
 import { stubSupabase } from '../support-supabase';
 
 // Spec 044: a newsletter's featured picture, or a collage of tied pictures, on its feed card.
@@ -90,14 +89,12 @@ test('the whole feed shows newsletter pictures as thumbnails after the lead', as
   await expect(letter).not.toHaveClass(/nr-feed-item--lead/);
 });
 
-test('no pictures while the sender does not always load images (FR-009)', async ({ page }) => {
-  const senders = demoSenders(new Date()).map((s) =>
-    s.id === MONEY ? { ...s, always_load_remote_images: false } : s,
-  );
-  await stubSupabase(page, { session: true, theme: 'light', senders });
+test('every approved sender shows pictures, with no per-sender setting (spec 081)', async ({
+  page,
+}) => {
+  await stubSupabase(page, { session: true, theme: 'light' });
   const cards = await letters(page);
-  await expect(cards.first()).not.toHaveClass(/nr-feed-item--lead/);
-  await expect(page.locator(".nr-feed-item[data-kind='newsletter'] img")).toHaveCount(0);
+  await expect(cards.first().locator('img').first()).toBeVisible();
 });
 
 test('a stored email picture loads through a signed address', async ({ page }) => {

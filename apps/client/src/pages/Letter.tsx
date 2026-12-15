@@ -8,7 +8,6 @@ import {
   ShareIcon,
   StopFollowingIcon,
   type ActionMenuItem,
-  type ImagesState,
 } from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import type { FeedApi } from '../data/feedApi';
@@ -56,12 +55,6 @@ export const LETTER_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
 export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
 export const LINK_NOT_OPENED = 'This link cannot be opened.';
 
-/** Images for this opening: hidden, loaded once, or loaded because the sender is set to always. */
-type Images = 'hide' | 'once' | 'always';
-
-export const IMAGES_NOT_SAVED =
-  'That setting was not saved. Try again; images load for this newsletter only.';
-
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
 export function Letter({
   id,
@@ -82,10 +75,7 @@ export function Letter({
   const [notice, setNotice] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
   const [senderRow, setSenderRow] = useState<Sender | null>(null);
-  const [images, setImages] = useState<Images>('hide');
   const [failed, setFailed] = useState<Set<string> | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   /** Whether the newsletter has a live public link; unknown until asked (spec 057). */
   const [shared, setShared] = useState(false);
@@ -98,7 +88,6 @@ export function Letter({
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
-  const section = useRef<HTMLElement>(null);
   const byAddress = useRef(!inList);
 
   // Opened by its address (not from the list): load the entry and mark it read.
@@ -139,16 +128,12 @@ export function Letter({
     };
   }, [shares, id]);
 
-  // The sender's setting decides whether images load at once.
+  // The sender's name, for the stop-following question.
   useEffect(() => {
     if (!senderId) return;
     let live = true;
     senders.sender(senderId).then(
-      (row) => {
-        if (!live || !row) return;
-        setSenderRow(row);
-        if (row.always_load_remote_images) setImages('always');
-      },
+      (row) => live && row && setSenderRow(row),
       () => undefined,
     );
     return () => {
@@ -156,7 +141,6 @@ export function Letter({
     };
   }, [senders, senderId]);
 
-  const mode = images === 'hide' ? 'hide' : 'load';
   const subject = shown?.item.title ?? 'Newsletter';
   const date = shown ? LONG_DATE.format(new Date(shown.feed_time)) : undefined;
   // Phones (spec 039): date and subject scroll with the letter, inside its frame.
@@ -165,47 +149,28 @@ export function Letter({
       html
         ? prepareNewsletter(html, {
             mode: frame,
-            images: mode === 'load' && failed ? 'load' : 'hide',
+            // Spec 081: approved senders' pictures always load, once each has been checked.
+            images: failed ? 'load' : 'hide',
             failed: failed ?? undefined,
             narrow: !wide,
             head: wide ? undefined : { date, subject },
           })
         : null,
-    [html, frame, mode, failed, wide, date, subject],
+    [html, frame, failed, wide, date, subject],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
   // Check each picture before the frame shows it, so a broken one shows its alt text instead.
   useEffect(() => {
-    if (mode !== 'load' || !urls) return;
+    if (!urls) return;
     let live = true;
     void preloadImages(urls.split('\n')).then((bad) => live && setFailed(bad));
     return () => {
       live = false;
     };
-  }, [mode, urls]);
+  }, [urls]);
 
   const clean = prepared?.html ?? null;
-  const always = (row: Sender, on: boolean) => {
-    setImageError(null);
-    setFailed(on ? failed : null);
-    setImages(on ? 'always' : 'hide');
-    senders.setAlwaysLoad(row.id, on).then(
-      () => setSenderRow({ ...row, always_load_remote_images: on }),
-      () => {
-        setImages(on ? 'once' : 'hide');
-        setImageError(IMAGES_NOT_SAVED);
-      },
-    );
-  };
-  const imagesState: ImagesState =
-    !prepared || prepared.hiddenImages === 0
-      ? 'hidden'
-      : images === 'always'
-        ? 'always'
-        : images === 'once'
-          ? 'loaded'
-          : 'prompting';
   // Opened by its address (not from the list), it was marked read on opening; its read state is
   // kept here, even after the list loads with an older copy.
   const read = byAddress.current || !entry ? localRead : entry.is_read;
@@ -268,18 +233,9 @@ export function Letter({
   ];
 
   // Phones only (the frame is same-origin there): a click on a web link in the newsletter opens it
-  // in the browser view, and scrolling closes the images menu. A hidden picture moves focus to the
-  // banner's Load images while the banner shows (spec 047), else opens the images menu (spec 039).
+  // in the browser view.
   const catchLinks = (event: SyntheticEvent<HTMLIFrameElement>) => {
-    event.currentTarget.contentWindow?.addEventListener('scroll', () => setMenuOpen(false));
     event.currentTarget.contentDocument?.addEventListener('click', (click) => {
-      if ((click.target as Element | null)?.closest?.('.nr-remote-image')) {
-        click.preventDefault();
-        const load = section.current?.querySelector<HTMLButtonElement>('.nr-images-banner__load');
-        if (load) load.focus();
-        else setMenuOpen(true);
-        return;
-      }
       const link = (click.target as Element | null)?.closest?.('a[href]');
       const href = link?.getAttribute('href') ?? '';
       if (!/^https?:/i.test(href)) return;
@@ -338,7 +294,7 @@ export function Letter({
   }
 
   return (
-    <section ref={section} className="nr-letter" aria-label={`Newsletter from ${sender}`}>
+    <section className="nr-letter" aria-label={`Newsletter from ${sender}`}>
       {notice ? (
         <p role="status" className="nr-sr-only">
           {notice}
@@ -348,16 +304,11 @@ export function Letter({
         layout={wide ? 'toolbar' : 'stacked'}
         sender={sender}
         notices={
-          imageError || linkFailed || actionError ? (
+          linkFailed || actionError ? (
             <>
               {actionError ? (
                 <p role="alert" className="nr-message nr-letter__alert">
                   {actionError}
-                </p>
-              ) : null}
-              {imageError ? (
-                <p role="alert" className="nr-message nr-letter__alert">
-                  {imageError}
                 </p>
               ) : null}
               {linkFailed ? (
@@ -370,18 +321,6 @@ export function Letter({
         }
         onBackToFeed={onBack}
         more={{ items: moreItems, open: moreOpen, onOpenChange: setMoreOpen }}
-        images={{
-          state: imagesState,
-          open: menuOpen,
-          onOpenChange: setMenuOpen,
-          sender: name,
-          onLoadImages: () => {
-            setImageError(null);
-            setImages('once');
-          },
-          onAlwaysForSender: senderRow ? () => always(senderRow, true) : undefined,
-          onStop: senderRow ? () => always(senderRow, false) : undefined,
-        }}
       >
         {content}
       </LetterFrame>

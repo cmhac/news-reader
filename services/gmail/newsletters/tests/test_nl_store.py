@@ -234,11 +234,13 @@ async def test_image_size_is_sent_when_known() -> None:
     assert body["width"] == 640 and body["height"] == 320
 
 
-async def test_sender_carries_always_load_flag() -> None:
+async def test_sender_has_no_per_sender_images_setting() -> None:
+    """Spec 081: images load for every approved sender; a stale column in a row is ignored."""
     rows = [SENDER_ROW, {**SENDER_ROW, "id": "s2", "always_load_remote_images": True}]
     rec = Recorder({("GET", "/rest/v1/newsletter_senders"): httpx.Response(200, json=rows)})
     senders = await storage(rec).list_senders(OWNER)
-    assert [s.always_load_remote_images for s in senders] == [False, True]
+    assert [s.id for s in senders] == [SENDER_ROW["id"], "s2"]
+    assert not hasattr(senders[0], "always_load_remote_images")
 
 
 # --- spec 044: featured pictures -------------------------------------------------------------

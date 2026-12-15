@@ -435,7 +435,7 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/newsletter-sender--images-not-boolean.json",
+    "file": "invalid/newsletter-sender--removed-images-setting.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
   },

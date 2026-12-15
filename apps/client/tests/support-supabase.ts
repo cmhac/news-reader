@@ -286,16 +286,10 @@ async function feedRoute(
       });
     }
     const limit = Number(url.searchParams.get('limit') ?? found.length);
-    // Like the view (spec 044): featured pictures only while the sender always loads images.
-    const loads = new Set(
-      (state.senders ?? []).filter((s) => s.always_load_remote_images).map((s) => s.id),
-    );
+    // Like the view (spec 081): every approved sender's letters carry their featured pictures.
     return json(
       200,
-      found.slice(0, limit).map((r) => ({
-        ...r,
-        featured_images: r.sender_id && loads.has(r.sender_id) ? (r.featured_images ?? null) : null,
-      })),
+      found.slice(0, limit).map((r) => ({ ...r, featured_images: r.featured_images ?? null })),
     );
   }
   if (url.pathname === '/rest/v1/reader_item_state') {

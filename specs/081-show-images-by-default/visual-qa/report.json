@@ -1,0 +1,16 @@
+{
+  "hash": "11d2f4d99b401e9a068b8a0dc082edf5173f542a3d3f6b71d2ab011ff5c624a9",
+  "commit": "b4dfd7d66b561967db7b28e0690febd79fdc0efd",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the letter view (/feed/letter/demo-letter-1), Approved senders (/sources/senders?group=approved) and the Privacy page in light, dark and e-ink at 390 and 1280 px (320 px in Playwright). The letter opens with its picture shown at once: no images banner, no images button, only the back arrow, sender name and More actions menu. Approved rows show name, address, count and Reject only: no caret, no switch. Privacy's Images section matches specs/081-show-images-by-default/contracts/ui.md. No hierarchy, spacing or contrast problems in any mode.",
+    "Snug: exit 0, no errors; the warnings it prints are on /__ui sample screens and sign-in (spacing and duplicate headings), none from this change. axe: a11y.spec.ts (36) passes, letter.spec.ts and sender-settings.spec.ts check no images controls and no sideways scroll in every mode at 320, 390 and 1280 px.",
+    "Layout regression tests added in letter.spec.ts: pictures-at-once and no-gap checks at 390 and 320 px in light, dark and e-ink. No layout bug found, so no fix was needed.",
+    "Could not verify here: real phones and the desktop app (same components on every platform; nothing native changed). A picture that fails to load still turns into its alt text after a short check, so a flash of a placeholder box before that is possible on slow connections.",
+    "After CI: tests/e2e/auth.spec.ts still looked for the old Privacy sentence; it now checks the new Images heading and text (test-only change, screens unchanged)."
+  ]
+}

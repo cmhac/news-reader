@@ -1,7 +1,7 @@
 """Choose and save a letter's featured picture, and the 30-day catch-up (spec 044, research R2).
 
-Remote pictures are requested only for senders the reader set to always load images
-(clarify Q3); the caller checks the sender before calling `feature_letter`.
+Remote pictures are requested only for approved senders (spec 081: every approved sender; waiting
+and rejected senders store no letters); the caller checks before calling `feature_letter`.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ async def catch_up(
     now: datetime,
     out_of_time: Callable[[], bool],
 ) -> tuple[int, int]:
-    """Check the newest unchecked letters of always-load senders. Returns (checked, featured)."""
+    """Check the newest unchecked letters of approved senders. Returns (checked, featured)."""
     if out_of_time():
         return 0, 0
     backlog = await storage.featured_backlog(
