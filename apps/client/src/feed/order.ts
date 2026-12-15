@@ -11,6 +11,16 @@ export function insertSorted(list: FeedEntry[], entry: FeedEntry): FeedEntry[] {
   return at < 0 ? [...list, entry] : [...list.slice(0, at), entry, ...list.slice(at)];
 }
 
+/**
+ * Adds the entries a pinned group does not hold yet, in their newest-first place (spec 076).
+ * Rows already in the group stay as they are, read ones included; the same list comes back when nothing is new.
+ */
+export function mergePinned(current: FeedEntry[], fresh: FeedEntry[]): FeedEntry[] {
+  const held = new Set(current.map((e) => e.id));
+  const added = fresh.filter((e) => !held.has(e.id));
+  return added.length === 0 ? current : added.reduce(insertSorted, current);
+}
+
 /** The newest of the given entries, if any. */
 export const newest = (...candidates: (FeedEntry | undefined)[]): FeedEntry | undefined =>
   candidates.reduce<FeedEntry | undefined>(

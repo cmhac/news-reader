@@ -145,6 +145,8 @@ body,
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* The feed keeps the reader's place itself when the pinned group grows (spec 076), the same in every browser. */
+  overflow-anchor: none;
   padding: 0 var(--nr-space-4) var(--nr-space-6);
 }
 

@@ -1,0 +1,15 @@
+{
+  "hash": "6aa1204f2f0bfe899cb2886a577c9d23f0207a41de0400d463a5444af425e1f3",
+  "commit": "463af332c15969cc3ba41928c8cfb7db142f639e",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed (demo reader, pinned group of 3) in light, dark and e-ink at 1280 and 390 wide: no console errors, hierarchy, header count line and pinned heading unchanged from before; this change adds no new visuals.",
+    "Snug: no errors; only existing warnings on other screens (sample-screen, sign-in) that this change does not touch.",
+    "Fixed: native scroll anchoring was inconsistent (desktop Chromium shifted the list 150px when a newsletter joined the group; phone emulation double-adjusted). The feed now keeps the reader's place itself and sets overflow-anchor: none on the scroller. Regression test: tests/ui/feed-pin-live.spec.ts (desktop and phone) and FeedPinHide.test.tsx.",
+    "Could not verify: Safari/WebKit on a real iPhone and the native shells; scroll compensation is plain scrollTop arithmetic, but a device check is advisable."
+  ]
+}

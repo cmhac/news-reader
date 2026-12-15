@@ -118,3 +118,41 @@ describe('feed: hiding items (spec 043)', () => {
     await waitFor(() => expect(document.querySelector('[data-hidden="true"]')).toBeNull());
   });
 });
+
+describe('feed: pinned group grows while the reader is scrolled down (spec 076)', () => {
+  it('keeps what the reader is looking at in place when a newsletter joins the group', async () => {
+    setWide(true);
+    const feed = demoFeedApi(NOW);
+    let height = 1000;
+    const real = feed.pinned;
+    start({
+      ...feed,
+      pinned: async (filter) => {
+        const rows = await real(filter);
+        // The page grows by one card when the late newsletter is returned.
+        if (rows.some((r) => r.id === 'late-letter')) height = 1150;
+        return rows;
+      },
+    });
+    await screen.findAllByRole('article');
+    const list = document.querySelector('.nr-feed__scroll') as HTMLElement;
+    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 300 });
+    Object.defineProperty(list, 'scrollHeight', { configurable: true, get: () => height });
+    // A check with nothing new redraws once, so the page height is on record.
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled());
+    expect(list.scrollTop).toBe(300);
+    feed.add({
+      ...((await feed.entry('demo-letter-1')) as NonNullable<
+        Awaited<ReturnType<FeedApi['entry']>>
+      >),
+      id: 'late-letter',
+      sender_id: 'late-sender',
+      feed_time: '2026-12-01T08:00:00.000Z',
+      is_read: false,
+    });
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(4));
+    expect(list.scrollTop).toBe(450);
+  });
+});

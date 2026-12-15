@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import { before, insertSorted, newest, newestPerSender } from './order';
+import { before, insertSorted, mergePinned, newest, newestPerSender } from './order';
 
 const e = (id: string, feed_time: string) => ({ id, feed_time }) as FeedEntry;
 const a = e('a', '2026-12-10T10:00:00Z');
@@ -20,6 +20,17 @@ describe('feed order (spec 043)', () => {
     expect(insertSorted([a, b], c).map((x) => x.id)).toEqual(['a', 'b', 'c']);
     const list = [a, b];
     expect(insertSorted(list, b)).toBe(list);
+  });
+
+  it('merges unseen entries into a pinned group, newest first, keeping what is there (spec 076)', () => {
+    expect(mergePinned([a, c], [b, c]).map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    const read = { ...a, is_read: true } as FeedEntry;
+    const merged = mergePinned([read, c], [a, b]);
+    expect(merged.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    expect(merged[0]).toBe(read);
+    const list = [a, b];
+    expect(mergePinned(list, [a, b])).toBe(list);
+    expect(mergePinned(list, [])).toBe(list);
   });
 
   it('finds the newest entry, skipping missing ones', () => {
