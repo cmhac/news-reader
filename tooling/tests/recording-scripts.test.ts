@@ -102,6 +102,8 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
+    // Spec 087: E-reader page turns in the feed and a newsletter.
+    expect(routes).toContain('/feed?demo=reader&rec=pages');
     expect(routes).toContain('/sources/senders?rec=previews');
     expect(routes).toContain('/sources/senders?rec=search');
     expect(routes).toContain('/feed?rec=source-search');
