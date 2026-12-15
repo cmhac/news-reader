@@ -14,6 +14,7 @@ The back arrow added to a single-source feed always went to the full feed. That 
 - Open an outlet from the outlet request form, reached from Discover or from Sources, and the arrow returns to the page the form was reached from.
 - If you reached the source another way (the feed's own "Sources" list, a link someone gave you), the arrow still shows the full feed.
 - The arrow looks the same. Screen readers now say where it goes: "Back to Sources", "Back to Discover" or "Back to all sources".
+- Going back steps back through your browser history, so you do not end up with Sources twice or bounce back to the source you just left.
 - Nothing is saved on the server; the place you came from is remembered only in your browser's own history.
 
 ## Where it fits
@@ -22,11 +23,12 @@ This refines the back arrow from [048-feed-back-button](../048-feed-back-button/
 
 ## Status
 
-Draft, waiting for approval
+Approved, planned
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Quality checklist](checklists/requirements.md)
 - [Back button on a single-source feed](../048-feed-back-button/)
 - [Sources and Discover](../084-sources-add-flow/)
