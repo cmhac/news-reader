@@ -1,10 +1,10 @@
-import { FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
+import { AdminIcon, FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
 import '../shared.css';
 import { CountBadge, badgeText } from '../CountBadge/CountBadge';
-import { PLACES, type Place } from '../navItems';
+import { placesFor, type Place } from '../navItems';
 import './NavTabs.css';
 
-const ICONS = { feed: FeedIcon, sources: SourcesIcon, settings: SettingsIcon };
+const ICONS = { feed: FeedIcon, sources: SourcesIcon, settings: SettingsIcon, admin: AdminIcon };
 
 const defaultBadgeLabel = (_place: Place, count: number) => `${badgeText(count)} new`;
 
@@ -17,6 +17,8 @@ export interface NavTabsProps {
   badges?: Partial<Record<Place, number>>;
   /** The words the count adds to the place's accessible name. */
   badgeLabel?: (place: Place, count: number) => string;
+  /** Adds the Admin place, for administrators only (spec 078). */
+  admin?: boolean;
 }
 
 /** Bottom tabs, used at phone width. */
@@ -26,10 +28,11 @@ export function NavTabs({
   label = 'Main',
   badges = {},
   badgeLabel = defaultBadgeLabel,
+  admin = false,
 }: NavTabsProps) {
   return (
     <nav aria-label={label} className="nr-tabs">
-      {PLACES.map(({ id, label }) => {
+      {placesFor(admin).map(({ id, label }) => {
         const Icon = ICONS[id];
         const count = badges[id] ?? 0;
         const named = badgeText(count) === null ? null : badgeLabel(id, count);

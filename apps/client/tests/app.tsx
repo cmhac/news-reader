@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { ConnectionState } from '../src/auth/useConnection';
+import type { AdminApi } from '../src/data/adminApi';
 import type { CatalogueApi } from '../src/data/catalogueApi';
+import { demoAdminApi } from '../src/data/demoAdmin';
 import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
 import { demoCatalogueApi, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
@@ -48,6 +50,8 @@ export interface Setup {
   catalogue?: CatalogueApi;
   settings?: SettingsApi;
   admin?: boolean;
+  owner?: boolean;
+  adminApi?: AdminApi;
   display?: DisplayState;
   shares?: ShareApi;
 }
@@ -66,6 +70,8 @@ export function renderAt({
   catalogue = demoCatalogueApi(NOW, new Set()),
   settings = demoSettingsApi(),
   admin = false,
+  owner = false,
+  adminApi = demoAdminApi(NOW, admin, owner),
   display: d = display(),
   shares = demoShareApi(feed),
 }: Setup) {
@@ -79,6 +85,8 @@ export function renderAt({
     reader: r,
     demo,
     admin,
+    owner,
+    adminApi,
     display: d,
   };
   const utils = render(
@@ -89,7 +97,7 @@ export function renderAt({
       </MemoryRouter>
     </AppStateProvider>,
   );
-  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d, shares };
+  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d, shares, adminApi };
 }
 
 export const where = () => document.querySelector('[data-testid="where"]')?.textContent;

@@ -2,19 +2,17 @@ import { ErrorState, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Outlet } from '../data/catalogueApi';
-import { groupRequests, STATUS_LABEL, type RequestGroup } from '../data/outletRequest';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
 import { SendersRow } from './SendersRow';
-import { AdminRequests } from './sources/AdminRequests';
 import { countClass, OutletRow } from './sources/OutletRow';
 import { RequestOutlet } from './sources/RequestOutlet';
 import './sources/sources.css';
 
-/** Outlets (show or hide, open the filtered feed), a way to request a missing outlet and, for
- * administrators, readers' waiting requests. */
+/** Outlets (show or hide, open the filtered feed) and a way to request a missing outlet.
+ * Readers' waiting requests moved to the admin section (spec 078). */
 export function Sources() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -22,7 +20,7 @@ export function Sources() {
 }
 
 function SourcesScreen({ app }: { app: ReadyState }) {
-  const { feed, catalogue, admin } = app;
+  const { feed, catalogue } = app;
   const navigate = useNavigate();
   const location = useLocation();
   const [outlets, setOutlets] = useState<Outlet[] | null | 'error'>(null);
@@ -33,8 +31,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
   const gmail = app.reader.connection !== null || waiting > 0;
   const [problem, setProblem] = useState<string | null>(null);
-  const [requests, setRequests] = useState<RequestGroup[]>([]);
-  const [answering, setAnswering] = useState<string | null>(null);
 
   const loadCounts = useCallback(
     () => feed.unreadCounts().then(setCounts, () => undefined),
@@ -44,16 +40,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     () => catalogue.outlets().then(setOutlets, () => setOutlets('error')),
     [catalogue],
   );
-  const loadRequests = useCallback(
-    () =>
-      admin
-        ? catalogue.adminRequests().then(
-            (rows) => setRequests(groupRequests(rows)),
-            () => undefined,
-          )
-        : Promise.resolve(),
-    [admin, catalogue],
-  );
 
   const requesting = location.pathname === '/sources/request';
 
@@ -61,8 +47,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     if (requesting) return;
     void loadOutlets();
     void loadCounts();
-    void loadRequests();
-  }, [requesting, loadOutlets, loadCounts, loadRequests]);
+  }, [requesting, loadOutlets, loadCounts]);
 
   const say = (message: string) => {
     setProblem(null);
@@ -89,21 +74,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     }
   };
 
-  const answer = async (group: RequestGroup, status: 'added' | 'not_added') => {
-    setAnswering(group.domain);
-    try {
-      const count = await catalogue.answerRequests(group.domain, status);
-      say(
-        `${group.domain}: ${count === 1 ? 'the request is' : `${count} requests are`} marked ${STATUS_LABEL[status]}.`,
-      );
-    } catch (error) {
-      fail(error);
-    } finally {
-      await loadRequests();
-      setAnswering(null);
-    }
-  };
-
   let body;
   if (outlets === null) body = <FeedSkeleton />;
   else if (outlets === 'error')
@@ -115,13 +85,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     const letters = counts.filter((c) => c.kind === 'newsletter');
     body = (
       <>
-        {admin ? (
-          <AdminRequests
-            groups={requests}
-            busy={answering}
-            onAnswer={(group, status) => void answer(group, status)}
-          />
-        ) : null}
         {letters.length > 0 || gmail ? (
           <section aria-labelledby="nr-group-newsletter">
             <h2 className="nr-label nr-label--newsletter" id="nr-group-newsletter">

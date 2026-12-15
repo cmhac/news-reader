@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  activityOf,
+  ACTIVITY_POSTS,
   BLUESKY_API,
+  cardOf,
+  prefill,
+  proofFor,
+  slugify,
   DirectoryError,
   blueskyDirectory,
   evidenceFor,
@@ -95,6 +101,7 @@ describe('blueskyDirectory', () => {
       evidence: 'domain_handle',
       displayName: 'The Washington Post',
       avatar: 'https://cdn.bsky.app/a.jpg',
+      verified: false,
     });
     expect(calls.every((c) => c.startsWith(`${BLUESKY_API}/xrpc/`))).toBe(true);
   });
@@ -107,6 +114,7 @@ describe('blueskyDirectory', () => {
       evidence: 'bluesky_verified',
       displayName: null,
       avatar: null,
+      verified: true,
     });
   });
 
@@ -178,5 +186,117 @@ describe('blueskyDirectory', () => {
     vi.stubGlobal('fetch', fn);
     expect(await blueskyDirectory().resolve('washingtonpost.com')).toBe(WAPO);
     vi.unstubAllGlobals();
+  });
+});
+
+const card = (uri: string, title = 'Story', createdAt = '2026-12-14T19:00:00Z') => ({
+  post: {
+    record: { createdAt },
+    embed: { $type: 'app.bsky.embed.external#view', external: { uri, title } },
+  },
+});
+
+describe('recent activity (spec 078)', () => {
+  it('finds link cards, beside a picture too, and skips other posts', () => {
+    expect(cardOf(card('https://www.x.test/a', 'A'))).toEqual({
+      title: 'A',
+      url: 'https://www.x.test/a',
+      at: '2026-12-14T19:00:00Z',
+    });
+    expect(
+      cardOf({
+        post: {
+          indexedAt: '2026-12-14T18:00:00Z',
+          embed: {
+            $type: 'app.bsky.embed.recordWithMedia#view',
+            media: { $type: 'app.bsky.embed.external#view', external: { uri: 'https://x.test/b' } },
+          },
+        },
+      }),
+    ).toEqual({ title: 'https://x.test/b', url: 'https://x.test/b', at: '2026-12-14T18:00:00Z' });
+    expect(cardOf({ post: { embed: { $type: 'app.bsky.embed.images#view' } } })).toBeNull();
+    expect(cardOf(card('mailto:a@b.test'))).toBeNull();
+    expect(
+      cardOf({ post: { embed: { $type: 'app.bsky.embed.external#view', external: { uri: 7 } } } }),
+    ).toBeNull();
+    expect(cardOf(null)).toBeNull();
+    expect(
+      cardOf({
+        post: {
+          record: { createdAt: 5 },
+          embed: { $type: 'app.bsky.embed.external#view', external: { uri: 'https://x.test/c' } },
+        },
+      }),
+    ).toMatchObject({ at: '' });
+  });
+
+  it('counts cards, keeps the newest three and finds the main host', () => {
+    const feed = [
+      card('https://www.miamiherald.com/1', 'One'),
+      { post: { embed: null } },
+      card('https://miamiherald.com/2', 'Two'),
+      card('https://other.test/3', 'Three'),
+      card('https://www.miamiherald.com/4', 'Four'),
+    ];
+    expect(activityOf(feed)).toEqual({
+      posts: 5,
+      linkCards: 4,
+      newest: [
+        { title: 'One', url: 'https://www.miamiherald.com/1', at: '2026-12-14T19:00:00Z' },
+        { title: 'Two', url: 'https://miamiherald.com/2', at: '2026-12-14T19:00:00Z' },
+        { title: 'Three', url: 'https://other.test/3', at: '2026-12-14T19:00:00Z' },
+      ],
+      topHost: 'miamiherald.com',
+    });
+    expect(activityOf([])).toEqual({ posts: 0, linkCards: 0, newest: [], topHost: null });
+  });
+
+  it('reads the author feed of the account from the public API', async () => {
+    const { fn, calls } = fakeFetch({
+      [`app.bsky.feed.getAuthorFeed?${WAPO},posts_no_replies,${ACTIVITY_POSTS}`]: {
+        status: 200,
+        body: { feed: [card('https://washingtonpost.com/a')] },
+      },
+    });
+    const directory = blueskyDirectory(fn);
+    expect(await directory.activity(WAPO)).toMatchObject({ posts: 1, linkCards: 1 });
+    expect(calls[0]).toContain(`${BLUESKY_API}/xrpc/app.bsky.feed.getAuthorFeed?actor=`);
+    expect(await directory.activity('did:plc:nobody')).toMatchObject({ posts: 0 });
+  });
+
+  it('judges proof for a domain typed later', () => {
+    expect(proofFor({ handle: 'news.x.test', verified: false }, 'x.test')).toBe('domain_handle');
+    expect(proofFor({ handle: 'x.bsky.social', verified: true }, 'x.test')).toBe(
+      'bluesky_verified',
+    );
+    expect(proofFor({ handle: 'x.bsky.social', verified: false }, 'x.test')).toBe('unverified');
+  });
+
+  it('fills the outlet from a domain handle or from where its cards link', () => {
+    const identity = {
+      handle: 'houstonchronicle.com',
+      did: 'did:plc:h',
+      evidence: 'unverified' as const,
+      displayName: 'Houston Chronicle',
+      avatar: null,
+      verified: false,
+    };
+    expect(prefill(identity, null)).toEqual({
+      name: 'Houston Chronicle',
+      slug: 'houston-chronicle',
+      domain: 'houstonchronicle.com',
+      homepage: 'https://houstonchronicle.com/',
+    });
+    const offsite = { ...identity, handle: 'herald.bsky.social', displayName: null };
+    expect(
+      prefill(offsite, { posts: 2, linkCards: 2, newest: [], topHost: 'heraldsports.test' }),
+    ).toEqual({
+      name: 'heraldsports.test',
+      slug: 'heraldsports-test',
+      domain: 'heraldsports.test',
+      homepage: 'https://heraldsports.test/',
+    });
+    expect(prefill(offsite, null)).toEqual({ name: '', slug: '', domain: '', homepage: '' });
+    expect(slugify('  Le Monde Diplomatique — Édition ')).toBe('le-monde-diplomatique-edition');
   });
 });

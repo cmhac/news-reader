@@ -3,15 +3,25 @@ import { useMemo, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useWaitingCount, WaitingContext } from '../senders/useWaitingCount';
 import { useApp } from './AppContext';
+import { RequestCountContext, useRequestCount } from './useRequestCount';
 import { useWide } from './useWide';
 
 const placeOf = (path: string): Place =>
-  path.startsWith('/sources') ? 'sources' : path.startsWith('/settings') ? 'settings' : 'feed';
+  path.startsWith('/sources')
+    ? 'sources'
+    : path.startsWith('/settings')
+      ? 'settings'
+      : path.startsWith('/admin')
+        ? 'admin'
+        : 'feed';
 
-const badgeLabel = (_place: Place, count: number) =>
-  `${badgeText(count)} ${count === 1 ? 'sender' : 'senders'} waiting`;
+const badgeLabel = (place: Place, count: number) =>
+  place === 'admin'
+    ? `${badgeText(count)} ${count === 1 ? 'outlet request' : 'outlet requests'} waiting`
+    : `${badgeText(count)} ${count === 1 ? 'sender' : 'senders'} waiting`;
 
-/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Settings). */
+/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Settings, and Admin for
+ * administrators, spec 078). */
 export function AppShell({ children }: { children: ReactNode }) {
   const wide = useWide();
   const navigate = useNavigate();
@@ -23,30 +33,53 @@ export function AppShell({ children }: { children: ReactNode }) {
   const frameOpen = /^\/feed\/letter\//.test(pathname);
   const [count, setCount, known] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
   const waiting = useMemo(() => ({ count, set: setCount, known }), [count, setCount, known]);
-  const badges = { sources: count };
+  const admin = app.kind === 'ready' && app.admin;
+  const [requests, setRequests] = useRequestCount(
+    app.kind === 'ready' ? app.catalogue : null,
+    admin,
+  );
+  const requestCount = useMemo(
+    () => ({ count: requests, set: setRequests }),
+    [requests, setRequests],
+  );
+  const badges = { sources: count, admin: requests };
   return (
     <WaitingContext.Provider value={waiting}>
-      <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>
-        {wide ? (
-          <NavSidebar active={active} onChange={go} badges={badges} badgeLabel={badgeLabel}>
-            {app.kind === 'ready' ? (
-              <button
-                type="button"
-                className="nr-linkbutton nr-app__signout"
-                onClick={app.reader.signOut}
-              >
-                Sign out
-              </button>
-            ) : null}
-          </NavSidebar>
-        ) : null}
-        <div className="nr-app__main">
-          {children}
-          {wide || frameOpen ? null : (
-            <NavTabs active={active} onChange={go} badges={badges} badgeLabel={badgeLabel} />
-          )}
+      <RequestCountContext.Provider value={requestCount}>
+        <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>
+          {wide ? (
+            <NavSidebar
+              active={active}
+              onChange={go}
+              badges={badges}
+              badgeLabel={badgeLabel}
+              admin={admin}
+            >
+              {app.kind === 'ready' ? (
+                <button
+                  type="button"
+                  className="nr-linkbutton nr-app__signout"
+                  onClick={app.reader.signOut}
+                >
+                  Sign out
+                </button>
+              ) : null}
+            </NavSidebar>
+          ) : null}
+          <div className="nr-app__main">
+            {children}
+            {wide || frameOpen ? null : (
+              <NavTabs
+                active={active}
+                onChange={go}
+                badges={badges}
+                badgeLabel={badgeLabel}
+                admin={admin}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </RequestCountContext.Provider>
     </WaitingContext.Provider>
   );
 }
