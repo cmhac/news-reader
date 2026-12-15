@@ -261,3 +261,63 @@ describe('SourceFilter: counts for newsletters only (spec 059, #111)', () => {
     );
   });
 });
+
+describe('SourceFilter: closes on any outside click (spec 077)', () => {
+  function open() {
+    const onClose = vi.fn();
+    const toggle = document.createElement('button');
+    toggle.setAttribute('data-nr-filter-toggle', '');
+    const outside = document.createElement('a');
+    document.body.append(toggle, outside);
+    const view = render(
+      <SourceFilter
+        filter={{ kind: 'all' }}
+        counts={[]}
+        total={0}
+        onChoose={() => {}}
+        onClose={onClose}
+        showHidden={false}
+        onShowHidden={() => {}}
+      />,
+    );
+    return { onClose, toggle, outside, view };
+  }
+  const press = (el: Element) => {
+    const event = new Event('pointerdown', { bubbles: true, cancelable: true });
+    el.dispatchEvent(event);
+    return event;
+  };
+
+  it('closes on a press outside the panel, and leaves the press alone', () => {
+    const { onClose, outside } = open();
+    const event = press(outside);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('stays open for a press inside the panel or on the Sources button', () => {
+    const { onClose, toggle } = open();
+    press(screen.getByRole('switch', { name: 'Show hidden items' }));
+    press(toggle);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes when the window loses focus to a frame, not to anything else', () => {
+    const { onClose } = open();
+    window.dispatchEvent(new Event('blur'));
+    expect(onClose).not.toHaveBeenCalled();
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    frame.focus();
+    window.dispatchEvent(new Event('blur'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops listening once closed', () => {
+    const { onClose, outside, view } = open();
+    view.unmount();
+    press(outside);
+    window.dispatchEvent(new Event('blur'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

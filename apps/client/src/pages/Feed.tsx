@@ -330,7 +330,11 @@ function FeedView() {
             ) : null}
             <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
           </div>
-          <Button aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
+          <Button
+            aria-expanded={filterOpen}
+            data-nr-filter-toggle=""
+            onClick={() => setFilterOpen((v) => !v)}
+          >
             Sources ▾
           </Button>
         </div>
