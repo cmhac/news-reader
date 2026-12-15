@@ -36,7 +36,7 @@ description: "Task list for spec 080"
 
 ## Phase 4: Polish and bookkeeping
 
-- [ ] T009 Run `/speckit-converge` and implement every convergence task
+- [x] T009 Run `/speckit-converge` and implement every convergence task
 - [ ] T010 Visual QA in light, dark and e-ink (`visual-qa` skill, `pnpm gate snug`, axe), then `pnpm gate qa-report --write`; `pnpm record:ui` on `/feed`
 - [ ] T011 Tick tasks, update the README status, update project memory; push once, publish the recording artifact, PR comment, `pnpm record:link`, mark ready
 

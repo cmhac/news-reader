@@ -18,7 +18,7 @@ This is a small change to the feed screen with no new screens and no database ch
 
 ## Status
 
-Draft, waiting for approval
+Built, in review
 
 ## Links
 
