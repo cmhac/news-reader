@@ -156,7 +156,7 @@ async def _store_message(
                 size=image_size(data),
             )
         )
-    if measurer is not None and sender.always_load_remote_images:
+    if measurer is not None:
         stats.featured_checked += 1
         stats.featured += await feature_letter(
             storage, measurer, item_id, sender.owner_id, html, stored, now
@@ -395,7 +395,7 @@ async def sync_reader(
             account, mail, storage, settings, stats, started, out_of_time, measurer
         )
     if measurer is not None:
-        # Letters stored before the reader turned "always load images" on (clarify Q4).
+        # Letters stored earlier that no run has checked for a featured picture yet (spec 044).
         checked, featured = await catch_up(
             storage, measurer, account.owner_id, started, out_of_time
         )

@@ -78,16 +78,6 @@ describe('supabaseNewsletterApi', () => {
     expect(await api.rejectAllWaiting([])).toEqual([]);
   });
 
-  it('sets the always-load-images setting for one sender', async () => {
-    const { api, calls } = fakeClient([{}]);
-    await api.setAlwaysLoad('s1', true);
-    expect(calls).toEqual([
-      ['from', 'newsletter_senders'],
-      ['update', { always_load_remote_images: true }],
-      ['eq', 'id', 's1'],
-    ]);
-  });
-
   it('counts stored newsletters per sender, zero for none', async () => {
     const { api, calls } = fakeClient([
       { data: [{ sender_id: 's1' }, { sender_id: 's1' }, { sender_id: 's3' }] },

@@ -9,7 +9,7 @@ The repo has a dev container in `.devcontainer/` (spec 036). GitHub Codespaces u
 - Ports 5173 (web client), 54321 (Supabase API), 54323 (Supabase Studio) and 54324 (Mailpit, the local sign-in inbox) are forwarded and stay private.
 - No secrets. The container needs none to build or start.
 
-Not in it: the native build tools (Node 24 for `cap`, Java and the Android SDK, xvfb for the desktop smoke test). Android and desktop checks run in CI on every frontend change; iOS needs a Mac.
+Not in it: the native build tools (Node 24 for `cap`, Java and the Android SDK, xvfb for the desktop smoke test). The desktop check runs in CI on every frontend change; the Android check runs only on release tags and by hand (spec 085); iOS needs a Mac.
 
 Compared with a Claude cloud thread, there is nothing to set up by hand: Docker is already running and the browser is found without `PW_CHROMIUM_PATH`.
 

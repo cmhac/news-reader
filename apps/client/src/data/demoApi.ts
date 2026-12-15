@@ -22,8 +22,6 @@ export type DemoFeedApi = FeedApi & {
   removeSender(id: string): void;
   /** Stored newsletters per sender. */
   letterCounts(): Record<string, number>;
-  /** Featured pictures show only while the sender is set to always load images (spec 044). */
-  setAlwaysLoad(id: string, on: boolean): void;
 };
 
 export function demoFeedApi(
@@ -40,13 +38,11 @@ export function demoFeedApi(
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
   // Items the reader hid one by one (spec 043).
   const hiddenItems = new Set<string>();
-  const alwaysLoad = new Set<string>([DEMO_SENDERS[1].id]);
   const copy = (entry: FeedEntry): FeedEntry => ({
     ...entry,
     hidden: isHidden(entry),
     item_hidden: hiddenItems.has(entry.id),
-    featured_images:
-      entry.sender_id && alwaysLoad.has(entry.sender_id) ? (entry.featured_images ?? null) : null,
+    featured_images: entry.featured_images ?? null,
   });
   const visible = (entry: FeedEntry, options: ViewOptions = {}) =>
     options.showHidden === true || !hiddenItems.has(entry.id);
@@ -67,10 +63,6 @@ export function demoFeedApi(
       for (let i = rows.length - 1; i >= 0; i -= 1) {
         if (rows[i]?.sender_id === id) rows.splice(i, 1);
       }
-    },
-    setAlwaysLoad(id, on) {
-      if (on) alwaysLoad.add(id);
-      else alwaysLoad.delete(id);
     },
     letterCounts() {
       const counts: Record<string, number> = {};
@@ -179,7 +171,6 @@ export function demoSenders(now: Date): Sender[] {
       status: 'pending' as const,
       first_seen_at: at(hours),
       decided_at: null,
-      always_load_remote_images: false,
     })),
     {
       id: DEMO_SENDERS[0].id,
@@ -189,7 +180,6 @@ export function demoSenders(now: Date): Sender[] {
       status: 'approved',
       first_seen_at: at(400),
       decided_at: at(300),
-      always_load_remote_images: false,
     },
     {
       id: DEMO_SENDERS[1].id,
@@ -199,7 +189,6 @@ export function demoSenders(now: Date): Sender[] {
       status: 'approved',
       first_seen_at: at(500),
       decided_at: at(320),
-      always_load_remote_images: true,
     },
     {
       id: 'demo-rejected-1',
@@ -209,7 +198,6 @@ export function demoSenders(now: Date): Sender[] {
       status: 'rejected',
       first_seen_at: at(600),
       decided_at: at(340),
-      always_load_remote_images: false,
     },
   ];
 }
@@ -262,7 +250,7 @@ export function demoPreviews(now: Date): Record<string, SenderPreview[]> {
 /** Senders held in memory for development builds with no backend. Rejecting drops feed letters. */
 export function demoNewsletterApi(
   now: Date = new Date(),
-  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts' | 'setAlwaysLoad'> = demoFeedApi(now),
+  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts'> = demoFeedApi(now),
 ): NewsletterApi {
   const rows = demoSenders(now);
   const previews = demoPreviews(now);
@@ -291,11 +279,6 @@ export function demoNewsletterApi(
         'rejected',
       );
       return waiting.map((r) => r.id);
-    },
-    async setAlwaysLoad(id, on) {
-      const row = find(id);
-      if (row) row.always_load_remote_images = on;
-      feed.setAlwaysLoad(id, on);
     },
     async storedCounts(ids) {
       const counts = feed.letterCounts();

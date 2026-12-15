@@ -7,5 +7,5 @@
   "status": "approved",
   "first_seen_at": "2026-12-08T14:00:00Z",
   "decided_at": "2026-12-08T14:00:00Z",
-  "always_load_remote_images": "yes"
+  "always_load_remote_images": true
 }

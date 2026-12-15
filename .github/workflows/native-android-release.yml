@@ -1,0 +1,18 @@
+# The Android shell check (spec 027, narrowed by spec 085 on Dec 14 to match iOS): only on release
+# tags, in both channels (vX.Y.Z-dev.N dev pre-releases and plain vX.Y.Z full releases), and by hand
+# from the Actions tab. No pull request, label or scheduled run. Run it by hand on main before a
+# release: a tag run can only restore caches made on main or on the tag itself.
+name: Native Android
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android shell
+    uses: ./.github/workflows/native-android.yml

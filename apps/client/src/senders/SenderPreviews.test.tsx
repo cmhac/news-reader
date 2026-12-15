@@ -19,7 +19,6 @@ const sender: Sender = {
   status: 'pending',
   first_seen_at: '2026-12-10T00:00:00Z',
   decided_at: null,
-  always_load_remote_images: false,
 };
 
 const NOW = new Date('2026-12-12T12:00:00Z');

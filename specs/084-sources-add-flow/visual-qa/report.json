@@ -1,5 +1,5 @@
 {
-  "hash": "f715eb696a60357fa4ef9181074f3e4fb21789846f5a96b6e04c1375b4cbc01e",
+  "hash": "2960c59e64e148552aafc73705fb3d592edca69fa6fd1db9a721e6acdca739bc",
   "commit": "1129acbfe1009f607c6415bf78f4dde9d33e978a",
   "modes": [
     "light",
@@ -15,6 +15,7 @@
     "Snug warnings left, explained: svg.nr-icon overlap is the nav badge and nr-sidebar__extra gap is the sidebar footer (both on every route before this change); the preview thumbnails' aspect and duplicate images are the feed item component with object-fit cover and the sample app's repeated pictures; the 16 px gap above Add new sources is the deliberate space between the list and its action.",
     "Card times use the feed's own time labels (3:12a, Yesterday) instead of the mockup's '1 h' samples, so a story reads the same on Discover and in the feed.",
     "axe: no violations in the new sources-followed and sources-discover suites (three modes, phone and desktop) or the full Playwright run (828 tests).",
-    "Could not verify: the swipe gesture on a real phone (Playwright sends synthetic touch events), native shells."
+    "Could not verify: the swipe gesture on a real phone (Playwright sends synthetic touch events), native shells.",
+    "Dec 15 merge of main (spec 078 admin section): admin requests left Sources; rechecked /sources in light, dark and e-ink at 1280 and 390; layout unchanged, Snug 0 errors, same explained warnings."
   ]
 }

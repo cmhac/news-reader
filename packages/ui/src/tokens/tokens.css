@@ -27,6 +27,7 @@
   --nr-icon-sidebar: 1.25rem;
   --nr-gap-icon: 0.625rem;
   --nr-sidebar-width: 13rem;
+  --nr-pixel: 1px;
   --nr-control-compact: 1.625rem;
   --ion-background-color: var(--nr-color-ground);
   --ion-text-color: var(--nr-color-ink);

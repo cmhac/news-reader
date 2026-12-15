@@ -19,6 +19,8 @@ export type ReadyState = Services & {
   demo: boolean;
   /** The signed-in reader may change the shared catalogue (the server checks again). */
   admin: boolean;
+  /** The signed-in administrator is the owner, who alone changes roles (spec 078). */
+  owner: boolean;
   display: DisplayState;
 };
 
@@ -33,22 +35,28 @@ export const AppStateProvider = AppContext.Provider;
 
 export { AFTER_SIGN_IN } from './afterSignIn';
 
-/** Asks the server once per signed-in reader whether they are an administrator. */
-export function useAdmin(services: Services, signedInAs: string | null): boolean {
-  const [admin, setAdmin] = useState(false);
+const NOBODY = { admin: false, owner: false };
+
+/** Asks the server once per signed-in reader (each app start) whether they are an administrator,
+ * and whether they are the owner (spec 078). */
+export function useAdmin(
+  services: Services,
+  signedInAs: string | null,
+): { admin: boolean; owner: boolean } {
+  const [role, setRole] = useState(NOBODY);
   useEffect(() => {
-    setAdmin(false);
+    setRole(NOBODY);
     if (!signedInAs) return;
     let live = true;
-    services.catalogue.isAdmin().then(
-      (yes) => live && setAdmin(yes),
+    services.adminApi.me().then(
+      (me) => live && setRole({ admin: me.admin, owner: me.admin && me.owner }),
       () => undefined,
     );
     return () => {
       live = false;
     };
   }, [services, signedInAs]);
-  return admin;
+  return role;
 }
 
 function Ready({
@@ -62,10 +70,12 @@ function Ready({
   demo: boolean;
   children: ReactNode;
 }) {
-  const admin = useAdmin(services, reader.signedInAs);
+  const { admin, owner } = useAdmin(services, reader.signedInAs);
   const display = useDisplayMode(services.settings, Boolean(reader.signedInAs));
   return (
-    <AppContext.Provider value={{ kind: 'ready', ...services, reader, demo, admin, display }}>
+    <AppContext.Provider
+      value={{ kind: 'ready', ...services, reader, demo, admin, owner, display }}
+    >
       {children}
     </AppContext.Provider>
   );
@@ -193,6 +203,7 @@ const servicesOf = (backend: Services): Services => ({
   settings: backend.settings,
   senders: backend.senders,
   shares: backend.shares,
+  adminApi: backend.adminApi,
 });
 
 export function AppProvider({ backend, children }: { backend: Backend; children: ReactNode }) {

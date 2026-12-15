@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { whoAsked } from './AdminRequests';
+import { whoAsked } from './RequestsList';
 
 const NOW = new Date(2026, 11, 10, 15, 0);
 const at = (day: number, hour: number) => new Date(2026, 11, day, hour, 5).toISOString();

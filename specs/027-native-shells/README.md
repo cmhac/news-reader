@@ -18,7 +18,7 @@ Wraps the web app from 023 to 026. Follow-ups: sign-in inside the apps (028), ar
 
 ## Status
 
-Shipped Dec 10, 2026.
+Shipped Dec 10, 2026. Since spec 085 (Dec 15, 2026) the Android emulator check no longer runs on pull requests; it runs on release tags and by hand, like iOS.
 
 ## Links
 

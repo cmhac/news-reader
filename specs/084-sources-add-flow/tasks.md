@@ -63,7 +63,7 @@
 - [x] T026 Add recording scripts for `/sources?demo=reader&rec=followed`, `/sources/discover?demo=reader&rec=discover` and `/sources/discover?demo=reader&rec=preview` in tooling/src/recording-scripts.ts
 - [x] T027 Run the visual-qa skill on Sources, Discover and preview (light, dark, e-ink; phone and desktop), fix findings with regression tests, run `pnpm gate snug`, then `pnpm gate qa-report --write` into specs/084-sources-add-flow/visual-qa/report.json
 - [x] T028 Run `/speckit-converge`, implement every convergence task, tick tasks here, set the README status, update project memory
-- [ ] T029 Run `pnpm record:ui`, publish the recording, push once, comment the link on PR 157, `pnpm record:link`, watch CI until CI summary passes, mark the PR ready
+- [x] T029 Run `pnpm record:ui`, publish the recording, push once, comment the link on PR 157, `pnpm record:link`, watch CI until CI summary passes, mark the PR ready
 
 ## Dependencies
 

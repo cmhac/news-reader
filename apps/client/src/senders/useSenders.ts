@@ -31,7 +31,6 @@ export interface Senders {
   /** Rejects a waiting or approved sender. An approved sender's stored mail is deleted (no Undo). */
   reject: (id: string) => void;
   rejectAllWaiting: () => void;
-  setAlwaysLoad: (id: string, on: boolean) => void;
   retry: () => void;
 }
 
@@ -199,25 +198,6 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     change(ids, 'rejected', text, () => api.rejectAllWaiting(ids));
   }, [api, change]);
 
-  const setAlwaysLoad = useCallback(
-    (id: string, on: boolean) => {
-      const put = (value: boolean) => {
-        const next = rowsRef.current.map((s) =>
-          s.id === id ? { ...s, always_load_remote_images: value } : s,
-        );
-        rowsRef.current = next;
-        setRows(next);
-      };
-      put(on);
-      api.setAlwaysLoad(id, on).catch((error: unknown) => {
-        put(!on);
-        setOffline(error instanceof FeedError && error.offline);
-        show({ text: NOT_SAVED, error: true });
-      });
-    },
-    [api, show],
-  );
-
   const groups = useMemo(
     () => ({
       waiting: rows.filter((s) => s.status === 'pending').sort(newest('first_seen_at')),
@@ -236,7 +216,6 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     approve,
     reject,
     rejectAllWaiting,
-    setAlwaysLoad,
     retry: () => setAttempt((n) => n + 1),
   };
 }

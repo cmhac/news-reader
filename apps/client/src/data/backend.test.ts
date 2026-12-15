@@ -103,6 +103,7 @@ describe('services', () => {
   it('builds every Supabase service from one client', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([
+      'adminApi',
       'catalogue',
       'feed',
       'senders',

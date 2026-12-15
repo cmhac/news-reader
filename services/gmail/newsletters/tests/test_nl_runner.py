@@ -195,7 +195,7 @@ async def test_rate_limit_stop_logs_google_detail_and_keeps_counts(
     messages = [r.getMessage() for r in caplog.records]
     assert (
         "reader 11111111: google_unavailable seen=3 stored=3 pending=0 skipped=0 skipped_errors=0"
-        " featured=0/0 previews=0 units=0 waited=0s" in messages
+        " featured=0/3 previews=0 units=0 waited=0s" in messages
     )
     assert (
         "reader 11111111 stopped: gmail message 403 userRateLimitExceeded: Quota exceeded"
@@ -344,7 +344,7 @@ async def test_running_out_of_quota_time_during_the_push_keeps_the_rows() -> Non
 
 async def test_a_given_measurer_is_used_and_left_open() -> None:
     store, mails, google = world(OWNER)
-    store.approve(OWNER, "daily@news.substack.com", always_load=True)
+    store.approve(OWNER, "daily@news.substack.com")
     mails["token-for-1111"].add(make_raw("m-pic", html='<img src="https://cdn.example/a.jpg">'))
     seen: list[list[str]] = []
 

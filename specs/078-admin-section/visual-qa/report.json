@@ -1,0 +1,17 @@
+{
+  "hash": "2096a46573d02b308177d7dbaf94873bd671f98b9c9c41d20a13fafce4f9accd",
+  "commit": "4c637c2b9549959f630bdcd9b5f9ef52977b8f53",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed every admin screen (Outlets list, outlet detail, Add outlet before and after a lookup, Edit outlet, Runs, a pass, Errors, an error, Users, Requests, the delete confirmation) in light, dark and e-ink at 1280x800 and 390x844 on the sample app, against specs/078-admin-section/design/png (Desktop and Phone boards) and https://claude.ai/artifact/QKWsQrM5i4qVyg4agTnw34. Desktop shows the list beside the open item; phone shows one pane with a back link. Dark is true black; e-ink uses ink rules and outlined flags, no colour-only meaning. No console errors.",
+    "Fixed: (1) account cards on the outlet page had a blank line between each line (paragraph margins inside the flex card); now tight like the mockup, and the failure notice keeps 'See runs' on the sentence's line. Regression test: admin.spec 'an account card keeps its lines together'. (2) The Passes / Errors switch did not show which view was open; the open one is now filled like the section tabs. Regression test: 'the passes and errors switch shows which one is open'. (3) A pass now lists failed accounts first, as in the mockup (unit test).",
+    "Fixed earlier on this branch: the fourth bottom tab overflowed a 390 px phone by 1 px (subpixel widths); tabs now take whole-pixel widths via the new --nr-pixel token. The phone detail pane now grows with its content. Regression test: 'four bottom tabs fit a 390px phone, and a long outlet page stays inside its pane'.",
+    "Snug: eight admin routes added to the key routes; exits 0 with no errors. Warnings explained: sibling-overlap of svg.nr-icon at 390 is the count badge drawn over the bottom tab icon (the same warning /feed has for Sources); spacing-anomaly warnings on dd, section headings and list rows are the shared fact-list and section-rule rhythm used on Settings and Sources. axe: admin.spec runs axe on every admin screen in all three modes at both widths (34 tests pass).",
+    "Differences from the mockups, accepted: the accent is the app's current ink accent (selected row bar, callout rule, badges) rather than the mockup's blue, matching the rest of the app today; buttons have no leading icons except '+'; sample data (times, counts, a third flagged outlet) differs from the mockup's samples.",
+    "Not verified locally: real Bluesky lookups (tests stub the public Bluesky API) and the suspended sign-out against hosted Supabase (pre-request hook tested in the local database suite; quickstart step on dev after merge)."
+  ]
+}

@@ -62,7 +62,8 @@ test('homepage and privacy page are static and linked', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Privacy policy' }).first().click();
   await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole('heading', { name: 'Images' })).toBeVisible();
   await expect(
-    page.getByText('Remote images in newsletters stay hidden until you allow them.'),
+    page.getByText(/Pictures in newsletters from senders you approve load/),
   ).toBeVisible();
 });

@@ -23,6 +23,8 @@ const CI_WORKFLOWS = [
   'merge-audit.yml',
   'native-ios.yml',
   'native-ios-scheduled.yml',
+  'native-android.yml',
+  'native-android-release.yml',
   'cache-cleanup.yml',
 ];
 const ciFiles = files.filter(
@@ -52,8 +54,11 @@ describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
   it('never retries, continues past failures or uses pull_request_target', () => {
     for (const f of files) {
       const t = text(f);
-      expect(t, f).not.toMatch(/continue-on-error/);
       expect(t, f).not.toMatch(/pull_request_target/);
+      // Spec 085 (Chris, Dec 14): the Android emulator smoke test, and only that, is tried once
+      // more when its first attempt fails or hangs; see the Android shell tests below.
+      if (f.endsWith('native-android.yml')) continue;
+      expect(t, f).not.toMatch(/continue-on-error/);
       expect(t, f).not.toMatch(/retry/i);
     }
   });
@@ -98,23 +103,35 @@ describe('ci.yml', () => {
   it('runs on pull requests and on pushes to main only', () => {
     expect(Object.keys(ci?.doc.on ?? {}).sort()).toEqual(['pull_request', 'push']);
   });
-  it('runs the native shell checks (spec 027): Android and desktop on frontend changes, never iOS (spec 031)', () => {
+  it('runs the Desktop native shell check on frontend changes; Android and iOS never run here (specs 031, 085)', () => {
     type Job = { if?: string; uses?: string; 'timeout-minutes'?: number; steps?: unknown[] };
     const jobs = ci?.doc.jobs as Record<string, Job>;
-    for (const j of ['run-android', 'run-desktop']) {
-      expect(jobs[j]?.if, j).toBe("needs.scopes.outputs.frontend == 'true'");
-      expect(jobs[j]?.['timeout-minutes'], j).toBeGreaterThan(0);
-    }
-    // iOS runs on release tags only (spec 031, Dec 10): no pull request job, no ios label trigger.
+    expect(jobs['run-desktop']?.if).toBe("needs.scopes.outputs.frontend == 'true'");
+    expect(jobs['run-desktop']?.['timeout-minutes']).toBeGreaterThan(0);
+    // iOS (spec 031, Dec 10) and Android (spec 085, Dec 14) run on release tags and by hand only:
+    // no pull request job, no label trigger, and CI summary does not wait for them.
     expect(jobs['run-ios']).toBeUndefined();
+    expect(jobs['run-android']).toBeUndefined();
     expect(ci?.raw).not.toContain('native-ios.yml');
+    expect(ci?.raw).not.toContain('native-android.yml');
     expect(ci?.raw).not.toContain('labeled');
-    for (const key of ['android', 'desktop']) expect(ci?.raw).toContain(`"${key}":"%s"`);
+    expect(ci?.doc.jobs['ci-summary']?.needs).not.toContain('run-android');
+    expect(ci?.raw).toContain('"desktop":"%s"');
+    expect(ci?.raw).not.toContain('"android":"%s"');
+  });
+  it('runs the Android check on release tags and by hand, in the same way as iOS (spec 085)', () => {
+    const reusable = workflows.find((w) => w.name === 'native-android.yml');
+    expect(Object.keys(reusable?.doc.on ?? {})).toEqual(['workflow_call']);
+    const caller = workflows.find((w) => w.name === 'native-android-release.yml');
+    expect(caller?.doc.on).toEqual({ push: { tags: ['v*'] }, workflow_dispatch: null });
+    const jobs = Object.values(caller?.doc.jobs ?? {}) as { uses?: string }[];
+    expect(jobs.map((j) => j.uses)).toEqual(['./.github/workflows/native-android.yml']);
   });
   it('gives every native job and every wait for a device a time limit', () => {
     const ios = workflows.find((w) => w.name === 'native-ios.yml');
     expect(Object.keys(ios?.doc.on ?? {})).toEqual(['workflow_call']);
-    for (const w of [ci, ios]) {
+    const android = workflows.find((w) => w.name === 'native-android.yml');
+    for (const w of [ci, ios, android]) {
       for (const [name, job] of Object.entries(w?.doc.jobs ?? {}) as [
         string,
         {
@@ -152,6 +169,7 @@ type Step = {
   env?: Record<string, string>;
   with?: Record<string, string | number | boolean>;
   'timeout-minutes'?: number;
+  'continue-on-error'?: boolean;
 };
 type StepJob = {
   steps?: Step[];
@@ -178,7 +196,7 @@ describe('Gradle caching (spec 032 FR-001 to FR-005, FR-007)', () => {
       .map(([name, j]) => ({ where: `${w.name}/${name}`, steps: j.steps ?? [] })),
   );
   it('finds the Android shell job', () => {
-    expect(gradleJobs.map((j) => j.where)).toContain('ci.yml/run-android');
+    expect(gradleJobs.map((j) => j.where)).toContain('native-android.yml/android');
   });
   it('restores the Gradle copy before every Gradle build, keyed on the Android build files', () => {
     for (const { where, steps } of gradleJobs) {
@@ -231,8 +249,8 @@ describe("Google's Maven Central mirror in every Gradle job", () => {
 });
 
 describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', () => {
-  const ci = workflows.find((w) => w.name === 'ci.yml');
-  const job = (ci?.doc.jobs as Record<string, StepJob>)['run-android'] ?? {};
+  const android = workflows.find((w) => w.name === 'native-android.yml');
+  const job = (android?.doc.jobs as Record<string, StepJob>)['android'] ?? {};
   const steps = job.steps ?? [];
   const emulator = steps.filter((s) => (s.uses ?? '').startsWith('reactivecircus/'));
   const at = (pred: (s: Step) => boolean) => steps.findIndex(pred);
@@ -246,10 +264,12 @@ describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', 
     }
     // Only the step that makes the emulator sets its hardware; setting it again in the smoke step
     // appends to config.ini and the emulator refuses the snapshot ("different AVD configuration").
-    const [snap, smoke] = emulator as [Step, Step];
+    const [snap, smoke, retry] = emulator as [Step, Step, Step];
     expect(snap.with?.['disk-size']).toBe('${{ env.EMU_DISK }}');
-    expect(smoke.with?.['disk-size']).toBe('');
-    expect(smoke.with?.cores).toBe('');
+    for (const s of [smoke, retry]) {
+      expect(s.with?.['disk-size']).toBe('');
+      expect(s.with?.cores).toBe('');
+    }
   });
   it('caches the system image and the virtual device before the emulator starts', () => {
     const sys = at((s) => isCache(s, 'system-images'));
@@ -271,17 +291,45 @@ describe('emulator caching in the Android shell job (spec 032 FR-009, FR-010)', 
   it('makes the snapshot only on a miss, and never saves over it in the smoke test', () => {
     const avdId = steps.find((s) => isCache(s, '~/.android/avd/*'))?.id;
     expect(avdId).toBeTruthy();
-    expect(emulator).toHaveLength(2);
-    const [snap, smoke] = emulator as [Step, Step];
+    expect(emulator).toHaveLength(3);
+    const [snap, smoke, retry] = emulator as [Step, Step, Step];
     expect(snap.if).toBe(`steps.${avdId}.outputs.cache-hit != 'true'`);
     expect(String(snap.with?.['emulator-options'])).not.toContain('-no-snapshot');
-    expect(String(smoke.with?.['emulator-options'])).toContain('-no-snapshot-save');
-    expect(String(smoke.with?.['emulator-options'])).not.toMatch(/-no-snapshot(\s|$)/);
+    for (const s of [smoke, retry]) {
+      expect(String(s.with?.['emulator-options'])).toContain('-no-snapshot-save');
+      expect(String(s.with?.['emulator-options'])).not.toMatch(/-no-snapshot(\s|$)/);
+    }
     for (const s of emulator) {
       expect(s.with?.['force-avd-creation']).toBe(false);
       expect(s['timeout-minutes']).toBeGreaterThan(0);
     }
     expect(String(smoke.with?.script)).toContain('android-smoke.mjs');
+  });
+  it('caps each smoke attempt at 5 minutes and retries once, only after a failure (spec 085 FR-001 to FR-004)', () => {
+    const [, smoke, retry] = emulator as [Step, Step, Step];
+    expect(smoke.id).toBe('smoke');
+    expect(smoke['timeout-minutes']).toBe(5);
+    expect(smoke['continue-on-error']).toBe(true);
+    expect(smoke.if).toBeUndefined();
+    expect(retry['timeout-minutes']).toBe(5);
+    expect(retry.if).toBe("steps.smoke.outcome == 'failure'");
+    // The second failure must fail the job.
+    expect(retry['continue-on-error']).toBeUndefined();
+    // Same settings and script as the first attempt.
+    expect(retry.with).toEqual(smoke.with);
+    expect(retry.env).toEqual(smoke.env);
+    // A hung first emulator is stopped between the attempts, only when the first one failed.
+    const iSmoke = steps.indexOf(smoke);
+    const iRetry = steps.indexOf(retry);
+    const stop = steps.slice(iSmoke + 1, iRetry);
+    expect(stop).toHaveLength(1);
+    expect(stop[0]?.if).toBe("steps.smoke.outcome == 'failure'");
+    expect(stop[0]?.run).toContain('adb emu kill');
+    expect(stop[0]?.run).toContain('qemu-system');
+    // The screenshots are kept whatever happened, and come after both attempts.
+    const upload = steps.findIndex((s) => (s.uses ?? '').startsWith('actions/upload-artifact@'));
+    expect(upload).toBeGreaterThan(iRetry);
+    expect(steps[upload]?.if).toBe('always()');
   });
 });
 

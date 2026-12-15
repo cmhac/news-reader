@@ -2,14 +2,12 @@ import { ErrorState, PlusIcon, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import type { Outlet } from '../data/catalogueApi';
-import { groupRequests, STATUS_LABEL, type RequestGroup } from '../data/outletRequest';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
 import { SendersRow } from './SendersRow';
 import { UndoBar } from './UndoBar';
-import { AdminRequests } from './sources/AdminRequests';
 import { Discover } from './sources/Discover';
 import { FollowedRow } from './sources/FollowedRow';
 import { OutletPreview } from './sources/OutletPreview';
@@ -23,7 +21,8 @@ export const UNDO_MS = 6000;
 const NOT_SAVED = 'The change was not saved. Try again.';
 
 /** Sources: newsletters, the outlets the reader follows and a way to add more (spec 084); Discover,
- * an outlet's preview and the request form live under it. Administrators also see waiting requests. */
+ * an outlet's preview and the request form live under it. Readers' waiting requests
+ * moved to the admin section (spec 078). */
 export function Sources() {
   const app = useApp();
   const location = useLocation();
@@ -62,7 +61,7 @@ const byName = (a: Outlet, b: Outlet) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
 
 function SourcesScreen({ app }: { app: ReadyState }) {
-  const { feed, catalogue, admin } = app;
+  const { feed, catalogue } = app;
   const navigate = useNavigate();
   const [outlets, setOutlets] = useState<Outlet[] | null | 'error'>(null);
   const [chosen, setChosenIds] = useState<Set<string>>(new Set());
@@ -74,8 +73,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
   const gmail = app.reader.connection !== null || waiting > 0;
   const [problem, setProblem] = useState<string | null>(null);
-  const [requests, setRequests] = useState<RequestGroup[]>([]);
-  const [answering, setAnswering] = useState<string | null>(null);
   // Touch screens swipe a row to stop following; others get the ⋯ menu (research R3).
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
 
@@ -94,22 +91,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       ),
     [catalogue],
   );
-  const loadRequests = useCallback(
-    () =>
-      admin
-        ? catalogue.adminRequests().then(
-            (rows) => setRequests(groupRequests(rows)),
-            () => undefined,
-          )
-        : Promise.resolve(),
-    [admin, catalogue],
-  );
 
   useEffect(() => {
     void loadOutlets();
     void loadCounts();
-    void loadRequests();
-  }, [loadOutlets, loadCounts, loadRequests]);
+  }, [loadOutlets, loadCounts]);
 
   useEffect(
     () => () => {
@@ -167,21 +153,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     void loadCounts();
   };
 
-  const answer = async (group: RequestGroup, status: 'added' | 'not_added') => {
-    setAnswering(group.domain);
-    try {
-      const count = await catalogue.answerRequests(group.domain, status);
-      say(
-        `${group.domain}: ${count === 1 ? 'the request is' : `${count} requests are`} marked ${STATUS_LABEL[status]}.`,
-      );
-    } catch (error) {
-      fail(error);
-    } finally {
-      await loadRequests();
-      setAnswering(null);
-    }
-  };
-
   const addButton = (primary: boolean) => (
     <button
       type="button"
@@ -206,13 +177,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     const followed = outlets.filter((o) => chosen.has(o.id)).sort(byName);
     body = (
       <>
-        {admin ? (
-          <AdminRequests
-            groups={requests}
-            busy={answering}
-            onAnswer={(group, status) => void answer(group, status)}
-          />
-        ) : null}
         {letters.length > 0 || gmail ? (
           <section aria-labelledby="nr-group-newsletter">
             <h2 className="nr-label nr-label--newsletter" id="nr-group-newsletter">

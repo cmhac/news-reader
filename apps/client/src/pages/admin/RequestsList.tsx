@@ -1,8 +1,8 @@
 import { Button } from '@news-reader/ui';
 import type { RequestGroup, RequestStatus } from '../../data/outletRequest';
-import { when } from './when';
+import { when } from '../sources/when';
 
-export interface AdminRequestsProps {
+export interface RequestsListProps {
   groups: RequestGroup[];
   /** The website being answered, while its answer is saved. */
   busy: string | null;
@@ -21,13 +21,15 @@ export function whoAsked(group: RequestGroup, now: Date): string {
     : each.join('; ');
 }
 
-/** The administrator's waiting requests on Sources; not shown when there are none. */
-export function AdminRequests({ groups, busy, onAnswer, now = new Date() }: AdminRequestsProps) {
-  if (groups.length === 0) return null;
+/** Readers' waiting outlet requests, in the admin section (spec 078; on Sources before). */
+export function RequestsList({ groups, busy, onAnswer, now = new Date() }: RequestsListProps) {
+  if (groups.length === 0) {
+    return <p className="nr-text">No outlet requests are waiting.</p>;
+  }
   return (
     <section aria-labelledby="nr-group-requests">
-      <h2 className="nr-label" id="nr-group-requests">
-        Requests · {groups.length} waiting
+      <h2 className="nr-label nr-admin__rule" id="nr-group-requests">
+        {groups.length} waiting
       </h2>
       {groups.map((group) => {
         const label = group.names.join(' / ');
@@ -49,7 +51,7 @@ export function AdminRequests({ groups, busy, onAnswer, now = new Date() }: Admi
             <p className="nr-asked__who">{whoAsked(group, now)}</p>
             <div className="nr-actions">
               <Button disabled={busy !== null} onClick={() => onAnswer(group, 'added')}>
-                {saving ? 'Saving…' : 'Added'}
+                {saving ? 'Saving…' : '✓ Added'}
               </Button>
               <Button disabled={busy !== null} onClick={() => onAnswer(group, 'not_added')}>
                 Not added
@@ -58,9 +60,6 @@ export function AdminRequests({ groups, busy, onAnswer, now = new Date() }: Admi
           </div>
         );
       })}
-      <p className="nr-asked__hint">
-        Add the outlet with the command-line tool, then mark it Added.
-      </p>
     </section>
   );
 }

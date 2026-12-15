@@ -43,4 +43,17 @@ describe('NavTabs', () => {
     rerender(<NavTabs active="feed" onChange={() => {}} badges={{ settings: 0 }} />);
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
+  it('adds Admin last for administrators, with its own count (spec 078)', () => {
+    const onChange = vi.fn();
+    render(<NavTabs active="admin" onChange={onChange} admin badges={{ admin: 2 }} />);
+    const names = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(names[names.length - 1]).toMatch(/Admin/);
+    expect(names[names.length - 1]).toContain('2');
+    // Tabs share the width in whole pixels by count (spec 078).
+    expect(screen.getByRole('navigation').style.getPropertyValue('--nr-tab-count')).toBe('4');
+    const admin = screen.getByRole('button', { name: /Admin/ });
+    expect(admin).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(admin);
+    expect(onChange).toHaveBeenCalledWith('admin');
+  });
 });

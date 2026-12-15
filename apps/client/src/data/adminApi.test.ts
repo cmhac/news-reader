@@ -1,0 +1,387 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { AdminError, explainAdmin, supabaseAdminApi } from './adminApi';
+
+type Result = { data?: unknown; error?: { message: string; code?: string; hint?: string } | null };
+
+const directory = {
+  lookUp: vi.fn(async () => ({
+    handle: 'x.test',
+    did: 'did:plc:x',
+    evidence: 'domain_handle' as const,
+    displayName: null,
+    avatar: null,
+    verified: false,
+  })),
+  resolve: vi.fn(async () => null),
+  handleOf: vi.fn(async () => 'x.test'),
+  activity: vi.fn(async () => ({ posts: 0, linkCards: 0, newest: [], topHost: null })),
+};
+
+function fakeClient(results: (Result | Error)[]) {
+  const calls: unknown[][] = [];
+  const client = {
+    rpc: (name: string, args?: unknown) => {
+      calls.push([name, args]);
+      const r = results.shift() ?? { data: [] };
+      if (r instanceof Error) return Promise.reject(r);
+      return Promise.resolve({ data: r.data ?? null, error: r.error ?? null });
+    },
+  };
+  return { api: supabaseAdminApi(client as unknown as SupabaseClient, directory), calls };
+}
+
+describe('explainAdmin', () => {
+  it('puts refusals and failures in plain words', () => {
+    expect(explainAdmin({ message: 'TypeError: Failed to fetch' })).toBe(
+      'Could not reach the server. Nothing changed. Try again.',
+    );
+    expect(explainAdmin({ message: 'x', code: '42501' })).toBe(
+      'Only an administrator can do that.',
+    );
+    expect(explainAdmin({ message: 'x', code: '42501', hint: 'owner' })).toBe(
+      'Only the owner can change who is an administrator.',
+    );
+    expect(explainAdmin({ message: 'x', code: '42501', hint: 'admin' })).toBe(
+      'Administrators cannot be suspended or deleted.',
+    );
+    expect(explainAdmin({ message: 'that outlet is no longer listed', code: 'P0002' })).toBe(
+      'That outlet is no longer listed.',
+    );
+    expect(
+      explainAdmin({ message: 'that Bluesky account already belongs to X', code: '23505' }),
+    ).toBe('That Bluesky account already belongs to X.');
+    expect(explainAdmin({ message: 'type the name!', code: '22023' })).toBe('Type the name!');
+    expect(explainAdmin({ message: 'boom', code: 'XX000' })).toBe(
+      'That did not work. Nothing changed. Try again.',
+    );
+  });
+});
+
+describe('supabaseAdminApi', () => {
+  it('reads who the caller is', async () => {
+    const { api, calls } = fakeClient([
+      { data: [{ is_admin: true, is_owner: true }] },
+      { data: [] },
+      { data: null },
+    ]);
+    expect(await api.me()).toEqual({ admin: true, owner: true });
+    expect(await api.me()).toEqual({ admin: false, owner: false });
+    expect(await api.me()).toEqual({ admin: false, owner: false });
+    expect(calls[0]).toEqual(['admin_me', undefined]);
+  });
+
+  it('maps outlets and accounts', async () => {
+    const { api } = fakeClient([
+      {
+        data: [
+          {
+            id: 's1',
+            slug: 'one',
+            name: 'One',
+            homepage_url: 'https://one.test/',
+            domain: 'one.test',
+            paywalled: true,
+            active: false,
+            created_at: '2026-12-01T00:00:00Z',
+            item_count: '12',
+          },
+        ],
+      },
+      {
+        data: [
+          {
+            id: 'a1',
+            source_id: 's1',
+            handle: 'one.test',
+            did: 'did:plc:1',
+            active: true,
+            evidence: 'domain_handle',
+            last_success_at: null,
+            last_item_at: '2026-12-02T00:00:00Z',
+            consecutive_failures: 2,
+            handle_mismatch_since: null,
+          },
+        ],
+      },
+    ]);
+    expect(await api.outlets()).toEqual([
+      {
+        id: 's1',
+        slug: 'one',
+        name: 'One',
+        homepage: 'https://one.test/',
+        domain: 'one.test',
+        paywalled: true,
+        active: false,
+        createdAt: '2026-12-01T00:00:00Z',
+        itemCount: 12,
+      },
+    ]);
+    expect(await api.accounts()).toEqual([
+      {
+        id: 'a1',
+        sourceId: 's1',
+        handle: 'one.test',
+        did: 'did:plc:1',
+        active: true,
+        evidence: 'domain_handle',
+        lastSuccessAt: null,
+        lastItemAt: '2026-12-02T00:00:00Z',
+        failures: 2,
+        handleMovedSince: null,
+      },
+    ]);
+  });
+
+  it('sends each change with the server function’s argument names', async () => {
+    const { api, calls } = fakeClient([
+      { data: 'new-id' },
+      {},
+      {},
+      { data: 'acc' },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+    ]);
+    const draft = {
+      slug: 'two',
+      name: 'Two',
+      homepage: 'https://two.test/',
+      domain: 'two.test',
+      paywalled: false,
+    };
+    expect(await api.saveOutlet(null, draft)).toBe('new-id');
+    await api.setOutletActive('s1', false);
+    await api.removeOutlet('s1', 'One');
+    expect(await api.addAccount('s1', 'did:plc:2', 'two.test', 'unverified')).toBe('acc');
+    await api.setAccountActive('a1', true);
+    await api.removeAccount('a1');
+    await api.updateHandle('a1', 'new.one.test', 'domain_handle');
+    await api.setAdmin('u1', true);
+    await api.suspend('u2');
+    await api.unsuspend('u2');
+    await api.deleteUser('u2', 'u2@example.test');
+    expect(calls).toEqual([
+      [
+        'admin_save_source',
+        {
+          p_id: null,
+          p_slug: 'two',
+          p_name: 'Two',
+          p_homepage_url: 'https://two.test/',
+          p_domain: 'two.test',
+          p_paywalled: false,
+        },
+      ],
+      ['admin_set_source_active', { p_id: 's1', p_active: false }],
+      ['admin_remove_source', { p_id: 's1', p_confirm_name: 'One' }],
+      [
+        'admin_add_account',
+        { p_source_id: 's1', p_did: 'did:plc:2', p_handle: 'two.test', p_evidence: 'unverified' },
+      ],
+      ['admin_set_account_active', { p_id: 'a1', p_active: true }],
+      ['admin_remove_account', { p_id: 'a1' }],
+      [
+        'admin_update_account_handle',
+        { p_id: 'a1', p_handle: 'new.one.test', p_evidence: 'domain_handle' },
+      ],
+      ['admin_set_admin', { p_user: 'u1', p_admin: true }],
+      ['admin_suspend_user', { p_user: 'u2' }],
+      ['admin_unsuspend_user', { p_user: 'u2' }],
+      ['admin_delete_user', { p_user: 'u2', p_confirm_email: 'u2@example.test' }],
+    ]);
+  });
+
+  it('maps runs, run results and errors', async () => {
+    const { api, calls } = fakeClient([
+      {
+        data: [
+          {
+            id: 'r1',
+            service: 'news',
+            started_at: '2026-12-14T19:40:00Z',
+            finished_at: null,
+            status: 'error',
+            items_seen: 3,
+            items_written: 0,
+            error_summary: null,
+            failing_accounts: '1',
+          },
+        ],
+      },
+      {},
+      {
+        data: [
+          {
+            id: 'ar1',
+            handle: 'one.test',
+            source_name: 'One',
+            status: 'error',
+            started_at: 'a',
+            finished_at: 'b',
+            posts_seen: 3,
+            items_created: 1,
+            items_updated: 2,
+            posts_recorded: 1,
+            skipped: null,
+            latency_ms: null,
+            error_message: 'timed out',
+          },
+        ],
+      },
+      {
+        data: [
+          {
+            id: 'e1',
+            service: 'news',
+            error_type: 'KeyError',
+            top_frame: 'x.py:1',
+            message: 'm',
+            occurrences: 2,
+            first_seen_at: 'f',
+            last_seen_at: 'l',
+            triage_status: 'new',
+            pr_url: null,
+          },
+        ],
+      },
+      {
+        data: [
+          {
+            id: 'e1',
+            service: 'news',
+            error_type: 'KeyError',
+            top_frame: 'x.py:1',
+            message: 'm',
+            traceback: 'T',
+            occurrences: 2,
+            first_seen_at: 'f',
+            last_seen_at: 'l',
+            triage_status: 'fixed',
+            pr_url: 'https://github.com/x/pull/1',
+          },
+        ],
+      },
+      { data: [] },
+    ]);
+    const [run] = await api.runs();
+    expect(run).toMatchObject({ id: 'r1', status: 'error', failingAccounts: 1, finishedAt: null });
+    expect(await api.runs('2026-12-14T00:00:00Z')).toEqual([]);
+    expect(calls[1]).toEqual(['admin_runs', { p_before: '2026-12-14T00:00:00Z' }]);
+    expect(await api.runAccounts('r1')).toEqual([
+      {
+        id: 'ar1',
+        handle: 'one.test',
+        outlet: 'One',
+        status: 'error',
+        startedAt: 'a',
+        finishedAt: 'b',
+        postsSeen: 3,
+        created: 1,
+        updated: 2,
+        recorded: 1,
+        skipped: {},
+        latencyMs: null,
+        error: 'timed out',
+      },
+    ]);
+    const [listed] = await api.errors();
+    expect(listed).not.toHaveProperty('traceback');
+    expect(listed).toMatchObject({ type: 'KeyError', where: 'x.py:1', fixUrl: null });
+    expect(await api.error('e1')).toMatchObject({ traceback: 'T', triage: 'fixed' });
+    expect(await api.error('gone')).toBeNull();
+  });
+
+  it('fills missing counts and times with zero and null', async () => {
+    const { api } = fakeClient([
+      {
+        data: [
+          {
+            id: 'a1',
+            source_id: 's1',
+            handle: 'h',
+            did: 'd',
+            active: true,
+            evidence: 'unverified',
+            last_success_at: null,
+            consecutive_failures: null,
+            handle_mismatch_since: null,
+          },
+        ],
+      },
+      {
+        data: [
+          {
+            id: 'ar2',
+            handle: 'h',
+            source_name: 'S',
+            status: 'ok',
+            started_at: 'a',
+            finished_at: 'b',
+          },
+        ],
+      },
+    ]);
+    expect(await api.accounts()).toMatchObject([{ lastItemAt: null, failures: 0 }]);
+    expect(await api.runAccounts('r')).toMatchObject([{ postsSeen: 0, error: null }]);
+  });
+
+  it('maps users to account facts', async () => {
+    const { api } = fakeClient([
+      {
+        data: [
+          {
+            id: 'u1',
+            email: 'a@example.test',
+            created_at: 'j',
+            last_sign_in_at: null,
+            outlets_followed: '3',
+            gmail_connected: true,
+            is_admin: true,
+            is_owner: false,
+            suspended_at: null,
+          },
+        ],
+      },
+    ]);
+    expect(await api.users()).toEqual([
+      {
+        id: 'u1',
+        email: 'a@example.test',
+        joinedAt: 'j',
+        lastSignInAt: null,
+        outletsFollowed: 3,
+        gmail: true,
+        admin: true,
+        owner: false,
+        suspendedAt: null,
+      },
+    ]);
+  });
+
+  it('turns refusals and network failures into AdminError with plain words', async () => {
+    const { api } = fakeClient([
+      { error: { message: 'only', code: '42501', hint: 'owner' } },
+      new Error('Failed to fetch'),
+      Object.assign(new Error(''), { message: undefined }) as Error,
+    ]);
+    await expect(api.setAdmin('u', true)).rejects.toThrow(
+      new AdminError('Only the owner can change who is an administrator.'),
+    );
+    await expect(api.users()).rejects.toThrow('Could not reach the server');
+    await expect(api.outlets()).rejects.toBeInstanceOf(AdminError);
+  });
+
+  it('asks Bluesky’s public directory for handles and activity', async () => {
+    const { api } = fakeClient([]);
+    expect(await api.lookUp('@x.test')).toMatchObject({ did: 'did:plc:x' });
+    expect(directory.lookUp).toHaveBeenCalledWith('@x.test', '');
+    expect(await api.activity('did:plc:x')).toMatchObject({ posts: 0 });
+    expect(await api.handleOf('did:plc:x')).toBe('x.test');
+  });
+});

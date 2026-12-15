@@ -21,7 +21,7 @@ This is part of the newsletter reading view. It changes the images controls from
 
 ## Status
 
-Built Dec 11, 2026; in review (PR 86)
+Built and merged Dec 12, 2026 (PR 86). Superseded by spec 081 (Dec 15, 2026): images load by default, so the banner is gone.
 
 ## Links
 

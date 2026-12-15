@@ -51,6 +51,12 @@ export const SettingsIcon = () => (
     <circle cx="8" cy="17" r="2" />
   </Svg>
 );
+export const AdminIcon = () => (
+  <Svg>
+    <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+    <path d="M9 12l2 2 4-4" />
+  </Svg>
+);
 export const Check = () => (
   <svg
     className="nr-icon nr-icon--small"

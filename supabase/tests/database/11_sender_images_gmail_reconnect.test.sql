@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(10);
 -- The local seed holds fake rows; these tests run on an empty database inside the transaction.
 delete from public.items;
 delete from public.sources;
@@ -15,24 +15,16 @@ insert into public.gmail_accounts (owner_id, email) values
   ('00000000-0000-4000-8000-0000000000b2', 'b@example.test');
 
 -- sender preference
-select is((select always_load_remote_images from public.newsletter_senders), false, 'remote images are not loaded automatically by default');
+select hasnt_column('public', 'newsletter_senders', 'always_load_remote_images', 'there is no per-sender images setting (spec 081)');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
-select lives_ok($$update public.newsletter_senders set always_load_remote_images = true$$, 'the owner turns it on');
-select is((select always_load_remote_images from public.newsletter_senders), true, 'and reads it back');
-select lives_ok($$update public.newsletter_senders set always_load_remote_images = false$$, 'the owner turns it off again');
 select throws_ok($$update public.newsletter_senders set address = 'z@l.test'$$, '42501', null, 'the owner still cannot change the address');
-
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000b2"}', true);
-update public.newsletter_senders set always_load_remote_images = true;
 reset role;
-select is((select always_load_remote_images from public.newsletter_senders), false, 'another reader cannot change it');
 
--- rejecting still deletes mail, whatever the preference
-update public.newsletter_senders set always_load_remote_images = true;
+-- rejecting a sender still works
 update public.newsletter_senders set status = 'rejected';
-select is((select status::text from public.newsletter_senders), 'rejected', 'a sender with the preference on can still be rejected');
+select is((select status::text from public.newsletter_senders), 'rejected', 'an approved sender can be rejected');
 
 -- gmail reconnect
 select is((select needs_reconnect_since from public.gmail_accounts where owner_id = '00000000-0000-4000-8000-0000000000a1'), null, 'no reconnect needed by default');

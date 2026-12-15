@@ -28,7 +28,6 @@ export function SampleScreen() {
   const [place, setPlace] = useState<Place>('feed');
   const [open, setOpen] = useState<FeedItemModel | null>(null);
   const [read, setRead] = useState<Record<string, boolean>>({});
-  const [imagesOpen, setImagesOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
@@ -71,13 +70,6 @@ export function SampleScreen() {
         ],
       }}
       sender={open.source}
-      images={{
-        state: 'prompting',
-        open: imagesOpen,
-        onOpenChange: setImagesOpen,
-        onLoadImages: noop,
-        onAlwaysForSender: noop,
-      }}
     >
       <NewsletterPage />
     </LetterFrame>

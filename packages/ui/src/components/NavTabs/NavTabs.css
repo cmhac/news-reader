@@ -1,12 +1,17 @@
 .nr-tabs {
   display: flex;
+  justify-content: center;
   border-top: var(--nr-border-width) solid var(--nr-color-line);
   background: var(--nr-color-ground);
 }
 
 .nr-tabs__tab {
   display: flex;
-  flex: 1;
+  /* Equal shares in whole pixels whatever the labels and badges are, so four tabs never end
+     half a pixel past a phone's edge (spec 078); any spare pixels sit evenly at both ends. */
+  flex: 1 1 0;
+  flex: 0 0 round(down, calc(100% / var(--nr-tab-count, 3)), var(--nr-pixel));
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
