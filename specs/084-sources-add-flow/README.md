@@ -23,11 +23,12 @@ This changes the Sources screen built in `024-sources-settings` and the "choose 
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 14 2026 (option C); being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Sources screen](../024-sources-settings/)
 - [Onboarding](../062-new-user-onboarding/)

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Approved
 
 **UI impact**: significant
 
@@ -119,7 +119,7 @@ A reader wants an outlet out of their feed. From the followed list on Sources th
 - **FR-007**: The reader MUST be able to stop following an outlet from Sources; it then leaves the list, with an undo offered for at least 5 seconds.
 - **FR-008**: "Request an outlet" MUST move from the Sources page into the add flow (at the end of the list and in the no-match result); the request form and Your requests stay as they are.
 - **FR-009**: The Newsletters section, its senders row and its order above Outlets MUST stay as they are.
-- **FR-010**: The "N of M in your feed" line MUST be replaced: Sources shows how many outlets the reader follows (for example "4 outlets"), and the total catalogue size appears only in the add flow.
+- **FR-010**: The "N of M in your feed" line MUST be replaced: Sources shows how many outlets the reader follows (for example "4 outlets", "1 outlet"), and the total catalogue size appears only in the add flow.
 - **FR-011**: The add flow MUST work on phone and computer layouts and in light, dark and e-ink modes, and be fully usable by keyboard and screen reader (each follow control announces the outlet name and its state).
 - **FR-012**: The add flow and the way to stop following MUST follow mockup option C in `design/`: a Discover page of outlet cards (two newest headlines each, Follow button, "See recent stories" preview with a Follow button; two columns on a computer), and on Sources swipe-left "Stop following" on phones and a ⋯ button with "Stop following" on computers.
 - **FR-014**: Headlines on Discover cards and in the preview MUST come from stories the app already holds for that outlet; tapping a headline in the preview opens the story at the publisher as the feed does. Nothing new is fetched or stored for previews.
