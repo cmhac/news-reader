@@ -55,6 +55,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/approval-fetch--negative-count.json",
+    "schema": "approval-fetch",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/approval-fetch--unknown-state.json",
+    "schema": "approval-fetch",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/bluesky-account--bad-did.json",
     "schema": "bluesky-account",
     "expect": "invalid"
@@ -440,11 +450,6 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/newsletter-sender--removed-images-setting.json",
-    "schema": "newsletter-sender",
-    "expect": "invalid"
-  },
-  {
     "file": "invalid/newsletter-sender--message-id-brackets.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
@@ -455,8 +460,8 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/onboarding-state--unknown.json",
-    "schema": "onboarding-state",
+    "file": "invalid/newsletter-sender--removed-images-setting.json",
+    "schema": "newsletter-sender",
     "expect": "invalid"
   },
   {
@@ -467,6 +472,11 @@
   {
     "file": "invalid/newsletter-share--short-token.json",
     "schema": "newsletter-share",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/onboarding-state--unknown.json",
+    "schema": "onboarding-state",
     "expect": "invalid"
   },
   {
@@ -815,6 +825,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/approval-fetch--done.json",
+    "schema": "approval-fetch",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/approval-fetch--undone.json",
+    "schema": "approval-fetch",
+    "expect": "valid"
+  },
+  {
     "file": "valid/bluesky-account--full.json",
     "schema": "bluesky-account",
     "expect": "valid"
@@ -1030,13 +1050,13 @@
     "expect": "valid"
   },
   {
-    "file": "valid/onboarding-state.json",
-    "schema": "onboarding-state",
+    "file": "valid/newsletter-share.json",
+    "schema": "newsletter-share",
     "expect": "valid"
   },
   {
-    "file": "valid/newsletter-share.json",
-    "schema": "newsletter-share",
+    "file": "valid/onboarding-state.json",
+    "schema": "onboarding-state",
     "expect": "valid"
   },
   {

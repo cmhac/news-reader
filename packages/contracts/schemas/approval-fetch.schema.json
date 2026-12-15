@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/approval-fetch.schema.json",
+  "title": "ApprovalFetch",
+  "x-version": "1.0.0",
+  "description": "One quick fetch, run by the reader's app, of a newly approved newsletter sender's mail from the last 30 days (spec 089). Counts and outcome only, never email content. Written only through the approval-fetch database functions.",
+  "x-db": {
+    "table": "approval_fetches"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["owner_id", "sender_id", "state", "checked", "stored"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sender_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "started_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    },
+    "finished_at": {
+      "description": "Set once, when the fetch ends.",
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "state": {
+      "type": "string",
+      "enum": ["running", "done", "stopped", "failed"]
+    },
+    "checked": {
+      "description": "Emails read from Gmail.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "stored": {
+      "description": "Newsletters stored.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "stop_reason": {
+      "description": "Why the fetch stopped or failed.",
+      "type": ["string", "null"],
+      "enum": [
+        "undone",
+        "rejected",
+        "signed-out",
+        "replaced",
+        "time",
+        "gmail-refused",
+        "token-refused",
+        "error",
+        null
+      ],
+      "maxLength": 200
+    }
+  }
+}

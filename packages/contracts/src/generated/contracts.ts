@@ -33,6 +33,7 @@ export interface ContractBundle {
 "account-run-status"?: AccountRunStatus
 "account-run"?: AccountRun
 admin?: Admin
+"approval-fetch"?: ApprovalFetch
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
@@ -117,6 +118,32 @@ created_at?: string
  * The owner: set once by the spec 078 migration to the earliest administrator; nobody can change it through the API.
  */
 is_owner?: boolean
+}
+/**
+ * One quick fetch, run by the reader's app, of a newly approved newsletter sender's mail from the last 30 days (spec 089). Counts and outcome only, never email content. Written only through the approval-fetch database functions.
+ */
+export interface ApprovalFetch {
+id?: string
+owner_id: string
+sender_id: string
+started_at?: string
+/**
+ * Set once, when the fetch ends.
+ */
+finished_at?: (string | null)
+state: ("running" | "done" | "stopped" | "failed")
+/**
+ * Emails read from Gmail.
+ */
+checked: number
+/**
+ * Newsletters stored.
+ */
+stored: number
+/**
+ * Why the fetch stopped or failed.
+ */
+stop_reason?: ("undone" | "rejected" | "signed-out" | "replaced" | "time" | "gmail-refused" | "token-refused" | "error" | null)
 }
 export interface BlueskyAccount {
 owner_id: string
