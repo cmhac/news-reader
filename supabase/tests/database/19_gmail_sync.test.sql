@@ -53,13 +53,13 @@ reset role;
 select is((select count(*)::int from public.gmail_sync_changes), 0, 'a second connect does not queue the catch-up again');
 select is((select sync_enabled_at from public.gmail_accounts where owner_id = '00000000-0000-4000-8000-0000000000a1'), :'first_enabled'::timestamptz, 'and keeps the first sync time');
 
--- new newsletters queue the label only (arrival read state is left alone)
+-- new newsletters queue the label and "read" for Gmail (spec 090; the app's read state is not written)
 insert into public.items (id, platform, external_id, url, title, owner_id, sender_id, published_at) values
   ('30000000-0000-4000-8000-000000000003', 'newsletter', 'm3', 'https://l.test/3', 'Third', '00000000-0000-4000-8000-0000000000a1', '50000000-0000-4000-8000-000000000001', now() - interval '1 hour');
 select results_eq(
   $$select message_id, add_label, want_read from public.gmail_sync_changes$$,
-  $$values ('m3'::text, true, null::boolean)$$,
-  'a stored newsletter queues the label and no read state'
+  $$values ('m3'::text, true, true)$$,
+  'a stored newsletter queues the label and wants it read in Gmail'
 );
 
 -- read changes in the app keep one row with the latest wish

@@ -18,6 +18,8 @@ const item = (page: Page, kind: string, read: boolean) =>
 
 for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`unread items carry their type colour on the bar and time, ${mode}`, async ({ page }) => {
+    // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them all on page 1.
+    if (mode === 'eink') await page.setViewportSize({ width: 1280, height: 6000 });
     await stubSupabase(page, { session: true, theme: mode });
     await page.goto('/feed');
     await expect(page.getByRole('article').first()).toBeVisible();

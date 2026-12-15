@@ -21,7 +21,7 @@ It extends the Gmail connection from [015-google-sign-in-gmail-access](../015-go
 
 ## Status
 
-Shipped Dec 11 2026 (pull request 75). Changed by 086 on Dec 15 2026: read and unread now go only from the app to Gmail; Gmail's read state no longer changes the app.
+Shipped Dec 11 2026 (pull request 75). Changed by 086 on Dec 15 2026: read and unread now go only from the app to Gmail; Gmail's read state no longer changes the app. Changed by 090 on Dec 15 2026: a newsletter from an approved sender is marked read in Gmail as it arrives (it stays unread in the app).
 
 ## Links
 

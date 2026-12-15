@@ -151,7 +151,8 @@ for (const width of [390, 1280]) {
       const letter = page.getByRole('region', { name: /^Newsletter from/ });
       await expect(letter.locator('.nr-frame__bar')).toHaveCount(1);
       for (const name of [phone ? 'Back to feed' : 'Feed', 'More actions']) {
-        await expect(letter.getByRole('button', { name })).toBeVisible();
+        // In the bar: E-reader's page bar has its own "Back to feed" on a one-page letter (spec 087).
+        await expect(letter.locator('.nr-frame__bar').getByRole('button', { name })).toBeVisible();
       }
       for (const name of ['Mark unread', 'Share']) {
         await expect(letter.getByRole('button', { name, exact: true })).toHaveCount(0);

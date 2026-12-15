@@ -47,7 +47,7 @@ for (const mode of ['light', 'dark', 'eink']) {
 test('choosing a mode applies at once and is remembered after a reload', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/settings');
-  await page.getByText('E-ink', { exact: true }).click();
+  await page.getByText('E-reader', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'eink');
   await expect.poll(() => rows.theme).toBe('eink');
   await page.reload();

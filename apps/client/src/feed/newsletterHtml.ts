@@ -53,6 +53,42 @@ border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;te
 .nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
 };
 
+/**
+ * E-reader pages (spec 087 R3): the letter is laid out in columns exactly one frame wide and the
+ * app moves between them. The break rules split it like a book: never through a line, picture or
+ * table row, headings stay with what follows, at least 2 lines on each side of a break. html's
+ * block padding is each page's top and bottom margin; body's side padding repeats on every page.
+ * `nr-measure` lays it out as one long page for a moment while the app measures blocks.
+ */
+export const PAGED_STYLE = `
+html{height:100vh !important;margin:0 !important;padding:12px 0 !important;box-sizing:border-box !important;overflow:hidden !important;column-width:100vw !important;column-gap:0 !important;column-fill:auto !important}
+html.nr-measure{height:auto !important;column-width:auto !important;columns:auto !important}
+body{margin:0 !important;padding-top:0 !important;padding-bottom:0 !important;min-height:0 !important;height:auto !important;overflow:visible !important}
+body *{max-width:100% !important}
+img,svg,video{height:auto !important;max-height:calc(100vh - 32px) !important;object-fit:contain}
+p,li,blockquote,td,th,dd,dt,div{orphans:2;widows:2}
+h1,h2,h3,h4,h5,h6{break-after:avoid}
+img,svg,figure,tr,blockquote,li,pre,.nr-remote-image,.nr-letter-head{break-inside:avoid}
+.nr-spacer{height:auto !important;min-height:0 !important;padding-top:0 !important;padding-bottom:0 !important;margin-top:0 !important;margin-bottom:0 !important;font-size:0 !important;line-height:0 !important}`;
+
+/** Holds something a reader sees: text, a picture or a hidden-picture box. */
+const SEEN = 'img,svg,video,hr,.nr-remote-image';
+
+/**
+ * Empty spacer cells and blocks keep only their borders in E-reader, so an email's fixed-height
+ * gaps never make a blank page (spec 087 FR-016).
+ */
+export function markSpacers(body: HTMLElement): number {
+  let marked = 0;
+  for (const el of Array.from(body.querySelectorAll('td,th,div,p,span,tr,table,center,font'))) {
+    if (el.textContent.trim() !== '' || el.matches(SEEN) || el.querySelector(SEEN)) continue;
+    el.classList.add('nr-spacer');
+    el.removeAttribute('height');
+    marked += 1;
+  }
+  return marked;
+}
+
 /** The mode the page shows: chosen with data-mode, or dark or light from the device. */
 export function frameMode(root: HTMLElement): FrameMode {
   const mode = root.getAttribute('data-mode');
@@ -86,6 +122,8 @@ export interface PrepareOptions {
   narrow?: boolean;
   /** Phones (spec 039): date and subject written first in the letter, so they scroll with it. */
   head?: { date?: string; subject: string };
+  /** E-reader (spec 087): laid out as pages the app turns. */
+  paged?: boolean;
 }
 
 /**
@@ -101,6 +139,7 @@ export function prepareNewsletter(
     failed = new Set(),
     narrow = false,
     head,
+    paged = false,
   }: PrepareOptions = {},
 ): PreparedNewsletter {
   const body = DOMPurify.sanitize(html, {
@@ -145,7 +184,8 @@ export function prepareNewsletter(
       }
       img.setAttribute('src', url);
       img.setAttribute('referrerpolicy', 'no-referrer');
-      img.setAttribute('loading', 'lazy');
+      // Pages are counted once the pictures are in, so E-reader loads them all at once.
+      if (!paged) img.setAttribute('loading', 'lazy');
       img.setAttribute('decoding', 'async');
       continue;
     }
@@ -187,6 +227,7 @@ export function prepareNewsletter(
     line('nr-letter-head__subject', head.subject);
     body.prepend(header);
   }
+  if (paged) markSpacers(body);
   const csp = images === 'load' ? NEWSLETTER_CSP_IMAGES : NEWSLETTER_CSP;
   return {
     html: [
@@ -194,7 +235,7 @@ export function prepareNewsletter(
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
       '<meta name="referrer" content="no-referrer">',
       '<base target="_blank">',
-      `<style>${frameStyle(mode, narrow)}</style>`,
+      `<style>${frameStyle(mode, narrow)}${paged ? PAGED_STYLE : ''}</style>`,
       `</head><body>${body.innerHTML}</body></html>`,
     ].join(''),
     hiddenImages,

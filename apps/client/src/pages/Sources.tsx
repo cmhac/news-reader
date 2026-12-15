@@ -2,6 +2,7 @@ import { ErrorState, PlusIcon, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import type { Outlet } from '../data/catalogueApi';
+import { type Origin } from '../nav/origin';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
@@ -48,7 +49,10 @@ function Request({ app }: { app: ReadyState }) {
           initialName={params.get('name') ?? ''}
           backLabel={back === '/sources' ? 'Back to Sources' : 'Back to Discover'}
           onOpenOutlet={(outlet) =>
-            navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`)
+            // Two entries back: this form, then the page it was reached from (spec 088).
+            navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`, {
+              state: { from: back, steps: 2 } satisfies Origin,
+            })
           }
           onBack={() => navigate(back, { replace: true })}
         />
@@ -56,6 +60,9 @@ function Request({ app }: { app: ReadyState }) {
     </main>
   );
 }
+
+/** Passed to the feed so its back button returns here (spec 088). */
+const FROM_SOURCES: Origin = { from: '/sources', steps: 1 };
 
 const byName = (a: Outlet, b: Outlet) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
@@ -188,7 +195,9 @@ function SourcesScreen({ app }: { app: ReadyState }) {
                 key={row.key}
                 type="button"
                 className="nr-row nr-row--source"
-                onClick={() => navigate(`/feed${filterToSearch(row.filter)}`)}
+                onClick={() =>
+                  navigate(`/feed${filterToSearch(row.filter)}`, { state: FROM_SOURCES })
+                }
               >
                 <SourceLogo name={row.name} kind="newsletter" size="row" />
                 <span className="nr-row__name">
@@ -230,7 +239,9 @@ function SourcesScreen({ app }: { app: ReadyState }) {
                   inactive={!outlet.active}
                   coarse={coarse}
                   onOpen={() =>
-                    navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`)
+                    navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`, {
+                      state: FROM_SOURCES,
+                    })
                   }
                   onStop={() => void stopFollowing(outlet)}
                 />

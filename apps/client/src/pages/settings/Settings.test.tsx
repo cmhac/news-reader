@@ -42,8 +42,21 @@ describe('Settings', () => {
     const group = screen.getByRole('radiogroup', { name: 'Display' });
     expect(group.querySelectorAll('input[type="radio"]')).toHaveLength(4);
     expect(screen.getByRole('radio', { name: /^Light/ })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: /^E-ink/ }));
+    // Spec 087: the e-ink mode is offered as E-reader, with what it does.
+    expect(screen.queryByRole('radio', { name: /^E-ink/ })).toBeNull();
+    const ereader = screen.getByRole('radio', { name: /^E-reader/ });
+    expect(ereader.closest('label')).toHaveTextContent(
+      'Black and white, turns pages instead of scrolling. For e-ink screens',
+    );
+    fireEvent.click(ereader);
     expect(d.choose).toHaveBeenCalledWith('eink');
+  });
+
+  it('names E-reader when it could not be saved (spec 087)', () => {
+    at({ display: display({ theme: 'eink', saveFailed: true }) });
+    expect(screen.getByText(/could not be saved to your account/)).toHaveTextContent(
+      'E-reader is on for this device',
+    );
   });
 
   it('says when a mode is on here but could not be saved to the account', () => {

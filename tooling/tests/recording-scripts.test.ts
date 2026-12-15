@@ -92,6 +92,9 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources?demo=reader&rec=followed');
     expect(routes).toContain('/sources/discover?demo=discover&rec=discover');
     expect(routes).toContain('/sources/discover/demo-outlet-4?demo=discover&rec=preview');
+    // Spec 088: the one-source feed's back button returns to where the source was opened.
+    expect(routes).toContain('/sources?demo=reader&rec=back-to-sources');
+    expect(routes).toContain('/sources/discover?demo=discover&rec=back-to-discover');
     // Spec 062: a new reader's setup, with the sample first pass.
     expect(routes).toContain('/setup?demo=onboarding&rec=new-reader');
     // Spec 078: the admin section.
@@ -102,6 +105,8 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
+    // Spec 087: E-reader page turns in the feed and a newsletter.
+    expect(routes).toContain('/feed?demo=reader&rec=pages');
     expect(routes).toContain('/sources/senders?rec=previews');
     expect(routes).toContain('/sources/senders?rec=search');
     expect(routes).toContain('/feed?rec=source-search');

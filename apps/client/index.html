@@ -28,7 +28,11 @@
           var mode = new URLSearchParams(window.location.search).get('mode');
           if (!known(mode)) {
             try {
-              mode = window.localStorage.getItem('nr.mode');
+              // Spec 087: the app's own E-reader switch wins on this device.
+              mode =
+                window.localStorage.getItem('nr.ereader') === 'on'
+                  ? 'eink'
+                  : window.localStorage.getItem('nr.mode');
             } catch (e) {
               mode = null;
             }
