@@ -11,7 +11,7 @@ description: "Task list for spec 080"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the failing case: add a Vitest case in `apps/client/src/feed/useFeed.test.tsx` (fake timers) that reads a pinned newsletter and asserts it is still pinned after 31 seconds today (red test for issue 149)
+- [x] T001 Confirm the failing case: add a Vitest case in `apps/client/src/feed/useFeed.test.tsx` (fake timers) that reads a pinned newsletter and asserts it is still pinned after 31 seconds today (red test for issue 149)
 
 ## Phase 2: User Story 1 - A read newsletter drops out of the pinned section by itself (P1)
 
@@ -19,9 +19,9 @@ description: "Task list for spec 080"
 
 **Independent test**: T001 goes green; the row is pinned at 29 s and in the dated list at 31 s.
 
-- [ ] T002 [P] [US1] Add `useFeed.test.tsx` cases: still pinned at 29 s, gone at 31 s; appears once in the dated list in newest-first place; last row leaving empties the group; two rows read at different times leave at their own times; a row older than the paging cursor is not inserted (it arrives with the next page, once); filter change and unmount clear timers; unread counts and `newCount` are unchanged
-- [ ] T003 [US1] In `apps/client/src/feed/useFeed.ts` add `PINNED_LINGER_MS = 30_000`, a `lingerMs` option, a timer map driven by an effect over `pinnedEntries` (read rows with `read_at`), and `leavePinned(id)` that removes the row from the pinned list and `insertSorted` it into `entries` when it is not older than `cursorRef`
-- [ ] T004 [P] [US1] Add a Playwright spec `apps/client/tests/ui/feed-pin-leave.spec.ts` (demo feed, clock stepped): open a pinned newsletter, return, assert it stays read-marked at 29 s and leaves at 31 s, appears below, heading goes when the last leaves
+- [x] T002 [P] [US1] Add `useFeed.test.tsx` cases: still pinned at 29 s, gone at 31 s; appears once in the dated list in newest-first place; last row leaving empties the group; two rows read at different times leave at their own times; a row older than the paging cursor is not inserted (it arrives with the next page, once); filter change and unmount clear timers; unread counts and `newCount` are unchanged
+- [x] T003 [US1] In `apps/client/src/feed/useFeed.ts` add `PINNED_LINGER_MS = 30_000`, a `lingerMs` option, a timer map driven by an effect over `pinnedEntries` (read rows with `read_at`), and `leavePinned(id)` that removes the row from the pinned list and `insertSorted` it into `entries` when it is not older than `cursorRef`
+- [x] T004 [P] [US1] Add a Playwright spec `apps/client/tests/ui/feed-pin-leave.spec.ts` (demo feed, clock stepped): open a pinned newsletter, return, assert it stays read-marked at 29 s and leaves at 31 s, appears below, heading goes when the last leaves
 
 ## Phase 3: User Story 2 - Nothing jumps and nothing leaves by mistake (P2)
 
@@ -29,10 +29,10 @@ description: "Task list for spec 080"
 
 **Independent test**: mark unread inside 30 s and the row stays; scroll down, let a row leave, content position moves at most 1 px.
 
-- [ ] T005 [P] [US2] Add `useFeed.test.tsx` cases: mark unread within 30 s keeps the row and cancels the wait; a hide then Undo of a read pinned row restarts its wait from `read_at`; a hidden row leaving timer is a no-op
-- [ ] T006 [P] [US2] Add `Feed.test.tsx` case: when the pinned list shrinks while `scrollTop > 0`, the scroller keeps the first still-present visible row at the same offset; at `scrollTop === 0` nothing is adjusted
-- [ ] T007 [US2] In `apps/client/src/pages/Feed.tsx` remember the first visible rows' ids and tops in the layout effect and restore the offset of the first one still present when `feed.pinned.length` drops and `scrollTop > 0` (keep the spec 076 grow compensation)
-- [ ] T008 [P] [US2] Extend `feed-pin-leave.spec.ts`: scrolled down, a row leaves, measure the offset of a visible row before and after (at most 1 px); phone width: opening a letter for over 30 s, back to the feed, the row is already gone
+- [x] T005 [P] [US2] Add `useFeed.test.tsx` cases: mark unread within 30 s keeps the row and cancels the wait; a hide then Undo of a read pinned row restarts its wait from `read_at`; a hidden row leaving timer is a no-op
+- [x] T006 [P] [US2] Add `Feed.test.tsx` case: when the pinned list shrinks while `scrollTop > 0`, the scroller keeps the first still-present visible row at the same offset; at `scrollTop === 0` nothing is adjusted
+- [x] T007 [US2] In `apps/client/src/pages/Feed.tsx` remember the first visible rows' ids and tops in the layout effect and restore the offset of the first one still present when `feed.pinned.length` drops and `scrollTop > 0` (keep the spec 076 grow compensation)
+- [x] T008 [P] [US2] Extend `feed-pin-leave.spec.ts`: scrolled down, a row leaves, measure the offset of a visible row before and after (at most 1 px); phone width: opening a letter for over 30 s, back to the feed, the row is already gone
 
 ## Phase 4: Polish and bookkeeping
 

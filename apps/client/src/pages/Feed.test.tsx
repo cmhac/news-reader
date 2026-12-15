@@ -674,3 +674,56 @@ describe('feed', () => {
     expect(await screen.findByText(/You are offline/)).toBeInTheDocument();
   });
 });
+
+describe('Feed: a read newsletter leaves the pinned group without moving the page (spec 080)', () => {
+  const ROW = 100;
+  const rowIds = () =>
+    [...document.querySelectorAll('[data-row]')].map((r) => r.getAttribute('data-row'));
+  /** Rows are 100 px tall, stacked in page order, and scroll with the list. */
+  const layout = (list: HTMLDivElement) =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this === list) return { top: 0, bottom: 800, height: 800 } as DOMRect;
+      const at = this.hasAttribute('data-row')
+        ? [...document.querySelectorAll('[data-row]')].indexOf(this) * ROW - list.scrollTop
+        : 0;
+      return { top: at, bottom: at + ROW, height: ROW } as DOMRect;
+    });
+  const markFirstPinnedRead = (name: RegExp) => {
+    const group = document.querySelector('[aria-labelledby="nr-pinned-heading"]') as HTMLElement;
+    fireEvent.contextMenu(within(group).getAllByRole('button', { name })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark read' }));
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('puts the rows that stay on screen back where they were when the group shrinks', async () => {
+    start();
+    await loaded();
+    const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
+    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 400 });
+    layout(list);
+    const before = rowIds();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    markFirstPinnedRead(/Sample newsletter subject line/);
+    expect(list.scrollTop).toBe(400);
+    act(() => void vi.advanceTimersByTime(31_000));
+    const after = rowIds();
+    expect(after).not.toEqual(before);
+    // The row first in view (index 4) is now at `moved`; the page scrolled by as much.
+    const moved = after.indexOf(before[4] ?? null);
+    expect(moved).not.toBe(4);
+    expect(list.scrollTop).toBe(400 + (moved - 4) * ROW);
+  });
+
+  it('leaves the position alone at the very top of the feed', async () => {
+    start();
+    await loaded();
+    const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
+    expect(list.scrollTop).toBe(0);
+  });
+});

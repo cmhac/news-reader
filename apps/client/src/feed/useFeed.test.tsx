@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoFeedApi } from '../data/demoApi';
 import { FeedError, PAGE_SIZE, type FeedApi, type Filter } from '../data/feedApi';
 import { loadHideQueue, loadQueue } from './readQueue';
@@ -255,7 +255,7 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     expect(outlet.result.current.pinned).toEqual([]);
   });
 
-  it('keeps a pinned newsletter in place, drawn read, until the feed loads again', async () => {
+  it('keeps a pinned newsletter in place, drawn read, for the linger time (spec 080), not until a regroup', async () => {
     const api = demoFeedApi(NOW);
     const { result, rerender } = setup(api);
     await ready(result);
@@ -278,7 +278,7 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
     expect(ids(result.current.items)).toContain('demo-letter-2');
   });
 
-  it('keeps pinned newsletters in place once they are read', async () => {
+  it('keeps pinned newsletters in place for a moment once they are read', async () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
     await ready(result);
@@ -605,5 +605,156 @@ describe('useFeed: newsletter-only unread count (spec 059, #111)', () => {
     await ready(result);
     const own = (await api.unreadCounts()).find((c) => c.key === 'sender:demo-sender-1')!;
     expect(result.current.shownUnread).toBe(own.unread);
+  });
+});
+
+describe('useFeed: read newsletters leave the pinned group after 30 seconds (spec 080, #149)', () => {
+  const LINGER = 30_000;
+  const idsOf = (list: { id: string }[]) => list.map((i) => i.id);
+  const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+  /** Loads with real timers, then fakes setTimeout only so the wait can be stepped. */
+  const loaded = async (api: FeedApi = demoFeedApi(NOW)) => {
+    const hook = setup(api);
+    await ready(hook.result);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    return hook;
+  };
+
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps a read newsletter at 29 s and moves it to the dated list at 31 s', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    tick(LINGER - 1_000);
+    expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
+    expect(result.current.pinned.find((i) => i.id === 'demo-letter-2')?.model.read).toBe(true);
+    tick(2_000);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
+    const listed = idsOf(result.current.items).filter((id) => id === 'demo-letter-2');
+    expect(listed).toHaveLength(1);
+    expect(result.current.items.find((i) => i.id === 'demo-letter-2')?.model.read).toBe(true);
+  });
+
+  it('puts the newsletter in its newest-first place among the dated items', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-1', true));
+    tick(LINGER + 1);
+    const times = result.current.items.map((i) => i.id);
+    const at = times.indexOf('demo-letter-1');
+    expect(at).toBeGreaterThanOrEqual(0);
+    const entries = await Promise.all([demoFeedApi(NOW).entry('demo-letter-1')]);
+    const mine = entries[0] as FeedEntry;
+    const neighbours = [times[at - 1], times[at + 1]].filter(Boolean) as string[];
+    for (const id of neighbours) {
+      const other = (await demoFeedApi(NOW).entry(id)) as FeedEntry;
+      const earlier = times.indexOf(id) < at;
+      expect(earlier ? other.feed_time >= mine.feed_time : other.feed_time <= mine.feed_time).toBe(
+        true,
+      );
+    }
+  });
+
+  it('removes the heading group when the last pinned newsletter leaves', async () => {
+    const { result } = await loaded();
+    for (const id of idsOf(result.current.pinned)) act(() => result.current.setRead(id, true));
+    tick(LINGER + 1);
+    expect(result.current.pinned).toHaveLength(0);
+  });
+
+  it('gives each newsletter its own 30 seconds', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-1', true));
+    tick(10_000);
+    act(() => result.current.setRead('demo-letter-2', true));
+    tick(LINGER - 10_000 + 1);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-1');
+    expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
+    tick(10_000);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
+  });
+
+  it('does not change the unread counts or the "N new" count when a row leaves', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    const unread = result.current.unread;
+    const shown = result.current.shownUnread;
+    tick(LINGER + 1);
+    expect(result.current.unread).toBe(unread);
+    expect(result.current.shownUnread).toBe(shown);
+    expect(result.current.newCount).toBe(0);
+  });
+
+  it('keeps the newsletter when it is marked unread inside the 30 seconds', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    tick(20_000);
+    act(() => result.current.setRead('demo-letter-2', false));
+    tick(LINGER);
+    expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
+    expect(idsOf(result.current.items)).not.toContain('demo-letter-2');
+  });
+
+  it('starts a fresh 30 seconds when it is read again', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    tick(20_000);
+    act(() => result.current.setRead('demo-letter-2', false));
+    act(() => result.current.setRead('demo-letter-2', true));
+    tick(LINGER - 1_000);
+    expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
+    tick(2_000);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
+  });
+
+  it('does nothing for a read row that was hidden meanwhile, and restarts the wait on Undo', async () => {
+    const { result } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    act(() => result.current.setHidden('demo-letter-2', true));
+    tick(LINGER + 1);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
+    expect(idsOf(result.current.items)).not.toContain('demo-letter-2');
+    await act(() => result.current.undoHide());
+    expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
+    tick(LINGER + 1);
+    expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
+  });
+
+  it('leaves a row older than the loaded pages to the next page, once', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const old = {
+      ...((await api.entry('demo-letter-1')) as FeedEntry),
+      id: 'old-letter',
+      sender_id: 'sender-of-old-letter',
+      feed_time: '2026-11-01T08:00:00.000Z',
+      is_read: false,
+      read_at: null,
+    };
+    api.add(old);
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(idsOf(result.current.pinned)).toContain('old-letter'));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    act(() => result.current.setRead('old-letter', true));
+    tick(LINGER + 1);
+    expect(idsOf(result.current.pinned)).not.toContain('old-letter');
+    expect(idsOf(result.current.items)).not.toContain('old-letter');
+    vi.useRealTimers();
+    await act(() => result.current.loadMore());
+    expect(idsOf(result.current.items).filter((id) => id === 'old-letter')).toHaveLength(1);
+  });
+
+  it('drops the waits when the filter changes or the screen goes away', async () => {
+    const { result, rerender, unmount } = await loaded();
+    act(() => result.current.setRead('demo-letter-2', true));
+    vi.useRealTimers();
+    rerender({ f: { kind: 'source', id: 'demo-outlet-1' } });
+    await ready(result);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    expect(result.current.pinned).toHaveLength(0);
+    tick(LINGER + 1);
+    expect(result.current.pinned).toHaveLength(0);
+    unmount();
+    tick(LINGER);
   });
 });
