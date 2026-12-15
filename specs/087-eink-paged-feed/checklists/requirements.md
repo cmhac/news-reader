@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Q1 answered Dec 15 (Option B). Q2 (what page turns cover) is still open for Chris.
+- Q1 answered Dec 15 (Option B); Q2 answered (newsletters too, split smartly). Spec approved.
 - The Assumptions name the CSS `update` media feature and device model strings only to record why detection relies on the device model; that is context, not a design.

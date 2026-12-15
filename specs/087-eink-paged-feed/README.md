@@ -2,7 +2,7 @@
 
 ## In short
 
-The E-ink display mode becomes "E-reader": the same black-and-white look, but the news feed turns pages, one screen at a time, instead of scrolling. The first time the app opens on a device that looks like an e-reader, it switches to E-reader by itself and offers Undo.
+The E-ink display mode becomes "E-reader": the same black-and-white look, but the news feed and any newsletter you open turn pages, one screen at a time, instead of scrolling. The first time the app opens on a device that looks like an e-reader, it switches to E-reader by itself and offers Undo.
 
 ## What problem this solves
 
@@ -10,7 +10,7 @@ On an e-ink e-reader such as a Boox Poke, scrolling smears and leaves ghost imag
 
 ## What changes
 
-Settings › Display offers Follow device, Light, Dark and E-reader. In E-reader, the feed shows only whole stories per screen and a bar with Newer, the page number and Older; tapping the screen's edges or swiping sideways also turns pages, with no animation. On an e-reader's first start the app picks E-reader for that device and shows a short bar with Undo. Anyone who had E-ink saved now has E-reader. Light and Dark do not change.
+Settings › Display offers Follow device, Light, Dark and E-reader. In E-reader, the feed shows only whole stories per screen and a bar with Newer, the page number and Older; tapping the screen's edges or swiping sideways also turns pages, with no animation. A newsletter is laid out like a book: page breaks never cut through a line or picture, headings stay with their text, and wide tables and pictures shrink to fit. On an e-reader's first start the app picks E-reader for that device and shows a short bar with Undo. Anyone who had E-ink saved now has E-reader. Light and Dark do not change.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ It changes the display setting from [024-sources-settings](../024-sources-settin
 
 ## Status
 
-Draft, option chosen (Dec 15 2026), waiting for spec approval.
+Approved Dec 15 2026; being planned.
 
 ## Links
 
