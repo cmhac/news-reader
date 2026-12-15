@@ -142,11 +142,9 @@ def _worth_one_wait(error: GoogleUnavailable) -> bool:
 
 @dataclass
 class HistoryChanges:
-    """What changed since a history position (spec 040 research R10)."""
+    """New messages since a history position. Gmail read state is never read (spec 086)."""
 
     added: list[str]  # new message ids, oldest first
-    read: list[str]  # messages whose final UNREAD change was a removal
-    unread: list[str]  # messages whose final UNREAD change was an addition
     latest: str
 
 
@@ -263,13 +261,8 @@ class GmailClient:
         changes = await self._history(start_history_id, ("messageAdded",))
         return changes.added, changes.latest
 
-    async def list_changes(self, start_history_id: str) -> HistoryChanges:
-        """New messages and read-state changes since the position (spec 040)."""
-        return await self._history(start_history_id, ("messageAdded", "labelAdded", "labelRemoved"))
-
     async def _history(self, start_history_id: str, types: tuple[str, ...]) -> HistoryChanges:
         ids: list[str] = []
-        state: dict[str, bool] = {}  # message id -> read, last change wins
         latest = start_history_id
         page: str | None = None
         while True:
@@ -284,18 +277,10 @@ class GmailClient:
             latest = str(data.get("historyId", latest))
             for record in data.get("history", []):
                 ids.extend(added["message"]["id"] for added in record.get("messagesAdded", []))
-                for key, now_read in (("labelsRemoved", True), ("labelsAdded", False)):
-                    for change in record.get(key, []):
-                        if "UNREAD" in change.get("labelIds", []):
-                            message_id = change["message"]["id"]
-                            state.pop(message_id, None)  # keep history order for the last change
-                            state[message_id] = now_read
             page = data.get("nextPageToken")
             if not page:
                 break
-        read = [m for m, is_read in state.items() if is_read][:_MAX_IDS]
-        unread = [m for m, is_read in state.items() if not is_read][:_MAX_IDS]
-        return HistoryChanges(list(dict.fromkeys(ids)), read, unread, latest)
+        return HistoryChanges(list(dict.fromkeys(ids)), latest)
 
     async def get_message(self, message_id: str) -> dict[str, Any] | None:
         """The full message, or None when it is gone (deleted since it was listed)."""

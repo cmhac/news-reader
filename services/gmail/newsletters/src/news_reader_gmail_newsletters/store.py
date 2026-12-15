@@ -158,9 +158,6 @@ class GmailStore(Storage, Protocol):
     ) -> list[SyncChange]: ...
     async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None: ...
     async def count_attempt(self, owner_id: str, change: SyncChange) -> bool: ...
-    async def apply_read_states(
-        self, owner_id: str, read: list[str], unread: list[str]
-    ) -> tuple[int, int, int]: ...
 
 
 class GmailStorage(PostgrestStorage):
@@ -568,14 +565,3 @@ class GmailStorage(PostgrestStorage):
             prefer="return=minimal",
         )
         return False
-
-    async def apply_read_states(
-        self, owner_id: str, read: list[str], unread: list[str]
-    ) -> tuple[int, int, int]:
-        rows = await self._send(
-            "POST",
-            "/rpc/gmail_apply_read_states",
-            body={"p_owner": owner_id, "p_read": read, "p_unread": unread},
-        )
-        row = rows[0] if rows else {"read": 0, "unread": 0, "skipped": 0}
-        return int(row["read"]), int(row["unread"]), int(row["skipped"])

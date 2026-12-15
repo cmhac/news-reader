@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(26);
 -- Spec 040: Gmail label and read-state sync queue, filled by triggers and connect_gmail.
 delete from public.items;
 delete from public.sources;
@@ -99,30 +99,8 @@ insert into public.items (id, platform, external_id, url, title, owner_id, sende
   ('30000000-0000-4000-8000-000000000009', 'newsletter', 'm9', 'https://l.test/9', 'Theirs', '00000000-0000-4000-8000-0000000000b2', '50000000-0000-4000-8000-000000000009', now());
 select is((select count(*)::int from public.gmail_sync_changes where owner_id = '00000000-0000-4000-8000-0000000000b2'), 0, 'a reader without sync gets nothing queued');
 
--- the worker applies Gmail-side read changes without echoing them back, and pending app changes win
+-- Gmail-side read changes are never applied in the app (spec 086: see 30_gmail_read_one_way)
 delete from public.gmail_sync_changes;
-insert into public.gmail_sync_changes (owner_id, item_id, message_id, want_read) values
-  ('00000000-0000-4000-8000-0000000000a1', '30000000-0000-4000-8000-000000000002', 'm2', true);
-set local role authenticated;
-select throws_ok(
-  $$select * from public.gmail_apply_read_states('00000000-0000-4000-8000-0000000000a1', array['m1'], array[]::text[])$$,
-  '42501', null, 'readers cannot call the worker function'
-);
-reset role;
-set local role service_role;
-select results_eq(
-  $$select * from public.gmail_apply_read_states('00000000-0000-4000-8000-0000000000a1', array['m9', 'zz'], array['m1', 'm2'])$$,
-  $$values (0, 1, 3)$$,
-  'the worker marks unread, skips pending, foreign and unknown ids'
-);
-reset role;
-select is((select count(*)::int from public.reader_item_state where owner_id = '00000000-0000-4000-8000-0000000000a1' and item_id = '30000000-0000-4000-8000-000000000001'), 0, 'm1 is unread in the app');
-select is((select count(*)::int from public.reader_item_state where owner_id = '00000000-0000-4000-8000-0000000000a1' and item_id = '30000000-0000-4000-8000-000000000002'), 1, 'm2 keeps the app state because an app change is pending');
-select results_eq(
-  $$select message_id, want_read from public.gmail_sync_changes$$,
-  $$values ('m2'::text, true)$$,
-  'no echo was queued'
-);
 
 -- rejecting a sender and disconnecting leave no queued rows and raise no error
 insert into public.gmail_sync_changes (owner_id, item_id, message_id, add_label) values

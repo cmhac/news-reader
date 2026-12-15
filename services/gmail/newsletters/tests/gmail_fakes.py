@@ -17,7 +17,6 @@ from news_reader_gmail_newsletters.gmail import (
     GmailRequestError,
     GoogleUnavailable,
     GrantRevoked,
-    HistoryChanges,
     HistoryExpired,
 )
 from news_reader_gmail_newsletters.pacing import COSTS, Pacer
@@ -134,7 +133,9 @@ class FakeMail:
         self.seconds_waited = 0.0
         # spec 040: labels, read-state history and the writes made
         self.labels: list[dict[str, str]] = []
-        self.read_changes: list[tuple[str, bool]] = []  # (message id, now read) in history order
+        self.read_changes: list[
+            tuple[str, bool]
+        ] = []  # Gmail-side read changes; the worker never reads them (spec 086)
         self.batches: list[tuple[list[str], list[str], list[str]]] = []
         self.modified: list[tuple[str, list[str], list[str]]] = []
         self.batch_fail: Exception | None = None
@@ -182,21 +183,6 @@ class FakeMail:
         if self.history_expired:
             raise HistoryExpired("/history")
         return list(self.history), self.history_id
-
-    async def list_changes(self, start_history_id: str) -> HistoryChanges:
-        self._check("changes")
-        if self.history_expired:
-            raise HistoryExpired("/history")
-        state: dict[str, bool] = {}
-        for message_id, now_read in self.read_changes:
-            state.pop(message_id, None)
-            state[message_id] = now_read
-        return HistoryChanges(
-            list(self.history),
-            [m for m, r in state.items() if r],
-            [m for m, r in state.items() if not r],
-            self.history_id,
-        )
 
     async def list_labels(self) -> list[dict[str, str]]:
         self._check("labels")
@@ -293,10 +279,9 @@ class FakeStore(FakeStorage):
         self.images: list[tuple[str, int, bytes, str, str | None]] = []
         self.deleted: list[str] = []
         self.latest: dict[str, tuple[str, datetime]] = {}
-        # spec 040: the Gmail sync queue and read changes applied from Gmail
+        # spec 040: the Gmail sync queue (app changes sent to Gmail)
         self.changes: dict[tuple[str, str], SyncChange] = {}
         self.label_ids: dict[str, str] = {}
-        self.applied: list[tuple[str, list[str], list[str]]] = []
         self.pages_read = 0
         # spec 044: picture sizes, chosen pictures and checked letters
         self.stored: dict[str, list[StoredImage]] = {}
@@ -632,18 +617,6 @@ class FakeStore(FakeStorage):
             change.queued_at, change.attempts + 1,
         )  # fmt: skip
         return False
-
-    async def apply_read_states(
-        self, owner_id: str, read: list[str], unread: list[str]
-    ) -> tuple[int, int, int]:
-        self._maybe_fail("apply_read_states")
-        self.applied.append((owner_id, list(read), list(unread)))
-        skipped = sum(1 for m in read + unread if m.startswith("pending"))
-        return (
-            len(read) - sum(m.startswith("pending") for m in read),
-            len(unread) - sum(m.startswith("pending") for m in unread),
-            skipped,
-        )
 
 
 class TickClock:
