@@ -21,9 +21,10 @@ This changes the Gmail sync built in `040-gmail-labels-sync`, which synced read 
 
 ## Status
 
-Draft, waiting for approval.
+Approved, being built.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [how to check it](quickstart.md)
 - [Gmail labels and read sync](../040-gmail-labels-sync/)
