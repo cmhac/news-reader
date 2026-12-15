@@ -46,7 +46,8 @@ export function retryAfterMs(value: string | null, now: number = Date.now()): nu
   return Number.isNaN(at) ? DEFAULT_WAIT_MS : Math.max(0, at - now);
 }
 
-async function call(fetcher: Fetch, token: string, url: string, signal?: AbortSignal) {
+/** One authorised GET to Gmail, with errors mapped to GmailError. */
+export async function call(fetcher: Fetch, token: string, url: string, signal?: AbortSignal) {
   let response: Response;
   try {
     response = await fetcher(url, { headers: { Authorization: `Bearer ${token}` }, signal });

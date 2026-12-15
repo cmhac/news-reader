@@ -1,4 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
+import { FEED_CHANGED } from './feedChanged';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
 import { viewUnread } from './counts';
@@ -181,7 +182,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     }
   }, [api, loadCounts, failed, dated]);
 
-  // New-item checks: every two minutes, when the window gets focus, and when the network returns.
+  // New-item checks: every two minutes, when the window gets focus, when the network returns, and
+  // when a quick fetch stored newsletters (spec 089).
   useEffect(() => {
     if (status !== 'ready') return;
     const timer = window.setInterval(() => void check(), pollMs);
@@ -189,10 +191,12 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     const onOffline = () => setOffline(true);
     window.addEventListener('focus', onFocus);
     window.addEventListener('online', onFocus);
+    window.addEventListener(FEED_CHANGED, onFocus);
     window.addEventListener('offline', onOffline);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener(FEED_CHANGED, onFocus);
       window.removeEventListener('online', onFocus);
       window.removeEventListener('offline', onOffline);
     };

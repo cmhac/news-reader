@@ -1,6 +1,12 @@
 import type { NewsletterSender, SenderStatus } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { runApprovalFetch, type ApprovalResult } from '../gmail/approvalFetch/runApprovalFetch';
+import { gmailFull } from '../gmail/approvalFetch/gmailFull';
+import { supabaseApprovalServer } from '../gmail/approvalFetch/server';
+import { supabaseApprovalStore } from '../gmail/approvalFetch/store';
 import { check, run } from './feedApi';
+
+export type { ApprovalResult };
 
 export type { SenderStatus };
 
@@ -26,6 +32,15 @@ export interface NewsletterApi {
   previews(senderId: string): Promise<SenderPreview[]>;
   /** How far the app's first Gmail pass got (spec 062); null with no Gmail connection. */
   firstPass(): Promise<FirstPassRecord | null>;
+  /**
+   * Right after an approval is saved, fetch the sender's last 30 days of mail from the reader's
+   * app (spec 089). Abort with 'undone' or 'rejected' to stop it.
+   */
+  fetchOnApprove?(
+    sender: Sender,
+    signal: AbortSignal,
+    onStored: (count: number) => void,
+  ): Promise<ApprovalResult>;
 }
 
 /** The first-pass fields of the reader's Gmail connection (spec 062 data-model.md). */
@@ -118,6 +133,15 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
           await client.from('gmail_accounts').select(FIRST_PASS_COLUMNS).limit(1),
         ) as FirstPassRecord[];
         return rows[0] ?? null;
+      }),
+    fetchOnApprove: (sender, signal, onStored) =>
+      runApprovalFetch({
+        sender: { id: sender.id, address: sender.address, displayName: sender.display_name },
+        server: supabaseApprovalServer(client),
+        store: supabaseApprovalStore(client),
+        gmail: gmailFull,
+        signal,
+        onStored,
       }),
   };
 }

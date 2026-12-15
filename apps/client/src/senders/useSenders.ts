@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError } from '../data/feedApi';
-import type { NewsletterApi, Sender, SenderStatus } from '../data/sendersApi';
+import type { ApprovalResult, NewsletterApi, Sender, SenderStatus } from '../data/sendersApi';
+import { announceFeedChanged } from '../feed/feedChanged';
 import { UNDO_MS } from '../feed/useFeed';
 import { senderName } from './labels';
 
@@ -44,6 +45,16 @@ export interface SendersOptions {
 
 export const APPROVED_NOTE =
   'Its newsletters from the last 30 days arrive after the next Gmail check, within about 10 minutes.';
+/** Spec 089: while the app fetches a newly approved sender's mail. */
+export const FETCHING_NOTE = 'Fetching its newsletters from the last 30 days…';
+
+/** The notice when a quick fetch ends (spec 089 research R8); null says nothing new. */
+export function fetchedText(name: string, result: ApprovalResult): string | null {
+  if (result.reason === 'undone' || result.reason === 'rejected') return null;
+  if (result.state !== 'done') return `${name} approved. ${APPROVED_NOTE}`;
+  if (result.stored === 0) return `${name}: no newsletters in the last 30 days.`;
+  return `${name}: ${result.stored === 1 ? '1 newsletter' : `${result.stored} newsletters`} added.`;
+}
 export const NOT_SAVED = 'That change was not saved. Try again.';
 
 const newest = (key: 'first_seen_at' | 'decided_at') => (a: Sender, b: Sender) =>
@@ -129,12 +140,19 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
 
   /** Saves a status for some senders, with Undo back to what each had before. */
   const change = useCallback(
-    (ids: string[], status: SenderStatus, text: string, save: () => Promise<unknown>) => {
+    (
+      ids: string[],
+      status: SenderStatus,
+      text: string,
+      save: () => Promise<unknown>,
+      onUndo?: () => void,
+    ) => {
       const previous = new Map(
         rowsRef.current.filter((s) => ids.includes(s.id)).map((s) => [s.id, s.status]),
       );
       apply(new Map(ids.map((id) => [id, status])));
       const undo = () => {
+        onUndo?.();
         show(null);
         const back = new Map(previous);
         apply(back);
@@ -146,8 +164,45 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
       };
       show({ text, error: false, undo });
       save().catch(failed(previous));
+      return undo;
     },
     [api, apply, failed, show],
+  );
+
+  /** Quick fetches running for approved senders, by sender id (spec 089). */
+  const fetches = useRef(new Map<string, AbortController>());
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      // Leaving the page does not stop a fetch; it only stops its notices.
+      live.current = false;
+    };
+  }, []);
+
+  const fetchAfterApproval = useCallback(
+    (sender: Sender, stop: AbortController, undo: () => void) => {
+      const run = api.fetchOnApprove;
+      if (!run || stop.signal.aborted) return;
+      fetches.current.set(sender.id, stop);
+      let announced = false;
+      run(sender, stop.signal, () => {
+        if (!announced) announceFeedChanged();
+        announced = true;
+      }).then(
+        (result) => {
+          if (fetches.current.get(sender.id) === stop) fetches.current.delete(sender.id);
+          if (result.stored > 0) announceFeedChanged();
+          if (!live.current) return;
+          if (result.stored > 0)
+            setStored((s) => ({ ...s, [sender.id]: (s[sender.id] ?? 0) + result.stored }));
+          const text = fetchedText(senderName(sender), result);
+          if (text && !stop.signal.aborted) show({ text, error: false, undo });
+        },
+        () => fetches.current.delete(sender.id),
+      );
+    },
+    [api, show],
   );
 
   const find = (id: string) => rowsRef.current.find((s) => s.id === id);
@@ -156,11 +211,22 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     (id: string) => {
       const sender = find(id);
       if (!sender) return;
-      change([id], 'approved', `${senderName(sender)} approved. ${APPROVED_NOTE}`, () =>
-        api.decide([id], 'approved'),
+      // Spec 089: the fetch starts as soon as the approval is saved; Undo stops it, and the
+      // database deletes whatever it stored.
+      const fetching = Boolean(api.fetchOnApprove);
+      const stop = new AbortController();
+      const undo = change(
+        [id],
+        'approved',
+        `${senderName(sender)} approved. ${fetching ? FETCHING_NOTE : APPROVED_NOTE}`,
+        () => api.decide([id], 'approved').then(() => fetchAfterApproval(sender, stop, undo)),
+        () => {
+          stop.abort('undone');
+          setStored((s) => ({ ...s, [id]: 0 }));
+        },
       );
     },
-    [api, change],
+    [api, change, fetchAfterApproval],
   );
 
   const reject = useCallback(
@@ -173,6 +239,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
         return;
       }
       // Stored mail is deleted by the database at once: no Undo.
+      fetches.current.get(id)?.abort('rejected');
       const previous = new Map([[id, sender.status]]);
       const count = stored[id];
       apply(new Map([[id, 'rejected']]));

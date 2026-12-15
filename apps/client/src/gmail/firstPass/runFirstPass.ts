@@ -1,5 +1,8 @@
 import { detect, readMetadata, type DetectedAs, type HeaderMessage } from './detect';
+import { realClock, UnitBudget, type Clock } from '../budget';
 import { GET_UNITS, GmailError, LIST_UNITS, type GmailReader } from './gmailRest';
+
+export { realClock, type Clock } from '../budget';
 
 /**
  * The app's first Gmail pass (spec 062 research R4): right after a reader connects Gmail, read the
@@ -62,23 +65,6 @@ export interface FirstPassStore {
   finish(record: { checked: number; senders: number; backTo: string | null }): Promise<void>;
 }
 
-export interface Clock {
-  now(): number;
-  sleep(ms: number, signal: AbortSignal): Promise<void>;
-}
-
-export const realClock: Clock = {
-  now: () => Date.now(),
-  sleep: (ms, signal) =>
-    new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
-      signal.addEventListener('abort', () => {
-        clearTimeout(timer);
-        resolve();
-      });
-    }),
-};
-
 export interface FirstPassOptions {
   gmail: GmailReader;
   store: FirstPassStore;
@@ -87,6 +73,8 @@ export interface FirstPassOptions {
   onProgress?: (progress: FirstPassProgress) => void;
   /** Stops the pass early (sign-out, disconnect); what was found is kept. */
   signal?: AbortSignal;
+  /** Shared with the app's other Gmail reads (spec 089); a budget of its own by default. */
+  budget?: UnitBudget;
 }
 
 /** The sender key of spec 050: one address can carry several newsletters by name. */
@@ -131,21 +119,13 @@ export async function runFirstPass(options: FirstPassOptions): Promise<FirstPass
   const timeLeft = () => deadline - clock.now();
   let failed = false;
 
-  const spent: { at: number; units: number }[] = [];
-  /** Waits until `units` fit in the rolling window; Stop when that would pass the deadline. */
+  const budget = options.budget ?? new UnitBudget(limits.budgetUnits, limits.windowMs);
+  /** Waits until `units` fit in the budget; Stop when that would pass the deadline. */
   async function spend(units: number): Promise<void> {
     for (;;) {
       if (signal.aborted || timeLeft() <= 0) throw new Stop();
-      const now = clock.now();
-      while (spent.length > 0 && (spent[0] as { at: number }).at <= now - limits.windowMs) {
-        spent.shift();
-      }
-      const used = spent.reduce((sum, entry) => sum + entry.units, 0);
-      if (used + units <= limits.budgetUnits) {
-        spent.push({ at: now, units });
-        return;
-      }
-      const wait = (spent[0] as { at: number }).at + limits.windowMs - now;
+      const wait = budget.tryTake(units, clock.now());
+      if (wait === 0) return;
       if (wait >= timeLeft()) throw new Stop();
       await clock.sleep(wait, signal);
     }

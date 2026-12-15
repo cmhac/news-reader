@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import type { FirstPassRecord, NewsletterApi } from '../../data/sendersApi';
+import { appGmailBudget } from '../budget';
 import { gmailRest } from './gmailRest';
 import { runFirstPass, type FirstPassProgress } from './runFirstPass';
 import { supabaseFirstPassStore } from './store';
@@ -20,6 +21,7 @@ export function startFirstPass(
     store: supabaseFirstPassStore(client),
     onProgress,
     signal,
+    budget: appGmailBudget,
   });
 }
 

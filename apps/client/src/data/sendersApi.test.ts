@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { gmailFull } from '../gmail/approvalFetch/gmailFull';
+import { runApprovalFetch } from '../gmail/approvalFetch/runApprovalFetch';
 import { FeedError } from './feedApi';
 import { FIRST_PASS_COLUMNS, SENDER_COLUMNS, supabaseNewsletterApi } from './sendersApi';
 
@@ -32,6 +34,10 @@ function fakeClient(results: Result[]) {
   };
   return { api: supabaseNewsletterApi(client as unknown as SupabaseClient), calls };
 }
+
+vi.mock('../gmail/approvalFetch/runApprovalFetch', () => ({
+  runApprovalFetch: vi.fn(async () => ({ state: 'done', reason: null, checked: 1, stored: 1 })),
+}));
 
 const sender = { id: 's1', address: 'a@b.co', status: 'pending' };
 
@@ -142,5 +148,23 @@ describe('supabaseNewsletterApi', () => {
       ['limit', 1],
     ]);
     expect(await api.firstPass()).toBeNull();
+  });
+
+  it('fetches an approved sender’s recent letters through the app’s Gmail runner (spec 089)', async () => {
+    const { api } = fakeClient([]);
+    const signal = new AbortController().signal;
+    const onStored = vi.fn();
+    const row = { id: 's1', address: 'a@b.co', display_name: 'A' } as Parameters<
+      NonNullable<typeof api.fetchOnApprove>
+    >[0];
+    expect(await api.fetchOnApprove?.(row, signal, onStored)).toMatchObject({ stored: 1 });
+    expect(runApprovalFetch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sender: { id: 's1', address: 'a@b.co', displayName: 'A' },
+        gmail: gmailFull,
+        signal,
+        onStored,
+      }),
+    );
   });
 });

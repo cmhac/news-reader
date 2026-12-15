@@ -236,6 +236,9 @@ importers:
       '@news-reader/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@news-reader/gmail-edge':
+        specifier: workspace:*
+        version: link:../../packages/gmail-edge
       '@news-reader/ui':
         specifier: workspace:*
         version: link:../../packages/ui

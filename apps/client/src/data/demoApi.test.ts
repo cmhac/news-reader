@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { describe, expect, it } from 'vitest';
-import { demoFeedApi, demoNewsletterApi } from './demoApi';
+import { describe, expect, it, vi } from 'vitest';
+import { DEMO_FETCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
 import { DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
 
@@ -219,5 +219,35 @@ describe('demo featured pictures (spec 044, spec 081)', () => {
     expect(record).toMatchObject({ first_pass_checked: 280 });
     expect(record?.first_pass_finished_at).not.toBeNull();
     expect(Date.parse(record?.first_pass_back_to ?? '')).toBeLessThan(now.getTime());
+  });
+});
+
+describe('demo fetch on approve', () => {
+  it('pretends to fetch an approved sender’s letters and stops on Undo (spec 089)', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = demoNewsletterApi(new Date(2026, 11, 14, 15, 0));
+      const rows = await api.list();
+      const withLetters = rows.find((r) => r.address === 'casey@platformer-weekend.news')!;
+      const without = rows.find((r) => r.address === 'updates@render.com')!;
+      const heard = vi.fn();
+      const done = api.fetchOnApprove!(withLetters, new AbortController().signal, heard);
+      await vi.advanceTimersByTimeAsync(DEMO_FETCH_MS);
+      expect(await done).toEqual({ state: 'done', reason: null, checked: 5, stored: 5 });
+      expect(heard).toHaveBeenCalledWith(5);
+      const quiet = vi.fn();
+      const none = api.fetchOnApprove!(without, new AbortController().signal, quiet);
+      await vi.advanceTimersByTimeAsync(DEMO_FETCH_MS);
+      expect((await none).stored).toBe(0);
+      expect(quiet).not.toHaveBeenCalled();
+      const stop = new AbortController();
+      const undone = api.fetchOnApprove!(withLetters, stop.signal, quiet);
+      stop.abort('undone');
+      expect(await undone).toEqual({ state: 'stopped', reason: 'undone', checked: 0, stored: 0 });
+      await vi.advanceTimersByTimeAsync(DEMO_FETCH_MS);
+      expect(quiet).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
