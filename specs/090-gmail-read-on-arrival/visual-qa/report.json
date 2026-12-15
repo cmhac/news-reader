@@ -1,0 +1,14 @@
+{
+  "hash": "d8e8ceb4059fe3f6d0bdafc37adf6dd324384693fcbe3a535ebf65df7be26c31",
+  "commit": "0c04e711f196bb37bca821b6ccde468e3d563d3d",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed: the feed's 'Keep Gmail in sync' offer (only changed screen, text only) on /feed in light, dark and e-ink at 1280, 390 and 320 px wide. Text wraps to five lines at 320 and four at 390; nothing overflows, clips or overlaps; button and close target stay 44 px.",
+    "Snug: no errors; the warnings printed are existing ones on other screens (sample-screen, sign-in) and none are on /feed. Playwright tests/ui/gmail-sync.spec.ts passes (13 passed, 13 skipped by project), axe and no-side-scroll included, in all modes.",
+    "Nothing fixed; no open issues. Not verified: native shells (same component, text-only change)."
+  ]
+}
