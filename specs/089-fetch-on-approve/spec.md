@@ -10,6 +10,14 @@
 
 **Input**: User description: "Fetch a newsletter's emails right away when a reader approves it (GitHub issue 161). Today, when a reader approves a newsletter sender that was waiting for review, its newsletters from the last 30 days only arrive after the next background Gmail check, which runs every 10 minutes (the approval message says 'within about 10 minutes'). Wanted: when a reader approves a waiting (suggested) sender, the app fetches that sender's emails from the last 30 days immediately, outside the 10-minute background Gmail job, so they appear in the feed within seconds. Newly fetched newsletters must arrive unread (since spec 086 the app never takes read state from Gmail). Same storage rules as the background job. The background job's approved-sender backfill stays as the safety net." From Chris's Dec 14 brain dump: "When a reader first accepts a suggested newsletter, fetch its emails from the reader's side immediately, outside the background sync."
 
+## Clarifications
+
+### Session 2026-12-15
+
+- Q: Where does the quick fetch run? → A: In the reader's app (Chris, Dec 15 12:56 PM ET). The app's servers hand the app a fresh one-hour, read-only Google token for each approval, made from the Gmail permission already stored; no Google screen, no new sign-in. Chris weighed the cost: the mail-handling rules then exist on the servers and in the app, and the database must accept mail stored by the app.
+- Q: May a fetched newsletter's featured picture (spec 044) appear later, after the next background check? → A: No (Chris, Dec 15 1:15 PM ET). Each newsletter arrives complete, featured picture included. The candidate pictures are still measured by the app's servers, as today, so the reader's device never contacts senders' image servers on approval (no IP address shown to senders, no "open" counted).
+- Q: Does the fetch start the moment the reader taps Approve, or after the 6-second Undo window? → A: At once (Chris, Dec 15 4:55 PM ET). If the reader taps Undo, everything the fetch stored for that sender is deleted right away and the fetch stops.
+
 **Related**: spec 040 (Gmail sync), spec 050 (one address can carry several newsletters by name), spec 052 (previews of waiting senders), spec 062 (onboarding; first Gmail pass runs in the app), spec 086 (the app never takes read state from Gmail).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -94,14 +102,16 @@ A reader approves a sender they had rejected earlier (its stored mail was delete
 
 - **FR-001**: When a reader approves a sender that was waiting for review or rejected, the system MUST start fetching that sender's emails from the last 30 days right away, without waiting for the background Gmail check.
 - **FR-002**: The quick fetch MUST store exactly what the background Gmail check would store for the same sender and window: the same newsletter detection, sender-by-name matching (spec 050), content cleaning, images, featured picture and feed preview rules.
+- **FR-002a**: Each newsletter MUST first appear in the feed complete, with its featured picture (spec 044) when it has one; the picture MUST NOT be left for a later background check. Measuring candidate pictures MUST NOT make the reader's device contact the sender's image servers: it is done by the app's servers, as today.
 - **FR-003**: Every newsletter stored by the quick fetch MUST arrive unread in the app, whatever its read state in Gmail (spec 086), and MUST appear in the feed without the reader reloading the page.
 - **FR-004**: An email MUST be stored at most once for a reader, whether the quick fetch, the background check, or both reach it.
 - **FR-005**: The background Gmail check MUST keep importing recently approved senders' last 30 days as today, so anything the quick fetch did not store arrives on the next check.
 - **FR-006**: The approval notice MUST say the newsletters are being fetched while the fetch runs, and MUST then say how many arrived, that none were found in the last 30 days, or that they will arrive after the next Gmail check if the fetch could not finish. The notice MUST NOT promise a wait of "about 10 minutes" when the quick fetch succeeded.
 - **FR-007**: If the reader undoes the approval, rejects the sender, disconnects Gmail, or deletes their account while a fetch runs or after it ends, the fetch MUST stop and no mail from that sender MAY remain stored, except where the sender is approved again.
 - **FR-008**: The quick fetch MUST stay within Gmail's per-user rate limits together with any other Gmail work running for the same reader (background check, setup's first pass, other quick fetches), and MUST give up cleanly, leaving the rest to the background check, rather than fail the reader's Gmail connection.
-- **FR-009**: The quick fetch MUST use only the Gmail permission the reader already gave; it MUST NOT ask the reader to sign in to Google again just to fetch.
-- **FR-010**: The quick fetch MUST run [NEEDS CLARIFICATION: where the quick fetch runs: on the app's servers using the Gmail permission already stored for the reader (no Google token on the device), or in the reader's app on their device like setup's first Gmail pass (spec 062), which needs a fresh short-lived Google token sent to the device for each approval?]
+- **FR-009**: The quick fetch MUST use only the Gmail permission the reader already gave; it MUST NOT ask the reader to sign in to Google again, or show any Google screen, just to fetch.
+- **FR-010**: The quick fetch MUST run in the reader's own app, on their device, like setup's first Gmail pass (spec 062). To read Gmail, the app MUST get a fresh short-lived, read-only Google token from the app's servers for each approval, made from the Gmail permission the reader already gave; the reader MUST NOT see any Google screen or sign in again. The token MUST be given only to the signed-in reader, only for their own mailbox, MUST be held in the app's memory only (never saved on the device, stored by the app's servers, logged or shown), and MUST NOT be usable for anything but reading Gmail.
+- **FR-010a**: Mail the app stores this way MUST pass the same checks on the app's servers as any reader change: it is stored only for the signed-in reader, only for a sender that reader has approved, and only while their Gmail is connected.
 - **FR-011**: The quick fetch MUST NOT store anything for senders the reader has not approved, MUST NOT keep any email that is not a newsletter, and MUST NOT write any read state to the app from Gmail (constitution VIII, spec 086).
 - **FR-012**: Each quick fetch MUST be recorded for the operator (when it started and ended, how many emails were checked and stored, and why it stopped), with no email content in the record, so the speed targets below can be checked on dev.
 
@@ -127,7 +137,7 @@ A reader approves a sender they had rejected earlier (its stored mail was delete
 - "Approves" covers every place a reader approves a sender today: the Senders page and the setup steps (spec 062). There is no "approve all" action, so each approval starts one fetch.
 - The window is the same 30 days the background check and the approved-sender backfill use today.
 - The background check's approved-sender backfill stays as it is and acts as the safety net; this feature adds a faster path, it does not remove the slow one.
-- The existing approval Undo stays. The quick fetch starts when the approval is saved; an Undo removes anything it stored (FR-007).
+- The existing approval Undo (6 seconds) stays. The quick fetch starts the moment the approval is saved, without waiting for the Undo window; an Undo removes anything it stored (FR-007).
 - The reader's Gmail permission is stored as it is today (spec 015); no new Google permission or scope is needed.
 - Gmail's per-user quota is 6,000 units a minute, as measured for spec 062; the plan must check the current figure and time the fetch on dev.
 - Approving a sender whose address carries several newsletters (spec 050) fetches only the approved newsletter's emails, as the backfill does today.

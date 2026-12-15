@@ -10,7 +10,7 @@ The app reads a reader's Gmail in the background every 10 minutes. It suggests s
 
 ## What changes
 
-Approving a sender (on the Senders page or during setup) starts a quick fetch of that sender's recent emails. They are stored the same way the background check stores them, and they arrive unread even if they were already opened in Gmail. The message shown after approving says the newsletters are on their way, then how many arrived. If the quick fetch can't finish, the background check picks up the rest, as before. Undoing the approval or rejecting the sender removes anything that was fetched, because the app never keeps mail from senders the reader has not approved. Where the fetch runs (on the app's servers or on the reader's device) is still being decided.
+Approving a sender (on the Senders page or during setup) starts a quick fetch of that sender's recent emails. They are stored the same way the background check stores them, complete with the picture shown on the feed card, and they arrive unread even if they were already opened in Gmail. The message shown after approving says the newsletters are on their way, then how many arrived. If the quick fetch can't finish, the background check picks up the rest, as before. Undoing the approval or rejecting the sender removes anything that was fetched, because the app never keeps mail from senders the reader has not approved. The fetch runs in the reader's own app: the app's servers quietly give it a short-lived, read-only Google token for that one job, so the reader never sees a Google screen or signs in again. The servers still measure the pictures inside each email, so the reader's phone never contacts the senders' image servers.
 
 ## Where it fits
 

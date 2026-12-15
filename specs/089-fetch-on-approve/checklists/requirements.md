@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- One marker open: FR-010, where the quick fetch runs (the app's servers or the reader's device). It is a privacy choice (whether a Google token reaches the device after setup), so Chris answers it.
+- FR-010 (where the fetch runs) answered by Chris Dec 15: in the reader's app, with a server-issued short-lived token.
 - "Gmail" is named because it is the product the reader connects, not an implementation choice.
