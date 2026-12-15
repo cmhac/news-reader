@@ -24,6 +24,6 @@ description: "Task list for spec 079"
 
 ## Phase 3: Polish and bookkeeping
 
-- [ ] T004 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; confirm 100% coverage on changed lines
-- [ ] T005 Visual QA with the `visual-qa` skill in light, dark and e-ink at 390 and 1280 on `/sources` (reader view, some outlets off); `pnpm gate qa-report --write` and fill findings; Snug and axe clean
-- [ ] T006 `pnpm record:ui /sources`, publish `.recordings/` as an artifact, comment the link on the pull request, `pnpm record:link`; tick tasks, set the README status
+- [x] T004 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`; confirm 100% coverage on changed lines
+- [x] T005 Visual QA with the `visual-qa` skill in light, dark and e-ink at 390 and 1280 on `/sources` (reader view, some outlets off); `pnpm gate qa-report --write` and fill findings; Snug and axe clean
+- [x] T006 `pnpm record:ui /sources`, publish `.recordings/` as an artifact, comment the link on the pull request, `pnpm record:link`; tick tasks, set the README status

@@ -1,0 +1,15 @@
+{
+  "hash": "795465d68c2371613492c29ce06806a5f92f64f7613a06eae12a2958cd786e2e",
+  "commit": "b4dfd7d66b561967db7b28e0690febd79fdc0efd",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /sources?demo=reader with Chicago Tribune turned off, in light, dark and e-ink at 1280 and 390 px: the four outlets in the feed come first, Chicago Tribune (with 'Not in your feed') sits last above 'Request an outlet'. Hierarchy, spacing, checkboxes and logos unchanged; no clipping or overlap; no console errors.",
+    "Snug: 0 errors. Warnings on /sources (spacing-anomaly on page intro, outlets count, rows; sibling-overlap on the nav icon at 390) are existing and not caused by this change, which only reorders rows.",
+    "axe: clean in all three modes (new Playwright spec tests/ui/sources-order.spec.ts, 6 passing, plus the existing sources-settings spec).",
+    "Could not verify: real device behaviour; the row staying put during a slow save is covered by a Vitest test, not by eye."
+  ]
+}

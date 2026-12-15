@@ -18,7 +18,7 @@ This is a small change to the Sources page (`apps/client/src/pages/Sources.tsx`)
 
 ## Status
 
-Approved, in progress
+Ready for review
 
 ## Links
 
