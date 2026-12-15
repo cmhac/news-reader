@@ -183,6 +183,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Tampa Bay Times', role: 'option', exact: false },
     { wait: 1200 },
   ],
+  // Spec 077: the Sources list closes on a click outside it (the nav, then the Sources button
+  // again). The newsletter-frame click is covered by a Playwright test, not a clip.
+  '/feed?rec=sources-outside': [
+    { wait: 800 },
+    { click: 'Sources ▾' },
+    { wait: 800 },
+    { click: 'Feed', exact: false },
+    { wait: 1000 },
+    { click: 'Sources ▾' },
+    { wait: 800 },
+    { click: 'Sources ▾' },
+    { wait: 1000 },
+  ],
   // Spec 052: a waiting sender's caret opens its recent emails; one has none yet; Approve with
   // a list open.
   '/sources/senders?rec=previews': [
