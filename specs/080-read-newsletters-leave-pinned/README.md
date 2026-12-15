@@ -10,7 +10,7 @@ The group at the top is meant to show what is still waiting for you. Until now a
 
 ## What changes
 
-After a newsletter is read, it stays in the group, shown as read, for 30 seconds, then leaves without any tap or refresh. Each newsletter has its own 30 seconds. If you mark it unread again before the time is up, it stays. When the last one leaves, the heading goes too. The screen does not jump when a row leaves, even if you have scrolled down. A newsletter marked read somewhere else, such as in Gmail, follows the same rule once the app notices it. The timer lives only on your device; nothing is saved, because reloading the feed already leaves read newsletters out of the group.
+After a newsletter is read, it stays in the group, shown as read, for 30 seconds, then leaves without any tap or refresh. The 30 seconds count from when it was read, so if you spent longer than that reading it, it is already gone when you come back to the feed. Each newsletter has its own 30 seconds. If you mark it unread again before the time is up, it stays. When the last one leaves, the heading goes too. The screen does not jump when a row leaves, even if you have scrolled down. A newsletter marked read somewhere else, such as in Gmail, is not covered: the open feed does not hear about it, and it is gone from the group after the next reload. The timer lives only on your device; nothing is saved, because reloading the feed already leaves read newsletters out of the group.
 
 ## Where it fits
 
@@ -23,6 +23,7 @@ Draft, waiting for approval
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Pinned group](../043-feed-pin-hide-banner/)
 - [Two newest per sender](../061-pin-newest-two-per-sender/)
 - [Live pinned group](../076-live-pinned-newsletters/)

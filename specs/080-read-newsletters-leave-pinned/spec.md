@@ -10,6 +10,12 @@
 
 **Input**: User description: "Read newsletters leave the pinned 'Unread newsletters' section 30 seconds after they are read, with no refresh needed; they still appear in the lower dated feed." (GitHub issue 149; Notion card 'Read newsletters leave the top section after 30 seconds'; Chris's decision of Dec 14)
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: When a reader reads a pinned newsletter for longer than 30 seconds, do the 30 seconds count from when it was marked read, or from when the reader is back on the feed? → A: From when it was marked read. If the reader returns to the feed after more than 30 seconds, the row is already gone, with no scroll jump.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A read newsletter drops out of the pinned section by itself (Priority: P1)
@@ -41,8 +47,7 @@ The reader can change their mind and is never surprised by the list moving under
 
 1. **Given** a newsletter read less than 30 seconds ago, **When** the reader marks it unread again, **Then** it stays in the group and the 30 second wait is cancelled.
 2. **Given** the reader has scrolled down the feed, **When** a row leaves the group, **Then** what is on screen does not jump.
-3. **Given** the reader is reading the newsletter (it is open), **When** 30 seconds pass, **Then** nothing visible changes in the open view; the row leaves the group when the reader returns to the feed.
-4. **Given** a newsletter is read on another device or in Gmail and the feed picks that up at its next check, **When** the check runs, **Then** the 30 seconds start from when this device first sees it as read.
+3. **Given** the reader is reading the newsletter (it is open) and the feed is not on screen, **When** 30 seconds pass after it was marked read, **Then** nothing visible changes in the open view; when the reader returns to the feed the row is already gone, and the content they see does not jump.
 
 ### Edge Cases
 
@@ -62,7 +67,7 @@ The reader can change their mind and is never surprised by the list moving under
 - **FR-004**: Each newsletter MUST have its own 30 second wait; reading one MUST NOT delay or advance another.
 - **FR-005**: Marking a newsletter unread again before its 30 seconds end MUST cancel the wait and keep it in the group.
 - **FR-006**: A row leaving the group MUST NOT move the content the reader is looking at (no scroll jump), and the group's other rows MUST keep their order.
-- **FR-007**: Newsletters that become read through a feed check (read elsewhere, or in Gmail) MUST follow the same 30 second rule, counted from the check that sees them read.
+- **FR-007**: A newsletter read on another device or in Gmail is outside this feature: the open feed does not learn of it today, and the reload that does already leaves it out of the group.
 - **FR-008**: The 30 second wait MUST NOT change the unread counts, the "N new" prompt, hidden items, the per sender limit, or what a reload or navigation builds (specs 043, 059, 061, 076).
 - **FR-009**: No stored data changes: the wait is held on the device only and is lost on reload, where the rebuilt group already excludes read newsletters.
 
@@ -78,12 +83,12 @@ The reader can change their mind and is never surprised by the list moving under
 - **SC-001**: In a test, a pinned newsletter that is read is still in the group 29 seconds later and gone from it 31 seconds later, without any tap, in 100% of runs.
 - **SC-002**: After leaving, the newsletter is found in the dated list exactly once, and never shows in both places at the same time.
 - **SC-003**: Marking it unread inside the 30 seconds keeps it in the group in 100% of runs.
-- **SC-004**: No scroll jump: the position of the content on screen changes by at most 1 pixel when a row leaves.
+- **SC-004**: No scroll jump: when the reader has scrolled down, the position of the content on screen changes by at most 1 pixel when a row leaves (at the very top the rows below simply move up).
 - **SC-005**: Existing feed behaviour is unchanged: all existing feed tests still pass.
 
 ## Assumptions
 
-- "Read" means read in this app, or marked read by Gmail or another device and picked up by a feed check; the 30 seconds count from when this device sees it.
+- "Read" means read in this app (opened, or marked read by the reader). Read state changed on another device or in Gmail is not pushed to an open feed today and stays out of scope.
 - The wait is not saved across reloads because a reload already rebuilds the group from unread newsletters only.
 - A newsletter leaving the group is not replaced by another from the same sender (spec 061 counts read newsletters toward the two).
 - No new screen, no mockups, no contract or database change are needed.
