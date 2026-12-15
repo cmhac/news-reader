@@ -1,0 +1,15 @@
+{
+  "hash": "49275c38c39ffc6209f7cb06e2b2cc6c31f3ae42721947f86f53b5aa964d82a8",
+  "commit": "463af332c15969cc3ba41928c8cfb7db142f639e",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /settings (demo reader, connected) in light, dark and e-ink at 390 and 1280 px: the Gmail section shows the connection line and Disconnect Gmail, no 'Gmail sync' text, normal section spacing, nothing clipped, no console errors. Screenshots checked for dark 390 and light 1280; e-ink and the other widths checked by text and layout checks.",
+    "Snug: 0 errors (existing unrelated warnings on sample-screen and sign-in only). Playwright gmail-sync spec passes with axe and no side scroll, including the new absence check for read-only and sync-on readers.",
+    "Fixed: nothing found. Removed the unused .nr-gmail-sync styles and the old Snug spacing test for that block.",
+    "Could not verify: needs-reconnect state visually (covered by a component test only)."
+  ]
+}

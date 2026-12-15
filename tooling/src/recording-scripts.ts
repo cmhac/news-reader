@@ -206,7 +206,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Spec 040: the sample reader's Gmail grant is read-only, so the feed offers to keep Gmail in
   // step; Not now hides the notice for good on this device.
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],
-  // Spec 040: Settings › Gmail keeps the offer as a quiet line with Turn on.
+  // Spec 069: Settings › Gmail no longer has a sync block; the clip shows the plain Gmail section.
   '/settings?rec=gmail-sync': [{ wait: 800 }, { scroll: 400 }, { wait: 1200 }],
   // Spec 059: the header and the Sources panel count newsletters only.
   '/feed?rec=newsletter-counts': [

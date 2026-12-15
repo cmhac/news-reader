@@ -45,18 +45,20 @@ for (const width of [390, 1280]) {
         await expect(notice).toBeHidden();
       });
 
-      test('Settings keeps the offer, and says when Gmail sync is on', async ({ page }) => {
-        const stub = { session: true, row: READ_ONLY };
-        await stubSupabase(page, stub);
+      test('Settings shows no Gmail sync block, with sync off or on (spec 069)', async ({
+        page,
+      }) => {
+        await stubSupabase(page, { session: true, row: READ_ONLY });
         await page.goto(`/settings?mode=${mode}`);
-        await expect(page.getByText('Gmail sync: off')).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Turn on' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Disconnect Gmail' })).toBeVisible();
+        await expect(page.getByText(/Gmail sync/)).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Turn on' })).toHaveCount(0);
         await noViolations(page);
         await noSideScroll(page);
         await stubSupabase(page, { session: true, row: SYNCING });
         await page.goto(`/settings?mode=${mode}`);
-        await expect(page.getByText('Gmail sync: on')).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Turn on' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Disconnect Gmail' })).toBeVisible();
+        await expect(page.getByText(/Gmail sync/)).toHaveCount(0);
         await noViolations(page);
       });
     });
@@ -69,18 +71,4 @@ test('a reader already in sync never sees the notice', async ({ page }, info) =>
   await page.goto('/feed');
   await expect(page.getByRole('heading', { name: 'Feed' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Keep Gmail in sync' })).toHaveCount(0);
-});
-
-test('the Settings sync line keeps the section rhythm (Snug spacing finding)', async ({ page }) => {
-  await stubSupabase(page, { session: true, row: READ_ONLY });
-  await page.goto('/settings');
-  await expect(page.getByText('Gmail sync: off')).toBeVisible();
-  const gaps = await page.evaluate(() => {
-    const line = document.querySelector('.nr-gmail-sync') as HTMLElement;
-    const box = line.getBoundingClientRect();
-    const above = (line.previousElementSibling as HTMLElement).getBoundingClientRect().bottom;
-    const below = (line.nextElementSibling as HTMLElement).getBoundingClientRect().top;
-    return [Math.round(box.top - above), Math.round(below - box.bottom)];
-  });
-  expect(gaps).toEqual([20, 20]);
 });
