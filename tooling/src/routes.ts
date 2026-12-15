@@ -4,6 +4,9 @@ export const KEY_ROUTES = [
   '/feed/letter/demo-letter-1',
   '/sources',
   '/sources/request',
+  // Spec 084: Discover and an outlet's preview.
+  '/sources/discover',
+  '/sources/discover/demo-outlet-1',
   '/settings',
   '/setup',
   '/sources/senders',

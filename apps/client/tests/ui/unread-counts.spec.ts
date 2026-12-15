@@ -69,8 +69,10 @@ test('no view has a Mark all read button, question or undo bar (spec 066)', asyn
 test('the Sources page gives outlets no count and keeps newsletter counts', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
-  const outlets = page.getByRole('heading', { name: 'Outlets' }).locator('..');
-  await expect(outlets.getByRole('button', { name: /Chicago Tribune/ })).toBeVisible();
+  const outlets = page.locator('section', {
+    has: page.getByRole('heading', { name: 'News outlets' }),
+  });
+  await expect(outlets.getByRole('button', { name: /^Chicago Tribune/ })).toBeVisible();
   await expect(outlets).not.toContainText('unread');
   const letters = page.getByRole('heading', { name: 'Newsletters' }).locator('..');
   await expect(letters).toContainText(/\d+ unread/);

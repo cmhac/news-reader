@@ -54,6 +54,19 @@ describe('demo catalogue', () => {
     expect(await api.adminRequests()).toEqual([]);
   });
 
+  it('reports the outlets the reader follows from the shared set (spec 084)', async () => {
+    const hidden = new Set(['demo-outlet-2']);
+    const api = demoCatalogueApi(NOW, hidden);
+    expect([...(await api.chosen())].sort()).toEqual([
+      'demo-outlet-1',
+      'demo-outlet-3',
+      'demo-outlet-4',
+      'demo-outlet-5',
+    ]);
+    await api.setChosen('demo-outlet-2', true);
+    expect((await api.chosen()).has('demo-outlet-2')).toBe(true);
+  });
+
   it('leaves unchosen outlets out of the demo feed it shares a set with', async () => {
     const hidden = new Set<string>();
     const api = demoCatalogueApi(NOW, hidden);

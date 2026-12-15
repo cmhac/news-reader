@@ -14,6 +14,8 @@ export interface Outlet {
 export interface CatalogueApi {
   isAdmin(): Promise<boolean>;
   outlets(): Promise<Outlet[]>;
+  /** The ids of the outlets the reader follows (spec 084), active or not. */
+  chosen(): Promise<Set<string>>;
   /** Puts an outlet in the reader's feed or takes it out (spec 062). */
   setChosen(sourceId: string, chosen: boolean): Promise<void>;
   /** Stores a waiting request for the signed-in reader; returns its id. */
@@ -147,6 +149,14 @@ export function supabaseCatalogueApi(client: SupabaseClient): CatalogueApi {
           await client.from('sources').select('id,name,domain,active').order('name'),
         ) as Outlet[];
         return rows;
+      }),
+    chosen: () =>
+      run(async () => {
+        // Row-level security returns only the reader's own rows.
+        const rows = check(await client.from('reader_sources').select('source_id')) as {
+          source_id: string;
+        }[];
+        return new Set(rows.map((r) => r.source_id));
       }),
     setChosen: (sourceId, chosen) =>
       run(async () => {

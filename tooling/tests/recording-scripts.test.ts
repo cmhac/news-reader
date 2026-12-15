@@ -88,13 +88,16 @@ describe('recording scripts (spec 024)', () => {
     // Spec 057: the ⋯ menu and the public page.
     expect(routes).toContain('/feed/letter/demo-letter-2?rec=item-menu');
     expect(routes.some((r) => r.startsWith('/shared/') && r.endsWith('rec=public'))).toBe(true);
-    expect(routes).toContain('/sources?demo=reader&rec=hidden');
+    // Spec 084: followed outlets, Discover, an outlet's preview.
+    expect(routes).toContain('/sources?demo=reader&rec=followed');
+    expect(routes).toContain('/sources/discover?demo=discover&rec=discover');
+    expect(routes).toContain('/sources/discover/demo-outlet-4?demo=discover&rec=preview');
     // Spec 062: a new reader's setup, with the sample first pass.
     expect(routes).toContain('/setup?demo=onboarding&rec=new-reader');
     // Spec 078: the admin section.
     expect(routes).toContain('/admin/outlets/new?rec=add-outlet');
     expect(routes).toContain('/admin/users?rec=suspend');
-    expect(routes).toContain('/sources?demo=reader&rec=request');
+    expect(routes).toContain('/sources/discover?demo=discover&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
     expect(routes).toContain('/sources?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
@@ -104,7 +107,10 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/feed?rec=source-search');
     expect(routes).toContain('/feed?rec=sources-outside');
     expect(routes).toContain('/sources/senders?group=approved&rec=settings');
-    expect(scriptFor('/sources?rec=outlets')).toBe(RECORDING_SCRIPTS['/sources?rec=outlets']);
+    expect(scriptFor('/sources?demo=reader&rec=followed')).toBe(
+      RECORDING_SCRIPTS['/sources?demo=reader&rec=followed'],
+    );
+    expect(routes).not.toContain('/sources?rec=outlets');
     expect(routes).not.toContain('/sources?rec=accounts');
     expect(scriptFor('/feed')).toBeUndefined();
   });

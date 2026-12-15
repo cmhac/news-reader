@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { stubSupabase } from '../support-supabase';
+import { stopFollowing, stubSupabase } from '../support-supabase';
 
 const axe = async (page: Page) => {
   const result = await new AxeBuilder({ page }).analyze();
@@ -11,7 +11,7 @@ for (const mode of ['light', 'dark', 'eink']) {
   test(`administrator Sources has no account controls (${mode})`, async ({ page }) => {
     await stubSupabase(page, { session: true, admin: true });
     await page.goto(`/sources?mode=${mode}`);
-    await expect(page.getByRole('checkbox', { name: 'Miami Herald in your feed' })).toBeVisible();
+    await expect(page.locator('.nr-outlet__name', { hasText: 'Miami Herald' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Accounts for/ })).toHaveCount(0);
     for (const name of ['Pause', 'Resume', 'Remove', 'Check handle']) {
       await expect(page.getByRole('button', { name })).toHaveCount(0);
@@ -22,7 +22,7 @@ for (const mode of ['light', 'dark', 'eink']) {
 
   test(`request an outlet (${mode})`, async ({ page }) => {
     await stubSupabase(page, { session: true });
-    await page.goto(`/sources?mode=${mode}`);
+    await page.goto(`/sources/discover?mode=${mode}`);
     await page.getByRole('button', { name: /^Request an outlet/ }).click();
     const screen = page.getByRole('region', { name: 'Request an outlet' });
     await expect(screen.getByRole('region', { name: 'Your requests' })).toContainText('Not added');
@@ -62,11 +62,11 @@ test('the account theme follows the reader to a new device', async ({ page }) =>
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
 });
 
-test('a reader takes an outlet out of their feed (spec 062)', async ({ page }) => {
+test('a reader takes an outlet out of their feed (spec 062, 084)', async ({ page, isMobile }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/sources');
   await expect(page.getByRole('button', { name: /^Accounts for/ })).toHaveCount(0);
-  await page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }).click();
+  await stopFollowing(page, 'Chicago Tribune', isMobile);
   await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
   expect(rows.hidden).toEqual(['demo-outlet-1']);
 });
@@ -100,7 +100,7 @@ test('the request screen keeps the reading width on desktop and fields have a vi
   await page.goto('/sources/request?mode=eink');
   // Its own screen, not a sheet over the list (as the withdrawn add screen was).
   await expect(page.getByRole('heading', { level: 1, name: 'Request an outlet' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Outlets' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'News outlets' })).toHaveCount(0);
   const field = page.getByRole('textbox', { name: 'Website' });
   expect((await field.boundingBox())!.width).toBeLessThanOrEqual(640);
   const style = await field.evaluate((el) => {

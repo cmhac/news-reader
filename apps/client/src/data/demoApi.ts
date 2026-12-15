@@ -78,7 +78,8 @@ export function demoFeedApi(
             r.feed_time < after.feedTime ||
             (r.feed_time === after.feedTime && r.id < after.id)),
       );
-      return { entries: shown.slice(0, PAGE_SIZE).map(copy), hasMore: shown.length > PAGE_SIZE };
+      const size = options?.limit ?? PAGE_SIZE;
+      return { entries: shown.slice(0, size).map(copy), hasMore: shown.length > size };
     },
     async newSince(filter, feedTime, options) {
       return rows.filter((r) => matches(r, filter) && visible(r, options) && r.feed_time > feedTime)

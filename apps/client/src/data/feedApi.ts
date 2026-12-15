@@ -20,6 +20,8 @@ export interface Cursor {
 /** Spec 043: hidden items are left out unless the reader turned on Show hidden items. */
 export interface ViewOptions {
   showHidden?: boolean;
+  /** Spec 084: a smaller page, such as an outlet's 2 newest stories on Discover. */
+  limit?: number;
 }
 
 export interface FeedPage {
@@ -177,7 +179,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     // The whole feed leaves out outlets the reader hid; one outlet's feed shows it anyway.
     return { hidden: false };
   };
-  const match = (filter: Filter, options: ViewOptions = {}) =>
+  const match = (filter: Filter, options: Pick<ViewOptions, 'showHidden'> = {}) =>
     options.showHidden ? where(filter) : { ...where(filter), item_hidden: false };
   const owner = async () => {
     const { data } = await client.auth.getSession();
@@ -189,6 +191,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
   return {
     page: (filter, after, options) =>
       run(async () => {
+        const size = options?.limit ?? PAGE_SIZE;
         let query = client.from('feed_items').select('*').match(match(filter, options));
         if (after) {
           query = query.or(
@@ -199,10 +202,10 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           await query
             .order('feed_time', { ascending: false })
             .order('id', { ascending: false })
-            .limit(PAGE_SIZE + 1),
+            .limit(size + 1),
         ) as FeedEntry[];
-        const entries = await signPictures(client, rows.slice(0, PAGE_SIZE));
-        return { entries, hasMore: rows.length > PAGE_SIZE };
+        const entries = await signPictures(client, rows.slice(0, size));
+        return { entries, hasMore: rows.length > size };
       }),
     newSince: (filter, feedTime, options) =>
       run(async () => {

@@ -1,0 +1,21 @@
+{
+  "hash": "01a365ca0b462acc37829995453c44f992e978bf035b5a7c0ca5615500382444",
+  "commit": "0bdb6106bb1092609a1b64de3a33ee710886a0d3",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Sources (followed list, empty state, ⋯ menu, swipe reveal, Undo bar), Discover (cards, search, no match, all followed) and the outlet preview in light, dark and e-ink at 390 px and 1280 px with Playwright screenshots, against the option C mockups in design/.",
+    "Fixed: the preview's page class collided with the sender previews' .nr-preview grid, squeezing the back row to 0 px (Snug containment); renamed to .nr-outlet-preview. Regression test: sources-discover.spec.ts 'the preview keeps its back button and Follow bar inside the screen'.",
+    "Fixed: the preview's Follow bar was absolutely placed over the page (Snug sibling overlap); it is now a flex footer below the scrolling page. Same regression test.",
+    "Fixed: the back buttons on Discover and the preview no longer pull 8 px outside the page edge (Snug containment warning); the preview header gained the 8 px gap Snug expected.",
+    "Discover is wider than other pages (64rem) so cards sit in two columns from 900 px content width, as the desktop mockup shows; checked by a Playwright test at 1440 and 320 px.",
+    "Snug warnings left, explained: svg.nr-icon overlap is the nav badge and nr-sidebar__extra gap is the sidebar footer (both on every route before this change); the preview thumbnails' aspect and duplicate images are the feed item component with object-fit cover and the sample app's repeated pictures; the 16 px gap above Add new sources is the deliberate space between the list and its action.",
+    "Card times use the feed's own time labels (3:12a, Yesterday) instead of the mockup's '1 h' samples, so a story reads the same on Discover and in the feed.",
+    "axe: no violations in the new sources-followed and sources-discover suites (three modes, phone and desktop) or the full Playwright run (828 tests).",
+    "Could not verify: the swipe gesture on a real phone (Playwright sends synthetic touch events), native shells.",
+    "Dec 15 merge of main (spec 078 admin section): admin requests left Sources; rechecked /sources in light, dark and e-ink at 1280 and 390; layout unchanged, Snug 0 errors, same explained warnings."
+  ]
+}

@@ -50,19 +50,41 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { key: 'Escape' },
   ],
-  // The administrator's outlets are plain rows with no account controls (spec 071): scroll
-  // to them and turn one off and on.
-  '/sources?rec=outlets': [
-    { scroll: 500 },
-    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+  // Spec 084: Sources lists only followed outlets. A reader stops following one from its ⋯
+  // menu, undoes it, then stops following two and opens Add new sources.
+  '/sources?demo=reader&rec=followed': [
     { wait: 800 },
-    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+    { click: 'More for Chicago Tribune' },
+    { click: 'Stop following', role: 'menuitem' },
+    { wait: 1200 },
+    { click: 'Undo' },
+    { wait: 800 },
+    { click: 'More for Tampa Bay Times' },
+    { click: 'Stop following', role: 'menuitem' },
+    { click: 'More for Miami Herald' },
+    { click: 'Stop following', role: 'menuitem' },
+    { wait: 800 },
+    { click: 'Add new sources' },
+    { wait: 1200 },
+  ],
+  // Spec 084: Discover cards with two headlines; search, no match with a request, follow.
+  '/sources/discover?demo=discover&rec=discover': [
+    { wait: 1200 },
+    { scroll: 400 },
+    { type: 'tamp', into: 'Search outlets', role: 'searchbox' },
+    { click: 'Follow Tampa Bay Times' },
+    { wait: 800 },
+    { type: 'zz', into: 'Search outlets', role: 'searchbox' },
     { wait: 800 },
   ],
-  // A reader takes an outlet out of their feed with its checkbox (spec 062).
-  '/sources?demo=reader&rec=hidden': [
-    { click: 'Chicago Tribune in your feed', role: 'checkbox' },
+  // Spec 084: an outlet's preview before following, then Follow from its bar.
+  '/sources/discover/demo-outlet-4?demo=discover&rec=preview': [
     { wait: 800 },
+    { scroll: 500 },
+    { click: 'Follow Tampa Bay Times' },
+    { wait: 800 },
+    { click: 'Back to Discover' },
+    { wait: 1200 },
   ],
   // A new reader goes through setup (spec 062): the tour, choosing outlets, connecting
   // Gmail and the sample first pass filling the senders to review, then Finish.
@@ -78,9 +100,10 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Finish' },
     { wait: 800 },
   ],
-  // A reader opens Request an outlet from the end of the list and sends one; Your
-  // requests then shows it Waiting beside the sample Added and Not added ones.
-  '/sources?demo=reader&rec=request': [
+  // A reader opens Request an outlet from the end of Discover (spec 084) and sends one;
+  // Your requests then shows it Waiting beside the sample Added and Not added ones.
+  '/sources/discover?demo=discover&rec=request': [
+    { scroll: 2000 },
     { click: 'Request an outlet', exact: false },
     { type: 'Houston Chronicle', into: 'Outlet name' },
     { type: 'https://www.houstonchronicle.com/', into: 'Website' },

@@ -541,6 +541,12 @@ function catalogueRoute(
   if (path === '/rest/v1/reader_sources') {
     return (json, empty) => {
       const hidden = (state.hidden ??= []);
+      // Spec 084: the reader's followed outlet ids.
+      if (method === 'GET')
+        return json(
+          200,
+          DEMO_OUTLETS.filter((o) => !hidden.includes(o.id)).map((o) => ({ source_id: o.id })),
+        );
       if (method === 'DELETE') {
         hidden.push(eq(url, 'source_id') as string);
         return empty();
@@ -574,4 +580,16 @@ function catalogueRoute(
     };
   }
   return null;
+}
+
+/** Stops following an outlet on Sources (spec 084): the reveal button on touch, the ⋯ menu otherwise. */
+export async function stopFollowing(page: Page, name: string, touch: boolean): Promise<void> {
+  if (touch) {
+    const stop = page.getByRole('button', { name: `Stop following ${name}` });
+    await stop.focus();
+    await stop.click();
+  } else {
+    await page.getByRole('button', { name: `More for ${name}` }).click();
+    await page.getByRole('menuitem', { name: 'Stop following' }).click();
+  }
 }

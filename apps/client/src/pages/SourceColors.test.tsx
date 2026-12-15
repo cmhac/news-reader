@@ -10,9 +10,9 @@ import { Sources } from './Sources';
 describe('Sources rows', () => {
   const routes = <Route path="/sources/*" element={<Sources />} />;
 
-  it('lists Newsletters above Outlets', async () => {
+  it('lists Newsletters above News outlets', async () => {
     renderAt({ path: '/sources', routes });
-    const outlets = await screen.findByRole('heading', { name: 'Outlets' });
+    const outlets = await screen.findByRole('heading', { name: 'News outlets' });
     const letters = screen.getByRole('heading', { name: 'Newsletters' });
     expect(
       letters.compareDocumentPosition(outlets) & Node.DOCUMENT_POSITION_FOLLOWING,
