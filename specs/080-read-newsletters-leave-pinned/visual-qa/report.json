@@ -1,0 +1,16 @@
+{
+  "hash": "2ac4d61f4a7c2ec11d52fec83757cd1e3c0acc5a4f11084aeff577d1de7d2420",
+  "commit": "b4dfd7d66b561967db7b28e0690febd79fdc0efd",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /feed at 1280 and 390 wide in light, dark and e-ink (Playwright with a stepped clock): before reading, read at 29 s, and after 31 s. At 29 s the read newsletter stays in the pinned group in its read style; at 31 s it is gone, the group count drops by one, and the next newsletter is drawn as the lead card (existing spec 044 behaviour, not changed here).",
+    "Pass criteria met: no clipping or overlap, heading and count stay in step, nothing outside 390 px, e-ink stays black on white with the count as text.",
+    "pnpm gate snug: no errors; only warnings that exist on main (image aspect cover crops, duplicate sign-in headings, sample-screen spacing), none on rows this change touches. axe clean in the new Playwright spec in both projects.",
+    "Fixed while building: when a row left while the reader was scrolled down the content below moved (the leaving row also changes the lead card height). Feed.tsx now measures the visible rows before the change and restores them after; regression test in tests/ui/feed-pin-leave.spec.ts fails without it. Inserting the row into the dated list inside the visible part of the screen still pushes the rows below it down: that is the row appearing where it belongs, not a jump.",
+    "Could not verify locally: real device scroll behaviour in the native shells and a background-throttled timer on a phone (the row leaves when the timer next runs)."
+  ]
+}

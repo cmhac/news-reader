@@ -24,6 +24,7 @@ function fakePage() {
     waitForTimeout: async (ms) => void calls.push(`wait ${ms}`),
     keyboard: { press: async (k) => void calls.push(`key ${k}`) },
     mouse: { wheel: async (_x, y) => void calls.push(`wheel ${y}`) },
+    goBack: async () => void calls.push('back'),
   };
   return { page, calls };
 }
@@ -40,6 +41,7 @@ describe('recording scripts (spec 024)', () => {
       { select: 'Chicago Tribune', in: 'Outlet' },
       { key: 'Escape' },
       { scroll: 200 },
+      { back: true },
       { wait: 500 },
     ]);
     const pause = `wait ${PAUSE_MS}`;
@@ -63,6 +65,8 @@ describe('recording scripts (spec 024)', () => {
       'key Escape',
       pause,
       'wheel 200',
+      pause,
+      'back',
       pause,
       'wait 500',
     ]);

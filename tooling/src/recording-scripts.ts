@@ -12,6 +12,7 @@ export type Step =
   | { select: string; in: string }
   | { key: string }
   | { scroll: number }
+  | { back: true }
   | { wait: number };
 
 /** The few Playwright calls a script uses, so tests can drive a fake page. */
@@ -29,6 +30,7 @@ export interface ScriptPage {
   waitForTimeout(ms: number): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
   mouse: { wheel(dx: number, dy: number): Promise<void> };
+  goBack(): Promise<unknown>;
 }
 
 /** How long each step's result stays on screen before the next one. */
@@ -217,6 +219,15 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'Escape' },
     { wait: 800 },
   ],
+  // Spec 080: a read newsletter leaves the pinned group 30 seconds after it was read. The clip opens
+  // the first pinned newsletter, goes back to the feed, and waits for the row to leave.
+  '/feed?rec=pinned-leave': [
+    { wait: 1000 },
+    { click: 'Sample newsletter subject line', exact: false },
+    { wait: 1500 },
+    { back: true },
+    { wait: 33000 },
+  ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
     { click: 'Dark True black', role: 'radio' },
@@ -247,6 +258,8 @@ export async function runScript(page: ScriptPage, steps: readonly Step[]): Promi
         .selectOption({ label: step.select });
     } else if ('key' in step) {
       await page.keyboard.press(step.key);
+    } else if ('back' in step) {
+      await page.goBack();
     } else if ('scroll' in step) {
       await page.mouse.wheel(0, step.scroll);
     } else {
