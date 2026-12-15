@@ -45,7 +45,7 @@ Each entry: decision, why, what else was considered. Sources checked on Dec 15, 
 
 ## R7. Runs and errors
 
-- **Decision**: `admin_runs(p_before timestamptz default null, p_limit int default 50)` returns `worker_runs` newest first with a count of failing accounts in that window; `admin_run_accounts(p_run uuid)` returns the `account_runs` recorded between the run's start and finish (matched by time, since `account_runs` has no run id), joined to handle and outlet; `admin_pipeline_errors()` returns grouped errors newest first; `admin_pipeline_error(p_id)` adds the traceback. All read-only.
+- **Decision**: `admin_runs(p_before timestamptz default null, p_limit int default 50)` returns `worker_runs` newest first with a count of failing accounts in that window; `admin_run_accounts(p_run uuid)` returns the `account_runs` recorded between the run's start and finish (matched by time, since `account_runs` has no run id), joined to handle and outlet, with posts recorded and skipped counts; `admin_pipeline_errors()` returns grouped errors newest first; `admin_pipeline_error(p_id)` adds the traceback. All read-only.
 - **Why**: FR-020 to FR-023 are read-only views; triage stays where it is.
 - **Considered**: Adding a `run_id` to `account_runs` (a worker change outside this feature; time matching is exact enough because ingest runs do not overlap, one cron job every 10 minutes).
 

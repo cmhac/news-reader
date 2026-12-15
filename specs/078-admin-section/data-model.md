@@ -34,6 +34,6 @@ RLS on, no grants to `anon` or `authenticated`; read and written only through ad
 - **Admin outlet**: id, slug, name, domain, homepage_url, paywalled, active, created_at, item_count, account_count, worst account health.
 - **Admin account**: as `admin_accounts()` today.
 - **Run**: id, service, started_at, finished_at, status, items_seen, items_written, error_summary, failing_accounts.
-- **Run account result**: account handle, outlet name, status, posts_seen, items_created, items_updated, latency_ms, error_message, finished_at.
+- **Run account result**: account handle, outlet name, status, posts_seen, items_created, items_updated, posts_recorded, skipped, latency_ms, error_message, finished_at.
 - **Pipeline error**: id, service, error_type, message, occurrences, first_seen_at, last_seen_at, triage_status, pr_url (+ top_frame, traceback in detail).
 - **User**: id, email, created_at, last_sign_in_at, outlets_followed, gmail_connected, is_admin, is_owner, suspended_at. Nothing a user reads or receives.
