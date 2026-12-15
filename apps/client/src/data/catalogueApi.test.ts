@@ -36,23 +36,6 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
   return { client: client as unknown as SupabaseClient, calls };
 }
 
-const ROW = {
-  id: 'a1',
-  source_id: 's1',
-  source_name: 'Outlet One',
-  source_domain: 'one.test',
-  did: 'did:plc:one',
-  handle: 'one.test',
-  active: true,
-  evidence: 'domain_handle',
-  checked_at: '2026-12-10T10:00:00Z',
-  last_success_at: null,
-  last_item_at: null,
-  consecutive_failures: 4,
-  handle_mismatch_since: null,
-  item_count: '12',
-};
-
 describe('explain', () => {
   it('puts database and network failures in plain words', () => {
     expect(explain({ message: 'TypeError: Failed to fetch' })).toBe(
@@ -115,30 +98,12 @@ describe('supabaseCatalogueApi', () => {
     expect(calls).toContainEqual(['rpc', 'is_admin', undefined]);
   });
 
-  it('lists outlets by name and accounts with health', async () => {
+  it('lists outlets by name', async () => {
     const outlet = { id: 's1', name: 'Outlet One', domain: 'one.test', active: true };
-    const { client, calls } = fakeClient([{ data: [outlet] }, { data: [ROW] }]);
+    const { client, calls } = fakeClient([{ data: [outlet] }]);
     const api = supabaseCatalogueApi(client);
     expect(await api.outlets()).toEqual([outlet]);
     expect(calls).toContainEqual(['order', 'name']);
-    expect(await api.accounts()).toEqual([
-      {
-        id: 'a1',
-        sourceId: 's1',
-        sourceName: 'Outlet One',
-        sourceDomain: 'one.test',
-        did: 'did:plc:one',
-        handle: 'one.test',
-        active: true,
-        evidence: 'domain_handle',
-        checkedAt: '2026-12-10T10:00:00Z',
-        lastSuccessAt: null,
-        lastItemAt: null,
-        consecutiveFailures: 4,
-        handleMismatchSince: null,
-        itemCount: 12,
-      },
-    ]);
   });
 
   it("sends an outlet request and reads the reader's own requests", async () => {
@@ -251,25 +216,6 @@ describe('supabaseCatalogueApi', () => {
     );
   });
 
-  it('pauses, removes and stores a checked handle', async () => {
-    const { client, calls } = fakeClient([{}, {}, {}]);
-    const api = supabaseCatalogueApi(client);
-    await api.setActive('a1', false);
-    await api.remove('a1');
-    await api.updateHandle('a1', 'two.test', 'domain_handle');
-    expect(calls).toContainEqual([
-      'rpc',
-      'admin_set_account_active',
-      { p_id: 'a1', p_active: false },
-    ]);
-    expect(calls).toContainEqual(['rpc', 'admin_remove_account', { p_id: 'a1' }]);
-    expect(calls).toContainEqual([
-      'rpc',
-      'admin_update_account_handle',
-      { p_id: 'a1', p_handle: 'two.test', p_evidence: 'domain_handle' },
-    ]);
-  });
-
   it('chooses and unchooses an outlet for the reader (spec 062)', async () => {
     const { client, calls } = fakeClient([{}, {}]);
     const api = supabaseCatalogueApi(client);
@@ -293,7 +239,7 @@ describe('supabaseCatalogueApi', () => {
   it('turns refusals and thrown errors into CatalogueErrors', async () => {
     const { client } = fakeClient([{ error: { message: 'no', code: '42501' } }]);
     const refused = await supabaseCatalogueApi(client)
-      .remove('a1')
+      .adminRequests()
       .catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(CatalogueError);
     expect((refused as Error).message).toBe('Only an administrator can change sources.');

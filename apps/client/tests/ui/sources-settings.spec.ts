@@ -8,13 +8,15 @@ const axe = async (page: Page) => {
 };
 
 for (const mode of ['light', 'dark', 'eink']) {
-  test(`administrator Sources with account health (${mode})`, async ({ page }) => {
+  test(`administrator Sources has no account controls (${mode})`, async ({ page }) => {
     await stubSupabase(page, { session: true, admin: true });
     await page.goto(`/sources?mode=${mode}`);
-    await page.getByRole('button', { name: 'Accounts for Miami Herald' }).click();
-    await expect(page.getByText(/4 reads in a row failed since/)).toBeVisible();
-    await page.getByRole('button', { name: 'Accounts for Tampa Bay Times' }).click();
-    await expect(page.getByRole('button', { name: 'Check handle' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Miami Herald in your feed' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Accounts for/ })).toHaveCount(0);
+    for (const name of ['Pause', 'Resume', 'Remove', 'Check handle']) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    }
+    await expect(page.getByText(/Paused|Needs a look/)).toHaveCount(0);
     await axe(page);
   });
 
@@ -81,27 +83,6 @@ test('a reader takes an outlet out of their feed (spec 062)', async ({ page }) =
   await page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }).click();
   await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
   expect(rows.hidden).toEqual(['demo-outlet-1']);
-});
-
-test('the administrator pauses and removes an account', async ({ page }) => {
-  await stubSupabase(page, { session: true, admin: true });
-  await page.goto('/sources');
-  await page.getByRole('button', { name: 'Accounts for Miami Herald' }).click();
-  const miami = page.getByRole('group', { name: '@miamiherald.com' });
-  await miami.getByRole('button', { name: 'Pause' }).click();
-  await expect(miami.getByRole('button', { name: 'Resume' })).toBeVisible();
-  await miami.getByRole('button', { name: 'Remove' }).click();
-  await page.getByRole('button', { name: 'Remove account' }).click();
-  await expect(page.getByText('@miamiherald.com was removed. Its items stay.')).toBeVisible();
-});
-
-test('account lines use proportional figures, so colons do not gap', async ({ page }) => {
-  await stubSupabase(page, { session: true, admin: true });
-  await page.goto('/sources');
-  await page.getByRole('button', { name: 'Accounts for Miami Herald' }).click();
-  const line = page.getByText(/^Proof:/).first();
-  await expect(line).toBeVisible();
-  expect(await line.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe('normal');
 });
 
 test('a refused request is explained and what was typed is kept', async ({ page }) => {

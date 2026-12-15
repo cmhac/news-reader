@@ -1,54 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  demoAccounts,
-  demoCatalogueApi,
-  demoDirectory,
-  demoSettingsApi,
-  DEMO_ACCOUNT,
-} from './demoCatalogue';
+import { demoCatalogueApi, demoSettingsApi, DEMO_ACCOUNT } from './demoCatalogue';
 import { demoFeedApi } from './demoApi';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
-
-describe('demo accounts', () => {
-  it('cover healthy, failing, handle changed and paused', () => {
-    const accounts = demoAccounts(NOW);
-    expect(accounts.map((a) => a.handle)).toEqual([
-      'chicagotribune.com',
-      'miamiherald.com',
-      'tampabaytimes.bsky.social',
-      'washingtonpost.com',
-    ]);
-    expect(accounts.some((a) => a.consecutiveFailures >= 3)).toBe(true);
-    expect(accounts.some((a) => a.handleMismatchSince)).toBe(true);
-    expect(accounts.some((a) => !a.active)).toBe(true);
-  });
-});
-
-describe('demo directory', () => {
-  it('answers sample handles without a network', async () => {
-    const dir = demoDirectory();
-    expect(await dir.lookUp('@LATimes.com', 'latimes.com')).toMatchObject({
-      did: 'did:plc:demolatimes',
-      evidence: 'domain_handle',
-      displayName: 'Los Angeles Times',
-    });
-    expect((await dir.lookUp('tribnews.bsky.social', 'chicagotribune.com')).evidence).toBe(
-      'unverified',
-    );
-    expect((await dir.lookUp('sfchronicle.bsky.social', 'sfchronicle.com')).evidence).toBe(
-      'bluesky_verified',
-    );
-    await expect(dir.lookUp('', 'x')).rejects.toMatchObject({ kind: 'empty' });
-    await expect(dir.lookUp('nosuchoutlet.bsky.social', 'x')).rejects.toMatchObject({
-      kind: 'not_found',
-    });
-    await expect(dir.resolve('offline.example')).rejects.toMatchObject({ kind: 'unreachable' });
-    expect(await dir.resolve('tampabaytimes.bsky.social')).toBeNull();
-    expect(await dir.handleOf('did:plc:demo4')).toBe('tampabay.com');
-    expect(await dir.handleOf('did:plc:none')).toBeNull();
-  });
-});
 
 describe('demo catalogue', () => {
   it("takes outlet requests with the server's refusals", async () => {
@@ -98,20 +52,6 @@ describe('demo catalogue', () => {
     expect((await api.myRequests())[0]?.status).toBe('added');
     expect(await api.answerRequests('axios.com', 'not_added')).toBe(1);
     expect(await api.adminRequests()).toEqual([]);
-  });
-
-  it('pauses, updates a handle and removes', async () => {
-    const api = demoCatalogueApi(NOW, new Set());
-    await api.setActive('demo-account-1', false);
-    expect((await api.accounts())[0]?.active).toBe(false);
-    await api.updateHandle('demo-account-4', 'tampabay.com', 'domain_handle');
-    expect((await api.accounts()).find((a) => a.id === 'demo-account-4')).toMatchObject({
-      handle: 'tampabay.com',
-      handleMismatchSince: null,
-    });
-    await api.remove('demo-account-1');
-    expect((await api.accounts()).some((a) => a.id === 'demo-account-1')).toBe(false);
-    await expect(api.remove('demo-account-1')).rejects.toThrow('no longer listed');
   });
 
   it('leaves unchosen outlets out of the demo feed it shares a set with', async () => {

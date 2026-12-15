@@ -1,8 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { Page, Route } from '@playwright/test';
 import { demoPreviews, demoSenders } from '../src/data/demoApi';
-import type { Account } from '../src/data/catalogueApi';
-import { demoAccounts, demoRequests } from '../src/data/demoCatalogue';
+import { demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
@@ -44,8 +43,6 @@ export interface Stub {
   patches?: { query: string; body: unknown }[];
   /** The reader is an administrator (spec 024). */
   admin?: boolean;
-  /** Fail every catalogue change with this PostgREST error (e.g. 42501 for a non-administrator). */
-  catalogueError?: { code: string; message: string };
   /** Outlets this reader did not choose for their feed (spec 062; spec 024 called it hiding). */
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
@@ -54,8 +51,6 @@ export interface Stub {
   theme?: string | null;
   /** Where the reader is in setup (spec 062); finished unless a test says otherwise. */
   onboarding?: { state: string; step: number | null };
-  /** The administrator's accounts; defaults to the sample accounts. */
-  accounts?: Account[];
   /** The reader's own outlet requests and other readers' waiting ones; default the samples. */
   requests?: { mine: MyRequest[]; others: WaitingRequest[] };
   /** Refuse the next outlet request with this PostgREST error (e.g. 23505 with a hint). */
@@ -482,30 +477,6 @@ function catalogueRoute(
       );
   }
   if (path === '/rest/v1/rpc/is_admin') return (json) => json(200, state.admin ?? false);
-  const accounts = (state.accounts ??= demoAccounts(new Date()));
-  if (path === '/rest/v1/rpc/admin_accounts') {
-    return (json) =>
-      json(
-        200,
-        accounts.map((a) => ({
-          id: a.id,
-          source_id: a.sourceId,
-          source_name: a.sourceName,
-          source_domain: a.sourceDomain,
-          source_active: true,
-          did: a.did,
-          handle: a.handle,
-          active: a.active,
-          evidence: a.evidence,
-          checked_at: a.checkedAt,
-          last_success_at: a.lastSuccessAt,
-          last_item_at: a.lastItemAt,
-          consecutive_failures: a.consecutiveFailures,
-          handle_mismatch_since: a.handleMismatchSince,
-          item_count: a.itemCount,
-        })),
-      );
-  }
   const requests = (state.requests ??= demoRequests(new Date()));
   if (path === '/rest/v1/rpc/request_outlet') {
     return (json) => {
@@ -566,18 +537,6 @@ function catalogueRoute(
       const before = requests.others.length;
       requests.others = requests.others.filter((r) => r.domain !== p_domain);
       return json(200, before - requests.others.length);
-    };
-  }
-  if (path.startsWith('/rest/v1/rpc/admin_')) {
-    return (json) => {
-      if (state.catalogueError) {
-        return json(403, { ...state.catalogueError, details: null, hint: null });
-      }
-      const args = body() as { p_id?: string; p_active?: boolean };
-      const at = accounts.findIndex((a) => a.id === args.p_id);
-      if (path.endsWith('set_account_active') && at >= 0) accounts[at]!.active = !!args.p_active;
-      if (path.endsWith('remove_account') && at >= 0) accounts.splice(at, 1);
-      return json(200, null);
     };
   }
   if (path === '/rest/v1/reader_sources') {

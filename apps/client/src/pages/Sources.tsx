@@ -1,28 +1,20 @@
 import { ErrorState, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DirectoryError } from '../data/bluesky';
-import type { Account, Outlet } from '../data/catalogueApi';
+import type { Outlet } from '../data/catalogueApi';
 import { groupRequests, STATUS_LABEL, type RequestGroup } from '../data/outletRequest';
 import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
 import { SendersRow } from './SendersRow';
-import { AccountCard } from './sources/AccountCard';
 import { AdminRequests } from './sources/AdminRequests';
-import { checkHandle, outcomeMessage } from './sources/checkHandle';
 import { countClass, OutletRow } from './sources/OutletRow';
-import { RemoveAccount } from './sources/RemoveAccount';
 import { RequestOutlet } from './sources/RequestOutlet';
 import './sources/sources.css';
 
-type Busy = { id: string; kind: 'pause' | 'resume' | 'check' } | null;
-
-const UNREACHABLE = 'Bluesky could not be reached. Nothing changed; try again in a minute.';
-
 /** Outlets (show or hide, open the filtered feed), a way to request a missing outlet and, for
- * administrators, the outlets' accounts and readers' waiting requests. */
+ * administrators, readers' waiting requests. */
 export function Sources() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -30,17 +22,12 @@ export function Sources() {
 }
 
 function SourcesScreen({ app }: { app: ReadyState }) {
-  const { feed, catalogue, directory, admin } = app;
+  const { feed, catalogue, admin } = app;
   const navigate = useNavigate();
   const location = useLocation();
   const [outlets, setOutlets] = useState<Outlet[] | null | 'error'>(null);
   const [counts, setCounts] = useState<SourceCount[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState<Busy>(null);
   const [hiding, setHiding] = useState<Set<string>>(new Set());
-  const [removing, setRemoving] = useState<Account | null>(null);
-  const [removeBusy, setRemoveBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const { count: waiting } = useWaiting();
   // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
@@ -57,21 +44,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     () => catalogue.outlets().then(setOutlets, () => setOutlets('error')),
     [catalogue],
   );
-  /** The administrator's accounts as the server holds them (none for readers). */
-  const loadAccounts = useCallback(
-    (): Promise<Account[]> =>
-      admin
-        ? catalogue.accounts().then(
-            (list) => {
-              setAccounts(list);
-              return list;
-            },
-            () => [],
-          )
-        : Promise.resolve([]),
-    [admin, catalogue],
-  );
-
   const loadRequests = useCallback(
     () =>
       admin
@@ -89,9 +61,8 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     if (requesting) return;
     void loadOutlets();
     void loadCounts();
-    void loadAccounts();
     void loadRequests();
-  }, [requesting, loadOutlets, loadCounts, loadAccounts, loadRequests]);
+  }, [requesting, loadOutlets, loadCounts, loadRequests]);
 
   const say = (message: string) => {
     setProblem(null);
@@ -101,14 +72,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     setStatus(null);
     setProblem((error as Error).message || 'The change was not saved. Try again.');
   };
-  const toggle = (id: string) =>
-    setExpanded((now) => {
-      const next = new Set(now);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
   const setChosen = async (outlet: Outlet, chosen: boolean) => {
     setHiding((s) => new Set(s).add(outlet.id));
     try {
@@ -123,41 +86,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
         next.delete(outlet.id);
         return next;
       });
-    }
-  };
-
-  const run = async (account: Account, kind: 'pause' | 'resume' | 'check') => {
-    setBusy({ id: account.id, kind });
-    try {
-      if (kind === 'check') {
-        const outcome = await checkHandle(directory, account);
-        if (outcome.kind !== 'unresolved') {
-          await catalogue.updateHandle(account.id, outcome.handle, outcome.evidence);
-        }
-        say(outcomeMessage(outcome));
-      } else {
-        await catalogue.setActive(account.id, kind === 'resume');
-        say(`@${account.handle} is ${kind === 'resume' ? 'read again' : 'paused'}.`);
-      }
-    } catch (error) {
-      fail(error instanceof DirectoryError ? new Error(UNREACHABLE) : error);
-    } finally {
-      await loadAccounts();
-      setBusy(null);
-    }
-  };
-
-  const remove = async (account: Account) => {
-    setRemoveBusy(true);
-    try {
-      await catalogue.remove(account.id);
-      say(`@${account.handle} was removed. Its items stay.`);
-    } catch (error) {
-      fail(error);
-    } finally {
-      await loadAccounts();
-      setRemoveBusy(false);
-      setRemoving(null);
     }
   };
 
@@ -229,32 +157,16 @@ function SourcesScreen({ app }: { app: ReadyState }) {
           </p>
           {outlets.map((outlet) => {
             const count = byKey.get(`source:${outlet.id}`);
-            const mine = admin ? accounts.filter((a) => a.sourceId === outlet.id) : null;
             return (
               <OutletRow
                 key={outlet.id}
-                id={outlet.id}
                 name={outlet.name}
                 logo={count?.avatar ?? null}
                 hidden={count?.hidden ?? false}
-                accounts={mine}
-                expanded={expanded.has(outlet.id)}
                 hideBusy={hiding.has(outlet.id)}
                 onOpen={() => navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`)}
                 onChosen={(chosen) => void setChosen(outlet, chosen)}
-                onExpand={() => toggle(outlet.id)}
-              >
-                {mine?.map((account) => (
-                  <AccountCard
-                    key={account.id}
-                    account={account}
-                    busy={busy?.id === account.id ? busy.kind : null}
-                    onSetActive={(active) => void run(account, active ? 'resume' : 'pause')}
-                    onRemove={() => setRemoving(account)}
-                    onCheck={() => void run(account, 'check')}
-                  />
-                ))}
-              </OutletRow>
+              />
             );
           })}
           <button
@@ -310,14 +222,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
           {body}
         </div>
       </main>
-      {removing ? (
-        <RemoveAccount
-          account={removing}
-          busy={removeBusy}
-          onConfirm={() => void remove(removing)}
-          onCancel={() => setRemoving(null)}
-        />
-      ) : null}
     </div>
   );
 }

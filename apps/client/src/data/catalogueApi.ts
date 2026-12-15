@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Evidence } from './bluesky';
 import type { MyRequest, RequestStatus, WaitingRequest } from './outletRequest';
 
 /** A catalogue outlet, as every signed-in reader can read it. */
@@ -10,34 +9,11 @@ export interface Outlet {
   active: boolean;
 }
 
-/** One Bluesky account read for an outlet, with the reading health the ingest writes. */
-export interface Account {
-  id: string;
-  sourceId: string;
-  sourceName: string;
-  sourceDomain: string;
-  did: string;
-  handle: string;
-  active: boolean;
-  evidence: Evidence;
-  checkedAt: string;
-  lastSuccessAt: string | null;
-  lastItemAt: string | null;
-  consecutiveFailures: number;
-  handleMismatchSince: string | null;
-  /** News items stored for the outlet (they stay when an account is removed). */
-  itemCount: number;
-}
-
-/** Reading the shared catalogue, the administrator's account tools, the outlets the reader
- * chose for their feed (spec 062) and outlet requests. Nobody adds outlets or accounts in the app (CLI only). */
+/** Reading the shared catalogue, the outlets the reader
+ * chose for their feed (spec 062) and outlet requests. Nobody adds outlets or accounts, or pauses or removes accounts, in the app (CLI only; spec 071). */
 export interface CatalogueApi {
   isAdmin(): Promise<boolean>;
   outlets(): Promise<Outlet[]>;
-  accounts(): Promise<Account[]>;
-  setActive(id: string, active: boolean): Promise<void>;
-  remove(id: string): Promise<void>;
-  updateHandle(id: string, handle: string, evidence: Evidence): Promise<void>;
   /** Puts an outlet in the reader's feed or takes it out (spec 062). */
   setChosen(sourceId: string, chosen: boolean): Promise<void>;
   /** Stores a waiting request for the signed-in reader; returns its id. */
@@ -108,23 +84,6 @@ export function explainRequest(error: DbError): string {
   }
 }
 
-interface AccountRow {
-  id: string;
-  source_id: string;
-  source_name: string;
-  source_domain: string;
-  did: string;
-  handle: string;
-  active: boolean;
-  evidence: Evidence;
-  checked_at: string;
-  last_success_at: string | null;
-  last_item_at: string | null;
-  consecutive_failures: number;
-  handle_mismatch_since: string | null;
-  item_count: number | string;
-}
-
 interface RequestRow {
   id: string;
   name: string;
@@ -188,44 +147,6 @@ export function supabaseCatalogueApi(client: SupabaseClient): CatalogueApi {
           await client.from('sources').select('id,name,domain,active').order('name'),
         ) as Outlet[];
         return rows;
-      }),
-    accounts: () =>
-      run(async () => {
-        const rows = check(await client.rpc('admin_accounts')) as AccountRow[];
-        return rows.map((r) => ({
-          id: r.id,
-          sourceId: r.source_id,
-          sourceName: r.source_name,
-          sourceDomain: r.source_domain,
-          did: r.did,
-          handle: r.handle,
-          active: r.active,
-          evidence: r.evidence,
-          checkedAt: r.checked_at,
-          lastSuccessAt: r.last_success_at,
-          lastItemAt: r.last_item_at,
-          consecutiveFailures: r.consecutive_failures,
-          handleMismatchSince: r.handle_mismatch_since,
-          itemCount: Number(r.item_count),
-        }));
-      }),
-    setActive: (id, active) =>
-      run(async () => {
-        check(await client.rpc('admin_set_account_active', { p_id: id, p_active: active }));
-      }),
-    remove: (id) =>
-      run(async () => {
-        check(await client.rpc('admin_remove_account', { p_id: id }));
-      }),
-    updateHandle: (id, handle, evidence) =>
-      run(async () => {
-        check(
-          await client.rpc('admin_update_account_handle', {
-            p_id: id,
-            p_handle: handle,
-            p_evidence: evidence,
-          }),
-        );
       }),
     setChosen: (sourceId, chosen) =>
       run(async () => {

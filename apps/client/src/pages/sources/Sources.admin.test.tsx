@@ -2,10 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { NOW, renderAt, where } from '../../../tests/app';
-import { DirectoryError, type Directory } from '../../data/bluesky';
 import { CatalogueError, type CatalogueApi } from '../../data/catalogueApi';
 import { demoFeedApi } from '../../data/demoApi';
-import { demoCatalogueApi, demoDirectory } from '../../data/demoCatalogue';
+import { demoCatalogueApi } from '../../data/demoCatalogue';
 import { Sources } from '../Sources';
 
 const routes = <Route path="/sources/*" element={<Sources />} />;
@@ -15,19 +14,16 @@ function setup(
     path?: string;
     admin?: boolean;
     catalogue?: Partial<CatalogueApi>;
-    directory?: Partial<Directory>;
   } = {},
 ) {
   const hidden = new Set<string>();
   const feed = demoFeedApi(NOW, hidden);
   const catalogue = { ...demoCatalogueApi(NOW, hidden), ...over.catalogue };
-  const directory = { ...demoDirectory(), ...over.directory };
   return renderAt({
     path: over.path ?? '/sources',
     routes,
     feed,
     catalogue,
-    directory,
     admin: over.admin ?? true,
   });
 }
@@ -36,11 +32,6 @@ const outlet = async (name: string) =>
   (await screen.findByRole('button', { name: new RegExp(`^${name}`) })).closest(
     '.nr-outlet',
   ) as HTMLElement;
-
-const expand = async (name: string) => {
-  fireEvent.click(await screen.findByRole('button', { name: `Accounts for ${name}` }));
-  return outlet(name);
-};
 
 describe('Sources for readers', () => {
   it('shows each outlet with an "in my feed" checkbox and no account controls', async () => {
@@ -89,110 +80,50 @@ describe('Sources for readers', () => {
   });
 });
 
-describe('Sources for the administrator', () => {
-  it('flags outlets that need a look or are paused, and shows each account', async () => {
-    setup();
-    expect(within(await outlet('Miami Herald')).getByText('Needs a look')).toBeInTheDocument();
-    expect(within(await outlet('The Washington Post')).getByText('Paused')).toBeInTheDocument();
-    const miami = await expand('Miami Herald');
-    expect(screen.getByRole('button', { name: 'Accounts for Miami Herald' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+describe('A choice that fails without a reason', () => {
+  it('says the change was not saved', async () => {
+    setup({ admin: false, catalogue: { setChosen: () => Promise.reject(new Error('')) } });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The change was not saved. Try again.',
     );
-    expect(within(miami).getByText('@miamiherald.com')).toBeInTheDocument();
-    expect(within(miami).getByText('Proof: handle on the outlet’s domain')).toBeInTheDocument();
-    expect(within(miami).getByText(/4 reads in a row failed since/)).toBeInTheDocument();
-    const la = await expand('Los Angeles Times');
-    expect(within(la).getByText(/No accounts/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Accounts for Los Angeles Times' }));
-    expect(screen.queryByText(/No accounts/)).toBeNull();
   });
+});
 
-  it('shows outlets without accounts when the account list does not load', async () => {
-    setup({ catalogue: { accounts: () => Promise.reject(new Error('x')) } });
-    const miami = await expand('Miami Herald');
-    expect(within(miami).getByText(/No accounts/)).toBeInTheDocument();
-  });
-
-  it('pauses and resumes an account', async () => {
+describe('Sources for the administrator', () => {
+  it('shows plain outlet rows with no account controls (spec 071)', async () => {
     setup();
-    const miami = await expand('Miami Herald');
-    fireEvent.click(within(miami).getByRole('button', { name: 'Pause' }));
-    expect(within(miami).getByRole('button', { name: 'Pausing…' })).toBeDisabled();
-    expect(await screen.findByText('@miamiherald.com is paused.')).toBeInTheDocument();
-    fireEvent.click(await within(miami).findByRole('button', { name: 'Resume' }));
-    expect(await screen.findByText('@miamiherald.com is read again.')).toBeInTheDocument();
+    expect(await outlet('Miami Herald')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Accounts for/ })).toBeNull();
+    for (const text of ['Pause', 'Resume', 'Remove', 'Check handle', 'Paused', 'Needs a look']) {
+      expect(screen.queryByText(text)).toBeNull();
+      expect(screen.queryByRole('button', { name: text })).toBeNull();
+    }
+    expect(screen.queryByText(/@miamiherald\.com/)).toBeNull();
   });
 
-  it('says when a change is refused and shows what the server holds', async () => {
+  it('does not load the account list at all', async () => {
+    let called = false;
     setup({
       catalogue: {
-        setActive: () =>
-          Promise.reject(new CatalogueError('Only an administrator can change sources.')),
+        ...({
+          accounts: () => {
+            called = true;
+            return Promise.resolve([]);
+          },
+        } as object),
       },
     });
-    const miami = await expand('Miami Herald');
-    fireEvent.click(within(miami).getByRole('button', { name: 'Pause' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Only an administrator can change sources.',
-    );
-    expect(within(miami).getByText('Active')).toBeInTheDocument();
+    await outlet('Miami Herald');
+    expect(called).toBe(false);
   });
 
-  it('removes an account after a confirmation that says its items stay', async () => {
+  it('still lets the administrator choose an outlet and open its feed', async () => {
     setup();
-    const miami = await expand('Miami Herald');
-    fireEvent.click(within(miami).getByRole('button', { name: 'Remove' }));
-    const dialog = screen.getByRole('alertdialog', { name: 'Remove this account?' });
-    expect(dialog).toHaveTextContent(/@miamiherald.com will no longer be read. The 194 items/);
-    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: 'Escape' });
-    expect(screen.queryByRole('alertdialog')).toBeNull();
-    fireEvent.click(within(miami).getByRole('button', { name: 'Remove' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove account' }));
-    expect(
-      await screen.findByText('@miamiherald.com was removed. Its items stay.'),
-    ).toBeInTheDocument();
-    expect(within(await outlet('Miami Herald')).getByText(/No accounts/)).toBeInTheDocument();
-  });
-
-  it('cancels a removal from the backdrop, and reports a failed one', async () => {
-    setup({ catalogue: { remove: () => Promise.reject(new Error('')) } });
-    const miami = await expand('Miami Herald');
-    fireEvent.click(within(miami).getByRole('button', { name: 'Remove' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
-    expect(screen.queryByRole('alertdialog')).toBeNull();
-    fireEvent.click(within(miami).getByRole('button', { name: 'Remove' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove account' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
-  });
-
-  it('checks a changed handle and stores the new one', async () => {
-    setup();
-    const tampa = await expand('Tampa Bay Times');
-    expect(within(tampa).getByText(/Handle changed: it no longer points/)).toBeInTheDocument();
-    fireEvent.click(within(tampa).getByRole('button', { name: 'Check handle' }));
-    expect(
-      await screen.findByText('The account now uses @tampabay.com. Stored, and reading resumes.'),
-    ).toBeInTheDocument();
-    await waitFor(() => expect(within(tampa).getByText('@tampabay.com')).toBeInTheDocument());
-    expect(within(tampa).queryByText(/Handle changed/)).toBeNull();
-  });
-
-  it('changes nothing when the handle check finds no answer or Bluesky is down', async () => {
-    setup({ directory: { handleOf: async () => null } });
-    const tampa = await expand('Tampa Bay Times');
-    fireEvent.click(within(tampa).getByRole('button', { name: 'Check handle' }));
-    expect(
-      await screen.findByText(/Remove it, or add the right account with the command-line tool\./),
-    ).toBeInTheDocument();
-  });
-
-  it('says Bluesky could not be reached during a handle check', async () => {
-    setup({ directory: { resolve: () => Promise.reject(new DirectoryError('unreachable')) } });
-    const tampa = await expand('Tampa Bay Times');
-    fireEvent.click(within(tampa).getByRole('button', { name: 'Check handle' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Bluesky could not be reached.');
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Miami Herald in your feed' }));
+    expect(await screen.findByText('Miami Herald is out of your feed.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Los Angeles Times/ }));
+    expect(where()).toBe('/feed?source=demo-outlet-2');
   });
 });
 
