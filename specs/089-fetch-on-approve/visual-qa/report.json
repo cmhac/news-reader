@@ -1,0 +1,17 @@
+{
+  "hash": "42c7dc5812c252650b867a34b71bd7d2a51943f958b31b3e7564d82c2dfc1868",
+  "commit": "cd6b6cb24c501fd8ab007f6d65df132ff635ec6a",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed: the Senders page notice after Approve (only visible change besides the privacy text): 'PBS approved. Fetching its newsletters from the last 30 days\u2026' with Undo, then 'PBS: 2 newsletters added.' with Undo, in light, dark and e-ink at 390 and 1280 px. The notice wraps to two lines at 390 inside the existing undo bar; nothing overflows, clips or overlaps; Undo stays reachable above the tab bar. E-ink is black on white with no colour-only meaning.",
+    "Reviewed: /privacy new paragraph on the quick fetch in light, dark and e-ink at 390 and 1280 px; reads in the page's existing body style, no layout change.",
+    "Setup's review step (StepReview) uses the same hook and notice bar; its text change is the same string and was not screenshotted separately (onboarding.spec.ts passes in all modes).",
+    "Snug: no errors. Warnings on /sources/senders (sidebar gap, icon overlap in the search field, panel gap) exist on main and are unchanged by this branch, which changes no CSS or markup there.",
+    "Playwright: new tests/ui/approval-fetch.spec.ts drives the real fetch path against stubbed Gmail, server and database (notice texts, Undo, axe, no sideways scroll, call order; Undo while fetching stores nothing). senders, onboarding and public-pages suites pass (125 passed).",
+    "Could not verify locally: a real Google token and Gmail on dev (quickstart after merge), the Edge Function deployed (deploys on merge)."
+  ]
+}

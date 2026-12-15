@@ -67,6 +67,13 @@ export interface Stub {
   shares?: Record<string, string>;
   /** Fail every public-link change with this HTTP status (spec 057). */
   sharesStatus?: number;
+  /**
+   * Spec 089: the quick fetch after an approval. Gmail answers with these letters (From name and
+   * address, subject), the server hands out a token and the database stores each one.
+   */
+  approvalFetch?: { from: string; subjects: string[]; delayMs?: number };
+  /** Spec 089: every quick-fetch call the app made, in order (database functions and the server). */
+  approvalCalls?: string[];
 }
 
 const USER = {
@@ -176,6 +183,8 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
+    const quick = approvalRoute(url, request.postDataJSON.bind(request), state);
+    if (quick) return quick(json);
     if (url.pathname === '/rest/v1/rpc/disconnect_gmail') {
       state.row = null;
       return route.fulfill({ status: 204, headers: CORS });
@@ -186,7 +195,70 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
       body: 'stub',
     });
   });
+  if (state.approvalFetch) await gmailRoute(page, state.approvalFetch);
   return { rows: state };
+}
+
+/** Spec 089: the quick fetch's database functions and its server step. */
+function approvalRoute(url: URL, body: () => unknown, state: Stub) {
+  const path = url.pathname;
+  const quick = path.startsWith('/rest/v1/rpc/') && path.includes('approval');
+  if (!quick && path !== '/functions/v1/gmail-approval') return null;
+  const name = path.split('/').at(-1) as string;
+  const action = (body() as { action?: string } | null)?.action;
+  (state.approvalCalls ??= []).push(action ? `${name}:${action}` : name);
+  return async (json: (status: number, body: unknown) => Promise<void>) => {
+    if (name === 'start_approval_fetch') return json(200, 'fetch-1');
+    if (name === 'store_approval_letter') {
+      const { p_external_id: id } = body() as { p_external_id: string };
+      return json(200, `item-${id}`);
+    }
+    if (action === 'token') return json(200, { access_token: 'stub-google', expires_in: 3600 });
+    if (action === 'measure') return json(200, { sizes: {} });
+    return json(200, null);
+  };
+}
+
+const b64url = (text: string) =>
+  Buffer.from(text).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** Spec 089: Gmail's list and full-message answers for the quick fetch. */
+async function gmailRoute(page: Page, mail: NonNullable<Stub['approvalFetch']>) {
+  const ids = mail.subjects.map((_, i) => `18c0ffee0${i}`);
+  await page.route('https://gmail.googleapis.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (mail.delayMs) await new Promise((r) => setTimeout(r, mail.delayMs));
+    const answer = (body: unknown) =>
+      route.fulfill({
+        status: 200,
+        headers: { ...CORS, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: CORS });
+    if (url.pathname.endsWith('/messages')) {
+      return answer({ messages: ids.map((id) => ({ id, threadId: id })) });
+    }
+    const id = url.pathname.split('/').at(-1) as string;
+    const i = ids.indexOf(id);
+    return answer({
+      id,
+      threadId: id,
+      internalDate: String(Date.now() - (i + 1) * 86_400_000),
+      snippet: `${mail.subjects[i]}: this week's letter`,
+      payload: {
+        mimeType: 'text/html',
+        headers: [
+          { name: 'From', value: mail.from },
+          { name: 'Subject', value: mail.subjects[i] },
+          { name: 'List-Id', value: '<letters.example>' },
+        ],
+        body: {
+          data: b64url(`<p>${mail.subjects[i]}: the whole letter, long enough to read.</p>`),
+        },
+      },
+    });
+  });
 }
 
 const STUB_PICTURE =
