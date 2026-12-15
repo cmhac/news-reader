@@ -10,6 +10,13 @@
 
 **Input**: User description: "Admin section inside the regular news reader app (issue 151), shown only to readers who are administrators, not a separate web app (Chris's decision, Notion comment Dec 14). It lets an administrator run the service from the app instead of the source-admin command-line tool: (1) Outlets: list every outlet with its Bluesky accounts and their health (last success, last item, consecutive failures, handle mismatch), add an outlet and an account (with the same proof check as the command-line tool), edit an outlet's details, pause/resume and remove outlets and accounts, check and fix handles. The server functions that pause, resume, remove and re-point accounts already exist and were kept by spec 071 when the per-outlet account controls were removed from Sources. (2) Users: list who has an account (email, joined, last sign-in, followed outlets count, Gmail connected or not) and grant or revoke admin. (3) Run details: recent ingest runs, per-account results, failures and pipeline errors. (4) Readers' outlet requests move from Sources into the admin section. Kinds design system; mockups first."
 
+## Clarifications
+
+### Session 2026-12-15
+
+- Q: What should admins see about each user on Admin › Users? → A: Account facts only: email, joined, last sign-in, outlets followed, Gmail connected yes or no, and the administrator mark. Never newsletters, senders, reading history, Gmail contents or tokens (Chris).
+- Q: Who can make someone an admin or take the role away? → A: Only the owner, the first administrator (Chris's account). In the app only the owner sees Make admin and Remove admin; other administrators see who is an admin but cannot change roles, and nobody can remove the owner's role (Chris).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Manage outlets and their Bluesky accounts from the app (Priority: P1)
@@ -51,7 +58,7 @@ Chris opens Admin › Runs and sees the recent ingest passes, newest first: when
 
 ### User Story 3 - See who uses the app and who is an administrator (Priority: P2)
 
-Chris opens Admin › Users and sees everyone who has an account: their email, when they joined, when they last signed in, how many outlets they follow, whether Gmail is connected, and whether they are an administrator. He can make another user an administrator or take the role away.
+Chris opens Admin › Users and sees everyone who has an account: their email, when they joined, when they last signed in, how many outlets they follow, whether Gmail is connected, and whether they are an administrator. As the owner (the first administrator), he can make another user an administrator or take the role away; other administrators can see the list but not change roles.
 
 **Why this priority**: Once a small group uses the app (phase 4), Chris needs to see who is in and give a second person admin rights without editing the database by hand.
 
@@ -60,9 +67,10 @@ Chris opens Admin › Users and sees everyone who has an account: their email, w
 **Acceptance Scenarios**:
 
 1. **Given** an administrator on Admin › Users, **When** the page loads, **Then** every account appears with email, joined date, last sign-in, number of outlets followed, Gmail connected or not, and an administrator mark.
-2. **Given** a user who is not an administrator, **When** an administrator grants the role and confirms, **Then** that user sees Admin the next time the app checks (at most on their next app start).
-3. **Given** another administrator, **When** an administrator revokes the role and confirms, **Then** that user loses access to every admin screen and admin action straight away, even if their app still shows the section until it next checks.
-4. **Given** an administrator, **When** they try to revoke their own role while they are the last administrator, **Then** the app refuses and says there must always be at least one administrator.
+2. **Given** a user who is not an administrator, **When** the owner grants the role and confirms, **Then** that user sees Admin the next time the app checks (at most on their next app start).
+3. **Given** another administrator, **When** the owner revokes the role and confirms, **Then** that user loses access to every admin screen and admin action straight away, even if their app still shows the section until it next checks.
+4. **Given** an administrator who is not the owner, **When** they open Users, **Then** they see who is an administrator but no Make admin or Remove admin controls, and the server refuses a role change from them.
+5. **Given** the owner, **When** they look at their own row, **Then** it is marked Owner and has no Remove admin control; the owner's role cannot be removed in the app.
 
 ---
 
@@ -118,7 +126,7 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 - **FR-001**: The app MUST show an Admin entry in its navigation, on every platform, only to signed-in administrators.
 - **FR-002**: The server MUST refuse every admin read and every admin action to anyone who is not an administrator at the moment of the request; the app hiding the section is never the only guard.
 - **FR-003**: Opening an admin address without the administrator role MUST lead to the feed.
-- **FR-004**: The system MUST always keep at least one administrator; removing the last one MUST be refused.
+- **FR-004**: The system MUST mark exactly one administrator as the owner (the first administrator, Chris's account); the owner's administrator role MUST NOT be removable in the app, so there is always at least one administrator.
 
 **Outlets**
 
@@ -145,7 +153,7 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 
 - **FR-030**: Administrators MUST see every account with email, joined date, last sign-in, number of outlets followed, whether Gmail is connected, and whether the user is an administrator.
 - **FR-031**: The users view MUST NOT show any user's newsletters, senders, reading history, Gmail contents or tokens.
-- **FR-032**: Administrators MUST be able to grant and revoke the administrator role, each after a confirmation.
+- **FR-032**: Only the owner MUST be able to grant and revoke the administrator role, each after a confirmation; the server MUST refuse role changes from anyone else, including other administrators.
 
 **Requests**
 
@@ -159,7 +167,7 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 
 ### Key Entities
 
-- **Administrator**: a user who may see admin screens and use admin actions. Today a hand-added row; this feature lets administrators add and remove each other.
+- **Administrator**: a user who may see admin screens and use admin actions. Today a hand-added row. One administrator is the owner, who alone may grant or revoke the role.
 - **Outlet (source)**: a news organisation in the shared catalogue: name, short identifier, homepage, domain, paywalled, active.
 - **Outlet account**: one Bluesky account the news feed reads for an outlet, with its proof, state and reading health.
 - **Ingest pass (worker run)**: one run of a worker: service, start and finish, status, counts, error summary.
@@ -175,14 +183,14 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 - **SC-001**: Every outlet and account task the command-line tool offers today, apart from bulk seed import and export, can be done from the app; Chris needs the command line for none of his day-to-day outlet work.
 - **SC-002**: From opening the app, an administrator can find an outlet that needs attention and pause or fix it in under 1 minute.
 - **SC-003**: An administrator can tell why the feed looks stale (last pass, its status, the failing accounts) in under 30 seconds without leaving the app.
-- **SC-004**: 100% of admin reads and actions are refused for non-administrators in tests, both through the app and when called directly.
+- **SC-004**: 100% of admin reads and actions are refused for non-administrators, and role changes for everyone but the owner, in tests, both through the app and when called directly.
 - **SC-005**: No reader-visible screen changes apart from the requests section leaving Sources.
 
 ## Assumptions
 
 - **Placement**: an Admin entry in the app's existing navigation (sidebar on computers, the same menu on phones) with four tabs: Outlets, Runs, Users, Requests. It follows Chris's Notion comment of Dec 14 (a section in the regular app, not a separate web app).
-- **Users data**: only the fields in FR-030 are shown; nothing a user reads or receives. Deleting or suspending users is out of scope (assumed; to be confirmed in clarify because it touches privacy and roles).
-- **Granting admin**: any administrator may grant or revoke the role (assumed; to be confirmed in clarify).
+- **Users data**: only the fields in FR-030 are shown; nothing a user reads or receives (Chris, clarify). Deleting or suspending users is out of scope (assumed; to be confirmed in clarify because it touches privacy and roles).
+- **Owner**: the owner is set once, when this feature ships, to the existing first administrator; changing the owner is out of scope and done by hand if ever needed.
 - **Runs window**: the last 7 days are shown first, with older passes on request; the data is kept indefinitely (constitution VIII).
 - **Seeding outlets**: Chris decided on Dec 14 (relayed by the coordinator) not to have agents seed more outlets; he will add them himself through this admin section. Adding an outlet is therefore a primary task, not an occasional one.
 - **Seed file**: bulk seed import, export and verify stay command-line only; changes made in the app are not written back to the seed file. This matches how the catalogue already diverges from the seed through the command-line tool.
