@@ -1,27 +1,27 @@
-# Reading on e-ink screens: page turns and bolder lines
+# Reading on e-ink screens: E-reader mode with page turns
 
 ## In short
 
-The news feed can turn pages, one screen at a time, instead of scrolling. The app notices when it starts on an e-reader and offers this once. The bolder lines from the old E-ink display mode move into the normal Light and Dark modes.
+The E-ink display mode becomes "E-reader": the same black-and-white look, but the news feed turns pages, one screen at a time, instead of scrolling. The first time the app opens on a device that looks like an e-reader, it switches to E-reader by itself and offers Undo.
 
 ## What problem this solves
 
-On an e-ink e-reader such as a Boox Poke, scrolling smears and leaves ghost images, so the installed web app is unpleasant to read there. E-readers normally turn pages. The app also never noticed it was on an e-ink screen, and its separate E-ink display mode differed from Light mostly by its heavier lines, which look good everywhere.
+On an e-ink e-reader such as a Boox Poke, scrolling smears and leaves ghost images, so the installed web app is unpleasant to read there. E-readers normally turn pages. The app also never noticed it was on an e-ink screen, so the reader had to find the right setting.
 
 ## What changes
 
-Settings gets a "Reading on this device" choice: Scroll, as today, or Turn pages. With Turn pages, the feed shows only whole stories per screen and a bar with Newer, the page number and Older; tapping the screen's edges or swiping sideways also turns pages, with no animation. The first time the app opens on a device that looks like an e-reader, it asks once whether to turn pages. Light and Dark get thicker, darker lines. The E-ink display choice goes away, and anyone who had it gets Light with page turns. (The exact choice between three mockup options is still open.)
+Settings › Display offers Follow device, Light, Dark and E-reader. In E-reader, the feed shows only whole stories per screen and a bar with Newer, the page number and Older; tapping the screen's edges or swiping sideways also turns pages, with no animation. On an e-reader's first start the app picks E-reader for that device and shows a short bar with Undo. Anyone who had E-ink saved now has E-reader. Light and Dark do not change.
 
 ## Where it fits
 
-It changes the display setting from the Sources and Settings work in [024-sources-settings](../024-sources-settings/) and the start-up colour fix in [030-prepaint-mode-ground](../030-prepaint-mode-ground/), and the look of the feed from [023-client-feed](../023-client-feed/). The first-launch question waits for the new-reader setup from [062-new-user-onboarding](../062-new-user-onboarding/) if it is open.
+It changes the display setting from [024-sources-settings](../024-sources-settings/) and the start-up colour fix in [030-prepaint-mode-ground](../030-prepaint-mode-ground/), and how the feed from [023-client-feed](../023-client-feed/) moves in that mode. The first-start switch waits for the new-reader setup from [062-new-user-onboarding](../062-new-user-onboarding/) if it is open.
 
 ## Status
 
-Draft, waiting for approval.
+Draft, option chosen (Dec 15 2026), waiting for spec approval.
 
 ## Links
 
 - [Full specification](spec.md)
 - [Mockups](design/README.md)
-- Related: [024-sources-settings](../024-sources-settings/), [030-prepaint-mode-ground](../030-prepaint-mode-ground/), [023-client-feed](../023-client-feed/)
+- Related: [024-sources-settings](../024-sources-settings/), [030-prepaint-mode-ground](../030-prepaint-mode-ground/), [023-client-feed](../023-client-feed/), [062-new-user-onboarding](../062-new-user-onboarding/)

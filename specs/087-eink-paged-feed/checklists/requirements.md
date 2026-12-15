@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Two clarifications are open for Chris: Q1 (option A, B or C, from the mockups) and Q2 (what page turns cover). The spec is written for the recommended Option A.
+- Q1 answered Dec 15 (Option B). Q2 (what page turns cover) is still open for Chris.
 - The Assumptions name the CSS `update` media feature and device model strings only to record why detection relies on the device model; that is context, not a design.

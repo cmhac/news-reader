@@ -1,4 +1,4 @@
-# Feature Specification: E-ink reading: page turns, e-reader detection, and heavier lines in Light and Dark
+# Feature Specification: E-reader mode: page turns and e-reader detection
 
 **Feature Branch**: `087-eink-paged-feed`
 
@@ -12,141 +12,125 @@
 
 ## Context
 
-Today Settings › Display offers Follow device, Light, Dark and E-ink (specs 024 and 030). E-ink is Light drawn in pure black and white with 2 px lines, a 4 px unread bar, hatched picture boxes and no animation. Chris reads on a Boox Poke, a 6-inch Android e-reader. There the installed web app scrolls the feed like any phone, and scrolling smears and ghosts on an e-ink screen. E-readers turn pages instead. The app also never notices it is on an e-ink screen, so the reader has to find E-ink in Settings, and Chris finds that E-ink differs from Light mainly in its heavier lines, which he would like in Light and Dark too.
+Today Settings › Display offers Follow device, Light, Dark and E-ink (specs 024 and 030). E-ink is Light drawn in pure black and white with 2 px lines, a 4 px unread bar, hatched picture boxes and no animation. Chris reads on a Boox Poke, a 6-inch Android e-reader. There the installed web app scrolls the feed like any phone, and scrolling smears and ghosts on an e-ink screen. E-readers turn pages instead. The app also never notices it is on an e-ink screen, so the reader has to find E-ink in Settings.
 
-Mockups (all options, light, dark and e-ink screens drawn in black and white): https://claude.ai/artifact/HocSQ7LnQeqWAnvMwZQwQe. Exports and the board index are in `design/`.
-
-This spec is written for Option A, which is recommended. Options B and C change only User Stories 2 and 3; the differences are listed under Clarifications until Chris picks.
+Mockups: https://claude.ai/artifact/HocSQ7LnQeqWAnvMwZQwQe (Option B was chosen; the other boards are kept for the record). Exports and the board index are in `design/`.
 
 ## Clarifications
 
+### Session 2026-12-15
+
+- Q: Which mockup option: A (drop E-ink, heavier lines in Light and Dark, a separate Scroll or Turn pages setting, ask once), B (keep one E-reader display mode that turns pages, switched on by itself with Undo) or C (as A, switched on by itself with a note)? → A: **B** (Chris, Dec 15 12:41 PM ET: "I don't love the look of the heavy lines for non-ereader mode. We should keep the separate view mode for ereaders."). The E-ink display mode stays, renamed E-reader, keeps today's black-and-white look and always turns pages. Light and Dark do not change. On the first start on a device that looks like an e-reader, E-reader switches on by itself with an Undo.
+
 ### Open
 
-- Q1: [NEEDS CLARIFICATION: Which option? A: drop the E-ink display mode; add "Reading on this device: Scroll or Turn pages"; on first launch on an e-reader, ask once. B: keep one display mode, renamed E-reader (black and white and always turns pages), which switches on by itself on first launch on an e-reader, with Undo; phones can't turn pages. C: as A, but page turns switch on by themselves on an e-reader, with a note at the top of the feed explaining why and a Change button.]
-- Q2: [NEEDS CLARIFICATION: Do page turns cover only the feed (and a single outlet's feed), or also a newsletter while reading it and the Sources lists? Recommended: the feed and single-source feeds now; newsletters later in their own feature, because a newsletter is the sender's own page inside a frame and paging it is a different problem.]
+- Q2: [NEEDS CLARIFICATION: Do page turns in E-reader cover only the feed (and a single outlet's feed), or also a newsletter while reading it and the Sources lists? Recommended: the feed and single-source feeds now; newsletters later in their own feature, because a newsletter is the sender's own page inside a frame and paging it is a different problem.]
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Heavier lines in Light and Dark (Priority: P1)
+### User Story 1 - Turn pages in E-reader mode (Priority: P1)
 
-A reader using Light or Dark sees the bolder structure Chris likes from E-ink mode: dividers and outlined controls are 2 px, the unread bar is 4 px, and divider lines are drawn in a stronger colour (ink in Light, a mid grey in Dark). Colours, type, spacing and the item-kind colours stay as they are.
-
-**Why this priority**: It is the visible part of folding E-ink into the main modes and stands alone even if page turns ship later.
-
-**Independent Test**: Open the feed, Sources and Settings in Light and Dark and compare with the "heavier lines" boards; check the line widths and colours.
-
-**Acceptance Scenarios**:
-
-1. **Given** Light, **When** the reader opens the feed, **Then** item dividers, section rules, outlined buttons and banners use 2 px lines in the ink colour, and an unread item's side bar is 4 px wide.
-2. **Given** Dark, **When** the reader opens the feed, **Then** the same parts use 2 px lines in mid grey (not white), and the unread bar is 4 px.
-3. **Given** either mode, **When** any screen is shown, **Then** text and controls still meet the contrast and size checks they meet today, and nothing overflows or overlaps because of the thicker lines.
-
----
-
-### User Story 2 - Turn pages instead of scrolling (Priority: P1)
-
-A reader on an e-ink screen chooses Turn pages in Settings › Reading on this device. The feed then shows one screen of whole items at a time with a page bar at the bottom: Newer, the page number, and Older. They go to the next page by tapping the right edge of the screen, swiping left, or pressing Older; back by the left edge, swiping right, or Newer. Nothing slides or animates: the new page simply replaces the old one. More items load as the reader reaches the last loaded page, as scrolling loads them today.
+A reader on an e-ink screen picks E-reader in Settings › Display. The app looks as E-ink does today (black and white, bold lines, hatched picture boxes, no animation), and the feed now shows one screen of whole items at a time with a page bar at the bottom: Newer, the page number, and Older. They go to the next page by tapping the right edge of the screen, swiping left, or pressing Older; back by the left edge, swiping right, or Newer. Nothing slides or animates: the new page simply replaces the old one. More items load as the reader reaches the last loaded page, as scrolling loads them today.
 
 **Why this priority**: It is the main fix for reading on the Boox.
 
-**Independent Test**: Choose Turn pages, open the feed, and move forward and back through three pages with taps, swipes and the buttons; check that no item is cut off and none is skipped or repeated.
+**Independent Test**: Choose E-reader, open the feed, and move forward and back through three pages with taps, swipes and the buttons; check that no item is cut off and none is skipped or repeated.
 
 **Acceptance Scenarios**:
 
-1. **Given** Turn pages, **When** the feed opens, **Then** it shows only whole items that fit above the page bar, never a part of one, and the page bar shows Page 1 with Newer disabled.
+1. **Given** E-reader, **When** the feed opens, **Then** it shows only whole items that fit above the page bar, never a part of one, and the page bar shows Page 1 with Newer disabled.
 2. **Given** page 1, **When** the reader taps the right edge, swipes left or presses Older, **Then** page 2 shows, starting with the first item not shown on page 1, at once and without animation.
 3. **Given** page 2, **When** the reader taps the left edge, swipes right or presses Newer, **Then** page 1 shows again exactly as before.
 4. **Given** an item taller than the space for a page (a long newsletter preview with pictures), **When** its page comes, **Then** it gets a page of its own and is shown whole as far as possible, with nothing hidden behind the page bar.
 5. **Given** the reader is on the last loaded page and more items exist, **When** they go to the next page, **Then** more items load and the next page shows them; when there are none, Older is disabled and the page says it is the end of the feed.
-6. **Given** Turn pages, **When** the reader taps an item (not an edge zone), **Then** it opens as it does today; tapping the middle of the screen never turns a page.
-7. **Given** Turn pages, **When** the reader filters to one source or the feed refreshes with new items, **Then** the feed returns to page 1 of the new list.
-8. **Given** Scroll (the default), **When** the reader uses the feed, **Then** it scrolls exactly as today.
-9. **Given** a phone or computer, **When** the reader chooses Turn pages, **Then** it works there too (Option A and C), and the choice applies to this device only.
+6. **Given** E-reader, **When** the reader taps an item (not an edge zone), **Then** it opens as it does today; tapping the middle of the screen never turns a page.
+7. **Given** E-reader, **When** the reader filters to one source or the feed refreshes with new items, **Then** the feed returns to page 1 of the new list.
+8. **Given** Light, Dark or Follow device, **When** the reader uses the feed, **Then** it looks and scrolls exactly as today.
 
 ---
 
-### User Story 3 - The app notices an e-reader on first launch (Priority: P2)
+### User Story 2 - The app switches to E-reader on an e-reader's first start (Priority: P2)
 
-The first time the app starts on a device that looks like an e-reader, it asks once: "This looks like an e-ink screen. Turn pages instead of scrolling?" with Turn pages and Keep scrolling. Either answer is remembered on this device and the question never comes back; the reader can change it later in Settings.
+The first time the app starts on a device that looks like an e-reader, it switches this device to E-reader by itself and says so in a short bar: "E-reader mode is on: this looks like an e-ink screen." with Undo. Undo puts back the mode the reader had. Either way the app does not do it again on that device, and the reader can change the mode in Settings at any time.
 
 **Why this priority**: It saves e-reader owners from hunting for the setting, but the setting alone already solves the problem.
 
-**Independent Test**: Start the app with an e-reader's device signature and no saved choice; see the question; answer; reload and see it does not return. Start with a phone's signature and see no question.
+**Independent Test**: Start the app with an e-reader's device signature and nothing saved on the device; see E-reader on with the Undo bar; reload and see the bar does not return. Start with a phone's signature and see no change.
 
 **Acceptance Scenarios**:
 
-1. **Given** a device recognised as an e-reader and no saved reading choice on it, **When** the app starts and the reader is signed in, **Then** the question shows once over the feed.
-2. **Given** the question, **When** the reader picks Turn pages, **Then** Turn pages is saved for this device, Light is chosen if the display mode was Follow device, and the feed shows page 1.
-3. **Given** the question, **When** the reader picks Keep scrolling, **Then** Scroll is saved for this device and nothing else changes.
-4. **Given** either answer, **When** the app starts again, **Then** the question does not show.
-5. **Given** a device not recognised as an e-reader, **When** the app starts, **Then** no question shows and the feed scrolls as today.
-6. **Given** setup (spec 062) opens on first start, **When** an e-reader is recognised, **Then** the question waits until setup is finished or skipped.
+1. **Given** a device recognised as an e-reader on which the app has not switched before, **When** the app starts and the reader is signed in, **Then** the display mode becomes E-reader on this device, the feed shows page 1 and the bar with Undo shows for a few seconds.
+2. **Given** the bar, **When** the reader taps Undo, **Then** the previous display mode comes back on this device at once.
+3. **Given** the app switched once on this device (undone or not), **When** it starts again, **Then** it does not switch or show the bar again.
+4. **Given** a device not recognised as an e-reader, **When** the app starts, **Then** nothing changes.
+5. **Given** the reader already chose E-reader on this device, **When** the app starts on an e-reader, **Then** no bar shows.
+6. **Given** setup (spec 062) opens on first start, **When** an e-reader is recognised, **Then** the switch and bar wait until setup is finished or skipped.
 
 ---
 
-### User Story 4 - Readers who chose E-ink keep a sensible look (Priority: P2)
+### User Story 3 - E-ink becomes E-reader (Priority: P2)
 
-A reader whose saved display mode is E-ink (on any device) gets Light with the heavier lines, and on that device Turn pages is switched on once so nothing they relied on is lost. Settings no longer offers E-ink.
+Settings › Display lists Follow device, Light, Dark and E-reader ("Black and white, turns pages instead of scrolling. For e-ink screens"). A reader who had E-ink saved simply has E-reader now, with page turns.
 
-**Why this priority**: The mode goes away (Option A and C), so existing choices must land somewhere sensible without any action.
+**Why this priority**: The rename keeps one clear choice for e-ink screens and carries existing choices over with no action.
 
-**Independent Test**: Save E-ink, update the app, open it; see Light with heavier lines, Turn pages on, and no E-ink choice in Settings.
+**Independent Test**: Save E-ink before the update; after it, open Settings and the feed; see E-reader selected and page turns on.
 
 **Acceptance Scenarios**:
 
-1. **Given** a saved display mode of E-ink, **When** the app opens, **Then** it shows Light and Settings shows Light selected.
-2. **Given** the same reader on the device where E-ink was chosen, **When** the app opens for the first time after the change, **Then** Turn pages is on for that device, and the e-reader question does not show.
-3. **Given** a link or test address that asks for e-ink (`?mode=eink`), **When** it opens, **Then** it shows Light, so old links and bookmarks still work.
+1. **Given** a saved display mode of E-ink, **When** the app opens after the update, **Then** Settings shows E-reader selected and the feed turns pages.
+2. **Given** Settings, **When** the reader opens Display, **Then** the fourth choice reads "E-reader" with its new description, and no choice reads "E-ink".
+3. **Given** a link or test address that asks for e-ink (`?mode=eink`), **When** it opens, **Then** it shows E-reader.
 
 ### Edge Cases
 
-- Rotating the device or resizing the window in Turn pages re-lays out the current page so it starts with the same first item.
+- Rotating the device or resizing the window in E-reader re-lays out the current page so it starts with the same first item.
 - Opening a newsletter or story and coming back returns the reader to the same page, not page 1.
 - Hiding an item or an item turning read while on a page does not change which items are on that page until the reader turns a page.
-- An empty feed, an error or offline state in Turn pages shows the same message as today, without a page bar.
+- An empty feed, an error or offline state in E-reader shows the same message as today, without a page bar.
 - Keyboard: on a computer, Page Down, Page Up and the arrow keys turn pages; focus moves to the first item of the new page. Screen readers hear the new page number.
-- The device signature can be wrong. A reader who is asked by mistake answers Keep scrolling once; an e-reader that is not recognised simply never gets the question.
-- Turn pages needs no animation anywhere in the app, so animation is off whenever Turn pages is on (as E-ink mode does today).
+- The device signature can be wrong. A reader switched by mistake taps Undo once; an e-reader that is not recognised simply never switches, and the reader picks E-reader in Settings.
+- E-reader is a display mode like the others, so a reader may pick it on a phone or computer too; it turns pages there as well.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Light and Dark MUST draw dividers, section rules, outlined controls and banners with 2 px lines and the unread bar 4 px wide; the divider colour MUST be the ink colour in Light and a mid grey in Dark that is clearly visible on black.
-- **FR-002**: The heavier lines MUST NOT change colours of text, item kinds, type sizes or spacing, and every screen MUST still pass the layout, contrast and accessibility checks.
-- **FR-003**: Settings › Display MUST offer Follow device, Light and Dark only (Option A and C).
-- **FR-004**: Settings MUST offer "Reading on this device" with Scroll (default) and Turn pages, saved on the device, applied at once, and not synced to other devices.
-- **FR-005**: In Turn pages, the feed and single-source feeds MUST show only whole items per page, with a page bar holding Newer, the page number and Older.
-- **FR-006**: The reader MUST be able to turn pages by tapping the outer edge zones of the feed (right: older, left: newer), by swiping sideways, by the page bar buttons, and on a computer by Page Up, Page Down and the arrow keys.
-- **FR-007**: Page changes MUST happen at once with no sliding, fading or other animation, and animation MUST be off app-wide while Turn pages is on.
-- **FR-008**: Turn pages MUST load more items when the reader moves past the last loaded page, and MUST show the end of the feed when there are none.
-- **FR-009**: The current page MUST be kept when the reader opens an item and comes back, and MUST reset to page 1 when the filter changes or new items arrive at the top.
-- **FR-010**: On the first app start on a device recognised as an e-reader, with no saved reading choice, the app MUST ask once whether to turn pages, after setup if setup is open, and MUST remember the answer on the device.
+- **FR-001**: Light, Dark and Follow device MUST look and behave exactly as today; nothing in this feature changes them.
+- **FR-002**: Settings › Display MUST offer Follow device, Light, Dark and E-reader; E-reader MUST replace E-ink, with the description "Black and white, turns pages instead of scrolling. For e-ink screens".
+- **FR-003**: E-reader MUST keep today's E-ink look (pure black and white, 2 px lines, 4 px unread bar, hatched picture boxes) and have no animation anywhere in the app.
+- **FR-004**: In E-reader, the feed and single-source feeds MUST show only whole items per page, with a page bar holding Newer, the page number and Older.
+- **FR-005**: The reader MUST be able to turn pages by tapping the outer edge zones of the feed (right: older, left: newer), by swiping sideways, by the page bar buttons, and on a computer by Page Up, Page Down and the arrow keys.
+- **FR-006**: Page changes MUST happen at once with no sliding, fading or other animation.
+- **FR-007**: E-reader MUST load more items when the reader moves past the last loaded page, and MUST show the end of the feed when there are none.
+- **FR-008**: The current page MUST be kept when the reader opens an item and comes back, and MUST reset to page 1 when the filter changes or new items arrive at the top.
+- **FR-009**: On the first app start on a device recognised as an e-reader, the app MUST switch that device to E-reader once, after setup if setup is open, show a bar with Undo, and remember on the device that it did so.
+- **FR-010**: Undo MUST restore the previous display mode on that device.
 - **FR-011**: Recognising an e-reader MUST use only information the browser or app shell already has on the device (such as the device model it reports); nothing about it is sent to or stored on the server.
-- **FR-012**: A saved E-ink display mode MUST be shown as Light, MUST turn Turn pages on once on the device where it was saved, and `?mode=eink` MUST open as Light.
+- **FR-012**: A saved E-ink display mode MUST read as E-reader, and `?mode=eink` MUST open E-reader.
 - **FR-013**: The page-turn controls MUST be reachable and named for screen readers and keyboard users, and the page number MUST be announced when it changes.
-- **FR-014**: Visual QA, the layout checks and the UI recordings MUST cover Light and Dark, plus Turn pages, in place of the E-ink mode they cover today.
+- **FR-014**: Visual QA, the layout checks and the UI recordings MUST cover E-reader with page turns where they cover E-ink today.
 
 ### Key Entities
 
-- **Display mode**: the reader's saved look (Follow device, Light, Dark), saved to the account as today. E-ink is no longer offered; a saved E-ink reads as Light.
-- **Reading choice**: Scroll or Turn pages, saved on one device only, plus whether the e-reader question has been answered on that device.
+- **Display mode**: the reader's look (Follow device, Light, Dark, E-reader), saved to the account and on the device as today. E-reader is the same stored value as E-ink, shown with the new name.
+- **E-reader switch record**: on one device only, whether the app has already switched it to E-reader by itself.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: On the Boox Poke with Turn pages on, Chris can read through 50 feed items without scrolling once, and no item is ever shown cut off.
+- **SC-001**: On the Boox Poke in E-reader, Chris can read through 50 feed items without scrolling once, and no item is ever shown cut off.
 - **SC-002**: A page turn shows the next page in under half a second on the Boox Poke, with no animation.
-- **SC-003**: On first launch on the Boox Poke the question appears once; on a phone and a computer it never appears.
-- **SC-004**: Every screen in Light and Dark passes the layout and accessibility checks with the heavier lines, with no new layout warnings.
-- **SC-005**: A reader who had E-ink saved needs zero steps after the update to keep reading in black on white with page turns on that device.
+- **SC-003**: On the first start on the Boox Poke, E-reader switches on once with Undo; on a phone and a computer nothing changes.
+- **SC-004**: Light and Dark screens are unchanged (their existing layout snapshots still match), and every E-reader screen passes the layout and accessibility checks with no new warnings.
+- **SC-005**: A reader who had E-ink saved needs zero steps after the update to keep reading in black and white, now with page turns.
 
 ## Assumptions
 
 - The Boox Poke reports its model in the browser's device information (the Poke 5 reports the model "Poke5P", per KOReader's device detection), and a short list of known e-reader model names (Onyx Boox, PocketBook and similar Android e-readers) is enough to recognise most e-readers. Browsers offer no reliable "this is an e-ink screen" signal: the CSS `update` media feature exists, but an Android e-reader browser is expected to report a normal refresh rate, so it is not relied on. This will be checked on Chris's device during planning.
-- A Boox shows Light as shades of grey, so Light with heavier lines is what an e-ink reader sees; there is no separate pure black-and-white palette after this change (Option A and C).
+- The stored display-mode value stays `eink`; only the name shown changes, so no data change is needed.
 - Page size is worked out from the screen, so the number of items per page varies with the device and the items' sizes.
-- The contract's display-mode list keeps the E-ink value for saved rows, read as Light; whether to remove it later is a planning decision (Chris's rule: no data migrations for small label changes).
-- Changing the visual QA rule from "light, dark and e-ink modes" to "light, dark and Turn pages" needs a small constitution amendment (principle VII) in this pull request, approved by Chris with the spec.
+- The visual QA rule ("light, dark and e-ink modes", constitution principle VII) stays true, since E-reader is the renamed e-ink mode; no amendment is needed.
+- The automatic switch changes this device only; the account's saved mode (used by other devices) changes only if the reader picks a mode in Settings.
 - Newsletters while reading, Sources and Settings keep scrolling (pending Q2).

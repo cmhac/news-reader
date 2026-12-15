@@ -5,9 +5,9 @@ Screens are the real client in demo mode (`?demo=reader`), changed in the page b
 
 | Board | Images | What it shows |
 | --- | --- | --- |
-| Heavier lines (all options) | `png/L-light-now.png`, `png/L-light-heavier.png`, `png/L-dark-now.png`, `png/L-dark-heavier.png`, `png/L-eink-now.png` | Light and Dark today and with E-ink's bolder lines: 2 px dividers and borders, 4 px unread bar, ink-coloured lines in Light, mid grey in Dark. |
-| Option A · Ask once, then a Reading switch (recommended) | `png/A1-first-launch-ask.png` … `png/A5-phone-light-pages.png` | No E-ink display mode. Settings gets "Reading on this device: Scroll or Turn pages". First launch on an e-reader asks once. Turn pages shows whole items with a page bar (Newer, Page N, Older); edge taps and swipes also turn pages. Works on phones too. |
-| Option B · E-reader display mode, on by itself | `png/B1-first-launch-auto.png`, `png/B2-page-2.png`, `png/B3-settings.png` | E-ink stays as one mode, renamed E-reader, black and white and always paged. Switched on by itself on an e-reader, with Undo. No page turns on phones. |
-| Option C · Turn pages on by itself, with a note | `png/C1-first-launch-note.png`, `png/C2-page-2.png`, `png/C3-settings.png` | Settings as A. On an e-reader, page turns switch on without asking; a note on the feed says why, with Change. |
+| Heavier lines (not chosen) | `png/L-light-now.png`, `png/L-light-heavier.png`, `png/L-dark-now.png`, `png/L-dark-heavier.png`, `png/L-eink-now.png` | Light and Dark today and with E-ink's bolder lines: 2 px dividers and borders, 4 px unread bar, ink-coloured lines in Light, mid grey in Dark. |
+| Option A · Ask once, then a Reading switch (not chosen) | `png/A1-first-launch-ask.png` … `png/A5-phone-light-pages.png` | No E-ink display mode. Settings gets "Reading on this device: Scroll or Turn pages". First launch on an e-reader asks once. Turn pages shows whole items with a page bar (Newer, Page N, Older); edge taps and swipes also turn pages. Works on phones too. |
+| **Option B · E-reader display mode, on by itself (chosen)** | `png/B1-first-launch-auto.png`, `png/B2-page-2.png`, `png/B3-settings.png` | E-ink stays as one mode, renamed E-reader, black and white and always paged. Switched on by itself on an e-reader, with Undo. Light and Dark stay as they are. E-reader can be picked on any device. |
+| Option C · Turn pages on by itself, with a note (not chosen) | `png/C1-first-launch-note.png`, `png/C2-page-2.png`, `png/C3-settings.png` | Settings as A. On an e-reader, page turns switch on without asking; a note on the feed says why, with Change. |
 
-Awaiting Chris's pick (Dec 15 2026).
+Chris picked Option B on Dec 15 2026: keep a separate e-reader mode; no heavier lines in Light and Dark. Spec approval pending.
