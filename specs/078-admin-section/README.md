@@ -18,7 +18,7 @@ It builds on the outlet catalogue and Bluesky ingest (`../018-bluesky-news-inges
 
 ## Status
 
-Approved by Chris (Dec 14, 2026); plan written, being built
+Approved by Chris (Dec 14, 2026); built, in review in pull request 155. Dev checks after merge.
 
 ## Links
 
