@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Approved by Chris (Dec 14, 2026)
 
 **UI impact**: significant
 
