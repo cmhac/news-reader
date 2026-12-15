@@ -112,6 +112,30 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { scroll: 400 },
     { wait: 800 },
   ],
+  // Spec 088: a source opened from Sources goes back to Sources, an outlet or a newsletter.
+  '/sources?demo=reader&rec=back-to-sources': [
+    { wait: 800 },
+    { click: 'Chicago Tribune', exact: false },
+    { wait: 1400 },
+    { click: 'Back to Sources' },
+    { wait: 1200 },
+    { click: 'Platformer', exact: false },
+    { wait: 1400 },
+    { click: 'Back to Sources' },
+    { wait: 1200 },
+  ],
+  // Spec 088: an outlet opened from the request form, reached from Discover, goes back to Discover.
+  '/sources/discover?demo=discover&rec=back-to-discover': [
+    { scroll: 2000 },
+    { click: 'Request an outlet', exact: false },
+    { type: 'LA Times', into: 'Outlet name' },
+    { type: 'latimes.com', into: 'Website' },
+    { click: 'Send request' },
+    { click: 'Open Los Angeles Times' },
+    { wait: 1400 },
+    { click: 'Back to Discover' },
+    { wait: 1200 },
+  ],
   // The refusals: no name, an outlet already listed, asking twice, and no connection.
   '/sources/request?demo=reader&rec=errors': [
     { click: 'Send request' },
