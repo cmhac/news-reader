@@ -12,10 +12,10 @@
 - Rationale: Satisfies "step back, no loop, no duplicate Sources" (clarification). Opening a letter and returning to the list each push an entry, so they carry `steps + 1`. The request page route is two entries away (Sources or Discover, then the request page, then the feed), so it passes 2.
 - Alternatives: `navigate(from, { replace: true })` (leaves Sources twice in history, breaking FR-005); changing the letter's back to replace entries (touches spec 039/068 behavior; out of scope).
 
-## Decision 3: Fallback when the history is shorter than expected
+## Decision 3: No fallback when the history is shorter than expected
 
-- Decision: If `window.history.length <= steps` (for example a restored tab), navigate to `from` with replace instead.
-- Rationale: A no-op back button would be worse than a small history oddity.
+- Decision: The back button always calls `navigate(-steps)`.
+- Rationale: The origin lives in a history entry, and entries before it are never removed while it exists (a new tab starts with no origin), so the entries to step back over are always there. A guard on `window.history.length` would also be wrong in the in-memory router the unit tests use.
 
 ## Decision 4: Menu choices reset the origin
 

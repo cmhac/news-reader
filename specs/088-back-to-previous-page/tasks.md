@@ -27,10 +27,10 @@ None beyond T001.
 **Independent Test**: Sources → open an outlet or newsletter → chevron → Sources, with one history entry fewer.
 
 - [ ] T002 [P] [US1] Write failing tests in apps/client/src/pages/Sources.test.tsx that opening an outlet row and a newsletter row navigates to the feed with state `{ from: '/sources', steps: 1 }`
-- [ ] T003 [P] [US1] Write failing tests in apps/client/src/pages/Feed.test.tsx: with origin state the chevron is named "Back to Sources", closes the open source menu, steps back `steps` entries (and falls back to `from` with replace when `window.history.length <= steps`); a letter opened from the list and the return to the list carry `steps + 1`; the article redirect keeps the state
+- [ ] T003 [P] [US1] Write failing tests in apps/client/src/pages/Feed.test.tsx: with origin state the chevron is named "Back to Sources", closes the open source menu, steps back `steps` entries; a letter opened from the list and the return to the list carry `steps + 1`; the article redirect keeps the state
 - [ ] T004 [P] [US1] Write the failing Playwright regression test apps/client/tests/ui/back-to-origin.spec.ts: Sources → outlet → chevron lands on Sources and `history.length` handling shows no duplicate entry; same with a letter opened and closed in between and after a reload (FR-001, FR-004, FR-005)
 - [ ] T005 [US1] Pass the origin when Sources opens an outlet or newsletter in apps/client/src/pages/Sources.tsx
-- [ ] T006 [US1] In apps/client/src/pages/Feed.tsx read the origin, make the chevron close the menu and step back (with the fallback), set its accessible name from the origin, and carry the origin (steps + 1) through opening a letter and returning to the list (`open`, the letter's `onBack` and `onStopped`), keeping it on the article-redirect replace
+- [ ] T006 [US1] In apps/client/src/pages/Feed.tsx read the origin, make the chevron close the menu and step back, set its accessible name from the origin, and carry the origin (steps + 1) through opening a letter and returning to the list (`open`, the letter's `onBack` and `onStopped`), keeping it on the article-redirect replace
 
 ## Phase 4: User Story 2 - Request flow returns to Discover or Sources (Priority: P1)
 
@@ -38,7 +38,7 @@ None beyond T001.
 
 **Independent Test**: Discover → Request an outlet → open the outlet → chevron → Discover; from Sources, → Sources.
 
-- [ ] T007 [P] [US2] Write failing tests in apps/client/src/pages/Sources.test.tsx that the request page's open-outlet passes `{ from: <the page it came from>, steps: 2 }`, and a Playwright case in apps/client/tests/ui/back-to-origin.spec.ts for both routes
+- [ ] T007 [P] [US2] Write failing tests in apps/client/src/pages/Sources.test.tsx that the request page's open-outlet passes `{ from: <the page it came from>, steps: 2 }`, (the request form's open-outlet button needs the server's already-listed answer, which the Playwright stub does not give, so this route is covered in the unit test apps/client/src/pages/BackToOrigin.test.tsx)
 - [ ] T008 [US2] Pass the origin from the request page's `onOpenOutlet` in apps/client/src/pages/Sources.tsx
 
 ## Phase 5: User Story 3 - Other routes keep going to the full feed (Priority: P2)
