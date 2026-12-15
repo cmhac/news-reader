@@ -70,7 +70,7 @@ A person opens a pull request. Today the Android emulator check runs on every ch
 - **FR-006**: The Android check MUST NOT run on pull requests, labels or a schedule; it MUST run on pushes of `v*` tags and by hand.
 - **FR-007**: The summary check on pull requests MUST no longer include the Android job, and its other rules (a skipped job passes only when its scope had no changes) MUST stay as they are.
 - **FR-008**: The workflow rules test MUST describe the new shape (two attempts, caps, retry condition, tag and manual triggers, no pull request job) so a later edit cannot silently undo it.
-- **FR-009**: The repository's written instructions that say Android runs on every frontend change (CLAUDE.md, the constitution's wording, the native shell quickstart) MUST be corrected to match.
+- **FR-009**: The repository's written instructions that say Android runs on every frontend change (CLAUDE.md, the Codespaces setup note, and the spec 027 README, whose quickstart keeps its older wording because the spec check allows only a README change in another spec's folder) MUST be corrected to match.
 
 ## Success Criteria *(mandatory)*
 
