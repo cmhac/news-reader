@@ -6,11 +6,11 @@ When a reader approves a newsletter sender, the app fetches that sender's emails
 
 ## What problem this solves
 
-The app reads a reader's Gmail in the background every 10 minutes. It suggests senders that look like newsletters, and the reader approves or rejects each one. After an approval, nothing happened until the next background check, so the reader waited up to 10 minutes for that newsletter's mail. During first-time setup this made the app look broken.
+The app reads a reader's Gmail in the background every 10 minutes. It suggests senders that look like newsletters, and the reader approves or rejects each one. After an approval, nothing happened until the next background check, so the reader waited up to 10 minutes for that newsletter's mail.
 
 ## What changes
 
-Approving a sender (on the Senders page or during setup) starts a quick fetch of that sender's recent emails. They are stored the same way the background check stores them, complete with the picture shown on the feed card, and they arrive unread even if they were already opened in Gmail. The message shown after approving says the newsletters are on their way, then how many arrived. If the quick fetch can't finish, the background check picks up the rest, as before. Undoing the approval or rejecting the sender removes anything that was fetched, because the app never keeps mail from senders the reader has not approved. The fetch runs in the reader's own app: the app's servers quietly give it a short-lived, read-only Google token for that one job, so the reader never sees a Google screen or signs in again. The servers still measure the pictures inside each email, so the reader's phone never contacts the senders' image servers.
+Approving a sender (on the Senders page or during setup) starts a quick fetch of that sender's recent emails. They are stored the same way the background check stores them, complete with the picture shown on the feed card, and they arrive unread even if they were already opened in Gmail. If the quick fetch can't finish, the background check picks up the rest, as before. Undoing the approval or rejecting the sender removes anything that was fetched, because the app never keeps mail from senders the reader has not approved. The fetch runs in the reader's own app: the app's servers quietly give it a short-lived, read-only Google token for that one job, so the reader never sees a Google screen or signs in again. The servers still measure the pictures inside each email, so the reader's phone never contacts the senders' image servers. Both server jobs live in a small Supabase Edge Function, a short program Supabase runs on request.
 
 ## Where it fits
 
@@ -23,4 +23,5 @@ Draft, waiting for approval
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research](research.md), [data model](data-model.md), [contracts](contracts/), [how to check it](quickstart.md)
 - [Issue 161](https://github.com/cmhac/news-reader/issues/161)
