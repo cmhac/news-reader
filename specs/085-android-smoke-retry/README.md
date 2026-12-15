@@ -18,7 +18,7 @@ This moves the "Android shell" job out of `.github/workflows/ci.yml` into a work
 
 ## Status
 
-Approved, in progress
+Implemented, waiting for CI and review
 
 ## Links
 
