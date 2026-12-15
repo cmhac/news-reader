@@ -30,13 +30,14 @@ const TABLES = [
   'source_accounts',
   'sources',
   'storage_cleanup',
+  'suspensions',
   'worker_runs',
 ];
 
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 27 tables of the contract', () => {
+  it('maps exactly the 28 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

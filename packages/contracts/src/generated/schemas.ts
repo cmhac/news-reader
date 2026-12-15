@@ -154,8 +154,8 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/admin.schema.json",
     "title": "Admin",
-    "x-version": "1.0.0",
-    "description": "A reader allowed to change the shared catalogue (outlets and their Bluesky accounts). Rows are added by hand.",
+    "x-version": "1.1.0",
+    "description": "A reader allowed to run the service: change the shared catalogue (outlets and their Bluesky accounts), read ingest runs and errors, and manage accounts. Rows are added by hand or by the owner in the app. Exactly one row may be the owner, the first administrator, who alone grants and revokes the role.",
     "x-db": {
       "table": "admins"
     },
@@ -174,6 +174,12 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      },
+      "is_owner": {
+        "type": "boolean",
+        "default": false,
+        "readOnly": true,
+        "description": "The owner: set once by the spec 078 migration to the earliest administrator; nobody can change it through the API."
       }
     }
   },
@@ -2582,6 +2588,42 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "suspension": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/suspension.schema.json",
+    "title": "Suspension",
+    "x-version": "1.0.0",
+    "description": "A reader account an administrator has suspended: the reader cannot sign in or use the app, and every row they own is kept until they are unsuspended or deleted. Never an administrator. Written only through the admin functions (spec 078).",
+    "x-db": {
+      "table": "suspensions"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "user_id",
+      "suspended_at"
+    ],
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "suspended_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "suspended_by": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The administrator who suspended the account; null once that account is deleted."
       }
     }
   },

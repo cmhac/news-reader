@@ -27,7 +27,7 @@ insert into public.item_posts (item_id, account_id, author_did, uri, posted_at, 
 select has_table('public', 'admins', 'admins exists');
 select has_table('public', 'reader_sources', 'reader_sources (chosen outlets) exists');
 select has_table('public', 'outlet_requests', 'outlet_requests exists');
-select hasnt_function('public', 'admin_add_account', 'there is no in-app way to add an account');
+select has_function('public', 'admin_add_account', 'administrators add accounts in the app (spec 078 replaced the CLI-only rule)');
 
 set local role authenticated;
 

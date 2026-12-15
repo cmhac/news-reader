@@ -75,6 +75,7 @@ service?: Service
 "source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
+suspension?: Suspension
 theme?: Theme
 "worker-run-status"?: WorkerRunStatus
 "worker-run"?: WorkerRun
@@ -107,11 +108,15 @@ latency_ms?: (number | null)
 error_message?: (string | null)
 }
 /**
- * A reader allowed to change the shared catalogue (outlets and their Bluesky accounts). Rows are added by hand.
+ * A reader allowed to run the service: change the shared catalogue (outlets and their Bluesky accounts), read ingest runs and errors, and manage accounts. Rows are added by hand or by the owner in the app. Exactly one row may be the owner, the first administrator, who alone grants and revokes the role.
  */
 export interface Admin {
 user_id: string
 created_at?: string
+/**
+ * The owner: set once by the spec 078 migration to the earliest administrator; nobody can change it through the API.
+ */
+is_owner?: boolean
 }
 export interface BlueskyAccount {
 owner_id: string
@@ -665,6 +670,17 @@ bucket: string
 path: string
 created_at?: string
 done_at?: (string | null)
+}
+/**
+ * A reader account an administrator has suspended: the reader cannot sign in or use the app, and every row they own is kept until they are unsuspended or deleted. Never an administrator. Written only through the admin functions (spec 078).
+ */
+export interface Suspension {
+user_id: string
+suspended_at: string
+/**
+ * The administrator who suspended the account; null once that account is deleted.
+ */
+suspended_by?: (string | null)
 }
 export interface WorkerRun {
 id?: string
