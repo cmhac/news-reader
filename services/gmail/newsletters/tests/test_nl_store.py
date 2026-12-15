@@ -461,19 +461,6 @@ async def test_count_attempt_bumps_then_drops_at_five() -> None:
     assert rec.requests[-1].url.params["item_id"] == "eq.i1"
 
 
-async def test_apply_read_states_calls_the_worker_function() -> None:
-    rec = Recorder(
-        {
-            ("POST", "/rest/v1/rpc/gmail_apply_read_states"): httpx.Response(
-                200, json=[{"read": 2, "unread": 1, "skipped": 3}]
-            )
-        }
-    )
-    assert await storage(rec).apply_read_states(OWNER, ["a", "b"], ["c"]) == (2, 1, 3)
-    assert rec.last_json() == {"p_owner": OWNER, "p_read": ["a", "b"], "p_unread": ["c"]}
-    assert await storage(Recorder()).apply_read_states(OWNER, [], []) == (0, 0, 0)
-
-
 async def test_previews_go_through_the_database_function() -> None:
     """Spec 052: the database keeps only waiting senders' 5 newest; the worker just sends one."""
     rec = Recorder()

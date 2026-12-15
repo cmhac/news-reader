@@ -207,11 +207,6 @@ async def test_gmail_sync_queue_against_the_local_stack() -> None:
             await storage.finish_changes(owner, await storage.pending_changes(owner))
             assert await storage.pending_changes(owner) == []
 
-            read, unread, skipped = await storage.apply_read_states(
-                owner, [f"it-sync-0-{owner}", "unknown"], []
-            )
-            assert (read, unread, skipped) == (1, 0, 1)
-            assert await storage.pending_changes(owner) == []  # no echo
             [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
             assert account.label_id == "Label_it"
         finally:

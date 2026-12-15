@@ -1,0 +1,15 @@
+{
+  "hash": "4b991e8a25025ef22bc7c7a154252c3f522b2718c7d09ad58da3236d30b5557e",
+  "commit": "bbaf8a2eedc0a3c3211826f7554eaf1799fcb71f",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed: the feed's 'Keep Gmail in sync' offer (only changed screen) on /feed, light, dark and e-ink, at 1280, 390 and 320 px wide. Text wraps to three lines at 390 and five at 320; no overflow, clipping or overlap; no console errors.",
+    "Snug: no errors. Warning 'spacing-anomaly aside.nr-sync gap 12px vs sibling pattern' on /feed is the offer's existing margin above the feed list; this change touches only the text, no CSS. Left as is.",
+    "Playwright: tests/ui/gmail-sync.spec.ts and tests/ui/feed-pin-hide.spec.ts pass (22 passed, 16 skipped by project), axe included.",
+    "Nothing fixed; no open issues. Not verified: native shells (text-only change, same component)."
+  ]
+}

@@ -61,6 +61,9 @@ describe('SyncNotice', () => {
     const notice = screen.getByRole('complementary', { name: 'Keep Gmail in sync' });
     expect(notice).toHaveTextContent('Label your newsletters “News reader” in Gmail');
     expect(notice).not.toHaveTextContent(/in step/);
+    // Spec 086: one-way only; Gmail never changes what is read in the app.
+    expect(notice).toHaveTextContent('mark them read there when you read them here');
+    expect(notice).not.toHaveTextContent(/both places/);
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(r.turnOnSync).toHaveBeenCalledOnce();
   });

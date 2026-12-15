@@ -408,47 +408,27 @@ async def test_a_wait_past_the_deadline_reraises_the_refusal() -> None:
     assert len(calls) == 1 and clock.sleeps == []
 
 
-# --- spec 040: labels, the UNREAD flag and read changes from history ------------------------
+# --- spec 040 labels and the UNREAD flag; spec 086: history never reads read changes ---------
 
 
-async def test_changes_ask_for_label_history_and_keep_the_last_unread_change() -> None:
+async def test_history_asks_only_for_new_messages_and_ignores_read_changes() -> None:
     seen: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        if "pageToken" in request.url.params:
-            body = {
-                "history": [
-                    {"labelsAdded": [{"message": {"id": "r"}, "labelIds": ["UNREAD"]}]},
-                ],
-                "historyId": "9",
-            }
-            return httpx.Response(200, json=body)
         body = {
             "history": [
                 {"messagesAdded": [{"message": {"id": "new"}}]},
                 {"labelsRemoved": [{"message": {"id": "r"}, "labelIds": ["UNREAD"]}]},
-                {"labelsRemoved": [{"message": {"id": "u"}, "labelIds": ["UNREAD", "INBOX"]}]},
-                {"labelsAdded": [{"message": {"id": "s"}, "labelIds": ["STARRED"]}]},
-                {"labelsRemoved": [{"message": {"id": "x"}}]},
+                {"labelsAdded": [{"message": {"id": "u"}, "labelIds": ["UNREAD"]}]},
             ],
             "historyId": "8",
-            "nextPageToken": "n",
         }
         return httpx.Response(200, json=body)
 
-    changes = await client(handler).list_changes("1")
-    assert seen[0].url.params.get_list("historyTypes") == [
-        "messageAdded",
-        "labelAdded",
-        "labelRemoved",
-    ]
-    assert (changes.added, changes.read, changes.unread, changes.latest) == (
-        ["new"],
-        ["u"],
-        ["r"],
-        "9",
-    )
+    added, latest = await client(handler).list_history("1")
+    assert seen[0].url.params.get_list("historyTypes") == ["messageAdded"]
+    assert (added, latest) == (["new"], "8")
 
 
 async def test_labels_are_listed_and_created_visible() -> None:
