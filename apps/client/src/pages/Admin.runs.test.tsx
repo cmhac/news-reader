@@ -188,6 +188,8 @@ describe('Admin: runs', () => {
       /40 posts seen · 2 new stories · 6 updated · 3 posts recorded · 2 skipped \(no card\) · 0\.8 s/,
     );
     expect(screen.getByText(/News · Bluesky · .* to .* · finished/)).toBeInTheDocument();
+    const order = screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'));
+    expect(order.slice(0, 2)).toEqual(['Miami Herald', 'Tampa Bay Times']);
   });
 
   it('shows a pass that did not finish, and one with no account results', async () => {

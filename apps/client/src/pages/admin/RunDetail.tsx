@@ -89,19 +89,22 @@ export function RunDetail({ app, store, id }: { app: ReadyState; store: AdminSto
           {rows.length === 0 ? (
             <p className="nr-text">This pass recorded no account results.</p>
           ) : null}
-          {rows.map((r) => (
-            <div key={r.id} className="nr-admin-account" role="group" aria-label={r.outlet}>
-              <p className="nr-admin-account__head">
-                <span className="nr-admin-row__name">{r.outlet}</span>
-                <span className={r.status === 'ok' ? 'nr-admin-account__state' : 'nr-admin-flag'}>
-                  {STATUS[r.status]}
-                </span>
-              </p>
-              <p className="nr-admin-row__meta">@{r.handle}</p>
-              <p className="nr-admin-row__meta">{resultLine(r)}</p>
-              {r.error ? <p className="nr-callout nr-admin-callout">{r.error}</p> : null}
-            </div>
-          ))}
+          {[...rows]
+            // Problems first, as on the list: a failed account is what the admin came to see.
+            .sort((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok'))
+            .map((r) => (
+              <div key={r.id} className="nr-admin-account" role="group" aria-label={r.outlet}>
+                <p className="nr-admin-account__head">
+                  <span className="nr-admin-row__name">{r.outlet}</span>
+                  <span className={r.status === 'ok' ? 'nr-admin-account__state' : 'nr-admin-flag'}>
+                    {STATUS[r.status]}
+                  </span>
+                </p>
+                <p className="nr-admin-row__meta">@{r.handle}</p>
+                <p className="nr-admin-row__meta">{resultLine(r)}</p>
+                {r.error ? <p className="nr-callout nr-admin-callout">{r.error}</p> : null}
+              </div>
+            ))}
         </section>
       ) : null}
     </>

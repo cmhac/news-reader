@@ -83,7 +83,7 @@ export function RunsTab({
   const errorCount = Array.isArray(store.errors) ? store.errors.length : null;
 
   const switcher = (
-    <div className="nr-actions" role="group" aria-label="Show">
+    <div className="nr-actions nr-admin-views" role="group" aria-label="Show">
       <Button aria-pressed={!errors} onClick={() => navigate('/admin/runs')}>
         Passes
       </Button>

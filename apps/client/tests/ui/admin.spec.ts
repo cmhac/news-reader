@@ -188,3 +188,28 @@ test('four bottom tabs fit a 390px phone, and a long outlet page stays inside it
   // The pane grows with its content, so its last button is inside it.
   expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(pane!.y + pane!.height);
 });
+
+test('an account card keeps its lines together', async ({ page }) => {
+  await open(page, '/admin/outlets/demo-outlet-3');
+  const card = page.getByRole('group', { name: '@miamiherald.com' });
+  await expect(card).toBeVisible();
+  const head = await card.locator('.nr-admin-account__head').boundingBox();
+  const proof = await card.getByText(/^Proof:/).boundingBox();
+  // Paragraph margins once opened a blank line between every line of the card.
+  expect(proof!.y - (head!.y + head!.height)).toBeLessThanOrEqual(12);
+  const callout = card.getByText(/The last 4 reads failed/);
+  const link = await card.getByRole('link', { name: 'See runs' }).boundingBox();
+  const text = await callout.boundingBox();
+  // The link follows the sentence on the same line at desktop width.
+  expect(link!.y).toBeLessThan(text!.y + text!.height / 2 + 4);
+});
+
+test('the passes and errors switch shows which one is open', async ({ page }) => {
+  await open(page, '/admin/errors');
+  const errors = page.getByRole('group', { name: 'Show' }).getByRole('button', { name: /^Errors/ });
+  const passes = page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Passes' });
+  await expect(errors).toHaveAttribute('aria-pressed', 'true');
+  const fill = (l: typeof errors) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
+  // The open one is filled, like the section tabs above it.
+  expect(await fill(errors)).not.toBe(await fill(passes));
+});
