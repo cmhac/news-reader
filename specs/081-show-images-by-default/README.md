@@ -20,11 +20,12 @@ It replaces choices added in the newsletter screens (025), the reading room (039
 
 ## Status
 
-Approved by Chris (Dec 14, 2026); planning next.
+Approved by Chris (Dec 14, 2026); planned, not built yet.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research](research.md)
 - [Newsletter screens](../025-newsletter-screens/)
 - [Images banner](../047-images-banner-when-hidden/)
 - [Approved sender options](../055-approved-sender-options/)
