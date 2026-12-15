@@ -81,13 +81,13 @@ pre-commit:
         -- pnpm check:tooling
       stage_fixed: true
     - name: javascript types
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/gmail-edge/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
       run: >-
         pnpm gate run --name "tsc (every JavaScript package)" --reproduce "pnpm gate packages --kind ts --step types"
         --fix "Fix the type errors; do not use any or ts-ignore to silence them."
         -- pnpm gate packages --kind ts --step types
     - name: javascript tests and coverage
-      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
+      glob: '{apps/client/**,apps/desktop/**,packages/ui/**,packages/gmail-edge/**,packages/contracts/**,packages/contracts-py/**,tooling/snug/**,tooling/src/snug-wrapper.ts,tooling/src/qa-report.ts,tooling/src/recording-*.ts,tooling/src/record-*.ts,tooling/src/ci-run.ts,tooling/src/ci-jobs.ts,tooling/lefthook.template.yml,pnpm-lock.yaml,.node-version,.github/actions/**,.github/workflows/ci.yml}'
       run: >-
         pnpm gate run --name "JavaScript tests, coverage floor and changed-line coverage"
         --reproduce "pnpm gate packages --kind ts --step test"
