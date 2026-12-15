@@ -6,14 +6,19 @@ const CHOICES: { value: Theme; title: string; description: string }[] = [
   { value: 'system', title: 'Follow device', description: 'Light or dark, as the device is set' },
   { value: 'light', title: 'Light', description: 'Paper grey ground' },
   { value: 'dark', title: 'Dark', description: 'True black' },
-  { value: 'eink', title: 'E-ink', description: 'Black and white, no colour' },
+  // Spec 087: the e-ink mode is shown as E-reader (stored value unchanged).
+  {
+    value: 'eink',
+    title: 'E-reader',
+    description: 'Black and white, turns pages instead of scrolling. For e-ink screens',
+  },
 ];
 
 const NAME: Record<Theme, string> = {
   system: 'Follow device',
   light: 'Light',
   dark: 'Dark',
-  eink: 'E-ink',
+  eink: 'E-reader',
 };
 
 /** The display mode: applies at once, saved to the account and remembered on this device. */

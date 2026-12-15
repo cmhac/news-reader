@@ -40,7 +40,8 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     test(`featured pictures: lead, thumbnail and collages, ${mode} at ${width}px`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 900 });
+      // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them all on page 1.
+      await page.setViewportSize({ width, height: mode === 'eink' ? 4000 : 900 });
       await stubSupabase(page, { session: true, theme: mode });
       const all = await letters(page);
       // Spec 043 pins unread letters above, so the read issue 6 moves below issue 8: look up by title.

@@ -1,6 +1,7 @@
 import { applyMode, readMode, type Mode } from '@news-reader/ui';
 import { isTheme, type Theme } from '../data/settingsApi';
 import { syncThemeColor } from '../pwa/themeColor';
+import { readRecord } from '../ereader/record';
 
 /** Where the chosen mode is remembered on this device, so the app starts in it. */
 export const MODE_KEY = 'nr.mode';
@@ -31,6 +32,14 @@ export function cacheTheme(store: Store | null, theme: Theme): void {
   } catch {
     // Private browsing may refuse storage; the mode still applies for this visit.
   }
+}
+
+/**
+ * The mode this device starts in: E-reader while the app's own switch is on (spec 087), else the
+ * device copy of the chosen mode.
+ */
+export function deviceTheme(store: Store | null): Theme | null {
+  return readRecord(store) === 'on' ? 'eink' : cachedTheme(store);
 }
 
 /** ?mode= in the address wins (gates, recordings); then the chosen mode; "system" follows the device. */
