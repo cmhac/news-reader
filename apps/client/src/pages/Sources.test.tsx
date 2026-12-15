@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
 import { demoCatalogueApi } from '../data/demoCatalogue';
+import type { CatalogueApi } from '../data/catalogueApi';
 import type { FeedApi } from '../data/feedApi';
 import { WaitingContext } from '../senders/useWaitingCount';
 import { AppStateProvider } from '../shell/AppContext';
@@ -148,5 +149,74 @@ describe('SignIn without a live reader', () => {
       reader: reader({ loading: true, signedInAs: null }),
     });
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  describe('outlets order (spec 079)', () => {
+    const names = () =>
+      screen
+        .getAllByRole('checkbox', { name: / in your feed$/ })
+        .map((box) => box.getAttribute('aria-label')?.replace(' in your feed', ''));
+    const CATALOGUE = [
+      'Chicago Tribune',
+      'Los Angeles Times',
+      'Miami Herald',
+      'Tampa Bay Times',
+      'The Washington Post',
+    ];
+    const setup = (hidden: Set<string>, catalogue?: CatalogueApi) =>
+      renderAt({
+        path: '/sources',
+        routes,
+        feed: demoFeedApi(NOW, hidden),
+        catalogue: catalogue ?? demoCatalogueApi(NOW, hidden),
+      });
+
+    it('keeps the catalogue order when every outlet is on', async () => {
+      setup(new Set());
+      await screen.findByRole('heading', { name: 'Outlets' });
+      expect(names()).toEqual(CATALOGUE);
+    });
+
+    it('lists outlets that are on above outlets that are off, keeping the order inside each group', async () => {
+      setup(new Set(['demo-outlet-1', 'demo-outlet-3']));
+      await screen.findByRole('heading', { name: 'Outlets' });
+      expect(names()).toEqual([
+        'Los Angeles Times',
+        'Tampa Bay Times',
+        'The Washington Post',
+        'Chicago Tribune',
+        'Miami Herald',
+      ]);
+      expect(screen.getByText('3 of 5 in your feed')).toBeInTheDocument();
+    });
+
+    it('moves an outlet down when turned off and back up when turned on', async () => {
+      setup(new Set());
+      await screen.findByRole('heading', { name: 'Outlets' });
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }));
+      await waitFor(() => expect(names()[4]).toBe('Chicago Tribune'));
+      expect(screen.getByText('4 of 5 in your feed')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }));
+      await waitFor(() => expect(names()).toEqual(CATALOGUE));
+    });
+
+    it('keeps a row where it is while its own change is being saved', async () => {
+      const hidden = new Set<string>();
+      const base = demoCatalogueApi(NOW, hidden);
+      let finish: () => void = () => undefined;
+      const slow: CatalogueApi = {
+        ...base,
+        setChosen: (id, chosen) =>
+          new Promise<void>((resolve) => {
+            finish = () => resolve(base.setChosen(id, chosen));
+          }),
+      };
+      setup(hidden, slow);
+      await screen.findByRole('heading', { name: 'Outlets' });
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }));
+      expect(names()).toEqual(CATALOGUE);
+      await act(async () => finish());
+      await waitFor(() => expect(names()[4]).toBe('Chicago Tribune'));
+    });
   });
 });

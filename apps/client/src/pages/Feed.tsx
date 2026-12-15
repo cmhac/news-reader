@@ -42,6 +42,23 @@ export function FeedScreen() {
   return <FeedView />;
 }
 
+/** The first rows still on screen that follow the leaving rows, with where they are now (spec 080). */
+function rowsAfter(scrollEl: HTMLElement, leavingIds: string[]) {
+  const top = scrollEl.getBoundingClientRect().top;
+  const rows = [...scrollEl.querySelectorAll('[data-row]')];
+  const gone = rows.filter((r) => leavingIds.includes(r.getAttribute('data-row') as string));
+  const found: { row: Element; top: number }[] = [];
+  for (const row of rows) {
+    if (!gone.some((g) => g.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING))
+      continue;
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom <= top) continue;
+    found.push({ row, top: rect.top });
+    if (found.length === 3) break;
+  }
+  return found;
+}
+
 function FeedView() {
   const app = useApp() as Extract<ReturnType<typeof useApp>, { kind: 'ready' }>;
   const location = useLocation();
@@ -94,14 +111,27 @@ function FeedView() {
 
   // A newsletter that joins the pinned group while the reader is scrolled down grows the page above
   // them: keep what they are looking at where it is (spec 076; scroll anchoring alone does not).
+  // A read one that leaves the group (spec 080) shrinks it: the rows that stay on screen after the
+  // leaving row are measured before the change (the page is still the old one while this renders)
+  // and put back where they were after it.
   const pinnedBefore = useRef(0);
   const heightBefore = useRef(0);
+  const pinnedIds = useRef<string[]>([]);
+  const anchors = useRef<{ row: Element; top: number }[] | null>(null);
+  const scrollEl = scroller.current;
+  const leaving = pinnedIds.current.filter((id) => !feed.pinned.some((p) => p.id === id));
+  if (anchors.current === null && leaving.length > 0 && scrollEl && scrollEl.scrollTop > 0)
+    anchors.current = rowsAfter(scrollEl, leaving);
   useLayoutEffect(() => {
     const el = scroller.current as HTMLDivElement;
     if (feed.pinned.length > pinnedBefore.current && el.scrollTop > 0)
       el.scrollTop += el.scrollHeight - heightBefore.current;
+    const kept = anchors.current?.find((a) => a.row.isConnected);
+    if (kept) el.scrollTop += kept.row.getBoundingClientRect().top - kept.top;
+    anchors.current = null;
     pinnedBefore.current = feed.pinned.length;
     heightBefore.current = el.scrollHeight;
+    pinnedIds.current = feed.pinned.map((p) => p.id);
   });
 
   // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
@@ -283,7 +313,9 @@ function FeedView() {
               <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
             </h2>
             {feed.pinned.map((item) => (
-              <div key={item.id}>{row(item)}</div>
+              <div key={item.id} data-row={item.id}>
+                {row(item)}
+              </div>
             ))}
           </section>
         ) : null}
@@ -292,7 +324,7 @@ function FeedView() {
           const show = heading !== null && (item.day !== null || day === undefined);
           day = item.day;
           return (
-            <div key={item.id}>
+            <div key={item.id} data-row={item.id}>
               {show ? <h2 className="nr-feed__day">{heading}</h2> : null}
               {row(item)}
             </div>
