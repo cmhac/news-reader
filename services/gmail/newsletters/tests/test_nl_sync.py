@@ -193,6 +193,25 @@ async def test_newly_approved_sender_gets_its_last_thirty_days() -> None:
     assert again.stored == 0
 
 
+async def test_backfill_after_a_partial_quick_fetch_adds_only_what_is_missing() -> None:
+    # Spec 089: the app's quick fetch stored one letter before it stopped; the background
+    # catch-up still runs for the newly approved sender and skips what is already there.
+    def approved() -> tuple[FakeStore, FakeMail]:
+        store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
+        store.approve(OWNER, "weekly@mail.beehiiv.com", decided_at=NOW - timedelta(minutes=10))
+        mail.add(make_raw("quick", sender=BEEHIIV, when_ms=ms(2)), in_history=False)
+        return store, mail
+
+    app_store, app_mail = approved()
+    await run(app_store, app_mail)
+    store, mail = approved()
+    store.news_items.update(app_store.news_items)
+    mail.add(make_raw("missed", sender=BEEHIIV, when_ms=ms(5)), in_history=False)
+    stats = await run(store, mail)
+    assert stats.stored == 1
+    assert sorted(k[1] for k in store.news_items) == ["missed", "quick"]
+
+
 async def test_sender_approved_long_ago_is_not_rescanned() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(hours=1))
     await run(store, mail)

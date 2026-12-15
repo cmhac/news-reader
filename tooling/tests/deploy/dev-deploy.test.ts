@@ -31,10 +31,10 @@ describe('deploy-dev command', () => {
     const a = io();
     changesCommand(['--before', 'abc', '--after', 'def'], diff.ctx, { ...a.io, outputFile });
     expect(readFileSync(outputFile, 'utf8')).toBe(
-      'migrations=true\nrender=false\nseed=false\nauth=false\n',
+      'migrations=true\nrender=false\nseed=false\nauth=false\nfunctions=false\n',
     );
     changesCommand(['--force'], diff.ctx, a.io);
-    expect(a.out[0]).toBe('migrations=true\nrender=true\nseed=true\nauth=true\n');
+    expect(a.out[0]).toBe('migrations=true\nrender=true\nseed=true\nauth=true\nfunctions=true\n');
     changesCommand(['--before', '0000', '--after', 'def'], diff.ctx, a.io);
     expect(a.out[1]).toContain('auth=true');
     changesCommand([], diff.ctx, a.io);
@@ -52,6 +52,7 @@ describe('deploy-dev command', () => {
     expect(await main(['render'], ctx, a.io)).toBe(1);
     expect(await main(['seed'], fakeCtx({}).ctx, a.io)).toBe(1);
     expect(await main(['auth'], fakeCtx({}).ctx, a.io)).toBe(1);
+    expect(await main(['functions'], fakeCtx({}).ctx, a.io)).toBe(1);
     expect(await main(['changes', '--force'], ctx, a.io)).toBe(0);
     await expect(main(['migrate', '--target', 'prod'], ctx, a.io)).rejects.toThrow(
       /only deploys dev/,

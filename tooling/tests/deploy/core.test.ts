@@ -83,6 +83,7 @@ describe('change set', () => {
       render: false,
       seed: false,
       auth: false,
+      functions: false,
     });
     expect(
       changeSet([
@@ -95,13 +96,19 @@ describe('change set', () => {
       render: true,
       seed: true,
       auth: true,
+      functions: false,
     });
     expect(changeSet(['README.md'])).toEqual({
       migrations: false,
       render: false,
       seed: false,
       auth: false,
+      functions: false,
     });
+    // Spec 089: a function or the package it bundles (not its tests) redeploys the functions.
+    expect(changeSet(['supabase/functions/gmail-approval/index.ts']).functions).toBe(true);
+    expect(changeSet(['packages/gmail-edge/src/token.ts']).functions).toBe(true);
+    expect(changeSet(['packages/gmail-edge/tests/token.test.ts']).functions).toBe(false);
   });
   it('forces everything for a manual start', () => {
     const all = changeSet([], true);

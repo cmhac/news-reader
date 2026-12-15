@@ -24,6 +24,14 @@ export function Privacy() {
             up at once. It uses Google’s short-lived permission for this, which stays on your device
             and is never saved; the rest of your last 30 days is checked in the background.
           </p>
+          <p>
+            When you approve a sender, the app on your device fetches that sender’s newsletters from
+            the last 30 days straight away. For this, our server asks Google for a fresh read-only
+            permission that lasts about an hour and hands it to your device, which keeps it in
+            memory only. The server also checks the size of the newsletters’ web pictures, so your
+            device never contacts the senders’ picture servers during the fetch. If you undo the
+            approval, what was fetched is deleted.
+          </p>
         </section>
         <section className="nr-policy__section">
           <h2>What we store</h2>

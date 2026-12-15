@@ -71,7 +71,7 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 ## Dev deploy automation (spec 017)
 
-Merging to `main` brings the dev environment in line with the repository, by itself. The "Deploy dev" workflow runs four automations, each only when its own files changed (a manual start runs all four):
+Merging to `main` brings the dev environment in line with the repository, by itself. The "Deploy dev" workflow runs five automations, each only when its own files changed (a manual start runs all five):
 
 | Automation | Runs when this changes | What it does | Secrets it needs |
 | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ Merging to `main` brings the dev environment in line with the repository, by its
 | Render | `render.yaml` | Render's own Auto Sync deploys the blueprint. The workflow reports what it did and which variables are still unset. | `RENDER_API_KEY` |
 | Source seed | `services/source-admin/seed/**` | Adds and updates sources and their Bluesky accounts after migrations. Never deletes. | `SUPABASE_ACCESS_TOKEN_DEV` |
 | Auth settings | `supabase/config.jsonc` | Sends only the keys under `remotes.dev.auth` to the dev project's auth settings. | `SUPABASE_ACCESS_TOKEN_DEV`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
+| Edge Functions (spec 089) | `supabase/functions/**`, `packages/gmail-edge/src/**` | Sets the functions' `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` secrets through the Management API, then `supabase functions deploy gmail-approval --use-api` (no Docker). Runs after migrations. | `SUPABASE_ACCESS_TOKEN_DEV`, `GOOGLE_OAUTH_CLIENT_ID_DEV`, `GOOGLE_OAUTH_CLIENT_SECRET_DEV` |
 
 A missing secret fails the run and names it. Each run ends with a summary per automation in the run's Summary tab.
 
@@ -86,7 +87,7 @@ One-time setup:
 
 1. **GitHub Actions secrets** (repository Settings, Secrets and variables, Actions, "New repository secret"): the four names above (`SUPABASE_DB_PASSWORD_DEV` is only a fallback if token-only database access does not work). `SUPABASE_ACCESS_TOKEN_DEV` is a personal access token from Supabase, Account, Access Tokens. The two Google values are the client ID and secret of the OAuth client from the spec 015 runbook.
 
-   The dev token must be scoped to the dev project only (Supabase, Account, Access Tokens), with at least: Database (Read and write: the migration step creates a short-lived CLI login role, then drops it; GitHub runners have no IPv6, so it connects through the IPv4 session pooler, whose host is in `tooling/src/deploy/targets.ts`), Project Settings (Read), Migrations (Read and write), API Keys and API key secrets (Read: the seed sync fetches the service key at run time) and Auth Config (Read and write). With `SUPABASE_DB_PASSWORD_DEV` set, migrations use that password through the pooler instead of the login role. SSL enforcement and Token access are on for news-reader-dev (Dec 9, 2026); they are not needed by the login-role path but do no harm. Through the Management API: `PUT /v1/projects/{ref}/ssl-enforcement` with `{"requestedConfig":{"database":true}}`, then `PUT /v1/projects/{ref}/jit-access` with `{"state":"enabled"}`.
+   The dev token must be scoped to the dev project only (Supabase, Account, Access Tokens), with at least: Database (Read and write: the migration step creates a short-lived CLI login role, then drops it; GitHub runners have no IPv6, so it connects through the IPv4 session pooler, whose host is in `tooling/src/deploy/targets.ts`), Project Settings (Read), Migrations (Read and write), API Keys and API key secrets (Read: the seed sync fetches the service key at run time), Auth Config (Read and write) and, since spec 089, Edge Functions and Edge Functions secrets (Read and write: the functions step sets secrets and deploys). With `SUPABASE_DB_PASSWORD_DEV` set, migrations use that password through the pooler instead of the login role. SSL enforcement and Token access are on for news-reader-dev (Dec 9, 2026); they are not needed by the login-role path but do no harm. Through the Management API: `PUT /v1/projects/{ref}/ssl-enforcement` with `{"requestedConfig":{"database":true}}`, then `PUT /v1/projects/{ref}/jit-access` with `{"state":"enabled"}`.
 2. **Render blueprint link** (once, in the Render dashboard, by you; agents do not create it): New, Blueprint, pick `cmhac/news-reader`, branch `main`, path `render.yaml`, **Auto Sync on**. Approve the first sync. Secrets marked `sync: false` are entered by hand on each service.
 3. **Check it works**: Actions, Deploy dev, Run workflow. Expect migrations applied (or up to date), the seed imported, auth settings applied and a Render report. Run it again: every automation should say "up to date" (the auth run re-sends the Google secret, which Supabase never returns).
 4. **Optional**: add the check "Migration preview" to the `main` ruleset's required checks, so a pull request whose migrations would not apply cannot merge. It always starts and skips itself when no migration changed or when the pull request comes from a fork.
@@ -126,7 +127,8 @@ Prod is not created until phase 4. When it is, in this order:
 1. Create the Supabase prod project (Pro plan, in its own organization), then set `SUPABASE_PROJECT_REF_PROD` and `SUPABASE_DB_PASSWORD_PROD` as GitHub Actions secrets.
 2. Create the Render prod environment from `render.yaml`, enter the group values, and put each worker's deploy hook URL, one per line, in `RENDER_DEPLOY_HOOKS_PROD`.
 3. Create the Vercel project `news-reader-prod` with Root Directory `apps/client` and **no Git connection** (see `deploy/vercel-prod.project.json` for why), then set `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID_PROD`.
-4. Push a `v*` tag. Every prod step that has its secrets runs, in order: prod migrations, Render deploy hooks, prod web. Steps without secrets skip with a notice. The release refuses to start migrating unless the dev deploy passed for the tagged commit.
+4. Set the prod Edge Function secrets once by hand (Supabase dashboard, Edge Functions, Secrets): `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` of the prod Google client (spec 089). The release deploys `gmail-approval` after prod migrations, and the prod token needs the Edge Functions permissions above.
+5. Push a `v*` tag. Every prod step that has its secrets runs, in order: prod migrations and Edge Functions, Render deploy hooks, prod web. Steps without secrets skip with a notice. The release refuses to start migrating unless the dev deploy passed for the tagged commit.
 
 Until every prod secret exists, pushing a `v*` tag changes nothing and the run stays green.
 

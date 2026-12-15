@@ -420,6 +420,19 @@ describe('useSenders', () => {
       expect(signals[1]?.reason).toBe('rejected');
     });
 
+    it('fetches the same way when a rejected sender is approved again', async () => {
+      const fetchOnApprove = vi.fn(async () => result({ stored: 1 }));
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-rejected-1'));
+      await waitFor(() => expect(r.current.message?.text).toMatch(/: 1 newsletter added\.$/));
+      expect(fetchOnApprove).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'demo-rejected-1' }),
+        expect.any(AbortSignal),
+        expect.any(Function),
+      );
+    });
+
     it('forgets a fetch that threw', async () => {
       const fetchOnApprove = vi.fn(async () => Promise.reject(new Error('x')));
       const { result: r } = setup(api({ fetchOnApprove }));

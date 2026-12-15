@@ -1,11 +1,13 @@
-export type Automation = 'migrations' | 'render' | 'seed' | 'auth';
-export const AUTOMATIONS: Automation[] = ['migrations', 'render', 'seed', 'auth'];
+export type Automation = 'migrations' | 'render' | 'seed' | 'auth' | 'functions';
+export const AUTOMATIONS: Automation[] = ['migrations', 'render', 'seed', 'auth', 'functions'];
 
 const MATCH: Record<Automation, (file: string) => boolean> = {
   migrations: (f) => f.startsWith('supabase/migrations/'),
   render: (f) => f === 'render.yaml',
   seed: (f) => f.startsWith('services/source-admin/seed/'),
   auth: (f) => f === 'supabase/config.jsonc',
+  // Spec 089: the Edge Functions and the package they bundle.
+  functions: (f) => f.startsWith('supabase/functions/') || f.startsWith('packages/gmail-edge/src/'),
 };
 
 /** Which automations a push's changed files call for. `force` (a manual start) calls for all. */

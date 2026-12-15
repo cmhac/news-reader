@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { auth } from './auth.js';
 import { AUTOMATIONS, changeSet, filesBetween } from './changes.js';
+import { functions } from './functions.js';
 import { migrate } from './migrate.js';
 import { preview } from './preview.js';
 import { report, skipRender, validate } from './render.js';
@@ -82,9 +83,11 @@ export async function run(args: string[], ctx: Ctx, io: Io): Promise<number> {
       return finish(await seed(ctx, t), ctx, io);
     case 'auth':
       return finish(await auth(ctx, t), ctx, io);
+    case 'functions':
+      return finish(await functions(ctx, t), ctx, io);
     default:
       throw new Error(
-        'deploy-dev needs one of: changes, migrate, preview, render-validate, render, seed, auth',
+        'deploy-dev needs one of: changes, migrate, preview, render-validate, render, seed, auth, functions',
       );
   }
 }
