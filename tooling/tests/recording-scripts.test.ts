@@ -95,6 +95,8 @@ describe('recording scripts (spec 024)', () => {
     // Spec 088: the one-source feed's back button returns to where the source was opened.
     expect(routes).toContain('/sources?demo=reader&rec=back-to-sources');
     expect(routes).toContain('/sources/discover?demo=discover&rec=back-to-discover');
+    // Spec 089: the quick fetch after Approve, and Undo stopping it.
+    expect(routes).toContain('/sources/senders?rec=fetch-on-approve');
     // Spec 062: a new reader's setup, with the sample first pass.
     expect(routes).toContain('/setup?demo=onboarding&rec=new-reader');
     // Spec 078: the admin section.

@@ -55,6 +55,12 @@ begin
   if sender.status <> 'approved' then
     raise exception 'sender-not-approved' using errcode = '22023';
   end if;
+  -- FR-010a: only while the reader's Gmail is connected.
+  if not exists (
+    select 1 from public.gmail_accounts a where a.owner_id = uid and a.needs_reconnect_since is null
+  ) then
+    raise exception 'gmail-not-connected' using errcode = '22023';
+  end if;
   return sender;
 end;
 $$;

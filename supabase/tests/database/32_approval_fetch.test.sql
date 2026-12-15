@@ -1,5 +1,5 @@
 begin;
-select plan(50);
+select plan(52);
 -- Spec 089: the reader's app stores a newly approved sender's mail through these functions.
 delete from public.items;
 delete from auth.users;
@@ -132,6 +132,18 @@ set local role authenticated;
 select throws_ok($$select public.store_approval_letter(current_setting('test.old')::uuid, '18c0ffee09', 'x', null, now(), 'letters@n.test', '<p></p>', 1)$$,
   '22023', 'fetch-not-running', 'a fetch older than 10 minutes cannot store');
 select lives_ok($$select public.finish_approval_fetch(current_setting('test.old')::uuid, 'stopped', 0, 'time')$$, 'but can still be finished');
+
+-- a Gmail connection that needs reconnecting stops writes (FR-010a)
+select set_config('test.recon', public.start_approval_fetch('89000000-0000-4000-8000-0000000000c1')::text, true);
+reset role;
+update public.gmail_accounts set needs_reconnect_since = now() where owner_id = '00000000-0000-4000-8000-0000000089a1';
+set local role authenticated;
+select throws_ok($$select public.store_approval_letter(current_setting('test.recon')::uuid, '18c0ffee12', 'x', null, now(), 'letters@n.test', '<p></p>', 1)$$,
+  '22023', 'gmail-not-connected', 'a reader who must reconnect Gmail cannot store');
+reset role;
+update public.gmail_accounts set needs_reconnect_since = null where owner_id = '00000000-0000-4000-8000-0000000089a1';
+set local role authenticated;
+select lives_ok($$select public.finish_approval_fetch(current_setting('test.recon')::uuid, 'failed', 0, 'error')$$, 'that fetch can still be finished');
 
 -- disconnecting Gmail and signing out end a running fetch (the database refuses its writes)
 select set_config('test.disc', public.start_approval_fetch('89000000-0000-4000-8000-0000000000c1')::text, true);

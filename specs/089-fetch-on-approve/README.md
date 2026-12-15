@@ -18,7 +18,7 @@ It sits on top of the Gmail newsletter import ([016](../016-gmail-newsletter-ing
 
 ## Status
 
-Draft, waiting for approval
+Built Dec 15 2026; in review in a pull request (Chris merges). After the merge, the dev checks in the quickstart time a real approval.
 
 ## Links
 

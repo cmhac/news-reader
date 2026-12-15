@@ -1,5 +1,5 @@
 {
-  "hash": "42c7dc5812c252650b867a34b71bd7d2a51943f958b31b3e7564d82c2dfc1868",
+  "hash": "e5cd9f8da2e53b98ed021bac0e16852bf430f07b644f3e492fb6ba206e6d60c1",
   "commit": "cd6b6cb24c501fd8ab007f6d65df132ff635ec6a",
   "modes": [
     "light",
@@ -12,6 +12,7 @@
     "Setup's review step (StepReview) uses the same hook and notice bar; its text change is the same string and was not screenshotted separately (onboarding.spec.ts passes in all modes).",
     "Snug: no errors. Warnings on /sources/senders (sidebar gap, icon overlap in the search field, panel gap) exist on main and are unchanged by this branch, which changes no CSS or markup there.",
     "Playwright: new tests/ui/approval-fetch.spec.ts drives the real fetch path against stubbed Gmail, server and database (notice texts, Undo, axe, no sideways scroll, call order; Undo while fetching stores nothing). senders, onboarding and public-pages suites pass (125 passed).",
-    "Could not verify locally: a real Google token and Gmail on dev (quickstart after merge), the Edge Function deployed (deploys on merge)."
+    "Could not verify locally: a real Google token and Gmail on dev (quickstart after merge), the Edge Function deployed (deploys on merge).",
+    "Sample app: the pretend fetch now takes 3 s (was 1.5 s) so the recording shows the fetching notice and an Undo during a fetch; no layout change."
   ]
 }

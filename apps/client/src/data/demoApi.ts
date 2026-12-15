@@ -323,4 +323,4 @@ export function demoNewsletterApi(
 }
 
 /** How long the sample app's pretend fetch takes. */
-export const DEMO_FETCH_MS = 1_500;
+export const DEMO_FETCH_MS = 3_000;

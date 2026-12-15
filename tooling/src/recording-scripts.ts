@@ -258,6 +258,16 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Approve PBS' },
     { wait: 1200 },
   ],
+  // Spec 089: approving fetches the sender's last 30 days at once: the fetching notice, then how
+  // many arrived; approving another and tapping Undo stops its fetch and keeps it waiting.
+  '/sources/senders?rec=fetch-on-approve': [
+    { wait: 800 },
+    { click: 'Approve PBS' },
+    { wait: 2600 },
+    { click: 'Approve Platformer Weekend' },
+    { click: 'Undo' },
+    { wait: 1000 },
+  ],
   // Spec 054: on a computer each recent email has "Open in Gmail" on its first-line row.
   '/sources/senders?rec=preview-links': [
     { wait: 800 },
