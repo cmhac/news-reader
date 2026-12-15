@@ -18,7 +18,7 @@ It changes the Approved tab of the newsletter senders page under Sources, built 
 
 ## Status
 
-Implemented Dec 12, 2026 (on top of the Gmail links change, 054); waiting for review and merge.
+Implemented Dec 12, 2026 (on top of the Gmail links change, 054); merged (PR 103). Superseded by spec 081 (Dec 15, 2026): the "Always load images" switch and its caret were removed.
 
 ## Links
 

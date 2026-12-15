@@ -10,7 +10,7 @@
 **Alternatives**: A one-off backfill: not needed.
 
 ## R3: The shared public link
-**Decision**: `SharedLetter.tsx` is unchanged. It uses `ImagesBanner` from `@news-reader/ui` for the visitor; that component stays. Only the reader's own letter view stops using the banner and `ImagesButton`.
+**Decision**: `SharedLetter.tsx` is unchanged. It has its own banner markup styled by the `.nr-images-banner` classes in `packages/ui`, so only the component `ImagesBanner` and `ImagesButton` were deleted and the CSS stays for the visitor.
 **Rationale**: Spec 057 and FR-009: a visitor approved nothing. `ImagesButton` has no other user and is deleted.
 
 ## R4: Which senders the worker measures

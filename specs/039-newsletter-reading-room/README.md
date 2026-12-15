@@ -18,7 +18,7 @@ This builds on the newsletter frame from 033, the newsletter screens from 025 an
 
 ## Status
 
-In progress (Dec 11, 2026).
+Shipped Dec 11, 2026. Superseded in part by spec 081 (Dec 15, 2026): approved senders' images load by default, so the images button and menu in the letter bar is gone.
 
 ## Links
 
