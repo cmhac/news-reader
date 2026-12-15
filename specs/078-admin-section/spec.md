@@ -16,6 +16,7 @@
 
 - Q: What should admins see about each user on Admin › Users? → A: Account facts only: email, joined, last sign-in, outlets followed, Gmail connected yes or no, and the administrator mark. Never newsletters, senders, reading history, Gmail contents or tokens (Chris).
 - Q: Who can make someone an admin or take the role away? → A: Only the owner, the first administrator (Chris's account). In the app only the owner sees Make admin and Remove admin; other administrators see who is an admin but cannot change roles, and nobody can remove the owner's role (Chris).
+- Q: Should admins be able to delete or suspend a user's account? → A: Yes, any administrator can suspend or delete accounts that are not administrators; nobody can suspend or delete another administrator or the owner, and nobody, the owner included, can change the owner's account or role (Chris, in his own words).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,7 +71,10 @@ Chris opens Admin › Users and sees everyone who has an account: their email, w
 2. **Given** a user who is not an administrator, **When** the owner grants the role and confirms, **Then** that user sees Admin the next time the app checks (at most on their next app start).
 3. **Given** another administrator, **When** the owner revokes the role and confirms, **Then** that user loses access to every admin screen and admin action straight away, even if their app still shows the section until it next checks.
 4. **Given** an administrator who is not the owner, **When** they open Users, **Then** they see who is an administrator but no Make admin or Remove admin controls, and the server refuses a role change from them.
-5. **Given** the owner, **When** they look at their own row, **Then** it is marked Owner and has no Remove admin control; the owner's role cannot be removed in the app.
+5. **Given** the owner, **When** anyone, the owner included, looks at the owner's row, **Then** it is marked Owner and has no controls; nobody can change the owner's role or suspend or delete the owner's account.
+6. **Given** an account that is not an administrator, **When** any administrator suspends it and confirms, **Then** that user is signed out and cannot sign in or use the app, their data is kept, and the row shows Suspended with the date; **When** an administrator unsuspends it, **Then** the user can sign in again with everything as before.
+7. **Given** an account that is not an administrator, **When** any administrator deletes it after typing its email to confirm, **Then** the account and everything that belongs to it (stored newsletters, senders, previews, Gmail connection, followed outlets, reading state, shared links, outlet requests) are deleted for good.
+8. **Given** another administrator or the owner, **When** an administrator looks at their row, **Then** it has no Suspend or Delete controls, and the server refuses those actions on administrators whoever asks. To suspend or delete an administrator, the owner first removes their administrator role.
 
 ---
 
@@ -115,6 +119,9 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 - A pass with hundreds of account results, or an error with a very long stack trace: lists stay readable on a phone, long text wraps or scrolls inside its own panel, never the page sideways.
 - No runs in the last 7 days: the Runs page says nothing has run and when the last pass was, if ever.
 - A user who never signed in again after joining shows their join time as last sign-in.
+- Suspending a user who is reading right now: their next request is refused and the app takes them to the sign-in page with a message saying the account is suspended.
+- Deleting a user whose outlet request is waiting: the request goes with the account.
+- An administrator who needs to be suspended: the owner removes the role first; only then do Suspend and Delete appear.
 - The demo app (sample data, no account) shows the admin section with sample data, so it can be recorded and reviewed.
 
 ## Requirements *(mandatory)*
@@ -154,6 +161,9 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 - **FR-030**: Administrators MUST see every account with email, joined date, last sign-in, number of outlets followed, whether Gmail is connected, and whether the user is an administrator.
 - **FR-031**: The users view MUST NOT show any user's newsletters, senders, reading history, Gmail contents or tokens.
 - **FR-032**: Only the owner MUST be able to grant and revoke the administrator role, each after a confirmation; the server MUST refuse role changes from anyone else, including other administrators.
+- **FR-033**: Any administrator MUST be able to suspend and unsuspend an account that is not an administrator, each after a confirmation. A suspended user MUST lose access straight away (signed out, sign-in and every request refused with a plain message) while all their data is kept.
+- **FR-034**: Any administrator MUST be able to delete an account that is not an administrator after typing its email to confirm; deleting removes the account and all of its data, as constitution VIII requires when a reader is deleted.
+- **FR-035**: The server MUST refuse to suspend or delete an administrator or the owner, and MUST refuse any change to the owner's account or role from anyone, the owner included.
 
 **Requests**
 
@@ -173,7 +183,8 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 - **Ingest pass (worker run)**: one run of a worker: service, start and finish, status, counts, error summary.
 - **Account result (account run)**: one account's outcome in one pass.
 - **Pipeline error**: a worker error grouped by fingerprint, with occurrences, first and last seen, triage state and stack trace.
-- **User**: an account in the app; the admin view shows only email, joined, last sign-in, outlets followed, Gmail connected, administrator.
+- **User**: an account in the app; the admin view shows only email, joined, last sign-in, outlets followed, Gmail connected, administrator or owner, and suspended since.
+- **Suspension**: a non-administrator account an administrator has blocked from signing in, with when and by whom; removed when unsuspended.
 - **Outlet request**: a reader's request for an outlet, answered by an administrator.
 
 ## Success Criteria *(mandatory)*
@@ -189,7 +200,7 @@ Someone who is not an administrator uses the app exactly as before. There is no 
 ## Assumptions
 
 - **Placement**: an Admin entry in the app's existing navigation (sidebar on computers, the same menu on phones) with four tabs: Outlets, Runs, Users, Requests. It follows Chris's Notion comment of Dec 14 (a section in the regular app, not a separate web app).
-- **Users data**: only the fields in FR-030 are shown; nothing a user reads or receives (Chris, clarify). Deleting or suspending users is out of scope (assumed; to be confirmed in clarify because it touches privacy and roles).
+- **Users data**: only the fields in FR-030 are shown; nothing a user reads or receives (Chris, clarify). Suspending and deleting non-administrator accounts is in scope (Chris, clarify).
 - **Owner**: the owner is set once, when this feature ships, to the existing first administrator; changing the owner is out of scope and done by hand if ever needed.
 - **Runs window**: the last 7 days are shown first, with older passes on request; the data is kept indefinitely (constitution VIII).
 - **Seeding outlets**: Chris decided on Dec 14 (relayed by the coordinator) not to have agents seed more outlets; he will add them himself through this admin section. Adding an outlet is therefore a primary task, not an occasional one.

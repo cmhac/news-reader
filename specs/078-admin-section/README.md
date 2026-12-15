@@ -10,7 +10,7 @@ The news feed is built from outlets' Bluesky accounts. Until now the only way to
 
 ## What changes
 
-Administrators get an Admin entry in the app's navigation with four tabs. Outlets lists every outlet with its accounts and their health, and lets them add, edit, pause, resume and remove outlets and accounts and fix handles that moved. Runs shows recent ingest passes, each account's result and the errors the workers recorded. Users lists who has an account and lets administrators give or take away the admin role. Requests holds readers' outlet requests, which leave the Sources page. Readers see no change apart from that, and the server refuses every admin action from anyone who is not an administrator.
+Administrators get an Admin entry in the app's navigation with four tabs. Outlets lists every outlet with its accounts and their health, and lets them add, edit, pause, resume and remove outlets and accounts and fix handles that moved. Runs shows recent ingest passes, each account's result and the errors the workers recorded. Users lists who has an account (only basic account facts, never what anyone reads), lets the owner give or take away the admin role, and lets any administrator suspend or delete a reader's account. Requests holds readers' outlet requests, which leave the Sources page. Readers see no change apart from that, and the server refuses every admin action from anyone who is not an administrator.
 
 ## Where it fits
 
