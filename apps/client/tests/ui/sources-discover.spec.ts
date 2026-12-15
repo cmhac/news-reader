@@ -91,8 +91,14 @@ test('cards sit in two columns on a wide screen and one at 320 px', async ({ pag
   const [a, b] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
   await page.setViewportSize({ width: 320, height: 800 });
-  const [c, d] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
-  expect(d.y).toBeGreaterThan(c.y + c.height - 1);
+  // The resize relays the page out over a few frames: measure both cards together until the
+  // second sits below the first (a single read can catch them mid-layout).
+  await expect
+    .poll(async () => {
+      const [c, d] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
+      return d.y - (c.y + c.height);
+    })
+    .toBeGreaterThan(-1);
   await noOverflow(page);
 });
 
