@@ -28,6 +28,8 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   const [outlets, setOutlets] = useState<Outlet[] | null | 'error'>(null);
   const [counts, setCounts] = useState<SourceCount[]>([]);
   const [hiding, setHiding] = useState<Set<string>>(new Set());
+  // Was-off flag of an outlet being saved: it stays in its old group until the save ends (spec 079).
+  const [staying, setStaying] = useState<Map<string, boolean>>(new Map());
   const [status, setStatus] = useState<string | null>(null);
   const { count: waiting } = useWaiting();
   // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
@@ -73,6 +75,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     setProblem((error as Error).message || 'The change was not saved. Try again.');
   };
   const setChosen = async (outlet: Outlet, chosen: boolean) => {
+    setStaying((m) => new Map(m).set(outlet.id, chosen));
     setHiding((s) => new Set(s).add(outlet.id));
     try {
       await catalogue.setChosen(outlet.id, chosen);
@@ -81,6 +84,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       fail(error);
     } finally {
       await loadCounts();
+      setStaying((m) => {
+        const next = new Map(m);
+        next.delete(outlet.id);
+        return next;
+      });
       setHiding((s) => {
         const next = new Set(s);
         next.delete(outlet.id);
@@ -113,6 +121,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   else {
     const byKey = new Map(counts.map((c) => [c.key, c]));
     const letters = counts.filter((c) => c.kind === 'newsletter');
+    // Outlets in the reader's feed first, then the ones turned off; the catalogue order is kept
+    // inside each group (spec 079).
+    const isOff = (outlet: Outlet) =>
+      staying.get(outlet.id) ?? byKey.get(`source:${outlet.id}`)?.hidden ?? false;
+    const ordered = [...outlets.filter((o) => !isOff(o)), ...outlets.filter(isOff)];
     body = (
       <>
         {admin ? (
@@ -155,7 +168,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
             {outlets.filter((o) => !byKey.get(`source:${o.id}`)?.hidden).length} of {outlets.length}{' '}
             in your feed
           </p>
-          {outlets.map((outlet) => {
+          {ordered.map((outlet) => {
             const count = byKey.get(`source:${outlet.id}`);
             return (
               <OutletRow
