@@ -227,60 +227,19 @@ describe('Requesting an outlet', () => {
   });
 });
 
-describe('Answering requests (administrator)', () => {
-  it('lists waiting requests by website with who asked, above the outlets', async () => {
-    setup();
-    const section = await screen.findByRole('region', { name: 'Requests · 2 waiting' });
-    const houston = within(section).getByRole('group', { name: 'Request: Houston Chronicle' });
-    expect(houston).toHaveTextContent('houstonchronicle.com');
-    expect(houston).toHaveTextContent('“For Texas politics”');
-    expect(houston).toHaveTextContent(/^.*sam@example\.com, Dec 9, /);
-    expect(section).toHaveTextContent(
-      'Add the outlet with the command-line tool, then mark it Added.',
-    );
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings.indexOf('Requests · 2 waiting')).toBeLessThan(headings.indexOf('Outlets'));
-  });
-
-  it('marks a website Added or Not added for everyone who asked', async () => {
-    setup();
-    const section = await screen.findByRole('region', { name: 'Requests · 2 waiting' });
-    fireEvent.click(
-      within(within(section).getByRole('group', { name: 'Request: Axios Local' })).getByRole(
-        'button',
-        { name: 'Added' },
-      ),
-    );
-    expect(await screen.findByText('axios.com: the request is marked Added.')).toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: 'Requests · 1 waiting' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Not added' }));
-    expect(
-      await screen.findByText('houstonchronicle.com: the request is marked Not added.'),
-    ).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull());
-  });
-
-  it('says how many requests one answer covered, and reports a refusal', async () => {
-    let fail = false;
+describe('Requests moved to the admin section (spec 078)', () => {
+  it('shows no waiting requests on Sources, even to an administrator', async () => {
+    let asked = false;
     setup({
       catalogue: {
-        answerRequests: async () => {
-          if (fail) throw new CatalogueError('Only an administrator can change sources.');
-          return 3;
+        adminRequests: () => {
+          asked = true;
+          return Promise.resolve([]);
         },
       },
     });
-    const section = await screen.findByRole('region', { name: 'Requests · 2 waiting' });
-    fireEvent.click(within(section).getAllByRole('button', { name: 'Added' })[0]!);
-    expect(await screen.findByText('axios.com: 3 requests are marked Added.')).toBeInTheDocument();
-    fail = true;
-    fireEvent.click(within(section).getAllByRole('button', { name: 'Not added' })[0]!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Only an administrator');
-  });
-
-  it('shows the outlets when the request list does not load', async () => {
-    setup({ catalogue: { adminRequests: () => Promise.reject(new Error('x')) } });
     expect(await screen.findByRole('heading', { name: 'Outlets' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /waiting/ })).toBeNull();
+    expect(asked).toBe(false);
   });
 });

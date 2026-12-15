@@ -150,6 +150,14 @@ describe('sign-in page', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it('says the account is suspended after the server refused it (spec 078)', async () => {
+    start('/sign-in?suspended=1');
+    await signal('INITIAL_SESSION', null);
+    expect(
+      screen.getByText(/This account is suspended\. Nothing in it was deleted\./),
+    ).toBeInTheDocument();
+  });
+
   it('shows declined consent', async () => {
     start('/sign-in?error=access_denied');
     await signal('INITIAL_SESSION', null);

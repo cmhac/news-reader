@@ -36,20 +36,6 @@ for (const mode of ['light', 'dark', 'eink']) {
     await axe(page);
   });
 
-  test(`administrator requests section (${mode})`, async ({ page }) => {
-    await stubSupabase(page, { session: true, admin: true });
-    await page.goto(`/sources?mode=${mode}`);
-    const section = page.getByRole('region', { name: 'Requests · 2 waiting' });
-    await expect(section.getByRole('group', { name: 'Request: Houston Chronicle' })).toBeVisible();
-    await axe(page);
-    await section
-      .getByRole('group', { name: 'Request: Axios Local' })
-      .getByRole('button', { name: 'Not added' })
-      .click();
-    await expect(page.getByText('axios.com: the request is marked Not added.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Requests · 1 waiting' })).toBeVisible();
-  });
-
   test(`settings with display modes (${mode})`, async ({ page }) => {
     await stubSupabase(page, { session: true });
     await page.goto(`/settings?mode=${mode}`);

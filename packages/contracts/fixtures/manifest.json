@@ -50,6 +50,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/admin--owner-not-boolean.json",
+    "schema": "admin",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/bluesky-account--bad-did.json",
     "schema": "bluesky-account",
     "expect": "invalid"
@@ -730,6 +735,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/suspension--bad-by.json",
+    "schema": "suspension",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/suspension--missing-user.json",
+    "schema": "suspension",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/theme--not-a-string.json",
     "schema": "theme",
     "expect": "invalid"
@@ -786,6 +801,11 @@
   },
   {
     "file": "valid/admin--full.json",
+    "schema": "admin",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/admin--owner.json",
     "schema": "admin",
     "expect": "valid"
   },
@@ -1182,6 +1202,16 @@
   {
     "file": "valid/storage-cleanup-entry--minimal.json",
     "schema": "storage-cleanup-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/suspension--full.json",
+    "schema": "suspension",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/suspension.json",
+    "schema": "suspension",
     "expect": "valid"
   },
   {

@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { chooseBackend, type Backend } from './data/backend';
 import { FeedScreen } from './pages/Feed';
+import { Admin } from './pages/Admin';
 import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
 import { SharedLetter } from './pages/SharedLetter';
@@ -14,6 +15,7 @@ import { Sources } from './pages/Sources';
 import { AppProvider } from './shell/AppContext';
 import { AppShell } from './shell/AppShell';
 import { OnboardingGate } from './shell/OnboardingGate';
+import { RequireAdmin } from './shell/RequireAdmin';
 import { RequireReader } from './shell/RequireReader';
 
 setupIonicReact();
@@ -52,6 +54,14 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
             <Route path="/sources/*" element={reader(<Sources />)} />
             <Route path="/settings" element={reader(<Settings />)} />
+            <Route
+              path="/admin/*"
+              element={reader(
+                <RequireAdmin>
+                  <Admin />
+                </RequireAdmin>,
+              )}
+            />
             <Route
               path="/setup"
               element={

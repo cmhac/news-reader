@@ -471,6 +471,11 @@ function catalogueRoute(
       );
   }
   if (path === '/rest/v1/rpc/is_admin') return (json) => json(200, state.admin ?? false);
+  // Spec 078: the app asks who the caller is; a stubbed administrator is also the owner.
+  if (path === '/rest/v1/rpc/admin_me') {
+    return (json) =>
+      json(200, [{ is_admin: state.admin ?? false, is_owner: state.admin ?? false }]);
+  }
   const requests = (state.requests ??= demoRequests(new Date()));
   if (path === '/rest/v1/rpc/request_outlet') {
     return (json) => {

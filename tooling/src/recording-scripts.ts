@@ -37,6 +37,19 @@ export interface ScriptPage {
 export const PAUSE_MS = 1400;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
+  // the account, its proof and recent link cards, and pre-fills the form.
+  '/admin/outlets/new?rec=add-outlet': [
+    { type: '@houstonchronicle.com', into: 'Bluesky handle' },
+    { click: 'Look up' },
+    { scroll: 500 },
+  ],
+  // Spec 078: suspending a reader asks first.
+  '/admin/users?rec=suspend': [
+    { click: 'Suspend', in: 'casey@example.com' },
+    { wait: 800 },
+    { key: 'Escape' },
+  ],
   // The administrator's outlets are plain rows with no account controls (spec 071): scroll
   // to them and turn one off and on.
   '/sources?rec=outlets': [

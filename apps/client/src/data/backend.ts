@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAuthClient } from '../auth/supabase';
+import { supabaseAdminApi, type AdminApi } from './adminApi';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
+import { demoAdminApi } from './demoAdmin';
 import { demoFeedApi, demoNewsletterApi } from './demoApi';
 import { demoCatalogueApi, demoSettingsApi } from './demoCatalogue';
 import { DEMO_OUTLETS } from './demoData';
@@ -20,6 +22,8 @@ export interface Services {
   senders: NewsletterApi;
   /** Public newsletter links (spec 057). */
   shares: ShareApi;
+  /** The admin section: outlets, runs, users (spec 078). The server checks the role. */
+  adminApi: AdminApi;
 }
 
 export type Backend =
@@ -50,6 +54,7 @@ export function demoServices(now: Date = new Date(), variant: DemoVariant = 'adm
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
+    adminApi: demoAdminApi(now, variant !== 'reader'),
     settings: demoSettingsApi(
       variant === 'unsaved',
       fresh ? { state: 'not_started', step: null } : undefined,
@@ -63,6 +68,7 @@ export function supabaseServices(client: SupabaseClient): Services {
     senders: supabaseNewsletterApi(client),
     shares: supabaseShareApi(client),
     catalogue: supabaseCatalogueApi(client),
+    adminApi: supabaseAdminApi(client),
     settings: supabaseSettingsApi(client),
   };
 }

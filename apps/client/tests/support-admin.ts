@@ -1,0 +1,236 @@
+import type { Page, Route } from '@playwright/test';
+import type { AdminApi } from '../src/data/adminApi';
+import { DEMO_HANDLES, demoAdminApi } from '../src/data/demoAdmin';
+import { SUPABASE } from './support-supabase';
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+};
+
+type Args = Record<string, unknown>;
+
+/** The admin section's server functions (spec 078), answered from the sample admin data in the
+ * shape the database returns. Register after stubSupabase; other paths fall through to it. */
+function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
+  const s = (k: string) => a[k] as string;
+  switch (fn) {
+    case 'admin_sources':
+      return api.outlets().then((list) =>
+        list.map((o) => ({
+          id: o.id,
+          slug: o.slug,
+          name: o.name,
+          homepage_url: o.homepage,
+          domain: o.domain,
+          paywalled: o.paywalled,
+          active: o.active,
+          created_at: o.createdAt,
+          item_count: o.itemCount,
+        })),
+      );
+    case 'admin_accounts':
+      return api.accounts().then((list) =>
+        list.map((x) => ({
+          id: x.id,
+          source_id: x.sourceId,
+          handle: x.handle,
+          did: x.did,
+          active: x.active,
+          evidence: x.evidence,
+          last_success_at: x.lastSuccessAt,
+          last_item_at: x.lastItemAt,
+          consecutive_failures: x.failures,
+          handle_mismatch_since: x.handleMovedSince,
+        })),
+      );
+    case 'admin_save_source':
+      return api.saveOutlet((a.p_id as string | null) ?? null, {
+        slug: s('p_slug'),
+        name: s('p_name'),
+        homepage: s('p_homepage_url'),
+        domain: s('p_domain'),
+        paywalled: a.p_paywalled === true,
+      });
+    case 'admin_set_source_active':
+      return api.setOutletActive(s('p_id'), a.p_active === true);
+    case 'admin_remove_source':
+      return api.removeOutlet(s('p_id'), s('p_confirm_name'));
+    case 'admin_add_account':
+      return api.addAccount(s('p_source_id'), s('p_did'), s('p_handle'), a.p_evidence as never);
+    case 'admin_set_account_active':
+      return api.setAccountActive(s('p_id'), a.p_active === true);
+    case 'admin_remove_account':
+      return api.removeAccount(s('p_id'));
+    case 'admin_update_account_handle':
+      return api.updateHandle(s('p_id'), s('p_handle'), a.p_evidence as never);
+    case 'admin_runs':
+      return api.runs((a.p_before as string | null) ?? undefined).then((list) =>
+        list.map((r) => ({
+          id: r.id,
+          service: r.service,
+          started_at: r.startedAt,
+          finished_at: r.finishedAt,
+          status: r.status,
+          items_seen: r.itemsSeen,
+          items_written: r.itemsWritten,
+          error_summary: r.errorSummary,
+          failing_accounts: r.failingAccounts,
+        })),
+      );
+    case 'admin_run_accounts':
+      return api.runAccounts(s('p_run')).then((list) =>
+        list.map((r) => ({
+          id: r.id,
+          handle: r.handle,
+          source_name: r.outlet,
+          status: r.status,
+          started_at: r.startedAt,
+          finished_at: r.finishedAt,
+          posts_seen: r.postsSeen,
+          items_created: r.created,
+          items_updated: r.updated,
+          posts_recorded: r.recorded,
+          skipped: r.skipped,
+          latency_ms: r.latencyMs,
+          error_message: r.error,
+        })),
+      );
+    case 'admin_pipeline_errors':
+    case 'admin_pipeline_error': {
+      const list =
+        fn === 'admin_pipeline_errors'
+          ? api.errors()
+          : api.error(s('p_id')).then((e) => (e ? [e] : []));
+      return list.then((errors) =>
+        errors.map((e) => ({
+          id: e.id,
+          service: e.service,
+          error_type: e.type,
+          top_frame: e.where,
+          message: e.message,
+          occurrences: e.occurrences,
+          first_seen_at: e.firstSeenAt,
+          last_seen_at: e.lastSeenAt,
+          triage_status: e.triage,
+          pr_url: e.fixUrl,
+          ...(e.traceback ? { traceback: e.traceback } : {}),
+        })),
+      );
+    }
+    case 'admin_users':
+      return api.users().then((list) =>
+        list.map((u) => ({
+          id: u.id,
+          email: u.email,
+          created_at: u.joinedAt,
+          last_sign_in_at: u.lastSignInAt,
+          outlets_followed: u.outletsFollowed,
+          gmail_connected: u.gmail,
+          is_admin: u.admin,
+          is_owner: u.owner,
+          suspended_at: u.suspendedAt,
+        })),
+      );
+    case 'admin_set_admin':
+      return api.setAdmin(s('p_user'), a.p_admin === true);
+    case 'admin_suspend_user':
+      return api.suspend(s('p_user'));
+    case 'admin_unsuspend_user':
+      return api.unsuspend(s('p_user'));
+    case 'admin_delete_user':
+      return api.deleteUser(s('p_user'), s('p_confirm_email'));
+    default:
+      return Promise.reject(new Error(`unstubbed ${fn}`));
+  }
+}
+
+/** Bluesky's public directory for the sample handles: resolve, profile and author feed. */
+async function bluesky(route: Route, api: AdminApi): Promise<void> {
+  const url = new URL(route.request().url());
+  const method = url.pathname.replace('/xrpc/', '');
+  const json = (status: number, body: unknown) =>
+    route.fulfill({
+      status,
+      headers: { ...CORS, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const known = Object.values(DEMO_HANDLES);
+  if (method === 'com.atproto.identity.resolveHandle') {
+    const found = DEMO_HANDLES[url.searchParams.get('handle') ?? ''];
+    return found ? json(200, { did: found.did }) : json(400, { error: 'InvalidRequest' });
+  }
+  if (method === 'app.bsky.actor.getProfile') {
+    const did = url.searchParams.get('actor');
+    const found = known.find((h) => h.did === did);
+    if (did === 'did:plc:acc-4') return json(200, { did, handle: 'tampabay.com' });
+    const handle = (await api.handleOf(did ?? '')) ?? found?.handle;
+    if (!handle) return json(400, { error: 'InvalidRequest' });
+    return json(200, { did, handle, displayName: found?.displayName });
+  }
+  if (method === 'app.bsky.feed.getAuthorFeed') {
+    const did = url.searchParams.get('actor') ?? '';
+    const found = known.find((h) => h.did === did);
+    const cards = found?.cards ?? 0;
+    const host = found && !found.handle.endsWith('.bsky.social') ? found.handle : 'example.com';
+    const now = Date.now();
+    const titles = ['City council approves flood plan', 'What the new toll lanes will cost you'];
+    return json(200, {
+      feed: Array.from({ length: 50 }, (_, i) => ({
+        post: {
+          record: { createdAt: new Date(now - (80 + i * 75) * 60_000).toISOString() },
+          embed:
+            i < cards
+              ? {
+                  $type: 'app.bsky.embed.external#view',
+                  external: { uri: `https://www.${host}/story-${i}`, title: titles[i % 2] },
+                }
+              : null,
+        },
+      })),
+    });
+  }
+  return json(400, { error: 'InvalidRequest' });
+}
+
+export async function stubAdmin(page: Page, { owner = true } = {}): Promise<AdminApi> {
+  const api = demoAdminApi(new Date(), true, owner);
+  await page.route(`${SUPABASE}/rest/v1/rpc/admin_*`, async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop()!;
+    if (
+      fn === 'admin_me' ||
+      fn.startsWith('admin_outlet_requests') ||
+      fn.startsWith('admin_answer')
+    ) {
+      if (fn === 'admin_me') {
+        return route.fulfill({
+          status: 200,
+          headers: { ...CORS, 'content-type': 'application/json' },
+          body: JSON.stringify([{ is_admin: true, is_owner: owner }]),
+        });
+      }
+      return route.fallback();
+    }
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    const args = (route.request().postDataJSON() ?? {}) as Args;
+    try {
+      const data = await answer(api, fn, args);
+      return route.fulfill({
+        status: 200,
+        headers: { ...CORS, 'content-type': 'application/json' },
+        body: JSON.stringify(data ?? null),
+      });
+    } catch (error) {
+      return route.fulfill({
+        status: 400,
+        headers: { ...CORS, 'content-type': 'application/json' },
+        body: JSON.stringify({ code: '22023', message: (error as Error).message, hint: null }),
+      });
+    }
+  });
+  await page.route('https://public.api.bsky.app/**', (route) => bluesky(route, api));
+  return api;
+}
