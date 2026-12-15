@@ -1,0 +1,16 @@
+{
+  "hash": "93be45a355261b099a38d6ec18d2ea48bb231b0ce27d3fbe902c449d9e23509d",
+  "commit": "a414b91b2a8ea3a7e867158b09f42aa950e9c218",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the open newsletter (demo-letter-1, images loaded) in light, dark and e-ink at 1280 and 390 px by screenshot: header, date, subject, picture and text unchanged from before; nothing clipped or overlapping.",
+    "pnpm gate snug: 0 errors; 418 warnings, the same count with and without this change (none on the newsletter screen). axe passes in the letter, a11y and pwa suites.",
+    "No visual change is intended. The fix mounts a new frame per content instead of reloading one, so history gains no step; letter-history.spec.ts fails without the fix (3 vs 4 steps) and passes with it.",
+    "Adjusted two old checks that assumed one long-lived frame (letter.spec.ts frame-request guard, Letter.test.tsx scroll test) with Chris's approval; all visible assertions kept.",
+    "Could not verify: a real Android phone back swipe; Chris checks after merge (quickstart step 3)."
+  ]
+}

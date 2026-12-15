@@ -123,7 +123,10 @@ test('Load images fetches only the pictures, never the tracker, then Always and 
   await expect(frame.getByText('Broken chart')).toBeVisible();
   await expect(frame.locator('img[alt="Broken chart"]')).toHaveCount(0);
   expect(requests.filter((u) => u.includes('track.example.test'))).toEqual([]);
-  expect(fromFrame.length).toBeGreaterThan(0);
+  // Spec 068: each content change makes a new frame, and the browser serves the picture the page
+  // already checked from its cache, so the frame may send no request of its own. The picture
+  // itself must still have been fetched, and only pictures may leave the frame.
+  expect(requests.filter((u) => u.includes('newsletter-hero.svg')).length).toBeGreaterThan(0);
   expect(fromFrame.filter((t) => t !== 'image')).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await chooseImages(page, 'Always for this sender');

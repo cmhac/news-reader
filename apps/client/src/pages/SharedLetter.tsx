@@ -135,7 +135,9 @@ export function SharedLetter() {
             </span>
           </div>
         ) : null}
+        {/* A new frame per content, so loading images adds no history step (spec 068). */}
         <iframe
+          key={prepared.html}
           title={`Newsletter: ${letter.subject}`}
           className="nr-shared__frame"
           sandbox={LETTER_SANDBOX}

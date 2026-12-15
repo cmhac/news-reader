@@ -354,6 +354,11 @@ describe('Letter images menu in the phone apps (spec 039)', () => {
   it('closes the menu when the letter scrolls', async () => {
     await show('demo-letter-1', { kind: 'phone' });
     await choose('Load images');
+    await loadWith('<p>Text</p>');
+    // Spec 068: a content change (the image check finishing) swaps in a new frame; use the current one.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     const frame = await loadWith('<p>Text</p>');
     await openImages();
     act(() => {
