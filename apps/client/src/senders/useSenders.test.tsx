@@ -250,22 +250,6 @@ describe('useSenders', () => {
     expect(result.current.message?.text).toBe('1 sender rejected');
   });
 
-  it('turns always-load on and off, and puts it back when saving fails', async () => {
-    const setAlwaysLoad = vi
-      .fn<NewsletterApi['setAlwaysLoad']>()
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(offline());
-    const { result } = setup(api({ setAlwaysLoad }));
-    await ready(result);
-    const platformer = () => result.current.groups.approved.find((s) => s.id === PLATFORMER);
-    act(() => result.current.setAlwaysLoad(PLATFORMER, true));
-    expect(platformer()?.always_load_remote_images).toBe(true);
-    await act(async () => result.current.setAlwaysLoad(PLATFORMER, false));
-    await waitFor(() => expect(result.current.message?.text).toBe(NOT_SAVED));
-    expect(platformer()?.always_load_remote_images).toBe(true);
-    expect(result.current.offline).toBe(true);
-  });
-
   it('clears a message after the undo time, but keeps errors', async () => {
     const { result } = setup(api(), { undoMs: 50 });
     await ready(result);

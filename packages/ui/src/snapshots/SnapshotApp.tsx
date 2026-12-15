@@ -85,16 +85,6 @@ const frame = (over: Partial<LetterFrameProps> & { children: ReactNode }): Lette
   ...over,
 });
 
-const images = (state: 'prompting' | 'loaded' | 'always' | 'hidden' | 'notice', open = false) => ({
-  state,
-  sender: 'Platformer',
-  open,
-  onOpenChange: noop,
-  onLoadImages: noop,
-  onAlwaysForSender: noop,
-  onStop: noop,
-});
-
 const pages: Record<string, { title: string; body: () => ReactNode }> = {
   'feed-item': {
     title: 'Feed item',
@@ -129,33 +119,13 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
     title: 'Newsletter frame',
     body: () => (
       <>
-        <Section label="Phone: images hidden, the banner under the bar (spec 047)">
-          <LetterFrame {...frame({ images: images('prompting'), children: <NewsletterPage /> })} />
-        </Section>
-        <Section label="Phone: images menu open, loaded for this newsletter">
-          <LetterFrame
-            {...frame({
-              images: images('loaded', true),
-              children: <NewsletterPage headline="What the transit map leaves out" />,
-            })}
-          />
-        </Section>
-        <Section label="Phone: images menu open, sender set to always">
-          <LetterFrame
-            {...frame({
-              images: images('always', true),
-              children: <NewsletterPage headline="What the transit map leaves out" />,
-            })}
-          />
-        </Section>
         <Section label="Phone: long sender name, a message under the bar">
           <LetterFrame
             {...frame({
               sender: 'The Very Long Name of a Weekly Regional Policy Newsletter',
-              images: images('loaded'),
               notices: (
                 <p role="status" className="nr-snap__notice">
-                  That setting was not saved. Try again; images load for this newsletter only.
+                  This link cannot be opened.
                 </p>
               ),
               children: <NewsletterPage />,
@@ -165,7 +135,6 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         <Section label="Phone: ⋯ menu open on a read newsletter (spec 057)">
           <LetterFrame
             {...frame({
-              images: images('loaded'),
               more: dots({ open: true }),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
@@ -185,17 +154,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
           <LetterFrame
             {...frame({
               layout: 'toolbar',
-              images: images('loaded'),
               more: dots({ open: true }),
-              children: <NewsletterPage headline="What the transit map leaves out" />,
-            })}
-          />
-        </Section>
-        <Section label="Desktop: one toolbar with the images menu open" wide>
-          <LetterFrame
-            {...frame({
-              layout: 'toolbar',
-              images: images('always', true),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
           />

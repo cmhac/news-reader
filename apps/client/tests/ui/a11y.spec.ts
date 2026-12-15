@@ -5,7 +5,7 @@ import { stubSupabase } from '../support-supabase';
 // Every client screen of spec 023 in the three modes: no axe violations, nothing wider than the screen.
 const screens: [string, boolean, string][] = [
   ['/feed', true, 'Sources ▾'],
-  ['/feed/letter/demo-letter-1', true, 'Load images'],
+  ['/feed/letter/demo-letter-1', true, 'More actions'],
   ['/sources', true, 'Outlets'],
   ['/settings', true, 'Sign out'],
   ['/setup', true, 'Get started'],
@@ -17,7 +17,11 @@ for (const [route, session, marker] of screens) {
     test(`axe: ${route} in ${mode}`, async ({ page }) => {
       await stubSupabase(page, { session });
       await page.goto(`${route}?mode=${mode}`);
-      await expect(page.getByText(marker).first()).toBeVisible();
+      // The letter's ⋯ button is a label, not text (spec 081: it is the one control in the bar).
+      const seen = route.includes('/letter/')
+        ? page.getByRole('button', { name: marker })
+        : page.getByText(marker).first();
+      await expect(seen).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );

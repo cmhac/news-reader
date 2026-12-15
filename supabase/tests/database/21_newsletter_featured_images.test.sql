@@ -1,18 +1,18 @@
 begin;
-select plan(24);
+select plan(23);
 -- Spec 044: featured pictures of newsletters. The worker (service role) records picture sizes and
--- each letter's choice; readers see their own choice in feed_items only while the sender always
--- loads images. The local seed holds fake rows; start empty.
+-- each letter's choice; readers see their own choice in feed_items for every approved sender
+-- (spec 081: there is no per-sender images setting). The local seed holds fake rows; start empty.
 delete from public.items;
 delete from auth.users;
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'one@example.test'),
   ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'two@example.test');
-insert into public.newsletter_senders (id, owner_id, address, display_name, detected_as, status, always_load_remote_images) values
-  ('50000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a1', 'always@l.test', 'Always', 'other', 'approved', true),
-  ('50000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000a1', 'never@l.test', 'Never', 'other', 'approved', false),
-  ('50000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-0000000000a2', 'other@l.test', 'Other', 'other', 'approved', true);
+insert into public.newsletter_senders (id, owner_id, address, display_name, detected_as, status) values
+  ('50000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a1', 'always@l.test', 'Always', 'other', 'approved'),
+  ('50000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000000a1', 'never@l.test', 'Never', 'other', 'approved'),
+  ('50000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-0000000000a2', 'other@l.test', 'Other', 'other', 'approved');
 insert into public.items (id, platform, external_id, url, title, owner_id, sender_id, published_at) values
   ('30000000-0000-4000-8000-000000000001', 'newsletter', 'm1', 'https://l.test/1', 'Always new', '00000000-0000-4000-8000-0000000000a1', '50000000-0000-4000-8000-000000000001', now() - interval '1 hour'),
   ('30000000-0000-4000-8000-000000000002', 'newsletter', 'm2', 'https://l.test/2', 'Never', '00000000-0000-4000-8000-0000000000a1', '50000000-0000-4000-8000-000000000002', now() - interval '2 hours'),
@@ -63,8 +63,8 @@ insert into public.newsletter_featured_images (item_id, owner_id, position, url,
 -- the worker's catch-up list
 update public.newsletter_bodies set featured_checked_at = now() where item_id = '30000000-0000-4000-8000-000000000001';
 select results_eq($$select item_id from public.featured_image_backlog('00000000-0000-4000-8000-0000000000a1', now() - interval '30 days', 10)$$,
-  $$values ('30000000-0000-4000-8000-000000000004'::uuid)$$,
-  'only unchecked letters from always-load senders within the window, newest first');
+  $$values ('30000000-0000-4000-8000-000000000002'::uuid), ('30000000-0000-4000-8000-000000000004'::uuid)$$,
+  'unchecked letters of every approved sender within the window, newest first');
 select is((select count(*) from public.featured_image_backlog('00000000-0000-4000-8000-0000000000a1', now() - interval '60 days', 1)),
   1::bigint, 'the limit holds');
 select is((select prosecdef from pg_proc where proname = 'featured_image_backlog'), true, 'featured_image_backlog is security definer');
@@ -82,18 +82,12 @@ select has_column('public', 'feed_items', 'featured_images', 'feed_items.feature
 select is((select featured_images from public.feed_items where id = '30000000-0000-4000-8000-000000000001'),
   '[{"url": "https://cdn.l.test/hero.jpg", "storage_path": null, "width": 1200, "height": 800},
     {"url": null, "storage_path": "a1/m1/1", "width": 1200, "height": 800}]'::jsonb,
-  'an always-load sender''s letter carries its pictures in order, stored ones by path');
+  'an approved sender''s letter carries its pictures in order, stored ones by path');
 select is((select featured_images from public.feed_items where id = '30000000-0000-4000-8000-000000000002'),
-  null, 'a sender not set to always load images shows no pictures');
+  '[{"url": "https://cdn.l.test/never.jpg", "storage_path": null, "width": 1200, "height": 800}]'::jsonb,
+  'every approved sender''s letter carries its pictures, with no per-sender setting');
 select is((select featured_images from public.feed_items where id = '30000000-0000-4000-8000-000000000004'),
   null, 'a letter without a choice has none');
-reset role;
-
--- switching the setting off hides them at once
-update public.newsletter_senders set always_load_remote_images = false where id = '50000000-0000-4000-8000-000000000001';
-set local role authenticated;
-select is((select featured_images from public.feed_items where id = '30000000-0000-4000-8000-000000000001'),
-  null, 'switching always-load off hides the pictures');
 reset role;
 
 -- deletion cascades

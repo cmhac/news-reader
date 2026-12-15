@@ -139,8 +139,8 @@ describe('feed', () => {
     const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
     expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
-    // Spec 047: while images are hidden, the banner under the bar holds the choices.
-    expect(await screen.findByRole('region', { name: 'Remote images hidden' })).toBeInTheDocument();
+    // Spec 081: pictures load by default, so there are no images choices.
+    expect(screen.queryByRole('region', { name: 'Remote images hidden' })).toBeNull();
     // Spec 057: read state lives in the ⋯ menu.
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Mark unread' }));

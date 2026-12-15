@@ -10,7 +10,6 @@ const sender = (over: Partial<Sender>): Sender => ({
   status: 'pending',
   first_seen_at: '2026-12-10T00:00:00Z',
   decided_at: null,
-  always_load_remote_images: false,
   ...over,
 });
 

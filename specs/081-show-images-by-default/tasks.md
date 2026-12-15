@@ -14,16 +14,16 @@ description: "Task list for spec 081: show images by default on approved newslet
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `.specify/feature.json` points at `specs/081-show-images-by-default` and `pnpm install` is done
+- [x] T001 Confirm `.specify/feature.json` points at `specs/081-show-images-by-default` and `pnpm install` is done
 
 ## Phase 2: Foundational (contract, database, worker)
 
-- [ ] T002 [P] Update contract tests first: fixtures `packages/contracts/fixtures/valid/newsletter-sender--full.json` and `newsletter-sender--name-key.json` lose the field, delete `fixtures/invalid/newsletter-sender--images-not-boolean.json`, add an invalid fixture that sets the removed field (additionalProperties) in packages/contracts/fixtures/
-- [ ] T003 Drop `always_load_remote_images` from `packages/contracts/schemas/newsletter-sender.schema.json` (data-model.md `newsletter_senders`), raise its `x-version` and `packages/contracts/VERSION` to 6.0.0, run `pnpm gate contracts --write`, then `pnpm gate contracts --check`
-- [ ] T004 [P] Write failing database tests in supabase/tests/database/ (new `22_images_by_default.test.sql`): column is gone; an approved sender never switched on carries `featured_images` in `feed_items`; `featured_image_backlog` returns unchecked letters of every approved sender in the window and none of waiting or rejected senders; update `11_sender_images_gmail_reconnect.test.sql` and `21_newsletter_featured_images.test.sql` to drop the setting (contracts/database.md)
-- [ ] T005 Write migration supabase/migrations/20261215120000_images_by_default.sql: recreate `feed_items` (same columns as spec 062), recreate `featured_image_backlog`, then drop the column (contracts/database.md); run `pnpm gate migration-tests`
-- [ ] T006 [P] Update worker tests first in services/gmail/newsletters/tests/ (`test_nl_store.py`, `test_nl_sync.py`, `test_nl_runner.py`, `gmail_fakes.py`): a letter from any approved sender is measured and featured; no flag on the sender record
-- [ ] T007 Remove `always_load_remote_images` from `Sender` and its row parsing in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py, the `always_load` argument of approve, and the flag check in `sync.py` (measure whenever a measurer exists); backlog stays approved-only
+- [x] T002 [P] Update contract tests first: fixtures `packages/contracts/fixtures/valid/newsletter-sender--full.json` and `newsletter-sender--name-key.json` lose the field, delete `fixtures/invalid/newsletter-sender--images-not-boolean.json`, add an invalid fixture that sets the removed field (additionalProperties) in packages/contracts/fixtures/
+- [x] T003 Drop `always_load_remote_images` from `packages/contracts/schemas/newsletter-sender.schema.json` (data-model.md `newsletter_senders`), raise its `x-version` and `packages/contracts/VERSION` to 6.0.0, run `pnpm gate contracts --write`, then `pnpm gate contracts --check`
+- [x] T004 [P] Write failing database tests in supabase/tests/database/ (new `22_images_by_default.test.sql`): column is gone; an approved sender never switched on carries `featured_images` in `feed_items`; `featured_image_backlog` returns unchecked letters of every approved sender in the window and none of waiting or rejected senders; update `11_sender_images_gmail_reconnect.test.sql` and `21_newsletter_featured_images.test.sql` to drop the setting (contracts/database.md)
+- [x] T005 Write migration supabase/migrations/20261215120000_images_by_default.sql: recreate `feed_items` (same columns as spec 062), recreate `featured_image_backlog`, then drop the column (contracts/database.md); run `pnpm gate migration-tests`
+- [x] T006 [P] Update worker tests first in services/gmail/newsletters/tests/ (`test_nl_store.py`, `test_nl_sync.py`, `test_nl_runner.py`, `gmail_fakes.py`): a letter from any approved sender is measured and featured; no flag on the sender record
+- [x] T007 Remove `always_load_remote_images` from `Sender` and its row parsing in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py, the `always_load` argument of approve, and the flag check in `sync.py` (measure whenever a measurer exists); backlog stays approved-only
 
 ## Phase 3: User Story 1 - See pictures when opening a newsletter (P1) MVP
 
