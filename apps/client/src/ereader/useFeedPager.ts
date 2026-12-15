@@ -89,14 +89,25 @@ export function useFeedPager({
     if (!enabled || pageKeys !== null || !el || keys.length === 0) return;
     const height = el.clientHeight;
     if (height <= 0) return;
-    const bottom = el.getBoundingClientRect().top + height;
+    const top = el.getBoundingClientRect().top;
+    const bottom = top + height;
     const blocks = [...el.querySelectorAll(`[${BLOCK_ATTR}]`)];
     const fit: string[] = [];
     for (const block of blocks) {
       if (block.getBoundingClientRect().bottom > bottom + 0.5) break;
       fit.push(block.getAttribute(BLOCK_ATTR) as string);
     }
-    if (fit.length === 0 && blocks[0]) fit.push(blocks[0].getAttribute(BLOCK_ATTR) as string);
+    const first = blocks[0];
+    if (fit.length === 0 && first) {
+      // The first row does not fit under what sits above it (page 1's notices). If it fits a page
+      // of its own, leave this page to the notices and start the rows on the next one; a row
+      // taller than any page is shown alone, its end below the bar.
+      const box = first.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(el).paddingBlockStart) || 0;
+      const fitsAlone = box.bottom - box.top + inset <= height + 0.5;
+      if (!(fitsAlone && box.top - top > inset + 0.5))
+        fit.push(first.getAttribute(BLOCK_ATTR) as string);
+    }
     measuredHeight.current = height;
     setPageKeys(fit);
   });
@@ -114,16 +125,36 @@ export function useFeedPager({
     return () => observer.disconnect();
   }, [enabled, container]);
 
+  // A row that grows after it was measured (a picture loading) and now reaches past the list
+  // lays the page out again from the same first row, so no row is ever cut off.
+  const shownKey = pageKeys ? pageKeys.join('\n') : null;
+  useEffect(() => {
+    const el = container.current;
+    if (!enabled || shownKey === null || !el || typeof ResizeObserver === 'undefined') return;
+    const blocks = [...el.querySelectorAll(`[${BLOCK_ATTR}]`)];
+    const observer = new ResizeObserver(() => {
+      const height = el.clientHeight;
+      const last = blocks[blocks.length - 1] as Element;
+      const bottom = el.getBoundingClientRect().top + height;
+      if (height > 0 && blocks.length > 1 && last.getBoundingClientRect().bottom > bottom + 0.5)
+        setPageKeys(null);
+    });
+    blocks.forEach((block) => observer.observe(block));
+    return () => observer.disconnect();
+  }, [enabled, container, shownKey]);
+
   const go = useCallback((from: string, to: string) => {
     setStack((s) => [...s, from]);
     setStartKey(to);
     setPageKeys(null);
   }, []);
 
-  const lastKey = visible && visible.length > 0 ? (visible[visible.length - 1] as string) : null;
-  const nextIdx = lastKey === null ? -1 : keys.indexOf(lastKey) + 1;
   const measured = enabled && pageKeys !== null;
-  const canNext = measured && nextIdx > 0 && (nextIdx < keys.length || hasMore);
+  const lastKey = visible && visible.length > 0 ? (visible[visible.length - 1] as string) : null;
+  // A page of notices only (no rows) leads on to its own first row.
+  const nextIdx =
+    lastKey !== null ? keys.indexOf(lastKey) + 1 : measured && keys.length > 0 ? startIdx : -1;
+  const canNext = measured && nextIdx >= 0 && (nextIdx < keys.length || hasMore);
 
   // After more rows load, move on to the first new one.
   useEffect(() => {
@@ -136,7 +167,7 @@ export function useFeedPager({
   }, [advanceAfter, keys, go, startIdx]);
 
   const next = () => {
-    if (!canNext || loading || lastKey === null) return;
+    if (!canNext || loading) return;
     if (nextIdx < keys.length) {
       go(keys[startIdx] as string, keys[nextIdx] as string);
       return;

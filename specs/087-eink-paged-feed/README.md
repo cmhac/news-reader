@@ -18,7 +18,7 @@ It changes the display setting from [024-sources-settings](../024-sources-settin
 
 ## Status
 
-Approved Dec 15 2026; planned, being built.
+Built Dec 15 2026, waiting for review. Chris checks it on his Boox Poke after it merges.
 
 ## Links
 

@@ -757,3 +757,10 @@ body,
 .nr-feed__scroll--paged {
   padding-block-end: var(--nr-space-2);
 }
+
+/* An undo bar sits just above the page bar, never over Newer and Older (spec 087). */
+.nr-pagebar ~ .nr-undo {
+  bottom: calc(
+    var(--nr-target) + 2 * var(--nr-space-2) + var(--nr-border-width) + var(--nr-space-4)
+  );
+}

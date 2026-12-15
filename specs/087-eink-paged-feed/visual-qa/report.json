@@ -1,0 +1,18 @@
+{
+  "hash": "a83282393a16ff85a0134918a35a535a84472f62f06bc98a542f8ad75aa69854",
+  "commit": "7f9fb7f37bd04c11b961f08a5a935b7c01a986ec",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed: feed page 1 and page 2, an open newsletter (pages 1 to 3 of a long sample), Settings > Display, and the E-reader switch bar, in light, dark and E-reader (eink), at 390 and 1280 px wide, from the demo app and the Playwright stub. Light and Dark feed and newsletter still scroll and look as before. No console errors.",
+    "Snug: 0 errors. Warnings are the same as on main (duplicate Privacy policy link on the public pages, sidebar and feed-link spacing on /__ui snapshot pages, repeated 'Check your email' heading on the sign-in snapshot); none come from this change.",
+    "Fixed: the E-reader switch bar (and the Hidden undo bar) covered the Newer/Older buttons. Undo bars now sit just above the page bar (app.css). Regression check added to tests/ui/ereader-pages.spec.ts ('an e-reader switches to E-reader once, with Undo'); it failed before the fix.",
+    "Fixed: on a wide screen, a newsletter row whose picture loaded after the page was measured ran under the page bar, cut off. The pager now watches the shown rows and lays the page out again from the same first row when one reaches past the list; when the first row would only fit a page of its own, page 1 keeps just the notices and the rows start on page 2. Regression tests: useFeedPager unit tests and 'a row that grows after the page is laid out (a late picture) is never cut off' in tests/ui/ereader-pages.spec.ts (failed before the fix).",
+    "Mockups: the chosen boards (Option B and Newsletter pages) and design/png B1-B3, N1-N3 were replaced with screens from the built app. Differences from the earlier mockups: Newer/Older and Previous/Next have no arrow characters, and page 1 also carries the feed notices.",
+    "Known trade-off: when notices fill page 1 and the first row does not fit under them, page 1 shows only the notices (no row is ever cut off, per SC-001).",
+    "Could not verify: the real Boox Poke 5 (refresh speed, detection by its model string, swipe feel) and native shells; these are in quickstart.md for Chris's device check."
+  ]
+}

@@ -10,7 +10,7 @@ const rectOf = (el: Element) => {
     let bottom = 0;
     let node: Element | null = el;
     while (node) {
-      if (node.hasAttribute(BLOCK_ATTR)) bottom += Number(node.getAttribute('data-h'));
+      if (node.hasAttribute('data-h')) bottom += Number(node.getAttribute('data-h'));
       node = node.previousElementSibling;
     }
     return { top: bottom - Number(el.getAttribute('data-h')), bottom } as DOMRect;
@@ -55,6 +55,8 @@ function Harness(props: {
   resetKey?: string;
   hasMore?: boolean;
   loadMore?: () => Promise<void>;
+  /** Height of a notice drawn above the rows on page 1. */
+  notice?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const pager = useFeedPager({
@@ -71,6 +73,7 @@ function Harness(props: {
   return (
     <>
       <div ref={ref} data-testid="list">
+        {props.notice && pager.page === 1 ? <p data-h={props.notice}>notice</p> : null}
         {shown.map((r) => (
           <div key={r.key} {...{ [BLOCK_ATTR]: r.key }} data-h={r.h}>
             {r.key}
@@ -86,7 +89,8 @@ function Harness(props: {
   );
 }
 
-const shownKeys = () => [...screen.getByTestId('list').children].map((c) => c.textContent);
+const shownKeys = () =>
+  [...screen.getByTestId('list').children].map((c) => c.textContent).filter((t) => t !== 'notice');
 const state = () => screen.getByTestId('state').textContent;
 
 describe('useFeedPager', () => {
@@ -184,6 +188,41 @@ describe('useFeedPager', () => {
     pageHeight = 0;
     act(() => observers.forEach((cb) => cb()));
     expect(shownKeys()).toEqual(['r0', 'r1', 'r2']);
+  });
+
+  it('lays the page out again when a shown row grows past the list, never cutting it off', () => {
+    render(<Harness rows={rows(7)} />);
+    expect(shownKeys()).toEqual(['r0', 'r1', 'r2']);
+    act(() => observers.forEach((cb) => cb()));
+    expect(shownKeys()).toEqual(['r0', 'r1', 'r2']);
+    const second = document.querySelector(`[${BLOCK_ATTR}="r1"]`) as HTMLElement;
+    second.setAttribute('data-h', '150');
+    act(() => observers.forEach((cb) => cb()));
+    expect(shownKeys()).toEqual(['r0', 'r1']);
+    expect(screen.getByTestId('state').textContent).toBe('1|false|true|false');
+  });
+
+  it('leaves page 1 to the notices when the first row only fits a page of its own', () => {
+    render(<Harness rows={[{ key: 'tall', h: 250 }, ...rows(3)]} notice={100} />);
+    expect(shownKeys()).toEqual([]);
+    expect(state()).toBe('1|false|true|false');
+    fireEvent.click(screen.getByText('next'));
+    expect(shownKeys()).toEqual(['tall']);
+    expect(state()).toBe('2|true|true|false');
+    fireEvent.click(screen.getByText('prev'));
+    expect(shownKeys()).toEqual([]);
+  });
+
+  it('shows a row taller than any page under the notices, alone', () => {
+    render(<Harness rows={[{ key: 'huge', h: 400 }, ...rows(3)]} notice={100} />);
+    expect(shownKeys()).toEqual(['huge']);
+  });
+
+  it('keeps a single row taller than the list on its own page', () => {
+    render(<Harness rows={[{ key: 'big', h: 500 }, ...rows(3)]} />);
+    expect(shownKeys()).toEqual(['big']);
+    act(() => observers.forEach((cb) => cb()));
+    expect(shownKeys()).toEqual(['big']);
   });
 
   it('waits for the list to have a height before measuring', () => {

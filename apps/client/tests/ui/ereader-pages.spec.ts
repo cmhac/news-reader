@@ -51,6 +51,26 @@ test('the feed shows whole items a page at a time and turns forward and back', a
   expect((await feedPage(page)).rows).toEqual(first.rows);
 });
 
+test('a row that grows after the page is laid out (a late picture) is never cut off', async ({
+  page,
+}) => {
+  await openFeed(page);
+  await expect(feedBar(page).getByText('Page 1')).toBeVisible();
+  const before = await feedPage(page);
+  expect(before.rows.length).toBeGreaterThan(1);
+  const last = before.rows[before.rows.length - 1]!.key;
+  await page.evaluate((key) => {
+    const block = document.querySelector(`[data-page-block="${key}"]`) as HTMLElement;
+    const grow = document.createElement('div');
+    grow.style.height = '400px';
+    block.append(grow);
+  }, last);
+  await expect.poll(async () => (await feedPage(page)).rows.every((r) => r.whole)).toBe(true);
+  const after = await feedPage(page);
+  expect(after.rows.map((r) => r.key)).not.toContain(last);
+  expect(after.rows[0]).toEqual(before.rows[0]);
+});
+
 test('every feed row appears exactly once across the pages, ending with the end note', async ({
   page,
 }) => {
@@ -217,6 +237,10 @@ test('an e-reader switches to E-reader once, with Undo', async ({ page }) => {
   await expect(bar).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'eink');
   await expect(feedBar(page)).toBeVisible();
+  // The bar sits above the page bar, never over Newer and Older.
+  const barBox = await bar.boundingBox();
+  const pagesBox = await feedBar(page).boundingBox();
+  expect(barBox!.y + barBox!.height).toBeLessThanOrEqual(pagesBox!.y);
   await bar.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
   await page.reload();
