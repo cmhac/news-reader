@@ -17,7 +17,7 @@ description: "Task list for spec 086: Gmail read state never sets read state in 
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the local Supabase stack and worker tests run on the branch (`supabase start`, `uv run pytest services/gmail/newsletters`)
+- [x] T001 Confirm the local Supabase stack and worker tests run on the branch (`supabase start`, `uv run pytest services/gmail/newsletters`)
 
 ## Phase 2: Foundational
 
@@ -29,15 +29,15 @@ No shared prerequisites beyond Phase 1.
 
 **Independent Test**: A sync run whose Gmail history removes `UNREAD` from a stored and a newly added message leaves both without a read mark.
 
-- [ ] T002 [P] [US1] Regression tests in services/gmail/newsletters/tests/test_nl_sync.py: a sync-on reader's run lists history with `messageAdded` only, never calls the store to apply read states, and a message read in Gmail before the run is stored with no read mark
-- [ ] T003 [P] [US1] Update services/gmail/newsletters/tests/test_nl_gmail.py: `list_history` asks only for `messageAdded`; remove `list_changes` tests; `HistoryChanges` has `added` and `latest` only
-- [ ] T004 [P] [US1] Database test supabase/tests/database/30_gmail_read_one_way.test.sql: `gmail_apply_read_states` no longer exists (data-model.md Removed); reading and unreading in the app still queue `gmail_sync_changes` rows
-- [ ] T005 [US1] Remove `list_changes` and the read/unread fields of `HistoryChanges` in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py (contracts/worker.md)
-- [ ] T006 [US1] Use `list_history` for every reader and drop the `apply_read_states` step and its stats in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
-- [ ] T007 [US1] Remove `apply_read_states` from the store protocol and the Supabase store in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py, and its tests in services/gmail/newsletters/tests/test_nl_store.py
-- [ ] T008 [US1] Drop `from_gmail` counts from the run log in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/tests/test_nl_runner.py
-- [ ] T009 [US1] Update fakes and the integration test in services/gmail/newsletters/tests/gmail_fakes.py and services/gmail/newsletters/tests/test_nl_integration.py
-- [ ] T010 [US1] Migration supabase/migrations/20261215140000_gmail_read_one_way.sql dropping `public.gmail_apply_read_states(uuid, text[], text[])` (contracts/database.md), and remove its cases from supabase/tests/database/19_gmail_sync.test.sql
+- [x] T002 [P] [US1] Regression tests in services/gmail/newsletters/tests/test_nl_sync.py: a sync-on reader's run lists history with `messageAdded` only, never calls the store to apply read states, and a message read in Gmail before the run is stored with no read mark
+- [x] T003 [P] [US1] Update services/gmail/newsletters/tests/test_nl_gmail.py: `list_history` asks only for `messageAdded`; remove `list_changes` tests; `HistoryChanges` has `added` and `latest` only
+- [x] T004 [P] [US1] Database test supabase/tests/database/30_gmail_read_one_way.test.sql: `gmail_apply_read_states` no longer exists (data-model.md Removed); reading and unreading in the app still queue `gmail_sync_changes` rows
+- [x] T005 [US1] Remove `list_changes` and the read/unread fields of `HistoryChanges` in services/gmail/newsletters/src/news_reader_gmail_newsletters/gmail.py (contracts/worker.md)
+- [x] T006 [US1] Use `list_history` for every reader and drop the `apply_read_states` step and its stats in services/gmail/newsletters/src/news_reader_gmail_newsletters/sync.py
+- [x] T007 [US1] Remove `apply_read_states` from the store protocol and the Supabase store in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py, and its tests in services/gmail/newsletters/tests/test_nl_store.py
+- [x] T008 [US1] Drop `from_gmail` counts from the run log in services/gmail/newsletters/src/news_reader_gmail_newsletters/runner.py and services/gmail/newsletters/tests/test_nl_runner.py
+- [x] T009 [US1] Update fakes and the integration test in services/gmail/newsletters/tests/gmail_fakes.py and services/gmail/newsletters/tests/test_nl_integration.py
+- [x] T010 [US1] Migration supabase/migrations/20261215140000_gmail_read_one_way.sql dropping `public.gmail_apply_read_states(uuid, text[], text[])` (contracts/database.md), and remove its cases from supabase/tests/database/19_gmail_sync.test.sql
 
 ## Phase 4: User Story 2 - Marking unread in Gmail does not change the app (P2)
 
@@ -45,7 +45,7 @@ No shared prerequisites beyond Phase 1.
 
 **Independent Test**: A run whose history adds `UNREAD` to a newsletter read in the app leaves it read.
 
-- [ ] T011 [US2] Regression test in services/gmail/newsletters/tests/test_nl_sync.py: history adding `UNREAD` to a read newsletter changes nothing in the store (covered by the code in T005-T006)
+- [x] T011 [US2] Regression test in services/gmail/newsletters/tests/test_nl_sync.py: history adding `UNREAD` to a read newsletter changes nothing in the store (covered by the code in T005-T006)
 
 ## Phase 5: User Story 3 - The app still keeps Gmail tidy (P2)
 
@@ -53,7 +53,7 @@ No shared prerequisites beyond Phase 1.
 
 **Independent Test**: Existing spec 040 `push_changes` and queue tests pass unchanged.
 
-- [ ] T012 [US3] Run services/gmail/newsletters/tests/test_nl_gmail_sync.py and supabase/tests/database/19_gmail_sync.test.sql queue cases unchanged; confirm they pass
+- [x] T012 [US3] Run services/gmail/newsletters/tests/test_nl_gmail_sync.py and supabase/tests/database/19_gmail_sync.test.sql queue cases unchanged; confirm they pass
 
 ## Phase 6: User Story 4 - The sync offer says what it really does (P3)
 
@@ -61,15 +61,15 @@ No shared prerequisites beyond Phase 1.
 
 **Independent Test**: The offer text no longer says read and unread stay the same in both places.
 
-- [ ] T013 [US4] Test in apps/client/src/gmail/SyncNotice.test.tsx: offer text matches contracts/ui.md and does not contain "both places"
-- [ ] T014 [US4] Reword the offer in apps/client/src/gmail/SyncNotice.tsx
-- [ ] T015 [US4] Visual QA of the feed offer (light, dark, e-ink; 320, 390, 1280), Snug and axe; write specs/086-gmail-read-one-way/visual-qa/report.json
+- [x] T013 [US4] Test in apps/client/src/gmail/SyncNotice.test.tsx: offer text matches contracts/ui.md and does not contain "both places"
+- [x] T014 [US4] Reword the offer in apps/client/src/gmail/SyncNotice.tsx
+- [x] T015 [US4] Visual QA of the feed offer (light, dark, e-ink; 320, 390, 1280), Snug and axe; write specs/086-gmail-read-one-way/visual-qa/report.json
 
 ## Phase 7: Polish
 
-- [ ] T016 [P] Status note in specs/040-gmail-labels-sync/README.md: read sync from Gmail removed by 086
-- [ ] T017 Converge, tick tasks, README status in specs/086-gmail-read-one-way/README.md, project memory note
-- [ ] T018 Recording of the offer (`pnpm record:ui "/feed?rec=gmail-sync"`), publish, PR comment, `pnpm record:link`
+- [x] T016 [P] Status note in specs/040-gmail-labels-sync/README.md: read sync from Gmail removed by 086
+- [x] T017 Converge, tick tasks, README status in specs/086-gmail-read-one-way/README.md, project memory note
+- [x] T018 Recording of the offer (`pnpm record:ui "/feed?rec=gmail-sync"`), publish, PR comment, `pnpm record:link`
 
 ## Dependencies
 

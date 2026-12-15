@@ -21,7 +21,7 @@ This changes the Gmail sync built in `040-gmail-labels-sync`, which synced read 
 
 ## Status
 
-Approved, being built.
+Built Dec 15 2026; in review in pull request 159.
 
 ## Links
 
