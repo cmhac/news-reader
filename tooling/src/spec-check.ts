@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { changedSince, stagedFilesOwnChange } from './changed-files.js';
 import { formatFailure } from './message.js';
+import { withoutSpecReadmes } from './spec-paths.js';
 
 const FIELD = /^\*\*UI impact\*\*:\s*(\S+)/m;
 
@@ -139,7 +140,7 @@ export function checkReadmeExtension(root = '.'): string | null {
  * folder's root README.md does not count: a feature may update the README of one it replaces.
  */
 export function checkBranchName(branch: string, changed: string[]): string | null {
-  const own = changed.filter((f) => !/^specs\/\d{3,}-[^/]+\/README\.md$/.test(f));
+  const own = withoutSpecReadmes(changed);
   const dirs = [...new Set(own.map((f) => /^specs\/(\d{3,})-[^/]+\//.exec(f)?.[1]))].filter(
     (n): n is string => Boolean(n),
   );
