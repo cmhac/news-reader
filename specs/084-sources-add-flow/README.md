@@ -23,7 +23,7 @@ This changes the Sources screen built in `024-sources-settings` and the "choose 
 
 ## Status
 
-Approved Dec 14 2026 (option C); being built
+Built Dec 15 2026 (option C); waiting for review and merge
 
 ## Links
 

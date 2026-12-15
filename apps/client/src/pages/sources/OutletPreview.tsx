@@ -77,18 +77,21 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
     const { outlet, logo, stories } = loaded;
     body = (
       <>
-        <div className="nr-preview__head">
+        <div className="nr-outlet-preview__head">
           <SourceLogo name={outlet.name} kind="news" src={logo} size="row" />
           <span className="nr-card__who">
-            <h1 className="nr-preview__name">{outlet.name}</h1>
+            <h1 className="nr-outlet-preview__name">{outlet.name}</h1>
             <span className="nr-card__domain">{outlet.domain}</span>
           </span>
         </div>
-        <p className="nr-preview__note">Recent stories. Follow to see them in your feed.</p>
+        <p className="nr-outlet-preview__note">Recent stories. Follow to see them in your feed.</p>
         {stories.length === 0 ? (
           <p className="nr-text">No recent stories yet</p>
         ) : (
-          <ul className="nr-preview__stories" aria-label={`Recent stories from ${outlet.name}`}>
+          <ul
+            className="nr-outlet-preview__stories"
+            aria-label={`Recent stories from ${outlet.name}`}
+          >
             {stories.map((entry) => {
               const view = toView(entry, now);
               return (
@@ -112,8 +115,8 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
   return (
     <div className="nr-sources">
       <main className="nr-app__body">
-        <div className="nr-page nr-preview">
-          <div className="nr-preview__top">{back}</div>
+        <div className="nr-page nr-outlet-preview">
+          <div className="nr-outlet-preview__top">{back}</div>
           {follow.status ? (
             <p role="status" className="nr-message">
               {follow.status}
@@ -128,7 +131,7 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
         </div>
       </main>
       {loaded && loaded !== 'error' ? (
-        <div className="nr-preview__bar">
+        <div className="nr-outlet-preview__bar">
           <FollowButton
             name={loaded.outlet.name}
             following={follow.following(loaded.outlet.id)}

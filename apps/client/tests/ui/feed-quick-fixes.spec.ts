@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { stubSupabase } from '../support-supabase';
+import { stopFollowing, stubSupabase } from '../support-supabase';
 
 // Spec 034: feed quick fixes (issues #48, #62, #55).
 
@@ -86,10 +86,10 @@ test('the empty reading pane says "Nothing selected", centered (#48)', async ({ 
   await expect(text).toBeVisible();
 });
 
-test('the source list leaves out sources the reader hid (#55)', async ({ page }) => {
+test('the source list leaves out sources the reader hid (#55)', async ({ page, isMobile }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
-  await page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' }).click();
+  await stopFollowing(page, 'Chicago Tribune', isMobile);
   await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
   await page.goto('/feed');
   await page.getByRole('button', { name: 'Sources ▾' }).click();
@@ -99,14 +99,13 @@ test('the source list leaves out sources the reader hid (#55)', async ({ page })
   await expect(list.getByText(/out of your feed/)).toHaveCount(0);
 });
 
-test('a source shown again comes back to the list (#55)', async ({ page }) => {
+test('a source shown again comes back to the list (#55)', async ({ page, isMobile }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
-  const toggle = page.getByRole('checkbox', { name: 'Chicago Tribune in your feed' });
-  await toggle.click();
+  await stopFollowing(page, 'Chicago Tribune', isMobile);
   await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
-  await toggle.click();
-  await expect(page.getByText('Chicago Tribune is out of your feed.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Chicago Tribune is in your feed.')).toBeVisible();
   await page.goto('/feed');
   await page.getByRole('button', { name: 'Sources ▾' }).click();
   await expect(

@@ -3,7 +3,7 @@ import { routeVariants, SNAPSHOT_MODES, SNAPSHOT_ROUTES, WIDTHS } from '../src/r
 
 describe('routes', () => {
   it('covers each key route in normal and e-ink mode', () => {
-    expect(routeVariants().slice(0, 22)).toEqual([
+    expect(routeVariants().slice(0, 26)).toEqual([
       '/feed',
       '/feed?mode=eink',
       '/feed/letter/demo-letter-1',
@@ -12,6 +12,10 @@ describe('routes', () => {
       '/sources?mode=eink',
       '/sources/request',
       '/sources/request?mode=eink',
+      '/sources/discover',
+      '/sources/discover?mode=eink',
+      '/sources/discover/demo-outlet-1',
+      '/sources/discover/demo-outlet-1?mode=eink',
       '/settings',
       '/settings?mode=eink',
       '/setup',
@@ -29,7 +33,7 @@ describe('routes', () => {
     ]);
   });
   it('covers each design system snapshot page in light, dark and e-ink', () => {
-    const rest = routeVariants().slice(22);
+    const rest = routeVariants().slice(26);
     expect(rest).toHaveLength(SNAPSHOT_ROUTES.length * SNAPSHOT_MODES.length);
     expect(rest).toContain('/__ui/letter-frame?mode=eink');
     expect(rest).toContain('/__ui/feed-item?mode=dark');

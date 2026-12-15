@@ -13,7 +13,7 @@
 - [x] T003 [P] Write tests, then honour `limit` in the demo backend in apps/client/src/data/demoApi.ts and apps/client/src/data/demoApi.test.ts
 - [x] T004 [P] Write tests, then add `CatalogueApi.chosen()` reading the reader's `reader_sources` ids (data-model.md: Followed outlet) in apps/client/src/data/catalogueApi.ts and apps/client/src/data/catalogueApi.test.ts (research R2)
 - [x] T005 [P] Write tests, then implement `chosen()` from the shared hidden set in apps/client/src/data/demoCatalogue.ts and apps/client/src/data/demoCatalogue.test.ts
-- [ ] T006 Support `GET /rest/v1/reader_sources` (the reader's chosen ids from `state.hidden`) and `limit` on source-filtered `feed_items` in the Playwright stub apps/client/tests/support-supabase.ts
+- [x] T006 Support `GET /rest/v1/reader_sources` (the reader's chosen ids from `state.hidden`) and `limit` on source-filtered `feed_items` in the Playwright stub apps/client/tests/support-supabase.ts
 - [x] T007 [P] Write tests, then add `discoverSearch.ts` (trim, lower-case, accent-blind match on name or domain) in apps/client/src/pages/sources/discoverSearch.ts and its test (research R5)
 
 ## Phase 3: User Story 1 - Sources lists only the outlets I follow (P1) 🎯 MVP
@@ -57,12 +57,12 @@
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T023 [P] Replace apps/client/tests/ui/sources-order.spec.ts with apps/client/tests/ui/sources-followed.spec.ts (followed-only list, ⋯ menu, touch reveal, Undo, axe in light, dark, e-ink at 320, 390 and 1280 px)
-- [ ] T024 [P] Add apps/client/tests/ui/sources-discover.spec.ts (Discover cards, search, no match, follow, preview, two-column desktop, axe in three modes, no horizontal overflow at 320 px)
-- [ ] T025 Update apps/client/tests/ui/sources-settings.spec.ts and any other suite that toggled outlets on Sources or used its Request link (apps/client/tests/ui/feed-quick-fixes.spec.ts) to the new flow
-- [ ] T026 Add recording scripts for `/sources?demo=reader&rec=followed`, `/sources/discover?demo=reader&rec=discover` and `/sources/discover?demo=reader&rec=preview` in tooling/src/recording-scripts.ts
-- [ ] T027 Run the visual-qa skill on Sources, Discover and preview (light, dark, e-ink; phone and desktop), fix findings with regression tests, run `pnpm gate snug`, then `pnpm gate qa-report --write` into specs/084-sources-add-flow/visual-qa/report.json
-- [ ] T028 Run `/speckit-converge`, implement every convergence task, tick tasks here, set the README status, update project memory
+- [x] T023 [P] Replace apps/client/tests/ui/sources-order.spec.ts with apps/client/tests/ui/sources-followed.spec.ts (followed-only list, ⋯ menu, touch reveal, Undo, axe in light, dark, e-ink at 320, 390 and 1280 px)
+- [x] T024 [P] Add apps/client/tests/ui/sources-discover.spec.ts (Discover cards, search, no match, follow, preview, two-column desktop, axe in three modes, no horizontal overflow at 320 px)
+- [x] T025 Update apps/client/tests/ui/sources-settings.spec.ts and any other suite that toggled outlets on Sources or used its Request link (apps/client/tests/ui/feed-quick-fixes.spec.ts) to the new flow
+- [x] T026 Add recording scripts for `/sources?demo=reader&rec=followed`, `/sources/discover?demo=reader&rec=discover` and `/sources/discover?demo=reader&rec=preview` in tooling/src/recording-scripts.ts
+- [x] T027 Run the visual-qa skill on Sources, Discover and preview (light, dark, e-ink; phone and desktop), fix findings with regression tests, run `pnpm gate snug`, then `pnpm gate qa-report --write` into specs/084-sources-add-flow/visual-qa/report.json
+- [x] T028 Run `/speckit-converge`, implement every convergence task, tick tasks here, set the README status, update project memory
 - [ ] T029 Run `pnpm record:ui`, publish the recording, push once, comment the link on PR 157, `pnpm record:link`, watch CI until CI summary passes, mark the PR ready
 
 ## Dependencies

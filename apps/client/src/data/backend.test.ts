@@ -89,6 +89,17 @@ describe('services', () => {
     });
   });
 
+  it('has a reader who follows two outlets, for Discover (spec 084)', async () => {
+    expect(demoVariant('?demo=discover')).toBe('discover');
+    const services = demoServices(new Date(), 'discover');
+    expect([...(await services.catalogue.chosen())].sort()).toEqual([
+      'demo-outlet-2',
+      'demo-outlet-5',
+    ]);
+    expect(await services.catalogue.isAdmin()).toBe(false);
+    expect(await services.settings.onboarding()).toEqual({ state: 'finished', step: null });
+  });
+
   it('builds every Supabase service from one client', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([

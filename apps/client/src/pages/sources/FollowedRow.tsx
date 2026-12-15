@@ -114,7 +114,6 @@ export function FollowedRow({ name, logo, inactive, coarse, onOpen, onStop }: Fo
         type="button"
         className="nr-outlet__stop"
         aria-label={`Stop following ${name}`}
-        tabIndex={0}
         onFocus={() => setOpen(true)}
         onBlur={(event) => {
           if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null))

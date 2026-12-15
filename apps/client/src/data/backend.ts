@@ -31,25 +31,36 @@ export type Backend =
  * Sample-app variants chosen with `?demo=` when the app starts, so recordings and checks can
  * show states the default sample hides: `reader` signs in a reader who is not an administrator,
  * `unsaved` makes saving the display mode fail, and `onboarding` is a new reader who has not
- * set up yet: no outlets chosen, setup not started (spec 062).
+ * set up yet: no outlets chosen, setup not started (spec 062). `discover` is a reader who follows
+ * two outlets, so Discover has cards to show (spec 084).
  */
-export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding';
+export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover';
+
+/** The outlets the `discover` sample reader follows. */
+const DISCOVER_FOLLOWS = ['demo-outlet-2', 'demo-outlet-5'];
+const VARIANTS: readonly DemoVariant[] = ['reader', 'unsaved', 'onboarding', 'discover'];
 
 export const demoVariant = (search: string): DemoVariant => {
   const value = new URLSearchParams(search).get('demo');
-  return value === 'reader' || value === 'unsaved' || value === 'onboarding' ? value : 'admin';
+  return VARIANTS.find((v) => v === value) ?? 'admin';
 };
 
 /** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
 export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
   const fresh = variant === 'onboarding';
-  const hidden = new Set<string>(fresh ? DEMO_OUTLETS.map((o) => o.id) : []);
+  const hidden = new Set<string>(
+    fresh || variant === 'discover'
+      ? DEMO_OUTLETS.map((o) => o.id).filter(
+          (id) => variant !== 'discover' || !DISCOVER_FOLLOWS.includes(id),
+        )
+      : [],
+  );
   const feed = demoFeedApi(now, hidden);
   return {
     feed,
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
-    catalogue: demoCatalogueApi(now, hidden, variant !== 'reader'),
+    catalogue: demoCatalogueApi(now, hidden, variant !== 'reader' && variant !== 'discover'),
     settings: demoSettingsApi(
       variant === 'unsaved',
       fresh ? { state: 'not_started', step: null } : undefined,
