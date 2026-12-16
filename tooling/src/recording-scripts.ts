@@ -268,6 +268,25 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Undo' },
     { wait: 1000 },
   ],
+  // Spec 092: the feed banner's Review opens Sources at the waiting senders.
+  '/feed?rec=review-banner': [{ wait: 800 }, { click: 'Review', exact: true }, { wait: 1600 }],
+  // Spec 092: review right on Sources: recent emails, approve (it joins Your newsletters) and
+  // Undo, reject, then Stop following a newsletter from its ⋯ menu, which asks first.
+  '/sources?rec=review-newsletters': [
+    { wait: 800 },
+    { click: 'Recent emails from Platformer Weekend' },
+    { wait: 1200 },
+    { click: 'Approve Platformer Weekend' },
+    { wait: 1200 },
+    { click: 'Undo' },
+    { click: 'Reject PBS' },
+    { wait: 1200 },
+    { click: 'More for Platformer' },
+    { click: 'Stop following', role: 'menuitem' },
+    { wait: 1400 },
+    { key: 'Escape' },
+    { scroll: 500 },
+  ],
   // Spec 054: on a computer each recent email has "Open in Gmail" on its first-line row.
   '/sources/senders?rec=preview-links': [
     { wait: 800 },

@@ -51,7 +51,7 @@ export function StepWelcome() {
           <div>
             <p className="nr-setup__pointtitle">Sources is yours</p>
             <p className="nr-setup__pointtext">
-              Choose outlets and approve newsletter senders there, any time.
+              Choose outlets and review newsletters there, any time.
             </p>
           </div>
         </li>

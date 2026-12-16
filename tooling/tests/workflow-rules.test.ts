@@ -58,6 +58,12 @@ describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
       // Spec 085 (Chris, Dec 14): the Android emulator smoke test, and only that, is tried once
       // more when its first attempt fails or hangs; see the Android shell tests below.
       if (f.endsWith('native-android.yml')) continue;
+      // Spec 094: the browser install is tried up to 3 times, and only that step (see the
+      // browser install tests below); no failure is ever ignored.
+      if (f.endsWith('actions/browsers/action.yml')) {
+        expect(t, f).not.toMatch(/continue-on-error/);
+        continue;
+      }
       expect(t, f).not.toMatch(/continue-on-error/);
       expect(t, f).not.toMatch(/retry/i);
     }
@@ -106,7 +112,8 @@ describe('ci.yml', () => {
   it('runs the Desktop native shell check on frontend changes; Android and iOS never run here (specs 031, 085)', () => {
     type Job = { if?: string; uses?: string; 'timeout-minutes'?: number; steps?: unknown[] };
     const jobs = ci?.doc.jobs as Record<string, Job>;
-    expect(jobs['run-desktop']?.if).toBe("needs.scopes.outputs.frontend == 'true'");
+    // Spec 094: 'heavy' is frontend && not the cheap ready run; see the ready-run tests below.
+    expect(jobs['run-desktop']?.if).toBe("needs.scopes.outputs.heavy == 'true'");
     expect(jobs['run-desktop']?.['timeout-minutes']).toBeGreaterThan(0);
     // iOS (spec 031, Dec 10) and Android (spec 085, Dec 14) run on release tags and by hand only:
     // no pull request job, no label trigger, and CI summary does not wait for them.
@@ -354,5 +361,87 @@ describe('cache-cleanup.yml (spec 032 FR-011, FR-012)', () => {
     const run = (job.steps ?? []).map((s) => s.run ?? '').join('\n');
     expect(run).toContain('pnpm gate cache-budget --max-gb 7');
     expect(run).toContain('--closed-pr');
+  });
+});
+
+/** Spec 094: the ready run reuses a green result; every other event runs every gate. */
+describe('ready-for-review run (spec 094 FR-001 to FR-004)', () => {
+  const ci = workflows.find((w) => w.name === 'ci.yml');
+  type J = {
+    if?: string;
+    permissions?: Record<string, string>;
+    outputs?: Record<string, string>;
+    steps?: {
+      id?: string;
+      if?: string;
+      uses?: string;
+      run?: string;
+      env?: Record<string, string>;
+    }[];
+  };
+  const jobs = ci?.doc.jobs as unknown as Record<string, J>;
+  const scopes = jobs['scopes'] as J;
+  it('lets the scopes job read check runs and decide only on ready_for_review', () => {
+    expect(scopes.permissions?.checks).toBe('read');
+    const reuse = (scopes.steps ?? []).find((s) => s.id === 'reuse');
+    expect(reuse?.run).toBe('pnpm gate ci-reuse');
+    expect(reuse?.if).toBe("github.event.action == 'ready_for_review'");
+    expect(reuse?.env?.HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+    const setup = (scopes.steps ?? []).find((s) => s.uses === './.github/actions/setup');
+    expect(setup?.if).toBe("github.event.action == 'ready_for_review'");
+    expect(ci?.raw).toContain('types: [opened, synchronize, reopened, ready_for_review]');
+  });
+  it('turns every scope except frontend off when reusing, and nothing else', () => {
+    const out = scopes.outputs ?? {};
+    for (const k of ['workers', 'contracts', 'database', 'specs', 'tooling', 'deploy'])
+      expect(out[k], k).toBe(
+        `\${{ steps.filter.outputs.${k} == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}`,
+      );
+    expect(out['frontend']).toBe('${{ steps.filter.outputs.frontend }}');
+    expect(out['files']).toBe("${{ steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}");
+    expect(out['heavy']).toBe(
+      "${{ steps.filter.outputs.frontend == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}",
+    );
+  });
+  it('keeps the Playwright shards and the desktop check on every run except the reused one', () => {
+    expect(jobs['run-frontend-e2e']?.if).toBe("needs.scopes.outputs.heavy == 'true'");
+    expect(jobs['run-desktop']?.if).toBe("needs.scopes.outputs.heavy == 'true'");
+    expect(jobs['run-files']?.if).toBe("needs.scopes.outputs.files == 'true'");
+    expect(jobs['run-frontend']?.if).toBe("needs.scopes.outputs.frontend == 'true'");
+    expect(ci?.raw).toContain('matrix:\n        shard: [1, 2, 3]');
+  });
+  it('runs only the early frontend stage when reusing, the early and main stages otherwise', () => {
+    const run = (jobs['run-frontend']?.steps ?? []).map((s) => s.run ?? '').join('\n');
+    expect(run).toContain(
+      "--stage ${{ needs.scopes.outputs.reuse == 'true' && 'early' || 'early,main' }}",
+    );
+  });
+  it('tells the summary which scopes were skipped on purpose', () => {
+    expect(ci?.raw).toContain('"files":"%s"');
+    expect(ci?.raw).toContain('"$FILES" "$FRONTEND"');
+    expect(ci?.raw).toContain('"$HEAVY" "$HEAVY"');
+  });
+});
+
+describe('browser install step (spec 094 FR-005)', () => {
+  const action = parse(text(join(ROOT, '.github', 'actions', 'browsers', 'action.yml'))) as {
+    runs: { steps: { name?: string; run?: string }[] };
+  };
+  const install = action.runs.steps.find((s) => /Install Chromium/.test(s.name ?? ''));
+  it('drops the Microsoft apt source before installing the system packages', () => {
+    const run = install?.run ?? '';
+    const drop = run.indexOf('packages.microsoft.com');
+    expect(drop).toBeGreaterThanOrEqual(0);
+    expect(
+      run.indexOf("grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d"),
+    ).toBeGreaterThanOrEqual(0);
+    expect(run.indexOf('playwright install --with-deps chromium')).toBeGreaterThan(drop);
+  });
+  it('tries the install up to 3 times and fails after the third', () => {
+    const run = install?.run ?? '';
+    expect(run).toContain('for attempt in 1 2 3; do');
+    expect(run).toContain('if [ "$attempt" = 3 ]; then');
+    expect(run).toContain('exit 1');
+    expect(run).not.toMatch(/\|\|\s*true/);
   });
 });

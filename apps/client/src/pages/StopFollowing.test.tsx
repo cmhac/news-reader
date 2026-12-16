@@ -7,7 +7,7 @@ describe('StopFollowing (spec 057)', () => {
     render(<StopFollowing name="Platformer" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
     expect(dialog).toHaveAccessibleDescription(
-      'Its saved newsletters will be removed from News reader, and new ones will not be saved. Your Gmail is not changed. You can follow it again from Sources › Senders.',
+      'Its saved newsletters will be removed from News reader, and new ones will not be saved. Your Gmail is not changed. You can follow it again from Review newsletters on Sources.',
     );
     const buttons = [...dialog.querySelectorAll('button')].map((b) => b.textContent);
     expect(buttons).toEqual(['Cancel', 'Stop following']);

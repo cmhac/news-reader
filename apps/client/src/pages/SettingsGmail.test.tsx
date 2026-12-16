@@ -23,7 +23,7 @@ const show = (count: number, r = reader({ connection: CONNECTED })) =>
 describe('SettingsGmail', () => {
   it('keeps the senders row out of Settings (it lives in Sources)', () => {
     show(92);
-    expect(screen.queryByRole('link', { name: /Newsletter senders/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Review newsletters/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Disconnect Gmail' })).toBeVisible();
   });
 

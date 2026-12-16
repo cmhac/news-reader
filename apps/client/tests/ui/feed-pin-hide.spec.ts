@@ -148,8 +148,8 @@ test('Show hidden items brings hidden items back, labelled, to unhide', async ({
 test('the senders banner sits above the Gmail sync offer, reviews and closes', async ({ page }) => {
   await stubSupabase(page, { session: true, row: gmail });
   await page.goto('/feed');
-  const banner = page.getByRole('complementary', { name: 'Newsletter senders to review' });
-  await expect(banner).toContainText(/\d+ new newsletter senders? to review/);
+  const banner = page.getByRole('complementary', { name: 'Newsletters to review' });
+  await expect(banner).toContainText(/\d+ newsletters? to review/);
   const offer = page.getByRole('complementary', { name: 'Keep Gmail in sync' });
   await expect(offer).toBeVisible();
   const [b, o] = [(await banner.boundingBox())!, (await offer.boundingBox())!];
@@ -163,5 +163,7 @@ test('the senders banner sits above the Gmail sync offer, reviews and closes', a
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await banner.getByRole('button', { name: 'Review' }).click();
-  await expect(page).toHaveURL(/\/sources\/senders/);
+  // Spec 092: Review opens Sources at its review part.
+  await expect(page).toHaveURL(/\/sources#review$/);
+  await expect(page.getByRole('heading', { name: 'Review newsletters' })).toBeFocused();
 });

@@ -91,7 +91,7 @@ test('Sources lists newsletters first; the filter list matches, with logos', asy
   await stubSupabase(page, { session: true, theme: 'light' });
   await page.goto('/sources');
   const headings = page.getByRole('heading', { level: 2 });
-  await expect(headings.first()).toHaveText('Newsletters');
+  await expect(headings.first()).toHaveText(/^(Review|Your) newsletters$/);
   await expect(page.getByRole('heading', { name: 'Outlets' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^Chicago Tribune/ }).locator('.nr-logo img'),

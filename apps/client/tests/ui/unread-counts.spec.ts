@@ -74,7 +74,9 @@ test('the Sources page gives outlets no count and keeps newsletter counts', asyn
   });
   await expect(outlets.getByRole('button', { name: /^Chicago Tribune/ })).toBeVisible();
   await expect(outlets).not.toContainText('unread');
-  const letters = page.getByRole('heading', { name: 'Newsletters' }).locator('..');
+  const letters = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Your newsletters' }),
+  });
   await expect(letters).toContainText(/\d+ unread/);
   await noViolations(page);
 });

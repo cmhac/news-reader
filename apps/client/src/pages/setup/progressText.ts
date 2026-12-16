@@ -16,7 +16,8 @@ export function progressText(progress: FirstPassProgress): ProgressText {
   if (progress.status === 'failed') {
     return {
       title: 'Couldn’t check Gmail right now',
-      detail: 'New senders will appear on the senders page as the background check finds them.',
+      detail:
+        'New senders will appear under Review newsletters as the background check finds them.',
     };
   }
   const back = progress.backTo ? `, back to ${dayOf(progress.backTo)}` : '';

@@ -629,3 +629,26 @@
 .nr-outlet-preview__top .nr-feed__back {
   margin-inline-start: 0;
 }
+
+/* Spec 092: review newsletters right on Sources (option C). */
+.nr-review__count {
+  color: var(--nr-color-newsletter-text);
+  font-weight: 600;
+}
+
+.nr-review .nr-senders__list {
+  margin: 0;
+}
+
+.nr-review__empty {
+  padding-block: var(--nr-space-3);
+  color: var(--nr-color-meta);
+}
+
+.nr-linkrow.nr-review__more .nr-row__name {
+  font-weight: 400;
+}
+
+.nr-label[tabindex='-1']:focus {
+  outline: none;
+}

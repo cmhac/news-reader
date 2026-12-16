@@ -1,5 +1,5 @@
 import { ActionMenu, FeedIcon, SourceLogo, StopFollowingIcon } from '@news-reader/ui';
-import { useRef, useState, type TouchEvent } from 'react';
+import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { SWIPE_SLOP } from '../SwipeRow';
 
 /** How far (px) a row slides to show its Stop following button. */
@@ -11,6 +11,10 @@ export interface FollowedRowProps {
   logo?: string | null;
   /** The outlet is no longer collected: the row says "No new stories". */
   inactive: boolean;
+  /** A newsletter (spec 092) or a news outlet (default): sets the logo colour and menu wording. */
+  kind?: 'news' | 'newsletter';
+  /** A line under the name, such as "3 unread" or "No newsletters yet"; wins over `inactive`. */
+  meta?: ReactNode;
   /** Touch screens slide the row to reveal Stop following; others get the ⋯ menu (research R3). */
   coarse: boolean;
   onOpen: () => void;
@@ -22,7 +26,16 @@ export interface FollowedRowProps {
  * touch screen a left swipe reveals Stop following (the button also opens the row when it gets
  * keyboard focus); with a mouse the ⋯ menu offers Open its stories and Stop following.
  */
-export function FollowedRow({ name, logo, inactive, coarse, onOpen, onStop }: FollowedRowProps) {
+export function FollowedRow({
+  name,
+  logo,
+  inactive,
+  kind = 'news',
+  meta,
+  coarse,
+  onOpen,
+  onStop,
+}: FollowedRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [dx, setDx] = useState<number | null>(null);
@@ -57,16 +70,17 @@ export function FollowedRow({ name, logo, inactive, coarse, onOpen, onStop }: Fo
   };
 
   const offset = dx ?? base;
+  const note = meta ?? (inactive ? 'No new stories' : null);
   const row = (
     <button
       type="button"
       className="nr-outlet__open"
       onClick={() => (coarse && open ? setOpen(false) : onOpen())}
     >
-      <SourceLogo name={name} kind="news" src={logo} size="row" />
+      <SourceLogo name={name} kind={kind} src={logo} size="row" />
       <span className="nr-outlet__text">
         <span className="nr-outlet__name">{name}</span>
-        {inactive ? <span className="nr-outlet__meta">No new stories</span> : null}
+        {note ? <span className="nr-outlet__meta">{note}</span> : null}
       </span>
       {coarse ? (
         <span className="nr-outlet__chevron" aria-hidden="true">
@@ -86,7 +100,11 @@ export function FollowedRow({ name, logo, inactive, coarse, onOpen, onStop }: Fo
             open={menuOpen}
             onOpenChange={setMenuOpen}
             items={[
-              { label: 'Open its stories', icon: <FeedIcon />, onSelect: onOpen },
+              {
+                label: kind === 'newsletter' ? 'Open its newsletters' : 'Open its stories',
+                icon: <FeedIcon />,
+                onSelect: onOpen,
+              },
               { label: 'Stop following', icon: <StopFollowingIcon />, onSelect: onStop },
             ]}
           />

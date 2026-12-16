@@ -101,3 +101,44 @@ describe('FollowedRow with a mouse (spec 084)', () => {
     expect(screen.getByText('No new stories')).toBeInTheDocument();
   });
 });
+
+describe('FollowedRow for a newsletter (spec 092)', () => {
+  it('shows its meta text and offers Open its newsletters in the ⋯ menu', () => {
+    const onOpen = vi.fn();
+    const onStop = vi.fn();
+    const view = render(
+      <FollowedRow
+        name="Platformer"
+        kind="newsletter"
+        meta="No newsletters yet"
+        inactive={false}
+        coarse={false}
+        onOpen={onOpen}
+        onStop={onStop}
+      />,
+    );
+    expect(screen.getByText('No newsletters yet')).toBeInTheDocument();
+    expect(view.container.querySelector('.nr-logo[data-kind="newsletter"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'More for Platformer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open its newsletters' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'More for Platformer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    expect(onStop).toHaveBeenCalledOnce();
+  });
+
+  it('prefers its meta over the inactive note', () => {
+    render(
+      <FollowedRow
+        name="Old Times"
+        meta="3 unread"
+        inactive
+        coarse
+        onOpen={vi.fn()}
+        onStop={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('3 unread')).toBeInTheDocument();
+    expect(screen.queryByText('No new stories')).toBeNull();
+  });
+});
