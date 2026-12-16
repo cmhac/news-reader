@@ -19,6 +19,10 @@ export function Privacy() {
             never stored.
           </p>
           <p>
+            The app never looks at mail in Gmail’s Spam folder. Whatever Google filters out as spam
+            is never read, checked or stored, and neither is your Trash or the mail you send.
+          </p>
+          <p>
             Right after you connect, the app on your device spends up to a minute reading the
             senders, subjects and first lines of your newest emails, so newsletters to review show
             up at once. It uses Google’s short-lived permission for this, which stays on your device

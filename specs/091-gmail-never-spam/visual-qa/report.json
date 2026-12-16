@@ -1,0 +1,16 @@
+{
+  "hash": "ffdb8c44d3185cf8f30e7a4a8950a9b2c227f11cc9d5ee37783b210200294472",
+  "commit": "abd02f5165faade43a09198a9d026c074eedaeed",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Changed screen: /privacy only (one new paragraph under 'What we read from Gmail'). Other frontend files are Gmail search logic with no visible change.",
+    "Reviewed /privacy in light, dark and e-ink at 1280 and 390 px: new paragraph matches the surrounding body text, spacing and colors; nothing clipped or overflowing; no console errors.",
+    "pnpm gate snug: 0 errors; warnings are the existing ones on other routes, none on /privacy.",
+    "Playwright public-pages suite (axe included): 40 passed.",
+    "Nothing fixed, nothing open. Could not verify: native shells (same web page, no native change)."
+  ]
+}

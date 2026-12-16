@@ -16,6 +16,7 @@ def test_costs_match_googles_quota_page() -> None:
         "history": 2,
         "list": 5,
         "message": 60,
+        "message_labels": 20,  # spec 091: format=minimal (quota page, Dec 16, 2026)
         "attachment": 20,
         "labels": 1,
         "label_create": 5,

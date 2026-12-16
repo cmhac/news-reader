@@ -141,6 +141,7 @@ describe('privacy policy (US4)', () => {
     start('/privacy', { kind: 'demo', ...demoServices() });
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/read-only access/);
+    expect(text).toMatch(/never looks at mail in Gmail’s Spam folder/);
     expect(text).toMatch(/Only\s+newsletters from senders you approve are stored/);
     expect(text).toMatch(/up to five of its newest emails/);
     expect(text).toMatch(/deleted as soon as you approve or reject the sender/);

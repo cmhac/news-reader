@@ -10,7 +10,7 @@ Gmail's spam filter is a security feature, and the app should respect what Googl
 
 ## What changes
 
-The background check now skips any email in Spam, and it checks again just before reading each one. All the ways the app reads Gmail share one rule for mail that is out of bounds: Spam, Trash, Sent and the reader's own mail. The privacy page says so. Newsletters already in the app stay put; the app does not go looking in Spam to see whether any have moved there. If a reader moves an email out of Spam, the app treats it like any other email.
+Before the background check reads any email, it asks Gmail only which folders the email is in, and it skips the email if it is in Spam. All the ways the app reads Gmail share one rule for mail that is out of bounds: Spam, Trash, Sent and the reader's own mail. The privacy page says so. Newsletters already in the app stay put; the app does not go looking in Spam to see whether any have moved there. If a reader moves an email out of Spam, the app treats it like any other email.
 
 ## Where it fits
 
@@ -18,9 +18,10 @@ This is part of the Gmail newsletter side of the app. It changes the background 
 
 ## Status
 
-Draft, waiting for approval.
+Built Dec 16 2026; waiting for Chris to review and merge.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md) and [research](research.md)
 - [089 Fetch on approve](../089-fetch-on-approve/)
