@@ -1,10 +1,11 @@
 # Brings the dev environment in line with main after every merge, and on a manual start (Actions, Deploy dev, Run workflow).
-# Four automations, each only when its own files changed (see tooling/src/deploy/changes.ts):
+# Five automations, each only when its own files changed (see tooling/src/deploy/changes.ts):
 #   migrations  supabase/migrations/**          -> supabase db push
 #   render      render.yaml                     -> reports Render's Auto Sync (Render deploys the blueprint itself)
 #   seed        services/source-admin/seed/**   -> source-admin seed import (add and update only, never delete)
 #   auth        supabase/config.jsonc           -> Management API patch of only the keys under remotes.dev.auth
-# A manual start runs all four. Secrets are set by hand (docs/setup/manual-setup.md); a missing one fails the run and names it.
+#   functions   supabase/functions/**, packages/gmail-edge/src/** -> function secrets + supabase functions deploy --use-api
+# A manual start runs all five. Secrets are set by hand (docs/setup/manual-setup.md); a missing one fails the run and names it.
 # Prod is never touched here. Every run ends with a summary per automation (specs/017-auto-migrate-dev/contracts/run-summary.md).
 name: Deploy dev
 
@@ -37,6 +38,7 @@ jobs:
       render: ${{ steps.changes.outputs.render }}
       seed: ${{ steps.changes.outputs.seed }}
       auth: ${{ steps.changes.outputs.auth }}
+      functions: ${{ steps.changes.outputs.functions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,7 +52,7 @@ jobs:
         run: pnpm gate deploy-dev changes --before "$BEFORE" --after "$AFTER"
       - name: Say so when nothing applies
         run: |
-          echo "migrations=${{ steps.changes.outputs.migrations }} render=${{ steps.changes.outputs.render }} seed=${{ steps.changes.outputs.seed }} auth=${{ steps.changes.outputs.auth }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "migrations=${{ steps.changes.outputs.migrations }} render=${{ steps.changes.outputs.render }} seed=${{ steps.changes.outputs.seed }} auth=${{ steps.changes.outputs.auth }} functions=${{ steps.changes.outputs.functions }}" >> "$GITHUB_STEP_SUMMARY"
 
   migrate:
     name: Apply migrations to dev
@@ -100,6 +102,26 @@ jobs:
           GOOGLE_OAUTH_CLIENT_ID_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID_DEV }}
           GOOGLE_OAUTH_CLIENT_SECRET_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET_DEV }}
         run: pnpm gate deploy-dev auth --target dev
+
+  functions:
+    name: Deploy Edge Functions to dev
+    needs: [changes, migrate]
+    # Spec 089: after migrations when both changed (the function calls the new database functions).
+    if: always() && needs.changes.outputs.functions == 'true' && needs.migrate.result != 'failure' && needs.migrate.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      - name: Set function secrets and deploy
+        env:
+          SUPABASE_ACCESS_TOKEN_DEV: ${{ secrets.SUPABASE_ACCESS_TOKEN_DEV }}
+          GOOGLE_OAUTH_CLIENT_ID_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID_DEV }}
+          GOOGLE_OAUTH_CLIENT_SECRET_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET_DEV }}
+        run: pnpm gate deploy-dev functions --target dev
 
   render:
     name: Report the Render blueprint sync

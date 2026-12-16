@@ -1,0 +1,543 @@
+[
+  {
+    "name": "html and text with a list id",
+    "message": {
+      "id": "a1",
+      "internalDate": "1765800000000",
+      "snippet": "Hello &amp; welcome",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Casey Newton <casey@platformer.news>"
+          },
+          {
+            "name": "Subject",
+            "value": "=?UTF-8?B?Q2Fmw6kgbm90ZXM=?="
+          },
+          {
+            "name": "List-Id",
+            "value": "<p.platformer.news>"
+          },
+          {
+            "name": "Message-ID",
+            "value": "<x@y>"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [],
+            "body": {
+              "size": 67,
+              "data": "SGVsbG8gdGhlcmUuCgpTZWNvbmQgcGFyYWdyYXBoIG9mIHRoZSBsZXR0ZXIsIGxvbmcgZW5vdWdoIHRvIGNvdW50Lg"
+            }
+          },
+          {
+            "mimeType": "text/html",
+            "headers": [],
+            "body": {
+              "size": 100,
+              "data": "PGh0bWw-PGJvZHk-PHA-SGVsbG8gJmFtcDsgd2VsY29tZSB0byB0aGlzIHdlZWsncyBsZXR0ZXIgZnJvbSBQbGF0Zm9ybWVyLCBmcmllbmRzLjwvcD48L2JvZHk-PC9odG1sPg"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a1",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "casey@platformer.news",
+      "from_name": "Casey Newton",
+      "subject": "Café notes",
+      "snippet": "Hello & welcome",
+      "text": "Hello there.\n\nSecond paragraph of the letter, long enough to count.",
+      "html": "<html><body><p>Hello &amp; welcome to this week's letter from Platformer, friends.</p></body></html>",
+      "attachments": [],
+      "is_candidate": true,
+      "detected_as": "other",
+      "rule": 3,
+      "body_html": "<html><body><p>Hello &amp; welcome to this week's letter from Platformer, friends.</p></body></html>",
+      "body_html_small": "<html><body><p>Hello &amp; welcome to this week's letter from Platformer, friends.</p></body></html>",
+      "preview": "Hello & welcome to this week's letter from Platformer, friends."
+    }
+  },
+  {
+    "name": "text only with a body marker",
+    "message": {
+      "id": "a2",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "news@shop.example"
+          },
+          {
+            "name": "Subject",
+            "value": "Deals"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [],
+            "body": {
+              "size": 84,
+              "data": "VmlldyBpbiBicm93c2VyDQoNCk91ciBkZWFscyB0aGlzIHdlZWsgYXJlIGJpZyBvbmVzIGZvciBldmVyeW9uZSBoZXJlLg0KU2Vjb25kIGxpbmUu"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a2",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "news@shop.example",
+      "from_name": null,
+      "subject": "Deals",
+      "snippet": "",
+      "text": "View in browser\r\n\r\nOur deals this week are big ones for everyone here.\r\nSecond line.",
+      "html": null,
+      "attachments": [],
+      "is_candidate": true,
+      "detected_as": "keyword",
+      "rule": 5,
+      "body_html": "<p>View in browser</p><p>Our deals this week are big ones for everyone here.<br>Second line.</p>",
+      "body_html_small": "<p>View in browser</p><p>Our deals this week are big ones for everyone here.<br>Second line.</p>",
+      "preview": "Our deals this week are big ones for everyone here. Second line."
+    }
+  },
+  {
+    "name": "pictures in the email and an html attachment",
+    "message": {
+      "id": "a3",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Casey Newton <casey@platformer.news>"
+          },
+          {
+            "name": "Subject",
+            "value": "=?UTF-8?B?Q2Fmw6kgbm90ZXM=?="
+          },
+          {
+            "name": "List-Id",
+            "value": "x"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/html",
+            "headers": [],
+            "body": {
+              "size": 37,
+              "data": "PHA-TG9vayA8aW1nIHNyYz0iY2lkOmhlcm9AbWFpbCI-PC9wPg"
+            }
+          },
+          {
+            "mimeType": "image/png",
+            "headers": [
+              {
+                "name": "Content-ID",
+                "value": "<hero@mail>"
+              }
+            ],
+            "body": {
+              "size": 29,
+              "data": "iVBORw0KGgoAAAANSUhEUgAAAlgAAAEsCAYAAAA"
+            }
+          },
+          {
+            "mimeType": "image/jpeg",
+            "headers": [],
+            "body": {
+              "size": 48213,
+              "attachmentId": "ATT1"
+            },
+            "filename": "photo.jpg"
+          },
+          {
+            "mimeType": "text/html",
+            "headers": [],
+            "body": {
+              "size": 20,
+              "data": "PHA-YXR0YWNoZWQgcGFnZTwvcD4"
+            },
+            "filename": "page.html"
+          },
+          {
+            "mimeType": "image/gif",
+            "headers": [],
+            "body": {
+              "size": 0
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a3",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "casey@platformer.news",
+      "from_name": "Casey Newton",
+      "subject": "Café notes",
+      "snippet": "",
+      "text": "",
+      "html": "<p>Look <img src=\"cid:hero@mail\"></p>",
+      "attachments": [
+        {
+          "attachment_id": null,
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAlgAAAEsCAYAAAA=",
+          "content_type": "image/png",
+          "content_id": "hero@mail",
+          "size": 29
+        },
+        {
+          "attachment_id": "ATT1",
+          "data": null,
+          "content_type": "image/jpeg",
+          "content_id": null,
+          "size": 48213
+        }
+      ],
+      "is_candidate": true,
+      "detected_as": "other",
+      "rule": 3,
+      "body_html": "<p>Look <img src=\"cid:hero@mail\"></p>",
+      "body_html_small": "<p>Look <img src=\"cid:hero@mail\"></p>",
+      "preview": null
+    }
+  },
+  {
+    "name": "latin-1 text",
+    "message": {
+      "id": "a4",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "\"Le Monde\" <lettre@lemonde.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Newsletter du jour"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain; charset=\"ISO-8859-1\""
+              }
+            ],
+            "body": {
+              "size": 47,
+              "data": "Q2Fm6SBjcuhtZSBldCBy6XN1bekgZGUgbGEgam91cm7pZSBkJ2hpZXIgc29pci4"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a4",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "lettre@lemonde.example",
+      "from_name": "Le Monde",
+      "subject": "Newsletter du jour",
+      "snippet": "",
+      "text": "Café crème et résumé de la journée d'hier soir.",
+      "html": null,
+      "attachments": [],
+      "is_candidate": true,
+      "detected_as": "keyword",
+      "rule": 4,
+      "body_html": "<p>Café crème et résumé de la journée d&#x27;hier soir.</p>",
+      "body_html_small": "<p>Café crème et résumé de la journée d&#x27;hier soir.</p>",
+      "preview": "Café crème et résumé de la journée d'hier soir."
+    }
+  },
+  {
+    "name": "unknown charset falls back",
+    "message": {
+      "id": "a5",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "pat@friend.example"
+          },
+          {
+            "name": "Subject",
+            "value": "Dinner"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain; charset=x-nonsense"
+              }
+            ],
+            "body": {
+              "size": 17,
+              "data": "U2VlIHlvdSBhdCBlaWdodC4"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a5",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "pat@friend.example",
+      "from_name": null,
+      "subject": "Dinner",
+      "snippet": "",
+      "text": "See you at eight.",
+      "html": null,
+      "attachments": [],
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0,
+      "body_html": "<p>See you at eight.</p>",
+      "body_html_small": "<p>See you at eight.</p>",
+      "preview": null
+    }
+  },
+  {
+    "name": "a personal email is not a candidate",
+    "message": {
+      "id": "a6",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Pat <pat@friend.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Dinner"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/html",
+            "headers": [],
+            "body": {
+              "size": 99,
+              "data": "PHN0eWxlPi54e2NvbnRlbnQ6J3ZpZXcgb25saW5lJ308L3N0eWxlPjxzY3JpcHQ-dmFyIGE9J25ld3NsZXR0ZXInPC9zY3JpcHQ-PHA-U2VlIHlvdSBhdCBlaWdodC48L3A-"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a6",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "pat@friend.example",
+      "from_name": "Pat",
+      "subject": "Dinner",
+      "snippet": "",
+      "text": "",
+      "html": "<style>.x{content:'view online'}</style><script>var a='newsletter'</script><p>See you at eight.</p>",
+      "attachments": [],
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0,
+      "body_html": "<style>.x{content:'view online'}</style><script>var a='newsletter'</script><p>See you at eight.</p>",
+      "body_html_small": "<style>.x{content:'view online'}</style><script>var a='newsletter'</script><p>See you at eight.</p>",
+      "preview": null
+    }
+  },
+  {
+    "name": "attachment text is not the body",
+    "message": {
+      "id": "a7",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "pat@friend.example"
+          },
+          {
+            "name": "Subject",
+            "value": "Notes"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=notes.txt"
+              }
+            ],
+            "body": {
+              "size": 14,
+              "data": "YXR0YWNoZWQgbm90ZXM"
+            }
+          },
+          {
+            "mimeType": "text/plain",
+            "headers": [],
+            "body": {
+              "size": 14,
+              "data": "VGhlIHJlYWwgYm9keS4"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a7",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "pat@friend.example",
+      "from_name": null,
+      "subject": "Notes",
+      "snippet": "",
+      "text": "The real body.",
+      "html": null,
+      "attachments": [],
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0,
+      "body_html": "<p>The real body.</p>",
+      "body_html_small": "<p>The real body.</p>",
+      "preview": null
+    }
+  },
+  {
+    "name": "a long body over a small limit",
+    "message": {
+      "id": "a8",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "letters@news.example"
+          },
+          {
+            "name": "Subject",
+            "value": ""
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/html",
+            "headers": [],
+            "body": {
+              "size": 367,
+              "data": "PHA-TG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gTG9uZyBsZXR0ZXIgdGV4dC4gPC9wPg"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "gmail_id": "a8",
+      "received_at": "2025-12-15T12:00:00Z",
+      "from_address": "letters@news.example",
+      "from_name": null,
+      "subject": "",
+      "snippet": "",
+      "text": "",
+      "html": "<p>Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. </p>",
+      "attachments": [],
+      "is_candidate": false,
+      "detected_as": null,
+      "rule": 0,
+      "body_html": "<p>Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. </p>",
+      "body_html_small": "<p>This email is too large to show here. <a href=\"https://mail.google.com/mail/u/0/#all/a8\">Open it in Gmail</a>.</p>",
+      "preview": "Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text. Long letter text."
+    }
+  },
+  {
+    "name": "no sender address",
+    "message": {
+      "id": "a9",
+      "internalDate": "1765800000000",
+      "snippet": "",
+      "payload": {
+        "mimeType": "multipart/mixed",
+        "headers": [
+          {
+            "name": "From",
+            "value": "undisclosed"
+          },
+          {
+            "name": "Subject",
+            "value": "x"
+          }
+        ],
+        "body": {
+          "size": 0
+        },
+        "parts": [
+          {
+            "mimeType": "text/plain",
+            "headers": [],
+            "body": {
+              "size": 1,
+              "data": "eA"
+            }
+          }
+        ]
+      }
+    },
+    "expect": {
+      "unreadable": true
+    }
+  }
+]

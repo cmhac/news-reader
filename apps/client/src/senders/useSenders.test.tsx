@@ -4,8 +4,12 @@ import { demoNewsletterApi } from '../data/demoApi';
 import { DEMO_SENDERS } from '../data/demoData';
 import { FeedError } from '../data/feedApi';
 import type { NewsletterApi } from '../data/sendersApi';
+import type { ApprovalResult } from '../data/sendersApi';
+import { FEED_CHANGED } from '../feed/feedChanged';
 import {
   APPROVED_NOTE,
+  FETCHING_NOTE,
+  fetchedText,
   GROUP_STATUS,
   NOT_SAVED,
   useSenders,
@@ -130,7 +134,7 @@ describe('useSenders', () => {
     act(() => result.current.approve('demo-waiting-1'));
     expect(result.current.groups.waiting).toHaveLength(11);
     expect(result.current.groups.approved[0]?.id).toBe('demo-waiting-1');
-    expect(result.current.message?.text).toBe(`Platformer Weekend approved. ${APPROVED_NOTE}`);
+    expect(result.current.message?.text).toBe(`Platformer Weekend approved. ${FETCHING_NOTE}`);
     expect(onWaitingChange).toHaveBeenLastCalledWith(11);
     expect(decide).toHaveBeenCalledWith(['demo-waiting-1'], 'approved');
     await act(async () => result.current.message?.undo?.());
@@ -265,5 +269,177 @@ describe('useSenders', () => {
     act(() => result.current.approve('demo-waiting-1'));
     expect(result.current.message).not.toBeNull();
     unmount();
+  });
+
+  describe('fetch on approve (spec 089)', () => {
+    const result = (over: Partial<ApprovalResult>): ApprovalResult => ({
+      state: 'done',
+      reason: null,
+      checked: 4,
+      stored: 0,
+      ...over,
+    });
+
+    it('words the end of a fetch', () => {
+      expect(fetchedText('P', result({ stored: 4 }))).toBe('P: 4 newsletters added.');
+      expect(fetchedText('P', result({ stored: 1 }))).toBe('P: 1 newsletter added.');
+      expect(fetchedText('P', result({ stored: 0 }))).toBe(
+        'P: no newsletters in the last 30 days.',
+      );
+      expect(fetchedText('P', result({ state: 'failed', reason: 'error' }))).toBe(
+        `P approved. ${APPROVED_NOTE}`,
+      );
+      expect(fetchedText('P', result({ state: 'stopped', reason: 'time', stored: 2 }))).toBe(
+        `P approved. ${APPROVED_NOTE}`,
+      );
+      expect(fetchedText('P', result({ state: 'stopped', reason: 'undone' }))).toBeNull();
+      expect(fetchedText('P', result({ state: 'stopped', reason: 'rejected' }))).toBeNull();
+    });
+
+    it('keeps the old wording when the app cannot fetch', async () => {
+      const a = api({ fetchOnApprove: undefined });
+      const { result: r } = setup(a);
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      expect(r.current.message?.text).toBe(`Platformer Weekend approved. ${APPROVED_NOTE}`);
+    });
+
+    it('fetches once the approval is saved, tells the feed, counts and says how many arrived', async () => {
+      const heard = vi.fn();
+      window.addEventListener(FEED_CHANGED, heard);
+      const fetchOnApprove = vi.fn(async (_s, _signal, onStored: (n: number) => void) => {
+        onStored(1);
+        onStored(2);
+        return result({ stored: 2 });
+      });
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() =>
+        expect(r.current.message?.text).toBe('Platformer Weekend: 2 newsletters added.'),
+      );
+      expect(fetchOnApprove).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'demo-waiting-1' }),
+        expect.any(AbortSignal),
+        expect.any(Function),
+      );
+      expect(r.current.stored['demo-waiting-1']).toBe(2);
+      expect(r.current.message?.undo).toBeTypeOf('function');
+      expect(heard).toHaveBeenCalledTimes(2);
+      window.removeEventListener(FEED_CHANGED, heard);
+    });
+
+    it('says nothing new for a fetch that found nothing to add but a failure says the old line', async () => {
+      const fetchOnApprove = vi.fn(async () => result({ state: 'failed', reason: 'error' }));
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() =>
+        expect(r.current.message?.text).toBe(`Platformer Weekend approved. ${APPROVED_NOTE}`),
+      );
+    });
+
+    it('stops the fetch on Undo and on reject', async () => {
+      const signals: AbortSignal[] = [];
+      const fetchOnApprove = vi.fn(
+        (_s, signal: AbortSignal) =>
+          new Promise<ApprovalResult>((resolve) => {
+            signals.push(signal);
+            signal.addEventListener('abort', () =>
+              resolve(result({ state: 'stopped', reason: signal.reason as 'undone' })),
+            );
+          }),
+      );
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() => expect(signals).toHaveLength(1));
+      await act(async () => r.current.message?.undo?.());
+      expect(signals[0]?.reason).toBe('undone');
+      expect(r.current.message).toBeNull();
+      act(() => r.current.approve('demo-waiting-2'));
+      await waitFor(() => expect(signals).toHaveLength(2));
+      await act(async () => r.current.reject('demo-waiting-2'));
+      expect(signals[1]?.reason).toBe('rejected');
+    });
+
+    it('does not start when Undo came before the approval was saved', async () => {
+      let save: () => void = () => undefined;
+      const fetchOnApprove = vi.fn(async () => result({}));
+      const a = api({
+        fetchOnApprove,
+        decide: vi.fn(
+          (_ids, status) =>
+            new Promise<void>((resolve) => {
+              if (status === 'approved') save = resolve;
+              else resolve();
+            }),
+        ),
+      });
+      const { result: r } = setup(a);
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await act(async () => r.current.message?.undo?.());
+      await act(async () => save());
+      expect(fetchOnApprove).not.toHaveBeenCalled();
+    });
+
+    it('keeps fetching after the page closes, without notices', async () => {
+      let finish: (r: ApprovalResult) => void = () => undefined;
+      const fetchOnApprove = vi.fn(
+        () => new Promise<ApprovalResult>((resolve) => (finish = resolve)),
+      );
+      const { result: r, unmount } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() => expect(fetchOnApprove).toHaveBeenCalled());
+      unmount();
+      await act(async () => finish(result({ stored: 3 })));
+      expect(fetchOnApprove).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the newer fetch when an older one for the same sender ends late', async () => {
+      const finishers: ((r: ApprovalResult) => void)[] = [];
+      const signals: AbortSignal[] = [];
+      const fetchOnApprove = vi.fn(
+        (_s, signal: AbortSignal) =>
+          new Promise<ApprovalResult>((resolve) => {
+            signals.push(signal);
+            finishers.push(resolve);
+          }),
+      );
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() => expect(fetchOnApprove).toHaveBeenCalledTimes(1));
+      await act(async () => r.current.message?.undo?.());
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() => expect(fetchOnApprove).toHaveBeenCalledTimes(2));
+      await act(async () => finishers[0]?.(result({ state: 'stopped', reason: 'undone' })));
+      await act(async () => r.current.reject('demo-waiting-1'));
+      expect(signals[1]?.reason).toBe('rejected');
+    });
+
+    it('fetches the same way when a rejected sender is approved again', async () => {
+      const fetchOnApprove = vi.fn(async () => result({ stored: 1 }));
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-rejected-1'));
+      await waitFor(() => expect(r.current.message?.text).toMatch(/: 1 newsletter added\.$/));
+      expect(fetchOnApprove).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'demo-rejected-1' }),
+        expect.any(AbortSignal),
+        expect.any(Function),
+      );
+    });
+
+    it('forgets a fetch that threw', async () => {
+      const fetchOnApprove = vi.fn(async () => Promise.reject(new Error('x')));
+      const { result: r } = setup(api({ fetchOnApprove }));
+      await ready(r);
+      act(() => r.current.approve('demo-waiting-1'));
+      await waitFor(() => expect(fetchOnApprove).toHaveBeenCalled());
+      expect(r.current.message?.text).toBe(`Platformer Weekend approved. ${FETCHING_NOTE}`);
+    });
   });
 });

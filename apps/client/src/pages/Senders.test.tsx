@@ -76,7 +76,7 @@ describe('Senders', () => {
   it('approves and rejects with Undo, and the badge follows at once', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Approve Platformer Weekend' }));
-    expect(message()).toHaveTextContent(/Platformer Weekend approved\. Its newsletters/);
+    expect(message()).toHaveTextContent(/Platformer Weekend approved\. Fetching its newsletters/);
     expect(screen.getByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sources 11 senders waiting' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));

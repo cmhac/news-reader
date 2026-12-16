@@ -4,6 +4,7 @@ frontend:
   - apps/client/**
   - apps/desktop/**
   - packages/ui/**
+  - packages/gmail-edge/**
   - packages/contracts/**
   - packages/contracts-py/**
   - tooling/snug/**

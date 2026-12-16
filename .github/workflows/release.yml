@@ -93,6 +93,17 @@ jobs:
       - name: No migrations
         if: needs.preflight.outputs.migrations != 'true'
         run: echo "no migrations to apply" >> "$GITHUB_STEP_SUMMARY"
+      # Spec 089: the Edge Functions follow the migrations they call. Their Google client secrets for prod
+      # are set by hand in phase 4 (docs/setup/manual-setup.md, Prod).
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        if: needs.preflight.outputs.migrations != 'true'
+        with:
+          version: 3.5.0
+      - name: Deploy Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_PROD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF_PROD }}
+        run: supabase functions deploy gmail-approval --use-api --project-ref "$SUPABASE_PROJECT_REF"
 
   render-hooks:
     name: Deploy prod workers on Render

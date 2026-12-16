@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import base64
+import json
 import struct
+from pathlib import Path
+from typing import Any
 
 import pytest
 from news_reader_gmail_newsletters.imagesize import image_size
@@ -125,3 +129,54 @@ def test_unknown_or_broken_is_none(data: bytes) -> None:
 def test_jpeg_with_a_broken_segment_or_cut_frame_header() -> None:
     assert image_size(b"\xff\xd8\x00\x00\x00\x00") is None  # not a marker
     assert image_size(b"\xff\xd8\xff\xc0\x00\x11\x08\x01") is None  # frame header cut short
+
+
+# Spec 089: the app reads the size of pictures sent inside an email with a TypeScript copy of
+# this reader (packages/gmail-edge/src/imageSize.ts). Both run this fixture so the two never drift.
+_SHARED = Path(__file__).parent / "fixtures" / "imagesize-cases.json"
+
+
+def shared_cases() -> list[dict[str, Any]]:
+    """The fixture's cases, built from the helpers above (regenerate with `write_shared_cases`)."""
+    cases: list[tuple[str, bytes]] = [
+        ("png", png(1200, 800)),
+        ("gif", gif(640, 427)),
+        ("jpeg", jpeg(1600, 900)),
+        ("jpeg-progressive", jpeg(1024, 768, marker=0xC2)),
+        ("jpeg-exif", jpeg(800, 600, exif=2000)),
+        ("webp-vp8", webp_vp8(1200, 630)),
+        ("webp-vp8l", webp_vp8l(500, 300)),
+        ("webp-vp8x", webp_vp8x(3000, 2000)),
+        ("empty", b""),
+        ("svg", b"<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'/>"),
+        ("png-cut", png(1200, 800)[:20]),
+        ("gif-cut", gif(10, 10)[:8]),
+        ("jpeg-cut", jpeg(800, 600)[:30]),
+        ("jpeg-sof-cut", b"\xff\xd8\xff\xc0\x00"),
+        ("jpeg-frame-cut", b"\xff\xd8\xff\xc0\x00\x11\x08\x01"),
+        ("jpeg-junk", b"\xff\xd8\x00\x00\x00\x00"),
+        ("jpeg-bad-length", b"\xff\xd8\xff\xe0\x00\x01"),
+        ("vp8-bad", b"RIFF\x00\x00\x00\x00WEBPVP8 \x0a\x00\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ("vp8l-bad", b"RIFF\x00\x00\x00\x00WEBPVP8L\x05\x00\x00\x00\x00\x00\x00\x00\x00"),
+        ("webp-unknown", b"RIFF\x00\x00\x00\x00WEBPABCD\x00\x00\x00\x00"),
+        ("zero", png(0, 10)),
+    ]
+    out: list[dict[str, Any]] = []
+    for name, data in cases:
+        size = image_size(data)
+        out.append(
+            {
+                "name": name,
+                "data": base64.b64encode(data).decode(),
+                "size": list(size) if size else None,
+            }
+        )
+    return out
+
+
+def write_shared_cases() -> None:  # pragma: no cover - run by hand when the cases change
+    _SHARED.write_text(json.dumps(shared_cases(), indent=2) + "\n")
+
+
+def test_shared_fixture_matches_this_reader() -> None:
+    assert json.loads(_SHARED.read_text()) == shared_cases()

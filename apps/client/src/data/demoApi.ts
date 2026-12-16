@@ -305,5 +305,22 @@ export function demoNewsletterApi(
         first_pass_back_to: new Date(now.getTime() - 18 * 86_400_000).toISOString(),
       };
     },
+    // Spec 089: the sample app pretends to fetch the sender's recent letters for a moment.
+    fetchOnApprove(sender, signal, onStored) {
+      const stored = (previews[sender.id] ?? []).length;
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          if (stored > 0) onStored(stored);
+          resolve({ state: 'done', reason: null, checked: stored, stored });
+        }, DEMO_FETCH_MS);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          resolve({ state: 'stopped', reason: 'undone', checked: 0, stored: 0 });
+        });
+      });
+    },
   };
 }
+
+/** How long the sample app's pretend fetch takes. */
+export const DEMO_FETCH_MS = 3_000;

@@ -465,6 +465,14 @@
     // },
   },
 
+  // Spec 089: the gmail-approval function checks the caller's session itself (it answers CORS
+  // preflights, which carry no session).
+  "functions": {
+    "gmail-approval": {
+      "verify_jwt": false,
+    },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
