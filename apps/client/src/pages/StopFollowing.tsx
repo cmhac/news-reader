@@ -38,7 +38,7 @@ export function StopFollowing({ name, busy = false, onConfirm, onCancel }: StopF
         </h2>
         <p className="nr-text" id="nr-stop-body">
           Its saved newsletters will be removed from News reader, and new ones will not be saved.
-          Your Gmail is not changed. You can follow it again from Sources › Senders.
+          Your Gmail is not changed. You can follow it again from Review newsletters on Sources.
         </p>
         <div className="nr-actions" ref={cancel}>
           <Button data-cancel onClick={onCancel} disabled={busy}>

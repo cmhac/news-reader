@@ -11,10 +11,14 @@ test('approve, reject and Undo save each change, and the badge follows', async (
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources/senders');
   await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Sources 12 newsletters to review' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Approve Platformer Weekend' }).click();
   await expect(page.getByText(/^Platformer Weekend approved\./)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sources 11 senders waiting' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Sources 11 newsletters to review' }),
+  ).toBeVisible();
   await expect.poll(() => rows.patches?.length).toBe(1);
   expect(rows.patches?.[0]).toEqual({
     query: expect.stringContaining('id=in.%28demo-waiting-1%29'),
@@ -76,12 +80,12 @@ test('an approved sender has no image switch (spec 081)', async ({ page }) => {
   await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
-test('Sources links to the senders screen with the count; the old address still works', async ({
+test('Sources links to Review newsletters with the count; the old address still works', async ({
   page,
 }) => {
   await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources');
-  await page.getByRole('link', { name: 'Newsletter senders 12 waiting' }).click();
+  await page.getByRole('link', { name: 'See all 12 waiting' }).click();
   await expect(page).toHaveURL(/\/sources\/senders$/);
   await page.goto('/settings/senders?group=approved');
   await expect(page).toHaveURL(/\/sources\/senders\?group=approved$/);

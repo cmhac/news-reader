@@ -58,20 +58,18 @@ for (const width of [390, 1280]) {
         await noViolations(page);
       });
 
-      test('Sources shows the senders row and the badge', async ({ page }) => {
+      test('Sources shows Review newsletters and the badge (spec 092)', async ({ page }) => {
         await open(page, '/sources', mode);
+        await expect(page.getByRole('link', { name: 'See all 12 waiting' })).toBeVisible();
         await expect(
-          page.getByRole('link', { name: 'Newsletter senders 12 waiting' }),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('button', { name: 'Sources 12 senders waiting' }),
+          page.getByRole('button', { name: 'Sources 12 newsletters to review' }),
         ).toBeVisible();
         await noViolations(page);
       });
 
       test('Settings keeps Gmail connect and disconnect, with no senders row', async ({ page }) => {
         await open(page, '/settings', mode);
-        await expect(page.getByRole('link', { name: /Newsletter senders/ })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: /Review newsletters|See all/ })).toHaveCount(0);
         await noViolations(page);
         await page.getByRole('button', { name: 'Disconnect Gmail' }).click();
         await expect(page.getByRole('alertdialog')).toBeVisible();
@@ -121,12 +119,12 @@ for (const width of [390, 1280]) {
 }
 
 // Visual QA (Dec 10): the senders row stuck out past the page edge on a phone
-// (width 100% plus padding and border).
-test('the senders row stays inside the page on a phone', async ({ page }) => {
+// (width 100% plus padding and border). Spec 092 replaced it with See all, same rule.
+test('See all waiting stays inside the page on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources');
-  const row = page.getByRole('link', { name: 'Newsletter senders 12 waiting' });
+  const row = page.getByRole('link', { name: 'See all 12 waiting' });
   const box = await row.boundingBox();
   const pageBox = await page.locator('.nr-page').boundingBox();
   expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(

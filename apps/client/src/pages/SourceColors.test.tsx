@@ -10,10 +10,10 @@ import { Sources } from './Sources';
 describe('Sources rows', () => {
   const routes = <Route path="/sources/*" element={<Sources />} />;
 
-  it('lists Newsletters above News outlets', async () => {
+  it('lists Your newsletters above News outlets', async () => {
     renderAt({ path: '/sources', routes });
     const outlets = await screen.findByRole('heading', { name: 'News outlets' });
-    const letters = screen.getByRole('heading', { name: 'Newsletters' });
+    const letters = screen.getByRole('heading', { name: 'Your newsletters' });
     expect(
       letters.compareDocumentPosition(outlets) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -44,7 +44,7 @@ describe('Sources rows', () => {
     const chicago = await screen.findByRole('button', { name: /^Chicago Tribune/ });
     expect(within(chicago).queryByText(/unread/)).toBeNull();
     expect(chicago.querySelector('.nr-count')).toBeNull();
-    const letters = screen.getByRole('heading', { name: 'Newsletters' }).closest('section')!;
+    const letters = screen.getByRole('heading', { name: 'Your newsletters' }).closest('section')!;
     const some = letters.querySelector('.nr-count--some');
     expect(some).toHaveClass('nr-count--newsletter');
     for (const zero of within(letters.parentElement!).getAllByText(/^0 unread$/)) {
