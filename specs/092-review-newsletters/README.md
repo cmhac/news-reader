@@ -18,9 +18,10 @@ It reworks the senders screen from [035](../035-senders-page-review/) and [052](
 
 ## Status
 
-Spec approved by Chris on Dec 16 2026 (review on Sources); being planned and built.
+Spec approved by Chris on Dec 16 2026 (review on Sources); planned, being built.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
