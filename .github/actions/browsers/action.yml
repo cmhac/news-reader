@@ -10,5 +10,16 @@ runs:
     - name: Install Chromium for Playwright and Snug
       shell: bash
       run: |
-        pnpm --filter client exec playwright install --with-deps chromium
+        # Spec 094: Playwright's apt-get update also fetches every other source on the runner. The
+        # Microsoft one (packages.microsoft.com) answered 403 on PR 167 and failed the job; nothing
+        # here needs it, so drop it. The install is tried up to 3 times for brief mirror outages.
+        sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+        for attempt in 1 2 3; do
+          if pnpm --filter client exec playwright install --with-deps chromium; then break; fi
+          if [ "$attempt" = 3 ]; then
+            echo "Playwright browser install failed 3 times" >&2
+            exit 1
+          fi
+          sleep $((attempt * 10))
+        done
         echo "PUPPETEER_EXECUTABLE_PATH=$(pnpm --filter client exec node -e "console.log(require('@playwright/test').chromium.executablePath())" | tail -n 1)" >> "$GITHUB_ENV"

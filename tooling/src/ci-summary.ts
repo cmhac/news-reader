@@ -12,7 +12,10 @@ export interface SummaryVerdict {
 }
 
 const JOB_PREFIX = 'run-';
-/** The per-file-type job (formatters, linters) always applies; it picks its own files. */
+/**
+ * The per-file-type job (formatters, linters) always applies, and picks its own files, except on
+ * the cheap ready-for-review run (spec 094), where CI passes its scope as 'false'.
+ */
 const ALWAYS = 'files';
 /** The native shell checks (spec 027) are not hook scopes, so ci-run cannot replay them. */
 const NATIVE_REPRODUCE: Record<string, string> = {
@@ -50,7 +53,7 @@ export function evaluate(
   }
   for (const scope of Object.keys(scopes)) {
     const result = needs[`${JOB_PREFIX}${scope}`]?.result;
-    const changed = scope === ALWAYS || scopes[scope] === 'true';
+    const changed = (scope === ALWAYS && scopes[scope] !== 'false') || scopes[scope] === 'true';
     if (result === undefined) fail(scope, 'no job exists for this scope');
     else if (result === 'success') v.ran.push(scope);
     else if (result === 'skipped' && !changed)
