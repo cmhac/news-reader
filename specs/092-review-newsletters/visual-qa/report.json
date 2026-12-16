@@ -11,6 +11,7 @@
     "Fixed during review: Your newsletters had no rule under its label (the other two labels did); wrapped it in the same head. The Rejected senders link was bold like See all; made it regular as in the mockup. Covered by review-newsletters.spec.ts screenshots and checks.",
     "Snug: no errors. Warnings on /sources are the existing section-gap spacing pattern and the nav badge overlapping its icon, both also on other routes on main; none new from this change.",
     "axe: clean on Sources (all modes, both widths), the Stop following confirmation, the caret previews and the full screen (review-newsletters.spec.ts, senders.spec.ts).",
+    "Open (not new): on a phone, while the Undo notice from a decision is showing (6 s), it can cover the lower item of a ⋯ menu opened near the bottom of the screen. Outlet rows have the same behaviour since spec 084 (shared menu and notice); left for a follow-up rather than changing the shared menu here.",
     "E-ink: Approve and Reject are 44 px or taller and work by tap alone; Stop following is reachable by tap through ⋯ (mouse) or the swipe button, which also opens on keyboard focus.",
     "Could not verify: real-device swipe feel on iOS and Android shells (emulated touch only), and the Gmail reconnect callout on Sources against a real expired Google grant (unit-tested only)."
   ]
