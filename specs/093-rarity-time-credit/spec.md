@@ -106,6 +106,8 @@ Each outlet is measured against outlets, and each newsletter sender against news
 - **Ranking time**: per stored item, the item's feed time plus its credit; the credit and the rate it came from are kept with it so they can be checked.
 - **Source**: an outlet (for news) or a newsletter sender (for newsletters); the unit whose posting rate is measured.
 
+**Data contract change** (needed so every way of storing items gets a ranking time, and the feed can sort and page by it): a new table of ranking times, one row per news item or newsletter (the item, its source's rate per day, the credit in hours from 0 to 12, and the ranking time), readable by whoever can read the item and written only by the database; the feed's row shape gains an optional ranking time. Contract version rises by a minor step.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes

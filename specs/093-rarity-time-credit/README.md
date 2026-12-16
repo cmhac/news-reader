@@ -18,11 +18,12 @@ It changes how the feed is ordered, built on the client feed (`../023-client-fee
 
 ## Status
 
-Approved by Chris Dec 16 2026, in progress
+Approved by Chris Dec 16 2026; planned, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Research comparing the options](https://claude.ai/artifact/3qkyAxYfEZqJ6zK84GGTME)
 - [Client feed](../023-client-feed/)
 - [Pinned unread newsletters](../043-feed-pin-hide-banner/)
