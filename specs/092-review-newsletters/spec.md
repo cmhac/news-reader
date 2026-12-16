@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft (option C chosen, waiting for approval)
+**Status**: Approved (Chris, Dec 16 2026, option C)
 
 **UI impact**: significant
 
