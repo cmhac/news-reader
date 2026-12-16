@@ -503,10 +503,14 @@ describe('feed', () => {
     start();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
-    // Forty rows can take over a second to render in jsdom on a busy CI runner.
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40), { timeout: 5000 });
-    expect(screen.getByText('That is everything.')).toBeInTheDocument();
-  });
+    // Wait for the end-of-list message, which appears only once every row is rendered. Forty rows
+    // can take several seconds in jsdom on a busy CI runner (spec 094), so the wait is long and the
+    // test's own limit is longer.
+    expect(
+      await screen.findByText('That is everything.', {}, { timeout: 15000 }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(40);
+  }, 30000);
 
   it('loads older items as the end comes into view', async () => {
     let fire: (seen: { isIntersecting: boolean }[]) => void = () => {};
@@ -525,12 +529,16 @@ describe('feed', () => {
     await loaded();
     act(() => fire([{ isIntersecting: false }]));
     act(() => fire([{ isIntersecting: true }]));
-    // Forty rows can take over a second to render in jsdom on a busy CI runner.
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40), { timeout: 5000 });
+    // Wait for the end-of-list message, which appears only once every row is rendered. Forty rows
+    // can take several seconds in jsdom on a busy CI runner (spec 094; failed on main 3022c36 and
+    // PR 172 with 30 rows), so the wait is long and the test's own limit must outlast it, or
+    // vitest's default 5 s cuts it off first (CI run 48982092236 on PR 94).
+    expect(
+      await screen.findByText('That is everything.', {}, { timeout: 15000 }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(40);
     expect(disconnect).toHaveBeenCalled();
-    // The test's own limit must outlast the 5 s wait above, or vitest's default 5 s cuts it off
-    // first (CI run 48982092236 on PR 94).
-  }, 15000);
+  }, 30000);
 
   // The first item under the pinned unread newsletters (spec 043).
   const firstDated = () =>

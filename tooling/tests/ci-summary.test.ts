@@ -57,6 +57,19 @@ describe('evaluate', () => {
     expect(v.ran).toEqual(['frontend', 'files']);
     expect(v.skipped).toEqual([{ job: 'workers', reason: 'no change in scope' }]);
   });
+  it('lets the files job be skipped when its scope is false (ready run, spec 094)', () => {
+    const v = evaluate(
+      needs({ scopes: 'success', 'run-frontend': 'success', 'run-files': 'skipped' }),
+      { frontend: 'true', files: 'false' },
+    );
+    expect(v.ok).toBe(true);
+    expect(v.skipped).toEqual([{ job: 'files', reason: 'no change in scope' }]);
+    const bad = evaluate(
+      needs({ scopes: 'success', 'run-frontend': 'success', 'run-files': 'skipped' }),
+      { frontend: 'true', files: 'true' },
+    );
+    expect(bad.failed[0]?.reason).toBe('skipped although its scope changed');
+  });
   it('fails on a failed job and names its reproduce command', () => {
     const v = evaluate(
       needs({
@@ -116,7 +129,8 @@ describe('evaluate', () => {
     expect(v.failed[0]?.reason).toBe('scope detection did not run');
   });
   it('treats the per-file-type job as always changed', () => {
-    const v = evaluate(needs({ scopes: 'success', 'run-files': 'skipped' }), { files: 'false' });
+    // Spec 094: only an explicit 'false' (the cheap ready run) lets it be skipped; see below.
+    const v = evaluate(needs({ scopes: 'success', 'run-files': 'skipped' }), { files: 'true' });
     expect(v.ok).toBe(false);
   });
 });

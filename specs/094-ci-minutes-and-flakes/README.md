@@ -10,7 +10,7 @@ An audit of the last week of checks (GitHub issue 168) found three avoidable pro
 
 ## What changes
 
-Marking a passed draft ready now runs only the quick checks that become strict at that moment (the visual review report and the recording link) plus the summary. Every new commit, and every merge to the main branch, still runs every check, including all three browser test groups. The browser install step ignores the unneeded Microsoft package source and retries a flaky download up to three times. The two feed tests wait for the rows themselves instead of a short clock, and the unit test setup may be sped up if all tests still pass. Nothing changes in the app itself.
+Marking a passed draft ready now runs only the quick checks that become strict at that moment (the visual review report and the recording link) plus the summary. Every new commit, and every merge to the main branch, still runs every check, including all three browser test groups. The browser install step ignores the unneeded Microsoft package source and retries a flaky download up to three times. The two feed tests wait for the rows themselves instead of a short clock, and the unit test setup was tried with two faster modes, but both broke existing tests, so it stays as it was (the trial and a follow-up idea are in the research notes). Nothing changes in the app itself.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This builds on [065](../065-speed-up-checks/), which split the checks into stage
 
 ## Status
 
-Approved by Chris, in progress.
+Built Dec 16 2026; waiting for checks and Chris to review and merge.
 
 ## Links
 

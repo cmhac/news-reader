@@ -33,18 +33,34 @@ jobs:
     permissions:
       contents: read
       pull-requests: read # paths-filter lists a pull request's files through the API
+      checks: read # ci-reuse reads the check runs of the commit (spec 094)
+    # Spec 094: when a pull request is marked ready and its commit already has a green CI summary,
+    # every scope except frontend reads 'false' (so its job is skipped and the summary accepts that),
+    # and frontend runs its early stage only. Everything else (opened, new commits, main) is unchanged.
     outputs:
+      reuse: ${{ steps.reuse.outputs.reuse == 'true' && 'true' || 'false' }}
+      files: ${{ steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
       frontend: ${{ steps.filter.outputs.frontend }}
-      workers: ${{ steps.filter.outputs.workers }}
-      contracts: ${{ steps.filter.outputs.contracts }}
-      database: ${{ steps.filter.outputs.database }}
-      specs: ${{ steps.filter.outputs.specs }}
-      tooling: ${{ steps.filter.outputs.tooling }}
-      deploy: ${{ steps.filter.outputs.deploy }}
+      heavy: ${{ steps.filter.outputs.frontend == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      workers: ${{ steps.filter.outputs.workers == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      contracts: ${{ steps.filter.outputs.contracts == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      database: ${{ steps.filter.outputs.database == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      specs: ${{ steps.filter.outputs.specs == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      tooling: ${{ steps.filter.outputs.tooling == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
+      deploy: ${{ steps.filter.outputs.deploy == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - if: github.event.action == 'ready_for_review'
+        uses: ./.github/actions/setup
+      - id: reuse
+        if: github.event.action == 'ready_for_review'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_ACTION: ${{ github.event.action }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm gate ci-reuse
       - id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
@@ -53,6 +69,7 @@ jobs:
   run-files:
     name: Formatting and linting (changed files)
     needs: scopes
+    if: needs.scopes.outputs.files == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,7 +144,8 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Frontend gates (visual QA report and recording link first, then types, tests and Snug)
         shell: bash
-        run: pnpm gate ci-run --scope frontend --stage early,main --base "$BASE" 2>&1 | tee ci-run-frontend.log
+        # A ready run on a commit that already passed full CI runs the early stage only (spec 094).
+        run: pnpm gate ci-run --scope frontend --stage ${{ needs.scopes.outputs.reuse == 'true' && 'early' || 'early,main' }} --base "$BASE" 2>&1 | tee ci-run-frontend.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -143,7 +161,7 @@ jobs:
   run-frontend-e2e:
     name: Frontend Playwright (shard ${{ matrix.shard }}/3)
     needs: scopes
-    if: needs.scopes.outputs.frontend == 'true'
+    if: needs.scopes.outputs.heavy == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -238,7 +256,7 @@ jobs:
   run-desktop:
     name: Desktop shell
     needs: scopes
-    if: needs.scopes.outputs.frontend == 'true'
+    if: needs.scopes.outputs.heavy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -282,7 +300,9 @@ jobs:
         shell: bash
         env:
           NEEDS: ${{ toJSON(needs) }}
+          FILES: ${{ needs.scopes.outputs.files }}
           FRONTEND: ${{ needs.scopes.outputs.frontend }}
+          HEAVY: ${{ needs.scopes.outputs.heavy }}
           WORKERS: ${{ needs.scopes.outputs.workers }}
           CONTRACTS: ${{ needs.scopes.outputs.contracts }}
           DATABASE: ${{ needs.scopes.outputs.database }}
@@ -292,6 +312,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # desktop is needed when the frontend changed. Android and iOS run on release tags and by hand only (specs 031, 085).
-          SCOPES=$(printf '{"files":"true","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","desktop":"%s","frontend-e2e":"%s"}' \
-            "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$FRONTEND" "$FRONTEND")
+          # files, desktop and frontend-e2e are 'false' on the cheap ready run (spec 094): a skipped job then passes.
+          SCOPES=$(printf '{"files":"%s","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","desktop":"%s","frontend-e2e":"%s"}' \
+            "$FILES" "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$HEAVY" "$HEAVY")
           pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

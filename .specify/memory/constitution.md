@@ -36,7 +36,7 @@ Any change to what a screen shows passes the deterministic layout check (Snug), 
 Secrets are set by hand in each service's own settings. They never appear in the repo, in `render.yaml`, in logs, in fixtures or in pull request text. Only names of required variables are documented.
 
 ### X. CI runs every gate; hooks run the cheap ones
-GitHub Actions CI runs every check, scoped by `tooling/scopes.yaml` to what changed, with the same pinned versions as the git hooks. Git hooks (Lefthook) run the cheap subset of the same checks so an agent gets fast feedback: formatting, linting, types, unit tests and coverage on commit, and only quick guards on push. The slow frontend suites (layout, browser and accessibility) and the visual QA report and recording-link checks run in CI, not in the hooks; agents still run the suites by hand while working on a screen (principle VII). In CI the cheap and likely-to-fail checks run first. Failures are fixed, never bypassed: no `--no-verify`. When a check looks wrong, stop and ask Chris.
+GitHub Actions CI runs every check, scoped by `tooling/scopes.yaml` to what changed, with the same pinned versions as the git hooks. Git hooks (Lefthook) run the cheap subset of the same checks so an agent gets fast feedback: formatting, linting, types, unit tests and coverage on commit, and only quick guards on push. The slow frontend suites (layout, browser and accessibility) and the visual QA report and recording-link checks run in CI, not in the hooks; agents still run the suites by hand while working on a screen (principle VII). In CI the cheap and likely-to-fail checks run first. The one reuse allowed is on `ready_for_review`: when the commit already has a green CI summary, that run repeats only the early checks that turn strict at that moment (spec 094); every new commit and every push to main runs every gate. Failures are fixed, never bypassed: no `--no-verify`. When a check looks wrong, stop and ask Chris.
 
 ## Technology Constraints
 
@@ -63,4 +63,4 @@ Pushing directly to `main` happens only for the phase 0 bootstrap into the empty
 
 This constitution supersedes other practices. Plans must pass its checks; any violation must be justified in the plan's complexity section and approved by Chris. Amendments are made only through a pull request that Chris merges, with the version bumped (MAJOR for removed or redefined principles, MINOR for added ones, PATCH for wording). Runtime guidance for agents is in `CLAUDE.md`.
 
-**Version**: 3.5.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-14
+**Version**: 3.5.1 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-16
