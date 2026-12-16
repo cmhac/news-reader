@@ -1,0 +1,15 @@
+{
+  "hash": "7b73969f447973615801e031ff08383fc800728ef9e2a94d38e737c1d5f50d4a",
+  "commit": "b5747212581fb24f9e9fb30e5ed04a7a98592b15",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "No screen changed: the only frontend file in this change is apps/client/src/pages/Feed.test.tsx (a unit test); no component, style or route was touched, so there was no screen to review in light, dark or e-ink.",
+    "Feed.test.tsx passes 37 of 37, the whole client suite passes 1325 of 1325 at 100% coverage, and the two edited tests passed 50 of 50 runs under CPU load.",
+    "Snug and the Playwright suites were not run by hand because nothing they cover changed; CI runs both on this pull request.",
+    "Nothing fixed, nothing open. Could not verify: nothing visual."
+  ]
+}
