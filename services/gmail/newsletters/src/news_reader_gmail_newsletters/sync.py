@@ -22,6 +22,7 @@ from .imagesize import image_size
 from .message import MessageParseError, ParsedMessage, parse_message
 from .pacing import PacingDeadline
 from .previewing import catch_up_previews
+from .rules import BASE_QUERY, in_bounds
 from .settings import GmailSettings
 from .store import Account, GmailStore, Sender, StoredImage
 
@@ -30,7 +31,6 @@ __all__ = ["MailClient", "MailSource", "ReaderStats", "SkipLimitReached", "sync_
 log = logging.getLogger("news_reader_gmail_newsletters.sync")
 
 _ADDRESS = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-BASE_QUERY = "-in:spam -in:trash -in:sent -from:me"
 SLACK = timedelta(minutes=1)
 
 
@@ -38,6 +38,7 @@ class MailSource(Protocol):
     async def profile(self) -> dict[str, str]: ...
     async def list_messages(self, query: str) -> list[str]: ...
     async def list_history(self, start_history_id: str) -> tuple[list[str], str]: ...
+    async def message_labels(self, message_id: str) -> list[str] | None: ...
     async def get_message(self, message_id: str) -> dict[str, object] | None: ...
     async def get_attachment(self, message_id: str, attachment_id: str) -> bytes: ...
 
@@ -79,6 +80,19 @@ def _count_refusal(error: GmailRequestError, settings: GmailSettings, stats: Rea
             f"more than {settings.max_skipped_errors} refusals in one run; last: {error}"
         )
     stats.skipped_errors += 1
+
+
+async def _history_in_bounds(mail: MailSource, message_id: str, stats: ReaderStats) -> bool:
+    """Gmail history lists Spam and Trash too: ask only for the labels before reading (spec 091).
+
+    The searches already leave that mail out (`BASE_QUERY`). A message that is gone is passed on,
+    and `process_message` finds it gone as before.
+    """
+    labels = await mail.message_labels(message_id)
+    if labels is None or in_bounds(labels):
+        return True
+    stats.skipped += 1
+    return False
 
 
 def _query_after(moment: datetime) -> str:
@@ -326,6 +340,8 @@ async def sync_reader(
                 stats.capped = True
                 break
             try:
+                if steady is not None and not await _history_in_bounds(mail, message_id, stats):
+                    continue
                 received = await process_message(
                     account, message_id, mail, storage, settings, stats, started, measurer
                 )

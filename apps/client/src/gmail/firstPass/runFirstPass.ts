@@ -1,5 +1,6 @@
 import { detect, readMetadata, type DetectedAs, type HeaderMessage } from './detect';
 import { realClock, UnitBudget, type Clock } from '../budget';
+import { OUT_OF_BOUNDS_QUERY } from '../outOfBounds';
 import { GET_UNITS, GmailError, LIST_UNITS, type GmailReader } from './gmailRest';
 
 export { realClock, type Clock } from '../budget';
@@ -12,7 +13,7 @@ export { realClock, type Clock } from '../budget';
  * email that is not a candidate.
  */
 
-export const FIRST_PASS_QUERY = '-in:spam -in:trash -in:sent -from:me newer_than:30d';
+export const FIRST_PASS_QUERY = `${OUT_OF_BOUNDS_QUERY} newer_than:30d`;
 
 export interface FirstPassLimits {
   /** Stop starting reads after this long. */

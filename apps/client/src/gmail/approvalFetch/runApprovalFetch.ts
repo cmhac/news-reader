@@ -1,6 +1,7 @@
 import { imageSize } from '@news-reader/gmail-edge/imageSize';
 import { appGmailBudget, realClock, UnitBudget, type Clock } from '../budget';
 import { GmailError } from '../firstPass/gmailRest';
+import { OUT_OF_BOUNDS_QUERY } from '../outOfBounds';
 import { senderKey } from '../firstPass/runFirstPass';
 import { bodyHtml, titleOf } from './body';
 import { detectWithBody } from './detectBody';
@@ -18,7 +19,8 @@ import { FetchStopped, type ApprovalStore, type FetchState, type StopReason } fr
  * fit in a minute, or fails, the background job's backfill picks up within about 10 minutes.
  */
 
-export const BASE_QUERY = '-in:spam -in:trash -in:sent -from:me';
+/** Every search leaves out mail the app never reads (spec 091). */
+export const BASE_QUERY = OUT_OF_BOUNDS_QUERY;
 
 export interface ApprovalLimits {
   durationMs: number;

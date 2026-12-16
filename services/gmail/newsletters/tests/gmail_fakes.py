@@ -206,6 +206,11 @@ class FakeMail:
             raise self.batch_fail
         self.batches.append((list(message_ids), add, remove))
 
+    async def message_labels(self, message_id: str) -> list[str] | None:
+        self._check(f"labels:{message_id}")
+        raw = self.messages.get(message_id)
+        return None if raw is None else list(raw.get("labelIds", ["INBOX"]))
+
     async def get_message(self, message_id: str) -> dict[str, Any] | None:
         self._check(f"get:{message_id}")
         return self.messages.get(message_id)

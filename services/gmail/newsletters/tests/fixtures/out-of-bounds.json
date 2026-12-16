@@ -1,0 +1,5 @@
+{
+  "about": "Spec 091: mail the app never reads, in any Gmail path (worker and client). Pinned by tests in both languages.",
+  "labels": ["SENT", "SPAM", "TRASH"],
+  "query": "-in:spam -in:trash -in:sent -from:me"
+}

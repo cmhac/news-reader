@@ -43,7 +43,7 @@ _RETRY_WAIT_SECONDS = 60.0
 class GmailErrorDetail:
     """What Google said when it refused a request (data-model.md). Never tokens or mail content."""
 
-    kind: str  # profile, list, history, message, attachment
+    kind: str  # profile, list, history, message, message_labels, attachment
     status: int  # HTTP status, 0 when the request never got an answer
     reason: str
     message: str
@@ -53,7 +53,7 @@ class GmailErrorDetail:
         return f"{head}: {self.message}"[:_MAX_LINE]
 
 
-def _kind(endpoint: str, method: str = "GET") -> str:
+def _kind(endpoint: str, method: str = "GET", params: Mapping[str, str] | None = None) -> str:
     if endpoint == "/profile":
         return "profile"
     if endpoint == "/labels":
@@ -66,7 +66,9 @@ def _kind(endpoint: str, method: str = "GET") -> str:
         return "history"
     if endpoint == "/messages":
         return "list"
-    return "attachment" if "/attachments/" in endpoint else "message"
+    if "/attachments/" in endpoint:
+        return "attachment"
+    return "message_labels" if params and params.get("format") == "minimal" else "message"
 
 
 def _detail(kind: str, response: httpx.Response) -> GmailErrorDetail:
@@ -214,7 +216,7 @@ class GmailClient:
         params: Mapping[str, str] | None,
         body: Mapping[str, Any] | None,
     ) -> Any:
-        kind = _kind(endpoint, method)
+        kind = _kind(endpoint, method, params)
         if self._pacer is not None:
             await self._pacer.charge(COSTS[kind])
         try:
@@ -281,6 +283,16 @@ class GmailClient:
             if not page:
                 break
         return HistoryChanges(list(dict.fromkeys(ids)), latest)
+
+    async def message_labels(self, message_id: str) -> list[str] | None:
+        """Only the message's labels, never its headers or body (spec 091), or None when gone."""
+        try:
+            data = await self._get(f"/messages/{message_id}", {"format": "minimal"})
+        except GmailRequestError as error:
+            if error.status == 404:
+                return None
+            raise
+        return [str(label) for label in data.get("labelIds", [])]
 
     async def get_message(self, message_id: str) -> dict[str, Any] | None:
         """The full message, or None when it is gone (deleted since it was listed)."""

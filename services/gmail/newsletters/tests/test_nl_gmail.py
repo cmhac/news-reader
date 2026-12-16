@@ -95,6 +95,28 @@ async def test_get_message_and_gone() -> None:
     assert await c.get_message("gone") is None
 
 
+async def test_message_labels_reads_only_the_labels() -> None:
+    # Spec 091: format=minimal, so a message in Spam is never read.
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["format"] == "minimal"
+        if request.url.path.endswith("/gone"):
+            return httpx.Response(404)
+        if request.url.path.endswith("/bare"):
+            return httpx.Response(200, json={"id": "bare"})
+        return httpx.Response(200, json={"id": "m", "labelIds": ["SPAM", "UNREAD"]})
+
+    c = client(handler)
+    assert await c.message_labels("m") == ["SPAM", "UNREAD"]
+    assert await c.message_labels("bare") == []
+    assert await c.message_labels("gone") is None
+
+
+async def test_message_labels_other_errors_propagate() -> None:
+    with pytest.raises(GmailRequestError) as raised:
+        await client(lambda r: httpx.Response(403)).message_labels("m")
+    assert str(raised.value) == "gmail message_labels 403: no body"
+
+
 async def test_get_message_other_errors_propagate() -> None:
     with pytest.raises(GmailRequestError) as raised:
         await client(lambda r: httpx.Response(403)).get_message("m")
@@ -291,6 +313,8 @@ async def test_every_request_is_charged_its_cost_pages_included() -> None:
     assert c.units_spent == 15 + 60
     await c.get_attachment("a", "x")
     assert c.units_spent == 75 + 20
+    await c.message_labels("a")  # spec 091: labels only
+    assert c.units_spent == 95 + 20
     assert c.seconds_waited == 0
     await c.close()
 

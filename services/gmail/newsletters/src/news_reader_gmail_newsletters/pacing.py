@@ -15,6 +15,7 @@ COSTS: dict[str, int] = {
     "history": 2,
     "list": 5,
     "message": 60,
+    "message_labels": 20,  # format=minimal: labels only (spec 091; quota page, read Dec 16 2026)
     "attachment": 20,
     "labels": 1,
     "label_create": 5,

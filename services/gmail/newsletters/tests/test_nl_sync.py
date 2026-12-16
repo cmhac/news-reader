@@ -238,6 +238,41 @@ async def test_broken_and_vanished_messages_are_skipped() -> None:
     assert stats.stored == 1 and stats.skipped == 1 and stats.seen == 2
 
 
+# Spec 091: mail in Spam, Trash or Sent is never read, even when history lists it.
+@pytest.mark.parametrize("label", ["SPAM", "TRASH", "SENT"])
+async def test_history_mail_out_of_bounds_is_never_read(label: str) -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    spam = make_raw("s1", sender=BEEHIIV)
+    spam["labelIds"] = [label, "UNREAD"]
+    mail.add(spam)
+    approved_spam = make_raw("s2", sender=SUBSTACK)
+    approved_spam["labelIds"] = [label]
+    mail.add(approved_spam)
+    mail.add(make_raw("ok", sender=SUBSTACK))
+    stats = await run(store, mail)
+    assert "get:s1" not in mail.requests and "get:s2" not in mail.requests
+    assert mail.requests.index("labels:ok") < mail.requests.index("get:ok")
+    assert list(store.news_items) == [(OWNER, "ok")]
+    assert all(a != "weekly@mail.beehiiv.com" for _, a, _k in store.senders)
+    assert (stats.seen, stats.stored, stats.skipped, stats.pending_senders) == (1, 1, 2, 0)
+
+
+async def test_mail_moved_out_of_spam_is_handled_normally() -> None:
+    store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    rescued = make_raw("r1", sender=SUBSTACK)
+    rescued["labelIds"] = ["INBOX", "UNREAD"]
+    mail.add(rescued)
+    stats = await run(store, mail)
+    assert stats.stored == 1 and list(store.news_items) == [(OWNER, "r1")]
+
+
+async def test_window_reads_skip_the_label_check() -> None:
+    store, mail = setup()
+    mail.add(make_raw("old", sender=SUBSTACK, when_ms=ms(5)), in_history=False)
+    await run(store, mail)
+    assert not any(r.startswith("labels:") for r in mail.requests)
+
+
 async def test_unusable_sender_address_is_skipped_not_fatal() -> None:
     store, mail = setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(make_raw("m1", sender="Odd <odd@localhost>", subject="Newsletter"))
