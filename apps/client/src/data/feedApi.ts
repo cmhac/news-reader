@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { newestPerSender } from '../feed/order';
+import { byRank, newestPerSender } from '../feed/order';
 
 export const PAGE_SIZE = 30;
 /** At most this many unread newsletters are pinned above the feed (spec 043 research R2). */
@@ -12,8 +12,9 @@ export const RANK_LIMIT = 5000;
 export type Filter =
   { kind: 'all' } | { kind: 'source'; id: string } | { kind: 'sender'; id: string };
 
+/** Where the next page starts: after this ranking time and id (spec 093). */
 export interface Cursor {
-  feedTime: string;
+  rankTime: string;
   id: string;
 }
 
@@ -48,9 +49,9 @@ export interface SourceCount {
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
 export interface FeedApi {
   page(filter: Filter, after?: Cursor, options?: ViewOptions): Promise<FeedPage>;
-  /** How many entries are newer than the given feed time. */
+  /** How many entries are newer than the given feed time (real time, not ranking time). */
   newSince(filter: Filter, feedTime: string, options?: ViewOptions): Promise<number>;
-  /** Unread, not hidden newsletters to pin above the feed, newest first; none in an outlet's view. */
+  /** Unread, not hidden newsletters to pin above the feed, in ranked order; none in an outlet's view. */
   pinned(filter: Filter): Promise<FeedEntry[]>;
   /** Hides one item from the reader's feed, or shows it again (spec 043). */
   setHidden(id: string, hidden: boolean): Promise<void>;
@@ -195,12 +196,13 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
         let query = client.from('feed_items').select('*').match(match(filter, options));
         if (after) {
           query = query.or(
-            `feed_time.lt."${after.feedTime}",and(feed_time.eq."${after.feedTime}",id.lt.${after.id})`,
+            `rank_time.lt."${after.rankTime}",and(rank_time.eq."${after.rankTime}",id.lt.${after.id})`,
           );
         }
+        // Ranked order (spec 093): feed time plus a credit for sources that post rarely.
         const rows = check(
           await query
-            .order('feed_time', { ascending: false })
+            .order('rank_time', { ascending: false })
             .order('id', { ascending: false })
             .limit(size + 1),
         ) as FeedEntry[];
@@ -258,11 +260,11 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
             .limit(RANK_LIMIT),
         ) as Pick<FeedEntry, 'id' | 'sender_id' | 'feed_time'>[];
         const top = newestPerSender(ranked);
+        // Shown in ranked order (spec 093). Sorted here, not by the server: ordering newsletters
+        // by rank_time made the database walk every news item's ranking (seconds on 100,000).
+        const shown = rows.filter((row) => top.has(row.id)).sort(byRank);
         // Pinned letters show their featured pictures too (spec 044), stored ones signed.
-        return signPictures(
-          client,
-          rows.filter((row) => top.has(row.id)),
-        );
+        return signPictures(client, shown);
       }),
     setHidden: (id, hidden) =>
       run(async () => {

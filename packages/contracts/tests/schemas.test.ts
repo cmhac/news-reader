@@ -13,6 +13,7 @@ const TABLES = [
   'gmail_sync_changes',
   'google_tokens',
   'item_posts',
+  'item_ranks',
   'items',
   'newsletter_bodies',
   'newsletter_featured_images',
@@ -38,7 +39,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 29 tables of the contract', () => {
+  it('maps exactly the 30 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

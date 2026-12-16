@@ -1,6 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { rankTime } from './order';
 import { demoFeedApi } from '../data/demoApi';
 import { FeedError, PAGE_SIZE, type FeedApi, type Filter } from '../data/feedApi';
 import { loadHideQueue, loadQueue } from './readQueue';
@@ -447,6 +448,20 @@ describe('useFeed: hiding items (spec 043, #54)', () => {
     await act(() => result.current.undoHide());
   });
 
+  it('puts an item with a credit back in its ranked place on undo (spec 093)', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    // A read newsletter in the dated list: its ranking time, not its feed time, sets its place.
+    const lifted = result.current.items.find((i) => i.id === 'demo-letter-3')!;
+    const entry = (await api.entry('demo-letter-3'))!;
+    expect(entry.rank_time).not.toBe(entry.feed_time);
+    const at = ids(result.current.items).indexOf(lifted.id);
+    act(() => result.current.setHidden(lifted.id, true));
+    await act(() => result.current.undoHide());
+    expect(ids(result.current.items).indexOf(lifted.id)).toBe(at);
+  });
+
   it('hides a pinned newsletter out of the pinned group and puts it back on undo', async () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
@@ -635,7 +650,7 @@ describe('useFeed: read newsletters leave the pinned group after 30 seconds (spe
     expect(result.current.items.find((i) => i.id === 'demo-letter-2')?.model.read).toBe(true);
   });
 
-  it('puts the newsletter in its newest-first place among the dated items', async () => {
+  it('puts the newsletter in its ranked place among the dated items (spec 093)', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-1', true));
     tick(LINGER + 1);
@@ -648,7 +663,7 @@ describe('useFeed: read newsletters leave the pinned group after 30 seconds (spe
     for (const id of neighbours) {
       const other = (await demoFeedApi(NOW).entry(id)) as FeedEntry;
       const earlier = times.indexOf(id) < at;
-      expect(earlier ? other.feed_time >= mine.feed_time : other.feed_time <= mine.feed_time).toBe(
+      expect(earlier ? rankTime(other) >= rankTime(mine) : rankTime(other) <= rankTime(mine)).toBe(
         true,
       );
     }

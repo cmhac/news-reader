@@ -45,6 +45,14 @@ class FeedEntry(BaseModel):
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),
     ]
+    rank_time: Annotated[
+        str | None,
+        Field(
+            description='The sort key (spec 093): feed time plus the posting-frequency credit; absent means the feed time. Never shown.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
     item: item_schema.Item
     is_read: bool
     read_at: Annotated[

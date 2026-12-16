@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
-import { before, insertSorted, mergePinned, newest } from './order';
+import { before, insertSorted, latestFeedTime, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
 
 export const POLL_MS = 120_000;
@@ -164,8 +164,10 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       }
       const first = entriesRef.current[0];
       if (first) {
-        const top = newest(first, pinnedRef.current[0]) as FeedEntry;
-        setNewCount(await api.newSince(filterRef.current, top.feed_time, viewRef.current));
+        // "N new" counts by real time from the latest item on screen (spec 093 FR-010): in ranked
+        // order the top item is not always the newest.
+        const latest = latestFeedTime([...entriesRef.current, ...pinnedRef.current]) as string;
+        setNewCount(await api.newSince(filterRef.current, latest, viewRef.current));
       } else {
         const page = await api.page(filterRef.current, undefined, viewRef.current);
         cursorRef.current = page.entries[page.entries.length - 1];
@@ -216,7 +218,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     try {
       const page = await api.page(
         filterRef.current,
-        { feedTime: last.feed_time, id: last.id },
+        { rankTime: rankTime(last), id: last.id },
         viewRef.current,
       );
       cursorRef.current = page.entries[page.entries.length - 1];

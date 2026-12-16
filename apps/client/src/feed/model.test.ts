@@ -204,3 +204,16 @@ describe('toView newsletter pictures (spec 044)', () => {
     }
   });
 });
+
+describe('day headings in ranked order (spec 093)', () => {
+  it('groups by the ranking time, or today when that is later, and keeps the real time', () => {
+    const lifted = toView(news({ feed_time: at(9, 20, 0), rank_time: at(10, 6, 0) }), NOW);
+    expect(lifted.day).toBeNull();
+    expect(lifted.model.time).toBe('Yesterday');
+    expect(lifted.feedTime).toBe(at(9, 20, 0));
+    const ahead = toView(news({ feed_time: at(10, 14, 0), rank_time: at(11, 1, 0) }), NOW);
+    expect(ahead.day).toBeNull();
+    const older = toView(news({ feed_time: at(8, 9, 0), rank_time: at(9, 3, 0) }), NOW);
+    expect(older.day).toBe('Yesterday');
+  });
+});

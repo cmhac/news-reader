@@ -544,11 +544,12 @@ describe('feed', () => {
   const firstDated = () =>
     screen.getAllByRole('article').find((a) => !a.closest('[aria-labelledby="nr-pinned-heading"]'));
   const addFresh = async (feed: ReturnType<typeof demoFeedApi>) => {
-    const top = (await feed.page({ kind: 'all' })).entries[0]!;
+    // A story from an outlet, a day after every sample so it outranks any credit (spec 093).
+    const top = (await feed.page({ kind: 'all' })).entries.find((e) => e.source_kind === 'outlet')!;
     feed.add({
       ...top,
       id: 'fresh',
-      feed_time: '2026-12-10T19:30:00.000Z',
+      feed_time: '2026-12-11T19:30:00.000Z',
       item: { ...top.item, title: 'Fresh one' },
     });
   };
@@ -713,19 +714,36 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     start();
     await loaded();
     const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
+    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: ROW });
+    layout(list);
+    const before = rowIds();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    markFirstPinnedRead(/Sample newsletter subject line/);
+    expect(list.scrollTop).toBe(ROW);
+    act(() => void vi.advanceTimersByTime(31_000));
+    const after = rowIds();
+    expect(after).not.toEqual(before);
+    // The row first in view (index 1, a pinned letter) is now at `moved`; the page scrolled by as
+    // much. (The read letter ranks at the top of the dated list, spec 093, so rows further down
+    // keep their place.)
+    const moved = after.indexOf(before[1] ?? null);
+    expect(moved).not.toBe(1);
+    expect(list.scrollTop).toBe(ROW + (moved - 1) * ROW);
+  });
+
+  it('keeps rows below a letter that ranks back in above them where they were', async () => {
+    start();
+    await loaded();
+    const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
     Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 400 });
     layout(list);
     const before = rowIds();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     markFirstPinnedRead(/Sample newsletter subject line/);
-    expect(list.scrollTop).toBe(400);
     act(() => void vi.advanceTimersByTime(31_000));
-    const after = rowIds();
-    expect(after).not.toEqual(before);
-    // The row first in view (index 4) is now at `moved`; the page scrolled by as much.
-    const moved = after.indexOf(before[4] ?? null);
-    expect(moved).not.toBe(4);
-    expect(list.scrollTop).toBe(400 + (moved - 4) * ROW);
+    // The read letter leaves the group above and ranks in above row 4 (spec 093): row 4 stays.
+    expect(rowIds().indexOf(before[4] ?? null)).toBe(4);
+    expect(list.scrollTop).toBe(400);
   });
 
   it('leaves the position alone at the very top of the feed', async () => {

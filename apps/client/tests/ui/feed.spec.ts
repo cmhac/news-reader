@@ -31,12 +31,20 @@ test('scrolling to the end loads older items', async ({ page }) => {
 });
 
 const addFresh = (rows: { feed?: unknown[] }) => {
-  const feed = rows.feed as { id: string; feed_time: string; item: { title: string } }[];
-  const top = feed[0]!;
+  const feed = rows.feed as {
+    id: string;
+    feed_time: string;
+    rank_time?: string;
+    source_kind: string;
+    item: { title: string };
+  }[];
+  const top = feed.find((r) => r.source_kind === 'outlet')!;
+  // Later than every ranking time on screen, so it is first in ranked order too (spec 093).
+  const latest = Math.max(...feed.map((r) => Date.parse(r.rank_time ?? r.feed_time)));
   feed.push({
     ...top,
     id: 'fresh',
-    feed_time: new Date(Date.now() + 60_000).toISOString(),
+    feed_time: new Date(Math.max(latest, Date.now()) + 60_000).toISOString(),
     item: { ...top.item, title: 'Sample fresh headline' },
   });
 };

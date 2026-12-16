@@ -1,5 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { FeedItemModel } from '@news-reader/ui';
+import { rankTime } from './order';
 
 /** A feed entry ready to draw: the design system's item model plus what the screens need. */
 export interface FeedItemView {
@@ -77,6 +78,11 @@ function featured(entry: FeedEntry): FeedItemModel['images'] {
   return images.length ? images : undefined;
 }
 
+const rankDay = (entry: FeedEntry, now: Date): Date => {
+  const ranked = new Date(rankTime(entry));
+  return ranked > now ? now : ranked;
+};
+
 /** Maps one row of the feed view to what the feed draws. `first` makes an item with a picture the lead card. */
 export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView {
   const item = entry.item;
@@ -122,7 +128,9 @@ export function toView(entry: FeedEntry, now: Date, first = false): FeedItemView
     feedTime: entry.feed_time,
     url: item.url,
     sourceKey: sourceKey(entry),
-    day: dayLabel(when, now),
+    // Grouped under the day of its ranking time, or today if that is later, so headings follow
+    // the ranked order without repeating (spec 093); the shown time stays the real one.
+    day: dayLabel(rankDay(entry, now), now),
     hidden: entry.item_hidden === true,
     model,
   };
