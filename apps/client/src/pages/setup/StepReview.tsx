@@ -78,7 +78,7 @@ function Progress({ progress }: { progress: FirstPassProgress }) {
 }
 
 /**
- * Step 4: the waiting senders, filling while the first pass runs, with the senders page's own
+ * Step 4: the waiting senders, filling while the first pass runs, with the review screen's own
  * rows and previews (spec 062 FR-010, FR-011). Undecided senders stay waiting after Finish.
  */
 export function StepReview({
@@ -136,14 +136,14 @@ export function StepReview({
             <p className="nr-text">
               {progress?.status === 'running'
                 ? 'Senders show up here as they are found.'
-                : 'No senders are waiting. New ones show up on the senders page in Sources.'}
+                : 'No senders are waiting. New ones show up under Review newsletters in Sources.'}
             </p>
           )}
         </>
       ) : (
         <p className="nr-setup__dek">
           Gmail isn’t connected, so there is nothing to review yet. Connect it any time in Settings;
-          its newsletters then wait for you on the senders page in Sources.
+          its newsletters then wait for you under Review newsletters in Sources.
         </p>
       )}
     </>

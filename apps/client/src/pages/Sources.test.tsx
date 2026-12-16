@@ -19,7 +19,7 @@ describe('Sources', () => {
     renderAt({ path: '/sources', routes });
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'News outlets' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your newsletters' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Miami Herald$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Platformer\s*\d+ unread/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Platformer/ }));
@@ -40,10 +40,10 @@ describe('Sources', () => {
     };
     renderAt({ path: '/sources', routes, feed: outletsOnly });
     expect(await screen.findByRole('heading', { name: 'News outlets' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Newsletters' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Your newsletters' })).toBeNull();
   });
 
-  it('opens Newsletters with the senders row when Gmail is connected, even with no newsletters yet', async () => {
+  it('reviews newsletters when Gmail is connected, even with no newsletters yet (spec 092)', async () => {
     const feed = demoFeedApi(NOW);
     const outletsOnly: FeedApi = {
       ...feed,
@@ -55,13 +55,14 @@ describe('Sources', () => {
       needsReconnectSince: null,
     };
     renderAt({ path: '/sources', routes, feed: outletsOnly, reader: reader({ connection }) });
-    expect(await screen.findByRole('heading', { name: 'Newsletters' })).toBeInTheDocument();
-    const row = screen.getByRole('link', { name: 'Newsletter senders' });
-    expect(row).toHaveAttribute('href', '/sources/senders');
-    expect(row).not.toHaveTextContent('waiting');
+    expect(await screen.findByRole('heading', { name: 'Review newsletters' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Approve newsletters, open a source, or stop one.'),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Platformer$/ })).toBeInTheDocument();
   });
 
-  it('shows the senders row first, with the waiting count, when senders wait', async () => {
+  it('shows the review part first when senders wait, even without a Gmail connection', async () => {
     renderAt({
       path: '/sources',
       routes: (
@@ -75,12 +76,8 @@ describe('Sources', () => {
         />
       ),
     });
-    const section = (await screen.findByRole('heading', { name: 'Newsletters' })).closest(
-      'section',
-    );
-    const first = section?.querySelector('a, button');
-    expect(first).toHaveAccessibleName('Newsletter senders 92 waiting');
-    expect(first).toHaveTextContent('92');
+    const heading = await screen.findByRole('heading', { name: 'Review newsletters' });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toBe(heading);
   });
 
   it('says when the list did not load, and ignores a late answer', async () => {

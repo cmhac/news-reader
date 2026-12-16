@@ -5,7 +5,8 @@ import { SendersBanner } from './SendersBanner';
 import { WaitingContext } from './useWaitingCount';
 
 function At() {
-  return <p data-testid="at">{useLocation().pathname}</p>;
+  const { pathname, hash } = useLocation();
+  return <p data-testid="at">{`${pathname}${hash}`}</p>;
 }
 
 const show = (count: number, connected = true, known = true) => (
@@ -19,18 +20,18 @@ const show = (count: number, connected = true, known = true) => (
   </WaitingContext.Provider>
 );
 
-const banner = () => screen.queryByRole('complementary', { name: 'Newsletter senders to review' });
+const banner = () => screen.queryByRole('complementary', { name: 'Newsletters to review' });
 
 beforeEach(() => localStorage.clear());
 
 describe('SendersBanner (spec 043)', () => {
-  it('names one or more waiting senders and reviews them', () => {
+  it('names one or more waiting newsletters and opens the review part of Sources (spec 092)', () => {
     const { rerender } = render(show(1));
-    expect(screen.getByText('1 new newsletter sender to review')).toBeInTheDocument();
+    expect(screen.getByText('1 newsletter to review')).toBeInTheDocument();
     rerender(show(3));
-    expect(screen.getByText('3 new newsletter senders to review')).toBeInTheDocument();
+    expect(screen.getByText('3 newsletters to review')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(screen.getByTestId('at')).toHaveTextContent('/sources/senders');
+    expect(screen.getByTestId('at')).toHaveTextContent('/sources#review');
   });
 
   it('stays away without Gmail or without waiting senders', () => {

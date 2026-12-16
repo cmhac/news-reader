@@ -63,6 +63,9 @@ describe('Senders', () => {
     );
     expect(screen.getByRole('tab', { name: 'Approved 2' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Rejected 1' })).toBeInTheDocument();
+    // Spec 092: one name everywhere.
+    expect(screen.getByRole('heading', { level: 1, name: 'Review newsletters' })).toBeVisible();
+    expect(screen.getByRole('tablist', { name: 'Sender groups' })).toBeInTheDocument();
     const rows = within(list()).getAllByRole('listitem');
     expect(rows).toHaveLength(12);
     expect(rows[0]).toHaveTextContent('Platformer Weekend');
@@ -70,7 +73,9 @@ describe('Senders', () => {
     expect(rows[0]).toHaveTextContent('2 hours ago');
     expect(rows[6]).toHaveTextContent('updates@render.com');
     expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
-    expect(await screen.findByRole('button', { name: 'Sources 12 senders waiting' })).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: 'Sources 12 newsletters to review' }),
+    ).toBeVisible();
   });
 
   it('approves and rejects with Undo, and the badge follows at once', async () => {
@@ -78,7 +83,7 @@ describe('Senders', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Approve Platformer Weekend' }));
     expect(message()).toHaveTextContent(/Platformer Weekend approved\. Fetching its newsletters/);
     expect(screen.getByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sources 11 senders waiting' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sources 11 newsletters to review' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reject PBS' }));
@@ -241,10 +246,10 @@ describe('Senders', () => {
     expect(where()).toBe(`${SENDERS_PATH}?group=approved`);
   });
 
-  it('goes back to Sources, where the senders row opens the screen again', async () => {
+  it('goes back to Sources, where See all opens the screen again (spec 092)', async () => {
     open();
     fireEvent.click(await screen.findByRole('link', { name: /Sources/ }));
-    fireEvent.click(await screen.findByRole('link', { name: 'Newsletter senders 12 waiting' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'See all 12 waiting' }));
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     expect(where()).toBe(SENDERS_PATH);
   });

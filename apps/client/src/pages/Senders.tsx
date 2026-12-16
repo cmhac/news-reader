@@ -51,7 +51,7 @@ export function OldSendersAddress() {
   return <Navigate to={`${SENDERS_PATH}${search}`} replace />;
 }
 
-/** Newsletter senders: decide about waiting senders and change past decisions. */
+/** Review newsletters (spec 092 name): decide about waiting senders and change past decisions. */
 export function Senders() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -159,7 +159,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
             </button>
           ) : null}
         </div>
-        <div role="tablist" aria-label="Senders" className="nr-segments">
+        <div role="tablist" aria-label="Sender groups" className="nr-segments">
           {GROUPS.map(({ id, label }) => (
             <button
               key={id}
@@ -199,7 +199,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
               <span aria-hidden="true">‹</span> Sources
             </Link>
           )}
-          <h1 className="nr-page__title">Newsletter senders</h1>
+          <h1 className="nr-page__title">Review newsletters</h1>
           <p className="nr-page__intro">
             Gmail mail that looks like a newsletter. Until you decide, the app keeps only the
             subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.

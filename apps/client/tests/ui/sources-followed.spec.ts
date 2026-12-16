@@ -7,8 +7,12 @@ const axe = async (page: Page) => {
   expect(result.violations).toEqual([]);
 };
 
+/** The followed outlets' names (newsletter rows above them use the same row since spec 092). */
 const followedNames = (page: Page) =>
-  page.locator('.nr-outlet__name').evaluateAll((names) => names.map((n) => n.textContent));
+  page
+    .locator('section', { has: page.getByRole('heading', { name: 'News outlets' }) })
+    .locator('.nr-outlet__name')
+    .evaluateAll((names) => names.map((n) => n.textContent));
 
 /** No horizontal scrolling anywhere on the page. */
 const noOverflow = async (page: Page) =>

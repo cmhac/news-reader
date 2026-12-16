@@ -18,7 +18,7 @@ const placeOf = (path: string): Place =>
 const badgeLabel = (place: Place, count: number) =>
   place === 'admin'
     ? `${badgeText(count)} ${count === 1 ? 'outlet request' : 'outlet requests'} waiting`
-    : `${badgeText(count)} ${count === 1 ? 'sender' : 'senders'} waiting`;
+    : `${badgeText(count)} ${count === 1 ? 'newsletter' : 'newsletters'} to review`;
 
 /** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Settings, and Admin for
  * administrators, spec 078). */

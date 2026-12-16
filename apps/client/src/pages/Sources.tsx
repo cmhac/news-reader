@@ -7,10 +7,10 @@ import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
-import { SendersRow } from './SendersRow';
 import { UndoBar } from './UndoBar';
 import { Discover } from './sources/Discover';
 import { FollowedRow } from './sources/FollowedRow';
+import { NewsletterReview } from './sources/NewsletterReview';
 import { OutletPreview } from './sources/OutletPreview';
 import { countClass } from './sources/countClass';
 import { RequestOutlet } from './sources/RequestOutlet';
@@ -77,7 +77,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   const [undo, setUndo] = useState<Outlet | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { count: waiting } = useWaiting();
-  // Newsletters opens with the senders row whenever Gmail is connected or senders wait (spec 025).
+  // Newsletters are reviewed here whenever Gmail is connected or senders wait (spec 092).
   const gmail = app.reader.connection !== null || waiting > 0;
   const [problem, setProblem] = useState<string | null>(null);
   // Touch screens swipe a row to stop following; others get the ⋯ menu (research R3).
@@ -184,12 +184,19 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     const followed = outlets.filter((o) => chosen.has(o.id)).sort(byName);
     body = (
       <>
-        {letters.length > 0 || gmail ? (
+        {gmail ? (
+          // Spec 092: review and change newsletters right here (option C).
+          <NewsletterReview
+            app={app}
+            counts={counts}
+            coarse={coarse}
+            onChanged={() => void loadCounts()}
+          />
+        ) : letters.length > 0 ? (
           <section aria-labelledby="nr-group-newsletter">
             <h2 className="nr-label nr-label--newsletter" id="nr-group-newsletter">
-              Newsletters
+              Your newsletters
             </h2>
-            {gmail ? <SendersRow /> : null}
             {letters.map((row) => (
               <button
                 key={row.key}
@@ -259,7 +266,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       <main className="nr-app__body">
         <div className="nr-page">
           <h1 className="nr-page__title">Sources</h1>
-          <p className="nr-page__intro">Open an outlet to see only its stories.</p>
+          <p className="nr-page__intro">
+            {gmail
+              ? 'Approve newsletters, open a source, or stop one.'
+              : 'Open an outlet to see only its stories.'}
+          </p>
           {status ? (
             <p role="status" className="nr-message">
               {status}

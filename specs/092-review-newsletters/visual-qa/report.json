@@ -1,0 +1,18 @@
+{
+  "hash": "1f4bf00af4f4475a61749d606fa1299479f6c87324a094670796fead8dd31b97",
+  "commit": "b5747212581fb24f9e9fb30e5ed04a7a98592b15",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Sources (Review newsletters with 3 waiting senders and See all, Your newsletters with unread and ⋯, Rejected senders row, News outlets below), the full Review newsletters screen and the feed banner in light, dark and e-ink at 390 px and 1280 px with Playwright screenshots, against the option C mockups in design/png. Layout matches C2/C5: section labels with a rule, the count at the right in the newsletter colour (plain ink in e-ink), newsletter rows use the outlet row.",
+    "Fixed during review: Your newsletters had no rule under its label (the other two labels did); wrapped it in the same head. The Rejected senders link was bold like See all; made it regular as in the mockup. Covered by review-newsletters.spec.ts screenshots and checks.",
+    "Snug: no errors. Warnings on /sources are the existing section-gap spacing pattern and the nav badge overlapping its icon, both also on other routes on main; none new from this change.",
+    "axe: clean on Sources (all modes, both widths), the Stop following confirmation, the caret previews and the full screen (review-newsletters.spec.ts, senders.spec.ts).",
+    "Open (not new): on a phone, while the Undo notice from a decision is showing (6 s), it can cover the lower item of a ⋯ menu opened near the bottom of the screen. Outlet rows have the same behaviour since spec 084 (shared menu and notice); left for a follow-up rather than changing the shared menu here.",
+    "E-ink: Approve and Reject are 44 px or taller and work by tap alone; Stop following is reachable by tap through ⋯ (mouse) or the swipe button, which also opens on keyboard focus.",
+    "Could not verify: real-device swipe feel on iOS and Android shells (emulated touch only), and the Gmail reconnect callout on Sources against a real expired Google grant (unit-tested only)."
+  ]
+}
