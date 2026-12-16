@@ -49,7 +49,7 @@ database:
   - tooling/src/migration-tests.ts
   - pnpm-lock.yaml
   - uv.lock
-  - .github/actions/**
+  - .github/actions/setup/**
 deploy:
   - render.yaml
   - supabase/**

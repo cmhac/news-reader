@@ -61,6 +61,8 @@ specs/094-ci-minutes-and-flakes/
 tooling/src/ci-reuse.ts                # new gate: decide reuse from check runs
 tooling/src/ci-summary.ts              # "files" may be false (reuse run)
 tooling/src/gate.ts                    # register ci-reuse
+tooling/scopes.yaml                    # database trigger: setup action only, not the browsers action
+.github/generated/paths-filter.yml     # regenerated from scopes.yaml
 tooling/tests/ci-reuse.test.ts         # new
 tooling/tests/ci-summary.test.ts       # files=false case
 tooling/tests/workflow-rules.test.ts   # rules for the ready-run wiring and the browser step

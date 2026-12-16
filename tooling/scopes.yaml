@@ -28,7 +28,9 @@ scopes:
     paths: ['supabase/**']
     # Tooling that really changes what the database checks do (spec 065); other tooling changes skip them,
     # so a push that does not touch supabase/ never needs Docker or the Supabase CLI.
-    triggers: ['tooling/src/migration-tests.ts', 'pnpm-lock.yaml', 'uv.lock', '.github/actions/**']
+    # Only the setup action feeds the database job; the browsers action (spec 094) does not.
+    triggers:
+      ['tooling/src/migration-tests.ts', 'pnpm-lock.yaml', 'uv.lock', '.github/actions/setup/**']
   deploy:
     paths:
       [
