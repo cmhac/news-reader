@@ -15,6 +15,8 @@
 ### Session 2026-12-16
 
 - Q: Should pushes to main skip the Playwright shards (audit proposal 4)? → A: No. Every push to main keeps running all checks, including the three shards (Chris).
+- Q: How does the ready run know the commit already passed full CI? → A: It looks up the check results GitHub holds for that exact commit and takes the cheap path only if CI summary from a non-ready run passed there; otherwise it runs everything (answered by the thread under Chris's pre-approval; the safe default is a full run).
+- Q: Which unit test speedups may be kept? → A: Only one that keeps all tests passing over 3 full runs; try shared environment first, then the virtual-machine pool, else leave as is.
 
 ## User Scenarios & Testing *(mandatory)*
 
