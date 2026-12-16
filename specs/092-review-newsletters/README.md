@@ -10,7 +10,7 @@ When mail in your Gmail looks like a newsletter, the app asks whether you want i
 
 ## What changes
 
-The screen is called "Review newsletters" everywhere, with the number of senders waiting. It is one tap from the feed and from Sources. Each newsletter on the Sources page gets the same "Stop following" menu (or swipe on a phone) that news outlets already have. What approving or rejecting does is unchanged: approving fetches the last 30 days of that newsletter, rejecting deletes what was stored, and the app never looks in Gmail's Spam folder. Three layouts are mocked up for Chris to choose from: a review place of its own in the main navigation, a one-sender-at-a-time review, or reviewing right on the Sources page.
+The screen is called "Review newsletters" everywhere. Senders waiting for a decision now sit at the top of the Sources page, each with Approve, Reject and a peek at its recent emails, with a link to the full list; the banner above the feed takes you straight there. Each newsletter on the Sources page gets the same "Stop following" menu (or swipe on a phone) that news outlets already have. What approving or rejecting does is unchanged: approving fetches the last 30 days of that newsletter, rejecting deletes what was stored, and the app never looks in Gmail's Spam folder. Of three mocked-up layouts, Chris chose reviewing right on the Sources page.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ It reworks the senders screen from [035](../035-senders-page-review/) and [052](
 
 ## Status
 
-Draft, waiting for Chris to pick a mockup option and approve.
+Draft: layout chosen (review on Sources), waiting for Chris to approve the spec.
 
 ## Links
 

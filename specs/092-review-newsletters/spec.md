@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Draft (option C chosen, waiting for approval)
 
 **UI impact**: significant
 
@@ -23,13 +23,9 @@ This feature renames the screen to "Review newsletters", makes the review one ob
 
 ## Design choice
 
-Three mockup options are offered to Chris (Design canvas and PNGs in `design/`). Every option shares the rename, the count, the ⋯ menu on newsletter rows and the rules below; they differ in where review lives and how a sender is decided:
+### Session 2026-12-16
 
-- **Option A, a Review place of its own.** "Review newsletters" becomes its own entry in the bottom tabs (phone) and the sidebar (computer), with the waiting count on it instead of on Sources. It opens the review screen as today (Waiting, Approved, Rejected), renamed. Sources' newsletter rows get the same ⋯ menu as outlets.
-- **Option B, one sender at a time.** "Review newsletters" is a prominent button at the top of the Newsletters section on Sources and the action of the feed banner. It opens a focused review: one waiting sender per card, its recent emails already shown, large Approve and Reject buttons and a "Decide later" skip, with "3 of 12" progress, ending on "All caught up" with a link to every sender. On a computer the card sits in a centred panel. Sources' newsletter rows get the ⋯ menu.
-- **Option C, review right on Sources.** The Newsletters section of Sources shows the waiting senders first, inline, each with Approve and Reject and its recent emails behind a caret, then "See all 12 waiting" when more wait; below them the approved newsletters, each with the ⋯ menu (swipe on phones), and a "Rejected senders" link at the end. The feed banner opens Sources at that section. No separate screen is needed for day-to-day review.
-
-- **FR-001 (layout)**: [NEEDS CLARIFICATION: which option does Chris pick, A, B or C (or a mix)?]
+- Q: Which mockup option (A Review gets its own tab, B one sender at a time, C review right on Sources)? → A: **C, review right on Sources** (Chris, decision card). The Newsletters part of Sources becomes the place to review: a "Review newsletters" heading with the waiting count, up to 3 waiting senders inline (each with Approve, Reject and a caret for its recent emails), then "See all N waiting", which opens the full review screen. Below that, "Your newsletters" lists approved newsletters, each with "Stop following" behind a swipe (phones) or a ⋯ button (computers), and a "Rejected senders · N" link at the end opens the full review screen at Rejected. The feed banner's Review opens Sources at that part. The full review screen ("Review newsletters": search, Waiting, Approved, Rejected, Reject all waiting) stays one tap away. The waiting count stays on the Sources tab and sidebar entry. Options A and B were not chosen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,7 +40,7 @@ Chris opens the app and sees that new newsletter senders are waiting. From the f
 **Acceptance Scenarios**:
 
 1. **Given** 12 senders wait, **When** the reader is on the feed, Sources or any other main screen, **Then** "Review newsletters" with the count 12 is visible without scrolling and one tap opens the waiting senders.
-2. **Given** the reader closed the feed banner, **When** they look for review again, **Then** "Review newsletters" is still one tap away on Sources (and, in option A, in the main navigation).
+2. **Given** the reader closed the feed banner, **When** they open Sources (one tap, with the count on its tab), **Then** the waiting senders are at the top of it, each with Approve and Reject.
 3. **Given** no sender waits, **When** the reader looks at the same places, **Then** no count shows, nothing urges them to review, and "Review newsletters" stays reachable so they can change past decisions.
 4. **Given** the reader has not connected Gmail, **When** they open review, **Then** they see the existing "Newsletters come from your Gmail" message with Connect Gmail, and no count shows anywhere.
 
@@ -115,11 +111,13 @@ Wherever the app talks about deciding on newsletter senders, it says "Review new
 
 ### Functional Requirements
 
-- **FR-001 (layout)**: See Design choice: the option Chris picks decides where review lives and how a sender is shown.
+- **FR-001 (layout)**: The Newsletters part of Sources MUST start, when senders wait, with a "Review newsletters" heading showing the waiting count and up to 3 waiting senders, newest first, each with Approve, Reject and its recent emails behind a caret; when more than 3 wait, a "See all N waiting" row MUST open the full review screen at Waiting. Below it, "Your newsletters" MUST list the approved newsletters, and a "Rejected senders · N" row MUST open the full review screen at Rejected. When none wait, the waiting part MUST not show.
+- **FR-001a**: Deciding a waiting sender inline MUST take it out of the inline list at once, bring the next waiting sender up into view, and update the count everywhere.
+- **FR-001b**: The feed banner's Review and the Sources tab MUST open Sources with the review part in view.
 - **FR-002**: The place where the reader approves and rejects newsletter senders MUST be named "Review newsletters" in every visible label and screen-reader label; the name "Newsletter senders" MUST NOT appear as the name of that place.
-- **FR-003**: When at least one sender waits and Gmail is connected, "Review newsletters" MUST show the waiting count and MUST be reachable in one tap from the feed and from Sources, on phones and computers, without scrolling.
+- **FR-003**: When at least one sender waits and Gmail is connected, "Review newsletters" MUST show the waiting count and MUST be reachable in one tap from the feed (banner or Sources tab) and shown at the top of Sources, on phones and computers, without scrolling.
 - **FR-004**: The feed banner (spec 043) MUST keep its rules (shows when senders wait, closes until more wait) and its action MUST open "Review newsletters" at the waiting senders; its wording MUST use the new name.
-- **FR-005**: When no sender waits, "Review newsletters" MUST stay reachable from Sources (so past decisions can be changed) and MUST NOT show a count or any prompt.
+- **FR-005**: When no sender waits, the full review screen MUST stay reachable from Sources through the "Rejected senders" row (so past decisions can be changed and searched), and nothing MUST show a count or any prompt.
 - **FR-006**: Approving or rejecting a waiting sender MUST take one tap, MUST offer Undo as today, and MUST keep today's effects (spec 089 fetch on approve; spec 052 preview deletion on reject).
 - **FR-007**: A waiting sender's recent email previews (spec 052) MUST be shown with the sender or be one tap away, and MUST never include mail from Gmail Spam (spec 091).
 - **FR-008**: Each approved newsletter row in the Newsletters list on Sources MUST offer "Stop following" the same way news outlet rows do (spec 084: swipe left on touch screens, a ⋯ button otherwise), using the spec 057 confirmation, and on success MUST remove the row and treat the sender as rejected.

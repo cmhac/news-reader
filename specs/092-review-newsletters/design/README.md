@@ -11,4 +11,4 @@ Names, counts and email subjects are samples. Every option shares: the name "Rev
 | Option B · One sender at a time | `png/B-phone-*.png`, `png/B-desktop-*.png` | A big "Review newsletters · 12" button tops the Newsletters list on Sources; it and the feed banner open a queue: one sender per card with its recent emails shown, large Approve and Reject, Decide later, "2 of 12" progress, ending on "All caught up". "All senders" opens the full lists. On a computer the card is a centred panel. With nothing waiting the button stays, outlined, for changing past decisions. |
 | Option C · Review right on Sources | `png/C-phone-*.png`, `png/C-desktop-*.png` | The Newsletters part of Sources shows up to 3 waiting senders inline (Approve, Reject, caret), then "See all 12 waiting"; below, "Your newsletters" (swipe left or ⋯ to stop following) and "Rejected senders · 3". The feed banner opens Sources there. The full review screen stays one tap away for search and Reject all. |
 
-Status: waiting for Chris to pick an option (Dec 16 2026).
+**Chris picked Option C, review right on Sources (Dec 16 2026).** Options A and B stay here for the record. Spec approval pending.
