@@ -18,7 +18,7 @@ It reworks the senders screen from [035](../035-senders-page-review/) and [052](
 
 ## Status
 
-Spec approved by Chris on Dec 16 2026 (review on Sources); planned, being built.
+Built on Dec 16 2026 (review on Sources, as Chris chose); waiting for Chris to review and merge.
 
 ## Links
 

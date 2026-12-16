@@ -6,7 +6,7 @@ import type { Sender } from '../../data/sendersApi';
 import { firstSeenLabel, senderName } from '../../senders/labels';
 import { useSenders } from '../../senders/useSenders';
 import { useWaiting } from '../../senders/useWaitingCount';
-import type { ReadyState } from '../../shell/AppContext';
+import { AFTER_SIGN_IN, type ReadyState } from '../../shell/AppContext';
 import { type Origin } from '../../nav/origin';
 import { SENDERS_PATH, WaitingRow } from '../Senders';
 import { StopFollowing } from '../StopFollowing';
@@ -75,8 +75,27 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
     );
   };
 
+  const reconnect = app.reader.connection?.needsReconnectSince ? (
+    <div role="alert" className="nr-callout">
+      <p className="nr-text">
+        Google stopped the Gmail connection. Your decisions still save, but new mail will not arrive
+        until you connect again.
+      </p>
+      <Button
+        variant="primary"
+        onClick={() => {
+          sessionStorage.setItem(AFTER_SIGN_IN, '/sources#review');
+          app.reader.connect();
+        }}
+      >
+        Connect Gmail
+      </Button>
+    </div>
+  ) : null;
+
   return (
     <>
+      {reconnect}
       {waiting.length > 0 ? (
         <section aria-labelledby="nr-group-review" id="review" className="nr-review">
           <div className="nr-outlets-head">

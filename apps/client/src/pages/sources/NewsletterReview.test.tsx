@@ -7,6 +7,7 @@ import { demoFeedApi, demoNewsletterApi } from '../../data/demoApi';
 import { FeedError } from '../../data/feedApi';
 import type { NewsletterApi, Sender } from '../../data/sendersApi';
 import { WaitingContext } from '../../senders/useWaitingCount';
+import { AFTER_SIGN_IN } from '../../shell/AppContext';
 import { Sources } from '../Sources';
 
 const connection = {
@@ -158,6 +159,18 @@ describe('When things go wrong (spec 092)', () => {
     fireEvent.click(within(part).getByRole('button', { name: 'Reject PBS' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That change was not saved.');
     expect(within(part).getByRole('button', { name: 'Reject PBS' })).toBeTruthy();
+  });
+});
+
+describe('Gmail needs reconnecting (spec 092 edge case)', () => {
+  it('says so above the review, and Connect Gmail returns to Sources', async () => {
+    const r = reader({ connection: { ...connection, needsReconnectSince: NOW.toISOString() } });
+    renderAt({ path: '/sources', routes, reader: r });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Google stopped the Gmail connection.');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Connect Gmail' }));
+    expect(r.connect).toHaveBeenCalledOnce();
+    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/sources#review');
   });
 });
 
