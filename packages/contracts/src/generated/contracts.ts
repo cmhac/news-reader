@@ -48,6 +48,7 @@ admin?: Admin
 "item-news"?: ItemNews
 "item-newsletter"?: ItemNewsletter
 "item-post"?: ItemPost
+"item-rank"?: ItemRank
 item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-featured-image"?: NewsletterFeaturedImage
@@ -176,6 +177,10 @@ consecutive_failures?: number
 export interface FeedEntry {
 id: string
 feed_time: string
+/**
+ * The sort key (spec 093): feed time plus the posting-frequency credit; absent means the feed time. Never shown.
+ */
+rank_time?: string
 item: Item
 is_read: boolean
 read_at: (string | null)
@@ -411,6 +416,25 @@ reply_count?: number
 quote_count?: number
 counts_read_at: string
 created_at?: string
+}
+/**
+ * The ranking time of one stored item (spec 093): for a news item or newsletter, its feed time plus a credit for a source that posts rarely; for any other item, its feed time. Written only by the database when the item is stored.
+ */
+export interface ItemRank {
+item_id: string
+/**
+ * Items per day from the same outlet or newsletter sender over the 30 days up to the item; null for an item with no credit (a Bluesky post).
+ */
+rate: (number | null)
+/**
+ * 2 hours per halving of the rate below the reference (48 a day for outlets, 2 for newsletters), at most 12.
+ */
+credit_hours: number
+/**
+ * The item's feed time plus credit_hours; the feed sorts by it.
+ */
+rank_time: string
+computed_at?: string
 }
 export interface NewsletterBody {
 item_id: string

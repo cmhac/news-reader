@@ -2,7 +2,7 @@
 
 ## Local database
 
-1. `supabase start` (Docker), then `supabase db reset --local && supabase test db`: `33_rarity_time_credit.test.sql` checks the rule cases in [contracts/ranking.md](contracts/ranking.md), the backfill, the update trigger and RLS.
+1. `supabase start` (Docker), then `supabase db reset --local && supabase test db`: `33_rarity_time_credit.test.sql` checks the rule cases in [contracts/ranking.md](contracts/ranking.md), the backfill and RLS.
 
 ## Client
 

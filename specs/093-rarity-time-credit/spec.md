@@ -20,7 +20,7 @@ Chris answered these in the thread on Dec 16 at 3:37 PM ET, after reviewing the 
 - Q: Should the boost reorder the pinned "Unread newsletters" group too? → A: Yes. Unread newsletters get their own sorting; once read and back in the main list, a newsletter is ranked like everything else there, with the credit from its own scale.
 - Q: Compare news and newsletters on one scale, or each kind on its own? → A: Separate scales for news and newsletters.
 - Q: Should newsletter senders from one publication (for example the four "Status" senders) count as one source? → A: No. Each sender is its own source.
-- Q: Does an item's credit change later, when its source starts posting more or less often? → A: No. The credit is fixed when the item is stored (and worked out again only if its feed time changes), as in option A of the research Chris chose; this keeps the order stable while the reader pages through the feed.
+- Q: Does an item's credit change later, when its source starts posting more or less often? → A: No. The credit is fixed when the item is stored, as in option A of the research Chris chose; this keeps the order stable while the reader pages through the feed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,7 +73,7 @@ Each outlet is measured against outlets, and each newsletter sender against news
 ### Edge Cases
 
 - A source with no earlier items in the window: its rate is counted from the one item (the item itself), so it gets the rarest credit its scale allows, up to the cap.
-- An item whose feed time is corrected later (for example an outlet updates a story): its ranking time is worked out again from the new feed time.
+- An item's feed time never changes after it is stored (the database forbids it), so its ranking time never needs working out again.
 - Items stored before this feature: all get a ranking time once, worked out from the items stored at that point.
 - Several emails from one sender stored at once (onboarding or the quick fetch on approve): each item's rate counts the other items already stored, so a big batch can give its first items slightly more credit than later ones; the effect is bounded by the cap.
 - A one-source view (one outlet or one sender): the same ranking applies; within one source credits barely differ, so it stays close to newest first.
@@ -96,7 +96,7 @@ Each outlet is measured against outlets, and each newsletter sender against news
 - **FR-008**: Each item MUST keep showing its real time; the ranking time is never shown.
 - **FR-009**: Day headings MUST follow the ranked order without repeating: each item is grouped under the day of its ranking time, or today if that is later.
 - **FR-010**: The "N new" count MUST keep counting items that arrived after the newest item on screen by real time.
-- **FR-011**: The ranking time MUST be worked out when an item is stored and again when its feed time changes, and never otherwise (a later change in the source's posting rate does not move items already stored), for every way items are stored (news worker, Gmail worker, onboarding first pass, quick fetch on approve), and once for all existing items.
+- **FR-011**: The ranking time MUST be worked out once, when an item is stored (feed times never change after that, and a later change in the source's posting rate does not move items already stored), for every way items are stored (news worker, Gmail worker, onboarding first pass, quick fetch on approve), and once for all existing items.
 - **FR-012**: The ranking MUST be computed with plain arithmetic on the reader's own data: no LLM or other paid service calls, no engagement counts, and no per-reader learning.
 - **FR-013**: Constitution principle VIII ("Newest-first ordering with no ranking, scoring or personalization of the feed") MUST be amended to allow this one posting-frequency adjustment, and nothing else.
 - **FR-014**: The sample (demo) feed MUST show the same ordering rules.

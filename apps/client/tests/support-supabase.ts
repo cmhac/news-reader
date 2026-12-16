@@ -5,6 +5,7 @@ import { demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
+import { rankTimeOf } from '../src/feed/rarity';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
 
@@ -28,6 +29,8 @@ export interface Stub {
   identities?: { provider: string }[];
   /** Feed rows served by the stubbed feed view; defaults to the sample feed. */
   feed?: FeedEntry[];
+  /** Spec 093: each feed row's ranking time, worked out when the stub first serves it. */
+  ranks?: Map<string, string>;
   bodies?: Record<string, string>;
   /** Fail every feed request with this HTTP status. */
   feedStatus?: number;
@@ -309,8 +312,18 @@ async function feedRoute(
 ) {
   const request = route.request();
   const rows = (state.feed ??= []);
+  // Like the database (spec 093): each row is ranked once, when first seen, from the rows stored
+  // with it. Keyed by id, so a test's copy of a row gets its own ranking.
+  const ranks = (state.ranks ??= new Map<string, string>());
+  for (const r of rows) {
+    if (!ranks.has(r.id)) ranks.set(r.id, rankTimeOf(r, rows));
+    r.rank_time = ranks.get(r.id);
+  }
+  const rank = (r: FeedEntry) => r.rank_time ?? r.feed_time;
   const newest = () =>
-    rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
+    url.searchParams.get('order')?.startsWith('rank_time')
+      ? rows.sort((a, b) => rank(b).localeCompare(rank(a)) || b.id.localeCompare(a.id))
+      : rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
   const hiddenItems = (state.hiddenItems ??= []);
   if (url.pathname === '/rest/v1/reader_hidden_items') {
     const id =
@@ -342,10 +355,10 @@ async function feedRoute(
     const gt = url.searchParams.get('feed_time')?.replace(/^gt\./, '');
     if (gt) found = found.filter((r) => r.feed_time > gt);
     const or = url.searchParams.get('or');
-    const cursor = or?.match(/feed_time\.lt\."([^"]+)".*id\.lt\.([^)]+)\)/);
+    const cursor = or?.match(/rank_time\.lt\."([^"]+)".*id\.lt\.([^)]+)\)/);
     if (cursor) {
       const [, time, id] = cursor as unknown as [string, string, string];
-      found = found.filter((r) => r.feed_time < time || (r.feed_time === time && r.id < id));
+      found = found.filter((r) => rank(r) < time || (rank(r) === time && r.id < id));
     }
     if (request.method() === 'HEAD') {
       return route.fulfill({

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
   "title": "FeedEntry",
-  "x-version": "3.3.0",
+  "x-version": "3.4.0",
   "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
   "type": "object",
   "required": [
@@ -28,6 +28,12 @@
       "type": "string",
       "maxLength": 40,
       "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "rank_time": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "description": "The sort key (spec 093): feed time plus the posting-frequency credit; absent means the feed time. Never shown."
     },
     "item": {
       "$ref": "item.schema.json"

@@ -1,0 +1,17 @@
+{
+  "hash": "ed3376a30c71da4ffe937529b8cb18da064ead996cb76f80de046ce3a5df3a62",
+  "commit": "b5747212581fb24f9e9fb30e5ed04a7a98592b15",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Scope: spec 093 changes only the order of feed rows and the pinned group (and which day heading a row sits under); no styles, components or markup changed.",
+    "Reviewed /feed (sample feed) at 1280 and 390 wide in light, dark and e-ink (E-reader page 1), top of feed and the dated list scrolled down. Pass criteria: cards unchanged in look, nothing clipped or overlapping, nothing outside 390 px, day headings in order and not repeated, each card shows its real time. All met; no console errors.",
+    "pnpm gate snug: no errors. Its warnings (sidebar gap, link gap in the sample screen, duplicate sign-in heading) are on screens this branch does not change and were there before.",
+    "New Playwright tests in tests/ui/feed-rarity.spec.ts (desktop and phone, with axe): a weekly letter pinned above a daily one sent later; a read rare letter above a busy outlet's newest story while showing its real time; day headings never repeat. Full Playwright run: 808 passed; one phone timing failure in e2e/feed.spec.ts (Mark read menu) passed 6 of 6 on rerun.",
+    "Could not verify: Chris's real dev feed (needs the migration on dev after merge); native shells, which draw the same web screens.",
+    "After review: the ranked sort comparator moved into order.ts (byRank) for full branch coverage; no change to what screens show. Rechecked /feed desktop light by test run; Playwright feed suites pass."
+  ]
+}

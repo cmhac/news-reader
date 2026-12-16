@@ -18,7 +18,7 @@ It changes how the feed is ordered, built on the client feed (`../023-client-fee
 
 ## Status
 
-Approved by Chris Dec 16 2026; planned, being built
+Approved by Chris Dec 16 2026; built and in review (pull request 175).
 
 ## Links
 

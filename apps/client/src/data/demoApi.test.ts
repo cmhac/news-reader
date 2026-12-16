@@ -3,23 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEMO_FETCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
 import { DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
+import { latestFeedTime } from '../feed/order';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
 
 describe('demo feed', () => {
-  it('pages newest first, with mixed kinds labelled as samples', async () => {
+  it('pages in ranked order, with mixed kinds labelled as samples', async () => {
     const api = demoFeedApi(NOW);
     const first = await api.page({ kind: 'all' });
     expect(first.entries).toHaveLength(PAGE_SIZE);
     expect(first.hasMore).toBe(true);
-    const times = first.entries.map((e) => e.feed_time);
+    const times = first.entries.map((e) => e.rank_time!);
     expect([...times].sort().reverse()).toEqual(times);
     expect(new Set(first.entries.map((e) => e.source_kind))).toEqual(
       new Set(['outlet', 'newsletter']),
     );
     expect(first.entries.every((e) => e.item.title.startsWith('Sample'))).toBe(true);
     const last = first.entries[PAGE_SIZE - 1]!;
-    const second = await api.page({ kind: 'all' }, { feedTime: last.feed_time, id: last.id });
+    const second = await api.page({ kind: 'all' }, { rankTime: last.rank_time!, id: last.id });
     expect(second.entries).toHaveLength(10);
     expect(second.hasMore).toBe(false);
   });
@@ -43,7 +44,7 @@ describe('demo feed', () => {
     const total = counts.reduce((n, c) => n + c.unread, 0);
     const all = [
       ...(await api.page({ kind: 'all' })).entries,
-      ...(await api.page({ kind: 'all' }, { feedTime: '0', id: '' })).entries,
+      ...(await api.page({ kind: 'all' }, { rankTime: '0', id: '' })).entries,
     ];
     expect(total).toBeGreaterThan(0);
     expect(all.length).toBeGreaterThan(0);
@@ -63,12 +64,17 @@ describe('demo feed', () => {
     const api = demoFeedApi(NOW);
     expect(await api.newsletterBody('demo-letter-1')).toContain('<script>');
     expect(await api.newsletterBody('demo-news-1')).toBeNull();
-    const newest = (await api.page({ kind: 'all' })).entries[0]!;
-    expect(await api.newSince({ kind: 'all' }, newest.feed_time)).toBe(0);
-    api.add({ ...newest, id: 'zz', feed_time: '2026-12-10T19:30:00.000Z' } as FeedEntry);
-    expect(await api.newSince({ kind: 'all' }, newest.feed_time)).toBe(1);
+    const first = (await api.page({ kind: 'all' })).entries;
+    const newest = first[0]!;
+    // "N new" counts by real time from the latest item (spec 093), not the top ranked one.
+    const latest = latestFeedTime(first)!;
+    expect(await api.newSince({ kind: 'all' }, latest)).toBe(0);
+    // A day later than every sample, so past any credit (at most 12 hours).
+    const later = '2026-12-11T19:30:00.000Z';
+    api.add({ ...newest, id: 'zz', feed_time: later } as FeedEntry);
+    expect(await api.newSince({ kind: 'all' }, latest)).toBe(1);
     expect((await api.page({ kind: 'all' })).entries[0]!.id).toBe('zz');
-    api.add({ ...newest, id: 'zy', feed_time: '2026-12-10T19:30:00.000Z' } as FeedEntry);
+    api.add({ ...newest, id: 'zy', feed_time: later } as FeedEntry);
     const top = (await api.page({ kind: 'all' })).entries.map((e) => e.id);
     expect(top.slice(0, 2)).toEqual(['zz', 'zy']);
   });

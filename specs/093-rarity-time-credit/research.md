@@ -20,7 +20,7 @@ Empirical work: https://claude.ai/artifact/3qkyAxYfEZqJ6zK84GGTME (read-only on 
 
 ## Fixed or moving credit
 
-- **Decision**: Fixed when stored; recomputed only when the item's feed time changes (clarification, Dec 16).
+- **Decision**: Fixed when stored (clarification, Dec 16). Feed times cannot change after insert (`items_before_update`), so no recompute is needed.
 - **Rationale**: Stable paging and pinned order; matches option A as researched.
 
 ## Days watched
@@ -40,4 +40,10 @@ Empirical work: https://claude.ai/artifact/3qkyAxYfEZqJ6zK84GGTME (read-only on 
 
 ## Cost
 
-No paid services, no LLM: two indexed counts per inserted item. New partial index `items (sender_id, feed_time) where platform = 'newsletter'`; outlets use the existing `items_news_feed_idx`.
+No paid services, no LLM: one windowed count per insert statement over the affected sources' items near the new ones (a per-row count made the 200,000-row scale test take over 10 minutes; the statement-level pass takes seconds). New partial index `items (sender_id, feed_time) where platform = 'newsletter'`; outlets use the existing `items_news_feed_idx`.
+
+## Measured on 100,000 stored news items (local stack)
+
+- **Decision**: The pinned group is fetched by real time as before (at most 200 unread newsletters) and sorted by ranking time in the client; the main list and single-source lists sort in the database by `rank_time`.
+- **Rationale**: First page of the main list in ranked order: about 6 ms (2 to 3 ms newest-first). One sender's list: about 2 ms; one outlet's: about 20 ms. Ordering the pinned query by `rank_time` walked every news item's ranking to find the few newsletters (about 3 s), while the same query by feed time takes about 0.1 s and the group is small.
+- **Also measured**: the insert trigger ranks 100,000 rows of one statement in a few seconds (a first per-row version took over 10 minutes; a version that joined the new ids back to `items` planned quadratically from stale statistics).

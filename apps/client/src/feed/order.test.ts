@@ -1,6 +1,14 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import { before, insertSorted, mergePinned, newest, newestPerSender } from './order';
+import {
+  before,
+  byRank,
+  insertSorted,
+  latestFeedTime,
+  mergePinned,
+  newestPerSender,
+  rankTime,
+} from './order';
 
 const e = (id: string, feed_time: string) => ({ id, feed_time }) as FeedEntry;
 const a = e('a', '2026-12-10T10:00:00Z');
@@ -33,10 +41,38 @@ describe('feed order (spec 043)', () => {
     expect(mergePinned(list, [])).toBe(list);
   });
 
-  it('finds the newest entry, skipping missing ones', () => {
-    expect(newest(undefined, b, a, undefined)).toBe(a);
-    expect(newest(b, c)).toBe(b);
-    expect(newest(undefined)).toBeUndefined();
+  it('finds the latest real feed time', () => {
+    expect(latestFeedTime([b, a, c])).toBe(a.feed_time);
+    expect(latestFeedTime([])).toBeUndefined();
+  });
+});
+
+describe('ranked order (spec 093)', () => {
+  const ranked = (id: string, feed_time: string, rank_time: string) =>
+    ({ id, feed_time, rank_time }) as FeedEntry;
+  // A weekly letter from 8:00 with 7.8 hours of credit beats a busy outlet's 10:00 story.
+  const rare = ranked('r', '2026-12-10T08:00:00Z', '2026-12-10T15:48:00Z');
+  const busy = ranked('b', '2026-12-10T10:00:00Z', '2026-12-10T10:00:00Z');
+
+  it('sorts by ranking time, falling back to the feed time', () => {
+    expect(rankTime(rare)).toBe('2026-12-10T15:48:00Z');
+    expect(rankTime(a)).toBe(a.feed_time);
+    expect(before(rare, busy)).toBe(true);
+    expect(before(busy, rare)).toBe(false);
+    expect(before(rare, a)).toBe(true);
+    expect(insertSorted([busy, c], rare).map((x) => x.id)).toEqual(['r', 'b', 'c']);
+    expect(byRank(rare, busy)).toBe(-1);
+    expect(byRank(busy, rare)).toBe(1);
+  });
+
+  it('counts "N new" from the latest real time, not the top ranked item', () => {
+    expect(latestFeedTime([rare, busy])).toBe(busy.feed_time);
+  });
+
+  it("still pins each sender's newest by real time", () => {
+    const older = { ...rare, id: 'o', sender_id: 's', feed_time: '2026-12-10T08:00:00Z' };
+    const newer = { ...busy, id: 'n', sender_id: 's', feed_time: '2026-12-10T10:00:00Z' };
+    expect([...newestPerSender([older, newer], 1)]).toEqual(['n']);
   });
 });
 

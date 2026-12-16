@@ -8,12 +8,10 @@ import {
   type SourceCount,
   type ViewOptions,
 } from './feedApi';
-import { newestPerSender } from '../feed/order';
+import { byRank, newestPerSender, rankTime } from '../feed/order';
+import { rankTimeOf, withRankTimes } from '../feed/rarity';
 import { PREVIEW_LIMIT } from './sendersApi';
 import type { NewsletterApi, Sender, SenderPreview, SenderStatus } from './sendersApi';
-
-const newestFirst = (a: FeedEntry, b: FeedEntry) =>
-  b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id);
 
 /** The feed held in memory, for development builds with no backend. */
 export type DemoFeedApi = FeedApi & {
@@ -29,7 +27,8 @@ export function demoFeedApi(
   hidden: ReadonlySet<string> = new Set(),
 ): DemoFeedApi {
   const { entries, bodies } = demoEntries(now);
-  const rows = entries.sort(newestFirst);
+  // Ranked once from the sample items, as the database's backfill does (spec 093).
+  const rows: FeedEntry[] = withRankTimes(entries).sort(byRank);
   const find = (id: string) => rows.find((r) => r.id === id);
   const setRead = (entry: FeedEntry, read: boolean) => {
     entry.is_read = read;
@@ -56,8 +55,9 @@ export function demoFeedApi(
 
   return {
     add(entry) {
-      rows.push(entry);
-      rows.sort(newestFirst);
+      // Ranked when stored, from the items stored before it (spec 093).
+      rows.push({ ...entry, rank_time: rankTimeOf(entry, [...rows, entry]) });
+      rows.sort(byRank);
     },
     removeSender(id) {
       for (let i = rows.length - 1; i >= 0; i -= 1) {
@@ -75,8 +75,8 @@ export function demoFeedApi(
           matches(r, filter) &&
           visible(r, options) &&
           (!after ||
-            r.feed_time < after.feedTime ||
-            (r.feed_time === after.feedTime && r.id < after.id)),
+            rankTime(r) < after.rankTime ||
+            (rankTime(r) === after.rankTime && r.id < after.id)),
       );
       const size = options?.limit ?? PAGE_SIZE;
       return { entries: shown.slice(0, size).map(copy), hasMore: shown.length > size };

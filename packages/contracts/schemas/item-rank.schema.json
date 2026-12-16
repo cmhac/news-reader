@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/item-rank.schema.json",
+  "title": "ItemRank",
+  "x-version": "1.0.0",
+  "description": "The ranking time of one stored item (spec 093): for a news item or newsletter, its feed time plus a credit for a source that posts rarely; for any other item, its feed time. Written only by the database when the item is stored.",
+  "x-db": {
+    "table": "item_ranks"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "rate", "credit_hours", "rank_time"],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "rate": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "Items per day from the same outlet or newsletter sender over the 30 days up to the item; null for an item with no credit (a Bluesky post)."
+    },
+    "credit_hours": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "2 hours per halving of the rate below the reference (48 a day for outlets, 2 for newsletters), at most 12."
+    },
+    "rank_time": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "description": "The item's feed time plus credit_hours; the feed sorts by it."
+    },
+    "computed_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

@@ -100,10 +100,10 @@ describe('supabaseFeedApi', () => {
     expect(first.hasMore).toBe(true);
     expect(calls).toContainEqual(['match', { source_id: 's1', item_hidden: false }]);
     expect(calls).toContainEqual(['limit', PAGE_SIZE + 1]);
-    const second = await api.page({ kind: 'sender', id: 'n1' }, { feedTime: 'T', id: 'I' });
+    const second = await api.page({ kind: 'sender', id: 'n1' }, { rankTime: 'T', id: 'I' });
     expect(second).toEqual({ entries: [entry('a')], hasMore: false });
     expect(calls).toContainEqual(['match', { sender_id: 'n1', item_hidden: false }]);
-    expect(calls).toContainEqual(['or', 'feed_time.lt."T",and(feed_time.eq."T",id.lt.I)']);
+    expect(calls).toContainEqual(['or', 'rank_time.lt."T",and(rank_time.eq."T",id.lt.I)']);
   });
 
   it('signs stored featured pictures once per page and drops those it cannot sign', async () => {
@@ -244,9 +244,35 @@ describe('supabaseFeedApi', () => {
       },
     ]);
     const ids = (await supabaseFeedApi(client).pinned({ kind: 'all' })).map((e) => e.id);
-    expect(ids).toEqual(['u2', 'u4']);
+    // Equal times: ranked order breaks the tie by id, latest first.
+    expect(ids).toEqual(['u4', 'u2']);
     expect(calls).toContainEqual(['select', 'id, sender_id, feed_time']);
     expect(calls).toContainEqual(['match', { source_kind: 'newsletter', item_hidden: false }]);
+  });
+
+  it('shows the pinned letters in ranked order (spec 093)', async () => {
+    const letter = (id: string, feed_time: string, rank_time: string) => ({
+      ...entry(id),
+      sender_id: id,
+      feed_time,
+      rank_time,
+    });
+    const { client } = fakeClient([
+      {
+        data: [
+          letter('daily', '2026-12-10T10:00:00Z', '2026-12-10T10:00:00Z'),
+          letter('weekly', '2026-12-10T08:00:00Z', '2026-12-10T15:48:00Z'),
+        ],
+      },
+      {
+        data: [
+          { id: 'daily', sender_id: 'daily', feed_time: '2026-12-10T10:00:00Z' },
+          { id: 'weekly', sender_id: 'weekly', feed_time: '2026-12-10T08:00:00Z' },
+        ],
+      },
+    ]);
+    const ids = (await supabaseFeedApi(client).pinned({ kind: 'all' })).map((e) => e.id);
+    expect(ids).toEqual(['weekly', 'daily']);
   });
 
   it('signs the stored featured pictures of pinned letters too', async () => {

@@ -175,6 +175,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--rank-time-not-a-date.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--unknown-source-kind.json",
     "schema": "feed-entry",
     "expect": "invalid"
@@ -372,6 +377,16 @@
   {
     "file": "invalid/item-post--text-too-long.json",
     "schema": "item-post",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-rank--credit-over-cap.json",
+    "schema": "item-rank",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-rank--zero-rate.json",
+    "schema": "item-rank",
     "expect": "invalid"
   },
   {
@@ -895,6 +910,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--rank-time.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--read.json",
     "schema": "feed-entry",
     "expect": "valid"
@@ -992,6 +1012,16 @@
   {
     "file": "valid/item-post--minimal.json",
     "schema": "item-post",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-rank--bluesky-no-rate.json",
+    "schema": "item-rank",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-rank.json",
+    "schema": "item-rank",
     "expect": "valid"
   },
   {

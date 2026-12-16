@@ -6,7 +6,7 @@
 
 ## Summary
 
-Every news item and newsletter gets a stored ranking time: feed time plus a credit of 2 × log2(reference ÷ rate) hours, clamped to 0–12, where rate is the source's items per day over the 30 days up to the item (outlets: watched from their first item, 1–30 days; senders: 30 days) and the reference is 48/day for outlets, 2/day for newsletters. A new table `item_ranks` holds rate, credit and rank time per item; an `AFTER INSERT OR UPDATE OF feed_time` trigger on `items` fills it for every write path, and the migration backfills existing items. The `feed_items` view exposes `rank_time`; the client pages, pins, inserts and draws day headings by it, while time labels and "N new" stay on real time. The sample feed computes the same rule in TypeScript. Constitution VIII is amended (4.0.0) to allow this one adjustment.
+Every news item and newsletter gets a stored ranking time: feed time plus a credit of 2 × log2(reference ÷ rate) hours, clamped to 0–12, where rate is the source's items per day over the 30 days up to the item (outlets: watched from their first item, 1–30 days; senders: 30 days) and the reference is 48/day for outlets, 2/day for newsletters. A new table `item_ranks` holds rate, credit and rank time per item; an `AFTER INSERT` trigger on `items` fills it for every write path, and the migration backfills existing items. The `feed_items` view exposes `rank_time`; the client pages, pins, inserts and draws day headings by it, while time labels and "N new" stay on real time. The sample feed computes the same rule in TypeScript. Constitution VIII is amended (4.0.0) to allow this one adjustment.
 
 ## Technical Context
 
@@ -22,7 +22,7 @@ Every news item and newsletter gets a stored ranking time: feed time plus a cred
 
 **Project Type**: Web/mobile app with a Postgres backend
 
-**Performance Goals**: Feed first page as fast as today (SC-003): the view adds one indexed primary-key join; the trigger does two index range scans per inserted item.
+**Performance Goals**: Feed first page as fast as today (SC-003): the view adds one indexed primary-key join; the view joins every item to its ranking, so a page in ranked order reads the ranking index with no sort; the trigger runs once per insert statement and ranks all its rows in one windowed pass.
 
 **Constraints**: No LLM or paid calls; no per-reader learning; nothing on screen changes except order and day grouping; credit never above 12 h.
 
@@ -73,7 +73,7 @@ apps/client/src/feed/rarity.ts (+ test)           # the rule in TypeScript, rank
 apps/client/src/feed/order.ts                     # before() by rank time; newestPerSender by real time
 apps/client/src/feed/model.ts                     # day heading from min(rank time, now)
 apps/client/src/feed/useFeed.ts                   # cursor with rank time; newSince by max real time
-apps/client/src/data/feedApi.ts                   # order/keyset by rank_time; pinned by rank_time
+apps/client/src/data/feedApi.ts                   # order/keyset by rank_time; pinned fetched as before, sorted by rank_time in the client
 apps/client/src/data/demoApi.ts                   # demo rows ranked with rarity.ts
 apps/client/tests/ui/feed-rarity.spec.ts          # Playwright: rare source above newer frequent one
 ```
