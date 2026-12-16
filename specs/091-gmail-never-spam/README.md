@@ -2,7 +2,7 @@
 
 ## In short
 
-The app ignores anything Gmail has put in the Spam folder. It never reads that mail, stores it, suggests its sender as a newsletter or changes it in Gmail.
+The app ignores anything Gmail has put in the Spam folder. It never looks at that mail, stores it or suggests its sender as a newsletter.
 
 ## What problem this solves
 
@@ -10,11 +10,11 @@ Gmail's spam filter is a security feature, and the app should respect what Googl
 
 ## What changes
 
-The background check now skips any email in Spam, and it checks again just before reading each one. All the ways the app reads Gmail share one rule for mail that is out of bounds: Spam, Trash, Sent and the reader's own mail. The app also stops adding its label to an email, or marking it read, once that email is in Spam. The privacy page says so. If a reader moves an email out of Spam, the app treats it like any other email.
+The background check now skips any email in Spam, and it checks again just before reading each one. All the ways the app reads Gmail share one rule for mail that is out of bounds: Spam, Trash, Sent and the reader's own mail. The privacy page says so. Newsletters already in the app stay put; the app does not go looking in Spam to see whether any have moved there. If a reader moves an email out of Spam, the app treats it like any other email.
 
 ## Where it fits
 
-This is part of the Gmail newsletter side of the app. It changes the background Gmail worker from [016](../016-gmail-newsletter-ingest/) and its label and read sync from [040](../040-gmail-labels-sync/). It keeps the same rule in the setup first pass from [062](../062-new-user-onboarding/) and the fetch on approve from [089](../089-fetch-on-approve/).
+This is part of the Gmail newsletter side of the app. It changes the background Gmail worker from [016](../016-gmail-newsletter-ingest/). It keeps the same rule in the setup first pass from [062](../062-new-user-onboarding/) and the fetch on approve from [089](../089-fetch-on-approve/).
 
 ## Status
 
@@ -24,4 +24,3 @@ Draft, waiting for approval.
 
 - [Full specification](spec.md)
 - [089 Fetch on approve](../089-fetch-on-approve/)
-- [040 Gmail labels and read sync](../040-gmail-labels-sync/)
