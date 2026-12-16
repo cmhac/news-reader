@@ -46,7 +46,14 @@ describe('functions (spec 089)', () => {
     expect(a.calls).toEqual([
       {
         cmd: 'supabase',
-        args: ['functions', 'deploy', 'gmail-approval', '--use-api', '--project-ref', t.projectRef],
+        args: [
+          'functions',
+          'deploy',
+          'gmail-approval',
+          '--use-api',
+          `--remote=${t.projectRef}`,
+          '--yes',
+        ],
         env: { SUPABASE_ACCESS_TOKEN: FAKE_TOKEN },
       },
     ]);
