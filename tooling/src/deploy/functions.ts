@@ -17,7 +17,7 @@ function functionSecrets(ctx: Ctx, t: Target): { name: string; value: string }[]
 
 /**
  * Sets the functions' secrets through the Management API (values never on a command line),
- * then deploys each function with `supabase functions deploy --use-api` (no Docker; bundles
+ * then deploys each function with `supabase functions deploy --use-api --yes` (no Docker; bundles
  * files from outside supabase/, here packages/gmail-edge).
  */
 export async function functions(ctx: Ctx, t: Target): Promise<Result> {
@@ -61,7 +61,7 @@ export async function functions(ctx: Ctx, t: Target): Promise<Result> {
   for (const fn of FUNCTIONS) {
     const r = ctx.run(
       'supabase',
-      ['functions', 'deploy', fn, '--use-api', '--project-ref', t.projectRef],
+      ['functions', 'deploy', fn, '--use-api', `--remote=${t.projectRef}`, '--yes'],
       { SUPABASE_ACCESS_TOKEN: token },
     );
     if (r.code !== 0) {
