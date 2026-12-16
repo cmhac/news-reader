@@ -27,6 +27,12 @@ This feature renames the screen to "Review newsletters", makes the review one ob
 
 - Q: Which mockup option (A Review gets its own tab, B one sender at a time, C review right on Sources)? → A: **C, review right on Sources** (Chris, decision card). The Newsletters part of Sources becomes the place to review: a "Review newsletters" heading with the waiting count, up to 3 waiting senders inline (each with Approve, Reject and a caret for its recent emails), then "See all N waiting", which opens the full review screen. Below that, "Your newsletters" lists approved newsletters, each with "Stop following" behind a swipe (phones) or a ⋯ button (computers), and a "Rejected senders · N" link at the end opens the full review screen at Rejected. The feed banner's Review opens Sources at that part. The full review screen ("Review newsletters": search, Waiting, Approved, Rejected, Reject all waiting) stays one tap away. The waiting count stays on the Sources tab and sidebar entry. Options A and B were not chosen.
 
+## Clarifications
+
+### Session 2026-12-16
+
+- Q: Should "Your newsletters" on Sources list approved senders that have no stored newsletters yet? → A: Yes, list every approved sender (Chris). One with none stored shows "No newsletters yet" and can be opened or stopped like the rest; a sender approved inline appears there at once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find review in one step (Priority: P1)
@@ -102,7 +108,7 @@ Wherever the app talks about deciding on newsletter senders, it says "Review new
 - A sender is decided on another device while this one is open: the count and lists update the way they do today.
 - The reader approves the last waiting sender: the count disappears everywhere at once, the feed banner goes away, and review shows its empty state ("No newsletters waiting") with a way to see approved and rejected senders.
 - Offline or a save fails: the decision is put back and the existing "That change was not saved" message shows; nothing is lost.
-- An approved sender has no stored newsletters yet (just approved, or nothing in 30 days): it still appears where approved newsletters are listed for review, so it can be stopped.
+- An approved sender has no stored newsletters yet (just approved, or nothing in 30 days): it is listed in "Your newsletters" with "No newsletters yet" and can be stopped there.
 - Gmail needs reconnecting: the existing reconnect callout shows in review; decisions still save.
 - E-reader mode (spec 087): every control works with taps alone (no swipe needed), and paging does not hide the Approve and Reject buttons.
 - A future newsletter classifier may mark senders as likely newsletters or not: the design leaves room for one short line of reason on a waiting sender and for a "suggested" ordering, without adding any control now.
@@ -121,6 +127,7 @@ Wherever the app talks about deciding on newsletter senders, it says "Review new
 - **FR-006**: Approving or rejecting a waiting sender MUST take one tap, MUST offer Undo as today, and MUST keep today's effects (spec 089 fetch on approve; spec 052 preview deletion on reject).
 - **FR-007**: A waiting sender's recent email previews (spec 052) MUST be shown with the sender or be one tap away, and MUST never include mail from Gmail Spam (spec 091).
 - **FR-008**: Each approved newsletter row in the Newsletters list on Sources MUST offer "Stop following" the same way news outlet rows do (spec 084: swipe left on touch screens, a ⋯ button otherwise), using the spec 057 confirmation, and on success MUST remove the row and treat the sender as rejected.
+- **FR-008a**: "Your newsletters" MUST list every approved sender, including one with no stored newsletters, which shows "No newsletters yet"; a sender approved from the review part MUST appear there at once.
 - **FR-009**: A rejected sender MUST remain findable in "Review newsletters" and approvable again, with the existing note that approving brings back the last 30 days.
 - **FR-010**: Search across waiting, approved and rejected senders (spec 035) MUST still be available in "Review newsletters".
 - **FR-011**: "Reject all waiting" (spec 035) MUST remain, ask before acting, and offer Undo.
@@ -149,7 +156,6 @@ Wherever the app talks about deciding on newsletter senders, it says "Review new
 
 - "Changing a sender" means approving, rejecting (stop following) or bringing back a sender. No other per-sender setting exists now that images always load (spec 081).
 - Stop following from Sources is the same action as Reject on an approved sender and as Stop following in the newsletter ⋯ menu (spec 057): saved newsletters are removed, Gmail is unchanged.
-- Newsletter rows on Sources stay the newsletters that have stored issues, as today; an approved sender with none yet is changed from "Review newsletters".
 - The waiting count, its live updates and the banner's close rule are reused as they are.
 - No database or contract change is expected; this is a client change. If the chosen option needs one, the plan adds it in this pull request.
 - Setup (spec 062) keeps its own review step; only its wording that names the place changes.
