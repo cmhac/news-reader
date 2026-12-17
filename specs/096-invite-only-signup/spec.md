@@ -17,6 +17,12 @@
 
 **Input**: User description: "Invite-only sign-up. Today anyone can create an account (email sign-in link/code or Google). Lock it down so that while the app is invite-only, a person can only create an account if an admin has explicitly invited their email address. Admins (the existing admin section, spec 078) add an email address; the person receives an invitation email from the app inviting them to sign up. The new account can only be created for exactly that invited address, by email sign-in or by Google with that same address. Connecting Gmail is limited to that same invited address: a reader may not connect a different Gmail account. Existing accounts keep working. Admins can see pending invitations, resend or cancel them. Invite-only is a mode that can be turned off later (open sign-up) without code changes. Uninvited people who try to sign up get a clear, friendly message that the app is invite-only." (Chris, project thread, Dec 17 2026: "admins need to be able to, while this is invite-only, add people and have them receive an email inviting them to sign up and limit their signups and gmail connection to only the email address added by the admin".)
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: What should the invitation email's button do? → A: Open the app's sign-in page with the invited address filled in; the person then signs in by email code or Google as usual. The email carries no sign-in link or code of its own, so it never expires and a forwarded copy cannot create an account for someone else (Chris).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Nobody gets in without an invitation (Priority: P1)
@@ -125,7 +131,7 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 - **FR-003**: Existing accounts MUST sign in exactly as before by every method, whatever the setting and whether or not they were invited.
 - **FR-004**: A person refused under FR-002 MUST see a friendly message on the sign-in page saying the app is invite-only for now; no sign-in email is sent to an uninvited address, and no account or partial record is left behind.
 - **FR-005**: Administrators MUST be able to invite one email address at a time from Admin › Users; the address is trimmed and compared without letter case, must be a valid email address, must not already have an account, and must not already have a waiting invitation.
-- **FR-006**: Inviting MUST send the person an invitation email from the app's own sender, in the app's existing email style, naming the app and that they were invited, with a button to the app's sign-in page that pre-fills the invited address. The email MUST NOT contain a sign-in link or code that signs them in by itself; signing in uses the normal sign-in methods.
+- **FR-006**: Inviting MUST send the person an invitation email from the app's own sender, in the app's existing email style, naming the app and that they were invited, with a button to the app's sign-in page that pre-fills the invited address. The email MUST NOT contain a sign-in link or code that signs them in by itself; signing in uses the normal sign-in methods, so the email's button keeps working for as long as the invitation does.
 - **FR-007**: A waiting invitation MUST let exactly its address create an account, by sign-in email or code, or by Google with a Google account of that same address. When the account is created the invitation MUST be marked accepted with the date and the new account.
 - **FR-008**: The invitation MUST stay valid until it is accepted or cancelled.
 - **FR-009**: Administrators MUST see every waiting invitation (address, who invited, invited at, email last sent, whether the last send failed) and accepted invitations (address, accepted at), and MUST be able to resend or cancel a waiting invitation.
