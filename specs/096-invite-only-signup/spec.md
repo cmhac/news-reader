@@ -91,9 +91,9 @@ On Admin › Users, administrators see the invitations alongside the accounts: w
 
 1. **Given** waiting invitations, **When** an administrator opens Admin › Users, **Then** they see each waiting or expired invitation with its address, who invited it and when, when its email was last sent and when it expires or expired.
 2. **Given** a waiting or expired invitation, **When** an administrator chooses Resend, **Then** the email goes out again, the last-sent time updates and the invitation is valid for another 30 days.
-5. **Given** an invitation whose email was last sent more than 30 days ago, **When** the person tries to sign up with that address, **Then** they get the invite-only message and no account is created.
-3. **Given** a waiting invitation, **When** an administrator cancels it, **Then** it leaves the waiting list and that address can no longer create an account while invite-only is on.
+3. **Given** a waiting or expired invitation, **When** an administrator cancels it, **Then** it leaves the waiting list and that address can no longer create an account while invite-only is on.
 4. **Given** an ordinary reader, **When** they ask the server for invitations or try to invite, resend or cancel, **Then** they are refused and nothing changes.
+5. **Given** an invitation whose email was last sent more than 30 days ago, **When** the person tries to sign up with that address, **Then** they get the invite-only message and no account is created.
 
 ---
 
