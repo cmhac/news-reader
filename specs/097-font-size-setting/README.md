@@ -18,8 +18,10 @@ It adds one row to the newsletter ⋯ menu built in [057](../057-item-menu-publi
 
 ## Status
 
-Draft, waiting for approval. Mockups of both places come first.
+Spec and mockups approved by Chris (Dec 17); planned, build comes next. The app's text sizes already scale from one set of design values, so the work is client-only with no database change.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
+- [Mockups](design/README.md)
