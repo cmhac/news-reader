@@ -9,9 +9,10 @@ emails from that sender in the reader's Gmail and prints them, encrypted, to the
 - Read-only: only GET calls to Gmail (messages.list, messages.get). Nothing is marked read,
   labelled, moved or deleted.
 - Never Spam or Trash: the search excludes them and any message carrying SPAM or TRASH is dropped.
-- Nothing is written to the database or to storage. The output is zlib-compressed, encrypted with
-  SAMPLER_KEY (SHA-256 counter-mode keystream + HMAC-SHA256 tag) and printed as numbered chunks,
-  so the log only ever holds ciphertext. Plain log lines carry counts, never mail content.
+- Nothing is written to the database. The output is zlib-compressed and encrypted with
+  SAMPLER_KEY (SHA-256 counter-mode keystream + HMAC-SHA256 tag), parked as ciphertext in a
+  temporary private Storage bucket behind a 25-minute signed link, then deleted with the bucket
+  (fallback: printed as numbered log chunks). Plain log lines carry counts, never mail content.
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ PER_SENDER = 3
 CANDIDATES = 8
 BODY_CHARS = 3000
 CHUNK = 900
+BUCKET = "gold-sampler-tmp"
+HOLD_SECONDS = 1500
 HEADERS = {
     "list-unsubscribe",
     "list-unsubscribe-post",
@@ -196,6 +199,40 @@ async def sample_sender(gmail: Gmail, sender: dict[str, Any], shared: bool) -> l
     return picked
 
 
+async def hand_over(client: httpx.AsyncClient, base: str, sealed: bytes) -> bool:
+    """Park the ciphertext in a temporary private bucket, log a short-lived signed link,
+    wait for it to be fetched, then delete the object and the bucket."""
+    storage = f"{base}/storage/v1"
+    name = f"{secrets.token_hex(16)}.bin"
+    try:
+        made = await client.post(
+            f"{storage}/bucket", json={"id": BUCKET, "name": BUCKET, "public": False}
+        )
+        if made.status_code not in (200, 201, 400, 409):
+            made.raise_for_status()
+        up = await client.post(
+            f"{storage}/object/{BUCKET}/{name}",
+            content=sealed,
+            headers={"content-type": "application/octet-stream", "x-upsert": "true"},
+        )
+        up.raise_for_status()
+        signed = await client.post(
+            f"{storage}/object/sign/{BUCKET}/{name}", json={"expiresIn": HOLD_SECONDS}
+        )
+        signed.raise_for_status()
+        log(f"GOLDLINK {storage}{signed.json()['signedURL']}")
+    except Exception as error:  # noqa: BLE001
+        log(f"storage hand-over failed ({type(error).__name__}); falling back to log chunks")
+        return False
+    try:
+        await asyncio.sleep(HOLD_SECONDS)
+    finally:
+        await client.request("DELETE", f"{storage}/object/{BUCKET}", json={"prefixes": [name]})
+        gone = await client.delete(f"{storage}/bucket/{BUCKET}")
+        log(f"temp object deleted, bucket delete {gone.status_code}")
+    return True
+
+
 async def main() -> int:
     key_hex = os.environ.get("SAMPLER_KEY", "")
     if len(key_hex) != 64:
@@ -245,12 +282,15 @@ async def main() -> int:
                 f"owner {owner[:8]}: done, {got}/{len(rows)} senders with mail, {gmail.calls} calls"
             )
     await exchange.close()
-    blob = base64.b64encode(encrypt(key, zlib.compress(json.dumps(results).encode(), 9))).decode()
-    chunks = [blob[i : i + CHUNK] for i in range(0, len(blob), CHUNK)]
-    digest = hashlib.sha256(blob.encode()).hexdigest()[:16]
-    log(f"output {len(blob)} chars in {len(chunks)} chunks, sha {digest}")
-    for n, chunk in enumerate(chunks):
-        print(f"GOLDSAMPLE {n:05d}/{len(chunks):05d} {chunk}", flush=True)
+    sealed = encrypt(key, zlib.compress(json.dumps(results).encode(), 9))
+    digest = hashlib.sha256(sealed).hexdigest()[:16]
+    log(f"output {len(sealed)} bytes, sha {digest}")
+    async with httpx.AsyncClient(timeout=60, headers=db_headers) as client:
+        if not await hand_over(client, base, sealed):
+            blob = base64.b64encode(sealed).decode()
+            chunks = [blob[i : i + CHUNK] for i in range(0, len(blob), CHUNK)]
+            for n, chunk in enumerate(chunks):
+                print(f"GOLDSAMPLE {n:05d}/{len(chunks):05d} {chunk}", flush=True)
     log("finished")
     return 0
 
