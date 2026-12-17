@@ -23,6 +23,7 @@
 
 - Q: What should the invitation email's button do? → A: Open the app's sign-in page with the invited address filled in; the person then signs in by email code or Google as usual. The email carries no sign-in link or code of its own, so it never expires and a forwarded copy cannot create an account for someone else (Chris).
 - Q: What should an uninvited person be able to do on the sign-in page? → A: See a message only (the app is invite-only for now; ask the person who told you about it). There is no request-access form and nothing is stored about them (Chris).
+- Q: Should an unused invitation expire? → A: Yes, 30 days after its email was last sent. Resend sends the email again and restarts the 30 days; an expired invitation no longer lets anyone sign up (Chris).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,8 +89,9 @@ On Admin › Users, administrators see the invitations alongside the accounts: w
 
 **Acceptance Scenarios**:
 
-1. **Given** waiting invitations, **When** an administrator opens Admin › Users, **Then** they see each waiting invitation with its address, who invited it and when, and when its email was last sent.
-2. **Given** a waiting invitation, **When** an administrator chooses Resend, **Then** the email goes out again and the last-sent time updates.
+1. **Given** waiting invitations, **When** an administrator opens Admin › Users, **Then** they see each waiting or expired invitation with its address, who invited it and when, when its email was last sent and when it expires or expired.
+2. **Given** a waiting or expired invitation, **When** an administrator chooses Resend, **Then** the email goes out again, the last-sent time updates and the invitation is valid for another 30 days.
+5. **Given** an invitation whose email was last sent more than 30 days ago, **When** the person tries to sign up with that address, **Then** they get the invite-only message and no account is created.
 3. **Given** a waiting invitation, **When** an administrator cancels it, **Then** it leaves the waiting list and that address can no longer create an account while invite-only is on.
 4. **Given** an ordinary reader, **When** they ask the server for invitations or try to invite, resend or cancel, **Then** they are refused and nothing changes.
 
@@ -114,7 +116,7 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 ### Edge Cases
 
 - An address invited twice: the second invite is refused while one is waiting, and the administrator is pointed to Resend.
-- An invitation cancelled after its email was sent: the email's button still opens the sign-in page, which then shows the invite-only message.
+- An invitation cancelled or expired after its email was sent: the email's button still opens the sign-in page, which then shows the invite-only message.
 - The invited person's address differs only in letter case or surrounding spaces: treated as the same address. Other variations (Gmail dots, plus suffixes) are different addresses.
 - A deleted account (Admin › Users, spec 078) whose owner tries to come back: they need a new invitation while invite-only is on.
 - A suspended account (spec 078) stays suspended; inviting its address is refused because the account exists.
@@ -134,8 +136,8 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 - **FR-005**: Administrators MUST be able to invite one email address at a time from Admin › Users; the address is trimmed and compared without letter case, must be a valid email address, must not already have an account, and must not already have a waiting invitation.
 - **FR-006**: Inviting MUST send the person an invitation email from the app's own sender, in the app's existing email style, naming the app and that they were invited, with a button to the app's sign-in page that pre-fills the invited address. The email MUST NOT contain a sign-in link or code that signs them in by itself; signing in uses the normal sign-in methods, so the email's button keeps working for as long as the invitation does.
 - **FR-007**: A waiting invitation MUST let exactly its address create an account, by sign-in email or code, or by Google with a Google account of that same address. When the account is created the invitation MUST be marked accepted with the date and the new account.
-- **FR-008**: The invitation MUST stay valid until it is accepted or cancelled.
-- **FR-009**: Administrators MUST see every waiting invitation (address, who invited, invited at, email last sent, whether the last send failed) and accepted invitations (address, accepted at), and MUST be able to resend or cancel a waiting invitation.
+- **FR-008**: A waiting invitation MUST expire 30 days after its email was last sent; an expired invitation MUST NOT let anyone create an account. Resending an expired or waiting invitation MUST send the email again and make it valid for another 30 days. Inviting an address whose invitation expired MUST act as a resend.
+- **FR-009**: Administrators MUST see every waiting and expired invitation (address, who invited, invited at, email last sent, when it expires or expired, whether the last send failed) and accepted invitations (address, accepted at), and MUST be able to resend or cancel a waiting or expired invitation.
 - **FR-010**: Only administrators MUST be able to read, create, resend or cancel invitations; the server MUST refuse everyone else, whatever the app shows.
 - **FR-011**: A reader MUST be able to connect only the Gmail account whose address equals their account's address (trimmed, without letter case); the server MUST refuse any other, keep no token or access for it, and read no mail from it, for every reader and whatever the invite-only setting.
 - **FR-012**: When a Gmail connection is refused under FR-011, Settings and first-run setup MUST tell the reader that Gmail must be their own address, naming that address, and let them try again; first-run setup also lets them skip.
@@ -144,7 +146,7 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 
 ### Key Entities
 
-- **Invitation**: an email address an administrator allowed to join. Holds the address, the administrator who invited it, when it was invited, when its email was last sent and whether that send failed, its state (waiting or accepted), and, once accepted, when and which account.
+- **Invitation**: an email address an administrator allowed to join. Holds the address, the administrator who invited it, when it was invited, when its email was last sent and whether that send failed, its state (waiting, expired or accepted), when it expires, and, once accepted, when and which account.
 - **Sign-up setting**: one app-wide value saying whether invite-only is on, and who changed it last and when.
 
 ## Success Criteria *(mandatory)*
@@ -159,7 +161,6 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 
 ## Assumptions
 
-- Invitations do not expire; an administrator cancels the ones no longer wanted. (Chris can choose an expiry in clarify.)
 - Only administrators invite; ordinary readers cannot invite friends in this feature.
 - Anyone can still see the landing page and sign-in page; only account creation is locked.
 - The Gmail rule (FR-011) applies to everyone, not only invited readers, because both existing dev accounts already use the same address for their account and their Gmail (checked Dec 17 2026), and it keeps each account to one mailbox.
