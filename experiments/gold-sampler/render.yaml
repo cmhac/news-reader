@@ -1,0 +1,20 @@
+# Temporary blueprint for the one-off gold-set email sampler (Dec 17, 2026). Throwaway branch only;
+# never merged. The job is run once by hand, then suspended and deleted.
+services:
+  - type: cron
+    name: gold-sampler-dev
+    runtime: python
+    plan: starter
+    region: oregon
+    branch: claude/project-thread-mrwiel
+    autoDeploy: false
+    # Feb 30 never comes: the job only runs when started by hand.
+    schedule: '0 0 30 2 *'
+    buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-gmail-newsletters
+    startCommand: .venv/bin/python experiments/gold-sampler/sample.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SAMPLER_KEY
+        sync: false
+      - fromGroup: news-reader-dev-env
