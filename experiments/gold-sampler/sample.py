@@ -33,6 +33,7 @@ import httpx
 from lxml import html as lxml_html
 from news_reader_google_access.exchange import GoogleAccessExchange
 
+PACE = 0.4  # seconds between Gmail calls, well under the per-user quota
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me"
 PER_SENDER = 3
 CANDIDATES = 8
@@ -115,20 +116,38 @@ class Gmail:
         self.client = client
         self.headers = {"Authorization": f"Bearer {token}"}
         self.calls = 0
+        self.backoffs = 0
 
     async def get(self, path: str, params: dict[str, str]) -> dict[str, Any] | None:
-        for attempt in range(5):
+        for attempt in range(8):
             self.calls += 1
-            await asyncio.sleep(0.06)
+            await asyncio.sleep(PACE)
             response = await self.client.get(f"{GMAIL}{path}", params=params, headers=self.headers)
-            if response.status_code in (429, 500, 502, 503):
-                await asyncio.sleep(2**attempt)
+            if response.status_code in (403, 429, 500, 502, 503):
+                reason = error_reason(response)
+                retryable = response.status_code != 403 or "rate" in reason.lower()
+                self.backoffs += 1
+                log(f"gmail {response.status_code} {reason} (attempt {attempt + 1})")
+                if not retryable:
+                    response.raise_for_status()
+                await asyncio.sleep(min(15 * (attempt + 1), 90))
                 continue
             if response.status_code == 404:
                 return None
+            if response.status_code >= 400:
+                log(f"gmail {response.status_code} {error_reason(response)}")
             response.raise_for_status()
             return dict(response.json())
-        return None
+        raise RuntimeError("gmail retries exhausted")
+
+
+def error_reason(response: httpx.Response) -> str:
+    """Google's machine-readable error reason only (never message content)."""
+    try:
+        errors = response.json().get("error", {}).get("errors", [])
+        return str(errors[0].get("reason", "")) if errors else ""
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 async def sample_sender(gmail: Gmail, sender: dict[str, Any], shared: bool) -> list[dict[str, Any]]:
