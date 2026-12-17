@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Search placement settled (Chris picked B, Dec 17). One open question for Chris, with a recommendation: where the model and labelled senders are kept, since the repository is public (FR-012).
+- Both open questions answered by Chris on Dec 17: search placement B, model and labelled senders in private storage.
 - The model is named as "gradient-boosted" because Chris chose that model by name; no library or language is named.

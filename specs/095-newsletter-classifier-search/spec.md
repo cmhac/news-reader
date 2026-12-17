@@ -18,10 +18,11 @@ The rules catch nearly every real newsletter, but they also catch a lot of mail 
 
 Any model will still miss some newsletters, so the reader needs a way to add one. Chris chose a search of the reader's own Gmail: the reader types a name or address, sees the matching senders, and taps Add. Search results are looked up live and never stored.
 
-## Design choice
+## Decisions
 
 ### Session 2026-12-17
 
+- Q: Where are the model file and the labelled senders kept? → A: **Private storage** (Chris, decision card). Training code and tests live in the repository; the labelled set and the model file stay private, and the worker loads the model from private storage (FR-012).
 - Q: Which placement for the Gmail search (A, a separate "Add a newsletter" panel; B, one search for your senders and Gmail)? → A: **B, one search for both** (Chris, decision card). The existing "Search senders" box on the full Review newsletters screen becomes "Search your senders and Gmail". Matches among the reader's senders show at once with their usual actions; below them, an "In your Gmail" group lists senders new to the reader, each with recent subjects and Add. A "Missing a newsletter?" row in the Newsletters part of Sources opens that screen with the search box focused. Option A was not chosen.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -127,7 +128,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 - **FR-009**: If the model cannot be loaded or fails on an email, the worker MUST fall back to today's rules for that email (suggest on any rule match), log a count of fallbacks with no addresses or mail text, and keep running.
 - **FR-010**: Worker logs MUST NOT contain the address, name or mail text of a sender that was not suggested; they MAY contain counts (scored, suggested, not suggested, fallbacks) per run.
 - **FR-011**: A single training command MUST rebuild the model, its cut-off and a quality report from the labelled senders, with fixed random seeds, so two runs give the same result.
-- **FR-012**: Where the model file and the labelled senders it is trained on are kept: [NEEDS CLARIFICATION: The repository is public, and the model's word list is learned from Chris's and Hannah's email text (subjects, snippets, bodies) and sender names, so committing the model or the labelled set publishes fragments of their mail. Options: **A, private storage**: training code and tests in the repo; the labelled set and the model file kept in private storage (project files and a private dev storage bucket), fetched by the worker at start; **B, repo with a scrubbed model**: commit the model but train its text features only on words from a public dictionary, dropping names and rare words (some loss of recall to measure); **C, commit both** as they are. Recommended: **A**.]
+- **FR-012**: The labelled senders and the trained model file MUST be kept in private storage (the project's private files and a private storage bucket on each environment), never in the repository, because the repository is public and the model's word list is learned from real email text and sender names. The repository MUST hold only the training code, its tests (on made-up fixture senders) and the model version the worker expects; the worker MUST fetch that model version from private storage when it starts (Chris, Dec 17).
 
 **Add a newsletter (client and Gmail lookup)**
 
@@ -144,7 +145,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 ### Key Entities
 
 - **Newsletter sender** (existing): one per reader, address and name. Gains how it was found (platform rule, model, or added by the reader; today's `detected_as` values stay for existing rows) and, for model suggestions, the model version and score. Only senders that are suggested or added are ever stored.
-- **Classifier model** (new, versioned file): the trained model, its version, its cut-off and its quality report. Not per reader. Where it lives depends on FR-012.
+- **Classifier model** (new, versioned file): the trained model, its version, its cut-off and its quality report. Not per reader. Kept in private storage, never in the repository.
 - **Labelled senders** (existing research data, project files): the gold set of 301 dev senders with hand labels and the frozen dev/test split. Training input only; never shipped to readers.
 - **Gmail sender match** (not stored): what the search shows for one sender: name, address, newest date, up to 3 subjects, and the reader's relationship to it. Exists only in the open search.
 
