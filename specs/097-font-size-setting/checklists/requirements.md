@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Open questions for /speckit-clarify: scope (newsletters only vs whole app), number of steps, step sizes.
+- Open questions for /speckit-clarify: exact step sizes, e-reader paging, signed-out pages.
