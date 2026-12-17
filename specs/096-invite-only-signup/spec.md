@@ -22,6 +22,7 @@
 ### Session 2026-12-17
 
 - Q: What should the invitation email's button do? → A: Open the app's sign-in page with the invited address filled in; the person then signs in by email code or Google as usual. The email carries no sign-in link or code of its own, so it never expires and a forwarded copy cannot create an account for someone else (Chris).
+- Q: What should an uninvited person be able to do on the sign-in page? → A: See a message only (the app is invite-only for now; ask the person who told you about it). There is no request-access form and nothing is stored about them (Chris).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -35,7 +36,7 @@ Today anyone who finds the sign-in page can create an account, by asking for a s
 
 **Acceptance Scenarios**:
 
-1. **Given** invite-only is on and an address has no invitation and no account, **When** someone asks for a sign-in email for it, **Then** no account is created, no sign-in email is sent, and the sign-in page says the app is invite-only and how to ask for access.
+1. **Given** invite-only is on and an address has no invitation and no account, **When** someone asks for a sign-in email for it, **Then** no account is created, no sign-in email is sent, nothing about the address is stored, and the sign-in page says the app is invite-only for now and to ask the person who told them about it.
 2. **Given** invite-only is on and a Google account whose address has no invitation and no account, **When** that person chooses Continue with Google and approves, **Then** they come back to the sign-in page signed out, with the same invite-only message, and no account exists.
 3. **Given** an existing account, **When** its owner signs in by email or Google, **Then** it works as it does today, whether or not that address was ever invited.
 4. **Given** invite-only is on, **When** someone calls the sign-up service directly instead of using the app, **Then** the server refuses to create the account; the app hiding a button is never the only guard.
@@ -161,7 +162,6 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 - Invitations do not expire; an administrator cancels the ones no longer wanted. (Chris can choose an expiry in clarify.)
 - Only administrators invite; ordinary readers cannot invite friends in this feature.
 - Anyone can still see the landing page and sign-in page; only account creation is locked.
-- The "how to ask for access" in the invite-only message is a plain sentence (ask the person who told you about the app); there is no request-access form in this feature.
 - The Gmail rule (FR-011) applies to everyone, not only invited readers, because both existing dev accounts already use the same address for their account and their Gmail (checked Dec 17 2026), and it keeps each account to one mailbox.
 - The Google app stays "in production, unverified" with its limit of 100 Google users; invite-only keeps the app well under that.
 - Invitation emails go out through the app's existing email sender (Resend, from no-reply@news-reader.chrishacker.io) and count toward its sending limit.
