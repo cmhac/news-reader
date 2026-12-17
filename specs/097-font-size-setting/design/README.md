@@ -7,7 +7,7 @@ Design canvas: https://claude.ai/artifact/65gfBRaqy35aXmGAY6qEhX (Kinds tokens, 
 - **Four steps**: Small (90%), Default (100%, today's size), Large (120%), Extra large (145%).
 - **Reader ⋯ menu** (phone and desktop): a new "Text size" row under Share, with the step name, a four-step slider and a small and a big A. Moving it resizes the open newsletter behind the menu at once; the menu stays open.
 - **Settings**: a "Font size" block under Display with the same slider and a sample paragraph at the chosen size.
-- **Shared value**: the two sliders always show the same step.
+- **Shared value**: the two sliders always show the same step; it is saved on the device only (Chris chose per device).
 - **Whole app** (Chris, Dec 17): extra boards show the feed, Sources and Review newsletters at Small and Extra large on phones, and Review newsletters at Extra large on a computer, in all three modes. Only text scales; icons, logos and images keep their size; rows and buttons grow taller and the sidebar widens.
 
 ## Notes

@@ -10,7 +10,7 @@ Text in the app and in newsletters is too small for some readers (or larger than
 
 ## What changes
 
-A "Font size" slider appears in two places: in Settings, under Display, with a sample line of text, and in the ⋯ menu at the top right of an open newsletter. It has four steps (Small, Default, Large, Extra large); Default matches today's size, so nothing changes until someone uses it. Moving the slider resizes the text at once, in the feed, menus, Sources, Settings and newsletters, without losing the reader's place; rows and buttons grow taller and long names wrap. Both controls show the same step, and the choice is remembered on the device and saved to the account like the light, dark and E-reader display choice, so it follows the reader to other devices. Only text is resized: images, logos and icons stay the same size. Chris chose this whole-app scope.
+A "Font size" slider appears in two places: in Settings, under Display, with a sample line of text, and in the ⋯ menu at the top right of an open newsletter. It has four steps (Small, Default, Large, Extra large); Default matches today's size, so nothing changes until someone uses it. Moving the slider resizes the text at once, in the feed, menus, Sources, Settings and newsletters, without losing the reader's place; rows and buttons grow taller and long names wrap. Both controls show the same step. The choice is remembered on each device separately, so a phone and a computer can use different sizes, and nothing is saved to the account. Only text is resized: images, logos and icons stay the same size. Chris chose this whole-app scope.
 
 ## Where it fits
 

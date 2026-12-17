@@ -43,9 +43,9 @@ A reader goes to Settings and finds a "Font size" control next to the other disp
 
 ---
 
-### User Story 3 - The choice follows the reader (Priority: P3)
+### User Story 3 - The choice is remembered on each device (Priority: P3)
 
-The font size is remembered: after closing and reopening the app, and on the reader's other devices once they are signed in, the app and its newsletters open at the size they chose, the same way the display mode (light, dark, E-reader) is remembered today.
+The font size is remembered on the device it was chosen on: after closing and reopening the app, the app and its newsletters open at the size chosen on that device. Each device keeps its own size, so a phone and a computer can differ.
 
 **Why this priority**: It avoids resetting the size every visit, but the feature is useful before it works across devices.
 
@@ -54,7 +54,7 @@ The font size is remembered: after closing and reopening the app, and on the rea
 **Acceptance Scenarios**:
 
 1. **Given** the reader chose a larger size, **When** they reload the app, **Then** the app and newsletters open at that size.
-2. **Given** the reader signs in on another device, **When** they open a newsletter there, **Then** it shows at their saved size.
+2. **Given** the reader chose a larger size on their phone, **When** they open the app on their computer, **Then** the computer still shows its own size (Default unless chosen there).
 
 ---
 
@@ -66,11 +66,17 @@ The font size is remembered: after closing and reopening the app, and on the rea
 - A newsletter that sets its own tiny or fixed text sizes: the chosen step scales the whole newsletter proportionally, so relative sizes stay the same.
 - Newsletters made of images only, or with images carrying text: images are not resized by this setting.
 - A very wide email layout on a phone at the largest step: the text still wraps and the page never scrolls sideways.
-- The saved size cannot be stored to the account (offline or a failure): the size still applies on this device and is retried later, as the display mode already does.
-- The reader's saved value is missing or unknown (for example a new account): the default size is used.
-- Public shared newsletter links (spec 057) opened by someone without an account use the default size, since there is no saved choice.
+- The saved value on the device is missing or unknown (a new install, cleared browser data): the default size is used.
+- Public shared newsletter links (spec 057) opened by someone without an account follow the size saved on that visitor's device, or Default.
 - E-reader mode: the slider works the same, and paging (turning pages instead of scrolling) recalculates for the new size, in the feed and in newsletters.
 - Dark mode and light mode: the slider and its labels look right in both.
+
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Should the font size be one setting across all your devices, or separate per device? → A: Separate per device (Chris): each device remembers its own size; nothing is saved to the account or database.
+- Q: Which text should the slider resize? → A: The whole app's text, newsletters included (Chris).
 
 ## Requirements *(mandatory)*
 
@@ -83,7 +89,7 @@ The font size is remembered: after closing and reopening the app, and on the rea
 - **FR-005**: Changing the step MUST resize the text immediately, without leaving the reading view and without losing the reader's scroll position or page.
 - **FR-006**: The chosen step MUST apply to all of the app's own text (feed headlines, summaries and times, sidebar and tab labels, menus, buttons, Sources, Settings, Review newsletters, dialogs and notices) and to the text of every newsletter the reader opens, not only the current one.
 - **FR-007**: The control MUST be usable with a keyboard and by touch, with each step reachable by arrow keys, and with a readable label announcing the step to a screen reader.
-- **FR-008**: The chosen step MUST be remembered on the device and saved to the reader's account, the same way the display mode is, so it follows them to other devices.
+- **FR-008**: The chosen step MUST be remembered on the device it was chosen on, separately from other devices, and MUST NOT be saved to the reader's account.
 - **FR-009**: Moving the slider inside the ⋯ menu MUST NOT close the menu.
 - **FR-010**: Images inside a newsletter MUST NOT be resized by this setting (see also FR-014).
 - **FR-011**: The Settings control MUST show a short sample line of text at the chosen size.
@@ -93,7 +99,7 @@ The font size is remembered: after closing and reopening the app, and on the rea
 
 ### Key Entities *(include if feature involves data)*
 
-- **Font size step**: one of four named steps (Small, Default, Large, Extra large) a reader has chosen for the app's text and for newsletters; one value per reader, kept with their other display choices.
+- **Font size step**: one of four named steps (Small, Default, Large, Extra large) a reader has chosen for the app's text and for newsletters; one value per device, kept on the device (nothing about it is sent to or stored on the server).
 
 ## Success Criteria *(mandatory)*
 
@@ -101,7 +107,7 @@ The font size is remembered: after closing and reopening the app, and on the rea
 
 - **SC-001**: A reader can change the font size from inside an open newsletter in no more than three taps or clicks (open ⋯, move slider, close menu), and sees the result before closing the menu.
 - **SC-002**: A reader can find and change the font size in Settings within two taps or clicks of the Settings screen.
-- **SC-003**: The chosen size is still applied after reloading the app and after signing in on a second device.
+- **SC-003**: The chosen size is still applied after reloading or reopening the app on the same device, and a second device is not affected by it.
 - **SC-004**: At every step, in all three display modes and on phone and computer widths, on every screen, no text is clipped or overlapping and nothing scrolls sideways.
 - **SC-005**: The Extra large step makes body text at least 40% larger than Default, and Small at least 10% smaller, so the difference is clearly visible.
 
@@ -109,9 +115,8 @@ The font size is remembered: after closing and reopening the app, and on the rea
 
 - Chris decided (Dec 17) the slider scales the whole app's text, newsletters included, not only newsletters.
 - Four steps is the "couple of options" the request asks for; Default equals today's size, so no one sees a change until they use the control.
-- The setting is per reader (not per newsletter or per sender).
-- Saving to the account follows how the display mode is saved today; the exact storage is left to the plan.
+- The setting is per device (not per account, newsletter or sender). Signing out or in does not change it.
 - News articles open at the publisher, so the setting does not apply to them. The device or browser's own text size setting is not changed; this one works on top of it.
-- Signed-out pages (landing, sign in) follow the size saved on that device, or Default.
+- Signed-out pages (landing, sign in) follow the size saved on that device, or Default, because the setting lives on the device.
 - Mockups of Settings, the reading view's ⋯ menu and the main screens (feed, Sources, Review newsletters) at Small and Extra large are made with the Claude Design tools in the Kinds design system and approved by Chris before any UI code (constitution VII).
 - Spec 057's newsletter ⋯ menu is the base; this adds one row to it.
