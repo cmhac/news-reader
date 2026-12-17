@@ -15,6 +15,10 @@ export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
 export type SenderDetectedAs = ("substack" | "beehiiv" | "address" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
 /**
+ * How the sender was found (spec 095). The database default is rules.
+ */
+export type SenderFoundBy = ("rules" | "model" | "reader")
+/**
  * Where a reader is in the setup steps (spec 062). No value means not started.
  */
 export type OnboardingState = ("not_started" | "in_progress" | "finished" | "skipped")
@@ -26,6 +30,10 @@ export type PostKind = ("original" | "quote" | "repost")
  */
 export type RawItem = (RawItemNewsletter | RawItemBluesky)
 export type Theme = ("system" | "light" | "dark" | "eink")
+/**
+ * How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.
+ */
+export type SenderFoundBy1 = ("rules" | "model" | "reader")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
 export interface ContractBundle {
@@ -71,6 +79,7 @@ platform?: Platform
 "reader-source"?: ReaderSource
 "run-summary"?: RunSummary
 "sender-detected-as"?: SenderDetectedAs
+"sender-found-by"?: SenderFoundBy1
 "sender-status"?: SenderStatus
 service?: Service
 "short-link"?: ShortLink
@@ -541,6 +550,15 @@ latest_message_at?: (string | null)
  * When the worker last filled this waiting sender's previews from the lookback window; cleared when it returns to waiting (spec 052).
  */
 previews_filled_at?: (string | null)
+found_by?: SenderFoundBy
+/**
+ * The model bundle version that suggested this sender; set only when found_by is model (spec 095).
+ */
+model_version?: (string | null)
+/**
+ * The model's score for the email that suggested this sender, 0 to 1; set only when found_by is model (spec 095).
+ */
+model_score?: (number | null)
 }
 /**
  * A public link to one of a reader's stored newsletters (spec 057). No row means not shared. Anyone with the token can read a cleaned copy.
