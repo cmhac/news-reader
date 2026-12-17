@@ -114,7 +114,7 @@ apps/client/src/
 apps/client/tests/ui/add-newsletter.spec.ts
 
 packages/contracts/schemas/                   # sender-found-by.schema.json; newsletter-sender fields
-supabase/migrations/2026121718xxxx_newsletter_classifier.sql
+supabase/migrations/20261218090000_newsletter_classifier.sql
 supabase/tests/database/34_newsletter_classifier.test.sql
 render.yaml                                   # unchanged build (no new runtime deps); env unchanged
 ```
