@@ -1,0 +1,588 @@
+{
+  "note": "Made-up senders for tests only (spec 095). No real person, sender or mail.",
+  "senders": [
+    {
+      "display_name": "Pet Supplies Online",
+      "address": "alerts65@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "28% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Pet Supplies Online here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Pet Supplies Online here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Pet Supplies Online here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Tidewater Letter",
+      "address": "tidewaterlet@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "Issue #45: local museums",
+          "snippet": "Plus: notes on river cleanup &amp; more",
+          "body": "Welcome back. Today we look at local museums. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Night Shift Notes",
+      "address": "hello@e.example.net",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Phone Carrier",
+      "address": "donotreply28@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Your receipt from Phone Carrier",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Phone Carrier here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Ünter den Linden Post",
+      "address": "newsletter@mail.example-news.org",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Insurance Co",
+      "address": "orders89@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Verify your sign-in",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Insurance Co here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Harbor Weekly",
+      "address": "harborweekly@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "The local museums edition",
+          "snippet": "Plus: notes on bike lanes &amp; more",
+          "body": "Welcome back. Today we look at local museums. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Why tiny houses matters",
+          "snippet": "Plus: notes on river cleanup &amp; more",
+          "body": "Welcome back. Today we look at tiny houses. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Cloud Store",
+      "address": "no-reply25@notifications.example.app",
+      "newsletter": false,
+      "emails": []
+    },
+    {
+      "display_name": "Sparrow & Pine",
+      "address": "news@news.example.com",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Weekly Newsletter Deals",
+      "address": "noreply96@em.example-deals.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Weekly Newsletter Deals here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Your receipt from Weekly Newsletter Deals",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Weekly Newsletter Deals here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "The Long Read",
+      "address": "newsletter@news.example.com",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "",
+      "address": "x1@example.com",
+      "newsletter": false,
+      "emails": []
+    },
+    {
+      "display_name": "Bookshop Sales",
+      "address": "donotreply10@em.example-deals.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Bookshop Sales here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Furniture Barn",
+      "address": "alerts69@example-shop.com",
+      "newsletter": false,
+      "emails": []
+    },
+    {
+      "display_name": "Food Box",
+      "address": "alerts23@mail.example-bank.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Food Box here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Verify your sign-in",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Food Box here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Field Notes",
+      "address": "news@e.example.net",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Streamy",
+      "address": "alerts53@em.example-deals.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Your order #52406 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Streamy here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Account Team",
+      "address": "donotreply19@mail.example-bank.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Account Team here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Verify your sign-in",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Account Team here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Your order #65769 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Account Team here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Delivery Bot",
+      "address": "orders78@em.example-deals.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Delivery Bot here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Delivery Bot here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "45% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Delivery Bot here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Order Updates",
+      "address": "noreply32@em.example-deals.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Your order #31007 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Order Updates here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "11% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Order Updates here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Your order #84908 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Order Updates here. Click https://em.example-deals.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Plain Numbers",
+      "address": "newsletter@mail.example-news.org",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Little Engines",
+      "address": "littleengine@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "The jazz records edition",
+          "snippet": "Plus: notes on tiny houses &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Why tiny houses matters",
+          "snippet": "Plus: notes on data journalism &amp; more",
+          "body": "Welcome back. Today we look at tiny houses. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "The election maps edition",
+          "snippet": "Plus: notes on tiny houses &amp; more",
+          "body": "Welcome back. Today we look at election maps. Read online at https://substack.com/p/2 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "ShopMart",
+      "address": "alerts21@example-shop.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "37% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, ShopMart here. Click https://example-shop.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Café Brûlée Digest",
+      "address": "hello@news.example.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "Issue #61: election maps",
+          "snippet": "Plus: notes on bike lanes &amp; more",
+          "body": "Welcome back. Today we look at election maps. Read online at https://news.example.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "🌊 Wave Report",
+      "address": "wave@surf.example.org",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "Swell 🌊 forecast",
+          "snippet": "𝔉𝔞𝔫𝔠𝔶 text and émojis",
+          "body": "Surf’s up‌‌ https://surf.example.org"
+        }
+      ]
+    },
+    {
+      "display_name": "Ticket Hub",
+      "address": "alerts36@mail.example-bank.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "59% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Ticket Hub here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Your order #22636 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Ticket Hub here. Click https://mail.example-bank.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Weekend Edition",
+      "address": "weekendediti@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "The jazz records edition",
+          "snippet": "Plus: notes on data journalism &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Issue #177: jazz records",
+          "snippet": "Plus: notes on solar farms &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "The election maps edition",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at election maps. Read online at https://substack.com/p/2 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Óscar's Kitchen",
+      "address": "hello@news.example.com",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Data Desk Daily",
+      "address": "datadeskdail@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "The school lunches edition",
+          "snippet": "Plus: notes on bike lanes &amp; more",
+          "body": "Welcome back. Today we look at school lunches. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Why tiny houses matters",
+          "snippet": "Plus: notes on local museums &amp; more",
+          "body": "Welcome back. Today we look at tiny houses. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "The solar farms edition",
+          "snippet": "Plus: notes on bike lanes &amp; more",
+          "body": "Welcome back. Today we look at solar farms. Read online at https://substack.com/p/2 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Security Alerts",
+      "address": "alerts51@em.example-deals.com",
+      "newsletter": false,
+      "emails": []
+    },
+    {
+      "display_name": "北方 Letter",
+      "address": "北方letter@substack.com",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Mega Deals",
+      "address": "alerts15@example-shop.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Mega Deals here. Click https://example-shop.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Rideshare Co",
+      "address": "donotreply63@example-shop.com",
+      "newsletter": false,
+      "emails": []
+    },
+    {
+      "display_name": "Cobalt Review",
+      "address": "news@e.example.net",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "jazz records, explained",
+          "snippet": "Plus: notes on election maps &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://e.example.net/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Issue #149: data journalism",
+          "snippet": "Plus: notes on tiny houses &amp; more",
+          "body": "Welcome back. Today we look at data journalism. Read online at https://e.example.net/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Bank of Elsewhere",
+      "address": "donotreply1@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Your receipt from Bank of Elsewhere",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Bank of Elsewhere here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Reset your password",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Bank of Elsewhere here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Verify your sign-in",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Bank of Elsewhere here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "FastPay",
+      "address": "alerts76@example-shop.com",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Your order #61735 has shipped",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, FastPay here. Click https://example-shop.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, FastPay here. Click https://example-shop.com/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Garden Almanac",
+      "address": "gardenalmana@substack.com",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "Zeitgeist Ríos",
+      "address": "hello@e.example.net",
+      "newsletter": true,
+      "emails": []
+    },
+    {
+      "display_name": "The Morning Ledger",
+      "address": "themorningle@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "This week: jazz records",
+          "snippet": "Plus: notes on jazz records &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "This week: election maps",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at election maps. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Travel Bargains",
+      "address": "deals89@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Last chance: deal ends tonight",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Travel Bargains here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Field Notes",
+      "address": "fieldnotes@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "This week: solar farms",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at solar farms. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Issue #18: city budgets",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at city budgets. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "This week: jazz records",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://substack.com/p/2 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Gym Plus",
+      "address": "deals47@notifications.example.app",
+      "newsletter": false,
+      "emails": [
+        {
+          "subject": "Verify your sign-in",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Gym Plus here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        },
+        {
+          "subject": "41% off everything this weekend",
+          "snippet": "Track your package or view details in the app",
+          "body": "Hi there, Gym Plus here. Click https://notifications.example.app/track to see your order. Questions? Contact support. Unsubscribe from promotional email."
+        }
+      ]
+    },
+    {
+      "display_name": "Quiet Signals",
+      "address": "newsletter@e.example.net",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "The data journalism edition",
+          "snippet": "Plus: notes on city budgets &amp; more",
+          "body": "Welcome back. Today we look at data journalism. Read online at https://e.example.net/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "The jazz records edition",
+          "snippet": "Plus: notes on jazz records &amp; more",
+          "body": "Welcome back. Today we look at jazz records. Read online at https://e.example.net/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    },
+    {
+      "display_name": "Small Batch",
+      "address": "smallbatch@substack.com",
+      "newsletter": true,
+      "emails": [
+        {
+          "subject": "Why tiny houses matters",
+          "snippet": "Plus: notes on bike lanes &amp; more",
+          "body": "Welcome back. Today we look at tiny houses. Read online at https://substack.com/p/0 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "Issue #191: local museums",
+          "snippet": "Plus: notes on data journalism &amp; more",
+          "body": "Welcome back. Today we look at local museums. Read online at https://substack.com/p/1 . Unsubscribe any time. Forwarded this? Subscribe."
+        },
+        {
+          "subject": "This week: election maps",
+          "snippet": "Plus: notes on jazz records &amp; more",
+          "body": "Welcome back. Today we look at election maps. Read online at https://substack.com/p/2 . Unsubscribe any time. Forwarded this? Subscribe."
+        }
+      ]
+    }
+  ]
+}

@@ -25,7 +25,7 @@ description: "Tasks for spec 095: newsletter classifier v1 and Add a newsletter 
 
 - [ ] T001 Create the workspace package `services/gmail/newsletter-model/` (pyproject with package `news_reader_newsletter_model`, `train` dependency group lightgbm + scikit-learn + numpy, CLI entry `newsletter-model`), add it to root `pyproject.toml` workspace members, run `uv lock`, confirm the coverage floor key `newsletter-model` is picked up
 - [ ] T002 [P] Add `services/gmail/newsletter-model/tests/fixtures/synthetic_senders.json`: about 60 made-up senders (name, address, subject, snippet, body, label) covering non-ASCII names, URLs, empty text, short words, platform domains
-- [ ] T003 [P] Create `services/gmail/newsletter-model/src/news_reader_newsletter_model/VERSION.py` with the pinned bundle version, and a generator step that writes `packages/gmail-edge/src/classifier/version.ts` from it (script under `services/gmail/newsletter-model/src/news_reader_newsletter_model/cli.py` `version-ts`)
+- [ ] T003 [P] Create `services/gmail/newsletter-model/src/news_reader_newsletter_model/version.py` with the pinned bundle version, and a generator step that writes `packages/gmail-edge/src/classifier/version.ts` from it (script under `services/gmail/newsletter-model/src/news_reader_newsletter_model/cli.py` `version-ts`)
 
 ---
 
@@ -46,7 +46,7 @@ description: "Tasks for spec 095: newsletter classifier v1 and Add a newsletter 
 - [ ] T009 [P] Write failing tests `services/gmail/newsletter-model/tests/test_evaluate.py`: load bundle, reject wrong format version or bad JSON, tree walk equals LightGBM `predict_proba` within 1e-9 on the synthetic model, `suggest` iff score ≥ cut-off
 - [ ] T010 Implement `services/gmail/newsletter-model/src/news_reader_newsletter_model/evaluate.py` (bundle loader, tree walk, sigmoid, `score(sender, email) -> (score, suggest)`)
 - [ ] T011 Implement bundle export in `services/gmail/newsletter-model/src/news_reader_newsletter_model/train.py` (`dump_model()` trees + vocabularies + idf + cut-off + version + report) and generate the committed synthetic `tests/fixtures/parity.json` (inputs, expected tokens and scores) and `tests/fixtures/tiny-bundle.json` from the synthetic senders only
-- [ ] T012 [P] Write failing Vitest `packages/gmail-edge/src/classifier/evaluate.test.ts` reading the same `parity.json` and `tiny-bundle.json`: tokens, weights and scores equal the Python values within 1e-9; `version.test.ts` checks `version.ts` matches `VERSION.py`
+- [ ] T012 [P] Write failing Vitest `packages/gmail-edge/tests/classifier.test.ts` reading the same `parity.json` and `tiny-bundle.json`: tokens, weights and scores equal the Python values within 1e-9; `version.test.ts` checks `version.ts` matches `version.py`
 - [ ] T013 Implement `packages/gmail-edge/src/classifier/{featurize,evaluate}.ts` until T012 passes
 
 **Checkpoint**: contract, migration and both evaluators pass their tests.
@@ -62,7 +62,7 @@ description: "Tasks for spec 095: newsletter classifier v1 and Add a newsletter 
 - [ ] T014 [P] [US4] Write failing tests `services/gmail/newsletter-model/tests/test_train.py`: per-email rows plus body-blanked copies and name-only rows (research.md R3), grouped folds by address, cut-off rule (highest score keeping ≥95% of newsletters, sender recalled if any email ≥ cut-off), deterministic output (SC-007), gate pass/fail paths on synthetic data
 - [ ] T015 [US4] Implement training, cut-off and ship gate in `services/gmail/newsletter-model/src/news_reader_newsletter_model/train.py` and CLI `train` / `gate` in `cli.py` (inputs: paths to private CSVs; outputs: bundle JSON + report; never writes inside the repo)
 - [ ] T016 [US4] Run the gate on the frozen private split (`/mnt/project-files/newsletter-classifier/split-v2/`): test recall ≥ 21/22 and ≥ 29/58 non-newsletters dropped, with full text and body blanked. **If it fails, stop and report to Chris before going further.** Write the private bundle and report to `/mnt/project-files/newsletter-classifier/ship-v1/`; record only counts (no sender names) in `specs/095-newsletter-classifier-search/quickstart.md` notes and issue 177
-- [ ] T017 [US4] After the gate passes, retrain on all 301 senders (cut-off from grouped out-of-fold scores), set `VERSION.py`, regenerate `version.ts`, and write Chris's upload step in `specs/095-newsletter-classifier-search/quickstart.md` (dashboard upload to `classifier-models/newsletter-sender/<version>.json` on dev)
+- [ ] T017 [US4] After the gate passes, retrain on all 301 senders (cut-off from grouped out-of-fold scores), set `version.py`, regenerate `version.ts`, and write Chris's upload step in `specs/095-newsletter-classifier-search/quickstart.md` (dashboard upload to `classifier-models/newsletter-sender/<version>.json` on dev)
 
 ---
 

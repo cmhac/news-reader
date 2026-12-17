@@ -5,7 +5,7 @@
 | Column | Type | Notes |
 | --- | --- | --- |
 | `found_by` | `sender_found_by` enum, not null, default `'rules'` | `rules`: today's rules suggested it (all rows before this feature, and every platform-domain sender). `model`: a rule flagged it and the model scored it at or above the cut-off. `reader`: the reader added it from the Gmail search. |
-| `model_version` | text, null | Set only when `found_by = 'model'`; the bundle version, e.g. `2026-12-18.1`. |
+| `model_version` | text, null | Set only when `found_by = 'model'`; the bundle version, e.g. `2026-12-17.1`. |
 | `model_score` | real, null, check 0 to 1 | Set only when `found_by = 'model'`. |
 
 Check: `found_by = 'model'` if and only if `model_version` and `model_score` are not null. `detected_as` is unchanged and still records which rule flagged the sender (`other` for a reader-added sender).

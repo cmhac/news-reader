@@ -88,7 +88,7 @@ specs/095-newsletter-classifier-search/
 services/gmail/newsletter-model/              # new Python package (workspace member)
 ├── pyproject.toml                            # `train` dependency group: lightgbm, scikit-learn, numpy
 ├── src/news_reader_newsletter_model/
-│   ├── VERSION.py                            # pinned bundle version
+│   ├── version.py                            # pinned bundle version
 │   ├── featurize.py                          # name/domain char n-grams, text words, shape counts
 │   ├── evaluate.py                           # bundle loader + tree walk + cut-off (no ML deps)
 │   ├── train.py                              # per-email training, ship gate, bundle export
@@ -102,7 +102,7 @@ services/gmail/newsletters/src/news_reader_gmail_newsletters/
 └── (tests for each)
 
 packages/gmail-edge/src/
-├── classifier/{featurize,evaluate,version,load}.ts   # TS evaluator, version generated from VERSION.py
+├── classifier/{featurize,evaluate,version,load}.ts   # TS evaluator, version generated from version.py
 └── handler.ts                                # new `score` action
 
 apps/client/src/

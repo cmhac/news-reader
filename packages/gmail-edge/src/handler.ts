@@ -1,9 +1,10 @@
 /**
- * The gmail-approval Edge Function (spec 089, contracts/edge-function.md): one POST endpoint with two
- * actions, `token` and `measure`, for the reader's own signed-in app. CORS is open because the call
+ * The gmail-approval Edge Function (spec 089, contracts/edge-function.md): one POST endpoint with three
+ * actions, `token`, `measure` and `score` (spec 095), for the reader's own signed-in app. CORS is open because the call
  * carries the reader's session in a header, never a cookie.
  */
 
+import { scoreAction } from './classifier/scoreAction.ts';
 import { MAX_PER_LETTER, measure } from './measure.ts';
 import { type Deps, sessionOwner, shortId } from './supabase.ts';
 import { type Reply, tokenAction } from './token.ts';
@@ -37,7 +38,7 @@ async function route(request: Request, deps: Deps): Promise<Reply> {
   if (who === 'signed-out') return { status: 401, body: { error: 'signed-out' } };
   if (who === 'unavailable')
     return { status: 503, body: { error: 'unavailable', retry_after: 30 } };
-  let body: { action?: unknown; urls?: unknown };
+  let body: { action?: unknown; urls?: unknown; candidates?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -45,6 +46,7 @@ async function route(request: Request, deps: Deps): Promise<Reply> {
   }
   if (body?.action === 'token') return tokenAction(who.owner, deps);
   if (body?.action === 'measure') return measureAction(who.owner, body.urls, deps);
+  if (body?.action === 'score') return scoreAction(who.owner, body.candidates, deps);
   return { status: 400, body: { error: 'unknown-action' } };
 }
 
