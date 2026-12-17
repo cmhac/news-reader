@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**UI impact**: minor
+**UI impact**: significant
 
 <!--
   UI impact: does this feature change what any screen shows?
@@ -24,6 +24,7 @@
 - Q: What should the invitation email's button do? → A: Open the app's sign-in page with the invited address filled in; the person then signs in by email code or Google as usual. The email carries no sign-in link or code of its own, so it never expires and a forwarded copy cannot create an account for someone else (Chris).
 - Q: What should an uninvited person be able to do on the sign-in page? → A: See a message only (the app is invite-only for now; ask the person who told you about it). There is no request-access form and nothing is stored about them (Chris).
 - Q: Should an unused invitation expire? → A: Yes, 30 days after its email was last sent. Resend sends the email again and restarts the 30 days; an expired invitation no longer lets anyone sign up (Chris).
+- Q: Do you want mockups of the invite screens and email before building? → A: Yes, mockups first: Admin › Users with invitations and the invite-only switch, the sign-in page's invite-only message, the Gmail refusal, and the invitation email, approved by Chris before any UI code (Chris).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,5 +167,5 @@ The owner can turn invite-only off from the admin section, which lets anyone sig
 - The Gmail rule (FR-011) applies to everyone, not only invited readers, because both existing dev accounts already use the same address for their account and their Gmail (checked Dec 17 2026), and it keeps each account to one mailbox.
 - The Google app stays "in production, unverified" with its limit of 100 Google users; invite-only keeps the app well under that.
 - Invitation emails go out through the app's existing email sender (Resend, from no-reply@news-reader.chrishacker.io) and count toward its sending limit.
-- Admin › Users (spec 078) is where invitations live; this adds an Invite action and an invitations list to that screen and a small invite-only switch, not a new screen.
+- Admin › Users (spec 078) is where invitations live; this adds an Invite action, an invitations list and a small invite-only switch to that screen. Mockups of it, the sign-in message, the Gmail refusal and the invitation email come before any UI code.
 - Production does not exist yet; dev gets the feature on merge like every other change, with invite-only on.

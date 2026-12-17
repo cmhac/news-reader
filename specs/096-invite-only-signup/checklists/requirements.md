@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Assumptions (no invitation expiry, admins only invite, Gmail rule for every reader, minor UI impact) are left for Chris to confirm in `/speckit-clarify`.
+- Clarified with Chris Dec 17 (4 questions): email button opens sign-in, message only for uninvited people, 30-day expiry, mockups first.
 - The sender (Resend) and the Google app's user cap are named in Assumptions as existing context, not as design choices.
