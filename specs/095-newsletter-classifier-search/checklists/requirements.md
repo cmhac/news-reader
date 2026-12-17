@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Two open questions for Chris, each with a recommendation: the search placement (Design choice, mockup options A and B) and where the model and labelled senders are kept, since the repository is public (FR-012).
+- Search placement settled (Chris picked B, Dec 17). One open question for Chris, with a recommendation: where the model and labelled senders are kept, since the repository is public (FR-012).
 - The model is named as "gradient-boosted" because Chris chose that model by name; no library or language is named.

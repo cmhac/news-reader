@@ -12,4 +12,4 @@ Both options share: a "Missing a newsletter?" row in the Newsletters part of Sou
 | Option A · "Add a newsletter" panel | `png/A-phone-{light,dark,eink}.png`, `png/A-desktop-{light,dark,eink}.png` | The row opens its own "Add a newsletter" screen (phone) or a panel beside Sources (computer) with a search that only looks in Gmail. The same row sits at the end of the full review screen. |
 | Option B · One search for your senders and Gmail (recommended) | `png/B-phone-*.png`, `png/B-desktop-*.png` | The existing "Search senders" box on Review newsletters becomes "Search your senders and Gmail". Matches among your senders show at once with their usual actions; below, "In your Gmail" lists senders new to you with Add. The row on Sources opens this screen with the box focused. |
 
-Open question for Chris: which option (spec Design choice).
+**Chris picked Option B, one search for your senders and Gmail (Dec 17 2026).** Option A stays here for the record.

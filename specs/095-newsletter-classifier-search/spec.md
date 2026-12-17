@@ -20,7 +20,9 @@ Any model will still miss some newsletters, so the reader needs a way to add one
 
 ## Design choice
 
-The mockups (see `design/README.md`) show two ways to place the search. [NEEDS CLARIFICATION: Which placement? **A, "Add a newsletter" panel**: a row "Missing a newsletter? Add a newsletter" at the end of the Review newsletters part of Sources and on the full review screen opens its own search panel that only looks in Gmail. **B, one search for both**: the existing "Search senders" box on the full review screen also looks in Gmail; matches among your senders show first, then an "In your Gmail" group with Add buttons; the same "Missing a newsletter?" row on Sources opens that screen with the search box focused. Recommended: **B**, because one search box answers both "do I already have it?" and "add it", with no second search to learn.]
+### Session 2026-12-17
+
+- Q: Which placement for the Gmail search (A, a separate "Add a newsletter" panel; B, one search for your senders and Gmail)? → A: **B, one search for both** (Chris, decision card). The existing "Search senders" box on the full Review newsletters screen becomes "Search your senders and Gmail". Matches among the reader's senders show at once with their usual actions; below them, an "In your Gmail" group lists senders new to the reader, each with recent subjects and Add. A "Missing a newsletter?" row in the Newsletters part of Sources opens that screen with the search box focused. Option A was not chosen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -129,7 +131,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 
 **Add a newsletter (client and Gmail lookup)**
 
-- **FR-013**: Where Gmail is connected, the reader MUST be able to search their own Gmail for senders by part of a name or address, from Review newsletters, reached in one tap from the "Missing a newsletter?" row in the Newsletters part of Sources (placement per the Design choice).
+- **FR-013**: Where Gmail is connected, the reader MUST be able to search their own Gmail for senders by part of a name or address, through the existing search box on the Review newsletters screen ("Search your senders and Gmail"), reached in one tap, with the box focused, from the "Missing a newsletter?" row in the Newsletters part of Sources. Matches among the reader's own senders MUST show first, at once; senders new to the reader MUST follow in an "In your Gmail" group once the lookup returns.
 - **FR-014**: The search MUST run after at least 2 characters and a pause or Search press, MUST look only at the reader's own mail outside Spam and Trash (spec 091), and MUST return at most 10 senders, newest first, each with name, address, newest email date and up to 3 recent subject lines.
 - **FR-015**: Each result MUST show the reader's current relationship to that sender: not known (Add), waiting (Approve), approved ("Following", no action) or rejected ("Add again").
 - **FR-016**: Add and Add again MUST approve the sender exactly as approving a waiting sender does: one tap, Undo offered, listed in Your newsletters at once, and its last 30 days fetched straight away (spec 089). The sender MUST be recorded as added by the reader.
