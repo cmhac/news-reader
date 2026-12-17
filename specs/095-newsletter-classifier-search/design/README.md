@@ -5,7 +5,7 @@ Generator: project files `design-095/gen095.py` (Kinds tokens, reuses the spec 0
 
 Names, addresses and email subjects are samples. The classifier half of the spec changes no screen (fewer senders wait for review); these boards cover only the search.
 
-Both options share: a "Missing a newsletter?" row in the Newsletters part of Sources (spec 092 option C), shown whether or not senders wait; a search of the reader's own Gmail (last 12 months, never Spam or Trash) by part of a name or address; each match with name, address, newest email and up to 3 recent subjects; one action that fits what the sender is to the reader (Add for a new sender, Approve if waiting, Add again if rejected, a "Following" mark if approved); Add approves with Undo and fetches the last 30 days (spec 089); loading, no-match and "Couldn't search your Gmail" states. Nothing about senders the reader does not add is kept.
+Both options share: a "Missing a newsletter?" row in the Newsletters part of Sources (spec 092 option C), shown whether or not senders wait; a search of the reader's own Gmail (last 3 months, never Spam or Trash; Chris, clarify Dec 17) by part of a name or address; each match with name, address, newest email and up to 3 recent subjects; one action that fits what the sender is to the reader (Add for a new sender, Approve if waiting, Add again if rejected, a "Following" mark if approved); Add approves with Undo and fetches the last 30 days (spec 089); loading, no-match and "Couldn't search your Gmail" states. Nothing about senders the reader does not add is kept.
 
 | Board | Images | What it shows |
 | --- | --- | --- |

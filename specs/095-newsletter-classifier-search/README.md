@@ -12,7 +12,8 @@ When mail looks like a newsletter, the app asks the reader to approve or reject 
 
 - New senders that the old rules flag are now also scored by a gradient-boosted model (many small decision trees combined) trained on 301 senders labelled by hand. Only senders that score high enough are suggested; Substack-style platform senders are always suggested. The cut-off is set so about 95 in 100 real newsletters still get through.
 - Nothing is kept about senders the model does not suggest.
-- Review newsletters gains a search: type part of a name or address, see matching senders from your Gmail with a few recent subject lines, and tap Add. Search results are never stored.
+- The existing search on Review newsletters now also looks in the last 3 months of your Gmail: type part of a name or address, see your own senders first and then new ones from Gmail with a few recent subject lines, and tap Add. Search results are never stored.
+- Senders already waiting for review when this ships stay as they are.
 
 ## Where it fits
 
@@ -20,7 +21,7 @@ It changes how the Gmail worker picks newsletter senders (first built in 016, re
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 17 2026; questions answered, planning next.
 
 ## Links
 

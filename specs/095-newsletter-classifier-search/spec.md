@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-17
 
-**Status**: Draft (awaiting Chris's approval)
+**Status**: Approved (Chris, Dec 17 2026; placement B, private model storage)
 
 **UI impact**: significant
 
@@ -24,6 +24,13 @@ Any model will still miss some newsletters, so the reader needs a way to add one
 
 - Q: Where are the model file and the labelled senders kept? → A: **Private storage** (Chris, decision card). Training code and tests live in the repository; the labelled set and the model file stay private, and the worker loads the model from private storage (FR-012).
 - Q: Which placement for the Gmail search (A, a separate "Add a newsletter" panel; B, one search for your senders and Gmail)? → A: **B, one search for both** (Chris, decision card). The existing "Search senders" box on the full Review newsletters screen becomes "Search your senders and Gmail". Matches among the reader's senders show at once with their usual actions; below them, an "In your Gmail" group lists senders new to the reader, each with recent subjects and Add. A "Missing a newsletter?" row in the Newsletters part of Sources opens that screen with the search box focused. Option A was not chosen.
+
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: When the model ships, what happens to senders already waiting for review? → A: Leave them waiting (Chris). No one-time re-scoring; existing waiting senders and their previews stay until the reader decides (FR-005).
+- Q: How far back should the Gmail search look for senders? → A: The last 3 months (Chris). Only senders with mail in that window are found; a quieter newsletter can still be added once it sends again (FR-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,6 +111,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 - The search term is a whole address: results show that sender alone if it has mail.
 - The search matches many senders (for example "news"): at most 10 senders show, newest first, with a line asking for a longer search.
 - The matching mail is only in Gmail Spam or Trash: it is not searched or shown (spec 091).
+- A newsletter's newest email is older than 3 months: the search does not find it; the "no match" message says the search covers the last 3 months.
 - A matching sender's newest email is older than 30 days: Add still approves it; it shows "No newsletters yet" in Your newsletters until new mail comes (spec 092).
 - The reader adds a sender whose mail is not a newsletter (for example a shop): it is approved as asked; they can stop following it the usual way.
 - The reader adds a sender on one device while another device is open: lists update the way approvals do today.
@@ -121,7 +129,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 - **FR-002**: For a sender that only the other rules (2 to 5 today) match, the worker MUST score it with the shipped model, from the sender's display name, address and that email's subject, snippet and text, and MUST put it in review only if the score is at or above the shipped cut-off.
 - **FR-003**: Senders below the cut-off MUST NOT be stored in any form (no sender row, no preview, no mail, no score), and their mail MUST NOT be stored, consistent with the rule that mail which is not a newsletter is never stored.
 - **FR-004**: A later email from a sender that was not suggested MUST be scored again on its own, and MUST put the sender in review if it reaches the cut-off.
-- **FR-005**: The model MUST NOT change existing decisions: approved, rejected and waiting senders, and their mail, MUST behave as today. Senders already waiting when this ships stay waiting.
+- **FR-005**: The model MUST NOT change existing decisions: approved, rejected and waiting senders, and their mail, MUST behave as today. Senders already waiting when this ships stay waiting and are never re-scored; the reader decides on them as today.
 - **FR-006**: The model MUST run inside the existing Gmail worker on the project's own hosting, with no call to any outside AI, language model or classification service, and MUST NOT send mail content anywhere.
 - **FR-007**: The shipped cut-off MUST be the one that keeps at least 95% of the labelled newsletters in the model's training senders (chosen on held-out folds, never on the test senders), and MUST be stored with the model version, not in code.
 - **FR-008**: Each sender the worker puts in review MUST record how it was found (platform rule, model, or added by the reader) and, when the model was used, the model version and score.
@@ -133,7 +141,7 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 **Add a newsletter (client and Gmail lookup)**
 
 - **FR-013**: Where Gmail is connected, the reader MUST be able to search their own Gmail for senders by part of a name or address, through the existing search box on the Review newsletters screen ("Search your senders and Gmail"), reached in one tap, with the box focused, from the "Missing a newsletter?" row in the Newsletters part of Sources. Matches among the reader's own senders MUST show first, at once; senders new to the reader MUST follow in an "In your Gmail" group once the lookup returns.
-- **FR-014**: The search MUST run after at least 2 characters and a pause or Search press, MUST look only at the reader's own mail outside Spam and Trash (spec 091), and MUST return at most 10 senders, newest first, each with name, address, newest email date and up to 3 recent subject lines.
+- **FR-014**: The search MUST run after at least 2 characters and a pause or Search press, MUST look only at the reader's own mail from the last 3 months, outside Spam and Trash (spec 091), and MUST return at most 10 senders, newest first, each with name, address, newest email date and up to 3 recent subject lines.
 - **FR-015**: Each result MUST show the reader's current relationship to that sender: not known (Add), waiting (Approve), approved ("Following", no action) or rejected ("Add again").
 - **FR-016**: Add and Add again MUST approve the sender exactly as approving a waiting sender does: one tap, Undo offered, listed in Your newsletters at once, and its last 30 days fetched straight away (spec 089). The sender MUST be recorded as added by the reader.
 - **FR-017**: Search results, including names, addresses and subject lines of senders the reader did not add, MUST NOT be stored on the server, in the browser's storage or in logs, and MUST be cleared when the reader leaves the search.
@@ -167,6 +175,5 @@ Chris (or a later thread) can retrain the model from the labelled senders with o
 - The shipped model is the Dec 17 "text" variant (name and address character pieces, domain character pieces, words from subject, snippet and body, and a few shape counts; no mail headers, which added nothing). For v1 it is retrained on all 301 labelled senders, and its cut-off is chosen on held-out folds at 95% recall; the test-set numbers above are the expected quality.
 - The worker scores one email at a time (a sender is suggested if any of its emails reaches the cut-off), which is how the "any email looks like a newsletter" idea from the experiments works without storing anything about senders below the cut-off.
 - Gmail lookups use the reader's existing Gmail connection on the server, the same way approving a sender fetches mail (spec 089); the reader's browser does not hold a Gmail token for it. Read access the app already has is enough; no new Gmail permission is asked for.
-- "Recent" for search means mail in the last 12 months; older senders are rarely the missing newsletter and searching further is slower.
 - Labelling more senders, sharper rules for brand mail and newer models (EmbeddingGemma rerun) are later work, not part of v1.
 - The waiting-sender rows do not show why a sender was suggested; spec 092 left room for a reason line, and it can come later.
