@@ -44,9 +44,11 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Look up' },
     { scroll: 500 },
   ],
-  // Spec 078: suspending a reader asks first.
+  // Spec 078 and 099: a reader's actions sit in a ⋯ menu (Make admin last); suspending asks first.
   '/admin/users?rec=suspend': [
-    { click: 'Suspend', in: 'casey@example.com' },
+    { click: 'More for casey@example.com' },
+    { wait: 1000 },
+    { click: 'Suspend', role: 'menuitem' },
     { wait: 800 },
     { key: 'Escape' },
   ],
