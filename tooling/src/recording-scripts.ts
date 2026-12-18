@@ -112,9 +112,37 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 3000 },
     { scroll: 300 },
     { wait: 3000 },
+    // Spec 102: step 5 asks about alerts and the icon count before Finish.
+    { click: 'Continue', exact: true },
+    { wait: 800 },
     { click: 'Finish' },
     { wait: 800 },
   ],
+  // Spec 102: a reader already set up is asked once, in a sheet over the feed; defaults need
+  // no choice, and Once a day shows the time (8:00 AM unless changed).
+  '/feed?demo=reader&alerts=ask&rec=alerts-ask': [
+    { wait: 800 },
+    { click: 'Once a day', role: 'radio', exact: false },
+    { select: '6:30 PM', in: 'Time for the daily alert' },
+    { click: 'Turn on' },
+    { wait: 1000 },
+  ],
+  // Spec 102: alerts already on for the account; a new device offers them with one tap.
+  '/feed?demo=reader&alerts=offer&rec=alerts-offer': [
+    { wait: 800 },
+    { click: 'Turn on' },
+    { wait: 1000 },
+  ],
+  // Spec 102: Settings › Notifications, each change saved at once.
+  '/settings?demo=reader&rec=alerts-settings': [
+    { scroll: 300 },
+    { click: 'Alerts', role: 'switch' },
+    { click: 'A few times a day', role: 'radio', exact: false },
+    { click: 'Once a day', role: 'radio', exact: false },
+    { select: '7:00 AM', in: 'Time for the daily alert' },
+  ],
+  // Spec 102: a device that blocks alerts says how to allow them.
+  '/settings?demo=reader&alerts=blocked&rec=alerts-blocked': [{ scroll: 300 }, { wait: 1000 }],
   // A reader opens Request an outlet from the end of Discover (spec 084) and sends one;
   // Your requests then shows it Waiting beside the sample Added and Not added ones.
   '/sources/discover?demo=discover&rec=request': [
