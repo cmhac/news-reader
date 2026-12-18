@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   blueskyDirectory,
+  type AccountProfile,
   type Activity,
   type Directory,
+  type SearchPage,
   type Evidence,
   type Identity,
 } from './bluesky';
@@ -133,6 +135,10 @@ export interface AdminApi extends InvitationsApi {
   activity(did: string): Promise<Activity>;
   /** The handle an account uses now, or null. */
   handleOf(did: string): Promise<string | null>;
+  /** Accounts matching a publication's name or a handle, a page at a time (spec 106). */
+  search(query: string, cursor?: string): Promise<SearchPage>;
+  /** An account's whole profile and newest posts (spec 106). */
+  profile(did: string): Promise<AccountProfile>;
 }
 
 /** An admin read or change failed; the message is for the administrator. */
@@ -317,5 +323,7 @@ export function supabaseAdminApi(
     lookUp: (handle) => directory.lookUp(handle, ''),
     activity: (did) => directory.activity(did),
     handleOf: (did) => directory.handleOf(did),
+    search: (query, cursor) => directory.search(query, cursor),
+    profile: (did) => directory.profile(did),
   };
 }

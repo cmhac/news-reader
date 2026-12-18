@@ -19,18 +19,18 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 
 ## Phase 1: Setup
 
-- [ ] T001 Write `.specify/feature.json` with `specs/106-bluesky-account-search`, run `pnpm install` and `pnpm gate feature-context`
+- [X] T001 Write `.specify/feature.json` with `specs/106-bluesky-account-search`, run `pnpm install` and `pnpm gate feature-context`
 
 ---
 
 ## Phase 2: Foundational (directory reads every story needs)
 
-- [ ] T002 [P] Tests for `verificationOf` (valid by Bluesky, valid by a trusted verifier, invalid, trusted verifier, missing object, malformed entries; data-model.md `Verification.status`, `Verification.trusted`, `Verification.by`) and `looksLikeHandle` (bsky.app link and @handle = handle; one dotted word = maybe; words with spaces or no dot = name) in apps/client/src/data/bluesky.test.ts
-- [ ] T003 [P] Tests for `Directory.search` (query trimmed, empty throws `empty`, 25 a page with cursor, counts merged from getProfiles, counts failing gives null followers, unreachable throws) and `Directory.profile` (counts, banner, joinedAt, recent posts with reposts and link cards, feed failing gives `recent: null`, 400 throws `not_found`) with a stub fetcher in apps/client/src/data/bluesky.test.ts
-- [ ] T004 Implement `Verification`, `AccountResult`, `SearchPage`, `AccountProfile`, `ProfilePost` types (data-model.md `AccountResult.followers`, `SearchPage.cursor`, `AccountProfile.recent`, `ProfilePost.card`), `verificationOf`, `looksLikeHandle`, `postOf`, `search()` and `profile()` in apps/client/src/data/bluesky.ts
-- [ ] T005 [P] Tests for the sample directory's search (name match, verified, invalid, trusted, unverified look-alike, no match, `offline` query unreachable, a second page) and profile in apps/client/src/data/demoAdmin.test.ts
-- [ ] T006 Add `search` and `profile` to `AdminApi` and the live api in apps/client/src/data/adminApi.ts, and sample accounts and profiles to apps/client/src/data/demoAdmin.ts
-- [ ] T007 [P] Stub `app.bsky.actor.searchActors` and `app.bsky.actor.getProfiles` (and the richer getProfile) in apps/client/tests/support-admin.ts from the same sample accounts
+- [X] T002 [P] Tests for `verificationOf` (valid by Bluesky, valid by a trusted verifier, invalid, trusted verifier, missing object, malformed entries; data-model.md `Verification.status`, `Verification.trusted`, `Verification.by`) and `looksLikeHandle` (bsky.app link and @handle = handle; one dotted word = maybe; words with spaces or no dot = name) in apps/client/src/data/blueskySearch.test.ts
+- [X] T003 [P] Tests for `Directory.search` (query trimmed, empty throws `empty`, 25 a page with cursor, counts merged from getProfiles, counts failing gives null followers, unreachable throws) and `Directory.profile` (counts, banner, joinedAt, recent posts with reposts and link cards, feed failing gives `recent: null`, 400 throws `not_found`) with a stub fetcher in apps/client/src/data/blueskySearch.test.ts
+- [X] T004 Implement `Verification`, `AccountResult`, `SearchPage`, `AccountProfile`, `ProfilePost` types (data-model.md `AccountResult.followers`, `SearchPage.cursor`, `AccountProfile.recent`, `ProfilePost.card`), `verificationOf`, `looksLikeHandle`, `postOf`, `search()` and `profile()` in apps/client/src/data/bluesky.ts
+- [X] T005 [P] Tests for the sample directory's search (name match, verified, invalid, trusted, unverified look-alike, no match, `offline` query unreachable, a second page) and profile in apps/client/src/data/demoAdmin.test.ts
+- [X] T006 Add `search` and `profile` to `AdminApi` and the live api in apps/client/src/data/adminApi.ts, and sample accounts and profiles to apps/client/src/data/demoAdmin.ts
+- [X] T007 [P] Stub `app.bsky.actor.searchActors` and `app.bsky.actor.getProfiles` (and the richer getProfile) in apps/client/tests/support-admin.ts from the same sample accounts
 
 **Checkpoint**: directory and api ready; no screen change yet.
 
@@ -103,7 +103,7 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 ## Parallel Example: Phase 2
 
 ```text
-T002 and T003 (bluesky.test.ts) with T005 (demoAdmin.test.ts) and T007 (support-admin.ts)
+T002 and T003 (blueskySearch.test.ts) with T005 (demoAdmin.test.ts) and T007 (support-admin.ts)
 ```
 
 ## Implementation Strategy
