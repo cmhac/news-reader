@@ -101,12 +101,20 @@
 }
 
 /* One-time ask over the feed: a bottom sheet on phones, a centred dialog on wide screens. */
-.nr-alerts-sheet {
-  max-height: 85%;
+.nr-backdrop.nr-alerts-backdrop {
+  position: fixed;
+  z-index: 20;
 }
 
+.nr-panel.nr-alerts-sheet {
+  position: fixed;
+  z-index: 21;
+  max-height: 85vh;
+}
+
+/* Wide screens: a dialog centred over the whole window (mockup desktop 1), not the feed column. */
 @media (min-width: 900px) {
-  .nr-alerts-sheet {
+  .nr-panel.nr-alerts-sheet {
     top: 50%;
     bottom: auto;
     inset-inline: 50% auto;

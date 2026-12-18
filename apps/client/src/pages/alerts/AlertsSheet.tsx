@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { Button } from '@news-reader/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { AlertChoices } from '../../alerts/alertsApi';
@@ -62,9 +63,16 @@ export function AlertsSheet({
     }
   };
   const notNow = () => void finish(DECLINED(choices));
-  return (
+  // Rendered at the page level so it covers the whole window (the feed column clips and
+  // positions its own children), centred on wide screens as in the approved mockup.
+  return createPortal(
     <>
-      <button type="button" className="nr-backdrop" aria-label="Not now" onClick={notNow} />
+      <button
+        type="button"
+        className="nr-backdrop nr-alerts-backdrop"
+        aria-label="Not now"
+        onClick={notNow}
+      />
       <div
         ref={panel}
         role="dialog"
@@ -114,6 +122,7 @@ export function AlertsSheet({
           </Button>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

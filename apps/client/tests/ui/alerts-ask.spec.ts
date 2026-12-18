@@ -131,3 +131,33 @@ test('closing the offer keeps it closed on this device', async ({ page }) => {
   await feedReady(page);
   await expect(offer(page)).toBeHidden();
 });
+
+// Visual QA (spec 102): on a wide screen the sheet was placed inside the narrow feed column,
+// half hidden behind the sidebar with its buttons cut off. It is a dialog centred in the window.
+test('the sheet is whole and centred in the window on a wide screen', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 900, 'wide screens only');
+  await fakePush(page);
+  await stubSupabase(page, { session: true, alerts: ALERTS });
+  await page.goto('/feed');
+  await expect(sheet(page)).toBeVisible();
+  const view = page.viewportSize()!;
+  const box = (await sheet(page).boundingBox())!;
+  expect(box.x).toBeGreaterThan(0);
+  expect(box.y).toBeGreaterThan(0);
+  expect(box.x + box.width).toBeLessThan(view.width);
+  expect(box.y + box.height).toBeLessThan(view.height);
+  expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThan(2);
+  for (const name of ['Not now', 'Turn on']) {
+    await expect(sheet(page).getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('on a phone the whole sheet, buttons included, is on screen', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 900, 'phones only');
+  await fakePush(page);
+  await stubSupabase(page, { session: true, alerts: ALERTS });
+  await page.goto('/feed');
+  for (const name of ['Not now', 'Turn on']) {
+    await expect(sheet(page).getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+});
