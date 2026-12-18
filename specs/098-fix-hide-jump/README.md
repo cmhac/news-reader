@@ -18,7 +18,7 @@ The feed already keeps your place in two other situations: when a new unread new
 
 ## Status
 
-Draft, waiting for approval.
+Fix built and tested; pull request in review (Dec 18 2026).
 
 ## Links
 
