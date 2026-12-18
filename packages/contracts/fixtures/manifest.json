@@ -1348,5 +1348,35 @@
     "file": "valid/worker-run-status.json",
     "schema": "worker-run-status",
     "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--saved.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--not-saved.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "invalid/feed-entry--saved-at-not-a-date.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--sender-followed-not-boolean.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "valid/reader-saved-item.json",
+    "schema": "reader-saved-item",
+    "expect": "valid"
+  },
+  {
+    "file": "invalid/reader-saved-item--missing-item.json",
+    "schema": "reader-saved-item",
+    "expect": "invalid"
   }
 ]
