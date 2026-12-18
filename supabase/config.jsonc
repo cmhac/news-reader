@@ -335,18 +335,14 @@
     //   "inactivity_timeout": "8h"
     // },
 
-    // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
-    // "hook": {
-    //   "before_user_created": {
-    //     "enabled": true,
-    //     "uri": "pg-functions://postgres/auth/before-user-created-hook"
-    //   },
-    //   // This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
-    //   "custom_access_token": {
-    //     "enabled": true,
-    //     "uri": "pg-functions://<database>/<schema>/<hook_name>"
-    //   }
-    // },
+    // Spec 096: invite-only sign-up. Auth asks this database function before it creates any
+    // account; it refuses an address without a waiting invitation while invite-only is on.
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/hook_before_user_created",
+      },
+    },
 
     // Multi-factor-authentication is available to Supabase Pro plan.
     "mfa": {
@@ -471,6 +467,10 @@
     "gmail-approval": {
       "verify_jwt": false,
     },
+    // Spec 096: sends invitation emails; checks the admin's session itself.
+    "invitations": {
+      "verify_jwt": false,
+    },
   },
 
   "analytics": {
@@ -519,6 +519,14 @@
           "io.chrishacker.newsreader://sign-in",
         ],
         "enable_manual_linking": true,
+        // Spec 096: invite-only sign-up (the migration must be applied first; the deploy's auth
+        // job waits for migrations).
+        "hook": {
+          "before_user_created": {
+            "enabled": true,
+            "uri": "pg-functions://postgres/public/hook_before_user_created",
+          },
+        },
         // Spec 053: the sign-in email carries a 6-digit code beside the link, for an installed
         // iPhone web app (its storage is separate from Safari, where email links open).
         "email": {

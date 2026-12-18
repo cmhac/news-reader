@@ -6,8 +6,11 @@ const MATCH: Record<Automation, (file: string) => boolean> = {
   render: (f) => f === 'render.yaml',
   seed: (f) => f.startsWith('services/source-admin/seed/'),
   auth: (f) => f === 'supabase/config.jsonc',
-  // Spec 089: the Edge Functions and the package they bundle.
-  functions: (f) => f.startsWith('supabase/functions/') || f.startsWith('packages/gmail-edge/src/'),
+  // Spec 089 and 096: the Edge Functions and the packages they bundle.
+  functions: (f) =>
+    f.startsWith('supabase/functions/') ||
+    f.startsWith('packages/gmail-edge/src/') ||
+    f.startsWith('packages/invite-edge/src/'),
 };
 
 /** Which automations a push's changed files call for. `force` (a manual start) calls for all. */

@@ -109,6 +109,8 @@ describe('change set', () => {
     expect(changeSet(['supabase/functions/gmail-approval/index.ts']).functions).toBe(true);
     expect(changeSet(['packages/gmail-edge/src/token.ts']).functions).toBe(true);
     expect(changeSet(['packages/gmail-edge/tests/token.test.ts']).functions).toBe(false);
+    expect(changeSet(['packages/invite-edge/src/email.ts']).functions).toBe(true);
+    expect(changeSet(['packages/invite-edge/tests/email.test.ts']).functions).toBe(false);
   });
   it('forces everything for a manual start', () => {
     const all = changeSet([], true);

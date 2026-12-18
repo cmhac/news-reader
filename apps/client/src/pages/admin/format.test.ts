@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AdminAccount, AdminOutlet } from '../../data/adminApi';
-import { dayLabel, outletLine, serviceName, triageLabel } from './format';
+import type { AdminAccount, AdminOutlet, AdminUser } from '../../data/adminApi';
+import { dayLabel, outletLine, serviceName, triageLabel, userLine } from './format';
 
 const NOW = new Date('2026-12-15T15:00:00Z');
 const outlet: AdminOutlet = {
@@ -49,5 +49,29 @@ describe('labels', () => {
     expect(dayLabel(at(0), NOW)).toBe('Today');
     expect(dayLabel(at(24), NOW)).toBe('Yesterday');
     expect(dayLabel(at(24 * 5), NOW)).toBe('Dec 10');
+  });
+});
+
+describe('userLine', () => {
+  // A fixed clock: the demo users' sign-ins are hours ago, which is not "today" just after midnight.
+  const user: AdminUser = {
+    id: 'u',
+    email: 'u@example.test',
+    joinedAt: '2026-12-01T12:00:00Z',
+    lastSignInAt: '2026-12-15T13:00:00Z',
+    outletsFollowed: 1,
+    gmail: false,
+    admin: false,
+    owner: false,
+    suspendedAt: null,
+  };
+  it('says today for a sign-in earlier the same day, and the date otherwise', () => {
+    expect(userLine(user, NOW)).toMatch(/^Joined Dec 1 · last sign-in today \d/);
+    expect(userLine({ ...user, lastSignInAt: '2026-12-10T13:00:00Z' }, NOW)).toContain(
+      'last sign-in Dec 10,',
+    );
+    expect(userLine({ ...user, lastSignInAt: null, gmail: true }, NOW)).toBe(
+      'Joined Dec 1 · never signed in · 1 outlet · Gmail connected',
+    );
   });
 });

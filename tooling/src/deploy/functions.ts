@@ -2,8 +2,8 @@ import { type Ctx, errText, mask, redact, tail } from './runner.js';
 import { applied, failed, type Result } from './summary.js';
 import { missingSecrets, type Target } from './targets.js';
 
-/** Edge Functions in supabase/functions, deployed on every change (spec 089). */
-export const FUNCTIONS = ['gmail-approval'];
+/** Edge Functions in supabase/functions, deployed on every change (spec 089, spec 096). */
+export const FUNCTIONS = ['gmail-approval', 'invitations'];
 
 const NAME = 'Edge Functions';
 
@@ -12,19 +12,22 @@ function functionSecrets(ctx: Ctx, t: Target): { name: string; value: string }[]
   return [
     { name: 'GOOGLE_CLIENT_ID', value: ctx.env[t.googleIdSecret] as string },
     { name: 'GOOGLE_CLIENT_SECRET', value: ctx.env[t.googleSecretSecret] as string },
+    { name: 'RESEND_API_KEY', value: ctx.env[t.resendSecret] as string },
+    { name: 'APP_URL', value: t.appUrl },
   ];
 }
 
 /**
  * Sets the functions' secrets through the Management API (values never on a command line),
  * then deploys each function with `supabase functions deploy --use-api --yes` (no Docker; bundles
- * files from outside supabase/, here packages/gmail-edge).
+ * files from outside supabase/, here packages/gmail-edge and packages/invite-edge).
  */
 export async function functions(ctx: Ctx, t: Target): Promise<Result> {
   const gone = missingSecrets(ctx.env, [
     t.accessTokenSecret,
     t.googleIdSecret,
     t.googleSecretSecret,
+    t.resendSecret,
   ]);
   if (gone.length) {
     return failed(
@@ -37,7 +40,7 @@ export async function functions(ctx: Ctx, t: Target): Promise<Result> {
   const token = ctx.env[t.accessTokenSecret] as string;
   mask(ctx, token);
   const secrets = functionSecrets(ctx, t);
-  for (const s of secrets) mask(ctx, s.value);
+  for (const s of secrets) if (s.name !== 'APP_URL') mask(ctx, s.value);
   try {
     const r = await ctx.http(`https://api.supabase.com/v1/projects/${t.projectRef}/secrets`, {
       method: 'POST',

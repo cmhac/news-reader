@@ -17,7 +17,7 @@
 - One open invitation per address: unique index on `email` where `accepted_at is null`.
 - `check ((accepted_at is null) = (account_id is null))`.
 - Derived state (never stored): **accepted** when `accepted_at` is set; otherwise **expired** when `expires_at <= now()`; otherwise **waiting**.
-- Row-level security is on, with no policy for `anon` or `authenticated` (all access goes through the admin functions). There's a select-only policy for `supabase_auth_admin`, which the hook needs.
+- Row-level security is on, with no policy for `anon` or `authenticated` (all access goes through the admin functions). The hook and the trigger are `security definer` functions, so no other role needs access.
 - Cancel deletes the row. Only an open one can be cancelled; an accepted one is history.
 
 ## `public.signup_settings` (new; schema `signup-settings.schema.json`)
@@ -29,13 +29,13 @@
 | `changed_by` | uuid, null | references `auth.users` `on delete set null` |
 | `changed_at` | timestamptz, not null | default `now()` |
 
-Row-level security works the same way: no API-role policies, and select for `supabase_auth_admin`.
+Row-level security works the same way: no policies, read only through the hook and the admin functions.
 
 ## Functions
 
 | Function | Who | Does |
 | -------- | --- | ---- |
-| `hook_before_user_created(event jsonb) → jsonb` | `supabase_auth_admin` only | allows when invite-only is off or a waiting, unexpired invitation matches; else 403 `invite_only:<address>` |
+| `hook_before_user_created(event jsonb) → jsonb` | `supabase_auth_admin` only (security definer) | allows when invite-only is off or a waiting, unexpired invitation matches; else 403 `invite_only:<address>` |
 | `accept_invitation()` trigger on `auth.users` after insert | trigger | marks the open invitation for `lower(btrim(new.email))` accepted |
 | `admin_signup_settings() → (invite_only, changed_at)` | any admin | reads the setting |
 | `admin_set_invite_only(p_on boolean)` | owner | changes it |
@@ -44,7 +44,7 @@ Row-level security works the same way: no API-role policies, and select for `sup
 | `admin_resend_invitation(p_id uuid) → (id, email, expires_at)` | any admin | open invitation only; restarts the 30 days |
 | `admin_invitation_sent(p_id uuid, p_ok boolean)` | any admin | records the send result (`last_sent_at`, `send_failed`) |
 | `admin_cancel_invitation(p_id uuid)` | any admin | deletes an open invitation |
-| `connect_gmail(...)` (changed) | signed-in reader | new first check: Gmail address equals the account's address and is one of its Google identities; hint `gmail_not_own` |
+| `connect_gmail(...)` (changed) | signed-in reader | new first check: Gmail address (trimmed, lower case) equals the account's address, and is stored that way; hint `gmail_not_own` |
 
 ## State transitions
 

@@ -2,7 +2,14 @@
 # After editing, run: pnpm gate lefthook --write
 scopes:
   frontend:
-    paths: ['apps/client/**', 'apps/desktop/**', 'packages/ui/**', 'packages/gmail-edge/**']
+    paths:
+      [
+        'apps/client/**',
+        'apps/desktop/**',
+        'packages/ui/**',
+        'packages/gmail-edge/**',
+        'packages/invite-edge/**',
+      ]
     # Tooling that really changes what the frontend gates do (spec 065); other tooling changes skip them.
     triggers:
       [

@@ -438,6 +438,38 @@ describe('auth', () => {
       'template ./supabase/templates/gone.html for magic_link is missing',
     );
   });
+  it('maps the before-user-created hook (spec 096) and the committed dev block turns it on', () => {
+    const { ctx } = fakeCtx(ENV);
+    const text = JSON.stringify({
+      remotes: {
+        dev: {
+          auth: {
+            hook: {
+              before_user_created: { enabled: true, uri: 'pg-functions://postgres/public/h' },
+              custom_access_token: { enabled: true, uri: 'not managed' },
+            },
+          },
+        },
+      },
+    });
+    expect(wantedAuth(ctx, t, text).plain).toEqual({
+      hook_before_user_created_enabled: true,
+      hook_before_user_created_uri: 'pg-functions://postgres/public/h',
+    });
+    expect(
+      wantedAuth(
+        ctx,
+        t,
+        '{"remotes":{"dev":{"auth":{"hook":{"before_user_created":{"enabled":"yes","uri":3}}}}}}',
+      ).plain,
+    ).toEqual({});
+    const real = readFileSync(join(import.meta.dirname, '../../../supabase/config.jsonc'), 'utf8');
+    const w = wantedAuth(ctx, t, real, join(import.meta.dirname, '../../..'));
+    expect(w.plain.hook_before_user_created_enabled).toBe(true);
+    expect(w.plain.hook_before_user_created_uri).toBe(
+      'pg-functions://postgres/public/hook_before_user_created',
+    );
+  });
   it('the committed templates carry the link and the code', () => {
     const real = readFileSync(join(import.meta.dirname, '../../../supabase/config.jsonc'), 'utf8');
     const root = join(import.meta.dirname, '../../..');

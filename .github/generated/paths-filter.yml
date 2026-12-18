@@ -5,6 +5,7 @@ frontend:
   - apps/desktop/**
   - packages/ui/**
   - packages/gmail-edge/**
+  - packages/invite-edge/**
   - packages/contracts/**
   - packages/contracts-py/**
   - tooling/snug/**

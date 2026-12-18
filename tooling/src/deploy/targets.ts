@@ -9,6 +9,10 @@ export interface Target {
   dbPasswordSecret: string;
   googleIdSecret: string;
   googleSecretSecret: string;
+  /** Spec 096: the Resend sending key for invitation emails. */
+  resendSecret: string;
+  /** The app's address, for links in invitation emails; public, not a secret. */
+  appUrl: string;
 }
 
 /** The only place a target's identifiers and secret names live. Prod arrives in phase 4. */
@@ -22,6 +26,8 @@ const TARGETS: Record<string, Target> = {
     dbPasswordSecret: 'SUPABASE_DB_PASSWORD_DEV',
     googleIdSecret: 'GOOGLE_OAUTH_CLIENT_ID_DEV',
     googleSecretSecret: 'GOOGLE_OAUTH_CLIENT_SECRET_DEV',
+    resendSecret: 'RESEND_API_KEY_DEV',
+    appUrl: 'https://news-reader-dev.vercel.app',
   },
 };
 
