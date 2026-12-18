@@ -128,6 +128,30 @@ test('a newsletter saved by its bookmark is first on Saved; unsaving takes it of
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-1');
 });
 
+for (const mode of ['light', 'dark', 'eink'] as const) {
+  test(`Saved draws read newsletters in full colour, the feed still greys read items, in ${mode}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubSupabase(page, { session: true });
+    await page.goto(`/saved?mode=${mode}`);
+    await expect(page.getByText(META)).toBeVisible();
+    // Open one so it is read, then come back to the list.
+    await savedList(page).locator('[data-row] button').first().click();
+    await expect(page).toHaveURL(/\/saved\/letter\//);
+    await page.goBack();
+    await expect(page.getByText(META)).toBeVisible();
+    const cards = savedList(page).locator('.nr-feed-item');
+    // E-reader shows the rows that fit one page.
+    await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+    for (const el of await cards.all()) await expect(el).toHaveAttribute('data-read', 'false');
+    // The feed is unchanged (E-reader's first page may hold no read item, so check the others).
+    if (mode === 'eink') return;
+    await page.goto(`/feed?mode=${mode}`);
+    await expect(page.locator(".nr-feed-item[data-read='true']").first()).toBeVisible();
+  });
+}
+
 test('Save and Unsave in card menus, on the feed and on Saved', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true });

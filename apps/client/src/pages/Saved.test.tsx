@@ -58,6 +58,22 @@ describe('Saved page (spec 100)', () => {
     expect(screen.getByText('That is everything.')).toBeInTheDocument();
   });
 
+  it('draws every card unread, in full colour, even a read one (spec 105)', async () => {
+    const feed = demoFeedApi(NOW);
+    await feed.setRead('demo-letter-4', true);
+    start('/saved', feed);
+    const rows = await cards();
+    expect(rows).toHaveLength(3);
+    for (const r of document.querySelectorAll('.nr-feed-item'))
+      expect(r.getAttribute('data-read')).toBe('false');
+    // The menu still tells the truth about the stored state, and marking it works.
+    const menu = await menuFor(/Sample newsletter issue 4|Issue 4/i);
+    fireEvent.click(within(menu).getByRole('button', { name: /Mark unread/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Actions for/ })).toBeNull());
+    for (const r of document.querySelectorAll('.nr-feed-item'))
+      expect(r.getAttribute('data-read')).toBe('false');
+  });
+
   it('shows how to save when nothing is saved', async () => {
     const feed = demoFeedApi(NOW);
     for (const id of ['demo-letter-4', 'demo-letter-7', 'demo-letter-3'])
