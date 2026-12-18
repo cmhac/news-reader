@@ -1,0 +1,15 @@
+{
+  "hash": "7f48241272a87fc757b57b272d35668524d4da62c9855e1c1454f98cd5d3392c",
+  "commit": "dda1b8158547522b9ca8230d14e046489ed93793",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the pull hint on /feed at phone width (390) in light, dark and e-ink: the hint looks exactly as before (muted centered line under the header, readable in all three modes, black on white in e-ink); nothing overlaps or clips and the feed content does not move. Only the time it stays visible changed.",
+    "pnpm gate snug: no errors; only existing warnings on other screens (sample-screen spacing, repeated sign-in headings), none from this change.",
+    "Regression test tests/ui/pull-hint.spec.ts holds a pull on a phone: the hint shows, hides by itself within 6 s, and shows again on a new pull. Unit tests cover cancel, release past the threshold after hiding, and the checking status.",
+    "Could not verify: a real touch-cancel on a device; the cancel case is covered by a unit test only."
+  ]
+}

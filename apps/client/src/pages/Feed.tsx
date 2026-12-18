@@ -34,6 +34,7 @@ import { Letter } from './Letter';
 import { UndoBar } from './UndoBar';
 import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
+import { pinnedChanges } from './feedPlace';
 import { SyncNotice } from '../gmail/SyncNotice';
 import { SendersBanner } from '../senders/SendersBanner';
 import { PageBar } from '../ereader/PageBar';
@@ -46,6 +47,7 @@ import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
+const HINT_MS = 3000;
 
 const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -109,6 +111,8 @@ function FeedView() {
   const savedScroll = useRef(0);
   const pullStart = useRef<number | null>(null);
   const [pull, setPull] = useState(0);
+  // The pull hint hides itself after HINT_MS, even while the pull is held (spec 101).
+  const [hintExpired, setHintExpired] = useState(false);
   const search = filterToSearch(filter);
   const key = filterKey(filter);
   const name =
@@ -200,25 +204,42 @@ function FeedView() {
   // A read one that leaves the group (spec 080) shrinks it: the rows that stay on screen after the
   // leaving row are measured before the change (the page is still the old one while this renders)
   // and put back where they were after it.
+  // A row the reader hides, or brings back with Undo, needs neither: left alone, the rows above it
+  // stay still and the rows below close or open the gap (spec 098).
   const pinnedBefore = useRef(0);
   const heightBefore = useRef(0);
   const pinnedIds = useRef<string[]>([]);
+  const hiddenIds = useRef(new Set<string>());
   const anchors = useRef<{ row: Element; top: number }[] | null>(null);
+  if (feed.hiddenUndo) hiddenIds.current.add(feed.hiddenUndo.id);
+  const pinnedNow = feed.pinned.map((p) => p.id);
+  const changes = pinnedChanges(pinnedIds.current, pinnedNow, hiddenIds.current);
   const scrollEl = scroller.current;
-  const leaving = pinnedIds.current.filter((id) => !feed.pinned.some((p) => p.id === id));
-  if (anchors.current === null && leaving.length > 0 && scrollEl && scrollEl.scrollTop > 0)
-    anchors.current = rowsAfter(scrollEl, leaving);
+  if (anchors.current === null && changes.leaving.length > 0 && scrollEl && scrollEl.scrollTop > 0)
+    anchors.current = rowsAfter(scrollEl, changes.leaving);
   useLayoutEffect(() => {
     const el = scroller.current as HTMLDivElement;
-    if (feed.pinned.length > pinnedBefore.current && el.scrollTop > 0)
+    if (feed.pinned.length > pinnedBefore.current && changes.arrived && el.scrollTop > 0)
       el.scrollTop += el.scrollHeight - heightBefore.current;
     const kept = anchors.current?.find((a) => a.row.isConnected);
     if (kept) el.scrollTop += kept.row.getBoundingClientRect().top - kept.top;
     anchors.current = null;
     pinnedBefore.current = feed.pinned.length;
     heightBefore.current = el.scrollHeight;
-    pinnedIds.current = feed.pinned.map((p) => p.id);
+    pinnedIds.current = pinnedNow;
+    // Back in the group after Undo: from now on it leaves or returns like any other row.
+    for (const id of pinnedNow) hiddenIds.current.delete(id);
   });
+
+  const pulling = pull > 0;
+  useEffect(() => {
+    if (!pulling) {
+      setHintExpired(false);
+      return;
+    }
+    const timer = setTimeout(() => setHintExpired(true), HINT_MS);
+    return () => clearTimeout(timer);
+  }, [pulling]);
 
   // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -565,7 +586,7 @@ function FeedView() {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {pull > 0 || (feed.checking && !wide) ? (
+        {(feed.checking && !wide) || (pulling && (feed.checking || !hintExpired)) ? (
           <p role="status" className="nr-feed__pull">
             {feed.checking
               ? 'Checking for new items…'

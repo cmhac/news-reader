@@ -1,0 +1,15 @@
+{
+  "hash": "c9689526870de5d7d175999ebd42f0badcd6036e93c9adfa9499382f393788c4",
+  "commit": "30cf98810e4d58581cfc92083ac50b6ba2139187",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed's Sources list on a phone (Pixel 7) in light, dark and e-ink: no visual change, the list, search box, rows and Show hidden items look as before; no new styles.",
+    "Snug: 0 errors; only warnings that exist on main (sign-in, admin, e-ink spacing), none on the feed. Playwright feed and source suites (209 tests, both projects) pass with axe clean.",
+    "Fixed: a press on the dimmed area closed the list before the tap finished, so the tap reopened it (Sources button) or opened the item behind. Regression tests in tests/ui/source-filter-touch.spec.ts fail on main and pass now; unit test in SourceFilter.test.tsx.",
+    "Could not verify: a real phone's touch timing (checked with Playwright touch taps on a Pixel 7 profile only)."
+  ]
+}
