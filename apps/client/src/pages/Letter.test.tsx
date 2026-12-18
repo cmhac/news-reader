@@ -7,7 +7,8 @@ import type { NewsletterApi } from '../data/sendersApi';
 import { DEMO_SHARED_TOKEN, demoShareApi, type ShareApi } from '../data/shareApi';
 import type { ShellKind } from '../native/appLink';
 import { startTextSize } from '../settings/useTextSize';
-import { LINK_NOT_OPENED, Letter } from './Letter';
+import { LINK_NOT_OPENED, Letter, SAVE_FAILED } from './Letter';
+import { NOT_SAVED } from './StopFollowing';
 
 const browser = vi.hoisted(() => ({ open: vi.fn(() => Promise.resolve()) }));
 vi.mock('@capacitor/browser', () => ({ Browser: browser }));
@@ -36,6 +37,10 @@ interface ShowOptions {
   listed?: boolean;
   kind?: ShellKind;
   wide?: boolean;
+  /** Spec 100: opened from Saved (its entry comes from the saved list). */
+  fromSaved?: boolean;
+  onSavedChange?: (id: string, savedAt: string | null) => void;
+  onDeleted?: (id: string) => void;
 }
 
 const show = async (
@@ -49,9 +54,14 @@ const show = async (
     listed = true,
     kind = 'browser',
     wide = false,
+    fromSaved = false,
+    onSavedChange,
+    onDeleted,
   }: ShowOptions = {},
 ) => {
-  const entry = listed ? ((await feed.entry(id)) ?? undefined) : undefined;
+  const entry = listed
+    ? ((await (fromSaved ? feed.savedEntry(id) : feed.entry(id))) ?? undefined)
+    : undefined;
   return render(
     <Letter
       id={id}
@@ -64,6 +74,9 @@ const show = async (
       onMarkRead={onMarkRead}
       onStopped={onStopped}
       kind={kind}
+      backLabel={fromSaved ? 'Saved' : undefined}
+      onSavedChange={onSavedChange}
+      onDeleted={onDeleted}
     />,
   );
 };
@@ -567,5 +580,120 @@ describe('Letter text size (spec 097)', () => {
     await waitFor(() => expect(screen.getByTitle(/^Newsletter:/)).not.toBe(first));
     await act(async () => fireEvent.load(screen.getByTitle(/^Newsletter:/)));
     expect(localStorage.getItem('nr.textSize')).toBe('large');
+  });
+});
+
+describe('Letter bookmark (spec 100)', () => {
+  const bookmark = () => screen.findByRole('button', { name: 'Save' });
+
+  it('is outlined for an unsaved newsletter and saves it at once', async () => {
+    const feed = demoFeedApi(NOW);
+    const setSaved = vi.spyOn(feed, 'setSaved');
+    const onSavedChange = vi.fn();
+    await show('demo-letter-1', { feed, onSavedChange });
+    const button = await bookmark();
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(setSaved).toHaveBeenCalledWith('demo-letter-1', true);
+    await waitFor(() =>
+      expect(onSavedChange).toHaveBeenCalledWith('demo-letter-1', expect.any(String)),
+    );
+    expect((await feed.savedEntry('demo-letter-1'))?.id).toBe('demo-letter-1');
+  });
+
+  it('is filled for a saved newsletter and unsaves it', async () => {
+    const feed = demoFeedApi(NOW);
+    const onSavedChange = vi.fn();
+    await show('demo-letter-4', { feed, onSavedChange });
+    const button = await bookmark();
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => expect(onSavedChange).toHaveBeenCalledWith('demo-letter-4', null));
+    expect(await feed.savedEntry('demo-letter-4')).toBeNull();
+  });
+
+  it('goes back and says so when saving fails', async () => {
+    const feed = demoFeedApi(NOW);
+    vi.spyOn(feed, 'setSaved').mockRejectedValue(new Error('offline'));
+    const onSavedChange = vi.fn();
+    await show('demo-letter-1', { feed, onSavedChange });
+    const button = await bookmark();
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAVE_FAILED);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(onSavedChange).not.toHaveBeenCalled();
+  });
+
+  it('still asks to stop following when the saved count cannot be read', async () => {
+    const feed = demoFeedApi(NOW);
+    vi.spyOn(feed, 'savedCount').mockRejectedValue(new Error('offline'));
+    await show('demo-letter-1', { feed });
+    await screen.findByTitle(/^Newsletter:/);
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    const dialog = await screen.findByRole('alertdialog', { name: /Stop following/ });
+    expect(within(dialog).queryByText(/Saved page/)).toBeNull();
+  });
+
+  it('opened from Saved: the back control says Saved', async () => {
+    await show('demo-letter-4', { fromSaved: true, wide: true });
+    expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument();
+  });
+
+  it('a kept newsletter asks before unsaving deletes it, and has no Stop following', async () => {
+    const feed = demoFeedApi(NOW);
+    feed.removeSender(DEMO_SENDERS[1].id);
+    const onDeleted = vi.fn();
+    await show('demo-letter-4', { feed, fromSaved: true, onDeleted });
+    await screen.findByTitle(/^Newsletter:/);
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).not.toContain(
+      'Stop following this newsletter',
+    );
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+    fireEvent.click(await bookmark());
+    let dialog = await screen.findByRole('alertdialog', { name: 'Delete this newsletter?' });
+    expect(dialog).toHaveAccessibleDescription(
+      `You no longer follow ${DEMO_SENDERS[1].name}, so this newsletter will be deleted.`,
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(await bookmark()).toHaveAttribute('aria-pressed', 'true');
+    expect(await feed.savedEntry('demo-letter-4')).not.toBeNull();
+
+    fireEvent.click(await bookmark());
+    dialog = await screen.findByRole('alertdialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Unsave' }));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('demo-letter-4'));
+    expect(await feed.savedEntry('demo-letter-4')).toBeNull();
+  });
+
+  it('alerts when deleting a kept newsletter fails', async () => {
+    const feed = demoFeedApi(NOW);
+    feed.removeSender(DEMO_SENDERS[1].id);
+    vi.spyOn(feed, 'setSaved').mockRejectedValue(new Error('offline'));
+    const onDeleted = vi.fn();
+    await show('demo-letter-4', { feed, fromSaved: true, onDeleted });
+    fireEvent.click(await bookmark());
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Unsave' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(NOT_SAVED);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
+
+  it('tells the stop-following dialog how many saved newsletters stay', async () => {
+    const feed = demoFeedApi(NOW);
+    await show('demo-letter-2', { feed });
+    await screen.findByTitle(/^Newsletter:/);
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(
+      await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
+    ).toBeInTheDocument();
   });
 });

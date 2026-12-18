@@ -33,6 +33,7 @@ import { shellKind, type ShellKind } from '../native/appLink';
 import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
 import { NOT_SAVED, StopFollowing } from './StopFollowing';
+import { UnsaveKept } from './UnsaveKept';
 import { PageBar } from '../ereader/PageBar';
 import { layOutPages, listenForTurns, showPage } from '../ereader/letterPages';
 import { turnFromKey, type Turn } from '../ereader/turnGestures';
@@ -54,6 +55,12 @@ export interface LetterProps {
   kind?: ShellKind;
   /** E-reader (spec 087): the letter is laid out as pages the reader turns. */
   paged?: boolean;
+  /** Where back returns: "Feed" (default) or "Saved" (spec 100). */
+  backLabel?: string;
+  /** The reader saved or unsaved this newsletter from its bookmark (spec 100); null when unsaved. */
+  onSavedChange?: (id: string, savedAt: string | null) => void;
+  /** The reader unsaved a newsletter kept from a sender they no longer follow: it is deleted. */
+  onDeleted?: (id: string) => void;
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', {
@@ -74,6 +81,8 @@ export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
 /** E-reader pages (spec 087 R3): the app lays out and turns the frame's pages, still with no scripts. */
 export const PAGED_LETTER_SANDBOX = PHONE_LETTER_SANDBOX;
 export const LINK_NOT_OPENED = 'This link cannot be opened.';
+/** Spec 100: the bookmark could not store the change. */
+export const SAVE_FAILED = 'Couldn’t save. Check your connection and try again.';
 
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
 export function Letter({
@@ -88,6 +97,9 @@ export function Letter({
   onStopped,
   kind = shellKind(),
   paged = false,
+  backLabel,
+  onSavedChange,
+  onDeleted,
 }: LetterProps) {
   const phone = kind === 'phone';
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
@@ -104,6 +116,13 @@ export function Letter({
   const [asking, setAsking] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  /** The saved time the bookmark shows after a tap (spec 100); undefined: the entry's own. */
+  const [savedAt, setSavedAt] = useState<string | null | undefined>(undefined);
+  /** Asking before a kept newsletter is unsaved, and so deleted (spec 100). */
+  const [askUnsave, setAskUnsave] = useState(false);
+  const [unsaving, setUnsaving] = useState(false);
+  /** Saved newsletters of the sender, for the stop-following note (spec 100). */
+  const [keptCount, setKeptCount] = useState(0);
   // Spec 041: an open letter follows the app's mode (or the device's) as it changes.
   const frame = useFrameMode();
   // Spec 097: the device's text size, changed from the ⋯ menu.
@@ -204,6 +223,44 @@ export function Letter({
   const sender = shown?.source_name ?? 'Newsletter';
   const name = senderRow ? senderName(senderRow) : sender;
 
+  const shownSaved = savedAt !== undefined ? savedAt : (shown?.saved_at ?? null);
+  const saved = shownSaved !== null;
+  // A newsletter kept after the reader stopped following its sender (spec 100).
+  const kept = shown?.sender_followed === false;
+  const toggleSaved = () => {
+    if (saved && kept) {
+      setAskUnsave(true);
+      return;
+    }
+    const before = shownSaved;
+    const next = saved ? null : new Date().toISOString();
+    setSavedAt(next);
+    setActionError(null);
+    api.setSaved(id, next !== null).then(
+      () => onSavedChange?.(id, next),
+      () => {
+        setSavedAt(before);
+        setActionError(SAVE_FAILED);
+      },
+    );
+  };
+  const unsaveKept = () => {
+    setUnsaving(true);
+    api.setSaved(id, false).then(
+      () => onDeleted?.(id),
+      () => {
+        setUnsaving(false);
+        setAskUnsave(false);
+        setActionError(NOT_SAVED);
+      },
+    );
+  };
+  const askStop = (senderId: string) => {
+    setKeptCount(0);
+    setAsking(senderId);
+    api.savedCount(senderId).then(setKeptCount, () => undefined);
+  };
+
   const setReadState = (next: boolean) => {
     setLocalRead(next);
     onMarkRead(next);
@@ -242,12 +299,12 @@ export function Letter({
     read
       ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
       : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: () => setReadState(true) },
-    ...(senderId
+    ...(senderId && !kept
       ? [
           {
             label: 'Stop following this newsletter',
             icon: <StopFollowingIcon />,
-            onSelect: () => setAsking(senderId),
+            onSelect: () => askStop(senderId),
           },
         ]
       : []),
@@ -434,6 +491,8 @@ export function Letter({
           ) : undefined
         }
         onBackToFeed={onBack}
+        backLabel={backLabel}
+        save={shown ? { saved, onToggle: toggleSaved } : undefined}
         more={{
           items: moreItems,
           open: moreOpen,
@@ -465,8 +524,17 @@ export function Letter({
         <StopFollowing
           name={name}
           busy={stopping}
+          savedCount={keptCount}
           onConfirm={() => stopFollowing(asking)}
           onCancel={() => setAsking(null)}
+        />
+      ) : null}
+      {askUnsave ? (
+        <UnsaveKept
+          name={name}
+          busy={unsaving}
+          onConfirm={unsaveKept}
+          onCancel={() => setAskUnsave(false)}
         />
       ) : null}
     </section>

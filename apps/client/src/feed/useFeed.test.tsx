@@ -830,3 +830,29 @@ describe('useFeed: counts follow the pinned group (spec 103, #192)', () => {
     expect(result.current.shownUnread).toBe(before);
   });
 });
+
+describe('useFeed: saving (spec 100)', () => {
+  it('saves at once, stores it, and notes a change made elsewhere', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    await act(() => result.current.setSaved('demo-letter-1', true));
+    expect(result.current.find('demo-letter-1')?.saved_at).toBeTruthy();
+    expect((await api.savedEntry('demo-letter-1'))?.id).toBe('demo-letter-1');
+    act(() => result.current.noteSaved('demo-letter-1', null));
+    expect(result.current.find('demo-letter-1')?.saved_at).toBeNull();
+  });
+
+  it('puts the saved state back and rejects when storing fails', async () => {
+    const api = demoFeedApi(NOW);
+    vi.spyOn(api, 'setSaved').mockRejectedValue(new FeedError('fetch', true));
+    const { result } = setup(api);
+    await ready(result);
+    const before = result.current.find('demo-letter-4')?.saved_at;
+    expect(before).toBeTruthy();
+    await act(async () => {
+      await expect(result.current.setSaved('demo-letter-4', false)).rejects.toThrow('fetch');
+    });
+    expect(result.current.find('demo-letter-4')?.saved_at).toBe(before);
+  });
+});

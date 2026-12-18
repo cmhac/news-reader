@@ -302,6 +302,49 @@ describe('supabaseFeedApi', () => {
     expect(calls).toContainEqual(['eq', 'item_id', 'x']);
   });
 
+  it('saves with the reader as owner and unsaves by deleting (spec 100)', async () => {
+    const { client, calls } = fakeClient([{}, {}]);
+    const api = supabaseFeedApi(client);
+    await api.setSaved('x', true);
+    expect(calls).toContainEqual(['from', 'reader_saved_items']);
+    expect(calls).toContainEqual([
+      'upsert',
+      { owner_id: 'me', item_id: 'x' },
+      { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+    ]);
+    await api.setSaved('x', false);
+    expect(calls).toContainEqual(['delete']);
+    expect(calls).toContainEqual(['eq', 'item_id', 'x']);
+  });
+
+  it('pages saved newsletters by when they were saved, latest first (spec 100)', async () => {
+    const rows = Array.from({ length: PAGE_SIZE + 1 }, (_, i) => entry(`s${i}`));
+    const { client, calls } = fakeClient([{ data: rows }, { data: [entry('z')] }]);
+    const api = supabaseFeedApi(client);
+    const first = await api.savedPage();
+    expect(first.entries).toHaveLength(PAGE_SIZE);
+    expect(first.hasMore).toBe(true);
+    expect(calls).toContainEqual(['from', 'saved_items']);
+    expect(calls).toContainEqual(['order', 'saved_at', { ascending: false }]);
+    expect(calls).toContainEqual(['order', 'id', { ascending: false }]);
+    expect(calls).toContainEqual(['limit', PAGE_SIZE + 1]);
+    const second = await api.savedPage({ savedAt: 'T', id: 'I' });
+    expect(second).toEqual({ entries: [entry('z')], hasMore: false });
+    expect(calls).toContainEqual(['or', 'saved_at.lt."T",and(saved_at.eq."T",id.lt.I)']);
+  });
+
+  it('reads one saved entry and counts a sender’s saved newsletters (spec 100)', async () => {
+    const { client, calls } = fakeClient([{ data: [entry('k')] }, { data: [] }, { count: 3 }, {}]);
+    const api = supabaseFeedApi(client);
+    expect(await api.savedEntry('k')).toEqual(entry('k'));
+    expect(await api.savedEntry('gone')).toBeNull();
+    expect(calls).toContainEqual(['eq', 'id', 'k']);
+    expect(await api.savedCount('n1')).toBe(3);
+    expect(calls).toContainEqual(['select', 'id', { count: 'exact', head: true }]);
+    expect(calls).toContainEqual(['eq', 'sender_id', 'n1']);
+    expect(await api.savedCount('n2')).toBe(0);
+  });
+
   it('refuses to hide without a session', async () => {
     const { client } = fakeClient([], null);
     await expect(supabaseFeedApi(client).setHidden('x', true)).rejects.toThrow('Not signed in');

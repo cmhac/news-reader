@@ -102,3 +102,33 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
     expect(rowsOf()).not.toContain('Stop following this newsletter');
   });
 });
+
+describe('ItemMenu Save row (spec 100)', () => {
+  it('a newsletter offers Save after Open, with the bookmark', () => {
+    const p = { ...props(), onToggleSaved: vi.fn() };
+    render(<ItemMenu item={letter()} {...p} />);
+    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Save', 'Share', 'Hide']);
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save.querySelector('[data-icon="bookmark"]')).not.toBeNull();
+    fireEvent.click(save);
+    expect(p.onToggleSaved).toHaveBeenCalledOnce();
+    expect(p.onClose).toHaveBeenCalledOnce();
+  });
+
+  it('a saved newsletter offers Unsave', () => {
+    render(<ItemMenu item={letter()} {...props()} onToggleSaved={vi.fn()} saved />);
+    const unsave = screen.getByRole('button', { name: 'Unsave' });
+    expect(unsave.querySelector('[data-icon="unsave"]')).not.toBeNull();
+  });
+
+  it('news never offers Save', () => {
+    render(<ItemMenu item={item()} {...props()} onToggleSaved={vi.fn()} />);
+    expect(rowsOf()).not.toContain('Save');
+  });
+
+  it('leaves Hide out when the screen has no hiding (the Saved page)', () => {
+    const rest = { ...props(), onToggleHidden: undefined };
+    render(<ItemMenu item={letter()} {...rest} onToggleSaved={vi.fn()} saved />);
+    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Unsave', 'Share']);
+  });
+});

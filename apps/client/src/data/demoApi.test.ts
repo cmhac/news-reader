@@ -1,7 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { DEMO_FETCH_MS, DEMO_SEARCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
-import { DEMO_SENDERS } from './demoData';
+import { DEMO_SAVED, DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
 import { latestFeedTime } from '../feed/order';
 
@@ -141,6 +141,56 @@ describe('demo feed', () => {
     expect((await api.entry(one.id))?.item_hidden).toBe(true);
     await api.setHidden(one.id, false);
     expect((await api.entry(one.id))?.item_hidden).toBe(false);
+  });
+
+  it('has sample saved newsletters, latest saved first, and saves and unsaves (spec 100)', async () => {
+    const api = demoFeedApi(NOW);
+    const first = await api.savedPage();
+    expect(first.entries.map((e) => e.id)).toEqual(DEMO_SAVED.map((s) => s.id));
+    expect(first.hasMore).toBe(false);
+    expect(first.entries.every((e) => e.saved_at && e.sender_followed)).toBe(true);
+    const times = first.entries.map((e) => e.saved_at as string);
+    expect([...times].sort().reverse()).toEqual(times);
+
+    await api.setSaved('demo-letter-1', true);
+    const after = await api.savedPage();
+    expect(after.entries[0]!.id).toBe('demo-letter-1');
+    expect((await api.entry('demo-letter-1'))?.saved_at).toBeTruthy();
+    expect((await api.savedEntry('demo-letter-1'))?.id).toBe('demo-letter-1');
+    expect(await api.savedCount(after.entries[0]!.sender_id!)).toBeGreaterThan(0);
+
+    await api.setSaved('demo-letter-1', false);
+    expect((await api.entry('demo-letter-1'))?.saved_at).toBeNull();
+    expect(await api.savedEntry('demo-letter-1')).toBeNull();
+    // News cannot be saved.
+    const news = (await api.page({ kind: 'all' })).entries.find((e) => e.source_kind === 'outlet')!;
+    await expect(api.setSaved(news.id, true)).rejects.toThrow();
+  });
+
+  it('pages saved newsletters after a cursor (spec 100)', async () => {
+    const api = demoFeedApi(NOW);
+    const all = (await api.savedPage()).entries;
+    const rest = await api.savedPage({ savedAt: all[0]!.saved_at as string, id: all[0]!.id });
+    expect(rest.entries.map((e) => e.id)).toEqual(all.slice(1).map((e) => e.id));
+  });
+
+  it('keeps saved newsletters of a stopped sender out of the feed, and deletes one when unsaved (spec 100)', async () => {
+    const api = demoFeedApi(NOW);
+    const saved = DEMO_SAVED[0]!;
+    const sender = (await api.savedEntry(saved.id))!.sender_id!;
+    api.removeSender(sender);
+    const kept = (await api.savedPage()).entries.find((e) => e.id === saved.id)!;
+    expect(kept.sender_followed).toBe(false);
+    expect(await api.entry(saved.id)).toBeNull();
+    expect((await api.page({ kind: 'all' })).entries.some((e) => e.sender_id === sender)).toBe(
+      false,
+    );
+    expect(api.letterCounts()[sender]).toBeUndefined();
+    expect(await api.newsletterBody(saved.id)).toBeTruthy();
+    expect(await api.savedCount(sender)).toBeGreaterThan(0);
+    await api.setSaved(saved.id, false);
+    expect(await api.savedEntry(saved.id)).toBeNull();
+    expect(await api.newsletterBody(saved.id)).toBeNull();
   });
 
   it('defaults to the current time', async () => {

@@ -63,6 +63,13 @@ const demoFeatured = (origin: string, letter: number): FeedEntry['featured_image
   })) as FeedEntry['featured_images'];
 };
 
+/** Sample newsletters the sample reader saved, and how long ago (spec 100), latest saved first. */
+export const DEMO_SAVED: readonly { id: string; minutesAgo: number }[] = [
+  { id: 'demo-letter-4', minutesAgo: 20 },
+  { id: 'demo-letter-7', minutesAgo: 180 },
+  { id: 'demo-letter-3', minutesAgo: 26 * 60 },
+];
+
 /** Builds the sample feed relative to `now`: 40 entries over two days, the first five read state mixed. */
 export function demoEntries(
   now: Date,

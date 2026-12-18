@@ -3,14 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { NavTabs } from './NavTabs';
 
 describe('NavTabs', () => {
-  it('shows Feed, Sources and Settings and marks the active one with aria-current', () => {
+  it('shows Feed, Sources, Saved and Settings (spec 100) and marks the active one with aria-current', () => {
     render(<NavTabs active="sources" onChange={() => {}} />);
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Feed',
       'Sources',
+      'Saved',
       'Settings',
     ]);
+    expect(
+      screen.getByRole('button', { name: 'Saved' }).querySelector('[data-icon="bookmark"]'),
+    ).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Sources' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Feed' })).not.toHaveAttribute('aria-current');
   });
@@ -50,7 +54,7 @@ describe('NavTabs', () => {
     expect(names[names.length - 1]).toMatch(/Admin/);
     expect(names[names.length - 1]).toContain('2');
     // Tabs share the width in whole pixels by count (spec 078).
-    expect(screen.getByRole('navigation').style.getPropertyValue('--nr-tab-count')).toBe('4');
+    expect(screen.getByRole('navigation').style.getPropertyValue('--nr-tab-count')).toBe('5');
     const admin = screen.getByRole('button', { name: /Admin/ });
     expect(admin).toHaveAttribute('aria-current', 'page');
     fireEvent.click(admin);
