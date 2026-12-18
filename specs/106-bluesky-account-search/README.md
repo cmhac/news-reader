@@ -10,7 +10,7 @@ The app reads news from outlets' official Bluesky accounts. To add a new outlet,
 
 ## What changes
 
-The Add outlet screen in the Admin section gets a search box that takes a name, such as "Tampa Bay Times". It lists the matching Bluesky accounts with avatar, name, handle and a short bio. Each result shows Bluesky's own blue-check verification and who granted it: Bluesky itself, or a trusted organisation such as a newspaper verifying its own sections. Results that are already in the app say which outlet they belong to. The administrator can open any result's full profile (banner, bio, follower and post counts, recent posts) before choosing it. Choosing an account continues into the existing add flow. Typing an exact handle or a Bluesky profile link still goes straight to that account.
+The Add outlet screen in the Admin section gets a search box that takes a name, such as "Tampa Bay Times". It lists the matching Bluesky accounts, in the order Bluesky ranks them, with avatar, name, handle, follower count and a short bio. Each result shows Bluesky's own blue-check verification and who granted it: Bluesky itself, or a trusted organisation such as a newspaper verifying its own sections. Results that are already in the app say which outlet they belong to. The administrator can open any result's full profile (banner, bio, follower and post counts, recent posts) before choosing it. Choosing an account continues into the existing add flow. Typing an exact handle or a Bluesky profile link still goes straight to that account.
 
 ## Where it fits
 

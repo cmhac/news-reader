@@ -16,6 +16,14 @@ Today, Admin › Outlets › Add outlet (and Add account on an existing outlet, 
 
 Bluesky's public directory can search accounts by name, and each account it returns carries Bluesky's own verification: whether the account has a blue check, and who granted it (Bluesky itself, or a trusted verifier such as a news organisation verifying its own staff and sections). Bluesky can also report that a check an account once had is no longer valid (for example the account `theathletic.com` on Dec 18 2026). These were checked against the live public directory on Dec 18 2026.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Where should a Bluesky account's full profile open from the search results? → A: Inside Admin, with an Open on Bluesky link (Chris).
+- Q: How should the search results be ordered? → A: Bluesky's own order; the app does not re-rank (Chris).
+- Q: Should each search result show the account's follower count? → A: Yes, in the list (Chris).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find an outlet's account by its name (Priority: P1)
