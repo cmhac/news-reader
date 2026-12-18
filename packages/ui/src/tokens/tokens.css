@@ -2,14 +2,14 @@
 :root {
   --nr-font-serif: 'Literata Variable', Literata, Georgia, serif;
   --nr-font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif;
-  --nr-text-label: 0.75rem;
-  --nr-text-meta: 0.8125rem;
-  --nr-text-small: 0.875rem;
-  --nr-text-dek: 0.9375rem;
-  --nr-text-body: 1rem;
-  --nr-text-headline: 1.1875rem;
-  --nr-text-title: 1.625rem;
-  --nr-text-lead: 1.75rem;
+  --nr-text-label: calc(0.75rem * var(--nr-text-scale, 1));
+  --nr-text-meta: calc(0.8125rem * var(--nr-text-scale, 1));
+  --nr-text-small: calc(0.875rem * var(--nr-text-scale, 1));
+  --nr-text-dek: calc(0.9375rem * var(--nr-text-scale, 1));
+  --nr-text-body: calc(1rem * var(--nr-text-scale, 1));
+  --nr-text-headline: calc(1.1875rem * var(--nr-text-scale, 1));
+  --nr-text-title: calc(1.625rem * var(--nr-text-scale, 1));
+  --nr-text-lead: calc(1.75rem * var(--nr-text-scale, 1));
   --nr-leading-tight: 1.12;
   --nr-leading-headline: 1.25;
   --nr-leading-body: 1.45;

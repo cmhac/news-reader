@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import { darkenNewsletter } from './darkColors';
+import { scaleNewsletterFonts } from './fontScale';
 
 /** Nothing inside the frame may reach the network; only inline styles and data: pictures load. */
 export const NEWSLETTER_CSP =
@@ -38,19 +39,21 @@ const PALETTE: Record<
 };
 
 /** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
-const frameStyle = (mode: FrameMode, narrow = false) => {
+const frameStyle = (mode: FrameMode, narrow = false, scale = 1) => {
   const c = PALETTE[mode];
+  /** The frame's own sizes follow the reader's text size (spec 097). */
+  const px = (n: number) => `${Math.round(n * scale * 100) / 100}px`;
   return `
 :root{color-scheme:${mode === 'dark' ? 'dark' : 'light'}}
-body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:15px/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:${px(15)}/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
 img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}${mode === 'dark' ? '\nimg,svg{filter:brightness(.9)}' : ''}
 table{max-width:100%}
 .nr-remote-image{display:flex;align-items:center;justify-content:center;min-height:96px;margin:8px 0;
-border:1px dashed ${c.box};color:${c.meta};font:13px/1.4 system-ui,sans-serif;text-align:center}
+border:1px dashed ${c.box};color:${c.meta};font:${px(13)}/1.4 system-ui,sans-serif;text-align:center}
 .nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
-.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:${c.meta} !important;font:400 13px/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
-.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 22px/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
+.nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:${c.meta} !important;font:400 ${px(13)}/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 ${px(22)}/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
 };
 
 /**
@@ -124,6 +127,8 @@ export interface PrepareOptions {
   head?: { date?: string; subject: string };
   /** E-reader (spec 087): laid out as pages the app turns. */
   paged?: boolean;
+  /** The reader's text size (spec 097): 1 is today's size; the email's own font sizes follow it. */
+  textScale?: number;
 }
 
 /**
@@ -140,6 +145,7 @@ export function prepareNewsletter(
     narrow = false,
     head,
     paged = false,
+    textScale = 1,
   }: PrepareOptions = {},
 ): PreparedNewsletter {
   const body = DOMPurify.sanitize(html, {
@@ -211,6 +217,7 @@ export function prepareNewsletter(
   }
   // Spec 041: in dark mode the email's own colors are rewritten for true black, before our head.
   if (mode === 'dark') darkenNewsletter(body);
+  scaleNewsletterFonts(body, textScale);
   if (head) {
     // aria-hidden: the page has its own heading with the subject (spec 039, FR-012).
     const doc = body.ownerDocument;
@@ -235,7 +242,7 @@ export function prepareNewsletter(
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
       '<meta name="referrer" content="no-referrer">',
       '<base target="_blank">',
-      `<style>${frameStyle(mode, narrow)}${paged ? PAGED_STYLE : ''}</style>`,
+      `<style>${frameStyle(mode, narrow, textScale)}${paged ? PAGED_STYLE : ''}</style>`,
       `</head><body>${body.innerHTML}</body></html>`,
     ].join(''),
     hiddenImages,

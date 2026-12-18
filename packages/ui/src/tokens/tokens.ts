@@ -6,18 +6,21 @@ export const MODES = ['light', 'dark', 'eink'] as const;
 export type Mode = (typeof MODES)[number];
 export type TokenSet = Readonly<Record<string, string>>;
 
+/** A text size that also follows the reader's own text size step (spec 097); 1 when none is chosen. */
+export const textRem = (size: string): string => `calc(${size} * var(--nr-text-scale, 1))`;
+
 /** Values that do not change with the mode. Sizes are in rem so they follow the reader's text size. */
 export const shared: TokenSet = {
   '--nr-font-serif': "'Literata Variable', Literata, Georgia, serif",
   '--nr-font-sans': "'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif",
-  '--nr-text-label': '0.75rem',
-  '--nr-text-meta': '0.8125rem',
-  '--nr-text-small': '0.875rem',
-  '--nr-text-dek': '0.9375rem',
-  '--nr-text-body': '1rem',
-  '--nr-text-headline': '1.1875rem',
-  '--nr-text-title': '1.625rem',
-  '--nr-text-lead': '1.75rem',
+  '--nr-text-label': textRem('0.75rem'),
+  '--nr-text-meta': textRem('0.8125rem'),
+  '--nr-text-small': textRem('0.875rem'),
+  '--nr-text-dek': textRem('0.9375rem'),
+  '--nr-text-body': textRem('1rem'),
+  '--nr-text-headline': textRem('1.1875rem'),
+  '--nr-text-title': textRem('1.625rem'),
+  '--nr-text-lead': textRem('1.75rem'),
   '--nr-leading-tight': '1.12',
   '--nr-leading-headline': '1.25',
   '--nr-leading-body': '1.45',

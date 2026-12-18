@@ -15,6 +15,10 @@ export { NavSidebar, type NavSidebarProps } from './components/NavSidebar/NavSid
 export { NavTabs, type NavTabsProps } from './components/NavTabs/NavTabs';
 export { type Place } from './components/navItems';
 export { RadioRow, type RadioRowProps } from './components/RadioRow/RadioRow';
+export {
+  TextSizeSlider,
+  type TextSizeSliderProps,
+} from './components/TextSizeSlider/TextSizeSlider';
 export { SourceLabel, type SourceLabelProps } from './components/SourceLabel/SourceLabel';
 export {
   initials,

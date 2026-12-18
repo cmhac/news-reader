@@ -38,6 +38,11 @@
   background: var(--nr-color-ground);
 }
 
+.nr-action-menu__items {
+  display: flex;
+  flex-direction: column;
+}
+
 .nr-action-menu__item {
   display: flex;
   align-items: center;
@@ -71,4 +76,9 @@
 .nr-action-menu__item:focus-visible {
   outline: var(--nr-bar-width) solid var(--nr-color-ink);
   outline-offset: calc(var(--nr-bar-width) * -1);
+}
+
+.nr-action-menu__footer {
+  padding: var(--nr-space-2) var(--nr-space-3) var(--nr-space-3);
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
 }
