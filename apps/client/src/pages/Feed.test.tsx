@@ -656,6 +656,73 @@ describe('feed', () => {
     expect(screen.queryByText(/check for new items|Checking for new/)).toBeNull();
   });
 
+  describe('the pull hint hides itself after 3 seconds (spec 101)', () => {
+    afterEach(() => vi.useRealTimers());
+    const HINT = 'Pull to check for new items';
+
+    it('hides while the pull is held, and shows again on a new pull', async () => {
+      start('/feed', demoFeedApi(NOW));
+      await loaded();
+      const list = scrolledTo(0);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+      fireEvent.touchMove(list, { touches: [{ clientY: 120 }] });
+      expect(screen.getByText(HINT)).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(2900));
+      expect(screen.getByText(HINT)).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(200));
+      expect(screen.queryByText(HINT)).toBeNull();
+      // More movement in the same pull does not bring it back.
+      fireEvent.touchMove(list, { touches: [{ clientY: 130 }] });
+      expect(screen.queryByText(HINT)).toBeNull();
+      fireEvent.touchEnd(list);
+      fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+      fireEvent.touchMove(list, { touches: [{ clientY: 120 }] });
+      expect(screen.getByText(HINT)).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(3000));
+      expect(screen.queryByText(HINT)).toBeNull();
+    });
+
+    it('hides after a touch that never ends', async () => {
+      start('/feed', demoFeedApi(NOW));
+      await loaded();
+      const list = scrolledTo(0);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+      fireEvent.touchMove(list, { touches: [{ clientY: 150 }] });
+      fireEvent.touchCancel(list);
+      act(() => void vi.advanceTimersByTime(3000));
+      expect(screen.queryByText(/check for new items/)).toBeNull();
+    });
+
+    it('still checks on release past the threshold after the hint hid', async () => {
+      const feed = demoFeedApi(NOW);
+      let release: () => void = () => undefined;
+      const newSince = vi.fn(
+        (f: Parameters<typeof feed.newSince>[0], t: string) =>
+          new Promise<number>((resolve) => {
+            release = () => void feed.newSince(f, t).then(resolve);
+          }),
+      );
+      start('/feed', { ...feed, newSince });
+      await loaded();
+      const list = scrolledTo(0);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+      fireEvent.touchMove(list, { touches: [{ clientY: 200 }] });
+      act(() => void vi.advanceTimersByTime(3000));
+      expect(screen.queryByText(/check for new items/)).toBeNull();
+      fireEvent.touchEnd(list);
+      await act(async () => undefined);
+      expect(newSince).toHaveBeenCalledTimes(1);
+      // The checking status is not hidden by the timer.
+      expect(screen.getByText('Checking for new items…')).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(screen.getByText('Checking for new items…')).toBeInTheDocument();
+      act(() => release());
+    });
+  });
+
   it('shows the error state and tries again', async () => {
     const feed = demoFeedApi(NOW);
     let fail = true;

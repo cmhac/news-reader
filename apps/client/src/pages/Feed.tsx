@@ -47,6 +47,7 @@ import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
+const HINT_MS = 3000;
 
 const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -110,6 +111,8 @@ function FeedView() {
   const savedScroll = useRef(0);
   const pullStart = useRef<number | null>(null);
   const [pull, setPull] = useState(0);
+  // The pull hint hides itself after HINT_MS, even while the pull is held (spec 101).
+  const [hintExpired, setHintExpired] = useState(false);
   const search = filterToSearch(filter);
   const key = filterKey(filter);
   const name =
@@ -227,6 +230,16 @@ function FeedView() {
     // Back in the group after Undo: from now on it leaves or returns like any other row.
     for (const id of pinnedNow) hiddenIds.current.delete(id);
   });
+
+  const pulling = pull > 0;
+  useEffect(() => {
+    if (!pulling) {
+      setHintExpired(false);
+      return;
+    }
+    const timer = setTimeout(() => setHintExpired(true), HINT_MS);
+    return () => clearTimeout(timer);
+  }, [pulling]);
 
   // Pull to refresh: drag down from the top of the list and let go past PULL_PX.
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -573,7 +586,7 @@ function FeedView() {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {pull > 0 || (feed.checking && !wide) ? (
+        {(feed.checking && !wide) || (pulling && (feed.checking || !hintExpired)) ? (
           <p role="status" className="nr-feed__pull">
             {feed.checking
               ? 'Checking for new items…'
