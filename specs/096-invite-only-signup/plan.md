@@ -22,7 +22,7 @@ New accounts can be created only for an address an administrator has invited, wh
 
 **Project Type**: Monorepo web/mobile app with a Supabase backend.
 
-**Performance Goals**: Inviting someone takes one call and answers within a few seconds, including the email send (SC-002: invite in under a minute). The hook adds one indexed lookup to each new-account creation only.
+**Performance Goals**: Inviting someone takes one call and answers within a few seconds, including the email send (SC-005: invite in under 30 seconds, listed straight away). The hook adds one indexed lookup to each new-account creation only.
 
 **Constraints**: No secret in the client or repo; the Resend key lives only in GitHub secrets and the function's secrets. The hook must not stop existing accounts (FR-003) or server-side creation with the secret key (worker tests). Nothing is stored about an uninvited person (Q2). Gmail connect never keeps a token for the wrong address (FR-011).
 
