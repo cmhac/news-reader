@@ -137,6 +137,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   await expect(panel.locator('.nr-row')).toHaveText([
     'Mark read',
     'Open',
+    'Save',
     'Share public link',
     'Stop sharing',
     'Hide',

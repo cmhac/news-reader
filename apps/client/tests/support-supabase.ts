@@ -3,7 +3,7 @@ import type { Page, Route } from '@playwright/test';
 import { demoPreviews, demoSenders } from '../src/data/demoApi';
 import { demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
-import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
+import { DEMO_OUTLETS, DEMO_SAVED, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
 import { newestPerSender } from '../src/feed/order';
 import { rankTimeOf } from '../src/feed/rarity';
@@ -51,6 +51,10 @@ export interface Stub {
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
+  /** Saved newsletters and when they were saved (spec 100); defaults to the sample reader's. */
+  saved?: Record<string, string>;
+  /** Saved newsletters kept after the reader stopped following their sender (spec 100). */
+  kept?: FeedEntry[];
   /** The reader's saved theme (spec 024). */
   theme?: string | null;
   /** Where the reader is in setup (spec 062); finished unless a test says otherwise. */
@@ -108,6 +112,9 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     bodies: sample.bodies,
     senders: demoSenders(new Date()),
     patches: [],
+    saved: Object.fromEntries(
+      DEMO_SAVED.map((d) => [d.id, new Date(Date.now() - d.minutesAgo * 60_000).toISOString()]),
+    ),
     ...stub,
   };
   if (state.session) {
@@ -378,6 +385,8 @@ const FEED_PATHS = [
   '/rest/v1/newsletter_bodies',
   '/rest/v1/rpc/feed_unread_counts',
   '/rest/v1/reader_hidden_items',
+  '/rest/v1/reader_saved_items',
+  '/rest/v1/saved_items',
 ];
 const isFeed = (path: string) => FEED_PATHS.includes(path);
 
@@ -413,6 +422,58 @@ async function feedRoute(
     state.hiddenItems = hiddenItems.filter((h) => h !== id);
     if (request.method() !== 'DELETE') state.hiddenItems.push(id as string);
     return json(201, []);
+  }
+  const saved = (state.saved ??= {});
+  const kept = (state.kept ??= []);
+  for (const r of rows) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: true });
+  for (const r of kept) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: false });
+  if (url.pathname === '/rest/v1/reader_saved_items') {
+    if (request.method() === 'DELETE') {
+      const id = eq(url, 'item_id') as string;
+      delete saved[id];
+      // Unsaving a kept newsletter deletes it, as the database does.
+      state.kept = kept.filter((r) => r.id !== id);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    const body = request.postDataJSON() as { item_id: string } | { item_id: string }[];
+    const { item_id } = Array.isArray(body) ? body[0]! : body;
+    saved[item_id] ??= new Date().toISOString();
+    return json(201, []);
+  }
+  if (url.pathname === '/rest/v1/saved_items') {
+    let found = [...rows, ...kept]
+      .filter((r) => saved[r.id])
+      .sort(
+        (a, b) =>
+          (b.saved_at as string).localeCompare(a.saved_at as string) || b.id.localeCompare(a.id),
+      )
+      .filter(
+        (r) =>
+          (!eq(url, 'id') || r.id === eq(url, 'id')) &&
+          (!eq(url, 'sender_id') || r.sender_id === eq(url, 'sender_id')),
+      );
+    const cursor = url.searchParams.get('or')?.match(/saved_at\.lt\."([^"]+)".*id\.lt\.([^)]+)\)/);
+    if (cursor) {
+      const [, time, id] = cursor as unknown as [string, string, string];
+      found = found.filter(
+        (r) => (r.saved_at as string) < time || (r.saved_at === time && r.id < id),
+      );
+    }
+    if (request.method() === 'HEAD') {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          ...CORS,
+          'content-range': `*/${found.length}`,
+          'access-control-expose-headers': 'content-range',
+        },
+      });
+    }
+    const limit = Number(url.searchParams.get('limit') ?? found.length);
+    return json(
+      200,
+      found.slice(0, limit).map((r) => ({ ...r, featured_images: r.featured_images ?? null })),
+    );
   }
   if (url.pathname === '/rest/v1/feed_items') {
     for (const r of rows) r.item_hidden = hiddenItems.includes(r.id);
@@ -550,6 +611,9 @@ async function sendersRoute(
         row.decided_at = new Date().toISOString();
         if (body.status === 'rejected' && state.feed) {
           for (const r of state.feed) if (r.sender_id === row.id) delete state.shares?.[r.id];
+          // Spec 100: saved newsletters stay, on Saved only.
+          const keep = state.feed.filter((r) => r.sender_id === row.id && state.saved?.[r.id]);
+          (state.kept ??= []).push(...keep);
           state.feed = state.feed.filter((r) => r.sender_id !== row.id);
         }
       }

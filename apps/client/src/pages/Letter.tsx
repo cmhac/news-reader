@@ -513,7 +513,7 @@ export function Letter({
         <PageBar
           label="Newsletter pages"
           prev="Previous"
-          next={page + 1 >= total ? 'Back to feed' : 'Next'}
+          next={page + 1 >= total ? `Back to ${(backLabel ?? 'Feed').toLowerCase()}` : 'Next'}
           page={`Page ${page + 1} of ${total}`}
           prevDisabled={page === 0}
           onPrev={() => turn('prev')}
