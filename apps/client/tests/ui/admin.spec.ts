@@ -120,11 +120,16 @@ test('remove an outlet only after typing its name', async ({ page }) => {
 test('suspend a reader; an admin who is not the owner has no role buttons', async ({ page }) => {
   await open(page, '/admin/users');
   const casey = page.getByRole('group', { name: 'casey@example.com' });
-  await casey.getByRole('button', { name: 'Suspend' }).click();
+  await expect(casey.getByRole('button', { name: 'Suspend' })).toHaveCount(0);
+  await casey.getByRole('button', { name: 'More for casey@example.com' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Suspend', 'Delete…', 'Make admin']);
   await axe(page);
+  await page.getByRole('menuitem', { name: 'Suspend' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
   await expect(page.getByText('casey@example.com is suspended.')).toBeVisible();
-  await expect(casey.getByRole('button', { name: 'Unsuspend' })).toBeVisible();
+  await casey.getByRole('button', { name: 'More for casey@example.com' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Unsuspend' })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await open(page, '/admin/users', { owner: false });
@@ -212,4 +217,19 @@ test('the passes and errors switch shows which one is open', async ({ page }) =>
   const fill = (l: typeof errors) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
   // The open one is filled, like the section tabs above it.
   expect(await fill(errors)).not.toBe(await fill(passes));
+});
+
+test('a reader’s actions menu stays on the same line as the email and mark', async ({ page }) => {
+  await open(page, '/admin/users');
+  await page.getByRole('group', { name: 'pat@example.com' }).waitFor();
+  const [head, button] = await page.evaluate(() => {
+    const row = document.querySelector('[aria-label="pat@example.com"]') as HTMLElement;
+    const head = row.querySelector('.nr-admin-account__head') as HTMLElement;
+    const name = head.querySelector('.nr-admin-row__name') as HTMLElement;
+    const menu = head.querySelector('.nr-action-menu') as HTMLElement;
+    return [name.getBoundingClientRect().top, menu.getBoundingClientRect().top];
+  });
+  // The button is vertically level with the email (within the button’s own height), not wrapped below.
+  expect(Math.abs(button - head)).toBeLessThan(30);
+  await fits(page);
 });
