@@ -18,9 +18,10 @@ This is a small tidy-up of the Admin section built in [spec 078](../078-admin-se
 
 ## Status
 
-Draft, waiting for approval
+In progress (spec approved)
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Admin section](../078-admin-section/)
