@@ -50,6 +50,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { key: 'Escape' },
   ],
+  // Spec 096: an administrator invites an address, then cancels an invitation (asked first),
+  // and the owner's invite-only switch asks before opening sign-up.
+  '/admin/users?rec=invite': [
+    { click: '+ Invite' },
+    { type: 'new@example.com', into: 'Email address' },
+    { click: 'Send invitation' },
+    { wait: 800 },
+    { click: 'Cancel', in: 'maya@example.com' },
+    { click: 'Keep it' },
+    { click: 'Invite-only sign-up', role: 'switch' },
+    { wait: 800 },
+    { click: 'Keep invite-only' },
+  ],
   // Spec 084: Sources lists only followed outlets. A reader stops following one from its ⋯
   // menu, undoes it, then stops following two and opens Add new sources.
   '/sources?demo=reader&rec=followed': [
