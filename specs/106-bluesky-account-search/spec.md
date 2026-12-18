@@ -67,7 +67,7 @@ From a result, the administrator opens the account's profile inside the admin sc
 
 1. **Given** a result, **When** the administrator opens its profile, **Then** the profile shows banner, avatar, name, handle, full bio, verification, follower, following and post counts, creation date, and the newest posts.
 2. **Given** a profile is open, **When** the administrator selects Back to results, **Then** the same results return without a new search.
-3. **Given** a profile is open, **When** the administrator selects Use this account, **Then** the flow continues as if the result had been picked from the list.
+3. **Given** a profile is open, **When** the administrator selects Choose this account, **Then** the flow continues as if the result had been picked from the list.
 4. **Given** a profile is open, **When** the administrator selects Open on Bluesky, **Then** the account's bsky.app profile opens in a new tab (the platform's browser on phones and desktop, as links do elsewhere in the app).
 5. **Given** Bluesky does not return the profile's posts, **When** the profile shows, **Then** the rest of the profile still shows with a short note that recent posts could not be loaded.
 
@@ -104,11 +104,11 @@ Typing an exact handle, an @handle or a bsky.app profile link into the same box 
 
 - **FR-001**: Add outlet and Add account MUST offer one box that accepts a publication name, a handle, an @handle or a bsky.app profile link, with one button to search.
 - **FR-002**: A name search MUST list up to 25 matching Bluesky accounts in Bluesky's own order, with a way to load more.
-- **FR-003**: Each result MUST show avatar, display name (or handle), handle, the first lines of the bio, and the account's verification as described in Story 2.
+- **FR-003**: Each result MUST show avatar, display name (or handle), handle, follower count, the first lines of the bio, and the account’s verification as described in Story 2.
 - **FR-004**: Verification MUST come from Bluesky's own verification data for that account: verified (and by whom), check no longer valid, trusted verifier, or none. The app MUST NOT decide verification itself.
 - **FR-005**: A result already listed under an outlet MUST say which outlet.
 - **FR-006**: Picking a result MUST continue into the existing flow (spec 078): proof for the domain, recent link-card activity, prefilled details for a new outlet, the unverified confirmation, and saving. The proof rules (domain handle, then Bluesky-verified, then unverified) do not change.
-- **FR-007**: Each result MUST offer a profile view with the content listed in Story 3, Back to results, Use this account, and Open on Bluesky.
+- **FR-007**: Each result MUST offer a profile view with the content listed in Story 3, Back to results, Choose this account, and Open on Bluesky.
 - **FR-008**: The profile view MUST list every verification Bluesky reports for the account with the verifier's name and whether Bluesky treats it as valid.
 - **FR-009**: An exact handle, @handle or bsky.app link MUST still go straight to that account (Story 4).
 - **FR-010**: Only Bluesky's public directory MUST be contacted, from the administrator's own browser, with no sign-in or key, as today (spec 078 FR-013). Nothing is stored until the administrator adds the account.
@@ -136,7 +136,7 @@ Typing an exact handle, an @handle or a bsky.app profile link into the same box 
 
 - Bluesky's public directory search by name, and the verification it returns with each account, stay available without a key (checked live Dec 18 2026).
 - The order of results is Bluesky's; the app does not re-rank by verification or followers.
-- Follower, following and post counts appear in the profile view, not in the list (the name search does not return them in one step).
+- The list shows each account’s follower count (one extra request to Bluesky per page of results); following and post counts appear only in the profile view.
 - Recent posts in the profile view are the newest 20 posts, with link cards shown as in the existing activity list; the activity count used for the outlet decision (spec 078) does not change.
 - Moderation labels and blocked or deleted accounts are not handled specially; Bluesky's search already leaves out accounts it hides.
 - No change to the data contract, the database or the ingest.
