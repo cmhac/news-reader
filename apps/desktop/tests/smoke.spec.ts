@@ -50,6 +50,13 @@ test('the desktop shell opens the landing page and keeps outside sites out', asy
     expect(await page.evaluate(() => typeof (globalThis as { require?: unknown }).require)).toBe(
       'undefined',
     );
+    // Spec 102: the preload gives the page one bridge, the dock count (none on Linux).
+    expect(
+      await page.evaluate(() => {
+        const bridge = (window as { newsReader?: Record<string, unknown> }).newsReader;
+        return bridge && { keys: Object.keys(bridge).sort(), badge: bridge.badgeSupported };
+      }),
+    ).toEqual({ keys: ['badgeSupported', 'setBadge'], badge: false });
     await page.screenshot({ path: shot });
   } finally {
     await closeApp(app);

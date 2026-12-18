@@ -7,6 +7,7 @@ import { demoCatalogueApi, demoSettingsApi } from '../data/demoCatalogue';
 import { DEMO_OUTLETS } from '../data/demoData';
 import type { Onboarding } from '../data/settingsApi';
 import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
+import { fakeAlerts } from '../../tests/alerts';
 import { AFTER_SIGN_IN, AppStateProvider } from '../shell/AppContext';
 import { Setup } from './Setup';
 
@@ -52,18 +53,18 @@ afterEach(() => {
 });
 
 describe('Setup (spec 062)', () => {
-  it('walks the four steps with Back and saves each step', async () => {
-    const { save } = at({ reader: reader({ connection: CONNECTED }) });
+  it('walks the five steps with Back and saves each step', async () => {
+    const { save } = at({ reader: reader({ connection: CONNECTED }), alerts: fakeAlerts() });
     expect(
       await screen.findByRole('heading', { name: 'Welcome to News reader' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     await waitFor(() => expect(save).toHaveBeenCalledWith('in_progress', 1));
 
     next();
     expect(await screen.findByRole('heading', { name: 'Choose your news' })).toBeInTheDocument();
-    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
     expect(save).toHaveBeenLastCalledWith('in_progress', 2);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Welcome to News reader' })).toBeInTheDocument();
@@ -73,7 +74,11 @@ describe('Setup (spec 062)', () => {
     expect(screen.getByText(/Gmail is connected/)).toBeInTheDocument();
     next();
     expect(screen.getByRole('heading', { name: 'Review your newsletters' })).toBeInTheDocument();
-    expect(screen.getByText('Step 4 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+    next();
+    expect(screen.getByRole('heading', { name: 'Stay up to date' })).toBeInTheDocument();
+    expect(screen.getByText('Step 5 of 5')).toBeInTheDocument();
+    expect(save).toHaveBeenLastCalledWith('in_progress', 5);
   });
 
   it('starts a new reader with no outlets ticked and saves each choice', async () => {
@@ -132,7 +137,7 @@ describe('Setup (spec 062)', () => {
     const settings = demoSettingsApi();
     settings.onboarding = () => Promise.reject(new Error('down'));
     at({ settings });
-    expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument();
+    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
   });
 
   it('reruns from step 1 for a reader who finished, keeping choices', async () => {
@@ -140,7 +145,7 @@ describe('Setup (spec 062)', () => {
       chosen: ['demo-outlet-5'],
       onboarding: { state: 'finished', step: null },
     });
-    expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument();
+    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
     await waitFor(() => expect(save).toHaveBeenCalledWith('in_progress', 1));
   });
 
@@ -150,7 +155,7 @@ describe('Setup (spec 062)', () => {
     expect(await screen.findByText('Find the newsletters you already get')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(r.connect).toHaveBeenCalled());
-    expect(screen.getByText('Step 4 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/setup');
     expect(save).toHaveBeenCalledWith('in_progress', 4);
   });
@@ -163,7 +168,7 @@ describe('Setup (spec 062)', () => {
       }),
       onboarding: { state: 'in_progress', step: 4 },
     });
-    expect(await screen.findByText('Step 3 of 4')).toBeInTheDocument();
+    expect(await screen.findByText('Step 3 of 5')).toBeInTheDocument();
     const notice = screen.getByRole('alert');
     expect(notice).toHaveTextContent(
       'Gmail has to be maya@example.com. You picked other@gmail.com. Connect the Gmail account for maya@example.com, or skip this step for now.',
@@ -191,7 +196,7 @@ describe('Setup (spec 062)', () => {
 
     const second = at({
       reader: reader({ connection: CONNECTED }),
-      onboarding: { state: 'in_progress', step: 4 },
+      onboarding: { state: 'in_progress', step: 5 },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
     await waitFor(() => expect(where()).toBe('/feed'));
@@ -226,7 +231,7 @@ describe('Setup (spec 062)', () => {
       screen.getByText('Checked 120 emails, back to Dec 3 · 5 senders so far'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Finish, keep checking in the background' }),
+      screen.getByRole('button', { name: 'Continue, keep checking in the background' }),
     ).toBeInTheDocument();
     await act(async () => vi.advanceTimersByTime(3_000));
     expect(screen.getByRole('progressbar', { name: 'Gmail check' })).toHaveAttribute('value', '3');
@@ -263,5 +268,49 @@ describe('Setup (spec 062)', () => {
       </AppStateProvider>,
     );
     expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  describe('step 5, alerts (spec 102)', () => {
+    it('starts with alerts and the badge on, and Finish answers and asks this device', async () => {
+      const alerts = fakeAlerts();
+      const { save } = at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      expect(await screen.findByRole('switch', { name: 'Alerts' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      expect(screen.getByRole('radio', { name: /As they arrive/ })).toBeChecked();
+      fireEvent.click(screen.getByRole('radio', { name: /Once a day/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+      await waitFor(() => expect(where()).toBe('/feed'));
+      expect(alerts.enableDevice).toHaveBeenCalled();
+      expect(alerts.answer).toHaveBeenCalledWith({
+        alertsOn: true,
+        frequency: 'daily',
+        dailyTime: '08:00',
+        badgeOn: true,
+      });
+      expect(save).toHaveBeenLastCalledWith('finished', null);
+    });
+
+    it('skipping does not answer', async () => {
+      const alerts = fakeAlerts();
+      at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      fireEvent.click(await screen.findByRole('button', { name: 'Skip' }));
+      await waitFor(() => expect(where()).toBe('/feed'));
+      expect(alerts.answer).not.toHaveBeenCalled();
+    });
+
+    it('finishes even when the answer cannot be saved', async () => {
+      const alerts = fakeAlerts({ answer: vi.fn(() => Promise.reject(new Error('down'))) });
+      at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+      await waitFor(() => expect(where()).toBe('/feed'));
+    });
+
+    it('waits for the device before showing the choices', async () => {
+      at({ alerts: fakeAlerts({ support: null }), onboarding: { state: 'in_progress', step: 5 } });
+      expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument();
+      expect(screen.queryByRole('switch', { name: 'Alerts' })).toBeNull();
+    });
   });
 });

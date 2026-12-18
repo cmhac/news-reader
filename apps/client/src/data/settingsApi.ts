@@ -3,8 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type { OnboardingState, Theme };
 
-/** Setup has four steps (spec 062). */
-export type OnboardingStep = 1 | 2 | 3 | 4;
+/** Setup has five steps (spec 062; step 5, alerts, from spec 102). */
+export type OnboardingStep = 1 | 2 | 3 | 4 | 5;
 
 export interface Onboarding {
   state: OnboardingState;
@@ -20,7 +20,7 @@ export function readOnboarding(
   const state = (STATES as readonly unknown[]).includes(row?.onboarding_state)
     ? (row?.onboarding_state as OnboardingState)
     : 'not_started';
-  const step = [1, 2, 3, 4].includes(row?.onboarding_step as number)
+  const step = [1, 2, 3, 4, 5].includes(row?.onboarding_step as number)
     ? (row?.onboarding_step as OnboardingStep)
     : null;
   return { state, step };
