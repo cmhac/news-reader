@@ -6,7 +6,7 @@ Only people an administrator has invited can create an account, and each person 
 
 ## What problem this solves
 
-Until now anyone who found the sign-in page could create an account, either by asking for a sign-in email or by choosing Google. The app is still a private project for a handful of people, and its Google app can serve at most 100 Google users, so who gets in needs to be a deliberate choice.
+Until now anyone who found the sign-in page could create an account, either by asking for a sign-in email or by choosing Google. The app is still a small private project, so who gets in needs to be a deliberate choice.
 
 ## What changes
 
@@ -14,15 +14,16 @@ An administrator types a person's email address in the app's admin area and send
 
 ## Where it fits
 
-It builds on the admin area's Users page (`../078-admin-section/`), the existing sign-in by email and Google (`../015-google-sign-in-gmail-access/`, `../028-native-sign-in/`, `../053-pwa-install/`) and the Gmail step of first-run setup (`../062-new-user-onboarding/`). The server, not just the app, enforces both rules.
+It builds on the admin area's Users page (`../078-admin-section/`), the existing sign-in by email and Google (`../015-google-sign-in-gmail-access/`, `../028-native-sign-in/`, `../053-pwa-install/`) and the Gmail step of first-run setup (`../062-new-user-onboarding/`). The server, not just the app, enforces both rules: Supabase's sign-in service refuses uninvited addresses, a small server function sends invitations through Resend, and the database refuses another person's Gmail.
 
 ## Status
 
-Draft, questions answered, mockups waiting for approval.
+Approved by Chris (Dec 17, 2026); plan written, being built.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Admin section](../078-admin-section/)
 - [New user onboarding](../062-new-user-onboarding/)
