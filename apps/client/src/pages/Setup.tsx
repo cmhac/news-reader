@@ -1,11 +1,16 @@
 import { Button } from '@news-reader/ui';
+import type { AlertChoices } from '../alerts/alertsApi';
+import { useAlertsContext } from '../alerts/useAlerts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Outlet } from '../data/catalogueApi';
 import type { OnboardingState, OnboardingStep } from '../data/settingsApi';
 import { useFirstPass } from '../gmail/firstPass/useFirstPass';
 import { AFTER_SIGN_IN, useApp, type ReadyState } from '../shell/AppContext';
+import { answerAsk } from './alerts/AlertsSheet';
+import { ASK_START } from './alerts/notes';
 import { SetupFrame } from './setup/SetupFrame';
+import { StepAlerts } from './setup/StepAlerts';
 import { StepGmail } from './setup/StepGmail';
 import { StepOutlets, type OutletChoice } from './setup/StepOutlets';
 import { StepReview } from './setup/StepReview';
@@ -16,7 +21,7 @@ export const SETUP_PATH = '/setup';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Guided setup, option A (spec 062): welcome, outlets, Gmail, then the newsletter review. */
+/** Guided setup, option A (spec 062): welcome, outlets, Gmail, the newsletter review, then alerts (spec 102). */
 export function Setup() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -32,6 +37,11 @@ function SetupScreen({ app }: { app: ReadyState }) {
   const [problem, setProblem] = useState<string | null>(null);
   const existing = useRef(false);
   const progress = useFirstPass(reader.firstPass, senders, reader.connection !== null);
+  const alerts = useAlertsContext();
+  const [alertChoices, setAlertChoices] = useState<AlertChoices | null>(null);
+  useEffect(() => {
+    if (alerts?.loaded && alerts.support && !alertChoices) setAlertChoices(ASK_START(alerts));
+  }, [alerts, alertChoices]);
 
   const save = useCallback(
     (state: OnboardingState, next: OnboardingStep | null = null) =>
@@ -157,11 +167,32 @@ function SetupScreen({ app }: { app: ReadyState }) {
         Not now
       </button>
     );
-  } else {
+  } else if (step === 4) {
     body = <StepReview api={senders} connection={reader.connection} progress={progress} />;
     footer = (
-      <Button variant="primary" className="nr-setup__wide" onClick={() => void end('finished')}>
-        {progress?.status === 'running' ? 'Finish, keep checking in the background' : 'Finish'}
+      <Button variant="primary" className="nr-setup__wide" onClick={() => go(5)}>
+        {progress?.status === 'running' ? 'Continue, keep checking in the background' : 'Continue'}
+      </Button>
+    );
+  } else {
+    // Step 5 (spec 102): Finish saves the alert choices as the answer; Skip does not answer.
+    body =
+      alerts && alertChoices ? (
+        <StepAlerts alerts={alerts} choices={alertChoices} onChange={setAlertChoices} />
+      ) : (
+        <div aria-busy="true" />
+      );
+    footer = (
+      <Button
+        variant="primary"
+        className="nr-setup__wide"
+        onClick={() => {
+          const answered =
+            alerts && alertChoices ? answerAsk(alerts, alertChoices) : Promise.resolve(null);
+          void answered.catch(() => null).then(() => end('finished'));
+        }}
+      >
+        Finish
       </Button>
     );
   }

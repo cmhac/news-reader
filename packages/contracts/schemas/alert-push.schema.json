@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/alert-push.schema.json",
+  "title": "AlertPush",
+  "x-version": "1.0.0",
+  "description": "Everything an unread newsletter alert sends to a device (spec 102, FR-021): the count, whether to set the icon badge, and the feed link. Never a sender, subject or newsletter text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["count", "badge", "url"],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "badge": {
+      "type": "boolean"
+    },
+    "url": {
+      "const": "/feed"
+    }
+  }
+}

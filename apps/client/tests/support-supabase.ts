@@ -59,6 +59,10 @@ export interface Stub {
   theme?: string | null;
   /** Where the reader is in setup (spec 062); finished unless a test says otherwise. */
   onboarding?: { state: string; step: number | null };
+  /** Spec 102: the reader's alert row; by default a reader who already answered, alerts off. */
+  alerts?: Record<string, unknown> | null;
+  /** Spec 102: the alert functions called, with their arguments, in order. */
+  alertCalls?: { name: string; args: Record<string, unknown> }[];
   /** The reader's own outlet requests and other readers' waiting ones; default the samples. */
   requests?: { mine: MyRequest[]; others: WaitingRequest[] };
   /** Refuse the next outlet request with this PostgREST error (e.g. 23505 with a hint). */
@@ -204,6 +208,8 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
+    const alerting = alertsRoute(url, request.postDataJSON.bind(request), state);
+    if (alerting) return alerting(json);
     const adding = addRoute(url, request.postDataJSON.bind(request), state);
     if (adding) return adding(json);
     const quick = approvalRoute(url, request.postDataJSON.bind(request), state);
@@ -221,6 +227,48 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
   if (state.approvalFetch) await gmailRoute(page, state.approvalFetch);
   if (state.gmailSearch) await gmailSearchRoute(page, state);
   return { rows: state };
+}
+
+const ANSWERED_ALERTS = {
+  alerts_on: false,
+  frequency: 'arrival',
+  daily_time: '08:00:00',
+  badge_on: false,
+  answered_at: '2026-12-01T12:00:00Z',
+  last_alert_at: null,
+  last_alert_count: null,
+};
+
+const ALERT_FUNCTIONS = [
+  'set_alerts',
+  'answer_alerts',
+  'register_alert_device',
+  'remove_alert_device',
+];
+
+/** Spec 102: the reader's alert row and the functions that change it, like the database. */
+function alertsRoute(url: URL, body: () => unknown, state: Stub) {
+  if (url.pathname === '/rest/v1/reader_alerts') {
+    const row = state.alerts === undefined ? ANSWERED_ALERTS : state.alerts;
+    return (json: (status: number, body: unknown) => Promise<void>) => json(200, row ? [row] : []);
+  }
+  const name = url.pathname.split('/').at(-1) ?? '';
+  if (!url.pathname.startsWith('/rest/v1/rpc/') || !ALERT_FUNCTIONS.includes(name)) return null;
+  const args = (body() ?? {}) as Record<string, unknown>;
+  (state.alertCalls ??= []).push({ name, args });
+  if (name === 'set_alerts' || name === 'answer_alerts') {
+    const before = state.alerts === undefined ? ANSWERED_ALERTS : (state.alerts ?? {});
+    state.alerts = {
+      ...ANSWERED_ALERTS,
+      ...before,
+      alerts_on: args.p_alerts_on,
+      frequency: args.p_frequency,
+      daily_time: `${String(args.p_daily_time)}:00`,
+      badge_on: args.p_badge_on,
+      answered_at: (before as { answered_at?: unknown }).answered_at ?? new Date().toISOString(),
+    };
+  }
+  return (json: (status: number, body: unknown) => Promise<void>) => json(200, null);
 }
 
 /** Spec 095: Add and Undo of a sender found in Gmail, like the database functions. */

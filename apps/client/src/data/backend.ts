@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { demoAlertsApi, supabaseAlertsApi, type AlertsApi } from '../alerts/alertsApi';
 import { createAuthClient } from '../auth/supabase';
 import { supabaseAdminApi, type AdminApi } from './adminApi';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
@@ -24,11 +25,13 @@ export interface Services {
   shares: ShareApi;
   /** The admin section: outlets, runs, users (spec 078). The server checks the role. */
   adminApi: AdminApi;
+  /** Push alerts and the unread badge (spec 102). */
+  alerts: AlertsApi;
 }
 
 export type Backend =
   | ({ kind: 'supabase'; client: SupabaseClient } & Services)
-  | ({ kind: 'demo'; variant?: DemoVariant } & Services)
+  | ({ kind: 'demo'; variant?: DemoVariant; alertsDemo?: AlertsDemo } & Services)
   | { kind: 'error'; message: string };
 
 /**
@@ -40,6 +43,20 @@ export type Backend =
  */
 export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover';
 
+/**
+ * Alert states for the sample app, chosen with `&alerts=` (spec 102): `ask` has never answered, so
+ * the one-time sheet shows; `offer` has alerts on but not on this device; `blocked` and
+ * `home-screen` are devices that cannot take alerts. Without it the sample reader has answered
+ * Not now, so other screens are not covered by the sheet.
+ */
+export type AlertsDemo = 'none' | 'ask' | 'offer' | 'blocked' | 'home-screen';
+const ALERTS_DEMOS: readonly AlertsDemo[] = ['ask', 'offer', 'blocked', 'home-screen'];
+
+export const alertsDemo = (search: string): AlertsDemo => {
+  const value = new URLSearchParams(search).get('alerts');
+  return ALERTS_DEMOS.find((v) => v === value) ?? 'none';
+};
+
 /** The outlets the `discover` sample reader follows. */
 const DISCOVER_FOLLOWS = ['demo-outlet-2', 'demo-outlet-5'];
 const VARIANTS: readonly DemoVariant[] = ['reader', 'unsaved', 'onboarding', 'discover'];
@@ -50,7 +67,11 @@ export const demoVariant = (search: string): DemoVariant => {
 };
 
 /** The sample app's services; hiding an outlet in the catalogue hides it in the feed. */
-export function demoServices(now: Date = new Date(), variant: DemoVariant = 'admin'): Services {
+export function demoServices(
+  now: Date = new Date(),
+  variant: DemoVariant = 'admin',
+  alerts: AlertsDemo = 'none',
+): Services {
   const fresh = variant === 'onboarding';
   const hidden = new Set<string>(
     fresh || variant === 'discover'
@@ -70,6 +91,13 @@ export function demoServices(now: Date = new Date(), variant: DemoVariant = 'adm
       variant === 'unsaved',
       fresh ? { state: 'not_started', step: null } : undefined,
     ),
+    // A new reader answers in setup step 5; `ask` shows the sheet; `offer` already chose alerts.
+    alerts: demoAlertsApi({
+      answered: !fresh && alerts !== 'ask',
+      alertsOn: alerts === 'offer',
+      badgeOn: alerts === 'offer',
+      lastAlertAt: null,
+    }),
   };
 }
 
@@ -81,6 +109,7 @@ export function supabaseServices(client: SupabaseClient): Services {
     catalogue: supabaseCatalogueApi(client),
     adminApi: supabaseAdminApi(client),
     settings: supabaseSettingsApi(client),
+    alerts: supabaseAlertsApi(client),
   };
 }
 
@@ -98,7 +127,13 @@ export function chooseBackend(
   const configured = Boolean(env.VITE_SUPABASE_URL || env.VITE_SUPABASE_PUBLISHABLE_KEY);
   if (!configured && dev) {
     const variant = demoVariant(search);
-    return { kind: 'demo', variant, ...demoServices(new Date(), variant) };
+    const alerts = alertsDemo(search);
+    return {
+      kind: 'demo',
+      variant,
+      alertsDemo: alerts,
+      ...demoServices(new Date(), variant, alerts),
+    };
   }
   try {
     const client = make(env);

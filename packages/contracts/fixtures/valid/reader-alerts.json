@@ -1,0 +1,11 @@
+{
+  "owner_id": "11111111-1111-4111-8111-111111111111",
+  "alerts_on": true,
+  "frequency": "arrival",
+  "daily_time": "08:00:00",
+  "badge_on": false,
+  "time_zone": "America/New_York",
+  "answered_at": "2026-12-18T19:30:00Z",
+  "last_alert_at": null,
+  "last_alert_count": null
+}

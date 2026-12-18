@@ -13,6 +13,8 @@ function fakeElectron(platform = 'linux') {
   let openHandler: Handler | undefined;
   let protocolHandler: ((req: { url: string }) => Promise<Response> | Response) | undefined;
   let permission: Handler | undefined;
+  const ipcHandle: Record<string, Handler> = {};
+  const ipcOn: Record<string, Handler> = {};
   const windows: {
     options: Record<string, unknown>;
     loaded?: string;
@@ -32,6 +34,15 @@ function fakeElectron(platform = 'linux') {
       quit: vi.fn(),
       requestSingleInstanceLock: vi.fn(() => true),
       setAsDefaultProtocolClient: vi.fn(() => true),
+      setBadgeCount: vi.fn(() => true),
+    },
+    ipcMain: {
+      handle: (name: string, fn: Handler) => {
+        ipcHandle[name] = fn;
+      },
+      on: (name: string, fn: Handler) => {
+        ipcOn[name] = fn;
+      },
     },
     protocol: {
       registerSchemesAsPrivileged: vi.fn(),
@@ -80,6 +91,8 @@ function fakeElectron(platform = 'linux') {
     open: (url: string) => openHandler!({ url }),
     serve: (url: string) => protocolHandler!({ url }),
     permission: () => permission!,
+    ipcHandle,
+    ipcOn,
     userData,
     platform,
   };
@@ -126,8 +139,10 @@ describe('createShell', () => {
         webSecurity: true,
       },
     });
-    // Spec 033: no preload; the app's pages get no API from the shell.
-    expect((w.options.webPreferences as Record<string, unknown>).preload).toBeUndefined();
+    // Spec 102 (replacing spec 033's no-preload rule): one sandboxed preload, the dock count.
+    expect((w.options.webPreferences as Record<string, unknown>).preload).toBe(
+      join('/x', 'preload.cjs'),
+    );
     expect(APP_NAME).toBe('News reader');
   });
 
@@ -256,7 +271,7 @@ describe('createShell', () => {
     expect(f.raw.shell.openExternal).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses every permission request', async () => {
+  it('refuses every permission request except notifications from the app itself', async () => {
     const f = fakeElectron();
     await createShell(f.electron, {
       env: { NR_WEB_ROOT: webDir() },
@@ -264,9 +279,64 @@ describe('createShell', () => {
       platform: 'linux',
       resourcesPath: '/res',
     });
-    const cb = vi.fn();
-    f.permission()({}, 'media', cb);
-    expect(cb).toHaveBeenCalledWith(false);
+    const ask = (permission: string, details?: { requestingUrl?: string }) => {
+      const cb = vi.fn();
+      f.permission()({}, permission, cb, details);
+      return cb.mock.calls[0]![0];
+    };
+    expect(ask('media', { requestingUrl: 'app://news-reader/' })).toBe(false);
+    expect(ask('notifications', { requestingUrl: 'app://news-reader/settings' })).toBe(true);
+    expect(ask('notifications', { requestingUrl: 'https://example.com/' })).toBe(false);
+    expect(ask('notifications', {})).toBe(false);
+    expect(ask('notifications')).toBe(false);
+  });
+
+  it('sets the dock count on macOS for the app pages only (spec 102)', async () => {
+    const f = fakeElectron();
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir() },
+      here: '/x',
+      platform: 'darwin',
+      resourcesPath: '/res',
+    });
+    const app = { senderFrame: { url: 'app://news-reader/feed' } };
+    const site = { senderFrame: { url: 'https://example.com/' } };
+    const supported = (event: Record<string, unknown>) => {
+      f.ipcOn['nr:badge-supported']!(event);
+      return event.returnValue;
+    };
+    expect(supported({ ...app })).toBe(true);
+    expect(supported({ ...site })).toBe(false);
+    expect(supported({ senderFrame: null })).toBe(false);
+    const set = f.ipcHandle['nr:set-badge']!;
+    expect(set(app, 3)).toBe(true);
+    expect(f.raw.app.setBadgeCount).toHaveBeenLastCalledWith(3);
+    expect(set(app, -2)).toBe(true);
+    expect(f.raw.app.setBadgeCount).toHaveBeenLastCalledWith(0);
+    expect(set(app, 123456)).toBe(true);
+    expect(f.raw.app.setBadgeCount).toHaveBeenLastCalledWith(9999);
+    expect(set(app, 1.5)).toBe(false);
+    expect(set(app, '4')).toBe(false);
+    expect(set(site, 2)).toBe(false);
+    expect(set({}, 2)).toBe(false);
+    expect(f.raw.app.setBadgeCount).toHaveBeenCalledTimes(3);
+  });
+
+  it('says no dock count and sets none outside macOS', async () => {
+    const f = fakeElectron();
+    await createShell(f.electron, {
+      env: { NR_WEB_ROOT: webDir() },
+      here: '/x',
+      platform: 'win32',
+      resourcesPath: '/res',
+    });
+    const event: Record<string, unknown> = { senderFrame: { url: 'app://news-reader/' } };
+    f.ipcOn['nr:badge-supported']!(event);
+    expect(event.returnValue).toBe(false);
+    expect(f.ipcHandle['nr:set-badge']!({ senderFrame: { url: 'app://news-reader/' } }, 2)).toBe(
+      false,
+    );
+    expect(f.raw.app.setBadgeCount).not.toHaveBeenCalled();
   });
 
   it('quits when the window closes, except on macOS', async () => {

@@ -7,7 +7,15 @@
  */
 
 export type Step =
-  | { click: string; role?: string; in?: string; exact?: boolean; force?: boolean }
+  | {
+      click: string;
+      role?: string;
+      in?: string;
+      /** The role of the `in` container: a group unless set (a dialog for sheets). */
+      inRole?: string;
+      exact?: boolean;
+      force?: boolean;
+    }
   | { type: string; into: string; role?: string }
   | { select: string; in: string }
   | { key: string }
@@ -112,9 +120,38 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 3000 },
     { scroll: 300 },
     { wait: 3000 },
+    // Spec 102: step 5 asks about alerts and the icon count before Finish.
+    { click: 'Continue', exact: true },
+    { wait: 800 },
     { click: 'Finish' },
     { wait: 800 },
   ],
+  // Spec 102: a reader already set up is asked once, in a sheet over the feed; defaults need
+  // no choice, and Once a day shows the time (8:00 AM unless changed).
+  '/feed?demo=reader&alerts=ask&rec=alerts-ask': [
+    { wait: 800 },
+    { click: 'Once a day', role: 'radio', exact: false },
+    { select: '6:30 PM', in: 'Time for the daily alert' },
+    // The feed under the sheet has its own Turn on (Gmail sync), so look in the sheet.
+    { click: 'Turn on', in: 'Stay up to date', inRole: 'dialog' },
+    { wait: 1000 },
+  ],
+  // Spec 102: alerts already on for the account; a new device offers them with one tap.
+  '/feed?demo=reader&alerts=offer&rec=alerts-offer': [
+    { wait: 800 },
+    { click: 'Turn on', in: 'Alerts on this device', inRole: 'complementary' },
+    { wait: 1000 },
+  ],
+  // Spec 102: Settings › Notifications, each change saved at once.
+  '/settings?demo=reader&rec=alerts-settings': [
+    { scroll: 300 },
+    { click: 'Alerts', role: 'switch' },
+    { click: 'A few times a day', role: 'radio', exact: false },
+    { click: 'Once a day', role: 'radio', exact: false },
+    { select: '7:00 AM', in: 'Time for the daily alert' },
+  ],
+  // Spec 102: a device that blocks alerts says how to allow them.
+  '/settings?demo=reader&alerts=blocked&rec=alerts-blocked': [{ scroll: 300 }, { wait: 1000 }],
   // A reader opens Request an outlet from the end of Discover (spec 084) and sends one;
   // Your requests then shows it Waiting beside the sample Added and Not added ones.
   '/sources/discover?demo=discover&rec=request': [
@@ -413,7 +450,7 @@ export const scriptFor = (route: string): readonly Step[] | undefined => RECORDI
 export async function runScript(page: ScriptPage, steps: readonly Step[]): Promise<void> {
   for (const step of steps) {
     if ('click' in step) {
-      const scope = step.in ? page.getByRole('group', { name: step.in }) : page;
+      const scope = step.in ? page.getByRole(step.inRole ?? 'group', { name: step.in }) : page;
       const target = scope
         .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
         .first();

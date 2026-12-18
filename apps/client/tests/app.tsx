@@ -2,6 +2,9 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
+import { demoAlertsApi, type AlertsApi } from '../src/alerts/alertsApi';
+import type { Alerts } from '../src/alerts/useAlerts';
+import { AlertsProvider } from '../src/alerts/useAlerts';
 import type { ConnectionState } from '../src/auth/useConnection';
 import type { AdminApi } from '../src/data/adminApi';
 import type { CatalogueApi } from '../src/data/catalogueApi';
@@ -54,6 +57,9 @@ export interface Setup {
   adminApi?: AdminApi;
   display?: DisplayState;
   shares?: ShareApi;
+  alertsApi?: AlertsApi;
+  /** The alerts hook's value, for screens that show alerts (spec 102). */
+  alerts?: Alerts | null;
 }
 
 export function display(over: Partial<DisplayState> = {}): DisplayState {
@@ -82,6 +88,8 @@ export function renderAt({
   adminApi = demoAdminApi(NOW, admin, owner),
   display: d = display(),
   shares = demoShareApi(feed),
+  alertsApi = demoAlertsApi({ answered: true }),
+  alerts = null,
 }: Setup) {
   const value = {
     kind: 'ready' as const,
@@ -96,13 +104,16 @@ export function renderAt({
     owner,
     adminApi,
     display: d,
+    alerts: alertsApi,
   };
   const utils = render(
     <AppStateProvider value={value}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>{routes}</Routes>
-        <Where />
-      </MemoryRouter>
+      <AlertsProvider value={alerts}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>{routes}</Routes>
+          <Where />
+        </MemoryRouter>
+      </AlertsProvider>
     </AppStateProvider>,
   );
   return { ...utils, feed, senders, catalogue, settings, reader: r, display: d, shares, adminApi };

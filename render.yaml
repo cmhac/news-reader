@@ -2,6 +2,7 @@
 # Each worker feature adds its own service block under the matching environment, named <worker>-dev or <worker>-prod.
 # Cron job (spec 018): news-ingest reads the outlets' Bluesky accounts every 10 minutes in each environment.
 # Cron job (spec 016): gmail-newsletters reads approved newsletters from each connected Gmail every 10 minutes.
+# Cron job (spec 102): alerts sends unread newsletter alerts (Web Push, Firebase) to readers who are due, every 10 minutes.
 # Secrets are never written here. Environment group values are set by hand in the Render dashboard.
 projects:
   - name: news-reader
@@ -33,6 +34,17 @@ projects:
               - key: PYTHON_VERSION
                 value: 3.12.8
               - fromGroup: news-reader-dev-env
+          - type: cron
+            name: alerts-dev
+            runtime: python
+            plan: starter
+            schedule: '*/10 * * * *'
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-alerts
+            startCommand: .venv/bin/python -m news_reader_alerts run
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.8
+              - fromGroup: news-reader-dev-env
       - name: prod
         envVarGroups:
           - name: news-reader-prod-env
@@ -56,6 +68,17 @@ projects:
             schedule: '*/10 * * * *'
             buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-gmail-newsletters
             startCommand: .venv/bin/python -m news_reader_gmail_newsletters run
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.8
+              - fromGroup: news-reader-prod-env
+          - type: cron
+            name: alerts-prod
+            runtime: python
+            plan: starter
+            schedule: '*/10 * * * *'
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-alerts
+            startCommand: .venv/bin/python -m news_reader_alerts run
             envVars:
               - key: PYTHON_VERSION
                 value: 3.12.8

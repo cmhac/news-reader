@@ -24,6 +24,8 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: SUPABASE_URL,
       VITE_SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
+      // Spec 102: a made-up Web Push public key, so alerts can be offered; tests fake the push service.
+      VITE_VAPID_PUBLIC_KEY: 'BTest-public-key-for-playwright-only_not-a-real-key',
     },
   },
   projects: [

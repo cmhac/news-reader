@@ -1,0 +1,18 @@
+{
+  "hash": "604e1fbbabe72f5f4070c69dac7a095a27ec5d082dcd9d34843fdb1d9c91926f",
+  "commit": "d741a301389c7b3a8819ace123a041da3a9b65f3",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed by screenshot in light, dark and e-ink, desktop (1280) and phone (Pixel 7, 412): the one-time sheet over the feed (defaults and Once a day with the time picker), setup step 5, the device offer banner above the feed, Settings > Notifications (alerts on, offer to turn on for this device) and the blocked-device note. URLs: /feed, /setup (step 5) and /settings with the Supabase stub and tests/support-push.ts.",
+    "Fixed (blocking): on wide screens the sheet was positioned inside the narrow feed column, so it sat half over the sidebar in the top left and its badge row and buttons were cut off. It now renders at page level as a dialog centred in the window, as in mockup Desktop 1. Regression tests in tests/ui/alerts-ask.spec.ts (centred and whole on desktop; buttons on screen on phone), which fail without the fix.",
+    "Changed with that fix: on phones the sheet now covers the tab bar while open (it is modal; before it stopped above it). Matches the mockups, where the tab bar is not usable during the ask.",
+    "pnpm gate snug: no errors. Its warnings are on /__ui/sample-screen and /__ui/sign-in, which this feature does not change; none on alerts screens (Snug has no route for the sheet, so the Playwright layout tests above cover it).",
+    "axe: no violations on every alerts screen in all three modes, phone and desktop (alerts-ask, alerts-settings, onboarding specs). Full Playwright suite: 1000 passed, 0 failed.",
+    "E-ink: black on white, selected radios and switch read without colour; the feed keeps its page turns under the offer banner.",
+    "Not verified locally: real notification prompts and lock-screen alerts on iPhone (Home Screen app), Android (needs the Firebase file) and the Mac dock count; these are dev checks in quickstart section 3 after Chris sets the keys."
+  ]
+}

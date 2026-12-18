@@ -8,8 +8,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { chooseDevice } from '../alerts/device';
+import { openPath } from '../alerts/openPath';
+import type { FakeOptions } from '../alerts/device/fake';
+import { AlertsProvider, useAlerts } from '../alerts/useAlerts';
+import { desktopAlertsEnv, useDesktopAlerts } from '../alerts/useDesktopAlerts';
 import { useConnection, type ConnectionState } from '../auth/useConnection';
-import type { Backend, DemoVariant, Services } from '../data/backend';
+import type { AlertsDemo, Backend, DemoVariant, Services } from '../data/backend';
+import { shellKind } from '../native/appLink';
 import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
 import { useDisplayMode, type DisplayState } from '../settings/useDisplayMode';
 
@@ -59,24 +65,68 @@ export function useAdmin(
   return role;
 }
 
+/** The sample app's device for each `&alerts=` state (spec 102). */
+export function demoDevice(state: AlertsDemo = 'none'): FakeOptions {
+  if (state === 'blocked') return { support: { kind: 'blocked' } };
+  if (state === 'home-screen') return { support: { kind: 'home-screen-needed' } };
+  return {};
+}
+
+/** Alerts for the signed-in reader on this device (spec 102); the desktop app shows its own. */
+function useDeviceAlerts(
+  services: Services,
+  signedIn: boolean,
+  demo: boolean,
+  alertsDemo?: AlertsDemo,
+) {
+  const kind = useMemo(() => shellKind(), []);
+  const device = useMemo(
+    () => chooseDevice(services.alerts, { kind, demo: demo ? demoDevice(alertsDemo) : null }),
+    [services.alerts, kind, demo, alertsDemo],
+  );
+  const alerts = useAlerts(services.alerts, device, signedIn);
+  const desktop = useMemo(
+    () => (!demo && kind === 'desktop' ? desktopAlertsEnv(openPath) : null),
+    [demo, kind],
+  );
+  useDesktopAlerts(services.alerts, signedIn && alerts.registered, desktop);
+  return alerts;
+}
+
 function Ready({
   services,
   reader,
   demo,
+  alertsDemo,
   children,
 }: {
   services: Services;
   reader: ConnectionState;
   demo: boolean;
+  alertsDemo?: AlertsDemo;
   children: ReactNode;
 }) {
   const { admin, owner } = useAdmin(services, reader.signedInAs);
   const display = useDisplayMode(services.settings, Boolean(reader.signedInAs));
+  const alerts = useDeviceAlerts(services, Boolean(reader.signedInAs), demo, alertsDemo);
+  const { registered, disableDevice, setBadge } = alerts;
+  // Signing out stops this device's alerts and clears its badge first (spec 102 FR-017).
+  const signedOutReader = useMemo<ConnectionState>(
+    () => ({
+      ...reader,
+      signOut: () => {
+        void Promise.all([setBadge(0), registered ? disableDevice() : undefined])
+          .catch(() => undefined)
+          .finally(() => reader.signOut());
+      },
+    }),
+    [reader, registered, disableDevice, setBadge],
+  );
   return (
     <AppContext.Provider
-      value={{ kind: 'ready', ...services, reader, demo, admin, owner, display }}
+      value={{ kind: 'ready', ...services, reader: signedOutReader, demo, admin, owner, display }}
     >
-      {children}
+      <AlertsProvider value={alerts}>{children}</AlertsProvider>
     </AppContext.Provider>
   );
 }
@@ -183,15 +233,17 @@ export function useDemoReader(variant: DemoVariant = 'admin'): ConnectionState {
 function DemoApp({
   services,
   variant,
+  alertsDemo,
   children,
 }: {
   services: Services;
   variant?: DemoVariant;
+  alertsDemo?: AlertsDemo;
   children: ReactNode;
 }) {
   const reader = useDemoReader(variant);
   return (
-    <Ready services={services} reader={reader} demo>
+    <Ready services={services} reader={reader} demo alertsDemo={alertsDemo}>
       {children}
     </Ready>
   );
@@ -204,6 +256,7 @@ const servicesOf = (backend: Services): Services => ({
   senders: backend.senders,
   shares: backend.shares,
   adminApi: backend.adminApi,
+  alerts: backend.alerts,
 });
 
 export function AppProvider({ backend, children }: { backend: Backend; children: ReactNode }) {
@@ -224,7 +277,11 @@ export function AppProvider({ backend, children }: { backend: Backend; children:
   }
   if (services) {
     return (
-      <DemoApp services={services} variant={'variant' in backend ? backend.variant : undefined}>
+      <DemoApp
+        services={services}
+        variant={'variant' in backend ? backend.variant : undefined}
+        alertsDemo={'alertsDemo' in backend ? backend.alertsDemo : undefined}
+      >
         {children}
       </DemoApp>
     );

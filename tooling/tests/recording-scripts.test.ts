@@ -34,6 +34,7 @@ describe('recording scripts (spec 024)', () => {
     const { page, calls } = fakePage();
     await runScript(page, [
       { click: 'Pause', in: '@a.com' },
+      { click: 'Turn on', in: 'Stay up to date', inRole: 'dialog' },
       { click: 'Dark True black', role: 'radio' },
       { click: 'Check', exact: false },
       { click: 'Sources ▾', force: true },
@@ -48,6 +49,8 @@ describe('recording scripts (spec 024)', () => {
     const pause = `wait ${PAUSE_MS}`;
     expect(calls).toEqual([
       'click group[@a.com] > button[Pause].first',
+      pause,
+      'click dialog[Stay up to date] > button[Turn on].first',
       pause,
       'click radio[Dark True black].first',
       pause,

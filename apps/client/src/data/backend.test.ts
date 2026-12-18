@@ -104,6 +104,7 @@ describe('services', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([
       'adminApi',
+      'alerts',
       'catalogue',
       'feed',
       'senders',

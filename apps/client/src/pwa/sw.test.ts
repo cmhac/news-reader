@@ -16,16 +16,16 @@ const fake = (manifest?: object) => {
 };
 
 describe('service worker entry (spec 053)', () => {
-  it('listens for install, activate and fetch', async () => {
+  it('listens for install, activate, fetch, push and notification clicks', async () => {
     const types = fake({ version: 'abc', files: [] });
     await import('./sw');
-    expect(types).toEqual(['install', 'activate', 'fetch']);
+    expect(types).toEqual(['install', 'activate', 'fetch', 'push', 'notificationclick']);
   });
 
   it('still starts when the build stamped nothing (development)', async () => {
     const types = fake();
     const sw = await import('./sw');
     expect(sw.MANIFEST_KEY).toBe('__NR_SW_MANIFEST__');
-    expect(types).toHaveLength(3);
+    expect(types).toHaveLength(5);
   });
 });

@@ -14,6 +14,8 @@
     "@capacitor/app": "9.0.2",
     "@capacitor/browser": "9.0.2",
     "@capacitor/core": "9.1.1",
+    "@capacitor/push-notifications": "9.0.2",
+    "@capawesome/capacitor-badge": "9.0.0",
     "@ionic/react": "9.0.15",
     "@ionic/react-router": "9.0.15",
     "@news-reader/contracts": "workspace:*",

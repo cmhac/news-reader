@@ -2,6 +2,9 @@ import { ChevronLeft } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { OnboardingStep } from '../../data/settingsApi';
 
+/** Setup's steps: welcome, outlets, Gmail, review (spec 062) and alerts (spec 102). */
+export const STEPS = [1, 2, 3, 4, 5] as const;
+
 /** One setup screen: Back, the step marker and Skip on top, the step, then its main button. */
 export function SetupFrame({
   step,
@@ -28,8 +31,10 @@ export function SetupFrame({
             <span className="nr-setup__back" aria-hidden="true" />
           )}
           <p className="nr-setup__marker">
-            <span className="nr-sr-only">Step {step} of 4</span>
-            {[1, 2, 3, 4].map((n) => (
+            <span className="nr-sr-only">
+              Step {step} of {STEPS.length}
+            </span>
+            {STEPS.map((n) => (
               <span
                 key={n}
                 aria-hidden="true"

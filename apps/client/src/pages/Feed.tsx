@@ -15,7 +15,11 @@ import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
 import { headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
+import { useAppBadge } from '../alerts/useAppBadge';
+import { useAlertsContext } from '../alerts/useAlerts';
 import { useApp } from '../shell/AppContext';
+import { AlertsAsk } from './alerts/AlertsAsk';
+import { DeviceOffer } from './alerts/DeviceOffer';
 import { useWide } from '../shell/useWide';
 import {
   NothingChosen,
@@ -96,6 +100,9 @@ function FeedView() {
   // "Show hidden items" is not remembered: off again on a fresh visit (spec 043 clarify Q2).
   const [showHidden, setShowHidden] = useState(false);
   const feed = useFeed(app.feed, filter, { showHidden });
+  const alerts = useAlertsContext();
+  // The app icon shows the unread newsletter count while the badge is on (spec 102 US4).
+  useAppBadge(alerts, feed.status === 'ready' ? newsletterUnread(feed.counts) : null);
   // Touch screens hide with a swipe; wide layouts get the ⋯ button (spec 043).
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -615,6 +622,7 @@ function FeedView() {
         {pager.page === 1 ? (
           <>
             <SendersBanner connected={app.reader.connection !== null} />
+            <DeviceOffer alerts={alerts} onNote={setNotice} />
             <SyncNotice reader={app.reader} />
           </>
         ) : null}
@@ -687,6 +695,12 @@ function FeedView() {
         />
       ) : null}
       {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
+      <AlertsAsk
+        alerts={alerts}
+        settings={app.settings}
+        who={app.reader.signedInAs}
+        onNote={setNotice}
+      />
       <EreaderSwitch display={app.display} />
     </section>
   );

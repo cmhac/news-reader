@@ -18,6 +18,16 @@ export const APP_NAME = 'News reader';
 /** The design system's light ground colour, so the window never flashes white before the app paints. */
 export const GROUND = '#f1f2ee';
 
+/** Spec 102: the preload's channels (apps/desktop/src/preload.cts). */
+export const BADGE_CHANNEL = 'nr:set-badge';
+export const BADGE_SUPPORT_CHANNEL = 'nr:badge-supported';
+/** The highest count the dock shows; beyond it the number is no more useful. */
+const MAX_BADGE = 9999;
+
+interface IpcEvent {
+  senderFrame?: { url?: string } | null;
+}
+
 interface NavigateEvent {
   url?: string;
   preventDefault: () => void;
@@ -34,6 +44,7 @@ export interface ElectronLike {
     quit: () => void;
     requestSingleInstanceLock: () => boolean;
     setAsDefaultProtocolClient: (scheme: string, path?: string, args?: string[]) => boolean;
+    setBadgeCount: (count?: number) => boolean;
   };
   protocol: {
     registerSchemesAsPrivileged: (
@@ -49,9 +60,18 @@ export interface ElectronLike {
   session: {
     defaultSession: {
       setPermissionRequestHandler: (
-        handler: (wc: unknown, permission: string, callback: (granted: boolean) => void) => void,
+        handler: (
+          wc: unknown,
+          permission: string,
+          callback: (granted: boolean) => void,
+          details?: { requestingUrl?: string },
+        ) => void,
       ) => void;
     };
+  };
+  ipcMain: {
+    handle: (channel: string, listener: (event: IpcEvent, ...args: unknown[]) => unknown) => void;
+    on: (channel: string, listener: (event: IpcEvent & { returnValue?: unknown }) => void) => void;
   };
   BrowserWindow: new (options: Record<string, unknown>) => {
     webContents: {
@@ -114,6 +134,24 @@ function removeOldArticleStorage(app: ElectronLike['app']): void {
 }
 
 const notFound = () => new Response('Not found', { status: 404 });
+
+const fromApp = (event: IpcEvent) => isAppUrl(event.senderFrame?.url ?? '');
+
+/**
+ * Spec 102 FR-019: the app's pages may set the dock count, nothing else. Electron documents the
+ * count for the macOS dock only (and the long-gone Unity launcher), so other systems say no.
+ */
+function installBadge(electron: ElectronLike, platform: string): void {
+  const supported = platform === 'darwin';
+  electron.ipcMain.on(BADGE_SUPPORT_CHANNEL, (event) => {
+    event.returnValue = supported && fromApp(event);
+  });
+  electron.ipcMain.handle(BADGE_CHANNEL, (event, count) => {
+    if (!supported || !fromApp(event)) return false;
+    if (typeof count !== 'number' || !Number.isInteger(count)) return false;
+    return electron.app.setBadgeCount(Math.min(Math.max(count, 0), MAX_BADGE));
+  });
+}
 
 /**
  * The desktop shell (spec 027): serves the client's web build from app://news-reader/ and opens
@@ -179,6 +217,8 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
         sandbox: true,
         nodeIntegration: false,
         webSecurity: true,
+        // Spec 102: one sandboxed call, the dock count (preload.cts).
+        preload: join(opts.here, 'preload.cjs'),
       },
     });
     win = created;
@@ -203,9 +243,11 @@ export async function createShell(electron: ElectronLike, opts: ShellOptions): P
     if (!file || !existsSync(file) || !statSync(file).isFile()) return notFound();
     return net.fetch(pathToFileURL(file).toString());
   });
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) =>
-    callback(false),
+  // Only the app's own pages may show notifications (spec 102 alerts); everything else is refused.
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) =>
+    callback(permission === 'notifications' && isAppUrl(details?.requestingUrl ?? '')),
   );
+  installBadge(electron, opts.platform);
   createWindow();
   app.on('window-all-closed', () => {
     open = 0;

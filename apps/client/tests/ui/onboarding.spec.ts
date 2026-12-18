@@ -29,7 +29,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.goto(`/feed?mode=${mode}`);
       await expect(page).toHaveURL(/\/setup$/);
       await expect(page.getByRole('heading', { name: 'Welcome to News reader' })).toBeVisible();
-      await expect(page.getByText('Step 1 of 4')).toBeAttached();
+      await expect(page.getByText('Step 1 of 5')).toBeAttached();
       await noSidewaysScroll(page);
       await axe(page);
 
@@ -52,10 +52,17 @@ for (const mode of ['light', 'dark', 'eink']) {
       await expect(page.getByRole('heading', { name: 'Add your newsletters' })).toBeVisible();
       await page.getByRole('button', { name: 'Not now' }).click();
       await axe(page);
+      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+      // Spec 102: the last step asks about alerts; Finish records the answer.
+      await expect(page.getByRole('heading', { name: 'Stay up to date' })).toBeVisible();
+      await noSidewaysScroll(page);
+      await axe(page);
       await page.getByRole('button', { name: 'Finish' }).click();
 
       await expect(page).toHaveURL(/\/feed$/);
       expect(rows.onboarding).toEqual({ state: 'finished', step: null });
+      expect(rows.alertCalls?.map((c) => c.name)).toContain('answer_alerts');
       await page.reload();
       await expect(page).toHaveURL(/\/feed/);
     });
