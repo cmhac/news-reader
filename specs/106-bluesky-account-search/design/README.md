@@ -20,4 +20,4 @@ The blue check uses Bluesky's blue in light and dark and the ink colour in e-ink
 
 ## Status
 
-Waiting for Chris's approval.
+Approved by Chris, Dec 18 2026.

@@ -18,10 +18,12 @@ It extends the Admin section's Add outlet and Add account screens from [078-admi
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 18 2026; being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
+- [Mockups](design/README.md)
 - [Admin section](../078-admin-section/)
 - [Bluesky news ingest](../018-bluesky-news-ingest/)
