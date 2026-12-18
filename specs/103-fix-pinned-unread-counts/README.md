@@ -18,10 +18,11 @@ This is a follow-up to the feed's pinned group (the pinned-newsletters spec, `..
 
 ## Status
 
-Draft, waiting for approval
+Built, in review
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Newsletters-only counts](../059-hide-news-unread-counts/)
 - [Pinned group](../043-feed-pin-hide-banner/)

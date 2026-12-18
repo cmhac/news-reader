@@ -50,6 +50,17 @@ describe('demo feed', () => {
     expect(all.length).toBeGreaterThan(0);
   });
 
+  it('counts a newsletter as unread only when it is in the pinned group (spec 103)', async () => {
+    const api = demoFeedApi(NOW);
+    const counts = await api.unreadCounts();
+    const pinned = await api.pinned({ kind: 'all' });
+    const letters = counts.filter((c) => c.kind === 'newsletter');
+    expect(letters.reduce((n, c) => n + c.unread, 0)).toBe(pinned.length);
+    for (const c of letters) {
+      expect(c.unread).toBe(pinned.filter((e) => `sender:${e.sender_id}` === c.key).length);
+    }
+  });
+
   it('marks read and unread', async () => {
     const api = demoFeedApi(NOW);
     await api.setRead('demo-news-1', true);
@@ -120,7 +131,10 @@ describe('demo feed', () => {
       await api.page({ kind: 'sender', id: one.sender_id! }, undefined, { showHidden: true })
     ).entries;
     expect(shown.find((e) => e.id === one.id)?.item_hidden).toBe(true);
-    expect((await api.unreadCounts()).find((c) => c.key === key)!.unread).toBe(before - 1);
+    // The hidden letter leaves the count; the sender's next older unread letter takes its place
+    // among the 2 newest, so the count stays the same size as the group (spec 103).
+    expect((await api.unreadCounts()).find((c) => c.key === key)!.unread).toBe(before);
+    expect(await api.pinned({ kind: 'sender', id: one.sender_id! })).toHaveLength(before);
     expect(
       await api.newSince({ kind: 'sender', id: one.sender_id! }, '0', { showHidden: true }),
     ).toBe((await api.newSince({ kind: 'sender', id: one.sender_id! }, '0')) + 1);

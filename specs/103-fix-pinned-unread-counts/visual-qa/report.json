@@ -1,0 +1,15 @@
+{
+  "hash": "f0bb2cc3e1f1ea04a915eaf9d30a33bacd1215fcffd52a3540d860811d2777de",
+  "commit": "dda1b8158547522b9ca8230d14e046489ed93793",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed at 390 px and 1280 px in light, dark and e-ink, with and without the Sources filter open (sample app). The header line, the 'Unread newsletters' group heading and 'All sources' all say 3, and the two newsletters show 2 and 1 unread; nothing is clipped or moved, only the numbers changed. The e-reader page shows page 1 with the filter open and no cut-off line.",
+    "Snug: no errors. The warnings printed (sample-screen spacing, repeated sign-in heading) are on screens this change does not touch and were already there.",
+    "Playwright: tests/ui/feed-counts-match.spec.ts (new, desktop and phone) checks header, group and filter equal and stay equal after reading a pinned letter, and that reading a letter below the group changes no number; the unread-counts, feed and sources suites still pass.",
+    "Could not verify: real data on the dev database (the migration is checked by the pgTAP test only); a device build."
+  ]
+}

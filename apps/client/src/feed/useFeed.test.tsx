@@ -773,3 +773,60 @@ describe('useFeed: read newsletters leave the pinned group after 30 seconds (spe
     tick(LINGER);
   });
 });
+
+describe('useFeed: counts follow the pinned group (spec 103, #192)', () => {
+  const senderUnread = (counts: { key: string; unread: number }[], sender: string | null) =>
+    counts.find((c) => c.key === `sender:${sender}`)?.unread;
+
+  it('starts with the newsletter count equal to the pinned group', async () => {
+    const { result } = setup(demoFeedApi(NOW));
+    await ready(result);
+    expect(result.current.shownUnread).toBe(result.current.pinned.length);
+  });
+
+  it('lowers the count when a pinned letter is read and raises it when it is unread again', async () => {
+    const { result } = setup(demoFeedApi(NOW));
+    await ready(result);
+    const before = result.current.shownUnread as number;
+    const letter = result.current.pinned[0]!;
+    act(() => result.current.setRead(letter.id, true));
+    expect(result.current.shownUnread).toBe(before - 1);
+    act(() => result.current.setRead(letter.id, false));
+    expect(result.current.shownUnread).toBe(before);
+  });
+
+  it('leaves every count alone when a letter below the group is read or unread', async () => {
+    const { result } = setup(demoFeedApi(NOW));
+    await ready(result);
+    const before = result.current.shownUnread;
+    const older = result.current.items.find((i) => i.model.kind === 'newsletter' && !i.model.read)!;
+    const sender = result.current.find(older.id)?.sender_id ?? null;
+    const perSender = senderUnread(result.current.counts, sender);
+    act(() => result.current.setRead(older.id, true));
+    expect(result.current.shownUnread).toBe(before);
+    expect(senderUnread(result.current.counts, sender)).toBe(perSender);
+    act(() => result.current.setRead(older.id, false));
+    expect(result.current.shownUnread).toBe(before);
+    expect(senderUnread(result.current.counts, sender)).toBe(perSender);
+  });
+
+  it('lowers the count when a pinned letter is hidden and raises it on Undo', async () => {
+    const { result } = setup(demoFeedApi(NOW));
+    await ready(result);
+    const before = result.current.shownUnread as number;
+    const letter = result.current.pinned[0]!;
+    act(() => result.current.setHidden(letter.id, true));
+    expect(result.current.shownUnread).toBe(before - 1);
+    await act(() => result.current.undoHide());
+    expect(result.current.shownUnread).toBe(before);
+  });
+
+  it('does not change the count when a letter below the group is hidden', async () => {
+    const { result } = setup(demoFeedApi(NOW));
+    await ready(result);
+    const before = result.current.shownUnread;
+    const older = result.current.items.find((i) => i.model.kind === 'newsletter' && !i.model.read)!;
+    act(() => result.current.setHidden(older.id, true));
+    expect(result.current.shownUnread).toBe(before);
+  });
+});
