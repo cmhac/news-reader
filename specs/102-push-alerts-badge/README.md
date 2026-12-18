@@ -16,15 +16,16 @@ How alerts reach each device differs: browsers and installed web apps (including
 
 ## Where it fits
 
-It builds on the unread newsletter count in the feed (`../059-hide-news-unread-counts/`), the installable web app and its background helper (`../053-pwa-install/`), the native apps (`../027-native-shells/`) and first-run setup (`../062-new-user-onboarding/`). A background job that already runs every ten minutes sends the alerts.
+It builds on the unread newsletter count in the feed (`../059-hide-news-unread-counts/`), the installable web app and its background helper (`../053-pwa-install/`), the native apps (`../027-native-shells/`) and first-run setup (`../062-new-user-onboarding/`). A new background job on Render, running every ten minutes like the newsletter job, works out who is due and sends the alerts; the desktop app checks for them itself while it is open.
 
 ## Status
 
-Draft, waiting for approval.
+Spec and mockups approved by Chris (Dec 18); planned, not built yet.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Unread counts for newsletters only](../059-hide-news-unread-counts/)
 - [Installable web app](../053-pwa-install/)
