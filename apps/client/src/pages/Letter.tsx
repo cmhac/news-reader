@@ -8,6 +8,7 @@ import {
   ShareIcon,
   StopFollowingIcon,
   type ActionMenuItem,
+  TextSizeSlider,
 } from '@news-reader/ui';
 import {
   useCallback,
@@ -24,6 +25,8 @@ import type { ShareApi } from '../data/shareApi';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
 import { useFrameMode } from '../feed/useFrameMode';
+import { TEXT_SIZES } from '../settings/textSize';
+import { useTextSize } from '../settings/useTextSize';
 import { preloadImages } from '../feed/preloadImages';
 import { senderName } from '../senders/labels';
 import { shellKind, type ShellKind } from '../native/appLink';
@@ -101,6 +104,10 @@ export function Letter({
   const [actionError, setActionError] = useState<string | null>(null);
   // Spec 041: an open letter follows the app's mode (or the device's) as it changes.
   const frame = useFrameMode();
+  // Spec 097: the device's text size, changed from the ⋯ menu.
+  const size = useTextSize();
+  /** Where the reader was (0 to 1) when the size changed; put back once the new frame loads. */
+  const keepAt = useRef<number | null>(null);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
@@ -171,9 +178,10 @@ export function Letter({
             narrow: !wide,
             head: wide ? undefined : { date, subject },
             paged,
+            textScale: size.scale,
           })
         : null,
-    [html, frame, failed, wide, date, subject, paged],
+    [html, frame, failed, wide, date, subject, paged, size.scale],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
@@ -249,6 +257,26 @@ export function Letter({
       : [{ label: 'Share', icon: <ShareIcon />, onSelect: share }]),
   ];
 
+  // Spec 097: the size slider sits at the foot of the ⋯ menu. The frame is rebuilt at the new size,
+  // so remember how far through the letter the reader is and return there.
+  const chooseSize = (index: number) => {
+    const doc = frameEl.current?.contentDocument;
+    if (paged) keepAt.current = total > 1 ? page / (total - 1) : 0;
+    else if (doc?.scrollingElement) {
+      const el = doc.scrollingElement;
+      const room = el.scrollHeight - el.clientHeight;
+      keepAt.current = el.scrollTop / Math.max(1, room);
+    }
+    size.chooseIndex(index);
+  };
+  const putBack = (doc: Document) => {
+    const at = keepAt.current;
+    const el = doc.scrollingElement;
+    if (at === null || !el) return;
+    keepAt.current = null;
+    el.scrollTop = at * Math.max(0, el.scrollHeight - el.clientHeight);
+  };
+
   // E-reader pages (spec 087): page k of total, kept while the letter is open.
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(1);
@@ -266,7 +294,11 @@ export function Letter({
     if (!doc?.body) return;
     const laid = layOutPages(doc);
     setTotal(laid.total);
-    setPage((p) => Math.min(p, laid.total - 1));
+    const at = keepAt.current;
+    if (at !== null) {
+      keepAt.current = null;
+      setPage(Math.round(at * Math.max(0, laid.total - 1)));
+    } else setPage((p) => Math.min(p, laid.total - 1));
   }, []);
   useEffect(() => {
     const doc = frameEl.current?.contentDocument;
@@ -361,7 +393,9 @@ export function Letter({
             phone || paged
               ? (event) => {
                   const doc = event.currentTarget.contentDocument;
-                  if (paged && doc) setUpPages(doc);
+                  // Both kinds of frame are same-origin, so the document is there.
+                  if (paged) setUpPages(doc as Document);
+                  else putBack(doc as Document);
                   if (phone) catchLinks(event);
                 }
               : undefined
@@ -402,7 +436,19 @@ export function Letter({
           ) : undefined
         }
         onBackToFeed={onBack}
-        more={{ items: moreItems, open: moreOpen, onOpenChange: setMoreOpen }}
+        more={{
+          items: moreItems,
+          open: moreOpen,
+          onOpenChange: setMoreOpen,
+          footerLabel: 'Text size',
+          footer: (
+            <TextSizeSlider
+              value={size.index}
+              steps={TEXT_SIZES.map((t) => t.label)}
+              onChange={chooseSize}
+            />
+          ),
+        }}
       >
         {content}
       </LetterFrame>

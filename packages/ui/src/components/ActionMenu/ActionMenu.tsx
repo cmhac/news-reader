@@ -17,6 +17,13 @@ export interface ActionMenuProps {
   label?: string;
   /** Extra class for the button, e.g. to size it like its bar. */
   buttonClassName?: string;
+  /**
+   * A control shown under the entries (the text size slider, spec 097). It stays open while the
+   * reader uses it; ArrowDown and ArrowUp move focus between the entries and its field.
+   */
+  footer?: ReactNode;
+  /** The footer group's accessible name. */
+  footerLabel?: string;
 }
 
 /**
@@ -48,17 +55,21 @@ export function ActionMenu(props: ActionMenuProps) {
 
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const entries = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        '[role="menuitem"], .nr-action-menu__footer input',
+      ),
     );
-    const at = entries.indexOf(document.activeElement as HTMLButtonElement);
+    const at = entries.indexOf(document.activeElement as HTMLElement);
+    // A range input keeps Home and End for itself (smallest and largest step).
+    const onField = (document.activeElement as HTMLElement | null)?.tagName === 'INPUT';
     const go = (index: number) => {
       event.preventDefault();
       entries[(index + entries.length) % entries.length]?.focus();
     };
     if (event.key === 'ArrowDown') go(at + 1);
     else if (event.key === 'ArrowUp') go(at - 1);
-    else if (event.key === 'Home') go(0);
-    else if (event.key === 'End') go(entries.length - 1);
+    else if (event.key === 'Home' && !onField) go(0);
+    else if (event.key === 'End' && !onField) go(entries.length - 1);
     else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -107,6 +118,11 @@ export function ActionMenu(props: ActionMenuProps) {
               {item.label}
             </button>
           ))}
+          {props.footer ? (
+            <div role="group" aria-label={props.footerLabel} className="nr-action-menu__footer">
+              {props.footer}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </span>

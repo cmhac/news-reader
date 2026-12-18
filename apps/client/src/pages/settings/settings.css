@@ -18,3 +18,24 @@
   color: var(--nr-color-meta);
   font: var(--nr-text-small) / 1.35 var(--nr-font-sans);
 }
+
+/* Spec 097: Settings › Font size. Text uses the scaled tokens, so the sample grows with the slider. */
+.nr-settings__text-size {
+  margin-top: var(--nr-space-3);
+}
+
+.nr-settings__hint {
+  margin: var(--nr-space-1) 0 0;
+  color: var(--nr-color-meta);
+  font: var(--nr-text-small) / 1.35 var(--nr-font-sans);
+}
+
+.nr-settings__sample {
+  margin: var(--nr-space-2) 0 0;
+  padding: var(--nr-space-2);
+  border: 1px solid var(--nr-color-line, currentColor);
+  border-radius: var(--nr-radius-2, 8px);
+  color: var(--nr-color-ink);
+  font: var(--nr-text-body) / 1.5 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}

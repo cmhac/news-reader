@@ -6,6 +6,7 @@ import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi } from '../data/sendersApi';
 import { DEMO_SHARED_TOKEN, demoShareApi, type ShareApi } from '../data/shareApi';
 import type { ShellKind } from '../native/appLink';
+import { startTextSize } from '../settings/useTextSize';
 import { LINK_NOT_OPENED, Letter } from './Letter';
 
 const browser = vi.hoisted(() => ({ open: vi.fn(() => Promise.resolve()) }));
@@ -491,5 +492,78 @@ describe('Letter ⋯ menu (spec 057)', () => {
     vi.spyOn(feed, 'entry').mockResolvedValue(entry ? { ...entry, sender_id: null } : null);
     await show('demo-letter-2', { feed });
     expect(await openMenu()).not.toContain('Stop following this newsletter');
+  });
+});
+
+// jsdom has no scrollingElement; each frame is a window of its own, so give each document one.
+const withScrolling = (frame: HTMLIFrameElement) => {
+  const doc = frame.contentDocument as Document;
+  Object.defineProperty(doc, 'scrollingElement', {
+    configurable: true,
+    value: { scrollTop: 0, scrollHeight: 1000, clientHeight: 500 },
+  });
+  return doc;
+};
+
+describe('Letter text size (spec 097)', () => {
+  afterEach(() => {
+    localStorage.clear();
+    startTextSize();
+  });
+
+  it('shows the slider in the ⋯ menu and rebuilds the letter at the chosen step', async () => {
+    localStorage.clear();
+    await show('demo-letter-1');
+    await screen.findByTitle(/^Newsletter:/);
+    const before = srcdoc();
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    const slider = await screen.findByRole('slider', { name: 'Text size' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Default');
+    fireEvent.change(slider, { target: { value: '3' } });
+    await waitFor(() => expect(srcdoc()).not.toBe(before));
+    expect(screen.getByRole('slider', { name: 'Text size' })).toHaveAttribute(
+      'aria-valuetext',
+      'Extra large',
+    );
+    expect(localStorage.getItem('nr.textSize')).toBe('xlarge');
+  });
+
+  it('keeps the reader at the same fraction of a phone letter when the size changes', async () => {
+    localStorage.clear();
+    await show('demo-letter-1', { kind: 'phone' });
+    await screen.findByTitle(/^Newsletter:/);
+    await act(async () => undefined); // pictures are checked, then the final frame replaces the first
+    const first = screen.getByTitle(/^Newsletter:/) as HTMLIFrameElement;
+    await act(async () => fireEvent.load(first));
+    const old = withScrolling(first);
+    (old.scrollingElement as Element).scrollTop = 250;
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+      target: { value: '2' },
+    });
+    await waitFor(() => expect(screen.getByTitle(/^Newsletter:/)).not.toBe(first));
+    const next = screen.getByTitle(/^Newsletter:/) as HTMLIFrameElement;
+    withScrolling(next);
+    await act(async () => fireEvent.load(next));
+    expect((next.contentDocument?.scrollingElement as Element).scrollTop).toBe(250);
+    // A later load does not move it again.
+    (next.contentDocument?.scrollingElement as Element).scrollTop = 10;
+    await act(async () => fireEvent.load(next));
+    expect((next.contentDocument?.scrollingElement as Element).scrollTop).toBe(10);
+    vi.restoreAllMocks();
+  });
+
+  it('starts from the top when the letter has no room to scroll', async () => {
+    localStorage.clear();
+    await show('demo-letter-1', { kind: 'phone' });
+    const first = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
+    await act(async () => fireEvent.load(first));
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+      target: { value: '2' },
+    });
+    await waitFor(() => expect(screen.getByTitle(/^Newsletter:/)).not.toBe(first));
+    await act(async () => fireEvent.load(screen.getByTitle(/^Newsletter:/)));
+    expect(localStorage.getItem('nr.textSize')).toBe('large');
   });
 });

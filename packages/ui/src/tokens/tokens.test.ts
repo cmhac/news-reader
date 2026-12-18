@@ -96,9 +96,25 @@ describe('token table', () => {
     expect(modes.light['--nr-motion']).not.toBe('0s');
   });
 
-  it('sizes type and space in rem so they follow the reader text size', () => {
+  it('sizes space in rem so it follows the reader text size', () => {
     for (const [k, v] of Object.entries(shared)) {
-      if (k.startsWith('--nr-text-') || k.startsWith('--nr-space-')) expect(v).toMatch(/rem$/);
+      if (k.startsWith('--nr-space-')) expect(v).toMatch(/rem$/);
+    }
+  });
+
+  it('scales every type size by --nr-text-scale (spec 097) but not icons, thumbnails or targets', () => {
+    const sizes = Object.entries(shared).filter(([k]) => k.startsWith('--nr-text-'));
+    expect(sizes.length).toBe(8);
+    for (const [, v] of sizes)
+      expect(v).toMatch(/^calc\([0-9.]+rem \* var\(--nr-text-scale, 1\)\)$/);
+    for (const k of [
+      '--nr-icon',
+      '--nr-icon-sidebar',
+      '--nr-thumb',
+      '--nr-target',
+      '--nr-space-4',
+    ]) {
+      expect(shared[k]).toMatch(/^[0-9.]+rem$/);
     }
   });
 

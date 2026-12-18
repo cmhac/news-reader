@@ -154,3 +154,37 @@ describe('Letter pages in E-reader (spec 087)', () => {
     expect(showPage).not.toHaveBeenCalled();
   });
 });
+
+describe('Letter pages keep their place when the text size changes (spec 097)', () => {
+  afterEach(() => localStorage.clear());
+
+  const change = async (value: string) => {
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+      target: { value },
+    });
+    await act(async () => undefined);
+  };
+
+  it('returns to the same fraction of the letter on the new page count', async () => {
+    localStorage.clear();
+    await show();
+    await loaded();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    expect(label()).toBe('Page 2 of 3');
+    pages.total = 5;
+    await change('3');
+    await loaded();
+    expect(label()).toBe('Page 3 of 5');
+  });
+
+  it('stays on the first page of a one-page letter', async () => {
+    localStorage.clear();
+    pages.total = 1;
+    await show();
+    await loaded();
+    await change('0');
+    await loaded();
+    expect(label()).toBe('Page 1 of 1');
+  });
+});

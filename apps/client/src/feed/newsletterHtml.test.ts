@@ -80,6 +80,43 @@ describe('sanitizeNewsletter', () => {
   });
 });
 
+describe('text size (spec 097)', () => {
+  const email =
+    '<p style="font-size:20px;line-height:28px">Hello</p><img src="data:image/png;base64,AAAA" width="300" style="width:300px">';
+  const css = (out: string) => /<style>([\s\S]*?)<\/style>/.exec(out)?.[1] ?? '';
+
+  it("is today's frame at scale 1 and when no scale is given", () => {
+    expect(prepareNewsletter(email, { textScale: 1 }).html).toBe(prepareNewsletter(email).html);
+    expect(css(prepareNewsletter(email).html)).toContain('font:15px/1.55');
+  });
+
+  it("scales the frame base sizes, the head and the email's own sizes", () => {
+    const out = prepareNewsletter(email, {
+      textScale: 1.45,
+      head: { date: 'Dec 10', subject: 'Hi' },
+    }).html;
+    expect(css(out)).toContain('font:21.75px/1.55');
+    expect(css(out)).toContain('font:400 18.85px/1.3');
+    expect(css(out)).toContain('font:700 31.9px/1.2');
+    const doc = body(out);
+    expect(doc.querySelector('p:not([class])')?.getAttribute('style')).toBe(
+      'font-size:29px;line-height:40.6px',
+    );
+  });
+
+  it('never resizes pictures', () => {
+    const doc = body(prepareNewsletter(email, { textScale: 1.45 }).html);
+    const img = doc.querySelector('img');
+    expect(img?.getAttribute('width')).toBe('300');
+    expect(img?.getAttribute('style')).toBe('width:300px');
+  });
+
+  it('scales the hidden-picture box text too', () => {
+    const out = prepareNewsletter('<img src="https://i.test/a.jpg">', { textScale: 0.9 }).html;
+    expect(css(out)).toContain('font:11.7px/1.4 system-ui');
+  });
+});
+
 describe('frame color scheme (spec 034, issue #62)', () => {
   it('declares the frame mode as the color scheme, so its scroll bar matches', () => {
     expect(sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' })).toContain(':root{color-scheme:dark}');
