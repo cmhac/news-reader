@@ -45,6 +45,16 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
     onSenderRejected: onChanged,
   });
   const [stopAsk, setStopAsk] = useState<Sender | null>(null);
+  // Spec 100: how many of the sender's newsletters the reader saved, which stay.
+  const [stopSaved, setStopSaved] = useState(0);
+  const askStop = (sender: Sender) => {
+    setStopAsk(sender);
+    setStopSaved(0);
+    app.feed.savedCount(sender.id).then(
+      (n) => setStopSaved(n),
+      () => undefined,
+    );
+  };
   const approved = useMemo(() => [...senders.groups.approved].sort(byName), [senders.groups]);
   const byKey = useMemo(() => new Map(counts.map((c) => [c.key, c])), [counts]);
   const account = app.reader.connection?.email ?? '';
@@ -166,7 +176,7 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
                       state: FROM_SOURCES,
                     })
                   }
-                  onStop={() => setStopAsk(s)}
+                  onStop={() => askStop(s)}
                 />
               ))
             )}
@@ -203,6 +213,7 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
       {stopAsk ? (
         <StopFollowing
           name={senderName(stopAsk)}
+          savedCount={stopSaved}
           onConfirm={() => {
             senders.reject(stopAsk.id);
             setStopAsk(null);

@@ -18,7 +18,7 @@ It builds on the newsletter reading view and its ⋯ menu (`../039-newsletter-re
 
 ## Status
 
-Approved by Chris on December 18, 2026; being built.
+Approved by Chris on December 18, 2026; built and waiting for Chris to review and merge.
 
 ## Links
 

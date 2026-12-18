@@ -29,8 +29,14 @@ function Shell() {
 
 const routes = <Route path="/sources/*" element={<Shell />} />;
 
-function open(over: { senders?: NewsletterApi; connected?: boolean } = {}) {
-  const feed = demoFeedApi(NOW);
+function open(
+  over: {
+    senders?: NewsletterApi;
+    connected?: boolean;
+    feed?: ReturnType<typeof demoFeedApi>;
+  } = {},
+) {
+  const feed = over.feed ?? demoFeedApi(NOW);
   return renderAt({
     path: '/sources',
     routes,
@@ -308,6 +314,29 @@ describe('Your newsletters (spec 092, US3)', () => {
     expect(within(part).queryByRole('button', { name: /^Platformer\s*\d/ })).toBeNull();
     expect(await screen.findByText(/^Platformer rejected\./)).toBeInTheDocument();
     expect(within(part).getByRole('link', { name: 'Rejected senders · 2' })).toBeTruthy();
+  });
+
+  it('says the saved newsletters stay when stopping following (spec 100)', async () => {
+    open();
+    const part = await yours();
+    fireEvent.click(within(part).getByRole('button', { name: 'More for Platformer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
+    expect(
+      await within(dialog).findByText('The 2 newsletters you saved stay on your Saved page.'),
+    ).toBeInTheDocument();
+  });
+
+  it('still asks when the saved count cannot be read (spec 100)', async () => {
+    const feed = demoFeedApi(NOW);
+    vi.spyOn(feed, 'savedCount').mockRejectedValue(new FeedError('x', true));
+    open({ feed });
+    const part = await yours();
+    fireEvent.click(within(part).getByRole('button', { name: 'More for Platformer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
+    await act(async () => undefined);
+    expect(within(dialog).queryByText(/Saved page/)).toBeNull();
   });
 });
 
