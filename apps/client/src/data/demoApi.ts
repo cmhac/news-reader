@@ -11,7 +11,13 @@ import {
 import { byRank, newestPerSender, rankTime } from '../feed/order';
 import { rankTimeOf, withRankTimes } from '../feed/rarity';
 import { PREVIEW_LIMIT } from './sendersApi';
-import type { NewsletterApi, Sender, SenderPreview, SenderStatus } from './sendersApi';
+import type {
+  GmailSenderMatch,
+  NewsletterApi,
+  Sender,
+  SenderPreview,
+  SenderStatus,
+} from './sendersApi';
 
 /** The feed held in memory, for development builds with no backend. */
 export type DemoFeedApi = FeedApi & {
@@ -305,6 +311,52 @@ export function demoNewsletterApi(
         first_pass_back_to: new Date(now.getTime() - 18 * 86_400_000).toISOString(),
       };
     },
+    // Spec 095: a pretend Gmail with a few senders the sample reader doesn't have yet.
+    searchGmail(term, known, signal) {
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          const text = term.trim().toLowerCase();
+          const senders = demoGmailSenders(now).filter(
+            (m) =>
+              (m.address.includes(text) || (m.display_name ?? '').toLowerCase().includes(text)) &&
+              !known(m.address, m.display_name),
+          );
+          resolve({ status: 'ok', senders });
+        }, DEMO_SEARCH_MS);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          resolve({ status: 'failed' });
+        });
+      });
+    },
+    async add(match) {
+      const key = (name: string | null) => (name ?? '').trim().toLowerCase();
+      const at = new Date().toISOString();
+      const row = rows.find(
+        (r) => r.address === match.address && key(r.display_name) === key(match.display_name),
+      );
+      if (row) {
+        row.status = 'approved';
+        row.decided_at = at;
+        return { ...row };
+      }
+      const added: Sender = {
+        id: `demo-added-${rows.length + 1}`,
+        address: match.address,
+        display_name: match.display_name,
+        detected_as: 'other',
+        status: 'approved',
+        first_seen_at: at,
+        decided_at: at,
+      };
+      rows.push(added);
+      return { ...added };
+    },
+    async undoAdd(id) {
+      const at = rows.findIndex((r) => r.id === id && r.id.startsWith('demo-added-'));
+      if (at >= 0) rows.splice(at, 1);
+      return at >= 0;
+    },
     // Spec 089: the sample app pretends to fetch the sender's recent letters for a moment.
     fetchOnApprove(sender, signal, onStored) {
       const stored = (previews[sender.id] ?? []).length;
@@ -320,6 +372,38 @@ export function demoNewsletterApi(
       });
     },
   };
+}
+
+/** How long the sample app's pretend Gmail search takes. */
+export const DEMO_SEARCH_MS = 600;
+
+/** Sample senders in the sample reader's Gmail that the app did not suggest (spec 095). */
+export function demoGmailSenders(now: Date): GmailSenderMatch[] {
+  const at = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+  return [
+    {
+      address: 'am@heatmap.news',
+      display_name: 'Heatmap AM',
+      newest_at: at(0),
+      subjects: [
+        'Sample subject: the morning’s climate news',
+        'Sample subject: a new grid record',
+        'Sample subject: what changed overnight',
+      ],
+    },
+    {
+      address: 'letters@harbor-weekly.example.org',
+      display_name: 'Harbor Weekly',
+      newest_at: at(4),
+      subjects: ['Sample subject: the museums edition', 'Sample subject: tiny houses'],
+    },
+    {
+      address: 'notes@field-notes.example.net',
+      display_name: null,
+      newest_at: at(9),
+      subjects: ['Sample subject: field notes for the week'],
+    },
+  ];
 }
 
 /** How long the sample app's pretend fetch takes. */

@@ -4,9 +4,15 @@ import { runApprovalFetch, type ApprovalResult } from '../gmail/approvalFetch/ru
 import { gmailFull } from '../gmail/approvalFetch/gmailFull';
 import { supabaseApprovalServer } from '../gmail/approvalFetch/server';
 import { supabaseApprovalStore } from '../gmail/approvalFetch/store';
+import {
+  gmailSearchReader,
+  searchGmailSenders,
+  type GmailSearchResult,
+  type GmailSenderMatch,
+} from '../gmail/senderSearch/search';
 import { check, run } from './feedApi';
 
-export type { ApprovalResult };
+export type { ApprovalResult, GmailSearchResult, GmailSenderMatch };
 
 export type { SenderStatus };
 
@@ -41,6 +47,19 @@ export interface NewsletterApi {
     signal: AbortSignal,
     onStored: (count: number) => void,
   ): Promise<ApprovalResult>;
+  /**
+   * Spec 095: senders in the reader's Gmail (last 3 months) whose name or address contains the
+   * term and that `known` says the reader doesn't have. Held in memory only.
+   */
+  searchGmail?(
+    term: string,
+    known: (address: string, name: string | null) => boolean,
+    signal: AbortSignal,
+  ): Promise<GmailSearchResult>;
+  /** Spec 095: approve a sender found in Gmail, as Approve does; the sender as saved. */
+  add?(match: Pick<GmailSenderMatch, 'address' | 'display_name'>): Promise<Sender>;
+  /** Spec 095: undo the Add of a sender the reader didn't have (within 10 minutes). */
+  undoAdd?(id: string): Promise<boolean>;
 }
 
 /** The first-pass fields of the reader's Gmail connection (spec 062 data-model.md). */
@@ -143,5 +162,38 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
         signal,
         onStored,
       }),
+    searchGmail: (term, known, signal) =>
+      searchGmailSenders(term, {
+        server: supabaseApprovalServer(client),
+        reader: (token) => gmailSearchReader(token),
+        known,
+        signal,
+      }),
+    add: (match) =>
+      run(async () => {
+        const row = check(
+          await client.rpc('add_newsletter_sender', {
+            p_address: match.address,
+            p_display_name: match.display_name,
+          }),
+        ) as Sender & Record<string, unknown>;
+        return pickSender(row);
+      }),
+    undoAdd: (id) =>
+      run(
+        async () =>
+          check(await client.rpc('undo_add_newsletter_sender', { p_sender_id: id })) === true,
+      ),
   };
 }
+
+/** Only the columns the screens read, from a full row. */
+const pickSender = (row: Sender): Sender => ({
+  id: row.id,
+  address: row.address,
+  display_name: row.display_name,
+  detected_as: row.detected_as,
+  status: row.status,
+  first_seen_at: row.first_seen_at,
+  decided_at: row.decided_at,
+});

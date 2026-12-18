@@ -31,6 +31,7 @@ Any model will still miss some newsletters, so the reader needs a way to add one
 
 - Q: When the model ships, what happens to senders already waiting for review? → A: Leave them waiting (Chris). No one-time re-scoring; existing waiting senders and their previews stay until the reader decides (FR-005).
 - Q: How far back should the Gmail search look for senders? → A: The last 3 months (Chris). Only senders with mail in that window are found; a quieter newsletter can still be added once it sends again (FR-014).
+- Q: The ship check missed SC-001 (19 of 22 test newsletters kept, 37 of 58 others dropped, the same with the body blanked). Ship anyway? → A: Ship it at the 95% setting (Chris). SC-001's recall target is not met by v1; the reader's Gmail search (US2) is the way to add a missed newsletter.
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -22,7 +22,7 @@ It changes how the Gmail worker picks newsletter senders (first built in 016, re
 
 ## Status
 
-Approved Dec 17 2026 and planned; being built.
+Built Dec 17 2026; pull request in review. Before it works on dev, Chris uploads the private model file by hand (see quickstart). The model kept 19 of 22 test newsletters, below the 21 aimed for; Chris chose to ship it anyway.
 
 ## Links
 

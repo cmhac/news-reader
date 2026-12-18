@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeedError } from '../data/feedApi';
-import type { ApprovalResult, NewsletterApi, Sender, SenderStatus } from '../data/sendersApi';
+import type {
+  ApprovalResult,
+  GmailSenderMatch,
+  NewsletterApi,
+  Sender,
+  SenderStatus,
+} from '../data/sendersApi';
+import { senderKey } from '../gmail/firstPass/runFirstPass';
 import { announceFeedChanged } from '../feed/feedChanged';
 import { UNDO_MS } from '../feed/useFeed';
 import { senderName } from './labels';
@@ -33,6 +40,10 @@ export interface Senders {
   reject: (id: string) => void;
   rejectAllWaiting: () => void;
   retry: () => void;
+  /** Spec 095: whether the reader already has a sender with this address and name. */
+  has: (address: string, name: string | null) => Sender | undefined;
+  /** Spec 095: approve a sender found in Gmail, with Undo; then its last 30 days are fetched. */
+  add: (match: Pick<GmailSenderMatch, 'address' | 'display_name'>) => void;
 }
 
 export interface SendersOptions {
@@ -56,6 +67,9 @@ export function fetchedText(name: string, result: ApprovalResult): string | null
   return `${name}: ${result.stored === 1 ? '1 newsletter' : `${result.stored} newsletters`} added.`;
 }
 export const NOT_SAVED = 'That change was not saved. Try again.';
+
+/** Spec 095: the notice after Add. */
+export const addedText = (name: string) => `${name} added. Its last 30 days are on the way.`;
 
 const newest = (key: 'first_seen_at' | 'decided_at') => (a: Sender, b: Sender) =>
   (b[key] ?? '').localeCompare(a[key] ?? '') || a.id.localeCompare(b.id);
@@ -265,6 +279,67 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     change(ids, 'rejected', text, () => api.rejectAllWaiting(ids));
   }, [api, change]);
 
+  const has = useCallback(
+    (address: string, name: string | null) => {
+      const key = senderKey(address, name);
+      return rowsRef.current.find((s) => senderKey(s.address, s.display_name) === key);
+    },
+    // Rows in the dependencies: callers re-render with the new answer after a change.
+    [rows],
+  );
+
+  const add = useCallback(
+    (match: Pick<GmailSenderMatch, 'address' | 'display_name'>) => {
+      const save = api.add;
+      if (!save) return;
+      const before = has(match.address, match.display_name);
+      const previous = before?.status;
+      const stop = new AbortController();
+      let saved: Sender | null = null;
+      const takeBack = (row: Sender) => {
+        if (previous) {
+          apply(new Map([[row.id, previous]]));
+          api.decide([row.id], previous).catch(failed(new Map([[row.id, 'approved']])));
+          return;
+        }
+        const next = rowsRef.current.filter((s) => s.id !== row.id);
+        rowsRef.current = next;
+        setRows(next);
+        api.undoAdd?.(row.id).then(
+          (done) => {
+            if (!done) show({ text: NOT_SAVED, error: true });
+          },
+          () => show({ text: NOT_SAVED, error: true }),
+        );
+      };
+      const undo = () => {
+        stop.abort('undone');
+        show(null);
+        if (saved) takeBack(saved);
+      };
+      show({ text: addedText(match.display_name || match.address), error: false, undo });
+      save(match).then(
+        (row) => {
+          saved = row;
+          if (stop.signal.aborted) {
+            takeBack(row);
+            return;
+          }
+          const next = [...rowsRef.current.filter((s) => s.id !== row.id), row];
+          rowsRef.current = next;
+          setRows(next);
+          optionsRef.current.onWaitingChange?.(next.filter((s) => s.status === 'pending').length);
+          fetchAfterApproval(row, stop, undo);
+        },
+        (error: unknown) => {
+          setOffline(error instanceof FeedError && error.offline);
+          show({ text: NOT_SAVED, error: true });
+        },
+      );
+    },
+    [api, apply, failed, fetchAfterApproval, has, show],
+  );
+
   const groups = useMemo(
     () => ({
       waiting: rows.filter((s) => s.status === 'pending').sort(newest('first_seen_at')),
@@ -284,5 +359,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     reject,
     rejectAllWaiting,
     retry: () => setAttempt((n) => n + 1),
+    has,
+    add,
   };
 }

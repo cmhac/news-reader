@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it, vi } from 'vitest';
-import { DEMO_FETCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
+import { DEMO_FETCH_MS, DEMO_SEARCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
 import { DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
 import { latestFeedTime } from '../feed/order';
@@ -255,5 +255,47 @@ describe('demo fetch on approve', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('demo Gmail search and Add (spec 095)', () => {
+  it('finds sample senders new to the reader, adds one and undoes it', async () => {
+    vi.useFakeTimers();
+    const api = demoNewsletterApi(new Date('2026-12-17T12:00:00Z'));
+    const known = (a: string) => a === 'letters@harbor-weekly.example.org';
+    const pending = api.searchGmail!(' HEAT ', known, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(DEMO_SEARCH_MS);
+    const found = await pending;
+    expect(found.status === 'ok' && found.senders.map((m) => m.address)).toEqual([
+      'am@heatmap.news',
+    ]);
+    const all = api.searchGmail!('e', () => false, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(DEMO_SEARCH_MS);
+    expect((await all).status === 'ok' && (await all)).toMatchObject({ status: 'ok' });
+    const byName = api.searchGmail!('harbor', () => false, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(DEMO_SEARCH_MS);
+    expect(await byName).toMatchObject({ senders: [{ display_name: 'Harbor Weekly' }] });
+    const stop = new AbortController();
+    const stopped = api.searchGmail!('heat', known, stop.signal);
+    stop.abort();
+    expect(await stopped).toEqual({ status: 'failed' });
+    vi.useRealTimers();
+
+    const added = await api.add!({ address: 'am@heatmap.news', display_name: 'Heatmap AM' });
+    expect(added).toMatchObject({ status: 'approved', id: expect.stringMatching(/^demo-added-/) });
+    expect((await api.list()).some((r) => r.id === added.id)).toBe(true);
+    expect(await api.undoAdd!(added.id)).toBe(true);
+    expect(await api.undoAdd!(added.id)).toBe(false);
+
+    const rejected = (await api.list()).find((r) => r.status === 'rejected')!;
+    const again = await api.add!({
+      address: rejected.address,
+      display_name: rejected.display_name,
+    });
+    expect(again).toMatchObject({ id: rejected.id, status: 'approved' });
+    const nameless = (await api.list()).find((r) => r.display_name === null)!;
+    expect(await api.add!({ address: nameless.address, display_name: null })).toMatchObject({
+      id: nameless.id,
+    });
   });
 });

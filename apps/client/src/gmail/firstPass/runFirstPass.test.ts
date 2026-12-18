@@ -12,6 +12,8 @@ import {
   type FirstPassProgress,
   type FirstPassStore,
   type FoundSender,
+  type ScoreCandidate,
+  type SenderScorer,
 } from './runFirstPass';
 
 const DAY = 86_400_000;
@@ -419,5 +421,130 @@ describe('runFirstPass (spec 062)', () => {
     expect(early).toBe(true);
     expect(realClock.now()).toBe(Date.now());
     vi.useRealTimers();
+  });
+});
+
+/** Scores by address; addresses in `high` are above the cut-off. Null answers mean unavailable. */
+function fakeScorer(
+  high: string[],
+  opts: { down?: boolean; short?: boolean; throws?: boolean } = {},
+) {
+  const batches: ScoreCandidate[][] = [];
+  const scorer: SenderScorer & { batches: ScoreCandidate[][] } = {
+    batches,
+    async score(candidates) {
+      batches.push(candidates);
+      await Promise.resolve();
+      if (opts.throws) throw new Error('offline');
+      if (opts.down) return null;
+      const results = candidates.map((c) => {
+        const score = high.includes(c.address) ? 0.9 : 0.01;
+        return { score, suggest: score >= 0.5 };
+      });
+      return { version: 'v1', results: opts.short ? results.slice(1) : results };
+    },
+  };
+  return scorer;
+}
+
+const brief = (id: string, age: number, from = 'Brief <hello@brief.example>') =>
+  email(id, from, age, { 'List-Id': '<brief.example>' });
+
+describe('runFirstPass with the newsletter model (spec 095)', () => {
+  it('suggests rule 2 to 4 senders only when the model does, and never scores platforms', async () => {
+    const clock = fakeClock();
+    const pages = [
+      [
+        letter('m1', 0),
+        brief('b1', 1),
+        brief('s1', 2, 'Shop <deals@shop.example>'),
+        brief('b2', 3),
+      ],
+    ];
+    const store = fakeStore();
+    const scorer = fakeScorer(['hello@brief.example']);
+    const result = await runFirstPass({
+      gmail: fakeGmail(pages, clock),
+      store,
+      clock,
+      scorer,
+    });
+    expect(result.senders).toBe(2);
+    expect(store.saved.map((s) => [s.address, s.finding])).toEqual([
+      ['morning@letters.substack.com', { foundBy: 'rules' }],
+      ['hello@brief.example', { foundBy: 'model', modelVersion: 'v1', modelScore: 0.9 }],
+      ['hello@brief.example', { foundBy: 'model', modelVersion: 'v1', modelScore: 0.9 }],
+    ]);
+    const scored = scorer.batches.flat().map((c) => c.address);
+    expect(scored).not.toContain('morning@letters.substack.com');
+    expect(scored).toContain('deals@shop.example');
+    expect(scorer.batches.flat()[0]).toEqual({
+      address: 'hello@brief.example',
+      display_name: 'Brief',
+      subject: 'Subject b1',
+      snippet: 'Snippet b1',
+    });
+  });
+
+  it('sends at most 25 emails a call', async () => {
+    const clock = fakeClock();
+    const many = Array.from({ length: 30 }, (_, i) =>
+      brief(
+        `x${i}`,
+        i / 10,
+        i === 0 ? 'deals0@shop.example' : `Shop ${i} <deals${i}@shop.example>`,
+      ),
+    );
+    const scorer = fakeScorer([]);
+    const store = fakeStore();
+    await runFirstPass({ gmail: fakeGmail([many], clock), store, clock, scorer });
+    expect(Math.max(...scorer.batches.map((b) => b.length))).toBeLessThanOrEqual(25);
+    expect(scorer.batches.flat()).toHaveLength(30);
+    const nameless = scorer.batches.flat().find((c) => c.address === 'deals0@shop.example');
+    expect(nameless?.display_name).toBe('');
+    expect(store.saved).toEqual([]);
+  });
+
+  it('a later email of a dropped sender is scored again', async () => {
+    const clock = fakeClock();
+    const store = fakeStore();
+    let calls = 0;
+    const scorer: SenderScorer = {
+      async score(candidates) {
+        calls += 1;
+        return {
+          version: 'v1',
+          results: candidates.map((c) => ({ score: 0.6, suggest: c.subject === 'Subject b2' })),
+        };
+      },
+    };
+    await runFirstPass({
+      gmail: fakeGmail([[brief('b1', 0), brief('b2', 1)]], clock),
+      store,
+      clock,
+      scorer,
+      limits: limits({ inFlight: 1 }),
+    });
+    expect(calls).toBeGreaterThan(0);
+    expect(store.saved.map((s) => s.previews[0]?.message_id)).toEqual(['b2']);
+  });
+
+  it.each([
+    ['unavailable', { down: true }],
+    ['offline', { throws: true }],
+    ['a short reply', { short: true }],
+  ])('follows the rules when the model is %s', async (_name, opts) => {
+    const clock = fakeClock();
+    const store = fakeStore();
+    await runFirstPass({
+      gmail: fakeGmail([[brief('b1', 0), brief('s1', 1, 'Shop <deals@shop.example>')]], clock),
+      store,
+      clock,
+      scorer: fakeScorer([], opts),
+    });
+    expect(store.saved.map((s) => [s.address, s.finding.foundBy])).toEqual([
+      ['hello@brief.example', 'rules'],
+      ['deals@shop.example', 'rules'],
+    ]);
   });
 });
