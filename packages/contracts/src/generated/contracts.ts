@@ -6,6 +6,14 @@
 
 export type AccountEvidence = ("domain_handle" | "bluesky_verified" | "unverified")
 export type AccountRunStatus = ("ok" | "error" | "handle_mismatch")
+/**
+ * Where an alert device lives (spec 102): web = Web Push in a browser or installed web app; android = the Android app through Firebase; desktop = the desktop app, which shows alerts itself while running.
+ */
+export type AlertPlatform = ("web" | "android" | "desktop")
+/**
+ * How often unread newsletter alerts may come (spec 102): arrival = as they arrive, at most one an hour; few = 9 AM, 1 PM and 6 PM; daily = once a day at the reader's time.
+ */
+export type AlertFrequency = ("arrival" | "few" | "daily")
 export type EmbedKind = ("external" | "images" | "record" | "video")
 export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
 /**
@@ -22,7 +30,7 @@ export type SenderFoundBy = ("rules" | "model" | "reader")
  * Where a reader is in the setup steps (spec 062). No value means not started.
  */
 export type OnboardingState = ("not_started" | "in_progress" | "finished" | "skipped")
-export type Service = ("news" | "gmail" | "bluesky" | "admin")
+export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
 /**
@@ -41,6 +49,10 @@ export interface ContractBundle {
 "account-run-status"?: AccountRunStatus
 "account-run"?: AccountRun
 admin?: Admin
+"alert-device"?: AlertDevice
+"alert-frequency"?: AlertFrequency
+"alert-platform"?: AlertPlatform
+"alert-push"?: AlertPush
 "approval-fetch"?: ApprovalFetch
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
@@ -74,6 +86,7 @@ platform?: Platform
 "raw-item-bluesky"?: RawItemBluesky
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
+"reader-alerts"?: ReaderAlerts
 "reader-hidden-item"?: ReaderHiddenItem
 "reader-item-state"?: ReaderItemState
 "reader-settings"?: ReaderSettings
@@ -130,6 +143,29 @@ created_at?: string
  * The owner: set once by the spec 078 migration to the earliest administrator; nobody can change it through the API.
  */
 is_owner?: boolean
+}
+/**
+ * One device or browser that receives a reader's alerts (spec 102). Web rows carry the Web Push endpoint and keys; android rows the Firebase token; desktop rows no address.
+ */
+export interface AlertDevice {
+id: string
+owner_id: string
+device_key: string
+platform: AlertPlatform
+endpoint?: (string | null)
+p256dh?: (string | null)
+auth?: (string | null)
+created_at?: string
+last_seen_at?: string
+failed_at?: (string | null)
+}
+/**
+ * Everything an unread newsletter alert sends to a device (spec 102, FR-021): the count, whether to set the icon badge, and the feed link. Never a sender, subject or newsletter text.
+ */
+export interface AlertPush {
+count: number
+badge: boolean
+url: "/feed"
 }
 /**
  * One quick fetch, run by the reader's app, of a newly approved newsletter sender's mail from the last 30 days (spec 089). Counts and outcome only, never email content. Written only through the approval-fetch database functions.
@@ -684,6 +720,30 @@ sender_address: string
 html: string
 }
 /**
+ * A reader's alert and icon badge choices (spec 102). No row means alerts and badge off and the first-time ask not answered. last_alert_* are written by the alerts worker only.
+ */
+export interface ReaderAlerts {
+owner_id: string
+alerts_on: boolean
+frequency: AlertFrequency
+/**
+ * Local time for daily alerts; default 08:00.
+ */
+daily_time: string
+badge_on: boolean
+/**
+ * IANA time zone name from the reader's device.
+ */
+time_zone: string
+/**
+ * When the reader answered the first-time ask; null means not answered.
+ */
+answered_at?: (string | null)
+last_alert_at?: (string | null)
+last_alert_count?: (number | null)
+updated_at?: string
+}
+/**
  * One feed item a reader has hidden from their own feed (spec 043). No row means shown. Separate from read state.
  */
 export interface ReaderHiddenItem {
@@ -704,7 +764,7 @@ theme: Theme
  */
 onboarding_state?: (OnboardingState | null)
 /**
- * 1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress.
+ * 1 welcome, 2 outlets, 3 Gmail, 4 newsletters, 5 alerts (spec 102); set while in_progress.
  */
 onboarding_step?: (number | null)
 onboarding_updated_at?: (string | null)

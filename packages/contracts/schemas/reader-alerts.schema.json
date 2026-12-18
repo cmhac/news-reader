@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/reader-alerts.schema.json",
+  "title": "ReaderAlerts",
+  "x-version": "1.0.0",
+  "description": "A reader's alert and icon badge choices (spec 102). No row means alerts and badge off and the first-time ask not answered. last_alert_* are written by the alerts worker only.",
+  "x-db": {
+    "table": "reader_alerts"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["owner_id", "alerts_on", "frequency", "daily_time", "badge_on", "time_zone"],
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "alerts_on": {
+      "type": "boolean"
+    },
+    "frequency": {
+      "$ref": "alert-frequency.schema.json"
+    },
+    "daily_time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+      "description": "Local time for daily alerts; default 08:00."
+    },
+    "badge_on": {
+      "type": "boolean"
+    },
+    "time_zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "IANA time zone name from the reader's device."
+    },
+    "answered_at": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "description": "When the reader answered the first-time ask; null means not answered."
+    },
+    "last_alert_at": {
+      "type": ["string", "null"],
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    },
+    "last_alert_count": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "readOnly": true
+    },
+    "updated_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

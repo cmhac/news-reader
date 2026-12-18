@@ -55,6 +55,41 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/alert-device--bad-platform.json",
+    "schema": "alert-device",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-device--short-key.json",
+    "schema": "alert-device",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-frequency--unknown.json",
+    "schema": "alert-frequency",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-platform--unknown.json",
+    "schema": "alert-platform",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-push--other-url.json",
+    "schema": "alert-push",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-push--sender.json",
+    "schema": "alert-push",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/alert-push--zero.json",
+    "schema": "alert-push",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/approval-fetch--negative-count.json",
     "schema": "approval-fetch",
     "expect": "invalid"
@@ -620,6 +655,21 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-alerts--bad-frequency.json",
+    "schema": "reader-alerts",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-alerts--bad-time.json",
+    "schema": "reader-alerts",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-alerts--zero-count.json",
+    "schema": "reader-alerts",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/reader-hidden-item--missing-item.json",
     "schema": "reader-hidden-item",
     "expect": "invalid"
@@ -867,6 +917,31 @@
   {
     "file": "valid/admin.json",
     "schema": "admin",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/alert-device--desktop.json",
+    "schema": "alert-device",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/alert-device.json",
+    "schema": "alert-device",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/alert-frequency.json",
+    "schema": "alert-frequency",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/alert-platform.json",
+    "schema": "alert-platform",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/alert-push.json",
+    "schema": "alert-push",
     "expect": "valid"
   },
   {
@@ -1205,6 +1280,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/reader-alerts--daily.json",
+    "schema": "reader-alerts",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-alerts.json",
+    "schema": "reader-alerts",
+    "expect": "valid"
+  },
+  {
     "file": "valid/reader-hidden-item.json",
     "schema": "reader-hidden-item",
     "expect": "valid"
@@ -1217,6 +1302,11 @@
   {
     "file": "valid/reader-item-state.json",
     "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-settings--alerts-step.json",
+    "schema": "reader-settings",
     "expect": "valid"
   },
   {
@@ -1257,6 +1347,11 @@
   {
     "file": "valid/sender-status.json",
     "schema": "sender-status",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/service--alerts.json",
+    "schema": "service",
     "expect": "valid"
   },
   {

@@ -183,6 +183,138 @@ export const schemas = {
       }
     }
   },
+  "alert-device": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/alert-device.schema.json",
+    "title": "AlertDevice",
+    "x-version": "1.0.0",
+    "description": "One device or browser that receives a reader's alerts (spec 102). Web rows carry the Web Push endpoint and keys; android rows the Firebase token; desktop rows no address.",
+    "x-db": {
+      "table": "alert_devices"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "owner_id",
+      "device_key",
+      "platform"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "device_key": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "platform": {
+        "$ref": "alert-platform.schema.json"
+      },
+      "endpoint": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "p256dh": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "auth": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "last_seen_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "failed_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "alert-frequency": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/alert-frequency.schema.json",
+    "title": "AlertFrequency",
+    "x-version": "1.0.0",
+    "description": "How often unread newsletter alerts may come (spec 102): arrival = as they arrive, at most one an hour; few = 9 AM, 1 PM and 6 PM; daily = once a day at the reader's time.",
+    "type": "string",
+    "enum": [
+      "arrival",
+      "few",
+      "daily"
+    ]
+  },
+  "alert-platform": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/alert-platform.schema.json",
+    "title": "AlertPlatform",
+    "x-version": "1.0.0",
+    "description": "Where an alert device lives (spec 102): web = Web Push in a browser or installed web app; android = the Android app through Firebase; desktop = the desktop app, which shows alerts itself while running.",
+    "type": "string",
+    "enum": [
+      "web",
+      "android",
+      "desktop"
+    ]
+  },
+  "alert-push": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/alert-push.schema.json",
+    "title": "AlertPush",
+    "x-version": "1.0.0",
+    "description": "Everything an unread newsletter alert sends to a device (spec 102, FR-021): the count, whether to set the icon badge, and the feed link. Never a sender, subject or newsletter text.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "count",
+      "badge",
+      "url"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "badge": {
+        "type": "boolean"
+      },
+      "url": {
+        "const": "/feed"
+      }
+    }
+  },
   "approval-fetch": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/approval-fetch.schema.json",
@@ -2353,6 +2485,84 @@ export const schemas = {
       }
     ]
   },
+  "reader-alerts": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-alerts.schema.json",
+    "title": "ReaderAlerts",
+    "x-version": "1.0.0",
+    "description": "A reader's alert and icon badge choices (spec 102). No row means alerts and badge off and the first-time ask not answered. last_alert_* are written by the alerts worker only.",
+    "x-db": {
+      "table": "reader_alerts"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "alerts_on",
+      "frequency",
+      "daily_time",
+      "badge_on",
+      "time_zone"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "alerts_on": {
+        "type": "boolean"
+      },
+      "frequency": {
+        "$ref": "alert-frequency.schema.json"
+      },
+      "daily_time": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+        "description": "Local time for daily alerts; default 08:00."
+      },
+      "badge_on": {
+        "type": "boolean"
+      },
+      "time_zone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "IANA time zone name from the reader's device."
+      },
+      "answered_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the reader answered the first-time ask; null means not answered."
+      },
+      "last_alert_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "last_alert_count": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "readOnly": true
+      },
+      "updated_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "reader-hidden-item": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-hidden-item.schema.json",
@@ -2419,7 +2629,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-settings.schema.json",
     "title": "ReaderSettings",
-    "x-version": "1.1.0",
+    "x-version": "1.2.0",
     "x-db": {
       "table": "reader_settings"
     },
@@ -2454,8 +2664,8 @@ export const schemas = {
           "null"
         ],
         "minimum": 1,
-        "maximum": 4,
-        "description": "1 welcome, 2 outlets, 3 Gmail, 4 newsletters; set while in_progress."
+        "maximum": 5,
+        "description": "1 welcome, 2 outlets, 3 Gmail, 4 newsletters, 5 alerts (spec 102); set while in_progress."
       },
       "onboarding_updated_at": {
         "type": [
@@ -2580,13 +2790,14 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/service.schema.json",
     "title": "Service",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "type": "string",
     "enum": [
       "news",
       "gmail",
       "bluesky",
-      "admin"
+      "admin",
+      "alerts"
     ]
   },
   "short-link": {

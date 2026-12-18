@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/alert-platform.schema.json",
+  "title": "AlertPlatform",
+  "x-version": "1.0.0",
+  "description": "Where an alert device lives (spec 102): web = Web Push in a browser or installed web app; android = the Android app through Firebase; desktop = the desktop app, which shows alerts itself while running.",
+  "type": "string",
+  "enum": ["web", "android", "desktop"]
+}

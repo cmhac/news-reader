@@ -11,3 +11,4 @@ class Service(Enum):
     gmail = 'gmail'
     bluesky = 'bluesky'
     admin = 'admin'
+    alerts = 'alerts'

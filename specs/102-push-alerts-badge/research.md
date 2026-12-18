@@ -21,7 +21,7 @@ All facts checked on Dec 18, 2026. Sources are listed under each decision.
 - **Decision**: One security-definer SQL function `alerts_due(p_now)`, executable by the service role only, returns each reader who has alerts on, at least one working device, an unread newsletter count of at least 1, a newsletter that arrived (`items.created_at`) after the last alert, and an open frequency window. The count comes from `alert_unread_count(p_owner)`, the same rule as `feed_unread_counts()` after spec 103 (each sender's two newest not-hidden newsletters, unread in the app), and a database test proves the two agree for the same reader.
 - **Frequency windows** (reader's saved time zone):
   - As they arrive: due when no alert was sent in the last 60 minutes.
-  - A few times a day (9:00, 13:00, 18:00) and once a day (saved time, default 08:00): due when the latest slot at or before now is later than the last alert and less than 2 hours old, so one missed run still sends and a stale slot never does.
+  - A few times a day (9:00, 13:00, 18:00) and once a day (saved time, default 08:00): due when the latest slot at or before now is later than the last alert and less than 20 minutes old (two worker runs), so one missed run still sends and a newsletter that arrives later waits for the next slot.
 - **Rationale**: Doing the selection in SQL keeps the unread rule in one language next to the feed's, and one query serves every reader.
 - **Alternatives**: Computing counts in Python from raw rows (rejected: a second copy of the pinned rule to drift).
 

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/alert-frequency.schema.json",
+  "title": "AlertFrequency",
+  "x-version": "1.0.0",
+  "description": "How often unread newsletter alerts may come (spec 102): arrival = as they arrive, at most one an hour; few = 9 AM, 1 PM and 6 PM; daily = once a day at the reader's time.",
+  "type": "string",
+  "enum": ["arrival", "few", "daily"]
+}
