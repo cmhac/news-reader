@@ -14,7 +14,8 @@ from news_reader_worker_core import ConversionError, ItemContext, to_item
 from pydantic import ValidationError
 
 from .build import body_html, build_raw
-from .detect import detect
+from .classifier import RULES, Classifier, Decision
+from .detect import Detection, detect
 from .featuring import Measurer, catch_up, feature_letter
 from .gmail import GmailRequestError, HistoryExpired
 from .gmail_sync import LabelMail
@@ -68,6 +69,14 @@ class ReaderStats:
     senders: dict[tuple[str, str | None], Sender] = field(default_factory=dict, repr=False)
     # Senders this run created; their previews are filled from the next run on (spec 052).
     created: set[str] = field(default_factory=set, repr=False)
+    # Spec 095: new rule-2-to-5 senders the model scored, suggested and dropped, and emails that
+    # fell back to the rules because the model was unavailable. Counts only, never addresses.
+    scored: int = 0
+    suggested: int = 0
+    dropped: int = 0
+    fallbacks: int = 0
+    # Addresses this run already looked up (spec 095): True when the reader has a sender there.
+    known: dict[tuple[str, str], bool] = field(default_factory=dict, repr=False)
 
 
 class SkipLimitReached(Exception):
@@ -188,6 +197,7 @@ async def process_message(
     stats: ReaderStats,
     now: datetime,
     measurer: Measurer | None = None,
+    classifier: Classifier | None = None,
 ) -> int | None:
     """Decide and store one message. Returns its received time in milliseconds, or None if gone."""
     raw = await mail.get_message(message_id)
@@ -211,11 +221,21 @@ async def process_message(
     key = (address, message.from_name)
     sender = stats.senders.get(key)
     if sender is None:
+        decision = await _decide(account, address, message, detection, classifier, storage, stats)
+        if decision.outcome == "drop":
+            return received  # below the cut-off: nothing is stored (spec 095 FR-003)
         # One sender per address and From name: a new name from a known address is a new
         # newsletter waiting for review (spec 050).
         sender, created = await storage.note_sender(
-            account.owner_id, address, message.from_name, detection.detected_as
+            account.owner_id,
+            address,
+            message.from_name,
+            detection.detected_as,
+            decision.outcome,
+            decision.version,
+            decision.score,
         )
+        stats.known[(account.owner_id, address)] = True
         stats.pending_senders += created
         if created:
             stats.created.add(sender.id)
@@ -232,6 +252,36 @@ async def process_message(
     return received
 
 
+async def _decide(
+    account: Account,
+    address: str,
+    message: ParsedMessage,
+    detection: Detection,
+    classifier: Classifier | None,
+    storage: GmailStore,
+    stats: ReaderStats,
+) -> Decision:
+    """Today's rules for a platform sender or any address the reader has; the model otherwise."""
+    if classifier is None or detection.rule == 1:
+        return RULES
+    known = stats.known.get((account.owner_id, address))
+    if known is None:
+        known = await storage.has_address(account.owner_id, address)
+        stats.known[(account.owner_id, address)] = known
+    if known:
+        return RULES
+    decision = classifier.decide(message, detection)
+    if decision.fallback:
+        stats.fallbacks += 1
+        return decision
+    stats.scored += 1
+    if decision.outcome == "drop":
+        stats.dropped += 1
+    else:
+        stats.suggested += 1
+    return decision
+
+
 PREVIEW_SENDERS_PER_RUN = 10
 PREVIEW_READS_PER_SENDER = 10
 
@@ -245,6 +295,7 @@ async def _fill_previews(
     started: datetime,
     out_of_time: Callable[[], bool],
     measurer: Measurer | None,
+    classifier: Classifier | None = None,
 ) -> None:
     """Give waiting senders from earlier runs their recent emails' previews, once (spec 052 R3).
 
@@ -265,7 +316,15 @@ async def _fill_previews(
             newest = (await mail.list_messages(query))[:PREVIEW_READS_PER_SENDER]
             for message_id in reversed(newest):
                 await process_message(
-                    account, message_id, mail, storage, settings, stats, started, measurer
+                    account,
+                    message_id,
+                    mail,
+                    storage,
+                    settings,
+                    stats,
+                    started,
+                    measurer,
+                    classifier=classifier,
                 )
         except PacingDeadline:
             return
@@ -296,6 +355,7 @@ async def sync_reader(
     out_of_time: Callable[[], bool] = lambda: False,
     stats: ReaderStats | None = None,
     measurer: Measurer | None = None,
+    classifier: Classifier | None = None,
 ) -> ReaderStats:
     """Sync one reader. The position is saved only after the messages it covers are stored.
 
@@ -343,7 +403,15 @@ async def sync_reader(
                 if steady is not None and not await _history_in_bounds(mail, message_id, stats):
                     continue
                 received = await process_message(
-                    account, message_id, mail, storage, settings, stats, started, measurer
+                    account,
+                    message_id,
+                    mail,
+                    storage,
+                    settings,
+                    stats,
+                    started,
+                    measurer,
+                    classifier=classifier,
                 )
             except PacingDeadline:
                 stats.capped = True  # out of time while waiting for quota (spec 022)
@@ -381,7 +449,15 @@ async def sync_reader(
                 query = f"from:{sender.address} newer_than:{settings.lookback_days}d {BASE_QUERY}"
                 for message_id in reversed(await mail.list_messages(query)):
                     await process_message(
-                        account, message_id, mail, storage, settings, stats, started, measurer
+                        account,
+                        message_id,
+                        mail,
+                        storage,
+                        settings,
+                        stats,
+                        started,
+                        measurer,
+                        classifier=classifier,
                     )
         except PacingDeadline:  # out of time; keep the old sync time so the backfill runs again
             await storage.save_position(account.owner_id, new_position, previous)
@@ -393,7 +469,7 @@ async def sync_reader(
     await storage.save_position(account.owner_id, new_position, started)
     if not stats.capped and not out_of_time():
         await _fill_previews(
-            account, mail, storage, settings, stats, started, out_of_time, measurer
+            account, mail, storage, settings, stats, started, out_of_time, measurer, classifier
         )
     if measurer is not None:
         # Letters stored earlier that no run has checked for a featured picture yet (spec 044).

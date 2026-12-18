@@ -1088,6 +1088,7 @@ dependencies = [
     { name = "lxml" },
     { name = "news-reader-contracts" },
     { name = "news-reader-google-access" },
+    { name = "news-reader-newsletter-model" },
     { name = "news-reader-worker-core" },
 ]
 
@@ -1097,6 +1098,7 @@ requires-dist = [
     { name = "lxml", specifier = ">=5.3,<7" },
     { name = "news-reader-contracts", editable = "packages/contracts-py" },
     { name = "news-reader-google-access", editable = "packages/google-access" },
+    { name = "news-reader-newsletter-model", editable = "services/gmail/newsletter-model" },
     { name = "news-reader-worker-core", editable = "packages/worker-core" },
 ]
 

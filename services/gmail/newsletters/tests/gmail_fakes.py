@@ -298,6 +298,10 @@ class FakeStore(FakeStorage):
         # spec 060: the preview rules version each body was written with, and new previews
         self.preview_versions: dict[str, int | None] = {}
         self.descriptions: dict[str, str | None] = {}
+        # spec 095: how each sender was found, the model bundle in the private bucket
+        self.found_by: dict[str, tuple[str, str | None, float | None]] = {}
+        self.bundles: dict[str, bytes] = {}
+        self.address_checks = 0
         self.subjects: dict[str, str] = {}
 
     def connect(self, owner_id: str = OWNER, **fields: Any) -> Account:
@@ -378,7 +382,14 @@ class FakeStore(FakeStorage):
         )  # fmt: skip
 
     async def note_sender(
-        self, owner_id: str, address: str, display_name: str | None, detected_as: str
+        self,
+        owner_id: str,
+        address: str,
+        display_name: str | None,
+        detected_as: str,
+        found_by: str = "rules",
+        model_version: str | None = None,
+        model_score: float | None = None,
     ) -> tuple[Sender, bool]:
         self.note_sender_calls += 1
         name = (display_name or "").strip()[:200] or None
@@ -389,7 +400,17 @@ class FakeStore(FakeStorage):
             f"00000000-0000-4000-8000-{len(self.senders):012d}", owner_id, address, name, detected_as, "pending",
             NOW.isoformat(), None,
         )  # fmt: skip
+        self.found_by[sender.id] = (found_by, model_version, model_score)
         return self.put(sender), True
+
+    async def has_address(self, owner_id: str, address: str) -> bool:
+        self._maybe_fail("has_address")
+        self.address_checks += 1
+        return any(key[0] == owner_id and key[1] == address for key in self.senders)
+
+    async def model_bundle(self, path: str) -> bytes | None:
+        self._maybe_fail("model_bundle")
+        return self.bundles.get(path)
 
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
         self._maybe_fail("note_latest_message")

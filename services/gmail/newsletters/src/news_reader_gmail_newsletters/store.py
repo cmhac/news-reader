@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 import httpx
 from news_reader_contracts.generated.item_schema import Item
+from news_reader_newsletter_model.version import BUCKET as MODEL_BUCKET_NAME
 from news_reader_worker_core import (
     PostgrestStorage,
     Storage,
@@ -30,6 +31,7 @@ __all__ = [
 ]
 
 BUCKET = "newsletter-images"
+MODEL_BUCKET = MODEL_BUCKET_NAME  # spec 095: private; only the service key reads it
 
 
 @dataclass(frozen=True)
@@ -112,8 +114,17 @@ class GmailStore(Storage, Protocol):
         self, owner_id: str, history_id: str | None, synced_at: datetime
     ) -> None: ...
     async def note_sender(
-        self, owner_id: str, address: str, display_name: str | None, detected_as: str
+        self,
+        owner_id: str,
+        address: str,
+        display_name: str | None,
+        detected_as: str,
+        found_by: str = "rules",
+        model_version: str | None = None,
+        model_score: float | None = None,
     ) -> tuple[Sender, bool]: ...
+    async def has_address(self, owner_id: str, address: str) -> bool: ...
+    async def model_bundle(self, path: str) -> bytes | None: ...
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None: ...
     async def approved_since(self, owner_id: str, since: datetime) -> list[Sender]: ...
     async def note_preview(
@@ -216,11 +227,20 @@ class GmailStorage(PostgrestStorage):
     # senders ------------------------------------------------------------------------------------
 
     async def note_sender(
-        self, owner_id: str, address: str, display_name: str | None, detected_as: str
+        self,
+        owner_id: str,
+        address: str,
+        display_name: str | None,
+        detected_as: str,
+        found_by: str = "rules",
+        model_version: str | None = None,
+        model_score: float | None = None,
     ) -> tuple[Sender, bool]:
         """The reader's sender for this address and From name, and whether this call created it
         (spec 050). `note_newsletter_sender` owns the name rule (case and spaces ignored), creates
-        a new sender waiting for review, and never changes an existing one."""
+        a new sender waiting for review, and never changes an existing one. A new sender records
+        how it was found, and the model's version and score when the model suggested it (spec 095).
+        """
         result = await self._send(
             "POST",
             "/rpc/note_newsletter_sender",
@@ -229,12 +249,45 @@ class GmailStorage(PostgrestStorage):
                 "p_address": address,
                 "p_display_name": display_name,
                 "p_detected_as": detected_as,
+                "p_found_by": found_by,
+                "p_model_version": model_version,
+                "p_model_score": model_score,
             },
         )
         row = result.get("sender") if isinstance(result, dict) else None
         if not row:
             raise StorageError("sender was not stored")
         return _sender(row), bool(result.get("created"))
+
+    async def has_address(self, owner_id: str, address: str) -> bool:
+        """Whether the reader has any sender at this address, under any name (spec 095 FR-005)."""
+        rows = await self._send(
+            "GET",
+            "/newsletter_senders",
+            params={
+                "select": "id",
+                "owner_id": f"eq.{owner_id}",
+                "address": f"eq.{address}",
+                "limit": "1",
+            },
+        )
+        return bool(rows)
+
+    async def model_bundle(self, path: str) -> bytes | None:
+        """The model bundle from the private `classifier-models` bucket, or None when absent."""
+        try:
+            response = await self._client.request(
+                "GET", f"{self._root}/storage/v1/object/{MODEL_BUCKET}/{path}"
+            )
+        except httpx.HTTPError as error:
+            raise StorageError(
+                redact(f"model download failed: {type(error).__name__}", self._secrets)
+            ) from None
+        if response.status_code in (400, 404):
+            return None
+        if response.is_error:
+            raise StorageError(f"model download returned {response.status_code}")
+        return response.content
 
     async def note_latest_message(self, sender_id: str, message_id: str, at: datetime) -> None:
         """Keep the sender's newest message reference (spec 035). An equal or older one is ignored,
