@@ -10,7 +10,7 @@ Today the only way to know a newsletter has arrived is to open the app. Readers 
 
 ## What changes
 
-The first time a reader signs in, the app asks once whether they want alerts, how often (as they arrive, a few times a day, or once a day), and whether they want the icon count. The answer, including "Not now", is saved to their account so they are not asked again. Settings gets a Notifications section with the same choices and a plain note on what this device can do. Alerts only ever give the count, only when something new arrived, and never for news stories.
+Each reader is asked once whether they want alerts, how often (as they arrive, a few times a day, or once a day, with defaults so nothing has to be picked), and whether they want the icon count. New readers answer it as the last step of setup; readers who are already set up see a one-time sheet over the feed. The answer, including "Not now", is saved to their account so they are not asked again. When alerts are on and the reader opens the app on a new device, a one-tap offer turns them on there too. Settings gets a Notifications section with the same choices and a plain note on what this device can do. Alerts only ever give the count, only when something new arrived, and never for news stories.
 
 How alerts reach each device differs: browsers and installed web apps (including an iPhone Home Screen web app) use the standard web push service, the Android app uses Google's push service, and the desktop app shows alerts while it runs. The iPhone app needs a paid Apple account for alerts, so until then iPhone readers use the Home Screen web app.
 

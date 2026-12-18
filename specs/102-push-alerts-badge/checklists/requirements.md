@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Three [NEEDS CLARIFICATION] markers are open for Chris: FR-003 frequency choices, FR-007 where the first-time ask appears, FR-008 alerts on each new device. They go to `/speckit-clarify`.
+- The three [NEEDS CLARIFICATION] markers (FR-003, FR-007, FR-008) were answered by Chris in `/speckit-clarify` on Dec 18.
 - The "Background" section names platform mechanisms (Web Push, Badging API, Firebase Cloud Messaging, APNs) because they decide what the reader can get on each device; the requirements themselves stay platform-neutral.

@@ -23,7 +23,7 @@ The Gmail "Keep Gmail in sync" offer is hidden in every shot to keep the focus o
 5. Once a day: time starts at 8:00 AM and can be changed.
 6. iPhone in a Safari tab: switches replaced by "Off" and how to add the app to the Home Screen.
 7. Device blocked alerts: "Off" and where to allow them. The badge can still be on.
-8. New device while alerts are on elsewhere: a one-tap offer above the feed (open question for Chris).
+8. New device while alerts are on elsewhere: a one-tap offer above the feed, once per device (decided by Chris).
 9. The alert on a lock screen, and 10. the icon badge. Both are drawn neutrally; the real ones belong to the phone or computer. Desktop Settings shows a neutral system alert at top right.
 
 ## Status
