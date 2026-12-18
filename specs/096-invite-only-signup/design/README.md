@@ -1,6 +1,6 @@
 # Design artifacts: invite-only sign-up
 
-Status: **Draft, waiting for Chris's approval.**
+Status: **Approved by Chris (Dec 17, 2026) and built.** Invitation rows use the same bordered card as the account rows on Users (see the visual QA report).
 
 Reference artifact: [Invite-only sign-up (spec 096)](https://claude.ai/artifact/Dpxcj3nHpPh4aSuAMin2zk) (Design canvas). Drawn with the Kinds tokens and the helpers of the spec 078 admin boards (which reuse spec 023 and 024); the generator is `design-096/gen096.py` in the project files, rendered with `design-039/render.js`. PNG copies (2x) are in `png/`. Every email address, date and count is a sample.
 

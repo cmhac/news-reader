@@ -3,8 +3,8 @@ import type { ConnectionState } from '../auth/useConnection';
 import type { AppState } from '../shell/AppContext';
 import { useSignIn } from './useSignIn';
 
-function Panel({ reader }: { reader: ConnectionState }) {
-  const props = useSignIn(reader);
+function Panel({ reader, invited }: { reader: ConnectionState; invited?: string }) {
+  const props = useSignIn(reader, invited);
   return (
     <SignInPanel
       {...props}
@@ -17,7 +17,7 @@ function Panel({ reader }: { reader: ConnectionState }) {
 }
 
 /** The sign-in block, or the configuration error in its place (FR-018). */
-export function SignInArea({ app }: { app: AppState }) {
+export function SignInArea({ app, invited }: { app: AppState; invited?: string }) {
   if (app.kind === 'error') {
     return (
       <div role="alert">
@@ -25,5 +25,5 @@ export function SignInArea({ app }: { app: AppState }) {
       </div>
     );
   }
-  return <Panel reader={app.reader} />;
+  return <Panel reader={app.reader} invited={invited} />;
 }

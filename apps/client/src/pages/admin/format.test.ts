@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminAccount, AdminOutlet, AdminUser } from '../../data/adminApi';
-import { dayLabel, outletLine, serviceName, triageLabel, userLine } from './format';
+import type { AdminInvitation } from '../../data/invitations';
+import { dayLabel, invitationLine, outletLine, serviceName, triageLabel, userLine } from './format';
 
 const NOW = new Date('2026-12-15T15:00:00Z');
 const outlet: AdminOutlet = {
@@ -72,6 +73,53 @@ describe('userLine', () => {
     );
     expect(userLine({ ...user, lastSignInAt: null, gmail: true }, NOW)).toBe(
       'Joined Dec 1 · never signed in · 1 outlet · Gmail connected',
+    );
+  });
+});
+
+describe('invitationLine (spec 096)', () => {
+  const clock = new Date(2026, 11, 17, 20, 0);
+  const local = (day: number, hour = 18, minute = 10) =>
+    new Date(2026, 11, day, hour, minute).toISOString();
+  const base: AdminInvitation = {
+    id: 'i',
+    email: 'maya@example.com',
+    invitedByEmail: 'me@example.com',
+    invitedAt: local(17),
+    expiresAt: new Date(2027, 0, 16, 18, 10).toISOString(),
+    lastSentAt: local(17),
+    sendFailed: false,
+    acceptedAt: null,
+    state: 'waiting',
+  };
+
+  it('says who invited, when, whether the email went and until when it works', () => {
+    expect(invitationLine(base, 'me@example.com', clock)).toBe(
+      'Invited by you today 6:10 PM · email sent · works until Jan 16',
+    );
+    expect(
+      invitationLine(
+        { ...base, invitedByEmail: 'sam@example.com', invitedAt: local(15) },
+        'x',
+        clock,
+      ),
+    ).toBe('Invited by sam@example.com Dec 15 · email sent · works until Jan 16');
+    expect(invitationLine({ ...base, invitedByEmail: null, sendFailed: true }, 'x', clock)).toBe(
+      'Invited by an admin who has left today 6:10 PM · works until Jan 16',
+    );
+    expect(invitationLine({ ...base, lastSentAt: null }, 'x', clock)).not.toContain('email sent');
+  });
+
+  it('says when it expired or was accepted', () => {
+    expect(
+      invitationLine(
+        { ...base, state: 'expired', invitedAt: local(1), expiresAt: local(10) },
+        'me@example.com',
+        clock,
+      ),
+    ).toBe('Invited by you Dec 1 · expired Dec 10');
+    expect(invitationLine({ ...base, acceptedAt: local(16), state: 'accepted' }, 'x', clock)).toBe(
+      'Accepted Dec 16',
     );
   });
 });

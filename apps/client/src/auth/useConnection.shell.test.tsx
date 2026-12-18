@@ -116,6 +116,29 @@ describe('useConnection on a phone (spec 028)', () => {
     expect(hook.result.current.message).toBe(WRONG_DEVICE);
   });
 
+  it('explains an invite-only refusal that came back through the app link (spec 096)', async () => {
+    const { hook } = setup();
+    await act(async () =>
+      app.state.listener?.({
+        url: `${LINK}?error=server_error&error_description=invite_only%3Aana.b%40gmail.com`,
+      }),
+    );
+    expect(hook.result.current.message).toContain(
+      'There’s no invitation for the Google account ana.b@gmail.com',
+    );
+    window.sessionStorage.setItem('gmail-for', 'maya@example.com');
+    await act(async () =>
+      app.state.listener?.({
+        url: `${LINK}#error=server_error&error_description=invite_only%3Aother%40gmail.com`,
+      }),
+    );
+    expect(hook.result.current.message).toContain('Gmail has to be maya@example.com.');
+    expect(hook.result.current.gmailNotOwn).toEqual({
+      expected: 'maya@example.com',
+      picked: 'other@gmail.com',
+    });
+  });
+
   it('ignores other app links and a repeated link', async () => {
     const { exchange, hook } = setup();
     await act(async () => app.state.listener?.({ url: 'io.chrishacker.newsreader://feed' }));

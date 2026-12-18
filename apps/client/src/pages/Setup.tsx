@@ -109,6 +109,13 @@ function SetupScreen({ app }: { app: ReadyState }) {
     void save('in_progress', 4).then(() => reader.connect());
   };
 
+  // Spec 096: back from Google with another account's Gmail, the reader returns to the Gmail step,
+  // which says why and keeps Not now.
+  const notOwn = reader.gmailNotOwn ?? null;
+  useEffect(() => {
+    if (notOwn && step === 4 && reader.connection === null) setStep(3);
+  }, [notOwn, step, reader.connection]);
+
   if (step === null) return <div className="nr-setup" aria-busy="true" />;
 
   const chosenCount = choices?.filter((c) => c.chosen).length ?? 0;
@@ -140,7 +147,7 @@ function SetupScreen({ app }: { app: ReadyState }) {
       </Button>
     );
   } else if (step === 3) {
-    body = <StepGmail connection={reader.connection} onConnect={connect} />;
+    body = <StepGmail connection={reader.connection} onConnect={connect} notOwn={notOwn} />;
     footer = reader.connection ? (
       <Button variant="primary" className="nr-setup__wide" onClick={() => go(4)}>
         Continue
@@ -158,7 +165,7 @@ function SetupScreen({ app }: { app: ReadyState }) {
       </Button>
     );
   }
-  const message = problem ?? (step >= 3 ? reader.message : null);
+  const message = problem ?? (step >= 3 && !notOwn ? reader.message : null);
   return (
     <SetupFrame step={step} onBack={back} onSkip={skip} footer={footer}>
       {message ? (

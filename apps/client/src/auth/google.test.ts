@@ -88,6 +88,18 @@ describe('connect Gmail later', () => {
     expect(takeIntent()).toBe('sync');
   });
 
+  it('opens Google on the reader’s own address and remembers it (spec 096)', async () => {
+    const fake = fakeClient([{ provider: 'email' }]);
+    expect(await connectGmail(fake.client, 'https://a', undefined, 'Maya@Example.com')).toBeNull();
+    expect(fake.auth.linkIdentity).toHaveBeenCalledWith({
+      provider: 'google',
+      options: expect.objectContaining({
+        queryParams: expect.objectContaining({ login_hint: 'Maya@Example.com' }),
+      }),
+    });
+    expect(window.sessionStorage.getItem('gmail-for')).toBe('maya@example.com');
+  });
+
   it('reads an unknown stored intent as a connection', () => {
     window.sessionStorage.setItem('gmail-intent', '1');
     expect(takeIntent()).toBe('connect');
@@ -139,6 +151,26 @@ describe('email link', () => {
     const fake = fakeClient();
     fake.auth.signInWithOtp.mockResolvedValueOnce({ error: Object.assign(new Error('x'), fields) });
     expect(await sendMagicLink(fake.client, 'a@b.co', 'https://a')).toBe(reason);
+  });
+});
+
+describe('invite-only email sign-in (spec 096)', () => {
+  it('says there is no invitation, and that nothing was sent', async () => {
+    const fake = fakeClient();
+    fake.auth.signInWithOtp.mockResolvedValueOnce({
+      error: Object.assign(new Error('invite_only:ana@example.com'), { status: 403 }),
+    });
+    expect(await sendMagicLink(fake.client, 'Ana@Example.com', 'https://a')).toBe(
+      'News reader is invite-only for now. There’s no invitation for ana@example.com, so no account was made and no email was sent. If someone told you about the app, ask them to invite you.',
+    );
+  });
+
+  it('names the typed address when the refusal has none', async () => {
+    const fake = fakeClient();
+    fake.auth.signInWithOtp.mockResolvedValueOnce({ error: new Error('invite_only:') });
+    expect(await sendMagicLink(fake.client, 'ana@example.com', 'https://a')).toContain(
+      'no invitation for ana@example.com',
+    );
   });
 });
 
@@ -334,7 +366,108 @@ describe('saveConnection', () => {
   });
 });
 
+describe('saveConnection: only the reader’s own Gmail (spec 096)', () => {
+  const tokenFor = (email: unknown) =>
+    vi.fn(
+      async () =>
+        new Response(JSON.stringify({ scope: `openid ${GMAIL_SCOPE}`, email }), { status: 200 }),
+    );
+  const withIdentities = (user: string, ...emails: string[]) => {
+    const session = googleSession();
+    (session.user as { email?: string }).email = user;
+    (session.user as { identities?: unknown }).identities = [
+      { provider: 'email', identity_data: { email: user } },
+      ...emails.map((email) => ({ provider: 'google', identity_data: { email } })),
+    ];
+    return session;
+  };
+
+  it('uses the address Google says the token is for', async () => {
+    const fake = fakeClient();
+    const session = withIdentities('maya@example.com', 'maya@example.com');
+    const outcome = await saveConnection(fake.client, session, tokenFor('Maya@example.com'));
+    expect(outcome).toMatchObject({ kind: 'connected', email: 'Maya@example.com' });
+  });
+
+  it('refuses another account, unlinks it again and keeps nothing', async () => {
+    const fake = fakeClient();
+    const session = withIdentities('maya@example.com', 'Other@Gmail.com');
+    const outcome = await saveConnection(fake.client, session, tokenFor('Other@Gmail.com'));
+    expect(outcome).toEqual({
+      kind: 'not-own',
+      expected: 'maya@example.com',
+      picked: 'other@gmail.com',
+    });
+    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(fake.auth.unlinkIdentity).toHaveBeenCalledWith(
+      expect.objectContaining({ identity_data: { email: 'Other@Gmail.com' } }),
+    );
+  });
+
+  it('never unlinks the only identity, and survives an unlink failure', async () => {
+    const fake = fakeClient();
+    const only = googleSession({}, 'other@gmail.com');
+    expect((await saveConnection(fake.client, only, tokenFor('other@gmail.com'))).kind).toBe(
+      'not-own',
+    );
+    expect(fake.auth.unlinkIdentity).not.toHaveBeenCalled();
+    fake.auth.unlinkIdentity.mockRejectedValueOnce(new Error('down'));
+    const two = withIdentities('maya@example.com', 'other@gmail.com');
+    expect((await saveConnection(fake.client, two, tokenFor('other@gmail.com'))).kind).toBe(
+      'not-own',
+    );
+  });
+
+  it('refuses without unlinking when the picked account is not one of the reader’s identities', async () => {
+    const fake = fakeClient();
+    const session = withIdentities('maya@example.com', 'maya@example.com');
+    expect((await saveConnection(fake.client, session, tokenFor('x@gmail.com'))).kind).toBe(
+      'not-own',
+    );
+    expect(fake.auth.unlinkIdentity).not.toHaveBeenCalled();
+  });
+
+  it('treats the server’s own-address refusal the same way', async () => {
+    const fake = fakeClient();
+    fake.rpc.mockResolvedValueOnce({
+      error: Object.assign(new Error('x'), { hint: 'gmail_not_own' }),
+    });
+    const outcome = await saveConnection(fake.client, googleSession(), granted());
+    expect(outcome).toEqual({
+      kind: 'not-own',
+      expected: 'chris@gmail.com',
+      picked: 'chris@gmail.com',
+    });
+  });
+
+  it('ignores an empty or odd address from Google and falls back to the identity', async () => {
+    const fake = fakeClient();
+    expect((await saveConnection(fake.client, googleSession(), tokenFor(''))).kind).toBe(
+      'connected',
+    );
+    expect((await saveConnection(fake.client, googleSession(), tokenFor(7))).kind).toBe(
+      'connected',
+    );
+    const noUser = googleSession();
+    (noUser.user as { email?: string }).email = undefined;
+    expect((await saveConnection(fake.client, noUser, tokenFor('a@b.co'))).kind).toBe('not-own');
+    const noData = googleSession();
+    (noData.user as { identities?: unknown }).identities = [{ provider: 'google' }];
+    expect((await saveConnection(fake.client, noData, granted())).kind).toBe('not-connected');
+  });
+});
+
 describe('readReturnError', () => {
+  it('recognises an invite-only refusal from the query or the hash (spec 096)', () => {
+    expect(
+      readReturnError('?error=access_denied&error_description=invite_only%3Aana.b%40gmail.com', ''),
+    ).toEqual({ kind: 'invite-only', refused: 'ana.b@gmail.com' });
+    expect(readReturnError('', '#error=server_error&msg=invite_only:')).toEqual({
+      kind: 'invite-only',
+      refused: '',
+    });
+  });
+
   it('recognises an expired link in the hash', () => {
     expect(readReturnError('', '#error=access_denied&error_code=otp_expired')).toEqual({
       kind: 'link-invalid',

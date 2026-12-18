@@ -18,7 +18,7 @@ It builds on the admin area's Users page (`../078-admin-section/`), the existing
 
 ## Status
 
-Approved by Chris (Dec 17, 2026); plan written, being built.
+Approved by Chris (Dec 17, 2026) and built; in review. Before it merges, Chris adds the email-sending key for invitations (GitHub secret `RESEND_API_KEY_DEV`).
 
 ## Links
 

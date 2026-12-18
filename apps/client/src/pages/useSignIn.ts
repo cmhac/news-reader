@@ -1,6 +1,7 @@
 import type { SignInNotice, SignInPanelProps, SignInPhase } from '@news-reader/ui';
 import { useState } from 'react';
 import { isCode, normalizeCode } from '../auth/google';
+import { isInviteNotice } from '../auth/inviteOnly';
 import type { ConnectionState } from '../auth/useConnection';
 
 const FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,9 +37,10 @@ type Props = Omit<
 };
 
 /** The sign-in block's state and actions (spec 026 data-model.md, Sign-in block state). */
-export function useSignIn(reader: ConnectionState): Props {
+export function useSignIn(reader: ConnectionState, invited = ''): Props {
   const [phase, setPhase] = useState<SignInPhase>('idle');
-  const [email, setEmail] = useState('');
+  // Spec 096: the invitation email's button fills in the invited address.
+  const [email, setEmail] = useState(invited);
   const [invalid, setInvalid] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sends, setSends] = useState(0);
@@ -60,7 +62,8 @@ export function useSignIn(reader: ConnectionState): Props {
     const reason = await reader.sendLink(address);
     if (reason !== null) {
       setPhase('failed');
-      setFailure({ title: NOT_SENT, body: reason });
+      // Spec 096: an invite-only refusal is its own notice (nothing was sent or made).
+      setFailure(isInviteNotice(reason) ? toNotice(reason) : { title: NOT_SENT, body: reason });
       setSentTo(null);
       setSends(0);
       setEmail(address);

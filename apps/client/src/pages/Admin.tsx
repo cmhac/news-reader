@@ -2,6 +2,7 @@ import { Button } from '@news-reader/ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { AdminAccount, AdminOutlet, AdminUser, WorkerError, Run } from '../data/adminApi';
+import type { AdminInvitation } from '../data/invitations';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { useRequests } from '../shell/useRequestCount';
 import { useWide } from '../shell/useWide';
@@ -35,6 +36,12 @@ export interface AdminStore {
   runs: Loaded<Run[]>;
   errors: Loaded<WorkerError[]>;
   users: Loaded<AdminUser[]>;
+  /** Spec 096: invitations, and whether sign-up is invite-only (null while loading). */
+  invitations: Loaded<AdminInvitation[]>;
+  inviteOnly: boolean | null;
+  /** The Invite sheet, opened from the title bar on Users. */
+  inviting: boolean;
+  setInviting: (open: boolean) => void;
   loadCatalogue: () => Promise<void>;
   loadRuns: () => Promise<void>;
   loadUsers: () => Promise<void>;
@@ -50,6 +57,9 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   const [runs, setRuns] = useState<Loaded<Run[]>>(null);
   const [errors, setErrors] = useState<Loaded<WorkerError[]>>(null);
   const [users, setUsers] = useState<Loaded<AdminUser[]>>(null);
+  const [invitations, setInvitations] = useState<Loaded<AdminInvitation[]>>(null);
+  const [inviteOnly, setInviteOnly] = useState<boolean | null>(null);
+  const [inviting, setInviting] = useState(false);
   const loadCatalogue = useCallback(
     () =>
       Promise.all([api.outlets(), api.accounts()]).then(
@@ -69,8 +79,33 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
       ]).then(() => undefined),
     [api],
   );
-  const loadUsers = useCallback(() => api.users().then(setUsers, () => setUsers('error')), [api]);
-  return { outlets, accounts, runs, errors, users, loadCatalogue, loadRuns, loadUsers, say };
+  const loadUsers = useCallback(
+    () =>
+      Promise.all([
+        api.users().then(setUsers, () => setUsers('error')),
+        api.invitations().then(setInvitations, () => setInvitations('error')),
+        api.signupSettings().then(
+          (s) => setInviteOnly(s.inviteOnly),
+          () => setInviteOnly(null),
+        ),
+      ]).then(() => undefined),
+    [api],
+  );
+  return {
+    outlets,
+    accounts,
+    runs,
+    errors,
+    users,
+    invitations,
+    inviteOnly,
+    inviting,
+    setInviting,
+    loadCatalogue,
+    loadRuns,
+    loadUsers,
+    say,
+  };
 }
 
 /** Navigation options that carry a result line to the next address. */
@@ -133,6 +168,11 @@ function AdminScreen({ app }: { app: ReadyState }) {
         {section === 'outlets' ? (
           <Button variant="primary" onClick={() => navigate('/admin/outlets/new')}>
             + Add outlet
+          </Button>
+        ) : null}
+        {section === 'users' ? (
+          <Button variant="primary" onClick={() => store.setInviting(true)}>
+            + Invite
           </Button>
         ) : null}
       </div>

@@ -34,21 +34,21 @@ export function invitationEmail(address: string, expiresAt: string, appUrl: stri
   const until = day(expiresAt);
   const html = [
     '<h2>You’re invited to News reader</h2>',
-    `<p>Someone who runs News reader invited <strong>${escape(address)}</strong> to join. News reader puts the news and your email newsletters in one calm feed.</p>`,
-    `<p><a href="${escape(link)}" style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #1d4ed8; color: #ffffff; text-decoration: none; font-weight: 600">Join News reader</a></p>`,
-    `<p>Sign up with this address, by email or with the Google account for it. The invitation works until ${escape(until)}.</p>`,
-    '<p>If you weren’t expecting this, you can ignore it.</p>',
+    '<p>News reader puts the news outlets and the newsletters you follow in one quiet feed, newest first. Someone who runs it invited you to join.</p>',
+    `<p><a href="${escape(link)}" style="display: inline-block; padding: 10px 18px; background: #111511; color: #ffffff; text-decoration: none; font-weight: 600">Accept invitation</a></p>`,
+    `<p>The button opens the sign-in page. Sign in with <strong>${escape(address)}</strong>, by email or with the Google account for that address. This invitation works until ${escape(until)}.</p>`,
+    '<p style="color: #5b5f5a">If you weren’t expecting this, you can ignore it; no account is made unless you sign in.</p>',
   ].join('\n');
   const text = [
     'You’re invited to News reader',
     '',
-    `Someone who runs News reader invited ${address} to join. News reader puts the news and your email newsletters in one calm feed.`,
+    'News reader puts the news outlets and the newsletters you follow in one quiet feed, newest first. Someone who runs it invited you to join.',
     '',
-    `Join: ${link}`,
+    `Accept invitation: ${link}`,
     '',
-    `Sign up with this address, by email or with the Google account for it. The invitation works until ${until}.`,
+    `The link opens the sign-in page. Sign in with ${address}, by email or with the Google account for that address. This invitation works until ${until}.`,
     '',
-    'If you weren’t expecting this, you can ignore it.',
+    'If you weren’t expecting this, you can ignore it; no account is made unless you sign in.',
   ].join('\n');
   return { subject: SUBJECT, html, text };
 }

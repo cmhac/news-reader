@@ -6,6 +6,7 @@ import type { AdminStore } from '../Admin';
 import { FeedSkeleton } from '../FeedStates';
 import { ConfirmSheet } from './ConfirmSheet';
 import { Failed } from './Failed';
+import { Invitations } from './Invitations';
 import { shortDate, userLine } from './format';
 
 type Change = 'grant' | 'revoke' | 'suspend' | 'unsuspend' | 'delete';
@@ -149,9 +150,11 @@ export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore })
   return (
     <>
       <p className="nr-page__intro">
-        Everyone with an account. Nothing a reader reads or receives is shown here.
+        Everyone with an account, and the people you invited. Nothing a reader reads or receives is
+        shown here.
         {app.owner ? '' : ' Only the owner can make someone an admin or remove the role.'}
       </p>
+      <Invitations app={app} store={store} />
       {body}
       {open && sheet ? (
         <ConfirmSheet

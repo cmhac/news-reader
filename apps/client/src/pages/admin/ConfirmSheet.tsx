@@ -5,6 +5,8 @@ export interface ConfirmSheetProps {
   title: string;
   children: ReactNode;
   confirmLabel: string;
+  /** The label of the button that leaves things as they are (default Cancel). */
+  cancelLabel?: string;
   /** When set, the confirm button waits until this exact text is typed (names, emails). */
   typed?: { label: string; expected: string };
   busy?: boolean;
@@ -22,6 +24,7 @@ export function ConfirmSheet({
   title,
   children,
   confirmLabel,
+  cancelLabel = 'Cancel',
   typed,
   busy = false,
   problem = null,
@@ -95,7 +98,7 @@ export function ConfirmSheet({
             {busy ? 'Saving…' : confirmLabel}
           </Button>
           <Button data-cancel onClick={onCancel} disabled={busy}>
-            Cancel
+            {cancelLabel}
           </Button>
         </div>
       </div>

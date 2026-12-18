@@ -373,3 +373,32 @@ p.nr-admin-callout {
   margin: 0 0 var(--nr-space-2);
   font: 700 var(--nr-text-headline) / 1.25 var(--nr-font-serif);
 }
+
+/* Spec 096: the invite-only setting above the invitations. */
+.nr-admin-setting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  margin-bottom: var(--nr-space-4);
+  padding-bottom: var(--nr-space-3);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-admin-setting > p {
+  margin: 0;
+}
+
+.nr-admin-setting__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-3);
+}
+
+.nr-admin-setting__row h2 {
+  margin: 0;
+}
+
+.nr-admin-setting__state {
+  font: 600 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
