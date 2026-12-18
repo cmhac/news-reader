@@ -1,0 +1,16 @@
+{
+  "hash": "a2fdc5d1d8e02347ea5b13e90a91337cde1f57110002a12eadcebfb497480d09",
+  "commit": "99ee342654d534db2c3683f57aa7ce6aecfa73ac",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Admin \u203a Users (invite-only switch, Invitations \u00b7 N waiting with waiting, failed-send and expired cards, Show N accepted), the Invite sheet with a refusal, the Cancel invitation and Turn off invite-only confirmations, sign-in from the invitation email (You\u2019re invited, address filled in), the refused sign-in email notice, the Google refusal notice and the Settings Gmail own-address notice, in light, dark and e-ink at 1280x800 and the Pixel 7 phone size, on the stubbed Supabase, against specs/096-invite-only-signup/design/png and https://claude.ai/artifact/Dpxcj3nHpPh4aSuAMin2zk. Wording matches the mockups. Dark is true black; e-ink uses ink rules and outlined flags.",
+    "Fixed: (1) after a refused invitation the disabled Send button dropped focus to the page, so Escape no longer closed the sheet; focus now returns to the address field. Regression test: invite-only.spec 'Admin \u203a Users: invitations, Invite and the switch' checks focus after the refusal. (2) An invited reader who typed a different address in the sign-in email got the Google wording ('You picked the Google account \u2026'); it now says there is no invitation for the typed address and to use the invited one (unit test in inviteOnly.test.ts). (3) The Invite sheet's form now skips the browser's own address tooltip so the app's in-sheet message shows (noValidate).",
+    "Deliberate difference from the mockup: invitation rows use the same bordered card as the existing account rows on this page (spec 078), not the mockup's plain rows, so both lists on Users read alike.",
+    "Snug: no errors. New warnings on /admin/users are spacing-anomaly on div.nr-actions (Resend/Cancel buttons wrap with the same row gap the existing account cards use) and section gaps between the setting, invitations and accounts groups; these are the page's existing spacing patterns, not overlap or clipping. axe: no violations in invite-only.spec on phone and desktop.",
+    "Dec 18, after merging main (font size setting, newsletter classifier): re-ran invite-only.spec, admin.spec and public-pages.spec on phone and desktop with axe (102 passed); the Users and sign-in screens are unchanged."
+  ]
+}

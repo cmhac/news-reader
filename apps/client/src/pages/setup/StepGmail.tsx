@@ -1,13 +1,17 @@
 import { Button } from '@news-reader/ui';
 import type { Connection } from '../../auth/google';
+import { notOwnGmailInSetup } from '../../auth/inviteOnly';
 
 /** Step 3: connect Gmail, or see the address already connected (spec 062 FR-009). */
 export function StepGmail({
   connection,
   onConnect,
+  notOwn,
 }: {
   connection: Connection | null;
   onConnect: () => void;
+  /** Spec 096: the Gmail account picked wasn't the reader's own address. */
+  notOwn?: { expected: string; picked: string } | null;
 }) {
   return (
     <>
@@ -28,6 +32,12 @@ export function StepGmail({
             Until you approve a sender, the app keeps only the subject and first line of its 5
             latest emails. Other mail is never stored.
           </p>
+          {notOwn ? (
+            <p role="alert" className="nr-message">
+              <strong>Gmail has to be {notOwn.expected}.</strong>{' '}
+              {notOwnGmailInSetup(notOwn.expected, notOwn.picked)}
+            </p>
+          ) : null}
           <Button variant="primary" className="nr-setup__wide" onClick={onConnect}>
             Connect Gmail
           </Button>

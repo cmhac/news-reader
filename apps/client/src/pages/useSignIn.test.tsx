@@ -138,6 +138,24 @@ describe('useSignIn (data-model.md, Sign-in block state)', () => {
     expect(result.current.phase).toBe('idle');
   });
 
+  it('fills in the invited address (spec 096)', () => {
+    const { result } = renderHook(() => useSignIn(reader(), 'maya@example.com'));
+    expect(result.current.email).toBe('maya@example.com');
+  });
+
+  it('shows an invite-only refusal as its own notice, keeping the address (spec 096)', async () => {
+    const reason =
+      'News reader is invite-only for now. There’s no invitation for ana@example.com, so no account was made and no email was sent.';
+    const { result } = renderHook(() => useSignIn(reader({ sendLink: vi.fn(async () => reason) })));
+    act(() => result.current.onEmailChange('ana@example.com'));
+    await act(async () => result.current.onSend());
+    expect(result.current.failure).toEqual({
+      title: 'News reader is invite-only for now.',
+      body: 'There’s no invitation for ana@example.com, so no account was made and no email was sent.',
+    });
+    expect(result.current.email).toBe('ana@example.com');
+  });
+
   it('shows the reader message (a return error or Google failure) as a notice', () => {
     const { result } = renderHook(() =>
       useSignIn(reader({ message: 'That link is no longer valid. Ask for a new one below.' })),

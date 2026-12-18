@@ -827,6 +827,88 @@ export const schemas = {
       }
     }
   },
+  "invitation": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/invitation.schema.json",
+    "title": "Invitation",
+    "x-version": "1.0.0",
+    "description": "An administrator's invitation for one email address to create an account while sign-up is invite-only (spec 096). Holds only the address, who invited, dates and status. Waiting until accepted; expired 30 days after its email was last sent. Written only through the admin functions and the auth.users insert trigger.",
+    "x-db": {
+      "table": "invitations"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "email",
+      "invited_at",
+      "expires_at",
+      "send_failed"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 320,
+        "pattern": "^[^@\\sA-Z]+@[^@\\sA-Z]+\\.[^@\\sA-Z]+$",
+        "description": "Trimmed and lower case."
+      },
+      "invited_by": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The administrator who invited; null once that account is deleted."
+      },
+      "invited_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "expires_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "30 days after the invitation was created or last resent."
+      },
+      "last_sent_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the invitation email last went out; null until it does."
+      },
+      "send_failed": {
+        "type": "boolean",
+        "description": "True when the latest send failed."
+      },
+      "accepted_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the account for this address was created."
+      },
+      "account_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The account created from this invitation; set together with accepted_at."
+      }
+    }
+  },
   "item-bluesky-repost": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/item-bluesky-repost.schema.json",
@@ -2534,6 +2616,45 @@ export const schemas = {
         "pattern": "^https?://\\S+$"
       },
       "resolved_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "signup-settings": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/signup-settings.schema.json",
+    "title": "SignupSettings",
+    "x-version": "1.0.0",
+    "description": "The one-row sign-up setting (spec 096): while invite_only is true, a new account needs a waiting invitation. Only the owner changes it, through admin_set_invite_only.",
+    "x-db": {
+      "table": "signup_settings"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "invite_only",
+      "changed_at"
+    ],
+    "properties": {
+      "id": {
+        "const": true,
+        "description": "Always true: the table has exactly one row."
+      },
+      "invite_only": {
+        "type": "boolean"
+      },
+      "changed_by": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The owner who last changed it; null for the migration's seed or once that account is deleted."
+      },
+      "changed_at": {
         "type": "string",
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"

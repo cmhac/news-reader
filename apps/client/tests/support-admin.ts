@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminApi } from '../src/data/adminApi';
 import { DEMO_HANDLES, demoAdminApi } from '../src/data/demoAdmin';
+import { explainInvitation, type InviteOutcome } from '../src/data/invitations';
 import { SUPABASE } from './support-supabase';
 
 const CORS = {
@@ -141,8 +142,65 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.unsuspend(s('p_user'));
     case 'admin_delete_user':
       return api.deleteUser(s('p_user'), s('p_confirm_email'));
+    // Spec 096: invitations and the invite-only setting.
+    case 'admin_invitations':
+      return api.invitations().then((list) =>
+        list.map((i) => ({
+          id: i.id,
+          email: i.email,
+          invited_by_email: i.invitedByEmail,
+          invited_at: i.invitedAt,
+          expires_at: i.expiresAt,
+          last_sent_at: i.lastSentAt,
+          send_failed: i.sendFailed,
+          accepted_at: i.acceptedAt,
+          state: i.state,
+        })),
+      );
+    case 'admin_signup_settings':
+      return api.signupSettings().then((x) => [{ invite_only: x.inviteOnly }]);
+    case 'admin_set_invite_only':
+      return api.setInviteOnly(a.p_on === true);
+    case 'admin_cancel_invitation':
+      return api.cancelInvitation(s('p_id'));
     default:
       return Promise.reject(new Error(`unstubbed ${fn}`));
+  }
+}
+
+const CODES = ['bad_email', 'has_account', 'already_invited', 'not_found', 'owner'];
+
+/** The refusal code (spec 096 contracts) behind a sample refusal's words, for the stub's answers. */
+const codeOf = (message: string, email = '') =>
+  CODES.find((code) => explainInvitation(code, email) === message) ?? null;
+
+/** The invitations function (spec 096): invite and resend, answered from the sample data. */
+async function invitations(route: Route, api: AdminApi): Promise<void> {
+  const json = (status: number, body: unknown) =>
+    route.fulfill({
+      status,
+      headers: { ...CORS, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+  const body = (route.request().postDataJSON() ?? {}) as {
+    action?: string;
+    email?: string;
+    id?: string;
+  };
+  const email = (body.email ?? '').trim().toLowerCase();
+  try {
+    const outcome: InviteOutcome =
+      body.action === 'resend'
+        ? await api.resendInvitation(body.id ?? '')
+        : await api.invite(body.email ?? '');
+    return json(200, {
+      invitation: { email: outcome.email },
+      sent: outcome.sent,
+      ...(outcome.reason ? { reason: outcome.reason } : {}),
+    });
+  } catch (error) {
+    return json(400, { error: codeOf((error as Error).message, email) ?? 'unavailable' });
   }
 }
 
@@ -227,10 +285,15 @@ export async function stubAdmin(page: Page, { owner = true } = {}): Promise<Admi
       return route.fulfill({
         status: 400,
         headers: { ...CORS, 'content-type': 'application/json' },
-        body: JSON.stringify({ code: '22023', message: (error as Error).message, hint: null }),
+        body: JSON.stringify({
+          code: '22023',
+          message: (error as Error).message,
+          hint: codeOf((error as Error).message),
+        }),
       });
     }
   });
   await page.route('https://public.api.bsky.app/**', (route) => bluesky(route, api));
+  await page.route(`${SUPABASE}/functions/v1/invitations`, (route) => invitations(route, api));
   return api;
 }

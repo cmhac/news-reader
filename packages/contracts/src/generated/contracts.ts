@@ -51,6 +51,7 @@ admin?: Admin
 "gmail-account"?: GmailAccount
 "gmail-sync-change"?: GmailSyncChange
 "google-token"?: GoogleToken
+invitation?: Invitation
 "item-bluesky-repost"?: ItemBlueskyRepost
 "item-bluesky"?: ItemBluesky
 "item-news"?: ItemNews
@@ -83,6 +84,7 @@ platform?: Platform
 "sender-status"?: SenderStatus
 service?: Service
 "short-link"?: ShortLink
+"signup-settings"?: SignupSettings
 "source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
@@ -409,6 +411,41 @@ created_at?: string
 updated_at?: string
 }
 /**
+ * An administrator's invitation for one email address to create an account while sign-up is invite-only (spec 096). Holds only the address, who invited, dates and status. Waiting until accepted; expired 30 days after its email was last sent. Written only through the admin functions and the auth.users insert trigger.
+ */
+export interface Invitation {
+id: string
+/**
+ * Trimmed and lower case.
+ */
+email: string
+/**
+ * The administrator who invited; null once that account is deleted.
+ */
+invited_by?: (string | null)
+invited_at: string
+/**
+ * 30 days after the invitation was created or last resent.
+ */
+expires_at: string
+/**
+ * When the invitation email last went out; null until it does.
+ */
+last_sent_at?: (string | null)
+/**
+ * True when the latest send failed.
+ */
+send_failed: boolean
+/**
+ * When the account for this address was created.
+ */
+accepted_at?: (string | null)
+/**
+ * The account created from this invitation; set together with accepted_at.
+ */
+account_id?: (string | null)
+}
+/**
  * A Bluesky post that shared a news item, with its engagement counts when last read.
  */
 export interface ItemPost {
@@ -696,6 +733,21 @@ export interface ShortLink {
 url: string
 resolved_url: string
 resolved_at?: string
+}
+/**
+ * The one-row sign-up setting (spec 096): while invite_only is true, a new account needs a waiting invitation. Only the owner changes it, through admin_set_invite_only.
+ */
+export interface SignupSettings {
+/**
+ * Always true: the table has exactly one row.
+ */
+id: true
+invite_only: boolean
+/**
+ * The owner who last changed it; null for the migration's seed or once that account is deleted.
+ */
+changed_by?: (string | null)
+changed_at: string
 }
 /**
  * A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.

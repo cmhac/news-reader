@@ -155,6 +155,23 @@ describe('Setup (spec 062)', () => {
     expect(save).toHaveBeenCalledWith('in_progress', 4);
   });
 
+  it('brings a reader back to the Gmail step when they picked another account (spec 096)', async () => {
+    at({
+      reader: reader({
+        message: 'Gmail has to be maya@example.com. You picked other@gmail.com. …',
+        gmailNotOwn: { expected: 'maya@example.com', picked: 'other@gmail.com' },
+      }),
+      onboarding: { state: 'in_progress', step: 4 },
+    });
+    expect(await screen.findByText('Step 3 of 4')).toBeInTheDocument();
+    const notice = screen.getByRole('alert');
+    expect(notice).toHaveTextContent(
+      'Gmail has to be maya@example.com. You picked other@gmail.com. Connect the Gmail account for maya@example.com, or skip this step for now.',
+    );
+    expect(screen.queryByText(/You picked other@gmail.com\. …/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
+  });
+
   it('lets a reader go on without Gmail and says there is nothing to review', async () => {
     at({
       reader: reader({ message: 'Gmail permission was declined.' }),

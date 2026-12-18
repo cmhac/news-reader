@@ -64,6 +64,11 @@
     "branches": 100,
     "functions": 100
   },
+  "invite-edge": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 100
+  },
   "newsletter-model": {
     "lines": 100,
     "branches": 100,

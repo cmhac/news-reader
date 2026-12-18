@@ -65,6 +65,15 @@ variables:
     example_in: []
     where: 'GitHub repository, Settings, Secrets and variables, Actions. The client secret of the same Google OAuth client.'
     failure_if_missing: A dev auth config run fails and names it.
+  - name: RESEND_API_KEY_DEV
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 1
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. A Resend API key with Sending access, limited to the domain news-reader.chrishacker.io (Resend, API Keys, Create API key). The dev deploy copies it into the invitations Edge Function as RESEND_API_KEY (spec 096).'
+    failure_if_missing: The dev Edge Functions deploy fails and names it; nothing is deployed.
   - name: VITE_SUPABASE_URL
     kind: config
     consumers: [client]

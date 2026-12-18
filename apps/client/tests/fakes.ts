@@ -10,6 +10,7 @@ export interface FakeClient {
   auth: {
     signInWithOAuth: Mock;
     linkIdentity: Mock;
+    unlinkIdentity: Mock;
     signInWithOtp: Mock;
     verifyOtp: Mock;
     signOut: Mock;
@@ -28,6 +29,7 @@ export function fakeClient(identities: { provider: string }[] = []): FakeClient 
   const auth = {
     signInWithOAuth: vi.fn(async () => ({ error: null })),
     linkIdentity: vi.fn(async () => ({ error: null })),
+    unlinkIdentity: vi.fn(async () => ({ error: null })),
     signInWithOtp: vi.fn(async () => ({ error: null })),
     verifyOtp: vi.fn(async () => ({ data: {}, error: null })),
     signOut: vi.fn(async () => ({ error: null })),

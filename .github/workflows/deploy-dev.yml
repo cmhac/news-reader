@@ -4,7 +4,7 @@
 #   render      render.yaml                     -> reports Render's Auto Sync (Render deploys the blueprint itself)
 #   seed        services/source-admin/seed/**   -> source-admin seed import (add and update only, never delete)
 #   auth        supabase/config.jsonc           -> Management API patch of only the keys under remotes.dev.auth
-#   functions   supabase/functions/**, packages/gmail-edge/src/** -> function secrets + supabase functions deploy --use-api
+#   functions   supabase/functions/**, packages/{gmail,invite}-edge/src/** -> function secrets + supabase functions deploy --use-api
 # A manual start runs all five. Secrets are set by hand (docs/setup/manual-setup.md); a missing one fails the run and names it.
 # Prod is never touched here. Every run ends with a summary per automation (specs/017-auto-migrate-dev/contracts/run-summary.md).
 name: Deploy dev
@@ -89,8 +89,10 @@ jobs:
 
   auth:
     name: Push auth settings to dev
-    needs: changes
-    if: needs.changes.outputs.auth == 'true'
+    needs: [changes, migrate]
+    # Spec 096: after migrations when both changed (the auth hook calls a database function the
+    # migration creates; turning the hook on first would refuse every new account).
+    if: always() && needs.changes.outputs.auth == 'true' && needs.migrate.result != 'failure' && needs.migrate.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -121,6 +123,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN_DEV: ${{ secrets.SUPABASE_ACCESS_TOKEN_DEV }}
           GOOGLE_OAUTH_CLIENT_ID_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID_DEV }}
           GOOGLE_OAUTH_CLIENT_SECRET_DEV: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET_DEV }}
+          RESEND_API_KEY_DEV: ${{ secrets.RESEND_API_KEY_DEV }}
         run: pnpm gate deploy-dev functions --target dev
 
   render:

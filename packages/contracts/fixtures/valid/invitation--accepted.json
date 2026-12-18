@@ -1,0 +1,11 @@
+{
+  "id": "11111111-2222-4333-8444-555555555555",
+  "email": "friend@example.org",
+  "invited_by": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+  "invited_at": "2026-12-18T15:00:00Z",
+  "expires_at": "2027-01-17T15:00:00Z",
+  "last_sent_at": "2026-12-18T15:00:01Z",
+  "send_failed": false,
+  "accepted_at": "2026-12-19T09:00:00Z",
+  "account_id": "77777777-8888-4999-8aaa-bbbbbbbbbbbb"
+}

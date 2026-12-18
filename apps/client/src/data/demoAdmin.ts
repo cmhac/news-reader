@@ -10,6 +10,7 @@ import {
   type RunAccount,
 } from './adminApi';
 import { activityOf, DirectoryError, normalize, type Identity } from './bluesky';
+import { demoInvitationsApi } from './invitations';
 
 const iso = (now: Date, minutesAgo: number) =>
   new Date(now.getTime() - minutesAgo * 60_000).toISOString();
@@ -272,7 +273,26 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
   const known = (input: string) => DEMO_HANDLES[normalize(input)] ?? null;
   let nextId = 100;
 
+  const invitations = demoInvitationsApi(
+    now,
+    'reader@example.com',
+    () => users.map((u) => u.email),
+    owner,
+  );
+  const guarded =
+    <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+    async (...args: A) => {
+      guard();
+      return fn(...args);
+    };
+
   return {
+    invitations: guarded(invitations.invitations),
+    invite: guarded(invitations.invite),
+    resendInvitation: guarded(invitations.resendInvitation),
+    cancelInvitation: guarded(invitations.cancelInvitation),
+    signupSettings: guarded(invitations.signupSettings),
+    setInviteOnly: guarded(invitations.setInviteOnly),
     me: async () => ({ admin, owner: admin && owner }),
     outlets: async () => (guard(), outlets.map((o) => ({ ...o }))),
     accounts: async () => (guard(), accounts.map((a) => ({ ...a }))),

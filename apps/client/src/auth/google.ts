@@ -1,6 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { APP_LINK_RETURN, inShell } from '../native/appLink';
 import { openOutside } from '../native/openOutside';
+import { invitedAddress, inviteOnlyNotice, refusedAddress, rememberGmailFor } from './inviteOnly';
 
 export const GMAIL_READONLY = 'https://www.googleapis.com/auth/gmail.readonly';
 export const GMAIL_MODIFY = 'https://www.googleapis.com/auth/gmail.modify';
@@ -24,6 +25,10 @@ export type Outcome =
    */
   | { kind: 'connected'; email: string; sync: boolean; accessToken: string }
   | { kind: 'not-connected'; reason: string }
+  /** Spec 096: the Gmail account picked isn't the reader's own address; nothing was kept. */
+  | { kind: 'not-own'; expected: string; picked: string }
+  /** Spec 096: the server refused a new account for this address (invite-only). */
+  | { kind: 'invite-only'; refused: string }
   | { kind: 'link-invalid' }
   /** A shell got a code this device has no secret for: the link was opened elsewhere (spec 028). */
   | { kind: 'wrong-device' }
@@ -111,17 +116,22 @@ export async function connectGmail(
   client: SupabaseClient,
   origin: string,
   syncFor?: string,
+  own = '',
 ): Promise<string | null> {
   const intent: Intent = syncFor ? 'sync' : 'connect';
+  // Spec 096: Gmail must be the reader's own address; Google opens on it, and a refusal on the
+  // way back is about Gmail, not sign-in.
+  if (own) rememberGmailFor(own);
+  const hint = syncFor ?? (own || undefined);
   const { data } = await client.auth.getUserIdentities();
   const hasGoogle = (data?.identities ?? []).some((i) => i.provider === 'google');
   if (hasGoogle) {
-    return signInWithGoogle(client, origin, intent, syncFor);
+    return signInWithGoogle(client, origin, intent, hint);
   }
   setIntent(intent);
   const result = await client.auth.linkIdentity({
     provider: 'google',
-    options: oauthOptions(origin, syncFor),
+    options: oauthOptions(origin, hint),
   });
   return leaveForGoogle(result, 'Could not start connecting Gmail.');
 }
@@ -135,7 +145,11 @@ export async function sendMagicLink(
     email,
     options: { emailRedirectTo: returnAddress(origin) },
   });
-  return error ? linkFailure(error) : null;
+  if (!error) return null;
+  // Spec 096: no invitation for this address; nothing was created or sent.
+  const refused = refusedAddress(error.message);
+  if (refused !== null) return inviteOnlyNotice(refused || email, invitedAddress(), false);
+  return linkFailure(error);
 }
 
 /** The sign-in code from the email (spec 053): 6 digits once spaces are removed. */
@@ -215,20 +229,31 @@ export async function readConnection(client: SupabaseClient): Promise<Connection
 
 const notConnected = (reason: string): Result => ({ kind: 'not-connected', reason });
 
-/** The Gmail scopes the grant holds (read-only, wider, or both); empty when none or unknown. */
-async function grantedGmail(accessToken: string, fetcher: Fetch): Promise<string[]> {
+/**
+ * The Gmail scopes the grant holds (read-only, wider, or both; empty when none or unknown), and
+ * the address of the Google account the token is for, when Google says (spec 096 research R3).
+ */
+async function grantedGmail(
+  accessToken: string,
+  fetcher: Fetch,
+): Promise<{ scopes: string[]; email: string | null }> {
   try {
     const response = await fetcher(`${TOKENINFO}?access_token=${encodeURIComponent(accessToken)}`);
     if (!response.ok) {
-      return [];
+      return { scopes: [], email: null };
     }
-    const body = (await response.json()) as { scope?: string };
+    const body = (await response.json()) as { scope?: string; email?: unknown };
     const known = [GMAIL_READONLY, ...SYNC_SCOPES];
-    return (body.scope ?? '').split(' ').filter((scope) => known.includes(scope));
+    return {
+      scopes: (body.scope ?? '').split(' ').filter((scope) => known.includes(scope)),
+      email: typeof body.email === 'string' && body.email !== '' ? body.email : null,
+    };
   } catch {
-    return [];
+    return { scopes: [], email: null };
   }
 }
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Hands the refresh token from a just-completed Google sign-in to the database, once, and drops it.
@@ -245,14 +270,26 @@ export async function saveConnection(
   if (!refresh || !access) {
     return notConnected('Google did not allow Gmail access. Gmail was not connected.');
   }
-  const scopes = await grantedGmail(access, fetcher);
+  const { scopes, email: granted } = await grantedGmail(access, fetcher);
   if (scopes.length === 0) {
     return notConnected('Gmail permission was not granted. Gmail was not connected.');
   }
-  const google = session.user.identities?.find((i) => i.provider === 'google');
-  const email = (google?.identity_data?.email as string | undefined) ?? '';
+  const identities = session.user.identities ?? [];
+  const googles = identities.filter((i) => i.provider === 'google');
+  const identityEmail = (i: (typeof googles)[number]) => (i.identity_data?.email as string) ?? '';
+  const email = granted ?? (googles[0] ? identityEmail(googles[0]) : '');
   if (!email) {
     return notConnected('Google did not share an address. Gmail was not connected.');
+  }
+  // Spec 096: only the account's own address. A different Google account just linked for Gmail
+  // is unlinked again, and its token goes nowhere.
+  const own = session.user.email ?? '';
+  if (!same(email, own)) {
+    const linked = googles.find((i) => same(identityEmail(i), email));
+    if (linked && identities.length > 1) {
+      await client.auth.unlinkIdentity(linked).catch(() => undefined);
+    }
+    return { kind: 'not-own', expected: own.toLowerCase(), picked: email.toLowerCase() };
   }
   const { error } = await client.rpc('connect_gmail', {
     token: refresh,
@@ -260,6 +297,9 @@ export async function saveConnection(
     token_scopes: scopes,
   });
   if (error) {
+    if ((error as { hint?: string | null }).hint === 'gmail_not_own') {
+      return { kind: 'not-own', expected: own.toLowerCase(), picked: email.toLowerCase() };
+    }
     return notConnected('Saving the connection failed. Gmail was not connected.');
   }
   return {
@@ -276,6 +316,9 @@ export function readReturnError(search: string, hash: string): Outcome {
   new URLSearchParams(hash.replace(/^#/, '')).forEach((value, key) => params.set(key, value));
   const code = params.get('error_code') ?? '';
   const error = params.get('error');
+  // Spec 096: the server refused a new account; its message names the address.
+  const refused = refusedAddress(params.get('error_description') ?? params.get('msg'));
+  if (refused !== null) return { kind: 'invite-only', refused };
   if (code === 'otp_expired') {
     return { kind: 'link-invalid' };
   }

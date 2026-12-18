@@ -7,10 +7,12 @@ import { FAKE_TOKEN, fakeCtx } from './helpers.js';
 const t = target('dev');
 const GOOGLE_ID = 'client-id-not-real.apps';
 const GOOGLE_VALUE = 'client-value-not-real';
+const RESEND_VALUE = 're_value-not-real';
 const ENV: Record<string, string> = Object.fromEntries([
   ['SUPABASE_ACCESS_TOKEN_DEV', FAKE_TOKEN],
   ['GOOGLE_OAUTH_CLIENT_ID_DEV', GOOGLE_ID],
   ['GOOGLE_OAUTH_CLIENT_SECRET_DEV', GOOGLE_VALUE],
+  ['RESEND_API_KEY_DEV', RESEND_VALUE],
 ]);
 
 describe('functions (spec 089)', () => {
@@ -19,18 +21,18 @@ describe('functions (spec 089)', () => {
     const r = await functions(a.ctx, t);
     expect(r.status).toBe('failed');
     expect(r.reason).toBe(
-      'missing secrets: GOOGLE_OAUTH_CLIENT_ID_DEV, GOOGLE_OAUTH_CLIENT_SECRET_DEV',
+      'missing secrets: GOOGLE_OAUTH_CLIENT_ID_DEV, GOOGLE_OAUTH_CLIENT_SECRET_DEV, RESEND_API_KEY_DEV',
     );
     expect(a.https).toEqual([]);
     expect(a.calls).toEqual([]);
   });
 
-  it('sets the Google secrets through the API, then deploys each function without Docker', async () => {
+  it('sets the Google, Resend and app secrets through the API, then deploys each function without Docker', async () => {
     const a = fakeCtx(ENV, [], () => ({ status: 201, text: '' }));
     const r = await functions(a.ctx, t);
     expect(r.status).toBe('applied');
     expect(r.details).toEqual([
-      'secrets set: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET',
+      'secrets set: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, RESEND_API_KEY, APP_URL',
       ...FUNCTIONS.map((f) => `deployed ${f}`),
     ]);
     expect(a.https).toEqual([
@@ -40,23 +42,19 @@ describe('functions (spec 089)', () => {
         body: JSON.stringify([
           { name: 'GOOGLE_CLIENT_ID', value: GOOGLE_ID },
           { name: 'GOOGLE_CLIENT_SECRET', value: GOOGLE_VALUE },
+          { name: 'RESEND_API_KEY', value: RESEND_VALUE },
+          { name: 'APP_URL', value: 'https://news-reader-dev.vercel.app' },
         ]),
       },
     ]);
-    expect(a.calls).toEqual([
-      {
+    expect(FUNCTIONS).toEqual(['gmail-approval', 'invitations']);
+    expect(a.calls).toEqual(
+      FUNCTIONS.map((fn) => ({
         cmd: 'supabase',
-        args: [
-          'functions',
-          'deploy',
-          'gmail-approval',
-          '--use-api',
-          `--remote=${t.projectRef}`,
-          '--yes',
-        ],
+        args: ['functions', 'deploy', fn, '--use-api', `--remote=${t.projectRef}`, '--yes'],
         env: { SUPABASE_ACCESS_TOKEN: FAKE_TOKEN },
-      },
-    ]);
+      })),
+    );
     // No value reaches a command line or the summary.
     expect(a.calls.flatMap((c) => c.args).join(' ')).not.toContain('not-real');
     expect(a.masks).toEqual(expect.arrayContaining(Object.values(ENV)));
@@ -87,6 +85,8 @@ describe('functions (spec 089)', () => {
     expect(r.status).toBe('failed');
     expect(r.reason).toContain('bundle failed');
     expect(r.reason).not.toContain(FAKE_TOKEN);
-    expect(r.details).toEqual(['secrets set: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET']);
+    expect(r.details).toEqual([
+      'secrets set: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, RESEND_API_KEY, APP_URL',
+    ]);
   });
 });

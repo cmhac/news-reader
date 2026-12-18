@@ -22,6 +22,7 @@ import {
   type Intent,
   type Result,
 } from './google';
+import { invitedAddress, inviteOnlyNotice, notOwnGmail, takeGmailFor } from './inviteOnly';
 
 export interface ConnectionState {
   loading: boolean;
@@ -48,6 +49,8 @@ export interface ConnectionState {
   cancelGoogle?: () => void;
   /** The first Gmail pass running in this app since Gmail was connected (spec 062). */
   firstPass?: FirstPassProgress | null;
+  /** Spec 096: the Gmail account last picked wasn't the reader's own address. */
+  gmailNotOwn?: { expected: string; picked: string } | null;
 }
 
 const LINK_INVALID = 'That link is no longer valid. Ask for a new one below.';
@@ -59,16 +62,39 @@ export const SYNC_OFF = 'Gmail syncing was not turned on. Newsletters keep arriv
 /** How long a closed in-app browser waits for the app link before it counts as a cancel. */
 export const CLOSE_GRACE_MS = 1500;
 
-function describe(outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>): string {
-  if (outcome.kind === 'connected') {
-    return `Gmail connected: ${outcome.email}.`;
+type Ended = Result | Exclude<ReturnResult, { kind: 'signed-in' }>;
+
+/**
+ * Spec 096: a refused new account while connecting Gmail means the reader picked another Google
+ * account (it would have made a second account); otherwise it is a sign-in refusal.
+ */
+function resolve(outcome: Ended): Ended {
+  const gmailFor = takeGmailFor();
+  if (outcome.kind === 'invite-only' && gmailFor) {
+    return { kind: 'not-own', expected: gmailFor, picked: outcome.refused || 'another account' };
   }
-  if (outcome.kind === 'wrong-device') return WRONG_DEVICE;
-  return outcome.kind === 'not-connected' ? outcome.reason : LINK_INVALID;
+  return outcome;
+}
+
+function describe(outcome: Ended): string {
+  switch (outcome.kind) {
+    case 'connected':
+      return `Gmail connected: ${outcome.email}.`;
+    case 'wrong-device':
+      return WRONG_DEVICE;
+    case 'not-connected':
+      return outcome.reason;
+    case 'not-own':
+      return notOwnGmail(outcome.expected, outcome.picked);
+    case 'invite-only':
+      return inviteOnlyNotice(outcome.refused, invitedAddress(), true);
+    default:
+      return LINK_INVALID;
+  }
 }
 
 /** For the sync upgrade: did the grant come back with gmail.modify (spec 040 contracts/ui-states.md). */
-const syncResult = (outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>) =>
+const syncResult = (outcome: Ended) =>
   outcome.kind === 'connected' && outcome.sync ? 'on' : 'off';
 
 export function useConnection(client: SupabaseClient): ConnectionState {
@@ -80,24 +106,26 @@ export function useConnection(client: SupabaseClient): ConnectionState {
   const [waiting, setWaiting] = useState(false);
   const [syncOutcome, setSyncOutcome] = useState<'on' | 'off' | null>(null);
   const [firstPass, setFirstPass] = useState<FirstPassProgress | null>(null);
+  const [gmailNotOwn, setGmailNotOwn] = useState<ConnectionState['gmailNotOwn']>(null);
   const passRef = useRef<AbortController | null>(null);
   const waitingRef = useRef(false);
   const finishReturn = useMemo(() => createReturnHandler(client), [client]);
   const origin = window.location.origin;
 
   /** Reports how a trip to Google ended, in the words of why the reader went. */
-  const settle = useCallback(
-    (intent: Intent | null, outcome: Result | Exclude<ReturnResult, { kind: 'signed-in' }>) => {
-      if (intent === 'sync') {
-        const result = syncResult(outcome);
-        setSyncOutcome(result);
-        setMessage(result === 'on' ? SYNC_ON : SYNC_OFF);
-        return;
-      }
-      setMessage(describe(outcome));
-    },
-    [],
-  );
+  const settle = useCallback((intent: Intent | null, ended: Ended) => {
+    const outcome = resolve(ended);
+    setGmailNotOwn(
+      outcome.kind === 'not-own' ? { expected: outcome.expected, picked: outcome.picked } : null,
+    );
+    if (intent === 'sync') {
+      const result = syncResult(outcome);
+      setSyncOutcome(result);
+      setMessage(result === 'on' ? SYNC_ON : SYNC_OFF);
+      return;
+    }
+    setMessage(describe(outcome));
+  }, []);
 
   /** At most one pass at a time; the token is dropped when it ends (spec 062). */
   const beginFirstPass = useCallback(
@@ -122,6 +150,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
   const cancelGoogle = useCallback(() => {
     if (!waitingRef.current) return;
     wait(false);
+    takeGmailFor();
     if (takeIntent() === 'sync') {
       setSyncOutcome('off');
       setMessage(SYNC_OFF);
@@ -210,6 +239,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     if (error === null && inShell()) wait(true);
   };
 
+  const own = session?.user.email ?? '';
   return {
     loading,
     signedInAs: session?.user.email ?? null,
@@ -218,19 +248,22 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     linkSent,
     waitingForBrowser: waiting,
     cancelGoogle,
-    signInWithGoogle: () => signInWithGoogle(client, origin).then(started),
+    // Spec 096: an invited reader's Google opens on the invited address.
+    signInWithGoogle: () =>
+      signInWithGoogle(client, origin, 'connect', invitedAddress() ?? undefined).then(started),
     syncOutcome,
     firstPass,
+    gmailNotOwn,
     connect: () => {
       rememberPage();
-      void connectGmail(client, origin).then(started);
+      void connectGmail(client, origin, undefined, own).then(started);
     },
     turnOnSync: () => {
       if (!connection) return;
       // The web comes back through the sign-in page too: return to the page the reader was on.
       sessionStorage.setItem(AFTER_SIGN_IN, window.location.pathname);
       setSyncOutcome(null);
-      void connectGmail(client, origin, connection.email).then(started);
+      void connectGmail(client, origin, connection.email, own).then(started);
     },
     disconnect: () => {
       stopFirstPass();
@@ -248,6 +281,8 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     verifyCode: (email: string, code: string) => verifyCode(client, email, code),
     signOut: () =>
       void signOut(client).then(() => {
+        takeGmailFor();
+        setGmailNotOwn(null);
         setMessage(null);
         setLinkSent(false);
       }),

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/signup-settings.schema.json",
+  "title": "SignupSettings",
+  "x-version": "1.0.0",
+  "description": "The one-row sign-up setting (spec 096): while invite_only is true, a new account needs a waiting invitation. Only the owner changes it, through admin_set_invite_only.",
+  "x-db": {
+    "table": "signup_settings"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "invite_only", "changed_at"],
+  "properties": {
+    "id": {
+      "const": true,
+      "description": "Always true: the table has exactly one row."
+    },
+    "invite_only": {
+      "type": "boolean"
+    },
+    "changed_by": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The owner who last changed it; null for the migration's seed or once that account is deleted."
+    },
+    "changed_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    }
+  }
+}

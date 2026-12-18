@@ -235,6 +235,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/invitation--not-an-email.json",
+    "schema": "invitation",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/invitation--upper-case.json",
+    "schema": "invitation",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/item--empty.json",
     "schema": "item",
     "expect": "invalid"
@@ -705,6 +715,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/signup-settings--second-row.json",
+    "schema": "signup-settings",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/source--bad-slug.json",
     "schema": "source",
     "expect": "invalid"
@@ -967,6 +982,16 @@
   {
     "file": "valid/google-token.json",
     "schema": "google-token",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/invitation--accepted.json",
+    "schema": "invitation",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/invitation.json",
+    "schema": "invitation",
     "expect": "valid"
   },
   {
@@ -1247,6 +1272,16 @@
   {
     "file": "valid/short-link--minimal.json",
     "schema": "short-link",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/signup-settings--changed.json",
+    "schema": "signup-settings",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/signup-settings.json",
+    "schema": "signup-settings",
     "expect": "valid"
   },
   {

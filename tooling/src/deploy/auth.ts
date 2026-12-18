@@ -85,6 +85,10 @@ export function wantedAuth(ctx: Ctx, t: Target, configText: string, root = '.'):
     w.plain.security_manual_linking_enabled = auth.enable_manual_linking;
   }
   wantedEmail((auth.email ?? {}) as Json, root, w.plain);
+  // Spec 096: the invite-only check Auth runs before it creates an account.
+  const hook = ((auth.hook as Json | undefined)?.before_user_created ?? {}) as Json;
+  if (typeof hook.enabled === 'boolean') w.plain.hook_before_user_created_enabled = hook.enabled;
+  if (typeof hook.uri === 'string') w.plain.hook_before_user_created_uri = hook.uri;
   const google = ((auth.external as Json | undefined)?.google ?? {}) as Json;
   if (typeof google.enabled === 'boolean') w.plain.external_google_enabled = google.enabled;
   const id = resolve(google.client_id);

@@ -24,7 +24,7 @@ select ok(not has_table_privilege('anon', 'public.gmail_sync_changes', 'select')
 -- a read-only grant queues nothing
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
-select lives_ok($$select public.connect_gmail('token-1', 'a@gmail.test', array['https://www.googleapis.com/auth/gmail.readonly'])$$, 'a reader connects read-only');
+select lives_ok($$select public.connect_gmail('token-1', 'a@example.test', array['https://www.googleapis.com/auth/gmail.readonly'])$$, 'a reader connects read-only');
 reset role;
 select is((select sync_enabled_at from public.gmail_accounts where owner_id = '00000000-0000-4000-8000-0000000000a1'), null, 'a read-only grant leaves sync off');
 insert into public.items (id, platform, external_id, url, title, owner_id, sender_id, published_at) values
@@ -36,7 +36,7 @@ select is((select count(*)::int from public.gmail_sync_changes), 0, 'nothing is 
 -- the upgrade queues a one-time catch-up of stored newsletters with their app read state
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
-select lives_ok($$select public.connect_gmail('token-2', 'a@gmail.test', array['https://www.googleapis.com/auth/gmail.modify'])$$, 'the reader grants gmail.modify');
+select lives_ok($$select public.connect_gmail('token-2', 'a@example.test', array['https://www.googleapis.com/auth/gmail.modify'])$$, 'the reader grants gmail.modify');
 reset role;
 select ok((select sync_enabled_at is not null from public.gmail_accounts where owner_id = '00000000-0000-4000-8000-0000000000a1'), 'sync is on');
 select results_eq(
@@ -48,7 +48,7 @@ select sync_enabled_at as first_enabled from public.gmail_accounts where owner_i
 delete from public.gmail_sync_changes;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1"}', true);
-select lives_ok($$select public.connect_gmail('token-3', 'a@gmail.test', array['https://www.googleapis.com/auth/gmail.modify'])$$, 'connecting again with gmail.modify works');
+select lives_ok($$select public.connect_gmail('token-3', 'a@example.test', array['https://www.googleapis.com/auth/gmail.modify'])$$, 'connecting again with gmail.modify works');
 reset role;
 select is((select count(*)::int from public.gmail_sync_changes), 0, 'a second connect does not queue the catch-up again');
 select is((select sync_enabled_at from public.gmail_accounts where owner_id = '00000000-0000-4000-8000-0000000000a1'), :'first_enabled'::timestamptz, 'and keeps the first sync time');

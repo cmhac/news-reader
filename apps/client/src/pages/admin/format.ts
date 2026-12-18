@@ -1,5 +1,6 @@
 import type { AdminAccount, AdminOutlet, AdminUser, Run } from '../../data/adminApi';
 import type { Evidence } from '../../data/bluesky';
+import type { AdminInvitation } from '../../data/invitations';
 import { when } from '../sources/when';
 
 /** Reads in a row that make an account need a look (spec 078 FR-012). */
@@ -149,3 +150,29 @@ export function userLine(user: AdminUser, now: Date = new Date()): string {
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+/** An invitation's facts line (spec 096): who invited and when, whether the email went, and
+ * until when it works. `me` is the signed-in admin's address. */
+export function invitationLine(
+  invitation: AdminInvitation,
+  me: string | null,
+  now: Date = new Date(),
+): string {
+  if (invitation.acceptedAt) return `Accepted ${shortDate(invitation.acceptedAt)}`;
+  const by =
+    invitation.invitedByEmail === null
+      ? 'an admin who has left'
+      : invitation.invitedByEmail === me
+        ? 'you'
+        : invitation.invitedByEmail;
+  const sent = when(invitation.invitedAt, now);
+  const at = /^\d/.test(sent) ? `today ${sent}` : shortDate(invitation.invitedAt);
+  const parts = [`Invited by ${by} ${at}`];
+  if (invitation.state === 'expired') {
+    parts.push(`expired ${shortDate(invitation.expiresAt)}`);
+    return parts.join(' · ');
+  }
+  if (invitation.lastSentAt && !invitation.sendFailed) parts.push('email sent');
+  parts.push(`works until ${shortDate(invitation.expiresAt)}`);
+  return parts.join(' · ');
+}

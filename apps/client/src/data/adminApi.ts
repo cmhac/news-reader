@@ -6,6 +6,7 @@ import {
   type Evidence,
   type Identity,
 } from './bluesky';
+import { supabaseInvitationsApi, type InvitationsApi } from './invitations';
 
 /** An outlet as administrators see it (spec 078). */
 export interface AdminOutlet {
@@ -102,8 +103,9 @@ export interface AdminUser {
   suspendedAt: string | null;
 }
 
-/** Everything the admin section reads and changes; the server checks the role every time. */
-export interface AdminApi {
+/** Everything the admin section reads and changes; the server checks the role every time.
+ * Invitations and the invite-only switch come from spec 096. */
+export interface AdminApi extends InvitationsApi {
   me(): Promise<{ admin: boolean; owner: boolean }>;
   outlets(): Promise<AdminOutlet[]>;
   accounts(): Promise<AdminAccount[]>;
@@ -201,6 +203,7 @@ export function supabaseAdminApi(
   });
 
   return {
+    ...supabaseInvitationsApi(client),
     me: async () => {
       const [row] = await rows<{ is_admin: boolean; is_owner: boolean }>('admin_me');
       return { admin: row?.is_admin === true, owner: row?.is_owner === true };
