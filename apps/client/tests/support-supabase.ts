@@ -5,6 +5,7 @@ import { demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
 import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
+import { newestPerSender } from '../src/feed/order';
 import { rankTimeOf } from '../src/feed/rarity';
 
 export const SUPABASE = 'http://127.0.0.1:54321';
@@ -470,8 +471,18 @@ async function feedRoute(
     return json(200, html ? [{ html }] : []);
   }
   if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
+    // A newsletter counts only when it is in its sender's 2 newest, as in the database (spec 103).
+    const top = newestPerSender(
+      rows.filter((r) => r.source_kind === 'newsletter' && !hiddenItems.includes(r.id)),
+    );
     const unread = (match: (r: FeedEntry) => boolean) =>
-      rows.filter((r) => match(r) && !r.is_read && !hiddenItems.includes(r.id)).length;
+      rows.filter(
+        (r) =>
+          match(r) &&
+          !r.is_read &&
+          !hiddenItems.includes(r.id) &&
+          (r.source_kind !== 'newsletter' || top.has(r.id)),
+      ).length;
     return json(200, [
       ...DEMO_OUTLETS.map((o) => ({
         source_id: o.id,

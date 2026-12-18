@@ -110,8 +110,14 @@ export function demoFeedApi(
       else hiddenItems.delete(id);
     },
     async unreadCounts() {
+      // A newsletter counts only when it is in its sender's 2 newest, the letters the pinned
+      // group can hold (spec 103).
+      const top = newestPerSender(rows.filter((r) => r.source_kind === 'newsletter' && visible(r)));
       const unread = (key: (r: FeedEntry) => boolean) =>
-        rows.filter((r) => key(r) && !r.is_read && visible(r)).length;
+        rows.filter(
+          (r) =>
+            key(r) && !r.is_read && visible(r) && (r.source_kind !== 'newsletter' || top.has(r.id)),
+        ).length;
       const total = (key: (r: FeedEntry) => boolean) => rows.filter(key).length;
       const outlets: SourceCount[] = DEMO_OUTLETS.map((o) => ({
         key: `source:${o.id}`,
