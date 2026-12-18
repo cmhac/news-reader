@@ -187,6 +187,24 @@
   gap: var(--nr-space-2);
 }
 
+/* The ⋯ menu (spec 099) ends the head row after the Owner/Admin/Suspended mark; the email wraps
+   before the mark or the menu would drop to a line of their own. */
+.nr-admin-account__head {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.nr-admin-account__head .nr-admin-row__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nr-admin-account__head .nr-admin-flag {
+  flex: none;
+  white-space: nowrap;
+}
+
 .nr-admin-account__handle {
   font: 600 var(--nr-text-small) / 1.3 var(--nr-font-sans);
   overflow-wrap: anywhere;

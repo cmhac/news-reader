@@ -7,7 +7,7 @@
  */
 
 export type Step =
-  | { click: string; role?: string; in?: string; exact?: boolean }
+  | { click: string; role?: string; in?: string; exact?: boolean; force?: boolean }
   | { type: string; into: string; role?: string }
   | { select: string; in: string }
   | { key: string }
@@ -19,7 +19,7 @@ export type Step =
 export interface ScriptLocator {
   first(): ScriptLocator;
   getByRole(role: string, options: { name: string; exact?: boolean }): ScriptLocator;
-  click(): Promise<void>;
+  click(options?: { force: boolean }): Promise<void>;
   pressSequentially(text: string, options: { delay: number }): Promise<void>;
   selectOption(option: { label: string }): Promise<unknown>;
   scrollIntoViewIfNeeded(): Promise<void>;
@@ -44,9 +44,11 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Look up' },
     { scroll: 500 },
   ],
-  // Spec 078: suspending a reader asks first.
+  // Spec 078 and 099: a reader's actions sit in a ⋯ menu (Make admin last); suspending asks first.
   '/admin/users?rec=suspend': [
-    { click: 'Suspend', in: 'casey@example.com' },
+    { click: 'More for casey@example.com' },
+    { wait: 1000 },
+    { click: 'Suspend', role: 'menuitem' },
     { wait: 800 },
     { key: 'Escape' },
   ],
@@ -259,6 +261,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Sources ▾' },
     { wait: 1200 },
   ],
+  // Spec 104: tapping the Sources button while its list is open closes it and it stays closed (the
+  // dimmed layer covers the button, so the press is forced through to where the button is).
+  '/feed?rec=sources-toggle': [
+    { wait: 800 },
+    { click: 'Sources ▾' },
+    { wait: 1000 },
+    { click: 'Sources ▾', force: true },
+    { wait: 1500 },
+    { click: 'Sources ▾' },
+    { wait: 1000 },
+    { click: 'Sources ▾', force: true },
+    { wait: 1500 },
+  ],
   // Spec 052: a waiting sender's caret opens its recent emails; one has none yet; Approve with
   // a list open.
   '/sources/senders?rec=previews': [
@@ -371,7 +386,8 @@ export async function runScript(page: ScriptPage, steps: readonly Step[]): Promi
         .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
         .first();
       await target.scrollIntoViewIfNeeded();
-      await target.click();
+      // `force` presses where the element is even when something (a dimmed layer) is on top.
+      await (step.force ? target.click({ force: true }) : target.click());
     } else if ('type' in step) {
       const field = page.getByRole(step.role ?? 'textbox', { name: step.into, exact: true });
       await field.click();

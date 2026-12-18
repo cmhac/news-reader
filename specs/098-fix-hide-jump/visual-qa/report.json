@@ -1,0 +1,17 @@
+{
+  "hash": "ef69ae9bb73904deef68fe1fa89ba5111980c9ba749d661752df35bf62e8c6ea",
+  "commit": "dda1b8158547522b9ca8230d14e046489ed93793",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed: the feed (Feed.tsx place-keeping only; nothing drawn differently) at 390px phone and 1280px desktop in light, dark and e-ink, with 18 pinned unread newsletters. Screens match main.",
+    "Fixed (issue 183): hiding a pinned newsletter while scrolled moved the row above it 129px (phone) / 150px (desktop); now 0px. Undo of that hide no longer moves the row above either. Regression tests: apps/client/tests/ui/feed-hide-steady.spec.ts (phone swipe, desktop menu, Undo, dated-row control).",
+    "Snug: 0 errors; warnings are the existing sample-screen spacing and sign-in duplicate-heading ones, unrelated to this change.",
+    "Playwright feed, e-reader, layout and a11y suites (axe): 177 passed. Specs 076/080 place-keeping tests pass unchanged.",
+    "Could not verify: a real phone or installed web app (touch events are simulated); e-reader paging has no scroll position, so hiding there was only checked through the existing e-reader suite.",
+    "Added a unit test that hides a pinned newsletter by swipe and brings it back with Undo (apps/client/src/pages/FeedPinHide.test.tsx); no screen change."
+  ]
+}

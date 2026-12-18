@@ -276,7 +276,11 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     [],
   );
 
-  const bump = useCallback((entry: FeedEntry, delta: number) => {
+  const bump = useCallback((entry: FeedEntry, delta: number, counted?: boolean) => {
+    // A newsletter counts only while it is in the pinned group (spec 103), so one below the
+    // group (not among its sender's 2 newest) never moves a number.
+    const inGroup = counted ?? pinnedRef.current.some((e) => e.id === entry.id);
+    if (entry.source_kind === 'newsletter' && !inGroup) return;
     const k = sourceKey(entry);
     setCounts((current) =>
       current.map((c) => (c.key === k ? { ...c, unread: Math.max(0, c.unread + delta) } : c)),
@@ -374,7 +378,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     const removed = removedRef.current;
     removedRef.current = null;
     if (removed && removed.entry.id === id) {
-      if (!removed.entry.is_read) bump(removed.entry, 1);
+      if (!removed.entry.is_read) bump(removed.entry, 1, removed.pinned);
       if (removed.pinned) setPinnedEntries((current) => insertSorted(current, removed.entry));
       else setEntries((current) => insertSorted(current, removed.entry));
     } else {

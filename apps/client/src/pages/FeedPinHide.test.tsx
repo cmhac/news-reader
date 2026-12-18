@@ -76,6 +76,21 @@ describe('feed: hiding items (spec 043)', () => {
     expect(screen.getByText('Hidden', { selector: '.nr-undo span' })).toBeInTheDocument();
   });
 
+  it('hides a pinned newsletter and Undo puts it back in the group (spec 098)', async () => {
+    setCoarse(true);
+    start();
+    await screen.findAllByRole('article');
+    expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(3);
+    const row = pinnedGroup().querySelector('.nr-swipe') as HTMLElement;
+    Object.defineProperty(row, 'offsetWidth', { configurable: true, value: 300 });
+    fireEvent.touchStart(row, { touches: [{ clientX: 250, clientY: 10 }] });
+    fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
+    fireEvent.touchEnd(row, { touches: [] });
+    expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(3));
+  });
+
   it('shows hidden items, labelled, while the switch is on, and unhides them from the menu', async () => {
     const feed = demoFeedApi(NOW);
     await feed.setHidden('demo-news-2', true);
