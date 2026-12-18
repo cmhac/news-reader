@@ -26,6 +26,7 @@ These facts shape the requirements below. Each was checked against the platform 
 ### Session 2026-12-18
 
 - Q: How often should readers be able to get unread newsletter alerts? → A: Three choices: "As they arrive" (at most one alert an hour), "A few times a day" (9 AM, 1 PM, 6 PM), and "Once a day" at a time the reader can pick. Everything has a default, so the reader never has to pick a time: "As they arrive" is preselected when alerts are turned on, and "Once a day" defaults to 8 AM (Chris, Dec 18).
+- Q: Where should a reader be asked about alerts the first time? → A: A reader going through first-time setup answers it as the last step of setup. A reader who has already finished or skipped setup (including every existing reader) gets a one-time sheet over the feed instead (Chris, Dec 18).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -57,11 +58,12 @@ The first time a reader signs in to the app, they are asked once whether they wa
 
 **Acceptance Scenarios**:
 
-1. **Given** a reader who has never answered, **When** they reach the app after signing in, **Then** they see the ask with alerts and badge both off until they turn them on.
+1. **Given** a new reader going through setup, **When** they reach the last step, **Then** the ask is that step, with alerts and badge both off until they turn them on.
 2. **Given** the reader turns alerts on and picks a frequency, **When** they confirm, **Then** the device asks for the system notification permission, and once allowed the choice is saved and alerts start.
 3. **Given** the reader chooses "Not now", **When** they start the app again later or sign in on the same account again, **Then** they are not asked again and alerts and badge stay off.
 4. **Given** the reader turns alerts on but declines the system permission, **When** the ask closes, **Then** the app says alerts are blocked by the device and how to allow them, and records that the reader answered.
-5. **Given** an existing reader (account made before this feature), **When** they next open the app, **Then** they see the ask once, like a new reader.
+5. **Given** an existing reader (account made before this feature), **When** they next open the app, **Then** they see the ask once, as a sheet over the feed.
+6. **Given** a reader who has already finished or skipped setup and never answered, **When** they reach the feed, **Then** the ask appears once as a sheet over the feed.
 
 ---
 
@@ -127,7 +129,7 @@ A reader who turned the badge on sees the number of unread newsletters on the ap
 - **FR-004**: The first time a signed-in reader reaches the app with no saved answer, the app MUST ask once, offering alerts (with frequency), the badge, and "Not now".
 - **FR-005**: Any answer, including "Not now" and closing the ask, MUST be saved to the account so the ask is not shown again on any later app start or sign-in.
 - **FR-006**: Existing readers MUST see the ask once, the next time they open the app after this feature ships.
-- **FR-007**: Where the ask appears MUST not interrupt setup (spec 062): a reader in setup sees it after finishing or skipping setup. [NEEDS CLARIFICATION: should the ask be its own sheet over the feed after sign-in, or a last step in setup for new readers with a one-time sheet for existing readers? Mockups show both.]
+- **FR-007**: A reader going through setup (spec 062) MUST be asked as the last step of setup. A reader who has already finished or skipped setup, including every existing reader, MUST be asked with a one-time sheet over the feed. Both show the same controls, and skipping setup does not count as answering.
 - **FR-008**: When the account already has alerts on but the current device has never been set up for them, the app MUST offer a one-tap "Turn on alerts on this device" (system permission is per device), without repeating the full ask. [NEEDS CLARIFICATION: should a yes on one device offer alerts on each new device like this, or should alerts stay only on devices where the reader turned them on in Settings?]
 
 **Settings**
