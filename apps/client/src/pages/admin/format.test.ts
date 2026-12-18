@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AdminAccount, AdminOutlet } from '../../data/adminApi';
-import { dayLabel, outletLine, serviceName, triageLabel } from './format';
+import type { AdminAccount, AdminOutlet, AdminUser } from '../../data/adminApi';
+import { dayLabel, outletLine, serviceName, triageLabel, userLine } from './format';
 
 const NOW = new Date('2026-12-15T15:00:00Z');
 const outlet: AdminOutlet = {
@@ -49,5 +49,32 @@ describe('labels', () => {
     expect(dayLabel(at(0), NOW)).toBe('Today');
     expect(dayLabel(at(24), NOW)).toBe('Yesterday');
     expect(dayLabel(at(24 * 5), NOW)).toBe('Dec 10');
+  });
+});
+
+describe('userLine', () => {
+  const user: AdminUser = {
+    id: 'u',
+    email: 'u@example.com',
+    joinedAt: '2026-12-01T12:00:00Z',
+    lastSignInAt: null,
+    outletsFollowed: 1,
+    gmail: false,
+    admin: false,
+    owner: false,
+    suspendedAt: null,
+  };
+
+  // Fixed clock so the result never depends on the hour the suite runs (the demo data's
+  // sign-ins are a few hours old, which crosses midnight shortly after 00:00).
+  it('says today for a sign-in earlier the same day', () => {
+    const line = userLine({ ...user, lastSignInAt: '2026-12-15T12:00:00Z' }, NOW);
+    expect(line).toContain('last sign-in today ');
+  });
+
+  it('gives the day for an older sign-in', () => {
+    const line = userLine({ ...user, lastSignInAt: '2026-12-10T12:00:00Z' }, NOW);
+    expect(line).toContain('last sign-in ');
+    expect(line).not.toContain('today');
   });
 });

@@ -287,6 +287,20 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'Escape' },
     { scroll: 500 },
   ],
+  // Spec 095: a newsletter the model missed. From Sources, "Missing a newsletter?" opens the
+  // search; typing searches your senders and your Gmail; Add approves it, then Undo.
+  '/sources?rec=add-newsletter': [
+    { wait: 800 },
+    { scroll: 400 },
+    { click: 'Missing a newsletter?', role: 'link', exact: false },
+    { wait: 800 },
+    { type: 'heat', into: 'Search your senders and Gmail', role: 'searchbox' },
+    { wait: 1600 },
+    { click: 'Add Heatmap AM' },
+    { wait: 1600 },
+    { click: 'Undo' },
+    { wait: 1000 },
+  ],
   // Spec 054: on a computer each recent email has "Open in Gmail" on its first-line row.
   '/sources/senders?rec=preview-links': [
     { wait: 800 },

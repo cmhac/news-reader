@@ -1,12 +1,13 @@
 import { Button, EmptyState, ErrorState } from '@news-reader/ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { ConnectionState } from '../auth/useConnection';
-import type { NewsletterApi, Sender } from '../data/sendersApi';
+import type { GmailSenderMatch, NewsletterApi, Sender } from '../data/sendersApi';
 import { Confirm } from '../senders/Confirm';
 import { firstSeenLabel, senderName } from '../senders/labels';
 import { useSenderPreviews } from '../senders/SenderPreviews';
 import { filterGroups, searchText, splitMatch } from '../senders/search';
+import { useGmailSearch, type GmailSearchState } from '../senders/useGmailSearch';
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
 import { AFTER_SIGN_IN, useApp } from '../shell/AppContext';
@@ -24,19 +25,10 @@ const groupOf = (value: string | null): Group =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const GROUP_NAME: Record<Group, string> = {
-  waiting: 'Waiting',
-  approved: 'Approved',
-  rejected: 'Rejected',
-};
-
-/** The search as the panels use it: the typed text, its normalised form and the groups' matches. */
+/** The search as typed and in its normalised form. */
 interface Search {
   raw: string;
   text: string;
-  counts: Record<Group, number>;
-  show: (group: Group) => void;
-  clear: () => void;
 }
 
 type Asking =
@@ -77,23 +69,30 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
     const g = next.group ?? group;
     const q = next.q ?? raw;
     setParams(
-      { ...(g === 'waiting' ? {} : { group: g }), ...(q === '' ? {} : { q }) },
+      {
+        ...(g === 'waiting' ? {} : { group: g }),
+        ...(q === '' ? {} : { q }),
+        ...(finding ? { find: '1' } : {}),
+      },
       { replace },
     );
   };
   const choose = (next: Group) => go({ group: next });
   const groups = useMemo(() => filterGroups(senders.groups, text), [senders.groups, text]);
+  // Spec 095: the search also looks in the reader's Gmail; `find=1` (from Sources) focuses it.
+  const gmail = useGmailSearch(api.searchGmail, raw, (a, n) => Boolean(senders.has(a, n)));
+  const finding = params.get('find') === '1';
+  const input = useRef<HTMLInputElement>(null);
+  const ready = senders.status === 'ready' && Boolean(connection);
+  useEffect(() => {
+    if (finding && ready) input.current?.focus();
+  }, [finding, ready]);
+  const searchesGmail = Boolean(api.searchGmail);
   const search: Search = {
     raw,
     text,
-    counts: {
-      waiting: groups.waiting.length,
-      approved: groups.approved.length,
-      rejected: groups.rejected.length,
-    },
-    show: choose,
-    clear: () => go({ q: '' }),
   };
+  const clear = () => go({ q: '' });
 
   let body: React.ReactNode;
   if (!connection) {
@@ -135,13 +134,24 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
   } else {
     body = (
       <>
-        <div role="search" className="nr-senders__search">
+        <form
+          role="search"
+          className="nr-senders__search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            gmail.now();
+          }}
+        >
           <SearchIcon />
           <input
+            ref={input}
             type="search"
+            enterKeyHint="search"
             className="nr-senders__search-input"
-            aria-label="Search senders"
-            placeholder="Search senders by name or address"
+            aria-label={searchesGmail ? 'Search your senders and Gmail' : 'Search senders'}
+            placeholder={
+              searchesGmail ? 'Search your senders and Gmail' : 'Search senders by name or address'
+            }
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -153,39 +163,59 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
               type="button"
               className="nr-senders__search-clear"
               aria-label="Clear search"
-              onClick={search.clear}
+              onClick={clear}
             >
               <ClearIcon />
             </button>
           ) : null}
-        </div>
-        <div role="tablist" aria-label="Sender groups" className="nr-segments">
-          {GROUPS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`nr-senders-tab-${id}`}
-              aria-selected={group === id}
-              aria-controls="nr-senders-panel"
-              className="nr-segments__tab"
-              onClick={() => choose(id)}
-            >
-              {label} <span className="nr-segments__count">{groups[id].length}</span>
-            </button>
-          ))}
-        </div>
-        <div role="tabpanel" id="nr-senders-panel" aria-labelledby={`nr-senders-tab-${group}`}>
-          <GroupPanel
-            group={group}
-            list={groups[group]}
+        </form>
+        {text ? (
+          <SearchResults
+            groups={groups}
             senders={senders}
             search={search}
-            previews={api.previews}
-            account={connection.email}
-            ask={setAsking}
+            gmail={gmail.state}
+            retry={gmail.now}
+            reconnect={connect}
+            inGmailToo={searchesGmail}
           />
-        </div>
+        ) : (
+          <>
+            <div role="tablist" aria-label="Sender groups" className="nr-segments">
+              {GROUPS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`nr-senders-tab-${id}`}
+                  aria-selected={group === id}
+                  aria-controls="nr-senders-panel"
+                  className="nr-segments__tab"
+                  onClick={() => choose(id)}
+                >
+                  {label} <span className="nr-segments__count">{senders.groups[id].length}</span>
+                </button>
+              ))}
+            </div>
+            <div role="tabpanel" id="nr-senders-panel" aria-labelledby={`nr-senders-tab-${group}`}>
+              <GroupPanel
+                group={group}
+                list={senders.groups[group]}
+                senders={senders}
+                previews={api.previews}
+                account={connection.email}
+                ask={setAsking}
+              />
+            </div>
+            {searchesGmail && group === 'waiting' ? (
+              <p className="nr-text nr-senders__note">
+                Looking for a newsletter that isn’t here? Type its name or part of its address
+                above. The search also looks at the last 3 months of your Gmail, never Spam or
+                Trash, and keeps nothing about senders you don’t add.
+              </p>
+            ) : null}
+          </>
+        )}
       </>
     );
   }
@@ -254,7 +284,6 @@ function GroupPanel({
   group,
   list,
   senders,
-  search,
   previews,
   account,
   ask,
@@ -262,7 +291,6 @@ function GroupPanel({
   group: Group;
   list: Sender[];
   senders: SendersState;
-  search: Search;
   previews: NewsletterApi['previews'];
   /** The connected Gmail account, for each preview's "Open in Gmail" (spec 054). */
   account: string;
@@ -270,16 +298,10 @@ function GroupPanel({
 }) {
   const now = new Date();
   const row = (s: Sender, children: React.ReactNode) => (
-    <SenderRow key={s.id} sender={s} text={search.text}>
+    <SenderRow key={s.id} sender={s} text="">
       {children}
     </SenderRow>
   );
-  if (search.text && list.length === 0) return <NoMatch group={group} search={search} />;
-  const found = search.text ? (
-    <h2 className="nr-label">
-      {plural(list.length, 'match', 'matches')} for “{search.raw.trim()}”
-    </h2>
-  ) : null;
   if (group === 'waiting') {
     if (list.length === 0) {
       return (
@@ -292,25 +314,21 @@ function GroupPanel({
     return (
       <>
         <div className="nr-senders__head">
-          {found ?? <h2 className="nr-label">Newest first</h2>}
-          {found ? (
-            <span className="nr-senders__off">Reject all is off while searching</span>
-          ) : (
-            <button
-              type="button"
-              className="nr-linkbutton"
-              onClick={() => ask({ kind: 'all', count: list.length })}
-            >
-              Reject all waiting
-            </button>
-          )}
+          <h2 className="nr-label">Newest first</h2>
+          <button
+            type="button"
+            className="nr-linkbutton"
+            onClick={() => ask({ kind: 'all', count: list.length })}
+          >
+            Reject all waiting
+          </button>
         </div>
         <ul className="nr-senders__list">
           {list.map((s) => (
             <WaitingRow
               key={s.id}
               sender={s}
-              text={search.text}
+              text=""
               previews={previews}
               account={account}
               seen={firstSeenLabel(s.first_seen_at, now)}
@@ -333,13 +351,12 @@ function GroupPanel({
     }
     return (
       <>
-        {found ? <div className="nr-senders__head">{found}</div> : null}
         <ul className="nr-senders__list">
           {list.map((s) => (
             <ApprovedRow
               key={s.id}
               sender={s}
-              text={search.text}
+              text=""
               // Unknown until the counts arrive: never show a false "0 stored newsletters".
               count={senders.stored[s.id] ?? null}
               reject={(count) => ask({ kind: 'approved', sender: s, count })}
@@ -359,7 +376,6 @@ function GroupPanel({
   }
   return (
     <>
-      {found ? <div className="nr-senders__head">{found}</div> : null}
       <ul className="nr-senders__list">
         {list.map((s) =>
           row(
@@ -499,31 +515,248 @@ function ApprovedRow({
   );
 }
 
-/** A search with no match in this group: name the groups that match, or offer to clear. */
-function NoMatch({ group, search }: { group: Group; search: Search }) {
+/** What the row says under a sender of yours in the search results. */
+function senderNote(sender: Sender, stored: Record<string, number>): string {
+  if (sender.status === 'pending') return 'Waiting for review';
+  if (sender.status === 'rejected') return 'You rejected it';
+  const count = stored[sender.id];
+  return count === undefined
+    ? 'Counting stored newsletters…'
+    : plural(count, 'stored newsletter', 'stored newsletters');
+}
+
+/** With a term (spec 095): your matching senders, then senders new to you in Gmail. */
+function SearchResults({
+  groups,
+  senders,
+  search,
+  gmail,
+  retry,
+  reconnect,
+  inGmailToo,
+}: {
+  inGmailToo: boolean;
+  groups: Record<Group, Sender[]>;
+  senders: SendersState;
+  search: Search;
+  gmail: GmailSearchState;
+  retry: () => void;
+  reconnect: () => void;
+}) {
+  const mine = [...groups.waiting, ...groups.approved, ...groups.rejected];
   const shown = `“${search.raw.trim()}”`;
-  const elsewhere = GROUPS.filter(({ id }) => id !== group && search.counts[id] > 0);
-  if (elsewhere.length === 0) {
-    return (
-      <EmptyState
-        title={`No sender matches ${shown}.`}
-        body="Search looks at sender names and addresses in Waiting, Approved and Rejected."
-        actions={<Button onClick={search.clear}>Clear search</Button>}
-      />
-    );
-  }
+  const settled = gmail.status !== 'loading';
+  const inGmail = gmail.status === 'ok' ? gmail.senders.length : 0;
   return (
-    <EmptyState
-      title={`No ${GROUP_NAME[group].toLowerCase()} sender matches ${shown}.`}
-      body={`${elsewhere.map(({ id, label }) => `${plural(search.counts[id], 'match', 'matches')} in ${label}`).join(', ')}.`}
-      actions={elsewhere.map(({ id, label }) => (
-        <Button key={id} onClick={() => search.show(id)}>
-          Show {label}
-        </Button>
-      ))}
-    />
+    <>
+      <div className="nr-senders__head">
+        <h2 className="nr-label">Your senders</h2>
+        <span className="nr-senders__count">{mine.length}</span>
+      </div>
+      {mine.length === 0 ? (
+        <p className="nr-text nr-senders__none">None of your senders match {shown}.</p>
+      ) : (
+        <ul className="nr-senders__list">
+          {mine.map((s) => (
+            <SenderRow
+              key={s.id}
+              sender={s}
+              text={search.text}
+              under={<p className="nr-sender__meta">{senderNote(s, senders.stored)}</p>}
+            >
+              <div className="nr-sender__actions">
+                {s.status === 'approved' ? (
+                  <Following />
+                ) : (
+                  <Button
+                    variant={s.status === 'pending' ? 'primary' : 'secondary'}
+                    aria-label={`${s.status === 'pending' ? 'Approve' : 'Add again'} ${senderName(s)}`}
+                    onClick={() => senders.approve(s.id)}
+                  >
+                    {s.status === 'pending' ? 'Approve' : 'Add again'}
+                  </Button>
+                )}
+              </div>
+            </SenderRow>
+          ))}
+        </ul>
+      )}
+      {inGmailToo ? (
+        <>
+          <div className="nr-senders__head">
+            <h2 className="nr-label">In your Gmail</h2>
+            <span className="nr-senders__count">New to you</span>
+          </div>
+          <GmailMatches
+            gmail={gmail}
+            text={search.text}
+            shown={shown}
+            nothingMine={mine.length === 0}
+            senders={senders}
+            retry={retry}
+            reconnect={reconnect}
+          />
+        </>
+      ) : null}
+      <p role="status" className="nr-sr-only">
+        {!inGmailToo
+          ? `${mine.length} of your senders`
+          : settled
+            ? `${mine.length} of your senders, ${inGmail} in your Gmail`
+            : ''}
+      </p>
+    </>
   );
 }
+
+function GmailMatches({
+  gmail,
+  text,
+  shown,
+  nothingMine,
+  senders,
+  retry,
+  reconnect,
+}: {
+  gmail: GmailSearchState;
+  text: string;
+  shown: string;
+  nothingMine: boolean;
+  senders: SendersState;
+  retry: () => void;
+  reconnect: () => void;
+}) {
+  if (gmail.status === 'idle') {
+    return (
+      <p className="nr-text nr-senders__none">Type at least 2 letters to search your Gmail.</p>
+    );
+  }
+  if (gmail.status === 'loading') {
+    return (
+      <div
+        aria-busy="true"
+        role="status"
+        aria-label="Searching your Gmail"
+        className="nr-gmail-wait"
+      >
+        <p className="nr-text">Searching your Gmail…</p>
+        <div className="nr-skeleton__bar" style={{ width: '55%' }} />
+        <div className="nr-skeleton__bar" style={{ width: '80%' }} />
+        <div className="nr-skeleton__bar" style={{ width: '40%' }} />
+      </div>
+    );
+  }
+  if (gmail.status === 'failed') {
+    return (
+      <div className="nr-gmail-failed">
+        <p className="nr-text">Couldn’t search your Gmail. Check your connection and try again.</p>
+        <Button onClick={retry}>Try again</Button>
+      </div>
+    );
+  }
+  if (gmail.status === 'reconnect') {
+    return (
+      <div className="nr-gmail-failed">
+        <p className="nr-text">
+          Google stopped the Gmail connection, so the app can’t search your Gmail. Connect again to
+          search it.
+        </p>
+        <Button variant="primary" onClick={reconnect}>
+          Connect Gmail
+        </Button>
+      </div>
+    );
+  }
+  if (gmail.senders.length === 0) {
+    return (
+      <p className="nr-text nr-senders__none">
+        No senders in the last 3 months of your Gmail match {shown}
+        {nothingMine ? ' either' : ''}. Try part of the address, like the word after the @.
+      </p>
+    );
+  }
+  const now = new Date();
+  return (
+    <ul className="nr-senders__list">
+      {gmail.senders.map((m) => (
+        <GmailRow
+          key={`${m.address}\n${m.display_name ?? ''}`}
+          match={m}
+          text={text}
+          now={now}
+          added={senders.has(m.address, m.display_name)?.status === 'approved'}
+          add={() => senders.add(m)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** "Newest email yesterday", "Newest email 3 days ago". */
+const newestLabel = (iso: string, now: Date) => {
+  const label = firstSeenLabel(iso, now);
+  return `Newest email ${label === 'Yesterday' || label === 'Just now' ? label.toLowerCase() : label}`;
+};
+
+function GmailRow({
+  match,
+  text,
+  now,
+  added,
+  add,
+}: {
+  match: GmailSenderMatch;
+  text: string;
+  now: Date;
+  added: boolean;
+  add: () => void;
+}) {
+  const name = match.display_name || match.address;
+  return (
+    <li className="nr-sender">
+      <div className="nr-sender__who">
+        <p className="nr-sender__name">
+          <Marked value={name} text={text} />
+        </p>
+        <p className="nr-sender__address">
+          <Marked value={match.address} text={text} />
+        </p>
+        <p className="nr-sender__meta">{newestLabel(match.newest_at, now)}</p>
+        {match.subjects.length > 0 ? (
+          <ul className="nr-gmail-subjects" aria-label={`Recent subjects from ${name}`}>
+            {match.subjects.map((subject, i) => (
+              <li key={i}>{subject}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <div className="nr-sender__actions">
+        {added ? (
+          <Following />
+        ) : (
+          <Button variant="primary" aria-label={`Add ${name}`} onClick={add}>
+            <PlusIcon /> Add
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+const Following = () => (
+  <span className="nr-following">
+    <svg aria-hidden="true" className="nr-senders__icon" viewBox="0 0 24 24" width="16" height="16">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    Following
+  </span>
+);
+
+const PlusIcon = () => (
+  <svg aria-hidden="true" className="nr-senders__icon" viewBox="0 0 24 24" width="16" height="16">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
 
 const SearchIcon = () => (
   <svg

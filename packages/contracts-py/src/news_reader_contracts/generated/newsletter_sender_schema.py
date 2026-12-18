@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import sender_detected_as_schema, sender_status_schema
+from . import sender_detected_as_schema, sender_found_by_schema, sender_status_schema
 
 
 class NewsletterSender(BaseModel):
@@ -72,5 +72,27 @@ class NewsletterSender(BaseModel):
             description="When the worker last filled this waiting sender's previews from the lookback window; cleared when it returns to waiting (spec 052).",
             max_length=40,
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    found_by: Annotated[
+        sender_found_by_schema.SenderFoundBy | None,
+        Field(
+            description='How the sender was found (spec 095). The database default is rules.'
+        ),
+    ] = None
+    model_version: Annotated[
+        str | None,
+        Field(
+            description='The model bundle version that suggested this sender; set only when found_by is model (spec 095).',
+            max_length=40,
+            min_length=1,
+        ),
+    ] = None
+    model_score: Annotated[
+        float | None,
+        Field(
+            description="The model's score for the email that suggested this sender, 0 to 1; set only when found_by is model (spec 095).",
+            ge=0.0,
+            le=1.0,
         ),
     ] = None

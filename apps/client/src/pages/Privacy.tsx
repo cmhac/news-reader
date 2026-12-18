@@ -38,6 +38,19 @@ export function Privacy() {
           </p>
         </section>
         <section className="nr-policy__section">
+          <h2>How the app picks newsletters</h2>
+          <p>
+            The app decides which senders look like newsletters with its own model, which runs on
+            its own servers. No outside AI service sees your mail. Nothing is kept about senders it
+            does not suggest.
+          </p>
+          <p>
+            If the app missed a newsletter, you can search your Gmail from Review newsletters to add
+            it. The search looks at the last 3 months, never Spam or Trash, and runs on your device.
+            Nothing is kept about the senders you do not add.
+          </p>
+        </section>
+        <section className="nr-policy__section">
           <h2>What we store</h2>
           <p>
             The first time a sender looks like a newsletter, it waits for your decision. Only

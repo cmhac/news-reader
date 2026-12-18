@@ -1,0 +1,16 @@
+{
+  "hash": "b3a440977c40eff4b2e9d6234fd2644d14a85c050e0cf5e66f2a0d571bcf61e5",
+  "commit": "71dd2a8ee2ec3c8db1110a7dd31c7ba0aefd1f00",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed with Playwright screenshots in light, dark and e-ink at 390 px and 1280 px: Sources with the new 'Missing a newsletter?' row, the Review newsletters screen with no search term (tabs, help note), a search with results in both 'Your senders' and 'In your Gmail', a search with no match anywhere, and the screen after Add (Following mark, Undo toast). Compared with the option B mockups in design/png (B1 Sources row, B2 to B5 search states). Layout matches: section labels with a rule and a count, Gmail rows show name, address, newest email and up to 3 recent subjects, the Add button stays at the right and never pushes the row sideways at 390 px.",
+    "pnpm gate snug: no errors. Warnings on /sources are spacing anomalies around a.nr-row.nr-linkrow: the dashed 'Missing a newsletter?' row has a 12 px margin above and below so its dashed border does not touch the row rules, as drawn in mockup B1. Intentional, not fixed.",
+    "Removed during the work: the spec 035 per-group search ('Reject all is off while searching', per-tab match lists). Search is now one result list for senders plus Gmail (Chris picked B). Its tests were replaced in Senders.test.tsx and senders.spec.ts.",
+    "axe passes on every new state (add-newsletter.spec.ts and senders.spec.ts): searching, loading, failed, reconnect, no match, results and after Add. No sideways scroll at 390 px. Results show within 3 s in the stubbed run (SC-004).",
+    "Could not verify: a live Gmail search against a real inbox (needs the reader's own Google token on a device); native shells (the search runs the same web code); real phone keyboards' Search key (enterKeyHint=search is set)."
+  ]
+}

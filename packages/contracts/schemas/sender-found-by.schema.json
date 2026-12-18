@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/sender-found-by.schema.json",
+  "title": "SenderFoundBy",
+  "description": "How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.",
+  "x-version": "1.0.0",
+  "type": "string",
+  "enum": ["rules", "model", "reader"]
+}
