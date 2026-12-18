@@ -118,10 +118,12 @@ describe('ActionMenu (spec 057)', () => {
       );
     };
 
-    it('shows the footer inside the menu as a labelled group', () => {
+    it('shows the footer beside the menu items, in the same panel, as a labelled group', () => {
       withFooter();
       const group = screen.getByRole('group', { name: 'Text size' });
-      expect(screen.getByRole('menu')).toContainElement(group);
+      const menu = screen.getByRole('menu');
+      expect(menu).not.toContainElement(group);
+      expect(menu.parentElement).toContainElement(group);
       expect(group).toContainElement(screen.getByRole('slider', { name: 'Size' }));
     });
 

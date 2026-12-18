@@ -93,31 +93,27 @@ export function ActionMenu(props: ActionMenuProps) {
         <MoreIcon />
       </button>
       {open ? (
-        <div
-          ref={menu}
-          id={id}
-          role="menu"
-          aria-label={label}
-          className="nr-action-menu__menu"
-          onKeyDown={move}
-        >
-          {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              className="nr-action-menu__item"
-              onClick={() => {
-                onOpenChange(false);
-                button.current?.focus();
-                item.onSelect();
-              }}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          ))}
+        <div ref={menu} id={id} className="nr-action-menu__menu" onKeyDown={move}>
+          {/* The footer sits outside role="menu": a menu may only contain menu items. */}
+          <div role="menu" aria-label={label} className="nr-action-menu__items">
+            {items.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="nr-action-menu__item"
+                onClick={() => {
+                  onOpenChange(false);
+                  button.current?.focus();
+                  item.onSelect();
+                }}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </div>
           {props.footer ? (
             <div role="group" aria-label={props.footerLabel} className="nr-action-menu__footer">
               {props.footer}

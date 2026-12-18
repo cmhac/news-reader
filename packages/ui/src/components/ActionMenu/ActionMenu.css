@@ -38,6 +38,11 @@
   background: var(--nr-color-ground);
 }
 
+.nr-action-menu__items {
+  display: flex;
+  flex-direction: column;
+}
+
 .nr-action-menu__item {
   display: flex;
   align-items: center;
