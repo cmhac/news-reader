@@ -7,6 +7,20 @@ import { demoAdminApi } from '../data/demoAdmin';
 
 const user = (email: string) => screen.findByRole('group', { name: email });
 const sheet = () => screen.getByRole('alertdialog');
+const menuOf = (row: HTMLElement, email: string) =>
+  within(row).getByRole('button', { name: `More for ${email}` });
+const openMenu = (row: HTMLElement, email: string) => {
+  fireEvent.click(menuOf(row, email));
+  return within(screen.getByRole('menu', { name: `More for ${email}` }));
+};
+const pick = (row: HTMLElement, email: string, item: string) =>
+  fireEvent.click(openMenu(row, email).getByRole('menuitem', { name: item }));
+const items = (row: HTMLElement, email: string) => {
+  const menu = openMenu(row, email);
+  const labels = menu.getAllByRole('menuitem').map((i) => i.textContent);
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  return labels;
+};
 const confirm = (name: string) => fireEvent.click(within(sheet()).getByRole('button', { name }));
 
 describe('Admin: users (owner)', () => {
@@ -20,28 +34,21 @@ describe('Admin: users (owner)', () => {
     expect(me).toHaveTextContent('Owner');
     expect(me).toHaveTextContent(/Joined .* · last sign-in .* · 5 outlets · Gmail connected/);
     expect(within(me).queryByRole('button')).toBeNull();
+    expect(within(me).queryByRole('menu')).toBeNull();
     expect(await user('sam@example.com')).toHaveTextContent('Admin');
-    expect(
-      within(await user('casey@example.com'))
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Make admin', 'Suspend', 'Delete…']);
+    const casey = await user('casey@example.com');
+    expect(within(casey).getAllByRole('button')).toHaveLength(1);
+    expect(items(casey, 'casey@example.com')).toEqual(['Suspend', 'Delete…', 'Make admin']);
     const pat = await user('pat@example.com');
     expect(pat).toHaveTextContent(/Suspended /);
     expect(pat).toHaveTextContent('never signed in · 0 outlets · Gmail not connected');
-    expect(
-      within(pat)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Unsuspend', 'Delete…']);
+    expect(items(pat, 'pat@example.com')).toEqual(['Unsuspend', 'Delete…']);
     expect(screen.queryByText(/Only the owner can make someone an admin/)).toBeNull();
   });
 
   it('makes a reader an admin and takes the role away again', async () => {
     openAdmin('/admin/users');
-    fireEvent.click(
-      within(await user('casey@example.com')).getByRole('button', { name: 'Make admin' }),
-    );
+    pick(await user('casey@example.com'), 'casey@example.com', 'Make admin');
     expect(sheet()).toHaveTextContent(
       'casey@example.com will see Admin the next time the app opens',
     );
@@ -49,30 +56,30 @@ describe('Admin: users (owner)', () => {
     expect(await screen.findByText('casey@example.com is an admin.')).toBeInTheDocument();
     const casey = await user('casey@example.com');
     await waitFor(() => expect(casey).toHaveTextContent('Admin'));
-    fireEvent.click(within(casey).getByRole('button', { name: 'Remove admin' }));
+    expect(items(casey, 'casey@example.com')).toEqual(['Remove admin']);
+    pick(casey, 'casey@example.com', 'Remove admin');
     confirm('Remove admin');
     expect(await screen.findByText('casey@example.com is no longer an admin.')).toBeInTheDocument();
   });
 
   it('suspends and unsuspends a reader', async () => {
     openAdmin('/admin/users');
-    fireEvent.click(
-      within(await user('casey@example.com')).getByRole('button', { name: 'Suspend' }),
-    );
+    pick(await user('casey@example.com'), 'casey@example.com', 'Suspend');
     expect(sheet()).toHaveTextContent('Nothing they have is deleted.');
     confirm('Suspend');
     expect(await screen.findByText('casey@example.com is suspended.')).toBeInTheDocument();
     const casey = await user('casey@example.com');
     await waitFor(() => expect(casey).toHaveTextContent('Suspended'));
-    expect(within(casey).queryByRole('button', { name: 'Make admin' })).toBeNull();
-    fireEvent.click(within(casey).getByRole('button', { name: 'Unsuspend' }));
+    expect(items(casey, 'casey@example.com')).toEqual(['Unsuspend', 'Delete…']);
+    expect(screen.queryByRole('menu')).toBeNull();
+    pick(casey, 'casey@example.com', 'Unsuspend');
     confirm('Unsuspend');
     expect(await screen.findByText('casey@example.com can sign in again.')).toBeInTheDocument();
   });
 
   it('deletes a reader only after their email is typed', async () => {
     openAdmin('/admin/users');
-    fireEvent.click(within(await user('pat@example.com')).getByRole('button', { name: 'Delete…' }));
+    pick(await user('pat@example.com'), 'pat@example.com', 'Delete…');
     expect(sheet()).toHaveTextContent('To keep their data, suspend them instead.');
     const go = within(sheet()).getByRole('button', { name: 'Delete account' });
     expect(go).toBeDisabled();
@@ -94,9 +101,7 @@ describe('Admin: users (owner)', () => {
           Promise.reject(new AdminError('Administrators cannot be suspended or deleted.')),
       },
     });
-    fireEvent.click(
-      within(await user('casey@example.com')).getByRole('button', { name: 'Suspend' }),
-    );
+    pick(await user('casey@example.com'), 'casey@example.com', 'Suspend');
     confirm('Suspend');
     expect(await within(sheet()).findByRole('alert')).toHaveTextContent(
       'Administrators cannot be suspended or deleted.',
@@ -133,11 +138,22 @@ describe('Admin: users (an admin who is not the owner)', () => {
     expect(await user('sam@example.com')).toHaveTextContent('Owner');
     expect(within(await user('sam@example.com')).queryByRole('button')).toBeNull();
     expect(within(await user('reader@example.com')).queryByRole('button')).toBeNull();
-    expect(
-      within(await user('casey@example.com'))
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Suspend', 'Delete…']);
+    expect(items(await user('casey@example.com'), 'casey@example.com')).toEqual([
+      'Suspend',
+      'Delete…',
+    ]);
+  });
+
+  it('opens one menu at a time and closes it on an outside press', async () => {
+    openAdmin('/admin/users');
+    const casey = await user('casey@example.com');
+    const pat = await user('pat@example.com');
+    openMenu(casey, 'casey@example.com');
+    fireEvent.click(menuOf(pat, 'pat@example.com'));
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+    expect(screen.getByRole('menu')).toHaveAccessibleName('More for pat@example.com');
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 });
 

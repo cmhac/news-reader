@@ -1,4 +1,4 @@
-import { Button } from '@news-reader/ui';
+import { ActionMenu } from '@news-reader/ui';
 import { useState } from 'react';
 import type { AdminUser } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
@@ -58,6 +58,7 @@ const SHEETS: Record<
 /** Account facts only (spec 078 clarify): roles for the owner, suspend and delete for readers. */
 export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore }) {
   const [open, setOpen] = useState<{ change: Change; user: AdminUser } | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { users } = store;
@@ -75,6 +76,7 @@ export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore })
       if (change === 'delete') await api.deleteUser(user.id, typed);
       store.say(SHEETS[change].done(user));
       setOpen(null);
+      setMenuFor(null);
       await store.loadUsers();
     } catch (error) {
       setProblem((error as Error).message);
@@ -107,18 +109,19 @@ export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore })
               : user.suspendedAt
                 ? `Suspended ${shortDate(user.suspendedAt)}`
                 : null;
-          const buttons: { change: Change; label: string }[] = [];
+          // Make admin goes last (spec 099); who may do what is unchanged from spec 078.
+          const actions: { change: Change; label: string }[] = [];
           if (!user.owner && app.owner && user.admin)
-            buttons.push({ change: 'revoke', label: 'Remove admin' });
+            actions.push({ change: 'revoke', label: 'Remove admin' });
           if (!user.admin) {
-            if (app.owner && !user.suspendedAt)
-              buttons.push({ change: 'grant', label: 'Make admin' });
-            buttons.push(
+            actions.push(
               user.suspendedAt
                 ? { change: 'unsuspend', label: 'Unsuspend' }
                 : { change: 'suspend', label: 'Suspend' },
+              { change: 'delete', label: 'Delete…' },
             );
-            buttons.push({ change: 'delete', label: 'Delete…' });
+            if (app.owner && !user.suspendedAt)
+              actions.push({ change: 'grant', label: 'Make admin' });
           }
           return (
             <div key={user.id} className="nr-admin-account" role="group" aria-label={user.email}>
@@ -128,17 +131,19 @@ export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore })
                   {you ? <span className="nr-admin-row__meta"> (you)</span> : null}
                 </span>
                 {mark ? <span className="nr-admin-flag nr-admin-flag--plain">{mark}</span> : null}
+                {actions.length > 0 ? (
+                  <ActionMenu
+                    label={`More for ${user.email}`}
+                    open={menuFor === user.id}
+                    onOpenChange={(next) => setMenuFor(next ? user.id : null)}
+                    items={actions.map((a) => ({
+                      label: a.label,
+                      onSelect: () => ask(a.change, user),
+                    }))}
+                  />
+                ) : null}
               </p>
               <p className="nr-admin-row__meta">{userLine(user, now)}</p>
-              {buttons.length > 0 ? (
-                <div className="nr-actions">
-                  {buttons.map((b) => (
-                    <Button key={b.change} onClick={() => ask(b.change, user)}>
-                      {b.label}
-                    </Button>
-                  ))}
-                </div>
-              ) : null}
             </div>
           );
         })}
