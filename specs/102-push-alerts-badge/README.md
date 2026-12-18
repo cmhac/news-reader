@@ -20,7 +20,7 @@ It builds on the unread newsletter count in the feed (`../059-hide-news-unread-c
 
 ## Status
 
-Spec and mockups approved by Chris (Dec 18); planned, not built yet.
+Spec and mockups approved by Chris (Dec 18); built and in review (pull request 190). Alerts start working on dev once Chris adds the push keys (quickstart section 2).
 
 ## Links
 
