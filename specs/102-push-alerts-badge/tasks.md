@@ -114,4 +114,4 @@ MVP is US1 with the Settings section's switch (US3 T029) so an alert can be turn
 
 ## Phase 8: Convergence
 
-- [ ] T041 Reword FR-021 in `specs/102-push-alerts-badge/spec.md` to allow the yes/no badge flag beside the count and feed link once Chris answers the badge-flag question (the worker, contract `alert-push` and service worker already send and read it) per FR-021 (partial)
+- [X] T041 Reword FR-021 in `specs/102-push-alerts-badge/spec.md` to allow the yes/no badge flag beside the count and feed link once Chris answers the badge-flag question (the worker, contract `alert-push` and service worker already send and read it) per FR-021 (partial)

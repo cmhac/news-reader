@@ -28,6 +28,7 @@ These facts shape the requirements below. Each was checked against the platform 
 - Q: How often should readers be able to get unread newsletter alerts? → A: Three choices: "As they arrive" (at most one alert an hour), "A few times a day" (9 AM, 1 PM, 6 PM), and "Once a day" at a time the reader can pick. Everything has a default, so the reader never has to pick a time: "As they arrive" is preselected when alerts are turned on, and "Once a day" defaults to 8 AM (Chris, Dec 18).
 - Q: Where should a reader be asked about alerts the first time? → A: A reader going through first-time setup answers it as the last step of setup. A reader who has already finished or skipped setup (including every existing reader) gets a one-time sheet over the feed instead (Chris, Dec 18).
 - Q: If alerts are on, should each new device offer to turn them on there? → A: Yes. A one-tap "Turn on alerts on this device" offer, once per device, without repeating the full ask (Chris, Dec 18).
+- Q: Can a push carry a yes/no flag for the icon count, besides the count and link? → A: Yes; it is not reader content and lets the icon count update when an alert arrives with the app closed (Chris, Dec 18). Applied to FR-021.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -156,7 +157,7 @@ A reader who turned the badge on sees the number of unread newsletters on the ap
 
 **Privacy and data**
 
-- **FR-021**: The only reader data sent to a push service MUST be the unread count and a link to the feed.
+- **FR-021**: The only reader data sent to a push service MUST be the unread count, a link to the feed, and a yes/no flag saying whether the reader turned the icon count on (so the phone can update the icon when an alert arrives with the app closed). Approved by Chris, Dec 18.
 - **FR-022**: Device alert records MUST belong to one reader, be readable and changeable only by that reader (and the server job that sends alerts), and be deleted when the reader deletes their account.
 - **FR-023**: Keys for push services MUST be set by hand in each service's settings and never appear in the repository, logs or pull request text (constitution IX).
 
