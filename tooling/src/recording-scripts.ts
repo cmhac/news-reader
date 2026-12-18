@@ -7,7 +7,15 @@
  */
 
 export type Step =
-  | { click: string; role?: string; in?: string; exact?: boolean; force?: boolean }
+  | {
+      click: string;
+      role?: string;
+      in?: string;
+      /** The role of the `in` container: a group unless set (a dialog for sheets). */
+      inRole?: string;
+      exact?: boolean;
+      force?: boolean;
+    }
   | { type: string; into: string; role?: string }
   | { select: string; in: string }
   | { key: string }
@@ -124,13 +132,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { click: 'Once a day', role: 'radio', exact: false },
     { select: '6:30 PM', in: 'Time for the daily alert' },
-    { click: 'Turn on' },
+    // The feed under the sheet has its own Turn on (Gmail sync), so look in the sheet.
+    { click: 'Turn on', in: 'Stay up to date', inRole: 'dialog' },
     { wait: 1000 },
   ],
   // Spec 102: alerts already on for the account; a new device offers them with one tap.
   '/feed?demo=reader&alerts=offer&rec=alerts-offer': [
     { wait: 800 },
-    { click: 'Turn on' },
+    { click: 'Turn on', in: 'Alerts on this device', inRole: 'complementary' },
     { wait: 1000 },
   ],
   // Spec 102: Settings › Notifications, each change saved at once.
@@ -409,7 +418,7 @@ export const scriptFor = (route: string): readonly Step[] | undefined => RECORDI
 export async function runScript(page: ScriptPage, steps: readonly Step[]): Promise<void> {
   for (const step of steps) {
     if ('click' in step) {
-      const scope = step.in ? page.getByRole('group', { name: step.in }) : page;
+      const scope = step.in ? page.getByRole(step.inRole ?? 'group', { name: step.in }) : page;
       const target = scope
         .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
         .first();
