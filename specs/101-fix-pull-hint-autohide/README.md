@@ -18,8 +18,9 @@ It is a small fix to the pull-to-refresh gesture in the main feed, which also wo
 
 ## Status
 
-Draft
+In progress, spec approved
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
