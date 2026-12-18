@@ -18,6 +18,6 @@ Prerequisites: `corepack enable && pnpm install`.
 6. Switch to E-reader mode: pages recompute for the new size.
 7. Repeat steps 1 to 3 in Dark mode.
 
-## Known limit
+## Same place after a size change
 
-On desktop browsers the newsletter frame is sandboxed without same-origin access, so changing the size from the ⋯ menu shows that letter again from the top. On phones and in E-reader pages the reader keeps the same place (the same fraction of the letter).
+The reading view's frame is same-origin on every platform (Chris chose this on Dec 17 so desktop keeps the reader's place too); it still runs no scripts. The public shared page keeps the locked-down sandbox.

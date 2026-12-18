@@ -146,7 +146,8 @@ describe('Letter pages in E-reader (spec 087)', () => {
   it('scrolls as before outside E-reader', async () => {
     await show(false);
     const frame = await loaded();
-    expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
+    // Spec 097: the frame is same-origin everywhere (no scripts), so the size change keeps the place.
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-scripts');
     expect(frame.getAttribute('srcdoc')).not.toContain('column-width');
     expect(screen.queryByRole('navigation', { name: 'Newsletter pages' })).toBeNull();
     expect(layOutPages).not.toHaveBeenCalled();

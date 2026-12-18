@@ -99,4 +99,4 @@ T008 was done as an external-store hook started in `apps/client/src/main.tsx` in
 ## Phase 8: Convergence
 
 - [x] T029 Add the Playwright assertion in `apps/client/tests/ui/text-size.spec.ts` that at Extra large the slider thumb, the ⋯ button and the bottom tab labels stay at least 44 px tall and fully inside the viewport at 390 px per FR-013 (partial: T023 not yet covered by a test)
-- [x] T030 Note in `specs/097-font-size-setting/quickstart.md` that on desktop browsers the newsletter frame has no same-origin access, so changing the size from the ⋯ menu returns that letter to the top while phones and E-reader pages keep their place per FR-005 (partial)
+- [x] T030 Note in `specs/097-font-size-setting/quickstart.md` that on desktop browsers the newsletter frame has no same-origin access, so changing the size from the ⋯ menu returns that letter to the top while phones and E-reader pages keep their place per FR-005 (partial; resolved: Chris chose same-origin on desktop, so the limit is gone)

@@ -294,11 +294,13 @@ describe('Letter frame and links (spec 033)', () => {
     expect(browser.open).not.toHaveBeenCalled();
   });
 
-  it('on desktop and the web keeps the plain sandbox and does not catch links', async () => {
+  it('on desktop and the web has no scripts and does not catch links', async () => {
     browser.open.mockClear();
     await show('demo-letter-1', { kind: 'desktop' });
     const { frame, link } = await loadWithLink('https://example.com/story');
-    expect(frame.getAttribute('sandbox')).toBe('allow-popups allow-popups-to-escape-sandbox');
+    expect(frame.getAttribute('sandbox')).toBe(
+      'allow-same-origin allow-popups allow-popups-to-escape-sandbox',
+    );
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     link.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(false);

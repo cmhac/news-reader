@@ -66,6 +66,8 @@ const LONG_DATE = new Intl.DateTimeFormat('en-US', {
  * The frame never runs the newsletter's scripts. On desktop and the web a link leaves as a pop-up
  * (default browser or new tab). In the phone shells a pop-up would leave for the browser app, so
  * there the app reads the frame's clicks and opens links in the browser view (spec 033, R4).
+ * Spec 097: the reading view's frame is same-origin everywhere (still no scripts) so the app can
+ * keep the reader's place when the text size changes. The public page keeps the locked-down value.
  */
 export const LETTER_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
 export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
@@ -387,19 +389,15 @@ export function Letter({
           title={`Newsletter: ${subject}`}
           className="nr-letter__frame"
           ref={frameEl}
-          sandbox={paged ? PAGED_LETTER_SANDBOX : phone ? PHONE_LETTER_SANDBOX : LETTER_SANDBOX}
+          sandbox={paged ? PAGED_LETTER_SANDBOX : PHONE_LETTER_SANDBOX}
           srcDoc={clean}
-          onLoad={
-            phone || paged
-              ? (event) => {
-                  const doc = event.currentTarget.contentDocument;
-                  // Both kinds of frame are same-origin, so the document is there.
-                  if (paged) setUpPages(doc as Document);
-                  else putBack(doc as Document);
-                  if (phone) catchLinks(event);
-                }
-              : undefined
-          }
+          onLoad={(event) => {
+            const doc = event.currentTarget.contentDocument;
+            // Every frame here is same-origin (and still runs no scripts), so the document is there.
+            if (paged) setUpPages(doc as Document);
+            else putBack(doc as Document);
+            if (phone) catchLinks(event);
+          }}
         />
       </div>
     );
