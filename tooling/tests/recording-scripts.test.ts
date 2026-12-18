@@ -14,7 +14,7 @@ function fakePage() {
   const locator = (path: string): ScriptLocator => ({
     first: () => locator(`${path}.first`),
     getByRole: (role, o) => locator(`${path} > ${role}[${o.name}${o.exact === false ? '~' : ''}]`),
-    click: async () => void calls.push(`click ${path}`),
+    click: async (o) => void calls.push(`click ${path}${o?.force ? ' (forced)' : ''}`),
     pressSequentially: async (t) => void calls.push(`type ${t} ${path}`),
     selectOption: async (o) => void calls.push(`select ${o.label} ${path}`),
     scrollIntoViewIfNeeded: async () => undefined,
@@ -36,6 +36,7 @@ describe('recording scripts (spec 024)', () => {
       { click: 'Pause', in: '@a.com' },
       { click: 'Dark True black', role: 'radio' },
       { click: 'Check', exact: false },
+      { click: 'Sources ▾', force: true },
       { type: 'latimes.com', into: 'Bluesky handle' },
       { type: 'news', into: 'Search senders', role: 'searchbox' },
       { select: 'Chicago Tribune', in: 'Outlet' },
@@ -51,6 +52,8 @@ describe('recording scripts (spec 024)', () => {
       'click radio[Dark True black].first',
       pause,
       'click button[Check~].first',
+      pause,
+      'click button[Sources ▾].first (forced)',
       pause,
       'click textbox[Bluesky handle]',
       'key ControlOrMeta+A',
@@ -118,6 +121,7 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources/senders?rec=search');
     expect(routes).toContain('/feed?rec=source-search');
     expect(routes).toContain('/feed?rec=sources-outside');
+    expect(routes).toContain('/feed?rec=sources-toggle');
     expect(routes).toContain('/sources/senders?group=approved&rec=settings');
     expect(scriptFor('/sources?demo=reader&rec=followed')).toBe(
       RECORDING_SCRIPTS['/sources?demo=reader&rec=followed'],

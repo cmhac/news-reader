@@ -65,10 +65,13 @@ export function SourceFilter({
       if (event.key === 'Escape') close.current();
     };
     // A press anywhere else closes the list (spec 077). It is a press, not a click, so the click
-    // still reaches its link; the Sources button toggles the list itself and is left out.
+    // still reaches its link; the Sources button toggles the list itself and is left out. The
+    // dimmed area closes the list from its own click instead (spec 104): closing on the press
+    // would remove it before the tap finishes, and the tap would land on the Sources button
+    // (opening the list again) or on the item behind it.
     const onPress = (event: Event) => {
       const target = event.target as Element | null;
-      if (target?.closest?.('.nr-panel, [data-nr-filter-toggle]')) return;
+      if (target?.closest?.('.nr-panel, .nr-backdrop, [data-nr-filter-toggle]')) return;
       close.current();
     };
     // Presses inside the newsletter frame never reach this document, but the window loses focus

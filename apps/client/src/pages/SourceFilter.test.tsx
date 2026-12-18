@@ -302,6 +302,15 @@ describe('SourceFilter: closes on any outside click (spec 077)', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('leaves a press on the dimmed area to its own click, so the tap is not passed on (spec 104)', () => {
+    const { onClose } = open();
+    const backdrop = screen.getByRole('button', { name: 'Close the source list' });
+    press(backdrop);
+    expect(onClose).not.toHaveBeenCalled();
+    backdrop.click();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes when the window loses focus to a frame, not to anything else', () => {
     const { onClose } = open();
     window.dispatchEvent(new Event('blur'));
