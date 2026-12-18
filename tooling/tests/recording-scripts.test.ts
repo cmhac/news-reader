@@ -100,6 +100,8 @@ describe('recording scripts (spec 024)', () => {
     // Spec 092: review newsletters on Sources, and the banner's way there.
     expect(routes).toContain('/sources?rec=review-newsletters');
     expect(routes).toContain('/feed?rec=review-banner');
+    // Spec 095: adding a newsletter the model missed, from Sources through the Gmail search.
+    expect(routes).toContain('/sources?rec=add-newsletter');
     // Spec 062: a new reader's setup, with the sample first pass.
     expect(routes).toContain('/setup?demo=onboarding&rec=new-reader');
     // Spec 078: the admin section.
