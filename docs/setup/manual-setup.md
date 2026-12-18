@@ -54,6 +54,11 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | --- | --- | --- | --- | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The Android signing key (PKCS12, alias newsreader) as base64, made once on your own computer; steps in docs/setup/install-on-devices.md. Keep the key file backed up. | Device builds sign the APK with a one-off key and name it not-updatable, so each new APK needs an uninstall first. |
 | `ANDROID_KEYSTORE_PASSWORD` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The password chosen when making the Android signing key (store and key password are the same). | Same as ANDROID_KEYSTORE_BASE64. |
+| `VAPID_PRIVATE_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. The private half of the Web Push key pair made once per environment (steps in specs/102-push-alerts-badge/quickstart.md); its public half is VITE_VAPID_PUBLIC_KEY. | The alerts worker logs that Web Push is off; browser and Home Screen devices get no alerts until it is set. |
+| `VAPID_SUBJECT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact for push services, starting with mailto: or https://. | Same as VAPID_PRIVATE_KEY. |
+| `FCM_SERVICE_ACCOUNT_JSON` | secret | render-group | dev, prod | Render, the environment group of that environment. The whole JSON key of a Firebase service account allowed to send messages (Firebase console, Project settings, Service accounts). | The alerts worker logs that Android alerts are off; Android devices get no alerts until it is set. |
+| `VITE_VAPID_PUBLIC_KEY` | config | vercel | dev, prod | Vercel project, Settings, Environment Variables. The public half of the Web Push key pair of that environment (base64url). | Settings says alerts are not available yet in browsers and Home Screen apps. |
+| `GOOGLE_SERVICES_JSON_BASE64` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. The Firebase google-services.json of the Android app, as base64; the Android builds write it into the app only when set. | The Android app builds as before and Settings says alerts are not available yet on Android. |
 
 ### Phase 4
 

@@ -209,6 +209,51 @@ variables:
     example_in: []
     where: 'Render, the environment group of that environment. A Google service account key for Pub/Sub.'
     failure_if_missing: The Gmail worker cannot receive push notifications.
+  - name: VAPID_PRIVATE_KEY
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 3
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. The private half of the Web Push key pair made once per environment (steps in specs/102-push-alerts-badge/quickstart.md); its public half is VITE_VAPID_PUBLIC_KEY.'
+    failure_if_missing: The alerts worker logs that Web Push is off; browser and Home Screen devices get no alerts until it is set.
+  - name: VAPID_SUBJECT
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 3
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. A contact for push services, starting with mailto: or https://.'
+    failure_if_missing: Same as VAPID_PRIVATE_KEY.
+  - name: FCM_SERVICE_ACCOUNT_JSON
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev, prod]
+    phase: 3
+    example_in: [services/.env.example]
+    where: 'Render, the environment group of that environment. The whole JSON key of a Firebase service account allowed to send messages (Firebase console, Project settings, Service accounts).'
+    failure_if_missing: The alerts worker logs that Android alerts are off; Android devices get no alerts until it is set.
+  - name: VITE_VAPID_PUBLIC_KEY
+    kind: config
+    consumers: [client]
+    store: vercel
+    environments: [dev, prod]
+    phase: 3
+    example_in: [deploy/env/client.env.example]
+    where: 'Vercel project, Settings, Environment Variables. The public half of the Web Push key pair of that environment (base64url).'
+    failure_if_missing: Settings says alerts are not available yet in browsers and Home Screen apps.
+  - name: GOOGLE_SERVICES_JSON_BASE64
+    kind: secret
+    consumers: [github-actions]
+    store: github-actions
+    environments: [dev]
+    phase: 3
+    example_in: []
+    where: 'GitHub repository, Settings, Secrets and variables, Actions. The Firebase google-services.json of the Android app, as base64; the Android builds write it into the app only when set.'
+    failure_if_missing: The Android app builds as before and Settings says alerts are not available yet on Android.
   - name: RENDER_DEPLOY_HOOKS_PROD
     kind: secret
     consumers: [github-actions]
