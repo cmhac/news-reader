@@ -1,0 +1,19 @@
+{
+  "hash": "eb0c10cdb261e431bfb65c698cf36f7be06f0d9ac156a623baf7e4149cc0f2cb",
+  "commit": "6afa161c613983a7a4911d435994c2368584d89d",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Add outlet in the sample admin (/admin/outlets/new?demo=admin) in light, dark and e-ink at 1280x900 and 390x844: search results for 'Boston Globe', the Boston Globe profile, and the chosen account after Choose this account. No sideways scrolling on any of the 18 screenshots; no console errors.",
+    "Results match the approved mockups: avatar, name, handle with follower count, Bluesky-blue check with 'Verified by ...' (ink check on e-ink), outlined 'Trusted verifier' / 'Check no longer valid' / 'Listed under' flags, bio, Profile and Choose buttons. At 390 px the buttons wrap under the text, right-aligned.",
+    "Profile view: 3:1 banner, avatar overlapping it with a ground-coloured ring, name, handle, flags, counts row, join month, full bio, Choose this account and Open on Bluesky, Verification list and Recent posts with link cards. Matches the mockups.",
+    "Changed from the mockups: result bios are shown whole instead of clamped to two lines, because clamping needs overflow: hidden, which the project rules do not allow for layout; Bluesky bios are at most 256 characters.",
+    "FIXED (existed before this feature): the chosen-account card (.nr-admin-seen) had no styles, so its empty avatar circle was invisible and the proof flag stretched across the whole width. It now shares the .nr-admin-found card layout (avatar left, flags only as wide as their text). Regression test: tests/ui/admin.spec.ts 'a chosen account shows its picture beside its name, with short flags' (fails without the fix).",
+    "Playwright: tests/ui/admin.spec.ts passes at desktop and phone (46 tests), including the new search/profile/choose test in all three modes with fits and axe, and the paging/flags test. pnpm gate snug: no errors; its warnings are on other screens (Snug does not render Add outlet).",
+    "Could not verify: real Bluesky avatars and banners (the sample accounts have none; images come from cdn.bsky.app at runtime), and the native phone shells' browser view for Open on Bluesky (openLink is unit-tested to be called with the bsky.app address).",
+    "Re-reviewed after a small change (Show more's cursor cast in AddOutlet.tsx) that does not change what any screen shows; added component tests for late and failed answers."
+  ]
+}

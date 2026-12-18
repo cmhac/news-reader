@@ -18,7 +18,7 @@ It extends the Admin section's Add outlet and Add account screens from [078-admi
 
 ## Status
 
-Approved Dec 18 2026; being built
+Built Dec 18 2026 in pull request 199; waiting for review
 
 ## Links
 

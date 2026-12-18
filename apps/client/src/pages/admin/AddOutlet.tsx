@@ -1,11 +1,14 @@
 import { Button } from '@news-reader/ui';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { OutletDraft } from '../../data/adminApi';
 import {
   DirectoryError,
+  looksLikeHandle,
   prefill,
   proofFor,
+  type AccountProfile as Profile,
+  type AccountResult,
   type Activity,
   type Evidence,
   type Identity,
@@ -13,14 +16,35 @@ import {
 import type { ReadyState } from '../../shell/AppContext';
 import { saying, type AdminStore } from '../Admin';
 import { when } from '../sources/when';
+import { AccountProfile } from './AccountProfile';
+import { AccountResults } from './AccountResults';
 import { PROOF } from './format';
+import { Verification } from './Verification';
 
 const message = (error: unknown) =>
   (error as Error)?.message || 'That did not work. Nothing changed. Try again.';
+const directoryMessage = (error: unknown) =>
+  error instanceof DirectoryError ? error.message : 'Bluesky could not be reached. Try again.';
 
 interface Found {
   identity: Identity;
   activity: Activity | null;
+  /** The search result it was chosen from, for its verification (spec 106). */
+  chosen: AccountResult | null;
+}
+
+/** A name search's answer so far (spec 106). */
+interface Results {
+  query: string;
+  accounts: AccountResult[];
+  cursor: string | null;
+}
+
+/** The profile open over the results (spec 106). */
+interface Viewing {
+  account: AccountResult;
+  profile: Profile | null;
+  problem: string | null;
 }
 
 /** A looked-up account with its proof for the outlet's domain. */
@@ -29,9 +53,11 @@ interface Seen extends Found {
 }
 
 /**
- * Adds an outlet starting from its Bluesky handle (spec 078 FR-014a), or another account to an
- * outlet (`sourceId`). The handle is looked up first: the account, its proof and its recent
- * link cards show before anything is saved, and the outlet's details are filled in from it.
+ * Adds an outlet starting from its Bluesky account (spec 078 FR-014a), or another account to an
+ * outlet (`sourceId`). A publication's name searches Bluesky's accounts, with who verified each
+ * and its whole profile on request (spec 106); a handle or link goes straight to the account.
+ * The chosen account, its proof and its recent link cards show before anything is saved, and
+ * the outlet's details are filled in from it.
  */
 export function AddOutlet({
   app,
@@ -46,8 +72,13 @@ export function AddOutlet({
   const navigate = useNavigate();
   const outlets = Array.isArray(store.outlets) ? store.outlets : [];
   const outlet = sourceId ? outlets.find((o) => o.id === sourceId) : undefined;
-  const [handle, setHandle] = useState('');
+  const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found | null>(null);
+  const [results, setResults] = useState<Results | null>(null);
+  const [viewing, setViewing] = useState<Viewing | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // Only the newest search, lookup or profile may show its answer.
+  const latest = useRef(0);
   const [draft, setDraft] = useState<OutletDraft>({
     name: '',
     slug: '',
@@ -61,35 +92,117 @@ export function AddOutlet({
 
   const domain = outlet ? outlet.domain : draft.domain;
   const seen: Seen | null = found ? { ...found, evidence: proofFor(found.identity, domain) } : null;
-  const taken = seen ? store.accounts.find((a) => a.did === seen.identity.did) : undefined;
-  const takenBy = taken ? outlets.find((o) => o.id === taken.sourceId)?.name : undefined;
+  const listedUnder = (did: string) => {
+    const account = store.accounts.find((a) => a.did === did);
+    return account ? outlets.find((o) => o.id === account.sourceId)?.name : undefined;
+  };
+  const takenBy = seen ? listedUnder(seen.identity.did) : undefined;
   const now = new Date();
 
-  const lookUp = async (event: FormEvent) => {
+  /** Looks the handle up and shows the account, unless a newer request took over. */
+  const lookUp = async (handle: string, chosen: AccountResult | null, turn: number) => {
+    const identity = await api.lookUp(handle);
+    let activity: Activity | null = null;
+    try {
+      activity = await api.activity(identity.did);
+    } catch {
+      activity = null;
+    }
+    if (turn !== latest.current) return;
+    setFound({ identity, activity, chosen });
+    if (!outlet) setDraft((d) => ({ ...d, ...prefill(identity, activity) }));
+  };
+
+  const search = async (text: string, turn: number) => {
+    const page = await api.search(text);
+    if (turn !== latest.current) return;
+    setResults({ query: text.trim(), accounts: page.accounts, cursor: page.cursor });
+  };
+
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const turn = ++latest.current;
+    const kind = looksLikeHandle(query);
     setBusy(true);
     setProblem(null);
     setFound(null);
+    setResults(null);
+    setViewing(null);
     setAskUnverified(false);
     try {
-      const identity = await api.lookUp(handle);
-      let activity: Activity | null = null;
-      try {
-        activity = await api.activity(identity.did);
-      } catch {
-        activity = null;
+      if (kind === 'name') {
+        await search(query, turn);
+      } else {
+        try {
+          await lookUp(query, null, turn);
+        } catch (error) {
+          // A dotted word that is no handle may still be part of a name (research.md).
+          if (kind === 'handle' || !(error instanceof DirectoryError)) throw error;
+          if (error.kind !== 'not_found') throw error;
+          await search(query, turn);
+        }
       }
-      setFound({ identity, activity });
-      if (!outlet) setDraft((d) => ({ ...d, ...prefill(identity, activity) }));
     } catch (error) {
-      setProblem(
-        error instanceof DirectoryError
-          ? error.message
-          : 'Bluesky could not be reached. Try again.',
-      );
+      if (turn === latest.current) setProblem(directoryMessage(error));
     } finally {
-      setBusy(false);
+      if (turn === latest.current) setBusy(false);
     }
+  };
+
+  const choose = async (account: AccountResult) => {
+    const turn = ++latest.current;
+    setBusy(true);
+    setProblem(null);
+    setViewing(null);
+    setAskUnverified(false);
+    try {
+      await lookUp(account.handle, account, turn);
+    } catch (error) {
+      if (turn === latest.current) setProblem(directoryMessage(error));
+    } finally {
+      if (turn === latest.current) setBusy(false);
+    }
+  };
+
+  const showMore = async (shown: Results) => {
+    setLoadingMore(true);
+    setProblem(null);
+    try {
+      // Show more is offered only while Bluesky gave a cursor.
+      const page = await api.search(shown.query, shown.cursor as string);
+      setResults((current) => {
+        if (current !== shown) return current;
+        const listed = new Set(current.accounts.map((a) => a.did));
+        const added = page.accounts.filter((a) => !listed.has(a.did));
+        return { ...current, accounts: [...current.accounts, ...added], cursor: page.cursor };
+      });
+    } catch (error) {
+      setProblem(directoryMessage(error));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const openProfile = async (account: AccountResult) => {
+    const turn = ++latest.current;
+    setProblem(null);
+    setViewing({ account, profile: null, problem: null });
+    try {
+      const profile = await api.profile(account.did);
+      if (turn === latest.current) setViewing({ account, profile, problem: null });
+    } catch (error) {
+      if (turn === latest.current) {
+        setViewing({ account, profile: null, problem: directoryMessage(error) });
+      }
+    }
+  };
+
+  const backToResults = () => {
+    latest.current += 1;
+    setViewing(null);
+    setFound(null);
+    setProblem(null);
+    setAskUnverified(false);
   };
 
   const save = async (found: Seen, confirmed: boolean) => {
@@ -163,32 +276,63 @@ export function AddOutlet({
       <h2 className="nr-page__title">{outlet ? 'Add account' : 'Add outlet'}</h2>
       {outlet ? null : (
         <p className="nr-page__intro">
-          Check its Bluesky account first. Nothing is stored until you add it.
+          Search for its Bluesky account by name. Nothing is stored until you add it.
         </p>
       )}
-      <form onSubmit={(e) => void lookUp(e)}>
+      <form onSubmit={(e) => void submit(e)}>
         <label className="nr-field" htmlFor="nr-add-handle">
-          Bluesky handle
+          Find the outlet on Bluesky
         </label>
         <div className="nr-admin-lookup">
           <input
             id="nr-add-handle"
             className="nr-input"
-            value={handle}
+            value={query}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby="nr-add-handle-hint"
-            onChange={(e) => setHandle(e.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
           />
-          <Button type="submit" disabled={busy || handle.trim() === ''}>
-            {busy && !seen ? 'Looking…' : 'Look up'}
+          <Button type="submit" disabled={busy || query.trim() === ''}>
+            {busy && !seen ? 'Searching…' : 'Search'}
           </Button>
         </div>
         <p className="nr-field__hint" id="nr-add-handle-hint">
-          A handle, @handle or bsky.app profile link.
+          A publication’s name, a handle, @handle or bsky.app profile link.
         </p>
       </form>
+
+      {results && viewing ? (
+        <AccountProfile
+          key={viewing.account.did}
+          account={viewing.account}
+          profile={viewing.profile}
+          problem={viewing.problem}
+          listedUnder={listedUnder(viewing.account.did)}
+          onBack={backToResults}
+          onChoose={() => void choose(viewing.account)}
+        />
+      ) : null}
+
+      {results && !viewing && !seen ? (
+        <AccountResults
+          query={results.query}
+          accounts={results.accounts}
+          more={results.cursor !== null}
+          loadingMore={loadingMore}
+          listedUnder={listedUnder}
+          onProfile={(account) => void openProfile(account)}
+          onChoose={(account) => void choose(account)}
+          onMore={() => void showMore(results)}
+        />
+      ) : null}
+
+      {results && seen ? (
+        <button type="button" className="nr-back nr-admin-profile__back" onClick={backToResults}>
+          ‹ Back to results
+        </button>
+      ) : null}
 
       {seen ? (
         <div className="nr-admin-seen" role="group" aria-label="Bluesky account">
@@ -202,6 +346,7 @@ export function AddOutlet({
               {seen.identity.displayName ?? seen.identity.handle}
             </span>
             <span className="nr-admin-row__meta">@{seen.identity.handle}</span>
+            {seen.chosen ? <Verification verification={seen.chosen.verification} /> : null}
             <span className="nr-admin-flag">
               {seen.evidence === 'unverified' ? '⚠ No proof' : `✓ ${PROOF[seen.evidence]}`}
             </span>

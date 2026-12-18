@@ -42,10 +42,10 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 
 **Independent Test**: In Add outlet search "Tampa Bay", choose an unlisted result, see today's account card, activity and prefilled fields, add it.
 
-- [ ] T008 [US1] Component tests in apps/client/src/pages/Admin.outlets.test.tsx: label, hint and Search button; a name search lists results in order with followers and bio; Choose runs the lookup and shows today's card; a new search clears the choice; Add account (existing outlet) prefills nothing; no matches message; unreachable message; Show more appends the next page; only the latest search's answer shows; existing lookup tests updated for the new label and button
-- [ ] T009 [P] [US1] `AccountResults` list (region "Bluesky accounts · N", avatar, name, handle, followers, bio clamp, Profile and Choose buttons with account-specific accessible names, Show more) in apps/client/src/pages/admin/AccountResults.tsx
-- [ ] T010 [US1] Search mode in apps/client/src/pages/admin/AddOutlet.tsx: label, hint, button text, intro text, results state, latest-search-wins counter, Choose → today's lookup, Back to results link on the chosen card, no-match and error messages
-- [ ] T011 [P] [US1] Styles for results rows, avatar, flags, bio clamp and phone layout (buttons under the text) in apps/client/src/pages/admin/admin.css
+- [X] T008 [US1] Component tests in apps/client/src/pages/Admin.search.test.tsx (existing lookup tests updated in Admin.outlets.test.tsx): label, hint and Search button; a name search lists results in order with followers and bio; Choose runs the lookup and shows today's card; a new search clears the choice; Add account (existing outlet) prefills nothing; no matches message; unreachable message; Show more appends the next page; only the latest search's answer shows; existing lookup tests updated for the new label and button
+- [X] T009 [P] [US1] `AccountResults` list (region "Bluesky accounts · N", avatar, name, handle, followers, bio clamp, Profile and Choose buttons with account-specific accessible names, Show more) in apps/client/src/pages/admin/AccountResults.tsx
+- [X] T010 [US1] Search mode in apps/client/src/pages/admin/AddOutlet.tsx: label, hint, button text, intro text, results state, latest-search-wins counter, Choose → today's lookup, Back to results link on the chosen card, no-match and error messages
+- [X] T011 [P] [US1] Styles for results rows, avatar, flags, bio clamp and phone layout (buttons under the text) in apps/client/src/pages/admin/admin.css
 
 ---
 
@@ -55,9 +55,9 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 
 **Independent Test**: Search "Washington Post" in the sample app; the flags read as in the mockups.
 
-- [ ] T012 [US2] Component tests for verification text in results and on the chosen card ("Verified by Bluesky", "Verified by The Washington Post", "Check no longer valid", "Trusted verifier", "Listed under …", nothing for unverified; check icon hidden from screen readers) in apps/client/src/pages/Admin.outlets.test.tsx
-- [ ] T013 [P] [US2] `Verification` flags component (data-model.md `Verification.status`, `Verification.by`, `Verification.trusted`) in apps/client/src/pages/admin/Verification.tsx, used by AccountResults and the chosen card in AddOutlet.tsx
-- [ ] T014 [US2] Check mark styles (Bluesky blue in light and dark, ink in e-ink) in apps/client/src/pages/admin/admin.css
+- [X] T012 [US2] Component tests for verification text in results and on the chosen card ("Verified by Bluesky", "Verified by The Washington Post", "Check no longer valid", "Trusted verifier", "Listed under …", nothing for unverified; check icon hidden from screen readers) in apps/client/src/pages/Admin.search.test.tsx (existing lookup tests updated in Admin.outlets.test.tsx)
+- [X] T013 [P] [US2] `Verification` flags component (data-model.md `Verification.status`, `Verification.by`, `Verification.trusted`) in apps/client/src/pages/admin/Verification.tsx, used by AccountResults and the chosen card in AddOutlet.tsx
+- [X] T014 [US2] Check mark styles (Bluesky blue in light and dark, ink in e-ink) in apps/client/src/pages/admin/admin.css
 
 ---
 
@@ -67,9 +67,9 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 
 **Independent Test**: Open a result's profile, see counts, bio, verifiers and posts; Back returns to the same results; Choose this account continues.
 
-- [ ] T015 [US3] Component tests: Profile opens the view with banner, counts, join date, bio, every verifier with validity and date, recent posts with link cards and reposts; Back to results keeps the list without a new search; Choose this account continues; Open on Bluesky calls openLink with the bsky.app address; posts failing shows the note; profile failing shows the error in apps/client/src/pages/Admin.outlets.test.tsx
-- [ ] T016 [P] [US3] `AccountProfile` view in apps/client/src/pages/admin/AccountProfile.tsx and its wiring in AddOutlet.tsx (data-model.md `AccountProfile.recent`, `ProfilePost.card`)
-- [ ] T017 [US3] Profile styles (banner 3:1, avatar overlap, counts row, post cards) in apps/client/src/pages/admin/admin.css
+- [X] T015 [US3] Component tests: Profile opens the view with banner, counts, join date, bio, every verifier with validity and date, recent posts with link cards and reposts; Back to results keeps the list without a new search; Choose this account continues; Open on Bluesky calls openLink with the bsky.app address; posts failing shows the note; profile failing shows the error in apps/client/src/pages/Admin.search.test.tsx (existing lookup tests updated in Admin.outlets.test.tsx)
+- [X] T016 [P] [US3] `AccountProfile` view in apps/client/src/pages/admin/AccountProfile.tsx and its wiring in AddOutlet.tsx (data-model.md `AccountProfile.recent`, `ProfilePost.card`)
+- [X] T017 [US3] Profile styles (banner 3:1, avatar overlap, counts row, post cards) in apps/client/src/pages/admin/admin.css
 
 ---
 
@@ -79,18 +79,18 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 
 **Independent Test**: `@houstonchronicle.com` shows the account with no list; `nobody.example` falls back to a name search.
 
-- [ ] T018 [US4] Component tests for the three input kinds (contracts/directory-search.md, research.md "Handle or name") in apps/client/src/pages/Admin.outlets.test.tsx
-- [ ] T019 [US4] Input routing with `looksLikeHandle` in apps/client/src/pages/admin/AddOutlet.tsx
+- [X] T018 [US4] Component tests for the three input kinds (contracts/directory-search.md, research.md "Handle or name") in apps/client/src/pages/Admin.search.test.tsx (existing lookup tests updated in Admin.outlets.test.tsx)
+- [X] T019 [US4] Input routing with `looksLikeHandle` in apps/client/src/pages/admin/AddOutlet.tsx
 
 ---
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T020 Playwright: search, results, profile and choose in light, dark and e-ink at desktop and phone width with `fits` and axe; update the existing "add an outlet from its Bluesky handle" test for the new label in apps/client/tests/ui/admin.spec.ts
-- [ ] T021 Run lint, typecheck, unit tests with coverage and the Playwright admin suite; run `pnpm gate snug`
-- [ ] T022 Visual QA (visual-qa skill) of every changed screen in light, dark and e-ink against design/; fix findings (each layout fix gets a Playwright regression test); write `specs/106-bluesky-account-search/visual-qa/report.json` with `pnpm gate qa-report --write`
-- [ ] T023 `/speckit-converge`; implement every convergence task
-- [ ] T024 Bookkeeping: tick tasks, README status, project memory note
+- [X] T020 Playwright: search, results, profile and choose in light, dark and e-ink at desktop and phone width with `fits` and axe; update the existing "add an outlet from its Bluesky handle" test for the new label in apps/client/tests/ui/admin.spec.ts
+- [X] T021 Run lint, typecheck, unit tests with coverage and the Playwright admin suite; run `pnpm gate snug`
+- [X] T022 Visual QA (visual-qa skill) of every changed screen in light, dark and e-ink against design/; fix findings (each layout fix gets a Playwright regression test); write `specs/106-bluesky-account-search/visual-qa/report.json` with `pnpm gate qa-report --write`
+- [X] T023 `/speckit-converge`; implement every convergence task
+- [X] T024 Bookkeeping: tick tasks, README status, project memory note
 - [ ] T025 Push once, watch CI (watch-ci skill), `pnpm record:ui`, publish the recording artifact, comment it on PR 199, `pnpm record:link`, mark ready
 
 ---
