@@ -1,0 +1,14 @@
+{
+  "hash": "0f3d250135de375939e2c02dc6291b39056eba8ef3f1fec26b77a082a53a0837",
+  "commit": "71dd2a8ee2ec3c8db1110a7dd31c7ba0aefd1f00",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Settings (Font size block) and the reading view with the ⋯ menu open at Small and Extra large, 390 px and 1280 px, in light, dark and e-ink. The slider, its step label and the sample paragraph grow with the setting; the menu stays inside the screen; no sideways scroll on Feed, Sources, Settings or the letter at either end (tests/ui/text-size.spec.ts, 48 checks, plus the axe check on Settings).",
+    "Snug: no errors. The new warnings on /settings are the slider's tick marks sitting on top of the range track on purpose (decorative, aria-hidden) and the A labels around it; the other warnings were already there before this feature.",
+    "Images, icons, logos and thumbnails keep their size at every step (tokens for icon, thumb and tap-target sizes are unchanged and covered by a test); only text tokens scale."
+  ]
+}

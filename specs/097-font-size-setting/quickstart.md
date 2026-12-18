@@ -17,3 +17,7 @@ Prerequisites: `corepack enable && pnpm install`.
 5. Open the app in a second browser profile or device: it is at Default (the setting is per device).
 6. Switch to E-reader mode: pages recompute for the new size.
 7. Repeat steps 1 to 3 in Dark mode.
+
+## Known limit
+
+On desktop browsers the newsletter frame is sandboxed without same-origin access, so changing the size from the ⋯ menu shows that letter again from the top. On phones and in E-reader pages the reader keeps the same place (the same fraction of the letter).

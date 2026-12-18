@@ -18,7 +18,7 @@ It adds one row to the newsletter ⋯ menu built in [057](../057-item-menu-publi
 
 ## Status
 
-Spec and mockups approved by Chris (Dec 17); planned, build comes next. The app's text sizes already scale from one set of design values, so the work is client-only with no database change.
+Spec and mockups approved by Chris (Dec 17); built and checked, in review. The app's text sizes already scale from one set of design values, so the work is client-only with no database change.
 
 ## Links
 
