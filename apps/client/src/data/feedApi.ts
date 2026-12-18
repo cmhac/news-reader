@@ -18,6 +18,12 @@ export interface Cursor {
   id: string;
 }
 
+/** Where the next Saved page starts: after this saved time and id (spec 100). */
+export interface SavedCursor {
+  savedAt: string;
+  id: string;
+}
+
 /** Spec 043: hidden items are left out unless the reader turned on Show hidden items. */
 export interface ViewOptions {
   showHidden?: boolean;
@@ -61,6 +67,15 @@ export interface FeedApi {
   entry(id: string): Promise<FeedEntry | null>;
   /** The stored newsletter HTML (not yet sanitised), or null when it is gone. */
   newsletterBody(id: string): Promise<string | null>;
+  /** Saves one of the reader's newsletters for later, or unsaves it (spec 100). Unsaving one kept
+   * from a sender the reader no longer follows deletes it (the database rule). */
+  setSaved(id: string, saved: boolean): Promise<void>;
+  /** The reader's saved newsletters, latest saved first, followed senders or not (spec 100). */
+  savedPage(after?: SavedCursor): Promise<FeedPage>;
+  /** One saved newsletter, or null when it is not saved (or gone). */
+  savedEntry(id: string): Promise<FeedEntry | null>;
+  /** How many of a sender's newsletters the reader saved (the stop-following note). */
+  savedCount(senderId: string): Promise<number>;
 }
 
 export const filterKey = (filter: Filter): string =>
@@ -300,6 +315,54 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
       run(async () => {
         const rows = check(await client.from('feed_items').select('*').eq('id', id)) as FeedEntry[];
         return rows[0] ?? null;
+      }),
+    setSaved: (id, saved) =>
+      run(async () => {
+        if (saved) {
+          check(
+            await client
+              .from('reader_saved_items')
+              .upsert(
+                { owner_id: await owner(), item_id: id },
+                { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+              ),
+          );
+        } else {
+          check(await client.from('reader_saved_items').delete().eq('item_id', id));
+        }
+      }),
+    savedPage: (after) =>
+      run(async () => {
+        let query = client.from('saved_items').select('*');
+        if (after) {
+          query = query.or(
+            `saved_at.lt."${after.savedAt}",and(saved_at.eq."${after.savedAt}",id.lt.${after.id})`,
+          );
+        }
+        const rows = check(
+          await query
+            .order('saved_at', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(PAGE_SIZE + 1),
+        ) as FeedEntry[];
+        const entries = await signPictures(client, rows.slice(0, PAGE_SIZE));
+        return { entries, hasMore: rows.length > PAGE_SIZE };
+      }),
+    savedEntry: (id) =>
+      run(async () => {
+        const rows = check(
+          await client.from('saved_items').select('*').eq('id', id),
+        ) as FeedEntry[];
+        return rows[0] ?? null;
+      }),
+    savedCount: (senderId) =>
+      run(async () => {
+        const result = await client
+          .from('saved_items')
+          .select('id', { count: 'exact', head: true })
+          .eq('sender_id', senderId);
+        check(result);
+        return result.count ?? 0;
       }),
     newsletterBody: (id) =>
       run(async () => {

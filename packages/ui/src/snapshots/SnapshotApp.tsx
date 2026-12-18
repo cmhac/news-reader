@@ -123,6 +123,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
           <LetterFrame
             {...frame({
               sender: 'The Very Long Name of a Weekly Regional Policy Newsletter',
+              save: { saved: false, onToggle: noop },
               notices: (
                 <p role="status" className="nr-snap__notice">
                   This link cannot be opened.
@@ -132,9 +133,10 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             })}
           />
         </Section>
-        <Section label="Phone: ⋯ menu open on a read newsletter (spec 057)">
+        <Section label="Phone: ⋯ menu open on a read, saved newsletter (spec 057, spec 100)">
           <LetterFrame
             {...frame({
+              save: { saved: true, onToggle: noop },
               more: dots({ open: true }),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
@@ -150,10 +152,12 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
         </Section>
         {/* One banner per page: its region name must stay unique (axe landmark-unique). The
             desktop banner is checked on /feed/letter at 1280 px. */}
-        <Section label="Desktop: one toolbar with the ⋯ menu open (spec 057)" wide>
+        <Section label="Desktop: opened from Saved, saved, ⋯ menu open (spec 057, spec 100)" wide>
           <LetterFrame
             {...frame({
               layout: 'toolbar',
+              backLabel: 'Saved',
+              save: { saved: true, onToggle: noop },
               more: dots({ open: true }),
               children: <NewsletterPage headline="What the transit map leaves out" />,
             })}
@@ -186,6 +190,9 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             badges={{ sources: 120 }}
             badgeLabel={(_p, n) => `${n} senders waiting`}
           />
+        </Section>
+        <Section label="Bottom tabs for an administrator, Saved chosen (phone, spec 100)">
+          <NavTabs active="saved" onChange={noop} label="Main, tabs on Saved" admin />
         </Section>
         <Section label="Sidebar with source filter (desktop)">
           <NavSidebar active="sources" onChange={noop} label="Main, sidebar">

@@ -176,7 +176,7 @@ test('a suspended reader is signed out and told why', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('four bottom tabs fit a 390px phone, and a long outlet page stays inside its pane', async ({
+test('five bottom tabs fit a 390px phone, and a long outlet page stays inside its pane', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -184,8 +184,8 @@ test('four bottom tabs fit a 390px phone, and a long outlet page stays inside it
   await expect(page.getByRole('heading', { name: 'Miami Herald' })).toBeVisible();
   const tabs = page.locator('.nr-tabs__tab');
   if ((await tabs.count()) > 0) {
-    await expect(tabs).toHaveCount(4);
-    const last = await tabs.nth(3).boundingBox();
+    await expect(tabs).toHaveCount(5);
+    const last = await tabs.nth(4).boundingBox();
     expect(last!.x + last!.width).toBeLessThanOrEqual(390);
   }
   const pane = await page.locator('.nr-admin__detail').boundingBox();

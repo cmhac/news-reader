@@ -30,7 +30,7 @@ import { NOT_SAVED, StopFollowing, stoppedText } from './StopFollowing';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
-import { Letter } from './Letter';
+import { Letter, SAVE_FAILED } from './Letter';
 import { UndoBar } from './UndoBar';
 import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
@@ -102,7 +102,12 @@ function FeedView() {
   const [menu, setMenuItem] = useState<FeedItemView | null>(null);
   /** Whether the newsletter in the menu has a live public link (spec 057). */
   const [menuShared, setMenuShared] = useState(false);
-  const [stopAsk, setStopAsk] = useState<{ senderId: string; name: string } | null>(null);
+  const [stopAsk, setStopAsk] = useState<{
+    senderId: string;
+    name: string;
+    /** Saved newsletters of the sender, which stay (spec 100). */
+    saved?: number;
+  } | null>(null);
   const [stopping, setStopping] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
@@ -375,6 +380,18 @@ function FeedView() {
     feed.dropSender(senderId);
     setAlert(null);
     setNotice(stoppedText(sender));
+  };
+  // Spec 100: the stop-following question says how many saved newsletters stay.
+  const askStop = (senderId: string, sender: string) => {
+    setStopAsk({ senderId, name: sender });
+    app.feed.savedCount(senderId).then(
+      (saved) => setStopAsk((ask) => (ask?.senderId === senderId ? { ...ask, saved } : ask)),
+      () => undefined,
+    );
+  };
+  const toggleSaved = (id: string) => {
+    setAlert(null);
+    feed.setSaved(id, !feed.find(id)?.saved_at).catch(() => setAlert(SAVE_FAILED));
   };
   const stopFollowing = (ask: { senderId: string; name: string }) => {
     setStopping(true);
@@ -651,13 +668,11 @@ function FeedView() {
           onStopSharing={() => stopSharing(menu)}
           onStopFollowing={
             menu.model.kind === 'newsletter' && feed.find(menu.id)?.sender_id
-              ? () =>
-                  setStopAsk({
-                    senderId: feed.find(menu.id)?.sender_id as string,
-                    name: menu.model.source,
-                  })
+              ? () => askStop(feed.find(menu.id)?.sender_id as string, menu.model.source)
               : undefined
           }
+          saved={Boolean(feed.find(menu.id)?.saved_at)}
+          onToggleSaved={() => toggleSaved(menu.id)}
           onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
           onClose={() => setMenu(null)}
         />
@@ -666,6 +681,7 @@ function FeedView() {
         <StopFollowing
           name={stopAsk.name}
           busy={stopping}
+          savedCount={stopAsk.saved}
           onConfirm={() => stopFollowing(stopAsk)}
           onCancel={() => setStopAsk(null)}
         />
@@ -686,6 +702,7 @@ function FeedView() {
       wide={wide}
       onBack={() => navigate(`/feed${search}`, { state: carry(origin) })}
       onMarkRead={(read) => feed.setRead(letterId, read)}
+      onSavedChange={feed.noteSaved}
       onStopped={(senderId, sender) => {
         navigate(`/feed${search}`, { state: carry(origin) });
         stopped(senderId, sender);

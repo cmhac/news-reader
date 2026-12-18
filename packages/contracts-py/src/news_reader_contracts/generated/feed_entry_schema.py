@@ -108,6 +108,20 @@ class FeedEntry(BaseModel):
             description='True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.'
         ),
     ] = None
+    saved_at: Annotated[
+        str | None,
+        Field(
+            description="When the reader saved this newsletter for later (spec 100); null or absent when not saved. The Saved page's order, latest first.",
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    sender_followed: Annotated[
+        bool | None,
+        Field(
+            description='False only for a newsletter the reader saved and kept after stopping following its sender (spec 100); absent means true. Such newsletters show only on the Saved page.'
+        ),
+    ] = None
     featured_images: Annotated[
         list[FeaturedImage] | None,
         Field(

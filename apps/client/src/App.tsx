@@ -6,6 +6,7 @@ import { FeedScreen } from './pages/Feed';
 import { Admin } from './pages/Admin';
 import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
+import { SavedScreen } from './pages/Saved';
 import { SharedLetter } from './pages/SharedLetter';
 import { OldSendersAddress, Senders } from './pages/Senders';
 import { Settings } from './pages/Settings';
@@ -53,6 +54,7 @@ export function App({ backend }: { backend?: Backend }) {
             <Route path="/shared/:token" element={<SharedLetter />} />
             <Route path="/feed/*" element={reader(<FeedScreen />)} />
             <Route path="/sources/*" element={reader(<Sources />)} />
+            <Route path="/saved/*" element={reader(<SavedScreen />)} />
             <Route path="/settings" element={reader(<Settings />)} />
             <Route
               path="/admin/*"

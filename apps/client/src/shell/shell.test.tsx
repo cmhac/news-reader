@@ -182,6 +182,22 @@ describe('AppShell', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  it('has Saved between Sources and Settings, and hides the tabs over a saved letter (spec 100)', () => {
+    const { unmount } = shell('/feed');
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Feed',
+      'Sources',
+      'Saved',
+      'Settings',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
+    expect(where()).toBe('/saved');
+    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-current', 'page');
+    unmount();
+    shell('/saved/letter/x');
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
   it('keeps the tabs for an old article address, which opens outside the app (spec 033)', () => {
     shell('/feed/article/x');
     expect(screen.getByRole('navigation')).toBeInTheDocument();

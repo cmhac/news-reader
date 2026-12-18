@@ -148,3 +148,28 @@ export const PlusIcon = () => (
     <path d="M12 5v14M5 12h14" />
   </Svg>
 );
+/** A ribbon bookmark (spec 100): outlined when not saved, filled when saved, so the two differ by
+ * shape and not only by colour (E-reader). Also the Saved place's icon. */
+const BOOKMARK = 'M6 3h12v18l-6-4.5L6 21z';
+export const BookmarkIcon = ({ filled = false }: { filled?: boolean }) => (
+  <svg
+    data-icon={filled ? 'bookmark-filled' : 'bookmark'}
+    className="nr-icon"
+    viewBox="0 0 24 24"
+    fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="square"
+    aria-hidden="true"
+  >
+    <path d={BOOKMARK} />
+  </svg>
+);
+export const SavedIcon = () => <BookmarkIcon />;
+/** Unsave in a menu: the bookmark with a cross (spec 100). */
+export const UnsaveIcon = () => (
+  <Svg name="unsave">
+    <path d={BOOKMARK} />
+    <path d="M9.5 8.5l5 5M14.5 8.5l-5 5" />
+  </Svg>
+);

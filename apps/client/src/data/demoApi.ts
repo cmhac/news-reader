@@ -1,5 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { DEMO_OUTLETS, DEMO_SENDERS, demoEntries } from './demoData';
+import { DEMO_OUTLETS, DEMO_SAVED, DEMO_SENDERS, demoEntries } from './demoData';
 import {
   PAGE_SIZE,
   PINNED_LIMIT,
@@ -43,12 +43,28 @@ export function demoFeedApi(
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
   // Items the reader hid one by one (spec 043).
   const hiddenItems = new Set<string>();
-  const copy = (entry: FeedEntry): FeedEntry => ({
+  // Saved newsletters and when (spec 100), with the sample reader's.
+  const saved = new Map<string, string>(
+    DEMO_SAVED.map((s) => [s.id, new Date(now.getTime() - s.minutesAgo * 60_000).toISOString()]),
+  );
+  // Saved newsletters kept after the reader stopped following their sender: on Saved only.
+  const kept: FeedEntry[] = [];
+  const copy = (entry: FeedEntry, followed = true): FeedEntry => ({
     ...entry,
     hidden: isHidden(entry),
     item_hidden: hiddenItems.has(entry.id),
     featured_images: entry.featured_images ?? null,
+    saved_at: saved.get(entry.id) ?? null,
+    sender_followed: followed,
   });
+  const savedRows = () =>
+    [...rows.map((r) => copy(r)), ...kept.map((r) => copy(r, false))]
+      .filter((r) => r.saved_at)
+      .sort((a, b) =>
+        a.saved_at === b.saved_at
+          ? b.id.localeCompare(a.id)
+          : (b.saved_at as string).localeCompare(a.saved_at as string),
+      );
   const visible = (entry: FeedEntry, options: ViewOptions = {}) =>
     options.showHidden === true || !hiddenItems.has(entry.id);
   // The whole feed leaves out hidden outlets; one outlet's feed shows it anyway.
@@ -67,7 +83,12 @@ export function demoFeedApi(
     },
     removeSender(id) {
       for (let i = rows.length - 1; i >= 0; i -= 1) {
-        if (rows[i]?.sender_id === id) rows.splice(i, 1);
+        const row = rows[i] as FeedEntry;
+        if (row.sender_id !== id) continue;
+        rows.splice(i, 1);
+        // Saved ones stay, on Saved only (spec 100, constitution VIII 4.1.0).
+        if (saved.has(row.id)) kept.push(row);
+        else delete bodies[row.id];
       }
     },
     letterCounts() {
@@ -85,7 +106,7 @@ export function demoFeedApi(
             (rankTime(r) === after.rankTime && r.id < after.id)),
       );
       const size = options?.limit ?? PAGE_SIZE;
-      return { entries: shown.slice(0, size).map(copy), hasMore: shown.length > size };
+      return { entries: shown.slice(0, size).map((r) => copy(r)), hasMore: shown.length > size };
     },
     async newSince(filter, feedTime, options) {
       return rows.filter((r) => matches(r, filter) && visible(r, options) && r.feed_time > feedTime)
@@ -103,7 +124,7 @@ export function demoFeedApi(
       return letters
         .filter((r) => !r.is_read && top.has(r.id))
         .slice(0, PINNED_LIMIT)
-        .map(copy);
+        .map((r) => copy(r));
     },
     async setHidden(id, on) {
       if (on) hiddenItems.add(id);
@@ -151,6 +172,37 @@ export function demoFeedApi(
     },
     async newsletterBody(id) {
       return bodies[id] ?? null;
+    },
+    async setSaved(id, on) {
+      const row = find(id) ?? kept.find((r) => r.id === id);
+      if (!row || row.source_kind !== 'newsletter')
+        throw new Error('Only newsletters can be saved');
+      if (on) {
+        saved.set(id, new Date().toISOString());
+        return;
+      }
+      saved.delete(id);
+      // Unsaving a kept one deletes it: nothing else keeps it.
+      const at = kept.indexOf(row);
+      if (at >= 0) {
+        kept.splice(at, 1);
+        delete bodies[id];
+      }
+    },
+    async savedPage(after) {
+      const shown = savedRows().filter(
+        (r) =>
+          !after ||
+          (r.saved_at as string) < after.savedAt ||
+          (r.saved_at === after.savedAt && r.id < after.id),
+      );
+      return { entries: shown.slice(0, PAGE_SIZE), hasMore: shown.length > PAGE_SIZE };
+    },
+    async savedEntry(id) {
+      return savedRows().find((r) => r.id === id) ?? null;
+    },
+    async savedCount(senderId) {
+      return savedRows().filter((r) => r.sender_id === senderId).length;
     },
   };
 }

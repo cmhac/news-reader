@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
-import { AdminIcon, FeedIcon, SettingsIcon, SourcesIcon } from '../icons';
+import { AdminIcon, FeedIcon, SavedIcon, SettingsIcon, SourcesIcon } from '../icons';
 import '../shared.css';
 import { CountBadge, badgeText } from '../CountBadge/CountBadge';
 import { placesFor, type Place } from '../navItems';
 import './NavSidebar.css';
 
-const ICONS = { feed: FeedIcon, sources: SourcesIcon, settings: SettingsIcon, admin: AdminIcon };
+const ICONS = {
+  feed: FeedIcon,
+  sources: SourcesIcon,
+  saved: SavedIcon,
+  settings: SettingsIcon,
+  admin: AdminIcon,
+};
 
 const defaultBadgeLabel = (_place: Place, count: number) => `${badgeText(count)} new`;
 

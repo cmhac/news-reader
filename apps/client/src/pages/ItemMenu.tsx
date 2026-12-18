@@ -1,4 +1,5 @@
 import {
+  BookmarkIcon,
   ExternalIcon,
   EyeOffIcon,
   LinkOffIcon,
@@ -6,6 +7,7 @@ import {
   MailUnreadIcon,
   ShareIcon,
   StopFollowingIcon,
+  UnsaveIcon,
 } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 import type { FeedItemView } from '../feed/model';
@@ -20,14 +22,19 @@ export interface ItemMenuProps {
   onStopSharing?: () => void;
   /** Newsletters only (spec 057): reject the sender, after the confirm dialog. */
   onStopFollowing?: () => void;
-  /** Hides the item from the feed, or shows it again when it is hidden (spec 043). */
-  onToggleHidden: () => void;
+  /** Hides the item from the feed, or shows it again when it is hidden (spec 043). Left out on
+   * screens with no hiding (Saved). */
+  onToggleHidden?: () => void;
+  /** Newsletters only (spec 100): save it for later, or unsave it. */
+  onToggleSaved?: () => void;
+  /** The newsletter is saved: the row says Unsave. */
+  saved?: boolean;
   onClose: () => void;
   /** The label for opening news: a new tab on the web, the browser view or browser in the apps. */
   openLabel?: string;
 }
 
-/** Item actions without opening it: read state, open, share, hide, and for newsletters stop following. */
+/** Item actions without opening it: read state, open, share, hide, and for newsletters save and stop following. */
 export function ItemMenu({
   item,
   onToggleRead,
@@ -37,6 +44,8 @@ export function ItemMenu({
   onStopSharing,
   onStopFollowing,
   onToggleHidden,
+  onToggleSaved,
+  saved = false,
   onClose,
   openLabel = 'Open in new tab',
 }: ItemMenuProps) {
@@ -76,6 +85,12 @@ export function ItemMenu({
           <ExternalIcon />
           {letter ? 'Open' : openLabel}
         </button>
+        {letter && onToggleSaved ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleSaved)}>
+            {saved ? <UnsaveIcon /> : <BookmarkIcon />}
+            {saved ? 'Unsave' : 'Save'}
+          </button>
+        ) : null}
         <button type="button" className="nr-row nr-row--icon" onClick={act(onShare)}>
           <ShareIcon />
           {letter && shared ? 'Share public link' : 'Share'}
@@ -86,10 +101,12 @@ export function ItemMenu({
             Stop sharing
           </button>
         ) : null}
-        <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleHidden)}>
-          <EyeOffIcon />
-          {item.hidden ? 'Unhide' : 'Hide'}
-        </button>
+        {onToggleHidden ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleHidden)}>
+            <EyeOffIcon />
+            {item.hidden ? 'Unhide' : 'Hide'}
+          </button>
+        ) : null}
         {letter && onStopFollowing ? (
           <button type="button" className="nr-row nr-row--icon" onClick={act(onStopFollowing)}>
             <StopFollowingIcon />
