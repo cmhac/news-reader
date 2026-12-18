@@ -72,7 +72,7 @@ specs/102-push-alerts-badge/
 ```text
 packages/contracts/schemas/          # reader-alerts, alert-device, alert-frequency, alert-platform, alert-push; service; reader-settings
 supabase/migrations/2026121819xxxx_push_alerts.sql
-supabase/tests/database/37_push_alerts.test.sql
+supabase/tests/database/38_push_alerts.test.sql
 services/alerts/                     # new uv package news-reader-alerts
 ├── src/news_reader_alerts/
 │   ├── __main__.py, cli.py          # `python -m news_reader_alerts run`

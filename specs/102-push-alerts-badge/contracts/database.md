@@ -1,6 +1,6 @@
 # Database contract (spec 102)
 
-One migration, `supabase/migrations/<timestamp>_push_alerts.sql`, with `supabase/tests/database/37_push_alerts.test.sql`.
+One migration, `supabase/migrations/<timestamp>_push_alerts.sql`, with `supabase/tests/database/38_push_alerts.test.sql`.
 
 ## Tables and access
 

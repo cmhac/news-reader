@@ -7,7 +7,7 @@ describe('StopFollowing (spec 057)', () => {
     render(<StopFollowing name="Platformer" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
     expect(dialog).toHaveAccessibleDescription(
-      'Its saved newsletters will be removed from News reader, and new ones will not be saved. Your Gmail is not changed. You can follow it again from Review newsletters on Sources.',
+      'Its other newsletters will be removed from News reader, and new ones will not be stored. Your Gmail is not changed. You can follow it again from Review newsletters on Sources.',
     );
     const buttons = [...dialog.querySelectorAll('button')].map((b) => b.textContent);
     expect(buttons).toEqual(['Cancel', 'Stop following']);
@@ -26,6 +26,29 @@ describe('StopFollowing (spec 057)', () => {
     fireEvent.keyDown(dialog, { key: 'Escape' });
     fireEvent.keyDown(dialog, { key: 'Enter' });
     expect(onCancel).toHaveBeenCalledTimes(3);
+  });
+
+  it('says saved newsletters stay, when there are any (spec 100)', () => {
+    const { rerender } = render(
+      <StopFollowing name="Platformer" onConfirm={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(screen.queryByText(/stay/)).toBeNull();
+    rerender(
+      <StopFollowing name="Platformer" savedCount={3} onConfirm={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(
+      screen.getByText('The 3 newsletters you saved stay on your Saved page.'),
+    ).toBeInTheDocument();
+    rerender(
+      <StopFollowing name="Platformer" savedCount={1} onConfirm={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(
+      screen.getByText('The newsletter you saved stays on your Saved page.'),
+    ).toBeInTheDocument();
+    rerender(
+      <StopFollowing name="Platformer" savedCount={0} onConfirm={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(screen.queryByText(/stay/)).toBeNull();
   });
 
   it('waits while saving', () => {

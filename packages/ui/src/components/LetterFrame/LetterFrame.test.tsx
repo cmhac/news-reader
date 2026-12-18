@@ -115,4 +115,51 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     rerender(<LetterFrame {...base(handlers())} />);
     expect(container.querySelector('.nr-frame--toolbar')).toBeNull();
   });
+
+  describe('save bookmark (spec 100)', () => {
+    it('sits directly left of ⋯, named Save, not pressed and outlined when not saved', () => {
+      const onToggle = vi.fn();
+      const { container } = render(
+        <LetterFrame {...base(handlers())} sender="Platformer" save={{ saved: false, onToggle }} />,
+      );
+      expect(controls(container)).toEqual(['Back to feed', 'Save', 'More actions']);
+      const button = screen.getByRole('button', { name: 'Save' });
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+      expect(button.querySelector('[data-icon="bookmark"]')).toHaveAttribute('fill', 'none');
+      fireEvent.click(button);
+      expect(onToggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('is pressed and filled when saved, on the desktop toolbar too', () => {
+      const { container } = render(
+        <LetterFrame
+          {...base(handlers())}
+          layout="toolbar"
+          save={{ saved: true, onToggle: vi.fn() }}
+        />,
+      );
+      expect(controls(container)).toEqual(['Feed', 'Save', 'More actions']);
+      const button = screen.getByRole('button', { name: 'Save' });
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+      expect(button.querySelector('[data-icon="bookmark-filled"]')).toHaveAttribute(
+        'fill',
+        'currentColor',
+      );
+    });
+
+    it('is left out without a save prop (public links)', () => {
+      render(<LetterFrame {...base(handlers())} />);
+      expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    });
+  });
+
+  it('names the place the back control returns to (spec 100: Saved)', () => {
+    const h = handlers();
+    const { unmount } = render(<LetterFrame {...base(h)} backLabel="Saved" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to saved' }));
+    expect(h.onBackToFeed).toHaveBeenCalledTimes(1);
+    unmount();
+    render(<LetterFrame {...base(handlers())} layout="toolbar" backLabel="Saved" />);
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument();
+  });
 });

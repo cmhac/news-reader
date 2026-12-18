@@ -1,0 +1,187 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { stubAdmin } from '../support-admin';
+import { stubSupabase } from '../support-supabase';
+
+/** Spec 100: save newsletters (bookmark by ⋯, card menus) and the Saved page in the nav. */
+const META = '3 saved newsletters · most recently saved first';
+const noViolations = async (page: Page) =>
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+const letter = (page: Page) => page.getByRole('region', { name: /^Newsletter from/ });
+const bookmark = (page: Page) => letter(page).getByRole('button', { name: 'Save', exact: true });
+const savedList = (page: Page) => page.getByRole('region', { name: 'Saved' });
+const savedRows = (page: Page) =>
+  savedList(page)
+    .locator('[data-row]')
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-row')));
+const cardMenu = async (page: Page, headline: RegExp) => {
+  await page.getByRole('button', { name: headline }).first().click({ button: 'right' });
+  return page.getByRole('dialog', { name: /Actions for/ });
+};
+
+for (const [width, nav] of [
+  [390, 'tabs'],
+  [1280, 'sidebar'],
+] as const) {
+  test(`the ${nav} list Feed, Sources, Saved, Settings in that order`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await stubSupabase(page, { session: true, senders: [] });
+    await page.goto('/feed');
+    const main = page.getByRole('navigation', { name: 'Main' });
+    await expect(main.getByRole('button').filter({ hasNotText: 'Sign out' })).toHaveText([
+      'Feed',
+      'Sources',
+      'Saved',
+      'Settings',
+    ]);
+    await main.getByRole('button', { name: 'Saved' }).click();
+    await expect(page).toHaveURL(/\/saved$/);
+    await expect(main.getByRole('button', { name: 'Saved' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByRole('heading', { level: 1, name: 'Saved' })).toBeVisible();
+  });
+}
+
+test('five bottom tabs, Admin last, fit a 320 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await stubSupabase(page, { session: true, admin: true, senders: [] });
+  await stubAdmin(page, { owner: true });
+  await page.goto('/saved');
+  const tabs = page.locator('.nr-tabs__tab');
+  await expect(tabs).toHaveText(['Feed', 'Sources', 'Saved', 'Settings', 'Admin']);
+  for (const tab of await tabs.all()) {
+    const box = (await tab.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(await tab.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});
+
+for (const mode of ['light', 'dark', 'eink'] as const) {
+  test(`the Saved page lists saved newsletters, latest saved first, in ${mode}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubSupabase(page, { session: true });
+    await page.goto(`/saved?mode=${mode}`);
+    await expect(page.getByText(META)).toBeVisible();
+    // E-reader shows the rows that fit one page.
+    const order = ['demo-letter-4', 'demo-letter-7', 'demo-letter-3'];
+    await expect
+      .poll(async () => {
+        const rows = await savedRows(page);
+        return rows.length >= 2 && rows.every((r, i) => r === order[i]);
+      })
+      .toBe(true);
+    await noViolations(page);
+  });
+
+  test(`the empty Saved page says how to save, in ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubSupabase(page, { session: true, saved: {} });
+    await page.goto(`/saved?mode=${mode}`);
+    await expect(page.getByRole('heading', { name: 'Nothing saved yet' })).toBeVisible();
+    await expect(page.getByText(/tap the bookmark next to ⋯ to keep it here/)).toBeVisible();
+    await noViolations(page);
+  });
+
+  test(`the bookmark sits before ⋯ and fills when saved, in ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubSupabase(page, { session: true });
+    await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
+    await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(bookmark(page).locator('svg')).toHaveAttribute('data-icon', 'bookmark');
+    const save = (await bookmark(page).boundingBox())!;
+    const more = (await letter(page).getByRole('button', { name: 'More actions' }).boundingBox())!;
+    expect(save.x + save.width).toBeLessThanOrEqual(more.x + 1);
+    expect(save.width).toBeGreaterThanOrEqual(44);
+    expect(save.height).toBeGreaterThanOrEqual(44);
+    await bookmark(page).click();
+    await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(bookmark(page).locator('svg')).toHaveAttribute('data-icon', 'bookmark-filled');
+    await noViolations(page);
+  });
+}
+
+test('a newsletter saved by its bookmark is first on Saved; unsaving takes it off', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-1');
+  await bookmark(page).click();
+  await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/saved');
+  await expect.poll(async () => (await savedRows(page))[0]).toBe('demo-letter-1');
+  await page
+    .getByRole('button', { name: /Sample newsletter subject line/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/saved\/letter\/demo-letter-1$/);
+  await bookmark(page).click();
+  await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'false');
+  await letter(page).getByRole('button', { name: 'Back to saved' }).click();
+  await expect(page).toHaveURL(/\/saved$/);
+  await expect.poll(() => savedRows(page)).not.toContain('demo-letter-1');
+});
+
+test('Save and Unsave in card menus, on the feed and on Saved', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed');
+  let menu = await cardMenu(page, /Sample newsletter issue 2/);
+  await menu.getByRole('button', { name: 'Save' }).click();
+  await page.goto('/saved');
+  await expect.poll(async () => (await savedRows(page))[0]).toBe('demo-letter-2');
+  menu = await cardMenu(page, /Sample newsletter issue 2/);
+  await expect(menu.getByRole('button', { name: /Hide|Stop following/ })).toHaveCount(0);
+  await menu.getByRole('button', { name: 'Unsave' }).click();
+  await expect(page.getByText('Removed from Saved.')).toBeVisible();
+  await expect.poll(() => savedRows(page)).not.toContain('demo-letter-2');
+});
+
+test('stopping following keeps saved newsletters on Saved; unsaving one then deletes it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed/letter/demo-letter-4');
+  await letter(page).getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Stop following this newsletter' }).click();
+  const ask = page.getByRole('alertdialog', { name: /^Stop following/ });
+  await expect(ask.getByText(/you saved stays? on your Saved page/)).toBeVisible();
+  await noViolations(page);
+  await ask.getByRole('button', { name: 'Stop following' }).click();
+  await page.goto('/saved');
+  await expect.poll(() => savedRows(page)).toContain('demo-letter-4');
+  await page
+    .getByRole('button', { name: /Sample newsletter issue 4/ })
+    .first()
+    .click();
+  await letter(page).getByRole('button', { name: 'More actions' }).click();
+  await expect(page.getByRole('menuitem', { name: /Stop following/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await bookmark(page).click();
+  const confirm = page.getByRole('alertdialog', { name: 'Delete this newsletter?' });
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await noViolations(page);
+  await confirm.getByRole('button', { name: 'Unsave' }).click();
+  await expect(page).toHaveURL(/\/saved$/);
+  await expect(page.getByText('Newsletter deleted.')).toBeVisible();
+  await expect.poll(() => savedRows(page)).not.toContain('demo-letter-4');
+});
+
+test('in E-reader a letter opened from Saved ends with Back to saved', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubSupabase(page, { session: true });
+  await page.goto('/saved/letter/demo-letter-4?mode=eink');
+  const bar = page.getByRole('navigation', { name: 'Newsletter pages' });
+  while (await bar.getByRole('button', { name: 'Next' }).isVisible()) {
+    await bar.getByRole('button', { name: 'Next' }).click();
+  }
+  await bar.getByRole('button', { name: 'Back to saved' }).click();
+  await expect(page).toHaveURL(/\/saved$/);
+});

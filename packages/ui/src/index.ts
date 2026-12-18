@@ -37,6 +37,7 @@ export {
   type SignInPhase,
 } from './components/SignInPanel/SignInPanel';
 export {
+  BookmarkIcon,
   CloseIcon,
   ExternalIcon,
   EyeOffIcon,
@@ -48,7 +49,9 @@ export {
   MailUnreadIcon,
   PlusIcon,
   Share as ShareIcon,
+  SavedIcon,
   StopFollowingIcon,
+  UnsaveIcon,
 } from './components/icons';
 export {
   ActionMenu,

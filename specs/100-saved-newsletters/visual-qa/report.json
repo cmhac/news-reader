@@ -1,0 +1,18 @@
+{
+  "hash": "4910624ad05a87ff5a4a916e360c3451286e60a10964b0cf228171cd5394052b",
+  "commit": "d741a301389c7b3a8819ace123a041da3a9b65f3",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed in light, dark and e-ink at 390 px and 1280 px (demo app, pnpm dev:web): the Saved page with three saved newsletters and empty; a Saved card's \u22ef menu (Mark read, Open, Unsave, Share; no Hide or Stop following); the reading view opened from the feed and from Saved with the bookmark outlined and filled; the stop-following dialog with the 'stays on your Saved page' line; the bottom tabs and sidebar with Saved between Sources and Settings, including five tabs with Admin at 320 px.",
+    "The bookmark sits directly left of \u22ef, 44 px square, outlined vs filled (shape, not colour) in every mode; Saved cards look like the feed's newsletter cards; E-reader shows the Saved page as pages with Newer/Older.",
+    "Fixed: in E-reader a newsletter opened from Saved ended its page bar with 'Back to feed'; it now says 'Back to saved' (LetterPaged unit test and a Playwright test in saved-newsletters.spec.ts).",
+    "Converge fix: Stop following from Sources (Your newsletters \u22ef or swipe) now also says how many saved newsletters stay, like the feed and the reading view.",
+    "Snug: no errors. Warnings on the new /saved and /saved/letter routes are the same kinds already reported on /feed (count-badge icon overlap, sidebar spacing, page-bar gap, featured-picture crop by object-fit: cover); none come from new elements.",
+    "axe: no violations on the Saved page (list and empty), the bookmark in the reading view, the stop-following dialog and the delete-kept-newsletter dialog, in all three modes (tests/ui/saved-newsletters.spec.ts, 32 checks on both projects). Full Playwright suite passed locally.",
+    "Could not verify: native shells on real devices (the Saved tab in the Android and iPhone builds); covered only by the web views at phone width."
+  ]
+}

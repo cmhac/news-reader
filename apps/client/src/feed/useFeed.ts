@@ -48,6 +48,11 @@ export interface Feed {
   undoHide: () => Promise<void>;
   /** Takes a stopped sender's newsletters out of the lists, after the server deleted them (spec 057). */
   dropSender: (senderId: string) => void;
+  /** Saves a newsletter or unsaves it (spec 100): shown at once, put back if storing fails (the
+   * promise then rejects). */
+  setSaved: (id: string, saved: boolean) => Promise<void>;
+  /** Shows a saved state already stored elsewhere (the reading view's bookmark). */
+  noteSaved: (id: string, savedAt: string | null) => void;
 }
 
 export interface FeedOptions {
@@ -287,6 +292,26 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     );
   }, []);
 
+  const noteSaved = useCallback(
+    (id: string, savedAt: string | null) =>
+      update(new Set([id]), (entry) => ({ ...entry, saved_at: savedAt })),
+    [update],
+  );
+
+  const setSaved = useCallback(
+    async (id: string, saved: boolean) => {
+      const before = find(id)?.saved_at ?? null;
+      noteSaved(id, saved ? new Date().toISOString() : null);
+      try {
+        await api.setSaved(id, saved);
+      } catch (error) {
+        noteSaved(id, before);
+        throw error;
+      }
+    },
+    [api, find, noteSaved],
+  );
+
   const setRead = useCallback(
     (id: string, read: boolean) => {
       const entry = find(id);
@@ -444,5 +469,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setHidden,
     undoHide,
     dropSender,
+    setSaved,
+    noteSaved,
   };
 }

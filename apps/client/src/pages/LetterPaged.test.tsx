@@ -48,7 +48,7 @@ afterEach(() => {
   vi.mocked(showPage).mockClear();
 });
 
-const show = async (paged = true, onBack = vi.fn()) => {
+const show = async (paged = true, onBack = vi.fn(), backLabel?: string) => {
   const feed = demoFeedApi(NOW);
   const entry = (await feed.entry('demo-letter-1')) ?? undefined;
   const view = render(
@@ -64,6 +64,7 @@ const show = async (paged = true, onBack = vi.fn()) => {
       onStopped={() => undefined}
       kind="browser"
       paged={paged}
+      backLabel={backLabel}
     />,
   );
   return { view, onBack };
@@ -90,6 +91,15 @@ describe('Letter pages in E-reader (spec 087)', () => {
     expect(label()).toBe('Page 1 of 3');
     expect(within(bar()).getByRole('button', { name: 'Previous' })).toBeDisabled();
     expect(showPage).toHaveBeenCalledWith(frame.contentDocument, 0);
+  });
+
+  it('opened from Saved, Next on the last page says Back to saved (spec 100)', async () => {
+    const { onBack } = await show(true, vi.fn(), 'Saved');
+    await loaded();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Back to saved' }));
+    expect(onBack).toHaveBeenCalledOnce();
   });
 
   it('turns with the buttons and keys, and Next on the last page goes back to the feed', async () => {

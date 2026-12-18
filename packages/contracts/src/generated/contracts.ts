@@ -89,6 +89,7 @@ platform?: Platform
 "reader-alerts"?: ReaderAlerts
 "reader-hidden-item"?: ReaderHiddenItem
 "reader-item-state"?: ReaderItemState
+"reader-saved-item"?: ReaderSavedItem
 "reader-settings"?: ReaderSettings
 "reader-source"?: ReaderSource
 "run-summary"?: RunSummary
@@ -259,6 +260,14 @@ hidden: boolean
  * True when the reader hid this one item from their feed (spec 043); absent means false. Separate from hidden (the outlet) and from read state.
  */
 item_hidden?: boolean
+/**
+ * When the reader saved this newsletter for later (spec 100); null or absent when not saved. The Saved page's order, latest first.
+ */
+saved_at?: (string | null)
+/**
+ * False only for a newsletter the reader saved and kept after stopping following its sender (spec 100); absent means true. Such newsletters show only on the Saved page.
+ */
+sender_followed?: boolean
 /**
  * A newsletter's featured pictures in reading order, only while its sender always loads images; null otherwise (spec 044). Exactly one of url and storage_path is set per picture.
  * 
@@ -755,6 +764,14 @@ export interface ReaderItemState {
 owner_id: string
 item_id: string
 read_at?: string
+}
+/**
+ * One newsletter a reader saved for later (spec 100). No row means not saved. Separate from read and hidden state; created_at is when it was saved.
+ */
+export interface ReaderSavedItem {
+owner_id: string
+item_id: string
+created_at?: string
 }
 export interface ReaderSettings {
 owner_id: string

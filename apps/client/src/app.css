@@ -362,6 +362,18 @@ body,
   font: 700 var(--nr-text-headline) / 1.25 var(--nr-font-serif);
 }
 
+/* Spec 100: the stop-following note that saved newsletters stay, with the bookmark before it. */
+.nr-stop__kept {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nr-space-2);
+  font-weight: 600;
+}
+
+.nr-stop__kept .nr-icon {
+  flex-shrink: 0;
+}
+
 .nr-option,
 .nr-row {
   display: flex;

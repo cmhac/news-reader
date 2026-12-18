@@ -4,7 +4,7 @@ How to check the feature works. Details: [data-model.md](./data-model.md), [cont
 
 ## 1. Local checks (agent, before push)
 
-1. Database: start the local stack and run `supabase test db`; `37_push_alerts` covers the rules in [contracts/database.md](./contracts/database.md).
+1. Database: start the local stack and run `supabase test db`; `38_push_alerts` covers the rules in [contracts/database.md](./contracts/database.md).
 2. Worker: `uv run pytest services/alerts` (fakes only, no push service is called). Coverage floor 90%.
 3. Client: `pnpm --filter client test` for the alerts API, adapters, hooks and service worker rules.
 4. Screens: `pnpm dev:web`, then with the visual-qa skill in light, dark and e-ink, phone and desktop:

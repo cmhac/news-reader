@@ -1,0 +1,11 @@
+/* Spec 100: the Saved page reuses the feed's layout; only its empty state has its own look. */
+.nr-saved__empty-icon {
+  display: flex;
+  justify-content: center;
+  color: var(--nr-color-meta);
+}
+
+.nr-saved__empty-icon .nr-icon {
+  width: calc(var(--nr-target) - var(--nr-space-1));
+  height: calc(var(--nr-target) - var(--nr-space-1));
+}

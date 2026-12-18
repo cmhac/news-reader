@@ -251,7 +251,8 @@ test('desktop keeps its header and 20 px margins, with nothing between toolbar a
   const names = await toolbar
     .getByRole('button')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim()));
-  expect(names).toEqual(['Feed', 'More actions']);
+  // Spec 100: the bookmark sits before ⋯.
+  expect(names).toEqual(['Feed', 'Save', 'More actions']);
   await noImagesControls(page);
   // Nothing sits between the toolbar and the newsletter.
   const barBottom = (await toolbar.boundingBox())!;

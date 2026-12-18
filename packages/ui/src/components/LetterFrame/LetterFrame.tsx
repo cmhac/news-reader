@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActionMenu, type ActionMenuProps } from '../ActionMenu/ActionMenu';
-import { ChevronLeft } from '../icons';
+import { BookmarkIcon, ChevronLeft } from '../icons';
 import '../shared.css';
 import './LetterFrame.css';
 
@@ -10,6 +10,11 @@ export interface LetterFrameProps {
   /** The sender's name, shown in the phone bar. */
   sender?: string;
   onBackToFeed: () => void;
+  /** Where the back control returns: "Feed" (default) or "Saved" when opened from Saved (spec 100). */
+  backLabel?: string;
+  /** The bookmark beside ⋯ (spec 100): outlined when not saved, filled when saved. Left out on
+   * public links. */
+  save?: { saved: boolean; onToggle: () => void };
   /** The ⋯ button's menu of actions for this newsletter (spec 057): read state, stop following, share. */
   more: ActionMenuProps;
   /** Messages shown right under the bar, outside the scrolling newsletter. */
@@ -25,7 +30,8 @@ export interface LetterFrameProps {
  * approved senders, so there are no images controls (spec 081).
  */
 export function LetterFrame(props: LetterFrameProps) {
-  const { layout = 'stacked', sender = 'Newsletter', children, more } = props;
+  const { layout = 'stacked', sender = 'Newsletter', children, more, save } = props;
+  const backLabel = props.backLabel ?? 'Feed';
   const phone = layout === 'stacked';
   return (
     <div className={`nr-frame${phone ? ' nr-frame--stacked' : ' nr-frame--toolbar'}`}>
@@ -34,7 +40,7 @@ export function LetterFrame(props: LetterFrameProps) {
           <button
             type="button"
             className="nr-frame__icon"
-            aria-label="Back to feed"
+            aria-label={`Back to ${backLabel.toLowerCase()}`}
             onClick={props.onBackToFeed}
           >
             <ChevronLeft />
@@ -42,7 +48,7 @@ export function LetterFrame(props: LetterFrameProps) {
         ) : (
           <button type="button" className="nr-frame__back" onClick={props.onBackToFeed}>
             <ChevronLeft />
-            Feed
+            {backLabel}
           </button>
         )}
         {phone ? (
@@ -50,6 +56,17 @@ export function LetterFrame(props: LetterFrameProps) {
         ) : (
           <span className="nr-frame__spacer" />
         )}
+        {save ? (
+          <button
+            type="button"
+            className="nr-frame__icon nr-frame__save"
+            aria-label="Save"
+            aria-pressed={save.saved}
+            onClick={save.onToggle}
+          >
+            <BookmarkIcon filled={save.saved} />
+          </button>
+        ) : null}
         <ActionMenu {...more} />
       </div>
       {props.notices ? <div className="nr-frame__notices">{props.notices}</div> : null}

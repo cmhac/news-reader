@@ -9,19 +9,21 @@ import { useWide } from './useWide';
 const placeOf = (path: string): Place =>
   path.startsWith('/sources')
     ? 'sources'
-    : path.startsWith('/settings')
-      ? 'settings'
-      : path.startsWith('/admin')
-        ? 'admin'
-        : 'feed';
+    : path.startsWith('/saved')
+      ? 'saved'
+      : path.startsWith('/settings')
+        ? 'settings'
+        : path.startsWith('/admin')
+          ? 'admin'
+          : 'feed';
 
 const badgeLabel = (place: Place, count: number) =>
   place === 'admin'
     ? `${badgeText(count)} ${count === 1 ? 'outlet request' : 'outlet requests'} waiting`
     : `${badgeText(count)} ${count === 1 ? 'newsletter' : 'newsletters'} to review`;
 
-/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Settings, and Admin for
- * administrators, spec 078). */
+/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Saved, Settings, and Admin for
+ * administrators, spec 078 and spec 100). */
 export function AppShell({ children }: { children: ReactNode }) {
   const wide = useWide();
   const navigate = useNavigate();
@@ -30,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const active = placeOf(pathname);
   const go = (place: Place) => navigate(`/${place}`);
   // On a phone the newsletter frame takes the whole screen; news opens outside the app (spec 033).
-  const frameOpen = /^\/feed\/letter\//.test(pathname);
+  const frameOpen = /^\/(feed|saved)\/letter\//.test(pathname);
   const [count, setCount, known] = useWaitingCount(app.kind === 'ready' ? app.senders : null);
   const waiting = useMemo(() => ({ count, set: setCount, known }), [count, setCount, known]);
   const admin = app.kind === 'ready' && app.admin;

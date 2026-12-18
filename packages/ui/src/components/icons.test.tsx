@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
+  BookmarkIcon,
   CloseIcon,
   ExternalIcon,
   EyeOffIcon,
@@ -12,6 +13,7 @@ import {
   MailUnreadIcon,
   MoreIcon,
   StopFollowingIcon,
+  UnsaveIcon,
 } from './icons';
 
 describe('image icons (spec 039)', () => {
@@ -76,5 +78,26 @@ describe('spec 084 icons', () => {
       'aria-hidden',
       'true',
     );
+  });
+});
+
+describe('spec 100 bookmark icons', () => {
+  it('outline and filled bookmarks differ by fill, not colour', () => {
+    const outline = render(<BookmarkIcon />).container.querySelector('svg')!;
+    const filled = render(<BookmarkIcon filled />).container.querySelector('svg')!;
+    expect(outline).toHaveAttribute('data-icon', 'bookmark');
+    expect(outline).toHaveAttribute('fill', 'none');
+    expect(filled).toHaveAttribute('data-icon', 'bookmark-filled');
+    expect(filled).toHaveAttribute('fill', 'currentColor');
+    for (const svg of [outline, filled]) {
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
+  it('unsave is a bookmark with a cross', () => {
+    const svg = render(<UnsaveIcon />).container.querySelector('svg')!;
+    expect(svg).toHaveAttribute('data-icon', 'unsave');
+    expect(svg.querySelectorAll('path')).toHaveLength(2);
   });
 });

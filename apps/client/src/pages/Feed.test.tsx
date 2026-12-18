@@ -823,3 +823,95 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     expect(list.scrollTop).toBe(0);
   });
 });
+
+describe('Feed saving (spec 100)', () => {
+  const menuFor = async (name: RegExp) => {
+    fireEvent.contextMenu(screen.getAllByRole('button', { name })[0]!);
+    return screen.findByRole('dialog', { name: /Actions for/ });
+  };
+
+  it('saves and unsaves a newsletter from its card menu', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', feed);
+    await loaded();
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', { name: 'Save' }),
+    );
+    await waitFor(async () => expect(await feed.savedEntry('demo-letter-2')).not.toBeNull());
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', { name: 'Unsave' }),
+    );
+    await waitFor(async () => expect(await feed.savedEntry('demo-letter-2')).toBeNull());
+  });
+
+  it('alerts when saving from the menu fails', async () => {
+    const feed = demoFeedApi(NOW);
+    vi.spyOn(feed, 'setSaved').mockRejectedValue(new FeedError('fetch', true));
+    start('/feed', feed);
+    await loaded();
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', { name: 'Save' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t save. Check your connection and try again.',
+    );
+  });
+
+  it('says saved newsletters stay when stopping following from the menu', async () => {
+    start();
+    await loaded();
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
+        name: 'Stop following this newsletter',
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
+    expect(
+      await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
+    ).toBeInTheDocument();
+  });
+
+  it('still asks to stop following when the saved count cannot be read', async () => {
+    const feed = demoFeedApi(NOW);
+    vi.spyOn(feed, 'savedCount').mockRejectedValue(new FeedError('fetch', true));
+    start('/feed', feed);
+    await loaded();
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
+        name: 'Stop following this newsletter',
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
+    expect(within(dialog).queryByText(/Saved page/)).toBeNull();
+  });
+
+  it('ignores a saved count that arrives after the question closed', async () => {
+    const feed = demoFeedApi(NOW);
+    let answer: (n: number) => void = () => {};
+    vi.spyOn(feed, 'savedCount').mockReturnValue(new Promise((r) => (answer = r)));
+    start('/feed', feed);
+    await loaded();
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
+        name: 'Stop following this newsletter',
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await act(async () => answer(2));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('a bookmark tap in the open letter updates the card menu (desktop)', async () => {
+    setWide(true);
+    start('/feed/letter/demo-letter-2');
+    await loaded();
+    await screen.findByTitle(/^Newsletter:/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Save', pressed: false }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save', pressed: true })).toBeInTheDocument(),
+    );
+    const menu = await menuFor(/Sample newsletter issue 2/);
+    expect(within(menu).getByRole('button', { name: 'Unsave' })).toBeInTheDocument();
+  });
+});
