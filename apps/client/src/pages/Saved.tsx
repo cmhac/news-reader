@@ -198,6 +198,8 @@ function SavedView() {
   const row = (item: FeedItemView) => (
     <FeedItem
       {...item.model}
+      // Spec 105: Saved cards always look unread, in full colour. The stored read state is untouched.
+      read={false}
       onOpen={() => open(item)}
       onMenu={() => setMenu(item)}
       menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}

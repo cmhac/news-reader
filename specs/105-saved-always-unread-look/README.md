@@ -18,9 +18,10 @@ This is a small follow-up to the Saved page added in [spec 100](../100-saved-new
 
 ## Status
 
-Draft, waiting for approval
+Built, in review (PR 197)
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Saved newsletters (spec 100)](../100-saved-newsletters/)

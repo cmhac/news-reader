@@ -1,0 +1,15 @@
+{
+  "hash": "188324ae73c6988bf3a2fac8b0ac02a04cd825ef72b7cf4d0b5d32458ca247b9",
+  "commit": "b0016934f2c7ffd888fb2f443f78d6e62f738715",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Saved at 390 and 1280 wide in light, dark and E-reader after opening a letter and going back (so one card is read): all cards drawn unread (data-read false), identical in style, kind colour in light and dark, no clipping or overlap.",
+    "E-reader page 1 shows two rows that fit the page; full-colour look matches the unread cards. Later pages were not stepped through (change is per-card style only).",
+    "pnpm gate snug: no errors; only existing warnings (sample-screen spacing, sign-in duplicate heading), none on Saved. axe passes in the saved-newsletters Playwright spec.",
+    "Nothing fixed. Could not verify on real devices."
+  ]
+}
