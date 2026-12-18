@@ -18,7 +18,7 @@ It is a small fix to the pull-to-refresh gesture in the main feed, which also wo
 
 ## Status
 
-In progress, spec approved
+Built and checked, in review
 
 ## Links
 

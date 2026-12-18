@@ -33,7 +33,7 @@ Tests come first (constitution VI). All code is in `apps/client/src/pages/`.
 ## Phase 4: Polish
 
 - [x] T006 Run `pnpm lint`, `pnpm typecheck` and the client tests; check 100% coverage on changed lines
-- [ ] T007 Visual QA (visual-qa skill), write the report with `pnpm gate qa-report --write`, record with `pnpm record:ui`, publish and link the recording on the pull request
+- [x] T007 Visual QA (visual-qa skill), write the report with `pnpm gate qa-report --write`, record with `pnpm record:ui`, publish and link the recording on the pull request
 
 ## Dependencies
 
