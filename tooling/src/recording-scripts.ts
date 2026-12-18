@@ -368,14 +368,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'PageUp' },
     { key: 'PageUp' },
   ],
-  // Spec 100: the bookmark beside ⋯ fills when the newsletter is saved, and Saved (in the nav,
-  // between Sources and Settings) lists it first.
+  // Spec 100: the bookmark beside ⋯ fills when the newsletter is saved and empties when tapped
+  // again. (The Saved page has its own clips; phones hide the tabs while a letter is open.)
   '/feed/letter/demo-letter-1?rec=save': [
     { wait: 800 },
     { click: 'Save' },
     { wait: 1200 },
-    { click: 'Saved' },
-    { wait: 1500 },
+    { click: 'Save' },
+    { wait: 1200 },
   ],
   // Spec 100: the Saved page; a saved newsletter opens from it, its bookmark unsaves it, and back
   // on Saved the card is gone.
@@ -385,7 +385,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1500 },
     { click: 'Save' },
     { wait: 1200 },
-    { click: 'Back to saved' },
+    { back: true },
     { wait: 1500 },
   ],
   // Spec 100: stopping following says the saved newsletter stays; it is still on Saved.
