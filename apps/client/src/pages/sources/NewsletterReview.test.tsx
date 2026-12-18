@@ -145,6 +145,23 @@ describe('Review newsletters on Sources (spec 092, US1)', () => {
   });
 });
 
+describe('Missing a newsletter? (spec 095)', () => {
+  it('opens the search on Review newsletters, and is not offered without Gmail', async () => {
+    open();
+    const part = await yours();
+    const row = within(part).getByRole('link', { name: /Missing a newsletter\?/ });
+    expect(row).toHaveTextContent('Find it in your Gmail and add it');
+    fireEvent.click(row);
+    expect(where()).toBe('/sources/senders?find=1');
+  });
+
+  it('is left out when Gmail is not connected', async () => {
+    open({ connected: false });
+    await yours();
+    expect(screen.queryByRole('link', { name: /Missing a newsletter/ })).toBeNull();
+  });
+});
+
 describe('When things go wrong (spec 092)', () => {
   it('says so when offline', async () => {
     open({

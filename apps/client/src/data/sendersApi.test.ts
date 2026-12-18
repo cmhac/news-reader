@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { gmailFull } from '../gmail/approvalFetch/gmailFull';
 import { runApprovalFetch } from '../gmail/approvalFetch/runApprovalFetch';
+import { searchGmailSenders } from '../gmail/senderSearch/search';
 import { FeedError } from './feedApi';
 import { FIRST_PASS_COLUMNS, SENDER_COLUMNS, supabaseNewsletterApi } from './sendersApi';
 
@@ -31,9 +32,18 @@ function fakeClient(results: Result[]) {
       calls.push(['from', table]);
       return builder();
     },
+    rpc: async (name: string, args: unknown) => {
+      calls.push(['rpc', name, args]);
+      return next();
+    },
   };
   return { api: supabaseNewsletterApi(client as unknown as SupabaseClient), calls };
 }
+
+vi.mock('../gmail/senderSearch/search', async (original) => ({
+  ...(await original<typeof import('../gmail/senderSearch/search')>()),
+  searchGmailSenders: vi.fn(async () => ({ status: 'ok', senders: [] })),
+}));
 
 vi.mock('../gmail/approvalFetch/runApprovalFetch', () => ({
   runApprovalFetch: vi.fn(async () => ({ state: 'done', reason: null, checked: 1, stored: 1 })),
@@ -166,5 +176,54 @@ describe('supabaseNewsletterApi', () => {
         onStored,
       }),
     );
+  });
+
+  it('searches Gmail on the device with a read-only token reader (spec 095)', async () => {
+    const { api } = fakeClient([]);
+    const known = () => false;
+    const signal = new AbortController().signal;
+    expect(await api.searchGmail?.('heat', known, signal)).toEqual({ status: 'ok', senders: [] });
+    const deps = vi.mocked(searchGmailSenders).mock.calls[0]?.[1];
+    expect(deps).toMatchObject({ known, signal });
+    expect(typeof deps?.reader('tok').listIds).toBe('function');
+  });
+
+  it('adds a sender and undoes the add through the database functions (spec 095)', async () => {
+    const row = {
+      id: 's9',
+      owner_id: 'o',
+      address: 'am@heatmap.news',
+      display_name: 'Heatmap AM',
+      detected_as: 'other',
+      status: 'approved',
+      first_seen_at: 't',
+      decided_at: 't',
+      found_by: 'reader',
+    };
+    const { api, calls } = fakeClient([
+      { data: row },
+      { data: true },
+      { data: false },
+      { error: { message: 'Failed to fetch' } },
+    ]);
+    const added = await api.add?.({ address: row.address, display_name: row.display_name });
+    expect(added).toEqual({
+      id: 's9',
+      address: 'am@heatmap.news',
+      display_name: 'Heatmap AM',
+      detected_as: 'other',
+      status: 'approved',
+      first_seen_at: 't',
+      decided_at: 't',
+    });
+    expect(calls[0]).toEqual([
+      'rpc',
+      'add_newsletter_sender',
+      { p_address: 'am@heatmap.news', p_display_name: 'Heatmap AM' },
+    ]);
+    expect(await api.undoAdd?.('s9')).toBe(true);
+    expect(calls[1]).toEqual(['rpc', 'undo_add_newsletter_sender', { p_sender_id: 's9' }]);
+    expect(await api.undoAdd?.('s9')).toBe(false);
+    await expect(api.undoAdd?.('s9')).rejects.toBeInstanceOf(FeedError);
   });
 });

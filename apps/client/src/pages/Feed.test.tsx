@@ -137,7 +137,10 @@ describe('feed', () => {
     expect(where()).toBe('/feed/letter/demo-letter-1?sender=demo-sender-1');
     expect(document.querySelector('.nr-feed__list')).not.toBeVisible();
     const frame = await screen.findByTitle('Newsletter: Sample newsletter subject line');
-    expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+    expect(frame).toHaveAttribute(
+      'sandbox',
+      'allow-same-origin allow-popups allow-popups-to-escape-sandbox',
+    );
     expect(frame.getAttribute('srcdoc')).not.toContain('<script');
     // Spec 081: pictures load by default, so there are no images choices.
     expect(screen.queryByRole('region', { name: 'Remote images hidden' })).toBeNull();

@@ -104,12 +104,70 @@ async def test_note_sender_finds_or_creates_by_address_and_name() -> None:
         "p_address": "a@b.com",
         "p_display_name": "Wirecutter",
         "p_detected_as": "keyword",
+        "p_found_by": "rules",
+        "p_model_version": None,
+        "p_model_score": None,
     }
     pending = {**SENDER_ROW, "status": "pending", "decided_at": None}
     rec = Recorder({rpc: httpx.Response(200, json={"sender": pending, "created": True})})
     sender, created = await storage(rec).note_sender(OWNER, "a@b.com", None, "other")
     assert (sender.status, sender.decided_at, created) == ("pending", None, True)
     assert rec.last_json()["p_display_name"] is None
+
+
+async def test_note_sender_records_the_model() -> None:
+    """Spec 095: a sender the model suggested records its version and score."""
+    rpc = ("POST", "/rest/v1/rpc/note_newsletter_sender")
+    pending = {**SENDER_ROW, "status": "pending", "decided_at": None}
+    rec = Recorder({rpc: httpx.Response(200, json={"sender": pending, "created": True})})
+    await storage(rec).note_sender(OWNER, "a@b.com", "A", "keyword", "model", "2026-12-17.1", 0.5)
+    sent = rec.last_json()
+    assert (sent["p_found_by"], sent["p_model_version"], sent["p_model_score"]) == (
+        "model",
+        "2026-12-17.1",
+        0.5,
+    )
+
+
+async def test_has_address_asks_for_one_row_at_the_address() -> None:
+    table = ("GET", "/rest/v1/newsletter_senders")
+    rec = Recorder({table: httpx.Response(200, json=[{"id": "s1"}])})
+    assert await storage(rec).has_address(OWNER, "a@b.com") is True
+    params = rec.requests[-1].url.params
+    assert (params["address"], params["owner_id"], params["limit"]) == (
+        "eq.a@b.com",
+        f"eq.{OWNER}",
+        "1",
+    )
+    assert await storage(Recorder()).has_address(OWNER, "a@b.com") is False
+
+
+async def test_model_bundle_reads_the_private_bucket() -> None:
+    path = "/storage/v1/object/classifier-models/newsletter-sender/v.json"
+    rec = Recorder({("GET", path): httpx.Response(200, content=b"{}")})
+    assert await storage(rec).model_bundle("newsletter-sender/v.json") == b"{}"
+    assert rec.requests[-1].url.path == path
+
+
+@pytest.mark.parametrize("status", [400, 404])
+async def test_model_bundle_missing_is_none(status: int) -> None:
+    path = "/storage/v1/object/classifier-models/m.json"
+    rec = Recorder({("GET", path): httpx.Response(status, json={"error": "not found"})})
+    assert await storage(rec).model_bundle("m.json") is None
+
+
+async def test_model_bundle_errors() -> None:
+    path = "/storage/v1/object/classifier-models/m.json"
+    rec = Recorder({("GET", path): httpx.Response(500, json={})})
+    with pytest.raises(StorageError, match="returned 500"):
+        await storage(rec).model_bundle("m.json")
+
+    def broken(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("down", request=request)
+
+    failing = GmailStorage(make_worker_settings(), httpx.MockTransport(broken))
+    with pytest.raises(StorageError, match="model download failed: ConnectError"):
+        await failing.model_bundle("m.json")
 
 
 async def test_note_sender_without_a_row_is_an_error() -> None:

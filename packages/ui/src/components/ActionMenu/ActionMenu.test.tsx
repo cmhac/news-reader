@@ -103,4 +103,66 @@ describe('ActionMenu (spec 057)', () => {
     );
     expect(screen.getByRole('menu', { name: 'Item actions' })).toBeInTheDocument();
   });
+
+  describe('footer (spec 097)', () => {
+    const withFooter = () => {
+      const { items } = make();
+      render(
+        <ActionMenu
+          items={items}
+          open
+          onOpenChange={() => undefined}
+          footerLabel="Text size"
+          footer={<input type="range" aria-label="Size" />}
+        />,
+      );
+    };
+
+    it('shows the footer beside the menu items, in the same panel, as a labelled group', () => {
+      withFooter();
+      const group = screen.getByRole('group', { name: 'Text size' });
+      const menu = screen.getByRole('menu');
+      expect(menu).not.toContainElement(group);
+      expect(menu.parentElement).toContainElement(group);
+      expect(group).toContainElement(screen.getByRole('slider', { name: 'Size' }));
+    });
+
+    it('lets the arrows reach the field, and ArrowUp comes back to the entries', () => {
+      withFooter();
+      const menu = screen.getByRole('menu');
+      fireEvent.keyDown(menu, { key: 'End' });
+      expect(screen.getByRole('slider')).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'End' });
+      expect(screen.getByRole('slider')).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'Home' });
+      expect(screen.getByRole('slider')).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+      expect(entries()[2]).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowDown' });
+      expect(screen.getByRole('slider')).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowDown' });
+      expect(entries()[0]).toHaveFocus();
+    });
+
+    it('stays open while the field is used, and closes on a press outside', () => {
+      const onOpenChange = vi.fn();
+      const { items } = make();
+      render(
+        <div>
+          <ActionMenu
+            items={items}
+            open
+            onOpenChange={onOpenChange}
+            footer={<input type="range" aria-label="Size" />}
+          />
+          <button type="button">Elsewhere</button>
+        </div>,
+      );
+      fireEvent.pointerDown(screen.getByRole('slider'));
+      fireEvent.change(screen.getByRole('slider'), { target: { value: '1' } });
+      expect(onOpenChange).not.toHaveBeenCalled();
+      fireEvent.pointerDown(screen.getByText('Elsewhere'));
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+  });
 });

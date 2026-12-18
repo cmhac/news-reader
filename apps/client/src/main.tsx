@@ -6,9 +6,12 @@ import { App } from './App';
 import './app.css';
 import { registerServiceWorker } from './pwa/register';
 import { applyDisplayMode, cachedTheme, deviceStorage } from './settings/displayMode';
+import { startTextSize } from './settings/useTextSize';
 
 // The remembered mode applies before the first paint; the account's copy follows after sign-in.
 applyDisplayMode(document.documentElement, window.location.search, cachedTheme(deviceStorage()));
+// Spec 097: the text size saved on this device applies before anything is drawn.
+startTextSize();
 createRoot(document.getElementById('root') as HTMLElement).render(<App />);
 // Spec 053: the installable web app's local copy, in browsers only.
 void registerServiceWorker();

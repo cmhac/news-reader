@@ -23,7 +23,7 @@ insert into public.newsletter_senders (id, owner_id, address, display_name, dete
 select hasnt_table('public', 'reader_hidden_sources', 'the hide list is gone');
 select has_column('public', 'reader_settings', 'onboarding_state', 'reader_settings has onboarding_state');
 select has_column('public', 'gmail_accounts', 'first_pass_started_at', 'gmail_accounts has first_pass_started_at');
-select has_function('public', 'note_first_pass_sender', array['text', 'text', 'text', 'jsonb'], 'note_first_pass_sender exists');
+select has_function('public', 'note_first_pass_sender', array['text', 'text', 'text', 'jsonb', 'text', 'text', 'real'], 'note_first_pass_sender exists (spec 095 added how it was found)');
 
 -- a new reader sees no news until they choose
 set local role authenticated;

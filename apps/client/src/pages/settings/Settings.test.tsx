@@ -82,3 +82,20 @@ describe('Settings', () => {
     expect(link).toHaveTextContent('Keeps your current choices');
   });
 });
+
+describe('Settings font size (spec 097)', () => {
+  it('has a slider that sets the text size for this device', async () => {
+    localStorage.clear();
+    at();
+    const slider = await screen.findByRole('slider', { name: 'Text size' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Default');
+    fireEvent.change(slider, { target: { value: '0' } });
+    expect(screen.getByRole('slider', { name: 'Text size' })).toHaveAttribute(
+      'aria-valuetext',
+      'Small',
+    );
+    expect(localStorage.getItem('nr.textSize')).toBe('small');
+    expect(document.documentElement.style.getPropertyValue('--nr-text-scale')).toBe('0.9');
+    localStorage.clear();
+  });
+});

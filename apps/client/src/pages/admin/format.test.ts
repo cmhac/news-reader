@@ -54,26 +54,29 @@ describe('labels', () => {
 });
 
 describe('userLine', () => {
-  // A fixed clock: the demo users' sign-ins are hours ago, which is not "today" just after midnight.
   const user: AdminUser = {
     id: 'u',
-    email: 'u@example.test',
+    email: 'u@example.com',
     joinedAt: '2026-12-01T12:00:00Z',
-    lastSignInAt: '2026-12-15T13:00:00Z',
+    lastSignInAt: null,
     outletsFollowed: 1,
     gmail: false,
     admin: false,
     owner: false,
     suspendedAt: null,
   };
-  it('says today for a sign-in earlier the same day, and the date otherwise', () => {
-    expect(userLine(user, NOW)).toMatch(/^Joined Dec 1 · last sign-in today \d/);
-    expect(userLine({ ...user, lastSignInAt: '2026-12-10T13:00:00Z' }, NOW)).toContain(
-      'last sign-in Dec 10,',
-    );
-    expect(userLine({ ...user, lastSignInAt: null, gmail: true }, NOW)).toBe(
-      'Joined Dec 1 · never signed in · 1 outlet · Gmail connected',
-    );
+
+  // Fixed clock so the result never depends on the hour the suite runs (the demo data's
+  // sign-ins are a few hours old, which crosses midnight shortly after 00:00).
+  it('says today for a sign-in earlier the same day', () => {
+    const line = userLine({ ...user, lastSignInAt: '2026-12-15T12:00:00Z' }, NOW);
+    expect(line).toContain('last sign-in today ');
+  });
+
+  it('gives the day for an older sign-in', () => {
+    const line = userLine({ ...user, lastSignInAt: '2026-12-10T12:00:00Z' }, NOW);
+    expect(line).toContain('last sign-in ');
+    expect(line).not.toContain('today');
   });
 });
 

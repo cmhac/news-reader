@@ -443,3 +443,102 @@ describe('useSenders', () => {
     });
   });
 });
+
+describe('useSenders: Add from Gmail (spec 095)', () => {
+  const heatmap = { address: 'am@heatmap.news', display_name: 'Heatmap AM' };
+  const done: ApprovalResult = { state: 'done', reason: null, checked: 2, stored: 2 };
+
+  it('adds a new sender as approved, fetches its last 30 days, and Undo removes it', async () => {
+    const base = api();
+    const fetchOnApprove = vi.fn(async () => done);
+    const undoAdd = vi.fn(base.undoAdd);
+    const onWaitingChange = vi.fn();
+    const { result } = setup({ ...base, fetchOnApprove, undoAdd }, { onWaitingChange });
+    await ready(result);
+    expect(result.current.has(heatmap.address, 'heatmap am')).toBeUndefined();
+    act(() => result.current.add(heatmap));
+    expect(result.current.message?.text).toBe('Heatmap AM added. Its last 30 days are on the way.');
+    await waitFor(() => expect(result.current.groups.approved).toHaveLength(3));
+    expect(result.current.has('am@heatmap.news', ' Heatmap  AM ')?.status).toBe('approved');
+    expect(onWaitingChange).toHaveBeenCalledWith(12);
+    await waitFor(() => expect(fetchOnApprove).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(result.current.message?.text).toBe('Heatmap AM: 2 newsletters added.'),
+    );
+    act(() => result.current.message?.undo?.());
+    await waitFor(() => expect(undoAdd).toHaveBeenCalled());
+    expect(result.current.has(heatmap.address, heatmap.display_name)).toBeUndefined();
+  });
+
+  it('Undo before the add is saved still takes it back', async () => {
+    let finish: (row: Awaited<ReturnType<NonNullable<NewsletterApi['add']>>>) => void = () => {};
+    const base = api();
+    const undoAdd = vi.fn(async () => true);
+    const add = vi.fn(
+      (match: { address: string; display_name: string | null }) =>
+        new Promise<Awaited<ReturnType<NonNullable<NewsletterApi['add']>>>>((resolve) => {
+          finish = resolve;
+          void match;
+        }),
+    );
+    const { result } = setup({ ...base, add, undoAdd });
+    await ready(result);
+    act(() => result.current.add({ address: 'x@y.test', display_name: null }));
+    expect(result.current.message?.text).toBe('x@y.test added. Its last 30 days are on the way.');
+    act(() => result.current.message?.undo?.());
+    expect(result.current.message).toBeNull();
+    await act(async () =>
+      finish({
+        id: 'new-1',
+        address: 'x@y.test',
+        display_name: null,
+        detected_as: 'other',
+        status: 'approved',
+        first_seen_at: NOW.toISOString(),
+        decided_at: NOW.toISOString(),
+      }),
+    );
+    expect(undoAdd).toHaveBeenCalledWith('new-1');
+    expect(result.current.has('x@y.test', null)).toBeUndefined();
+  });
+
+  it('adding a sender the reader had puts its old status back on Undo', async () => {
+    const base = api();
+    const decide = vi.fn(base.decide);
+    const { result } = setup({ ...base, decide, fetchOnApprove: undefined });
+    await ready(result);
+    const rejected = result.current.groups.rejected[0]!;
+    act(() =>
+      result.current.add({ address: rejected.address, display_name: rejected.display_name }),
+    );
+    await waitFor(() => expect(result.current.groups.rejected).toHaveLength(0));
+    act(() => result.current.message?.undo?.());
+    await waitFor(() => expect(result.current.groups.rejected).toHaveLength(1));
+    expect(decide).toHaveBeenLastCalledWith([rejected.id], 'rejected');
+  });
+
+  it('says when the add or its Undo was not saved', async () => {
+    const base = api();
+    const failing = setup({ ...base, add: () => Promise.reject(offline()) });
+    await ready(failing.result);
+    act(() => failing.result.current.add(heatmap));
+    await waitFor(() => expect(failing.result.current.message?.text).toBe(NOT_SAVED));
+    expect(failing.result.current.offline).toBe(true);
+
+    for (const undoAdd of [async () => false, () => Promise.reject(new Error('x'))]) {
+      const { result } = setup({ ...api(), undoAdd, fetchOnApprove: undefined });
+      await ready(result);
+      act(() => result.current.add(heatmap));
+      await waitFor(() => expect(result.current.has(heatmap.address, 'Heatmap AM')).toBeTruthy());
+      act(() => result.current.message?.undo?.());
+      await waitFor(() => expect(result.current.message?.text).toBe(NOT_SAVED));
+    }
+  });
+
+  it('does nothing without an add in the API', async () => {
+    const { result } = setup({ ...api(), add: undefined });
+    await ready(result);
+    act(() => result.current.add(heatmap));
+    expect(result.current.message).toBeNull();
+  });
+});

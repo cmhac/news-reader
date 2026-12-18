@@ -2,7 +2,7 @@
 name = "news-reader"
 version = "0.0.0"
 requires-python = ">=3.11"
-dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core", "source-admin", "news-reader-google-access", "news-reader-gmail-newsletters", "news-reader-news-bluesky"]
+dependencies = ["py-smoke", "news-reader-contracts", "news-reader-worker-core", "source-admin", "news-reader-google-access", "news-reader-gmail-newsletters", "news-reader-news-bluesky", "news-reader-newsletter-model"]
 
 [dependency-groups]
 dev = [
@@ -15,6 +15,10 @@ dev = [
   "datamodel-code-generator==0.108.0",
   "types-pyyaml==6.0.12.20261206",
   "lxml-stubs==0.5.1",
+  # Newsletter model training only (spec 095); never in a worker image (Render builds use --no-dev).
+  "lightgbm==4.6.0",
+  "scikit-learn==1.8.0",
+  "numpy==2.3.5",
 ]
 
 [tool.uv]
@@ -28,9 +32,10 @@ news-reader-gmail-newsletters = { workspace = true }
 source-admin = { workspace = true }
 news-reader-google-access = { workspace = true }
 news-reader-news-bluesky = { workspace = true }
+news-reader-newsletter-model = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core", "services/source-admin", "packages/google-access", "services/gmail/newsletters", "services/news/bluesky"]
+members = ["packages/py-smoke", "packages/contracts-py", "packages/worker-core", "services/source-admin", "packages/google-access", "services/gmail/newsletters", "services/news/bluesky", "services/gmail/newsletter-model"]
 
 [tool.ruff]
 extend-exclude = [".specify", ".claude", "node_modules", "**/generated"]

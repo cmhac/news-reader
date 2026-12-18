@@ -136,6 +136,17 @@ describe('sign-in page (US2)', () => {
   });
 });
 
+describe('privacy policy: newsletter model and Gmail search (spec 095 FR-021)', () => {
+  it('says the app’s own model picks senders and the Gmail search keeps nothing', async () => {
+    start('/privacy', { kind: 'demo', ...demoServices() });
+    const part = (await screen.findByRole('heading', { name: 'How the app picks newsletters' }))
+      .parentElement as HTMLElement;
+    expect(part).toHaveTextContent('its own model, which runs on its own servers');
+    expect(part).toHaveTextContent('Nothing is kept about senders it does not suggest.');
+    expect(part).toHaveTextContent('Nothing is kept about the senders you do not add.');
+  });
+});
+
 describe('privacy policy (US4)', () => {
   it('keeps every section, names Settings for disconnecting and links back', () => {
     start('/privacy', { kind: 'demo', ...demoServices() });

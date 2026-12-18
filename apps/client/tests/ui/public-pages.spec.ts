@@ -219,7 +219,7 @@ test.describe('spacing regressions (visual QA)', () => {
         return Math.round(next.getBoundingClientRect().top - h.getBoundingClientRect().bottom);
       }),
     );
-    expect(gaps.length).toBe(5);
+    expect(gaps.length).toBe(6);
     for (const gap of gaps) expect(gap).toBeLessThanOrEqual(12);
   });
 

@@ -16,7 +16,7 @@ New accounts can be created only for an address an administrator has invited, wh
 
 **Storage**: Supabase Postgres. New tables `public.invitations` and `public.signup_settings`; new functions `hook_before_user_created`, `accept_invitation` (trigger on `auth.users`), seven admin functions; changed `connect_gmail`. See [data-model.md](data-model.md).
 
-**Testing**: pgTAP (`supabase/tests/database/34_invite_only_signup.test.sql`); Vitest at 100% for `packages/invite-edge`; Vitest + Testing Library for the client (100% changed lines); tooling Vitest for the deploy gate's new auth keys and function secrets; Playwright with axe and Snug (`apps/client/tests/ui/invite-only.spec.ts`); visual QA in light, dark and e-ink.
+**Testing**: pgTAP (`supabase/tests/database/35_invite_only_signup.test.sql`); Vitest at 100% for `packages/invite-edge`; Vitest + Testing Library for the client (100% changed lines); tooling Vitest for the deploy gate's new auth keys and function secrets; Playwright with axe and Snug (`apps/client/tests/ui/invite-only.spec.ts`); visual QA in light, dark and e-ink.
 
 **Target Platform**: The one client build (web, installable web app, Capacitor/Electron shells); Supabase Edge Runtime for the function.
 
@@ -38,7 +38,7 @@ New accounts can be created only for an address an administrator has invited, wh
 | II Chris merges | Pass: no merge permission; PR 180 goes ready for Chris |
 | III CLAUDE.md only | Pass |
 | IV Phases | Pass: access control Chris asked for in this wave (issue 179) |
-| V Contract | Pass: new `invitation.schema.json` and `signup-settings.schema.json`, migration and database tests in this PR (contract-change and db-migration skills); version 6.3.0 → 6.4.0 (additive) |
+| V Contract | Pass: new `invitation.schema.json` and `signup-settings.schema.json`, migration and database tests in this PR (contract-change and db-migration skills); version 6.3.0 → 6.5.0 (additive) |
 | VI Tests first | Pass: tasks put database, function, tooling and client tests before code; 100% coverage on the new package and changed lines |
 | VII Visual QA, recordings | Pass: approved mockups in `design/`; visual QA in 3 modes and a recording planned |
 | VIII Content rules | Pass: invitations hold only an address and dates; nothing kept for uninvited people; accepted invitation deleted with the account |
@@ -70,7 +70,7 @@ specs/096-invite-only-signup/
 ```text
 supabase/
 ├── migrations/20261218120000_invite_only_signup.sql   # tables, hook, trigger, admin fns, connect_gmail
-├── tests/database/34_invite_only_signup.test.sql
+├── tests/database/35_invite_only_signup.test.sql
 ├── functions/invitations/index.ts                      # thin Deno entry → @news-reader/invite-edge
 └── config.jsonc                                        # local hook, dev hook keys, functions.invitations
 
@@ -82,7 +82,7 @@ packages/contracts/
 ├── schemas/invitation.schema.json                      # new
 ├── schemas/signup-settings.schema.json                 # new
 ├── fixtures/…
-└── VERSION                                             # 6.4.0
+└── VERSION                                             # 6.5.0
 
 tooling/
 ├── src/deploy/auth.ts, functions.ts (+ tests)          # hook keys, invitations secrets

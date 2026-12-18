@@ -470,6 +470,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/newsletter-sender--bad-found-by.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/newsletter-sender--bad-status.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
@@ -486,6 +491,11 @@
   },
   {
     "file": "invalid/newsletter-sender--removed-images-setting.json",
+    "schema": "newsletter-sender",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/newsletter-sender--score-above-one.json",
     "schema": "newsletter-sender",
     "expect": "invalid"
   },
@@ -667,6 +677,11 @@
   {
     "file": "invalid/sender-detected-as--unknown-value.json",
     "schema": "sender-detected-as",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/sender-found-by--wrong-case.json",
+    "schema": "sender-found-by",
     "expect": "invalid"
   },
   {
@@ -1090,6 +1105,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/newsletter-sender--found-by-model.json",
+    "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/newsletter-sender--found-by-reader.json",
+    "schema": "newsletter-sender",
+    "expect": "valid"
+  },
+  {
     "file": "valid/newsletter-sender--full.json",
     "schema": "newsletter-sender",
     "expect": "valid"
@@ -1222,6 +1247,11 @@
   {
     "file": "valid/sender-detected-as.json",
     "schema": "sender-detected-as",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/sender-found-by.json",
+    "schema": "sender-found-by",
     "expect": "valid"
   },
   {

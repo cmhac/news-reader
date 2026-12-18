@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { SharedNewsletter } from '../data/shareApi';
 import { prepareNewsletter } from '../feed/newsletterHtml';
 import { useFrameMode } from '../feed/useFrameMode';
+import { useTextSize } from '../settings/useTextSize';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
 import { FeedSkeleton } from './FeedStates';
@@ -78,6 +79,8 @@ export function SharedLetter() {
     };
   }, [app, token, attempt]);
 
+  // Spec 097: a signed-out visitor reads at this device's text size too.
+  const { scale } = useTextSize();
   const letter = state.kind === 'shown' ? state.letter : null;
   const prepared = useMemo(
     () =>
@@ -86,9 +89,10 @@ export function SharedLetter() {
             mode: frame,
             images: images ? 'load' : 'hide',
             narrow: !wide,
+            textScale: scale,
           })
         : null,
-    [letter, frame, images, wide],
+    [letter, frame, images, wide, scale],
   );
 
   let body;

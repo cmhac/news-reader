@@ -77,6 +77,13 @@ export interface Stub {
   approvalFetch?: { from: string; subjects: string[]; delayMs?: number };
   /** Spec 089: every quick-fetch call the app made, in order (database functions and the server). */
   approvalCalls?: string[];
+  /**
+   * Spec 095: the reader's Gmail for "Search your senders and Gmail": one email per From value,
+   * newest first. Gmail searches and the Add / Undo database functions are recorded.
+   */
+  gmailSearch?: { from: string[]; delayMs?: number; status?: number };
+  /** Spec 095: every Gmail search query, and every Add or Undo call with its arguments. */
+  searchCalls?: string[];
 }
 
 const USER = {
@@ -189,6 +196,8 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (url.pathname === '/rest/v1/gmail_accounts') {
       return json(200, state.row ? [state.row] : []);
     }
+    const adding = addRoute(url, request.postDataJSON.bind(request), state);
+    if (adding) return adding(json);
     const quick = approvalRoute(url, request.postDataJSON.bind(request), state);
     if (quick) return quick(json);
     if (url.pathname === '/rest/v1/rpc/disconnect_gmail') {
@@ -202,7 +211,74 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     });
   });
   if (state.approvalFetch) await gmailRoute(page, state.approvalFetch);
+  if (state.gmailSearch) await gmailSearchRoute(page, state);
   return { rows: state };
+}
+
+/** Spec 095: Add and Undo of a sender found in Gmail, like the database functions. */
+function addRoute(url: URL, body: () => unknown, state: Stub) {
+  const name = url.pathname.split('/').at(-1);
+  if (name !== 'add_newsletter_sender' && name !== 'undo_add_newsletter_sender') return null;
+  const args = body() as Record<string, string | null>;
+  (state.searchCalls ??= []).push(`${name}:${JSON.stringify(args)}`);
+  const rows = (state.senders ??= []);
+  return async (json: (status: number, body: unknown) => Promise<void>) => {
+    if (name === 'undo_add_newsletter_sender') {
+      const at = rows.findIndex((r) => r.id === args.p_sender_id);
+      if (at >= 0) rows.splice(at, 1);
+      return json(200, at >= 0);
+    }
+    const now = new Date().toISOString();
+    const row: Sender = {
+      id: `added-${rows.length + 1}`,
+      address: String(args.p_address),
+      display_name: args.p_display_name ?? null,
+      detected_as: 'other',
+      status: 'approved',
+      first_seen_at: now,
+      decided_at: now,
+    };
+    rows.push(row);
+    return json(200, { ...row, found_by: 'reader' });
+  };
+}
+
+/** Spec 095: Gmail's answers to a sender search (metadata only), and nothing for a quick fetch. */
+async function gmailSearchRoute(page: Page, state: Stub) {
+  const mail = state.gmailSearch as NonNullable<Stub['gmailSearch']>;
+  const ids = mail.from.map((_, i) => `18c5ea7c0${i}`);
+  await page.route('https://gmail.googleapis.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: CORS });
+    const answer = (status: number, body: unknown) =>
+      route.fulfill({
+        status,
+        headers: { ...CORS, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    if (url.pathname.endsWith('/messages')) {
+      const q = url.searchParams.get('q') ?? '';
+      if (!q.includes('newer_than:90d')) return answer(200, {});
+      (state.searchCalls ??= []).push(`gmail:${q}`);
+      if (mail.delayMs) await new Promise((r) => setTimeout(r, mail.delayMs));
+      if (mail.status) return answer(mail.status, { error: { code: mail.status } });
+      return answer(200, { messages: ids.map((id) => ({ id, threadId: id })) });
+    }
+    const id = url.pathname.split('/').at(-1) as string;
+    const i = ids.indexOf(id);
+    return answer(200, {
+      id,
+      threadId: id,
+      internalDate: String(Date.now() - (i + 1) * 3_600_000),
+      payload: {
+        headers: [
+          { name: 'From', value: mail.from[i] },
+          { name: 'Subject', value: `Sample subject ${i + 1}` },
+        ],
+      },
+    });
+  });
 }
 
 /** Spec 089: the quick fetch's database functions and its server step. */

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { FeedEntry } from '@news-reader/contracts';
 import { expect, test, type Page } from '@playwright/test';
 import { demoEntries } from '../../src/data/demoData';
-import { clockTime } from '../../src/feed/model';
+import { timeLabel } from '../../src/feed/model';
 import { stubSupabase } from '../support-supabase';
 
 // Spec 093 (issue 124): items from sources that post rarely sort higher. Each item sorts by its
@@ -106,8 +106,9 @@ test('a read rare newsletter sorts above a busy outlet but shows its real time',
   const first = dated(page).first();
   await expect(first).toContainText('Monthly issue');
   await expect(dated(page).nth(1)).toContainText('Busy story 0');
-  // Its card keeps the time it arrived, three hours ago, not its ranking time.
-  await expect(first).toContainText(clockTime(new Date(now - 3 * HOUR)));
+  // Its card keeps the time it arrived, three hours ago, not its ranking time. The label is
+  // the app's own (a clock time, or "Yesterday" in the first hours after midnight).
+  await expect(first).toContainText(timeLabel(new Date(now - 3 * HOUR), new Date(now)));
   const results = await new AxeBuilder({ page }).include('.nr-feed__scroll').analyze();
   expect(results.violations).toEqual([]);
 });

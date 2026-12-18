@@ -170,6 +170,19 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
                 />
               ))
             )}
+            {app.reader.connection ? (
+              // Spec 095: a sender the app missed can be found in Gmail and added.
+              <Link to={`${SENDERS_PATH}?find=1`} className="nr-row nr-linkrow nr-missing">
+                <span className="nr-missing__plus" aria-hidden="true">
+                  +
+                </span>
+                <span className="nr-missing__text">
+                  <span className="nr-row__name">Missing a newsletter?</span>
+                  <span className="nr-missing__sub">Find it in your Gmail and add it</span>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+            ) : null}
             {rejected > 0 ? (
               <Link
                 to={`${SENDERS_PATH}?group=rejected`}

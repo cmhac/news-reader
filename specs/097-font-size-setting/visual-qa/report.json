@@ -1,0 +1,16 @@
+{
+  "hash": "03f14b492ba477226424cf4c37999ef759c0214298a6aab0b0d117a9816202ba",
+  "commit": "71dd2a8ee2ec3c8db1110a7dd31c7ba0aefd1f00",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Settings (Font size block) and the reading view with the ⋯ menu open at Small and Extra large, 390 px and 1280 px, in light, dark and e-ink. The slider, its step label and the sample paragraph grow with the setting; the menu stays inside the screen; no sideways scroll on Feed, Sources, Settings or the letter at either end (tests/ui/text-size.spec.ts, 48 checks, plus the axe check on Settings).",
+    "Snug: no errors. The new warnings on /settings are the slider's tick marks sitting on top of the range track on purpose (decorative, aria-hidden) and the A labels around it; the other warnings were already there before this feature.",
+    "Images, icons, logos and thumbnails keep their size at every step (tokens for icon, thumb and tap-target sizes are unchanged and covered by a test); only text tokens scale.",
+    "After the first CI run the slider moved out of the role=menu element into its own group beside it (axe: a menu may hold only menu items); the menu looks the same, and the item-menu and text-size Playwright suites pass with axe on both projects.",
+    "The reading view frame is now same-origin on desktop and the web too (no scripts), so changing the size keeps the reader's place everywhere; no visible change."
+  ]
+}

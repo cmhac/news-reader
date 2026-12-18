@@ -4,7 +4,7 @@ import type { FirstPassRecord, NewsletterApi } from '../../data/sendersApi';
 import { appGmailBudget } from '../budget';
 import { gmailRest } from './gmailRest';
 import { runFirstPass, type FirstPassProgress } from './runFirstPass';
-import { supabaseFirstPassStore } from './store';
+import { supabaseFirstPassStore, supabaseSenderScorer } from './store';
 
 /**
  * Starts the first Gmail pass with Google's short-lived access token (spec 062). The token lives
@@ -19,6 +19,7 @@ export function startFirstPass(
   return runFirstPass({
     gmail: gmailRest(accessToken),
     store: supabaseFirstPassStore(client),
+    scorer: supabaseSenderScorer(client),
     onProgress,
     signal,
     budget: appGmailBudget,

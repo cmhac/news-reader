@@ -17,6 +17,7 @@ from news_reader_worker_core import (
     redact,
 )
 
+from .classifier import Classifier, load_classifier
 from .featuring import Measurer
 from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
 from .gmail_sync import SyncStats, push_changes
@@ -64,6 +65,7 @@ async def _one_reader(
     out_of_time: Callable[[], bool],
     secrets: list[str],
     measurer: Measurer,
+    classifier: Classifier | None = None,
 ) -> ReaderOutcome:
     outcome = ReaderOutcome(account.owner_id[:8], "ok", sync_enabled=account.sync_enabled)
     if account.needs_reconnect_since is not None:
@@ -85,6 +87,7 @@ async def _one_reader(
             out_of_time=out_of_time,
             stats=outcome.stats,
             measurer=measurer,
+            classifier=classifier,
         )
         if account.sync_enabled:
             await _push(account, client, storage, outcome, out_of_time, secrets)
@@ -151,6 +154,7 @@ async def run_pass(
     pictures: Measurer = owned if owned is not None else measurer  # type: ignore[assignment]
     try:
         run_id = await logger.start_run(Service.gmail, worker.instance)
+        classifier = await load_classifier(storage)
         for account in await storage.list_accounts():
             if out_of_time():
                 break
@@ -165,6 +169,7 @@ async def run_pass(
                 out_of_time,
                 secrets,
                 pictures,
+                classifier,
             )
             result.outcomes.append(outcome)
             summary.items_seen += outcome.stats.seen
@@ -186,7 +191,8 @@ async def run_pass(
     for outcome in result.outcomes:
         log.info(
             "reader %s: %s seen=%d stored=%d pending=%d skipped=%d skipped_errors=%d"
-            " featured=%d/%d previews=%d units=%d waited=%ds",
+            " featured=%d/%d previews=%d scored=%d suggested=%d dropped=%d fallbacks=%d"
+            " units=%d waited=%ds",
             outcome.reader,
             outcome.status,
             outcome.stats.seen,
@@ -197,6 +203,10 @@ async def run_pass(
             outcome.stats.featured,
             outcome.stats.featured_checked,
             outcome.stats.previews_redone,
+            outcome.stats.scored,
+            outcome.stats.suggested,
+            outcome.stats.dropped,
+            outcome.stats.fallbacks,
             outcome.units,
             round(outcome.waited),
         )

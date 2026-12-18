@@ -1770,7 +1770,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/newsletter-sender.schema.json",
     "title": "NewsletterSender",
-    "x-version": "2.0.0",
+    "x-version": "2.1.0",
     "x-db": {
       "table": "newsletter_senders"
     },
@@ -1857,6 +1857,28 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "found_by": {
+        "description": "How the sender was found (spec 095). The database default is rules.",
+        "$ref": "sender-found-by.schema.json"
+      },
+      "model_version": {
+        "description": "The model bundle version that suggested this sender; set only when found_by is model (spec 095).",
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "model_score": {
+        "description": "The model's score for the email that suggested this sender, 0 to 1; set only when found_by is model (spec 095).",
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
       }
     }
   },
@@ -2527,6 +2549,19 @@ export const schemas = {
       "address",
       "keyword",
       "other"
+    ]
+  },
+  "sender-found-by": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/sender-found-by.schema.json",
+    "title": "SenderFoundBy",
+    "description": "How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.",
+    "x-version": "1.0.0",
+    "type": "string",
+    "enum": [
+      "rules",
+      "model",
+      "reader"
     ]
   },
   "sender-status": {
