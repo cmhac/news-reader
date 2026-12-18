@@ -47,6 +47,8 @@ export function useAlerts(api: AlertsApi, device: DeviceAdapter, signedIn: boole
   const [registered, setRegistered] = useState(() => device.registered());
   const [failed, setFailed] = useState(false);
   const live = useRef(true);
+  /** What the account holds as far as this app knows: shown again when a save fails. */
+  const saved = useRef<AlertsState>(DEFAULT_STATE);
   useEffect(() => {
     live.current = true;
     return () => {
@@ -59,6 +61,7 @@ export function useAlerts(api: AlertsApi, device: DeviceAdapter, signedIn: boole
     api.state().then(
       (s) => {
         if (current) {
+          saved.current = s;
           setState(s);
           setLoaded(true);
         }
@@ -78,14 +81,19 @@ export function useAlerts(api: AlertsApi, device: DeviceAdapter, signedIn: boole
     };
   }, [api, device, signedIn]);
 
+  // The controls show a change at once (a radio or switch must not lag behind the tap) and go
+  // back to what was saved if the save fails.
   const run = useCallback(async (call: () => Promise<void>, next: Partial<AlertsState>) => {
+    setState((s) => ({ ...s, ...next }));
     try {
       await call();
-      if (!live.current) return;
-      setState((s) => ({ ...s, ...next }));
-      setFailed(false);
+      saved.current = { ...saved.current, ...next };
+      if (live.current) setFailed(false);
     } catch (error) {
-      if (live.current) setFailed(true);
+      if (live.current) {
+        setState(saved.current);
+        setFailed(true);
+      }
       throw error;
     }
   }, []);

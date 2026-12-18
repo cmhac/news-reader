@@ -47,6 +47,25 @@ describe('useAlerts', () => {
     expect(result.current.failed).toBe(true);
   });
 
+  it('shows a change at once and goes back to the saved choices when the save fails', async () => {
+    const { result, api } = setup();
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    await act(() => result.current.save(CHOICES));
+    let fail: (error: Error) => void = () => undefined;
+    api.save = () => new Promise((_, reject) => (fail = reject));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = result.current.save({ ...CHOICES, frequency: 'daily' }).catch(() => undefined);
+    });
+    expect(result.current.state.frequency).toBe('daily');
+    await act(async () => {
+      fail(new Error('down'));
+      await pending;
+    });
+    expect(result.current.state).toMatchObject(CHOICES);
+    expect(result.current.failed).toBe(true);
+  });
+
   it('enables and disables this device', async () => {
     const { result, device } = setup();
     await waitFor(() => expect(result.current.loaded).toBe(true));
