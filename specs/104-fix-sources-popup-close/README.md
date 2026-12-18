@@ -18,7 +18,7 @@ This is part of the feed's Sources popup. The close-on-outside-press behaviour w
 
 ## Status
 
-Draft, waiting for approval.
+Fix built and tested; pull request in review (Dec 18 2026).
 
 ## Links
 
