@@ -1,5 +1,5 @@
 {
-  "hash": "66bd1bc14386b929326d82067a19b3feeb9d36c9f8e2ce16df0ce1de4794d4d9",
+  "hash": "5edbe565f1db05f8523e8add308cba0cbe57e366296e7ce1a3d5c2b97ce33e16",
   "commit": "dda1b8158547522b9ca8230d14e046489ed93793",
   "modes": [
     "light",
@@ -10,6 +10,7 @@
     "Reviewed Admin > Users (owner) in light, dark and e-ink at phone (390) and desktop (1280) widths, menu closed and open, with Snug (no new errors or warnings), axe (clean) and the admin Playwright suite.",
     "Fixed: on a row with a long mark (Suspended Dec 17) the \u22ef button wrapped to its own line at phone width. The head row no longer wraps (the email wraps instead); regression test 'a reader's actions menu stays on the same line as the email and mark' in tests/ui/admin.spec.ts.",
     "Open, by design: the open menu overlays the rows below it, as on Sources.",
-    "Could not verify: real device touch behaviour; menu behaviour is the shared ActionMenu already used on Sources."
+    "Could not verify: real device touch behaviour; menu behaviour is the shared ActionMenu already used on Sources.",
+    "Re-ran the admin Playwright suite (axe included) after a last state simplification in UsersTab (no visual change)."
   ]
 }
