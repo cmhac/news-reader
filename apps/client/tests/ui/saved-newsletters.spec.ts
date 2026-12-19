@@ -10,7 +10,7 @@ const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const letter = (page: Page) => page.getByRole('region', { name: /^Newsletter from/ });
 const bookmark = (page: Page) => letter(page).getByRole('button', { name: 'Save', exact: true });
-const savedList = (page: Page) => page.getByRole('region', { name: 'Saved' });
+const savedList = (page: Page) => page.getByRole('region', { name: 'All' });
 const savedRows = (page: Page) =>
   savedList(page)
     .locator('[data-row]')
@@ -67,7 +67,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stubSupabase(page, { session: true });
-    await page.goto(`/saved?mode=${mode}`);
+    await page.goto(`/saved/all?mode=${mode}`);
     await expect(page.getByText(META)).toBeVisible();
     // E-reader shows the rows that fit one page.
     const order = ['demo-letter-4', 'demo-letter-7', 'demo-letter-3'];
@@ -115,17 +115,17 @@ test('a newsletter saved by its bookmark is first on Saved; unsaving takes it of
   await page.goto('/feed/letter/demo-letter-1');
   await bookmark(page).click();
   await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'true');
-  await page.goto('/saved');
+  await page.goto('/saved/all');
   await expect.poll(async () => (await savedRows(page))[0]).toBe('demo-letter-1');
   await page
     .getByRole('button', { name: /Sample newsletter subject line/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/saved\/letter\/demo-letter-1$/);
+  await expect(page).toHaveURL(/\/saved\/all\/letter\/demo-letter-1$/);
   await bookmark(page).click();
   await expect(bookmark(page)).toHaveAttribute('aria-pressed', 'false');
-  await letter(page).getByRole('button', { name: 'Back to saved' }).click();
-  await expect(page).toHaveURL(/\/saved(\?|$)/);
+  await letter(page).getByRole('button', { name: 'Back to all' }).click();
+  await expect(page).toHaveURL(/\/saved\/all(\?|$)/);
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-1');
 });
 
@@ -135,11 +135,11 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stubSupabase(page, { session: true });
-    await page.goto(`/saved?mode=${mode}`);
+    await page.goto(`/saved/all?mode=${mode}`);
     await expect(page.getByText(META)).toBeVisible();
     // Open one so it is read, then come back to the list.
     await savedList(page).locator('[data-row] button').first().click();
-    await expect(page).toHaveURL(/\/saved\/letter\//);
+    await expect(page).toHaveURL(/\/saved\/all\/letter\//);
     await page.goBack();
     await expect(page.getByText(META)).toBeVisible();
     const cards = savedList(page).locator('.nr-feed-item');
@@ -159,7 +159,7 @@ test('Save and Unsave in card menus, on the feed and on Saved', async ({ page })
   await page.goto('/feed');
   let menu = await cardMenu(page, /Sample newsletter issue 2/);
   await menu.getByRole('button', { name: 'Save' }).click();
-  await page.goto('/saved');
+  await page.goto('/saved/all');
   await expect.poll(async () => (await savedRows(page))[0]).toBe('demo-letter-2');
   menu = await cardMenu(page, /Sample newsletter issue 2/);
   await expect(menu.getByRole('button', { name: /Hide|Stop following/ })).toHaveCount(0);
@@ -180,7 +180,7 @@ test('stopping following keeps saved newsletters on Saved; unsaving one then del
   await expect(ask.getByText(/you saved stays? on your Saved page/)).toBeVisible();
   await noViolations(page);
   await ask.getByRole('button', { name: 'Stop following' }).click();
-  await page.goto('/saved');
+  await page.goto('/saved/all');
   await expect.poll(() => savedRows(page)).toContain('demo-letter-4');
   await page
     .getByRole('button', { name: /Sample newsletter issue 4/ })
@@ -194,21 +194,21 @@ test('stopping following keeps saved newsletters on Saved; unsaving one then del
   await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await noViolations(page);
   await confirm.getByRole('button', { name: 'Unsave' }).click();
-  await expect(page).toHaveURL(/\/saved(\?|$)/);
+  await expect(page).toHaveURL(/\/saved\/all(\?|$)/);
   await expect(page.getByText('Newsletter deleted.')).toBeVisible();
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-4');
 });
 
-test('in E-reader a letter opened from Saved ends with Back to saved', async ({ page }) => {
+test('in E-reader a letter opened from Saved ends with Back to all', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true });
-  await page.goto('/saved/letter/demo-letter-4?mode=eink');
+  await page.goto('/saved/all/letter/demo-letter-4?mode=eink');
   const bar = page.getByRole('navigation', { name: 'Newsletter pages' });
   while (await bar.getByRole('button', { name: 'Next' }).isVisible()) {
     await bar.getByRole('button', { name: 'Next' }).click();
   }
-  await bar.getByRole('button', { name: 'Back to saved' }).click();
-  await expect(page).toHaveURL(/\/saved(\?|$)/);
+  await bar.getByRole('button', { name: 'Back to all' }).click();
+  await expect(page).toHaveURL(/\/saved\/all(\?|$)/);
 });
 
 /** Spec 108: news articles can be saved from the feed's card menu and are listed on Saved. */
@@ -252,12 +252,12 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
       await expect(menu.getByRole('button', { name: 'Unsave' })).toBeVisible();
       await page.keyboard.press('Escape');
     }
-    await page.goto(`/saved?mode=${mode}`);
+    await page.goto(`/saved/all?mode=${mode}`);
     await expect(page.getByText('4 saved items · most recently saved first')).toBeVisible();
     await expect(page.getByRole('button', { name: headline }).first()).toBeVisible();
     await noViolations(page);
     await page.getByRole('button', { name: headline }).first().click();
-    await expect(page).toHaveURL(/\/saved(\?|$)/);
+    await expect(page).toHaveURL(/\/saved\/all(\?|$)/);
     expect(
       await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened),
     ).toHaveLength(1);

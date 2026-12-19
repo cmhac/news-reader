@@ -1,5 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import {
+  CollectionAddIcon,
   EmptyState,
   FindBar,
   LetterFrame,
@@ -64,6 +65,8 @@ export interface LetterProps {
   onSavedChange?: (id: string, savedAt: string | null) => void;
   /** The reader unsaved a newsletter kept from a sender they no longer follow: it is deleted. */
   onDeleted?: (id: string) => void;
+  /** Spec 110: the ⋯ menu's Add to collection…, which the host opens the picker for. */
+  onAddToCollection?: () => void;
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', {
@@ -102,6 +105,7 @@ export function Letter({
   paged = false,
   backLabel,
   onSavedChange,
+  onAddToCollection,
   onDeleted,
 }: LetterProps) {
   const phone = kind === 'phone';
@@ -366,6 +370,15 @@ export function Letter({
     read
       ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
       : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: () => setReadState(true) },
+    ...(onAddToCollection
+      ? [
+          {
+            label: 'Add to collection…',
+            icon: <CollectionAddIcon />,
+            onSelect: onAddToCollection,
+          },
+        ]
+      : []),
     ...(senderId && !kept
       ? [
           {

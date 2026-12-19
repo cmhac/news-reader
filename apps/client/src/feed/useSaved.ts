@@ -1,6 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FeedError, type FeedApi } from '../data/feedApi';
+import { FeedError, type FeedApi, type FeedPage } from '../data/feedApi';
 import { toView, type FeedItemView } from './model';
 import { enqueue } from './readQueue';
 
@@ -25,7 +25,25 @@ export interface SavedList {
   drop: (id: string) => void;
 }
 
-export function useSaved(api: FeedApi, now: () => Date = () => new Date()): SavedList {
+/** Reads one page of a saved list, continuing after the given entry (none: the first page). */
+export type SavedSource = (after?: FeedEntry) => Promise<FeedPage>;
+
+/**
+ * The reader's saved items (spec 100), or one named collection's (spec 110) when `source` reads
+ * that collection's pages. `source` must keep its identity between renders.
+ */
+export function useSaved(
+  api: FeedApi,
+  now: () => Date = () => new Date(),
+  source?: SavedSource,
+): SavedList {
+  const read: SavedSource = useMemo(
+    () =>
+      source ??
+      ((after) =>
+        api.savedPage(after ? { savedAt: after.saved_at as string, id: after.id } : undefined)),
+    [api, source],
+  );
   const [status, setStatus] = useState<SavedList['status']>('loading');
   const [entries, setEntries] = useState<FeedEntry[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -44,7 +62,7 @@ export function useSaved(api: FeedApi, now: () => Date = () => new Date()): Save
   useEffect(() => {
     let live = true;
     setStatus('loading');
-    api.savedPage().then(
+    read().then(
       (page) => {
         if (!live) return;
         cursorRef.current = page.entries[page.entries.length - 1];
@@ -62,14 +80,14 @@ export function useSaved(api: FeedApi, now: () => Date = () => new Date()): Save
     return () => {
       live = false;
     };
-  }, [api, attempt, failed]);
+  }, [read, attempt, failed]);
 
   const loadMore = useCallback(async () => {
     const last = cursorRef.current;
     if (!last || loadingMore) return;
     setLoadingMore(true);
     try {
-      const page = await api.savedPage({ savedAt: last.saved_at as string, id: last.id });
+      const page = await read(last);
       cursorRef.current = page.entries[page.entries.length - 1] ?? last;
       setEntries((current) => {
         const seen = new Set(current.map((e) => e.id));
@@ -81,7 +99,7 @@ export function useSaved(api: FeedApi, now: () => Date = () => new Date()): Save
     } finally {
       setLoadingMore(false);
     }
-  }, [api, loadingMore, failed]);
+  }, [read, loadingMore, failed]);
 
   const change = useCallback((id: string, fn: (entry: FeedEntry) => FeedEntry) => {
     setEntries((current) => current.map((e) => (e.id === id ? fn(e) : e)));

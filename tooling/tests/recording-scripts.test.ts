@@ -132,7 +132,11 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/sources/senders?group=approved&rec=settings');
     // Spec 100: the bookmark, the Saved page, and stopping following keeping saved ones.
     expect(routes).toContain('/feed/letter/demo-letter-1?rec=save');
-    expect(routes).toContain('/saved?rec=saved');
+    expect(routes).toContain('/saved/all?rec=saved');
+    // Spec 110: collections.
+    expect(routes).toContain('/saved?rec=collections');
+    expect(routes).toContain('/feed?rec=add-to-collection');
+    expect(routes).toContain('/saved/c/demo-collection-1?rec=tidy-collection');
     expect(routes).toContain('/feed/letter/demo-letter-4?rec=stop-keeps-saved');
     expect(scriptFor('/sources?demo=reader&rec=followed')).toBe(
       RECORDING_SCRIPTS['/sources?demo=reader&rec=followed'],

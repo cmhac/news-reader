@@ -1,0 +1,17 @@
+{
+  "hash": "477fdcd93c3739595deb5145326959b9200fcb3ec966855e558d9be93ce9be77",
+  "commit": "d043b0963028c3566a59cf553a89f1085b944951",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed in demo (?demo=1) at 390 and 1280 px in light, dark and e-ink: the Saved list (All with its 2x2 cover, named collections, New collection), a named collection (back, title, \u22ef, meta, items latest added first), the collection \u22ef sheet, the name sheet with the taken-name error, the Add to collection picker (ticks, counts, New collection, Done), Add saved items, the delete question, and the Saved / Added to bars. They match the approved mockups (specs/110-saved-collections/design/).",
+    "E-reader: a collection pages like All (Newer, Page 1, Older); the picker and sheets draw black on white with ticks, not colour, for state. Checked page 1; a collection with more items than a page is covered by a unit test (Show older items).",
+    "Playwright saved-collections.spec.ts (26 runs: light, dark, e-ink, phone and desktop) checks the list order, 44 px rows, a collection's order, the picker, taken names, rename, remove, delete, Add saved items and that filing leaves feed order and read state alone (FR-014), with axe: no violations. saved-newsletters.spec.ts moved to /saved/all; item-menu-sharing.spec.ts lists the new Add to collection\u2026 row.",
+    "pnpm gate snug: no errors. New warnings explained: covers crop wide images to squares with object-fit: cover (intended); All's 2x2 grid reads as negative sibling gaps; All's cover and the newest collection's cover can show the same picture; the back chevron is pulled 8 px outside the header like the feed's back button (spec 048), so it aligns with the page edge; the \u22ef button sits 4 px from the title on purpose. The svg overlap at 390 px is the tab bar badge, on every screen before this change.",
+    "Nothing visual fixed in this pass. Could not verify on real devices (safe areas, native shells); the demo stands in for the database.",
+    "After the report: only test files changed (a Saved.test.tsx wait made robust under load, Prettier on item-menu-sharing.spec.ts); no screen changed, so the review above stands."
+  ]
+}

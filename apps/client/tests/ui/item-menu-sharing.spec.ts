@@ -37,6 +37,7 @@ for (const width of [390, 1280]) {
       await expect(more(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(entries(page)).toHaveText([
         'Mark unread',
+        'Add to collection…',
         'Stop following this newsletter',
         'Share',
       ]);
@@ -85,6 +86,7 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
   await more(page).click();
   await expect(entries(page)).toHaveText([
     'Mark unread',
+    'Add to collection…',
     'Stop following this newsletter',
     'Share public link',
     'Stop sharing',
@@ -138,6 +140,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
     'Mark read',
     'Open',
     'Save',
+    'Add to collection…',
     'Share public link',
     'Stop sharing',
     'Hide',
@@ -148,7 +151,9 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   await expect(page.getByText(COPIED)).toBeVisible();
 });
 
-test('the feed menu on a news item has its four rows and Save (spec 108)', async ({ page }) => {
+test('the feed menu on a news item has its four rows, Save and Add to collection (specs 108, 110)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
@@ -159,6 +164,7 @@ test('the feed menu on a news item has its four rows and Save (spec 108)', async
     /^Mark (un)?read$/,
     'Open in new tab',
     'Save',
+    'Add to collection…',
     'Share',
     'Hide',
   ]);

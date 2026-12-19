@@ -2,9 +2,12 @@
 export const KEY_ROUTES = [
   '/feed',
   '/feed/letter/demo-letter-1',
-  // Spec 100: the Saved page and a saved newsletter opened from it.
+  // Spec 100 and 110: the Saved list of collections, All, a saved newsletter opened from All,
+  // and a named sample collection.
   '/saved',
-  '/saved/letter/demo-letter-4',
+  '/saved/all',
+  '/saved/all/letter/demo-letter-4',
+  '/saved/c/demo-collection-1',
   '/sources',
   '/sources/request',
   // Spec 084: Discover and an outlet's preview.

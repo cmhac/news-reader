@@ -1,0 +1,258 @@
+/* Spec 110: saved collections. The Saved list, collection covers, the picker and Add saved items. */
+
+/* The Saved list: one row per collection, All first, New collection last. */
+.nr-collections {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nr-space-2);
+}
+
+.nr-collection-row {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  width: 100%;
+  min-height: calc(var(--nr-target) * 1.75);
+  padding: var(--nr-space-3) 0;
+  border: 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  background: none;
+  color: var(--nr-color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-collection-row:focus-visible,
+.nr-pick__row:focus-within {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-collection-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  min-width: 0;
+}
+
+.nr-collection-row__name {
+  overflow-wrap: anywhere;
+  font: 700 var(--nr-text-headline) / 1.2 var(--nr-font-serif);
+}
+
+.nr-collection-row__count {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-collection-row > .nr-icon {
+  flex-shrink: 0;
+  color: var(--nr-color-meta);
+}
+
+/* A collection's picture: its newest item's image, else its source's logo. */
+.nr-cover {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: calc(var(--nr-target) * 1.45);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-image-fill);
+  color: var(--nr-color-ink);
+}
+
+.nr-cover--thumb {
+  width: calc(var(--nr-target) - var(--nr-space-1));
+  border-color: var(--nr-color-line);
+}
+
+.nr-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-mode='eink'] .nr-cover img {
+  filter: grayscale(1) contrast(1.3);
+}
+
+.nr-cover--grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--nr-border-width);
+  place-items: stretch;
+}
+
+.nr-cover--grid > * {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nr-cover--new {
+  border-style: dashed;
+  background: none;
+}
+
+.nr-cover--new .nr-icon {
+  width: calc(var(--nr-target) * 0.6);
+  height: calc(var(--nr-target) * 0.6);
+}
+
+/* The title row of a collection: back, the name, and ⋯ for named collections. */
+.nr-feed__row.nr-feed__row--collection {
+  justify-content: flex-start;
+}
+
+.nr-collection__more {
+  margin-inline-start: auto;
+}
+
+/* Checkboxes in the picker and in Add saved items: a square, filled with a tick when on. */
+.nr-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: calc(var(--nr-space-4) + var(--nr-space-1));
+  height: calc(var(--nr-space-4) + var(--nr-space-1));
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ground);
+}
+
+.nr-check .nr-icon {
+  width: var(--nr-space-4);
+  height: var(--nr-space-4);
+}
+
+input:checked + .nr-check {
+  background: var(--nr-color-ink);
+}
+
+input:disabled + .nr-check {
+  opacity: 0.5;
+}
+
+.nr-pick__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+/* Picker rows: picture, name and count, checkbox. */
+.nr-picker__row {
+  position: relative;
+  cursor: pointer;
+}
+
+.nr-picker__row:focus-within {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-picker__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  min-width: 0;
+}
+
+.nr-picker__name {
+  overflow-wrap: anywhere;
+  font: 600 var(--nr-text-body) / 1.25 var(--nr-font-sans);
+}
+
+.nr-picker__count {
+  color: var(--nr-color-meta);
+  font-size: var(--nr-text-label);
+}
+
+.nr-panel--scroll {
+  max-height: 85%;
+  overflow-y: auto;
+}
+
+/* The name sheet's field. */
+.nr-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  margin: var(--nr-space-3) 0;
+}
+
+.nr-name-field label {
+  font: 600 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-name-field input {
+  min-height: var(--nr-target);
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+  font: 400 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+}
+
+.nr-name-field input:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-name-field small {
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-name-field [role='alert'] {
+  color: var(--nr-color-ink);
+  font-weight: 600;
+}
+
+/* Add saved items: every card of All with a checkbox, and a bar to add the chosen ones. */
+.nr-pick__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  padding-inline-start: var(--nr-space-1);
+}
+
+.nr-pick__row > .nr-feed-item,
+.nr-pick__row > article {
+  flex: 1;
+  min-width: 0;
+}
+
+.nr-pick__label {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  cursor: pointer;
+}
+
+.nr-pickbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-2);
+  padding: var(--nr-space-3) var(--nr-space-4);
+  border-top: var(--nr-border-width) solid var(--nr-color-ink);
+  background: var(--nr-color-ground);
+  font: 400 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-saved__empty-actions {
+  justify-content: center;
+}
