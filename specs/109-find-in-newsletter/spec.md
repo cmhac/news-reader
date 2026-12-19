@@ -10,11 +10,19 @@
 
 **Input**: User description: "I want a 'find in page' feature for the newsletter reader" (Chris, Dec 19). While reading an opened newsletter (phone and desktop, web and native shells), the reader can search the text of that one newsletter: open a find bar from the ⋯ menu (and Ctrl/Cmd+F on desktop), type a word, see all matches highlighted with a count like "3 of 12", step to the next or previous match with buttons and Enter / Shift+Enter, the view scrolls to the current match, and closing the bar clears the highlights. Matching ignores letter case and covers only the newsletter's visible text, not the app's own controls. Newsletter reader only (not the feed, not news articles, which open at the publisher). Works in light, dark and e-ink modes and with the text size setting. Mockups are built from screenshots of the running app in the Kinds design system.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: What should the menu item and the find box be labeled? → A: Just "Find" (Chris, Dec 19). The bar's text box, its placeholder and its accessible name all say "Find".
+- Q: Where does the find bar sit? → A: At the top, under the existing bar, on phones and desktop, as in the mockups (approved by Chris, Dec 19).
+- Q: Does Ctrl/Cmd+F take over the browser's find? → A: Only while a newsletter is open on a computer; everywhere else the browser's own find is left alone (Assumption stands, approved with the spec).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find a word in the newsletter I am reading (Priority: P1)
 
-A reader is partway through a long newsletter and wants to jump to the part about a name or topic. They open "Find in newsletter" from the ⋯ menu. A slim find bar appears with the cursor already in its box. They type a word; every match in the newsletter is highlighted, the first one is marked as the current match and scrolled into view, and the bar shows "1 of 12". They tap the down arrow (or press Enter) to go to the next match and the up arrow (or Shift+Enter) to go back; the count and the view follow. Typing a different word updates the matches as they type. When there is no match the bar says "No matches".
+A reader is partway through a long newsletter and wants to jump to the part about a name or topic. They open "Find" from the ⋯ menu. A slim find bar appears with the cursor already in its box. They type a word; every match in the newsletter is highlighted, the first one is marked as the current match and scrolled into view, and the bar shows "1 of 12". They tap the down arrow (or press Enter) to go to the next match and the up arrow (or Shift+Enter) to go back; the count and the view follow. Typing a different word updates the matches as they type. When there is no match the bar says "No matches".
 
 **Why this priority**: This is the whole feature; everything else refines it.
 
@@ -22,7 +30,7 @@ A reader is partway through a long newsletter and wants to jump to the part abou
 
 **Acceptance Scenarios**:
 
-1. **Given** a newsletter is open, **When** the reader chooses Find in newsletter from ⋯, **Then** a find bar appears and its box is focused for typing.
+1. **Given** a newsletter is open, **When** the reader chooses Find from ⋯, **Then** a find bar appears and its box is focused for typing.
 2. **Given** the find bar is open, **When** the reader types a word that appears 12 times, **Then** all 12 are highlighted, the first is the current match and is scrolled into view, and the bar reads "1 of 12".
 3. **Given** a current match, **When** the reader presses Enter or taps Next, **Then** the next match becomes current and scrolls into view; after the last match it wraps to the first.
 4. **Given** a current match, **When** the reader presses Shift+Enter or taps Previous, **Then** the previous match becomes current; before the first it wraps to the last.
@@ -95,7 +103,7 @@ The find bar and highlights look right and stay readable in light, dark and e-in
 
 ### Functional Requirements
 
-- **FR-001**: The newsletter reader's ⋯ menu MUST include "Find in newsletter", offered only when the newsletter's text has loaded.
+- **FR-001**: The newsletter reader's ⋯ menu MUST include "Find", offered only when the newsletter's text has loaded.
 - **FR-002**: Choosing it MUST show a find bar with a text box (focused), a result count, Previous and Next buttons, and a Close button.
 - **FR-003**: As the reader types, the system MUST highlight every match in the newsletter's visible text, ignoring letter case, and MUST mark exactly one of them as the current match.
 - **FR-004**: The count MUST read "N of M" for M matches and "No matches" for none; Previous and Next MUST be disabled with no matches.

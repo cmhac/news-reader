@@ -6,7 +6,7 @@ Each screen exists in light, dark and e-ink (`png/<mode>-<name>.png`).
 
 | Screen | File name | What it shows |
 | --- | --- | --- |
-| A | `A-phone-menu` | Phone: "Find in newsletter" is the first item in the reader's ⋯ menu. |
+| A | `A-phone-menu` | Phone: "Find" is the first item in the reader's ⋯ menu. |
 | B | `B-phone-matches` | Phone: slim find bar under the top bar, "3 of 11", all matches highlighted, current match stronger (fill and outline). In e-ink the matches are underlined and the current one is inverted; the e-reader page bar stays at the bottom. |
 | C | `C-phone-none` | Phone: "No matches", previous and next disabled. |
 | D | `D-desktop-menu` | Desktop: the same ⋯ menu item (Ctrl/Cmd+F opens the bar too). |
