@@ -6,6 +6,7 @@ import type { FeedApi } from '../data/feedApi';
 import type { NewsletterApi } from '../data/sendersApi';
 import { DEMO_SHARED_TOKEN, demoShareApi, type ShareApi } from '../data/shareApi';
 import type { ShellKind } from '../native/appLink';
+import { PLACES_KEY, readPlace } from '../feed/readingPlaces';
 import { startTextSize } from '../settings/useTextSize';
 import { LINK_NOT_OPENED, Letter, SAVE_FAILED } from './Letter';
 import { NOT_SAVED } from './StopFollowing';
@@ -561,8 +562,11 @@ describe('Letter text size (spec 097)', () => {
     withScrolling(next);
     await act(async () => fireEvent.load(next));
     expect((next.contentDocument?.scrollingElement as Element).scrollTop).toBe(250);
-    // A later load does not move it again.
-    (next.contentDocument?.scrollingElement as Element).scrollTop = 10;
+    // A later load does not move it again: the reader scrolled on, so that is the place now (spec 112).
+    const doc = next.contentDocument as Document;
+    doc.dispatchEvent(new Event('touchstart'));
+    (doc.scrollingElement as Element).scrollTop = 10;
+    doc.dispatchEvent(new Event('scroll'));
     await act(async () => fireEvent.load(next));
     expect((next.contentDocument?.scrollingElement as Element).scrollTop).toBe(10);
     vi.restoreAllMocks();
@@ -695,5 +699,156 @@ describe('Letter bookmark (spec 100)', () => {
     expect(
       await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Letter keeps the reader's place (spec 112)", () => {
+  const ID = 'demo-letter-1';
+  beforeEach(() => {
+    localStorage.clear();
+  });
+  afterEach(() => {
+    localStorage.clear();
+  });
+  const frameOf = async () => {
+    await act(async () => undefined);
+    const frame = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
+    const doc = withScrolling(frame);
+    await act(async () => fireEvent.load(frame));
+    return { frame, doc, el: doc.scrollingElement as unknown as { scrollTop: number } };
+  };
+  const scrollTo = (doc: Document, el: { scrollTop: number }, top: number) => {
+    doc.dispatchEvent(new Event('touchstart'));
+    el.scrollTop = top;
+    doc.dispatchEvent(new Event('scroll'));
+  };
+
+  it('opens at a stored place', async () => {
+    localStorage.setItem(PLACES_KEY, JSON.stringify({ [ID]: [0.5, Date.now()] }));
+    await show(ID, { kind: 'phone' });
+    const { el } = await frameOf();
+    expect(el.scrollTop).toBe(250);
+  });
+
+  it('opens at the top when nothing is stored, or the place is stale', async () => {
+    await show(ID, { kind: 'phone' });
+    expect((await frameOf()).el.scrollTop).toBe(0);
+  });
+
+  it('saves the place a moment after scrolling', async () => {
+    await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    scrollTo(doc, el, 100);
+    expect(readPlace(ID, Date.now())).toBeNull();
+    await act(async () => new Promise((r) => setTimeout(r, 400)));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.2);
+  });
+
+  it('does not save while the place is being put back, only once the reader moves', async () => {
+    localStorage.setItem(PLACES_KEY, JSON.stringify({ [ID]: [0.5, Date.now()] }));
+    await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    doc.dispatchEvent(new Event('scroll')); // our own jump back
+    await act(async () => new Promise((r) => setTimeout(r, 400)));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.5);
+    scrollTo(doc, el, 400);
+    await act(async () => new Promise((r) => setTimeout(r, 400)));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.8);
+  });
+
+  it('puts the place back again when the height changes while the letter settles', async () => {
+    const callbacks: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private cb: () => void) {}
+        observe() {
+          callbacks.push(this.cb);
+        }
+        disconnect() {}
+      },
+    );
+    localStorage.setItem(PLACES_KEY, JSON.stringify({ [ID]: [0.5, Date.now()] }));
+    await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    (doc.scrollingElement as unknown as { scrollHeight: number }).scrollHeight = 2000;
+    callbacks.forEach((cb) => cb());
+    expect(el.scrollTop).toBe(750);
+    // Once the reader has moved, a height change leaves them alone.
+    scrollTo(doc, el, 5);
+    callbacks.forEach((cb) => cb());
+    expect(el.scrollTop).toBe(5);
+  });
+
+  it('stops putting the place back after two seconds, and ignores a letter with no room to scroll', async () => {
+    const callbacks: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private cb: () => void) {}
+        observe() {
+          callbacks.push(this.cb);
+        }
+        disconnect() {}
+      },
+    );
+    localStorage.setItem(PLACES_KEY, JSON.stringify({ [ID]: [0.5, Date.now()] }));
+    await show(ID, { kind: 'phone' });
+    const { frame, doc, el } = await frameOf();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await act(async () => fireEvent.load(frame));
+    await act(async () => vi.advanceTimersByTime(2100));
+    vi.useRealTimers();
+    el.scrollTop = 7;
+    callbacks.forEach((cb) => cb());
+    expect(el.scrollTop).toBe(7);
+    // No room to scroll: nothing is worth saving.
+    (doc.scrollingElement as unknown as { scrollHeight: number }).scrollHeight = 500;
+    scrollTo(doc, el, 0);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.5);
+  });
+
+  it('saves at once when the page is hidden or about to go away', async () => {
+    await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    scrollTo(doc, el, 100);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.2);
+    scrollTo(doc, el, 200);
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.4);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    scrollTo(doc, el, 250);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.4);
+  });
+
+  it('saves when the letter is closed', async () => {
+    const view = await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    scrollTo(doc, el, 300);
+    view.unmount();
+    expect(readPlace(ID, Date.now())).toBeCloseTo(0.6);
+  });
+
+  it('forgets the place once the reader reaches the end', async () => {
+    await show(ID, { kind: 'phone' });
+    const { doc, el } = await frameOf();
+    scrollTo(doc, el, 100);
+    window.dispatchEvent(new Event('pagehide'));
+    scrollTo(doc, el, 500);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(readPlace(ID, Date.now())).toBeNull();
+  });
+
+  it('opens normally when storage refuses', async () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await show(ID, { kind: 'phone' });
+    expect((await frameOf()).el.scrollTop).toBe(0);
+    get.mockRestore();
   });
 });

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCESS, fakeClient, googleSession } from '../../tests/fakes';
+import { PLACES_KEY, readPlace, rememberPlace } from '../feed/readingPlaces';
 import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
 
 const pass = vi.hoisted(() => ({
@@ -111,5 +112,19 @@ describe('first Gmail pass hand-off (spec 062)', () => {
     await waitFor(() => expect(pass.calls).toHaveLength(1));
     hook.unmount();
     expect(pass.calls[0]?.signal.aborted).toBe(true);
+  });
+});
+
+describe('reading places on this device (spec 112)', () => {
+  it('are forgotten on sign-out and on Gmail disconnect', async () => {
+    const { hook } = setup();
+    rememberPlace('letter-1', 0.4, Date.now());
+    await act(async () => hook.result.current.signOut());
+    await waitFor(() => expect(readPlace('letter-1', Date.now())).toBeNull());
+    expect(window.localStorage.getItem(PLACES_KEY)).toBeNull();
+
+    rememberPlace('letter-2', 0.4, Date.now());
+    act(() => hook.result.current.disconnect());
+    expect(readPlace('letter-2', Date.now())).toBeNull();
   });
 });

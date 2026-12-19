@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { demoShareApi } from '../data/shareApi';
+import { PLACES_KEY, readPlace } from '../feed/readingPlaces';
 import { Letter } from './Letter';
 
 // Spec 087: in E-reader a newsletter is laid out as pages. jsdom has no layout, so the page count
@@ -28,6 +29,7 @@ class FakeImage {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   pages.total = 3;
   resized = [];
   vi.stubGlobal('Image', FakeImage);
@@ -197,5 +199,39 @@ describe('Letter pages keep their place when the text size changes (spec 097)', 
     await change('0');
     await loaded();
     expect(label()).toBe('Page 1 of 1');
+  });
+});
+
+describe("Letter pages keep the reader's place (spec 112)", () => {
+  it('opens on the page that holds a stored place, without the first page overwriting it', async () => {
+    localStorage.setItem(PLACES_KEY, JSON.stringify({ 'demo-letter-1': [0.5, Date.now()] }));
+    await show();
+    await loaded();
+    expect(label()).toBe('Page 2 of 3');
+    expect(readPlace('demo-letter-1', Date.now())).toBeCloseTo(0.5);
+  });
+
+  it('saves the page the reader turns to, and forgets it on the last page', async () => {
+    await show();
+    await loaded();
+    expect(readPlace('demo-letter-1', Date.now())).toBeNull();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    expect(readPlace('demo-letter-1', Date.now())).toBeCloseTo(0.5);
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
+    expect(readPlace('demo-letter-1', Date.now())).toBeNull();
+  });
+
+  it('opens on the first page when there is nothing stored', async () => {
+    await show();
+    await loaded();
+    expect(label()).toBe('Page 1 of 3');
+  });
+
+  it('has no place to save for a letter of a single page', async () => {
+    pages.total = 1;
+    await show();
+    await loaded();
+    expect(label()).toBe('Page 1 of 1');
+    expect(readPlace('demo-letter-1', Date.now())).toBeNull();
   });
 });

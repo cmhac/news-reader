@@ -25,6 +25,7 @@ import type { NewsletterApi, Sender } from '../data/sendersApi';
 import type { ShareApi } from '../data/shareApi';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
+import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { useFrameMode } from '../feed/useFrameMode';
 import { TEXT_SIZES } from '../settings/textSize';
 import { useTextSize } from '../settings/useTextSize';
@@ -39,7 +40,12 @@ import { PageBar } from '../ereader/PageBar';
 import { layOutPages, listenForTurns, showPage } from '../ereader/letterPages';
 import { turnFromKey, type Turn } from '../ereader/turnGestures';
 
-export interface LetterProps {
+export /** How long after the reader stops scrolling their place is written (spec 112). */
+const SAVE_MS = 250;
+/** How long a put-back place is held while pictures change the letter's height (spec 112). */
+const SETTLE_MS = 2000;
+
+interface LetterProps {
   id: string;
   api: FeedApi;
   senders: NewsletterApi;
@@ -133,6 +139,42 @@ export function Letter({
   const size = useTextSize();
   /** Where the reader was (0 to 1) when the size changed; put back once the new frame loads. */
   const keepAt = useRef<number | null>(null);
+  // Spec 112: the reader's place in this newsletter (0 to 1), kept on this device so a reloaded or
+  // discarded page opens where they left off. Read once; the component is keyed by the letter.
+  const place = useRef<number | null>(null);
+  const placeLoaded = useRef(false);
+  if (!placeLoaded.current) {
+    placeLoaded.current = true;
+    place.current = readPlace(id, Date.now());
+  }
+  /** True while a remembered place is being put back and the letter is still settling. */
+  const settling = useRef(false);
+  const settleTimer = useRef<number | undefined>(undefined);
+  const writeTimer = useRef<number | undefined>(undefined);
+  const stopWatching = useRef<(() => void) | null>(null);
+  const idRef = useRef(id);
+  idRef.current = id;
+  const savePlace = useCallback(() => {
+    window.clearTimeout(writeTimer.current);
+    writeTimer.current = undefined;
+    if (place.current !== null) rememberPlace(idRef.current, place.current, Date.now());
+  }, []);
+  // The newest place is written when the page is hidden or about to go away (a discarded phone
+  // app gets no later chance), and when the letter closes.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') savePlace();
+    };
+    window.addEventListener('pagehide', savePlace);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', savePlace);
+      document.removeEventListener('visibilitychange', onHide);
+      stopWatching.current?.();
+      window.clearTimeout(settleTimer.current);
+      savePlace();
+    };
+  }, [savePlace]);
   const shown = entry ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
@@ -348,6 +390,51 @@ export function Letter({
     keepAt.current = null;
     el.scrollTop = at * Math.max(0, el.scrollHeight - el.clientHeight);
   };
+  /** A frame that has just loaded starts from the latest place: after a text size change, a new mode
+   * or the pictures arriving it is the same part of the text; after a reload it is the stored one. */
+  const startFromPlace = () => {
+    if (keepAt.current === null) keepAt.current = place.current;
+    else place.current = keepAt.current;
+    settling.current = keepAt.current !== null;
+    window.clearTimeout(settleTimer.current);
+    if (settling.current) {
+      settleTimer.current = window.setTimeout(() => (settling.current = false), SETTLE_MS);
+    }
+  };
+  /** Scrolled letters: follow the reader, keep the place while pictures change the height, and
+   * leave the reader alone once they scroll or touch. */
+  const watchFrame = (doc: Document) => {
+    stopWatching.current?.();
+    const el = doc.scrollingElement;
+    if (!el) return;
+    const reader = () => {
+      settling.current = false;
+    };
+    const onScroll = () => {
+      if (settling.current) return;
+      const room = el.scrollHeight - el.clientHeight;
+      if (room <= 0) return;
+      place.current = el.scrollTop / room;
+      window.clearTimeout(writeTimer.current);
+      writeTimer.current = window.setTimeout(savePlace, SAVE_MS);
+    };
+    const moved = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    moved.forEach((name) => doc.addEventListener(name, reader, { passive: true }));
+    doc.addEventListener('scroll', onScroll, { passive: true });
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            if (!settling.current || place.current === null) return;
+            el.scrollTop = place.current * Math.max(0, el.scrollHeight - el.clientHeight);
+          });
+    observer?.observe(doc.documentElement);
+    stopWatching.current = () => {
+      moved.forEach((name) => doc.removeEventListener(name, reader));
+      doc.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+    };
+  };
 
   // E-reader pages (spec 087): page k of total, kept while the letter is open.
   const [page, setPage] = useState(0);
@@ -361,10 +448,13 @@ export function Letter({
   };
   const turnRef = useRef(turn);
   turnRef.current = turn;
+  /** Pages: the stored place has been turned to, so page changes are the reader's own (spec 112). */
+  const placed = useRef(false);
   const relayout = useCallback(() => {
     const doc = frameEl.current?.contentDocument;
     if (!doc?.body) return;
     const laid = layOutPages(doc);
+    placed.current = true;
     setTotal(laid.total);
     const at = keepAt.current;
     if (at !== null) {
@@ -376,6 +466,11 @@ export function Letter({
     const doc = frameEl.current?.contentDocument;
     if (paged && doc) showPage(doc, page);
   }, [paged, page, total]);
+  useEffect(() => {
+    if (!paged || !placed.current) return;
+    place.current = page / Math.max(1, total - 1);
+    savePlace();
+  }, [paged, page, total, savePlace]);
   // A new frame size (rotation, window resize) lays the pages out again.
   useEffect(() => {
     const el = frameEl.current;
@@ -464,8 +559,12 @@ export function Letter({
           onLoad={(event) => {
             const doc = event.currentTarget.contentDocument;
             // Every frame here is same-origin (and still runs no scripts), so the document is there.
+            startFromPlace();
             if (paged) setUpPages(doc as Document);
-            else putBack(doc as Document);
+            else {
+              putBack(doc as Document);
+              watchFrame(doc as Document);
+            }
             if (phone) catchLinks(event);
           }}
         />
