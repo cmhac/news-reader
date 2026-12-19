@@ -175,8 +175,7 @@ export function demoFeedApi(
     },
     async setSaved(id, on) {
       const row = find(id) ?? kept.find((r) => r.id === id);
-      if (!row || row.source_kind !== 'newsletter')
-        throw new Error('Only newsletters can be saved');
+      if (!row) throw new Error('Unknown item');
       if (on) {
         saved.set(id, new Date().toISOString());
         return;

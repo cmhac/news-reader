@@ -121,8 +121,20 @@ describe('ItemMenu Save row (spec 100)', () => {
     expect(unsave.querySelector('[data-icon="unsave"]')).not.toBeNull();
   });
 
-  it('news never offers Save', () => {
-    render(<ItemMenu item={item()} {...props()} onToggleSaved={vi.fn()} />);
+  it('news offers Save and Unsave too (spec 108)', () => {
+    const p = { ...props(), onToggleSaved: vi.fn() };
+    const { unmount } = render(<ItemMenu item={item()} {...p} />);
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save.querySelector('[data-icon="bookmark"]')).not.toBeNull();
+    fireEvent.click(save);
+    expect(p.onToggleSaved).toHaveBeenCalledOnce();
+    unmount();
+    render(<ItemMenu item={item()} {...props()} onToggleSaved={vi.fn()} saved />);
+    expect(screen.getByRole('button', { name: 'Unsave' })).toBeInTheDocument();
+  });
+
+  it('a screen that passes no save action shows no Save row', () => {
+    render(<ItemMenu item={item()} {...props()} />);
     expect(rowsOf()).not.toContain('Save');
   });
 

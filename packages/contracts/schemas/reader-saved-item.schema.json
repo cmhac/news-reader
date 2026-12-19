@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/reader-saved-item.schema.json",
   "title": "ReaderSavedItem",
-  "x-version": "1.0.0",
-  "description": "One newsletter a reader saved for later (spec 100). No row means not saved. Separate from read and hidden state; created_at is when it was saved.",
+  "x-version": "1.1.0",
+  "description": "One news article or newsletter a reader saved for later (specs 100, 108). No row means not saved. Separate from read and hidden state; created_at is when it was saved.",
   "x-db": {
     "table": "reader_saved_items"
   },

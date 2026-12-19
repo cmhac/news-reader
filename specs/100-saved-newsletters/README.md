@@ -18,7 +18,7 @@ It builds on the newsletter reading view and its ⋯ menu (`../039-newsletter-re
 
 ## Status
 
-Approved by Chris on December 18, 2026; built and waiting for Chris to review and merge.
+Shipped December 18, 2026. News articles became saveable too in [spec 108](../108-save-news-articles/).
 
 ## Links
 

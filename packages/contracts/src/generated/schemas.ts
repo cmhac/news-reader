@@ -590,7 +590,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.5.0",
+    "x-version": "3.6.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -693,7 +693,7 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
-        "description": "When the reader saved this newsletter for later (spec 100); null or absent when not saved. The Saved page's order, latest first."
+        "description": "When the reader saved this news article or newsletter for later (specs 100, 108); null or absent when not saved. The Saved page's order, latest first."
       },
       "sender_followed": {
         "type": "boolean",
@@ -2642,8 +2642,8 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-saved-item.schema.json",
     "title": "ReaderSavedItem",
-    "x-version": "1.0.0",
-    "description": "One newsletter a reader saved for later (spec 100). No row means not saved. Separate from read and hidden state; created_at is when it was saved.",
+    "x-version": "1.1.0",
+    "description": "One news article or newsletter a reader saved for later (specs 100, 108). No row means not saved. Separate from read and hidden state; created_at is when it was saved.",
     "x-db": {
       "table": "reader_saved_items"
     },

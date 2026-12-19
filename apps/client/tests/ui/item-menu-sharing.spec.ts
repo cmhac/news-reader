@@ -148,7 +148,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   await expect(page.getByText(COPIED)).toBeVisible();
 });
 
-test('the feed menu on a news item keeps its four rows', async ({ page }) => {
+test('the feed menu on a news item has its four rows and Save (spec 108)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
@@ -158,6 +158,7 @@ test('the feed menu on a news item keeps its four rows', async ({ page }) => {
   await expect(page.getByRole('dialog').locator('.nr-row')).toHaveText([
     /^Mark (un)?read$/,
     'Open in new tab',
+    'Save',
     'Share',
     'Hide',
   ]);
