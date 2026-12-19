@@ -199,3 +199,29 @@ describe('Letter pages keep their place when the text size changes (spec 097)', 
     expect(label()).toBe('Page 1 of 1');
   });
 });
+
+describe('Letter find in E-reader (spec 109, FR-014)', () => {
+  it('turns to the page that holds the current match and measures the pages again', async () => {
+    await show();
+    const frame = await loaded();
+    const doc = frame.contentDocument as Document;
+    doc.body.innerHTML = '<p>Sample newsletter text</p>';
+    Object.defineProperty(doc.documentElement, 'clientWidth', { value: 400, configurable: true });
+    (frame.contentWindow as Window & typeof globalThis).Element.prototype.getBoundingClientRect =
+      () => ({ left: 850 }) as DOMRect;
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Find' }));
+    vi.mocked(layOutPages).mockClear();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find' }), {
+      target: { value: 'newsletter' },
+    });
+    expect(doc.querySelectorAll('mark.nr-find')).toHaveLength(1);
+    expect(layOutPages).toHaveBeenCalled();
+    expect(label()).toBe('Page 3 of 3');
+    // Closing removes the marks and measures again.
+    vi.mocked(layOutPages).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Close find' }));
+    expect(doc.querySelectorAll('mark')).toHaveLength(0);
+    expect(layOutPages).toHaveBeenCalled();
+  });
+});

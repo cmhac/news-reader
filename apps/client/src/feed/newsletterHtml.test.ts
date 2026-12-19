@@ -369,3 +369,23 @@ describe('E-reader pages (spec 087)', () => {
     expect(markSpacers(el)).toBe(1);
   });
 });
+
+describe('find marks in the frame (spec 109, FR-011)', () => {
+  it('styles matches in every mode, with the current one more than a color change', () => {
+    const light = sanitizeNewsletter('<p>Hi</p>', { mode: 'light' });
+    expect(light).toContain('mark.nr-find{background:#ffe98a !important;color:#000 !important');
+    expect(light).toContain(
+      'mark.nr-find.nr-find--current{background:#ffc933 !important;outline:2px solid #000',
+    );
+    const dark = sanitizeNewsletter('<p>Hi</p>', { mode: 'dark' });
+    expect(dark).toContain('mark.nr-find{background:rgba(255,214,10,.32) !important');
+    expect(dark).toContain(
+      'background:#ffd60a !important;color:#000 !important;outline:2px solid #fff',
+    );
+    const eink = sanitizeNewsletter('<p>Hi</p>', { mode: 'eink' });
+    expect(eink).toContain('text-decoration:underline !important;text-decoration-thickness:2px');
+    expect(eink).toContain(
+      'background:#000 !important;color:#fff !important;text-decoration:none !important;outline:2px solid #000',
+    );
+  });
+});

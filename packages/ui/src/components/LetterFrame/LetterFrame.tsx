@@ -17,6 +17,8 @@ export interface LetterFrameProps {
   save?: { saved: boolean; onToggle: () => void };
   /** The ⋯ button's menu of actions for this newsletter (spec 057): read state, stop following, share. */
   more: ActionMenuProps;
+  /** The find bar (spec 109), right under the top bar. */
+  find?: ReactNode;
   /** Messages shown right under the bar, outside the scrolling newsletter. */
   notices?: ReactNode;
   /** The newsletter's sanitised HTML, shown as is. */
@@ -69,6 +71,7 @@ export function LetterFrame(props: LetterFrameProps) {
         ) : null}
         <ActionMenu {...more} />
       </div>
+      {props.find}
       {props.notices ? <div className="nr-frame__notices">{props.notices}</div> : null}
       <div className="nr-frame__content">{children}</div>
     </div>

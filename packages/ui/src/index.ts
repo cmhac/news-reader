@@ -28,6 +28,7 @@ export {
 } from './components/SourceLogo/SourceLogo';
 export { SourceRow, type SourceRowProps } from './components/SourceRow/SourceRow';
 export { Switch, type SwitchProps } from './components/Switch/Switch';
+export { FindBar, type FindBarProps } from './components/FindBar/FindBar';
 export { LetterFrame, type LetterFrameProps } from './components/LetterFrame/LetterFrame';
 export { GoogleButton, type GoogleButtonProps } from './components/GoogleButton/GoogleButton';
 export {
@@ -38,6 +39,8 @@ export {
 } from './components/SignInPanel/SignInPanel';
 export {
   BookmarkIcon,
+  ChevronDown,
+  ChevronUp,
   CloseIcon,
   ExternalIcon,
   EyeOffIcon,
@@ -48,6 +51,7 @@ export {
   MailOpenIcon,
   MailUnreadIcon,
   PlusIcon,
+  SearchIcon,
   Share as ShareIcon,
   SavedIcon,
   StopFollowingIcon,
