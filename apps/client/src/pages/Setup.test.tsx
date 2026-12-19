@@ -233,6 +233,8 @@ describe('Setup (spec 062)', () => {
     expect(
       screen.getByRole('button', { name: 'Continue, keep checking in the background' }),
     ).toBeInTheDocument();
+    // Let the bar start its clock (a passive effect) before time moves on.
+    await act(async () => {});
     await act(async () => vi.advanceTimersByTime(3_000));
     expect(screen.getByRole('progressbar', { name: 'Gmail check' })).toHaveAttribute('value', '3');
     const rows = await screen.findByRole('list', { name: 'Waiting senders' });

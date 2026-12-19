@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openAdmin } from '../../tests/admin';
 import { where } from '../../tests/app';
 import type { Run, RunAccount } from '../data/adminApi';
@@ -85,8 +85,32 @@ describe('resultLine', () => {
   });
 });
 
-describe('Admin: runs', () => {
+// The Runs tab groups passes by day, and the sample passes are dated up to 41 minutes before
+// "now". These tests pin their own clock to midday so the passes always land on "Today", and
+// they run again with the computer clock just after midnight UTC to prove that window passes
+// (issue 200, spec 107).
+const MIDDAY = '2026-12-15T15:00:00Z';
+const pinClock = (iso: string) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(iso));
+};
+
+describe.each([
+  { clock: 'its real time', at: null },
+  { clock: '00:10 UTC', at: '2026-12-19T00:10:00Z' },
+])('Admin: runs by day, computer clock at $clock', ({ at }) => {
+  beforeEach(() => {
+    if (at) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(at));
+    }
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows the latest pass first, then passes by day', async () => {
+    pinClock(MIDDAY);
     openAdmin('/admin/runs');
     expect(
       await screen.findByText(/^Last pass .* finished in 1 min 0 s\. 1 account failed\.$/),
@@ -106,6 +130,7 @@ describe('Admin: runs', () => {
   });
 
   it('shows passes older than 7 days on request, then asks the server for more', async () => {
+    pinClock(MIDDAY);
     openAdmin('/admin/runs');
     const more = await screen.findByRole('button', { name: 'Show older passes' });
     expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
@@ -118,7 +143,9 @@ describe('Admin: runs', () => {
       expect(screen.getByRole('button', { name: 'Show older passes' })).toBeEnabled(),
     );
   });
+});
 
+describe('Admin: runs', () => {
   it('reports a failed load of older passes', async () => {
     const demo = demoAdminApi(new Date());
     openAdmin('/admin/runs', {
