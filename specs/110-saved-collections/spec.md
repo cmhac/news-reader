@@ -8,7 +8,7 @@
 
 **UI impact**: significant
 
-**Input**: User description: "Instead of just having one saved section, let's structure it like Instagram's saved feature where there's one default 'saved' collection and the option to create separate named collections for different things. Please first write the spec and generate mockups for me to review." (Chris, Dec 19; builds on spec 100, saved newsletters and the Saved page, and spec 108, saving news articles, PR 203, not yet merged.)
+**Input**: User description: "Instead of just having one saved section, let's structure it like Instagram's saved feature where there's one default 'saved' collection and the option to create separate named collections for different things. Please first write the spec and generate mockups for me to review." (Chris, Dec 19; builds on spec 100, saved newsletters and the Saved page, and spec 108, saving news articles, PR 203.)
 
 ## Clarifications
 
@@ -143,5 +143,5 @@ A reader tidies up. Inside a named collection, a card's ⋯ menu has **Remove fr
 - Items cannot be reordered inside a collection, and collections cannot be reordered by hand; both follow the most-recent rules above.
 - A collection's cover is automatic (its newest item); readers cannot choose a cover in this feature.
 - No sharing or public links for collections; a single newsletter's public link (spec 057) is unchanged.
-- This spec builds on spec 108 (saving news articles, PR 203). If spec 108 changes before it merges, this spec follows it.
+- This spec builds on spec 108 (saving news articles, PR 203, merged Dec 19).
 - Constitution VIII is unchanged: a collection entry points at a saved item; it stores no article text and keeps no newsletter beyond the rules for saved newsletters.
