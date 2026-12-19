@@ -106,7 +106,7 @@ A newsletter the reader read to the end opens at the top next time, since they a
 
 - The reload on return is the phone discarding and restarting the app's page; the Playwright repro shows that hiding and showing the page keeps the scroll, and only a reload loses it. The fix therefore remembers the place rather than trying to keep the page alive.
 - 30 days and 100 newsletters are reasonable limits; they are easy to change.
-- "At its end" means within the last screen of the newsletter.
+- "At its end" means within the last 3% of the newsletter (so about the last screen of a normal-length one).
 - Nothing visible is added: no new button, banner or setting, so no mockups are needed (UI impact: none). The newsletter simply opens in the right place.
 - This feature does not change the saved-places idea for the news feed list itself (the feed already restores its own scroll) or for news articles, which open at the publisher.
 - Depends on the newsletter reading view (specs 039, 087 and 097); it does not change the shared data contract or the database.

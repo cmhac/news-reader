@@ -18,11 +18,12 @@ This is part of the newsletter reading view built in [spec 039](../039-newslette
 
 ## Status
 
-Draft, waiting for approval
+In progress (spec approved, draft PR 209)
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Newsletter reading room (spec 039)](../039-newsletter-reading-room/)
 - [E-reader pages (spec 087)](../087-eink-paged-feed/)
 - [Text size setting (spec 097)](../097-font-size-setting/)
