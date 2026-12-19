@@ -45,6 +45,23 @@ export interface ScriptPage {
 export const PAUSE_MS = 1400;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 109: Find in a newsletter. Open it from the ⋯ menu, type a word, step through the
+  // matches and close the bar again.
+  '/feed/letter/demo-letter-1?rec=find': [
+    { wait: 800 },
+    { click: 'More actions' },
+    { click: 'Find', role: 'menuitem' },
+    { type: 'the', into: 'Find', role: 'searchbox' },
+    { wait: 800 },
+    { key: 'Enter' },
+    { wait: 800 },
+    { key: 'Enter' },
+    { wait: 800 },
+    { key: 'Shift+Enter' },
+    { wait: 800 },
+    { key: 'Escape' },
+    { wait: 800 },
+  ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
   '/admin/outlets/new?rec=add-outlet': [
