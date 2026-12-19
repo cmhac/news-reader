@@ -48,11 +48,7 @@
       "https://cdn.letters.test/g2.jpg",
       "https://cdn.letters.test/g3.jpg"
     ],
-    "chosen": [
-      "https://cdn.letters.test/g0.jpg",
-      "https://cdn.letters.test/g1.jpg",
-      "https://cdn.letters.test/g2.jpg"
-    ]
+    "chosen": ["https://cdn.letters.test/g0.jpg"]
   },
   {
     "name": "pair",
@@ -253,6 +249,46 @@
     "chosen": ["https://cdn.letters.test/h10.jpg"]
   },
   {
+    "name": "small lead then bigger later picture",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/m1.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/lead1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/later1.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "sizes": {
+      "https://cdn.letters.test/m1.png": [600, 90],
+      "https://cdn.letters.test/lead1.jpg": [900, 500],
+      "https://cdn.letters.test/later1.jpg": [1800, 1200]
+    },
+    "candidates": [
+      "https://cdn.letters.test/m1.png",
+      "https://cdn.letters.test/lead1.jpg",
+      "https://cdn.letters.test/later1.jpg"
+    ],
+    "chosen": ["https://cdn.letters.test/lead1.jpg"]
+  },
+  {
+    "name": "lead under 800 then big photo",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/lead2.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/big2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "sizes": {
+      "https://cdn.letters.test/lead2.jpg": [640, 420],
+      "https://cdn.letters.test/big2.jpg": [1000, 600]
+    },
+    "candidates": ["https://cdn.letters.test/lead2.jpg", "https://cdn.letters.test/big2.jpg"],
+    "chosen": ["https://cdn.letters.test/big2.jpg"]
+  },
+  {
+    "name": "no big picture keeps the largest",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/a3.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/b3.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/c3.png\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "sizes": {
+      "https://cdn.letters.test/a3.jpg": [500, 300],
+      "https://cdn.letters.test/b3.jpg": [700, 400],
+      "https://cdn.letters.test/c3.png": [32, 32]
+    },
+    "candidates": [
+      "https://cdn.letters.test/a3.jpg",
+      "https://cdn.letters.test/b3.jpg",
+      "https://cdn.letters.test/c3.png"
+    ],
+    "chosen": ["https://cdn.letters.test/b3.jpg"]
+  },
+  {
     "name": "cid and protocol-relative",
     "html": "<img src=\"cid:<hero@m>\"><img src=\"//cdn.x.test/a.jpg\"><img src=\"data:image/png;base64,AA\"><img src=\" \"><img src=\"cid:\"><img src=\"https://cdn.x.test/a.jpg\">",
     "sizes": {
@@ -260,7 +296,7 @@
       "https://cdn.x.test/a.jpg": [800, 400]
     },
     "candidates": ["cid:hero@m", "https://cdn.x.test/a.jpg"],
-    "chosen": ["cid:hero@m", "https://cdn.x.test/a.jpg"]
+    "chosen": ["cid:hero@m"]
   },
   {
     "name": "declared sizes",

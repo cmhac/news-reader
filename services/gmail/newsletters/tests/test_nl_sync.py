@@ -675,21 +675,75 @@ async def test_approved_sender_letter_gets_its_largest_picture() -> None:
     assert (stats.featured_checked, stats.featured) == (1, 1)
 
 
-async def test_stored_attachment_can_win_and_ties_make_a_collage() -> None:
+async def test_stored_attachment_can_win_and_fallback_ties_make_a_collage() -> None:
+    """No picture reaches 800 x 400, so spec 044's rule applies (spec 111 fallback)."""
     store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
     mail.add(
         make_raw(
             "m1",
             html='<img src="cid:a"><img src="https://cdn.example/b.jpg"><img src="cid:unknown">',
-            images=[image_part("a", attachment_id=None, data=png(800, 400), size=40)],
+            images=[image_part("a", attachment_id=None, data=png(640, 480), size=40)],
         )
     )
-    measurer = FakeMeasurer({"https://cdn.example/b.jpg": (800, 400)})
+    measurer = FakeMeasurer({"https://cdn.example/b.jpg": (640, 480)})
     await run_measured(store, mail, measurer)
     assert store.featured["item-1"] == [
-        Picture(None, "item-1-img-1", 800, 400),
-        Picture("https://cdn.example/b.jpg", None, 800, 400),
+        Picture(None, "item-1-img-1", 640, 480),
+        Picture("https://cdn.example/b.jpg", None, 640, 480),
     ]
+
+
+async def test_first_big_picture_wins_over_a_later_bigger_one() -> None:
+    """Spec 111: the stored lead is big enough, so the bigger remote picture is not chosen."""
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(
+        make_raw(
+            "m1",
+            html='<img src="cid:a"><img src="https://cdn.example/b.jpg">',
+            images=[image_part("a", attachment_id=None, data=png(900, 500), size=40)],
+        )
+    )
+    measurer = FakeMeasurer({"https://cdn.example/b.jpg": (1800, 1200)})
+    await run_measured(store, mail, measurer)
+    assert store.featured["item-1"] == [Picture(None, "item-1-img-1", 900, 500)]
+    assert measurer.calls == []  # the lead is already big: nothing is requested
+
+
+def five_remote() -> tuple[str, list[str]]:
+    urls = [f"https://cdn.example/{n}.jpg" for n in range(5)]
+    return "".join(f'<img src="{u}">' for u in urls), urls
+
+
+async def test_measuring_stops_after_the_group_with_the_first_big_picture() -> None:
+    html, urls = five_remote()
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html=html))
+    measurer = FakeMeasurer({u: (1000, 600) for u in urls})
+    await run_measured(store, mail, measurer)
+    assert measurer.calls == [urls[:3]]  # one group of three, not all five
+    assert store.featured["item-1"] == [Picture(urls[0], None, 1000, 600)]
+
+
+async def test_measuring_goes_on_to_the_next_group_until_a_big_one_is_found() -> None:
+    html, urls = five_remote()
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html=html))
+    sizes = {u: (400, 300) for u in urls}
+    sizes[urls[3]] = (900, 500)
+    measurer = FakeMeasurer(sizes)
+    await run_measured(store, mail, measurer)
+    assert measurer.calls == [urls[:3], urls[3:]]
+    assert store.featured["item-1"] == [Picture(urls[3], None, 900, 500)]
+
+
+async def test_a_picture_that_cannot_be_measured_is_asked_for_once() -> None:
+    html, urls = five_remote()
+    store, mail = approved_setup(history_id="50", last_sync_at=NOW - timedelta(minutes=10))
+    mail.add(make_raw("m1", html=html))
+    measurer = FakeMeasurer({urls[4]: (700, 500)})
+    await run_measured(store, mail, measurer)
+    assert measurer.calls == [urls[:3], urls[3:]]
+    assert store.featured["item-1"] == [Picture(urls[4], None, 700, 500)]
 
 
 async def test_letter_without_a_good_picture_is_still_checked() -> None:

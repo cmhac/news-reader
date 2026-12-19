@@ -311,7 +311,11 @@ async def test_save_featured_writes_rows_and_marks_checked() -> None:
         Picture(None, "img-1", 600, 300),
     ]
     await storage(rec).save_featured("i1", OWNER, chosen, NOW)
-    insert, mark = rec.requests
+    clear, insert, mark = rec.requests
+    assert clear.method == "DELETE" and clear.url.path == "/rest/v1/newsletter_featured_images"
+    assert (
+        clear.url.params["item_id"] == "eq.i1"
+    )  # a re-choice replaces the earlier rows (spec 111)
     assert insert.method == "POST" and insert.url.path == "/rest/v1/newsletter_featured_images"
     assert json.loads(insert.content) == [
         {
@@ -338,10 +342,10 @@ async def test_save_featured_writes_rows_and_marks_checked() -> None:
     assert json.loads(mark.content) == {"featured_checked_at": NOW.astimezone(UTC).isoformat()}
 
 
-async def test_save_featured_without_pictures_only_marks_checked() -> None:
+async def test_save_featured_without_pictures_clears_old_rows_and_marks_checked() -> None:
     rec = Recorder()
     await storage(rec).save_featured("i1", OWNER, [], NOW)
-    assert [r.method for r in rec.requests] == ["PATCH"]
+    assert [r.method for r in rec.requests] == ["DELETE", "PATCH"]
 
 
 async def test_featured_backlog_and_stored_images() -> None:

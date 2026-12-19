@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from .featured import Picture, candidates, choose
+from .featured import Candidate, Picture, big, candidates, choose
 from .store import GmailStore, StoredImage
 
 __all__ = ["CATCH_UP_DAYS", "CATCH_UP_LETTERS", "Measurer", "catch_up", "feature_letter"]
@@ -20,10 +20,33 @@ log = logging.getLogger("news_reader_gmail_newsletters.featuring")
 
 CATCH_UP_DAYS = 30  # clarify Q4
 CATCH_UP_LETTERS = 20  # per reader per run (research R2)
+MEASURE_GROUP = 3  # remote pictures measured per request group; stops after the first big one
 
 
 class Measurer(Protocol):
     async def measure(self, urls: Sequence[str]) -> dict[str, tuple[int, int]]: ...
+
+
+async def _picture(
+    candidate: Candidate,
+    rest: Sequence[Candidate],
+    by_content: dict[str, StoredImage],
+    sizes: dict[str, tuple[int, int]],
+    measurer: Measurer,
+) -> Picture | None:
+    """One candidate's measured picture; measures the next MEASURE_GROUP remote ones together."""
+    if candidate.url is not None:
+        if candidate.url not in sizes:
+            group = [c.url for c in rest if c.url is not None and c.url not in sizes]
+            sizes.update(await measurer.measure(group[:MEASURE_GROUP]))
+            for url in group[:MEASURE_GROUP]:
+                sizes.setdefault(url, (0, 0))  # asked once, whatever the answer
+        size = sizes[candidate.url]
+        return Picture(candidate.url, None, *size) if size != (0, 0) else None
+    image = by_content.get(candidate.content_id or "")
+    if image is not None and image.width is not None and image.height is not None:
+        return Picture(None, image.id, image.width, image.height)
+    return None
 
 
 async def feature_letter(
@@ -38,17 +61,15 @@ async def feature_letter(
     """Measure, choose and save. True when a picture was chosen; the letter is marked checked."""
     found = candidates(html)
     by_content = {image.content_id: image for image in stored if image.content_id}
-    sizes = await measurer.measure([c.url for c in found if c.url is not None])
+    sizes: dict[str, tuple[int, int]] = {}
     pictures: list[Picture] = []
-    for candidate in found:
-        if candidate.url is not None:
-            size = sizes.get(candidate.url)
-            if size is not None:
-                pictures.append(Picture(candidate.url, None, *size))
+    for number, candidate in enumerate(found):
+        picture = await _picture(candidate, found[number:], by_content, sizes, measurer)
+        if picture is None:
             continue
-        image = by_content.get(candidate.content_id or "")
-        if image is not None and image.width is not None and image.height is not None:
-            pictures.append(Picture(None, image.id, image.width, image.height))
+        pictures.append(picture)
+        if big(picture.width, picture.height):
+            break  # the first big picture wins: later pictures need no measuring (spec 111)
     chosen = choose(pictures)
     await storage.save_featured(item_id, owner_id, chosen, at)
     return bool(chosen)

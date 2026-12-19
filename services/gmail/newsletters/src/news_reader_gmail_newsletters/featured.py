@@ -1,9 +1,11 @@
-"""A letter's featured picture(s): candidates from its HTML and the rule (spec 044, research R1, R5).
+"""A letter's featured picture(s): candidates from its HTML and the rule (specs 044 and 111).
 
 Pure, no I/O. Candidates are the pictures the reading view would show (remote http(s) pictures)
-plus pictures sent inside the email that the HTML shows through ``cid:``. The rule keeps pictures
-at least MIN_WIDTH x MIN_HEIGHT with a shape between 1:MAX_TALL and MAX_WIDE:1, takes the largest
-area, and makes a collage of up to MAX_PICTURES pictures of exactly that size, in reading order.
+plus pictures sent inside the email that the HTML shows through ``cid:``. The rule has two tiers.
+First: the first picture in reading order that is at least BIG_WIDTH x BIG_HEIGHT with a shape
+between 1:MAX_TALL and BIG_MAX_WIDE:1 (spec 111). If none is that big: the spec 044 rule, which keeps
+pictures at least MIN_WIDTH x MIN_HEIGHT with the same shape window, takes the largest area, and
+makes a collage of up to MAX_PICTURES pictures of exactly that size, in reading order.
 """
 
 from __future__ import annotations
@@ -14,6 +16,9 @@ from lxml import etree
 from lxml import html as lxml_html
 
 __all__ = [
+    "BIG_HEIGHT",
+    "BIG_MAX_WIDE",
+    "BIG_WIDTH",
     "MAX_PICTURES",
     "MAX_REMOTE",
     "MAX_TALL",
@@ -22,13 +27,19 @@ __all__ = [
     "MIN_WIDTH",
     "Candidate",
     "Picture",
+    "big",
     "candidates",
     "choose",
     "qualifies",
 ]
 
-# One place to tune the rule (clarified Dec 11, 2026).
-MIN_WIDTH = 300
+# One place to tune the rule (clarified Dec 11 and Dec 19, 2026).
+BIG_WIDTH = 800  # first tier: the first picture at least this big (spec 111)
+BIG_HEIGHT = 400
+BIG_MAX_WIDE = (
+    2  # first tier: no wider than 2:1, so a 3:1 masthead is never "the first big picture"
+)
+MIN_WIDTH = 300  # fallback tier: spec 044's floor
 MIN_HEIGHT = 150
 MAX_WIDE = 3  # width may be at most 3 x height
 MAX_TALL = 2  # height may be at most 2 x width
@@ -104,25 +115,38 @@ def candidates(html: str, *, max_remote: int = MAX_REMOTE) -> list[Candidate]:
     return found
 
 
+def _shaped(width: int, height: int) -> bool:
+    return width <= MAX_WIDE * height and height <= MAX_TALL * width
+
+
 def qualifies(width: int, height: int) -> bool:
+    """Large enough for the fallback tier (spec 044)."""
+    return width >= MIN_WIDTH and height >= MIN_HEIGHT and _shaped(width, height)
+
+
+def big(width: int, height: int) -> bool:
+    """Large enough for the first tier (spec 111)."""
     return (
-        width >= MIN_WIDTH
-        and height >= MIN_HEIGHT
-        and width <= MAX_WIDE * height
+        width >= BIG_WIDTH
+        and height >= BIG_HEIGHT
+        and width <= BIG_MAX_WIDE * height
         and height <= MAX_TALL * width
     )
 
 
 def choose(pictures: list[Picture]) -> list[Picture]:
-    """The featured picture, or a collage of up to MAX_PICTURES exact ties, in reading order."""
+    """The first big picture; else the largest, or a collage of up to MAX_PICTURES exact ties."""
     kept: list[Picture] = []
     seen: set[str] = set()
     for picture in pictures:
         key = picture.url or f"image:{picture.image_id}"
-        if key in seen or not qualifies(picture.width, picture.height):
+        if key in seen:
             continue
         seen.add(key)
-        kept.append(picture)
+        if big(picture.width, picture.height):
+            return [picture]
+        if qualifies(picture.width, picture.height):
+            kept.append(picture)
     if not kept:
         return []
     best = max(kept, key=lambda p: p.width * p.height)

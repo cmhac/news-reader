@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bodyHtml, NO_SUBJECT, titleOf, tooLargeHtml } from './body';
-import { candidates } from './featured';
+import { big, candidates, choose, type Picture } from './featured';
 import { parseMessage, type ParsedMessage } from './parse';
 
 const message = (over: Partial<ParsedMessage>): ParsedMessage => ({
@@ -41,6 +41,64 @@ describe('candidates (worker featured.py)', () => {
     expect(
       candidates('<img><img src="ftp://x.test/a.png"><img src="https://x.test/a.png">'),
     ).toEqual([{ url: 'https://x.test/a.png', contentId: null }]);
+  });
+});
+
+const pic = (url: string, width: number, height: number): Picture => ({
+  url,
+  imageId: null,
+  width,
+  height,
+});
+
+describe('big (worker featured.py, spec 111)', () => {
+  it('needs 800 x 400 and a shape from 1:2 to 2:1', () => {
+    expect(big(800, 400)).toBe(true);
+    expect(big(1600, 800)).toBe(true);
+    expect(big(800, 1600)).toBe(true);
+    expect(big(799, 400)).toBe(false);
+    expect(big(800, 399)).toBe(false);
+    expect(big(1601, 800)).toBe(false);
+    expect(big(1200, 400)).toBe(false);
+    expect(big(900, 1801)).toBe(false);
+  });
+});
+
+describe('choose (worker featured.py, spec 111)', () => {
+  it('takes the first big picture, not the biggest', () => {
+    const lead = pic('https://x.test/lead.jpg', 900, 500);
+    expect(
+      choose([
+        pic('https://x.test/mast.png', 600, 90),
+        lead,
+        pic('https://x.test/b.jpg', 1800, 1200),
+      ]),
+    ).toEqual([lead]);
+    const small = pic('https://x.test/s.jpg', 640, 480);
+    expect(choose([small, small])).toEqual([small]); // the same picture counts once
+    expect(choose([lead, lead])).toEqual([lead]);
+  });
+
+  it('skips a wide masthead, but the fallback may still take it', () => {
+    const mast = pic('https://x.test/m.png', 1200, 400);
+    const photo = pic('https://x.test/p.jpg', 1200, 630);
+    expect(choose([mast, photo])).toEqual([photo]);
+    expect(choose([mast])).toEqual([mast]);
+  });
+
+  it('falls back to the largest, with a collage of up to 3 exact ties', () => {
+    const small = pic('https://x.test/s.jpg', 500, 250);
+    const best = pic('https://x.test/b.jpg', 600, 400);
+    expect(choose([small, best])).toEqual([best]);
+    const ties = [0, 1, 2, 3].map((n) => pic(`https://x.test/${n}.jpg`, 640, 480));
+    expect(choose(ties)).toEqual(ties.slice(0, 3));
+    expect(choose([pic('https://x.test/i.png', 299, 200)])).toEqual([]);
+  });
+
+  it('never forms a collage around a big picture', () => {
+    const ties = [0, 1, 2].map((n) => pic(`https://x.test/${n}.jpg`, 640, 480));
+    const bigOne = pic('https://x.test/big.jpg', 900, 500);
+    expect(choose([...ties, bigOne])).toEqual([bigOne]);
   });
 });
 
