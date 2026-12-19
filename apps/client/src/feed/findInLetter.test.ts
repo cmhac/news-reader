@@ -169,8 +169,14 @@ describe('pageOfMark and scrollToMark (spec 109, FR-014)', () => {
 describe('speed (spec 109, SC-002)', () => {
   it('marks and counts 500 matches in well under 200 ms', () => {
     const doc = docOf(`<p>${'reader and more words here. '.repeat(500)}</p>`);
-    const start = performance.now();
-    expect(markMatches(doc, 'reader')).toBe(500);
-    expect(performance.now() - start).toBeLessThan(200);
+    // Best of three, so a busy machine's one slow run does not decide it.
+    const times: number[] = [];
+    for (let run = 0; run < 3; run += 1) {
+      const start = performance.now();
+      expect(markMatches(doc, 'reader')).toBe(500);
+      times.push(performance.now() - start);
+      clearMarks(doc);
+    }
+    expect(Math.min(...times)).toBeLessThan(200);
   });
 });

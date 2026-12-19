@@ -18,7 +18,7 @@ This lives in the newsletter reading view, next to the other actions in its ⋯ 
 
 ## Status
 
-Approved by Chris Dec 19; planned, being built
+Approved by Chris Dec 19; built, in review
 
 ## Links
 
