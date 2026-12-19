@@ -30,7 +30,7 @@ Facts this spec builds on (checked in the repository on Dec 19, 2026):
 
 ### Session 2026-12-19
 
-- Q: What is the minimum picture size? → A: At least 400 × 200 px, shape window 3:1 to 1:2 unchanged (recommended; up from 300 × 150 so the chosen picture looks sharp as the wide lead picture). Chris sees this on his spec review and can change the number; it lives in one place.
+- Q: What is the minimum picture size? → A: At least 800 × 400 px, shape window 3:1 to 1:2 unchanged (Chris, Dec 19: 400 × 200 felt too small for the large lead picture; 800 × 400 is twice that, so the lead card stays sharp on a phone screen). It lives in one place and can be tuned.
 - Q: What happens to the tie collage? → A: Dropped. The rule picks one picture by position, so there is nothing to tie (follows Chris's "take the first one positionally").
 - Q: Are stored letters re-chosen? → A: Yes, the last 30 days once, through the existing catch-up, so the Buffett letter is fixed; older letters keep their choice.
 
@@ -42,7 +42,7 @@ A newsletter usually opens with its lead picture, and the reader expects the fee
 
 **Why this priority**: This is the bug Chris saw. Everything else supports it.
 
-**Independent Test**: Store a letter whose HTML has, in order, a 1×1 pixel, a 600 × 90 masthead, a 640 × 360 photo, then an 1800 × 1200 photo. The feed card shows the 640 × 360 photo, not the 1800 × 1200 one.
+**Independent Test**: Store a letter whose HTML has, in order, a 1×1 pixel, a 600 × 90 masthead, an 900 × 500 photo, then an 1800 × 1200 photo. The feed card shows the 900 × 500 photo, not the 1800 × 1200 one.
 
 **Acceptance Scenarios**:
 
@@ -59,7 +59,7 @@ The minimum size is set so a chosen picture looks sharp both as the small thumbn
 
 **Why this priority**: With "first picture wins" a too-low minimum would put a logo on the card, so the minimum is what keeps the rule safe.
 
-**Independent Test**: A letter that opens with a 300 × 160 sender logo followed by a 900 × 500 photo shows the photo when the minimum is above the logo's size.
+**Independent Test**: A letter that opens with a 600 × 300 sender image followed by a 900 × 500 photo shows the 900 × 500 photo.
 
 **Acceptance Scenarios**:
 
@@ -96,7 +96,7 @@ The card shows one picture. The collage that spec 044 built for ties no longer a
 ### Functional Requirements
 
 - **FR-001**: Among a letter's candidate pictures (the same candidates as spec 044 FR-001, in reading order), the featured picture MUST be the first one that qualifies, not the one with the largest area.
-- **FR-002**: A candidate qualifies only if its real width and height in pixels are at least 400 × 200 px (the minimum size) and its shape is no wider than 3:1 and no taller than 1:2.
+- **FR-002**: A candidate qualifies only if its real width and height in pixels are at least 800 × 400 px (the minimum size) and its shape is no wider than 3:1 and no taller than 1:2.
 - **FR-003**: The same picture address used more than once counts once, at its first position.
 - **FR-004**: The system MUST record at most one featured picture per letter. The collage of spec 044 (FR-004 tie rule and FR-010 collage layout) is retired.
 - **FR-005**: The minimum size and the shape window MUST stay in one place in the worker so they can be tuned later.

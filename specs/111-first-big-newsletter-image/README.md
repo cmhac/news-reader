@@ -10,7 +10,7 @@ Some letters open with a good lead picture and then include a later picture that
 
 ## What changes
 
-The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (400 by 200 pixels, a little larger than today's, so a chosen picture looks sharp as both the small thumbnail and the wide lead picture) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. Because the rule now picks a single picture by position, the small collage that used to appear when several pictures tied for biggest goes away. Letters from the last 30 days are re-checked once so they pick up the new rule.
+The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (800 by 400 pixels, well above today's 300 by 150, so a chosen picture looks sharp even as the wide lead picture on a phone) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. Because the rule now picks a single picture by position, the small collage that used to appear when several pictures tied for biggest goes away. Letters from the last 30 days are re-checked once so they pick up the new rule.
 
 ## Where it fits
 
