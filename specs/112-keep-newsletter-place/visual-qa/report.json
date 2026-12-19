@@ -1,0 +1,16 @@
+{
+  "hash": "ff904c511e155b9f7f3fd2c9f8b5a6ccbea8450bbd3423ae829e0e59e58d3353",
+  "commit": "f284443c9dc91fb13106df4d0fe3325ce14cad58",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Nothing new is drawn (no button, banner or setting), so the review is of behaviour on existing screens: the newsletter reading view at 390 px in light, dark and e-ink, and at 1280 px in the Playwright suites.",
+    "Screenshots of the phone newsletter after scrolling and reloading (light, dark) show it back at the same paragraph with the top bar intact and nothing clipped or overlapping; e-ink (E-reader) opens on page 1 of 4 with the page bar in place, and a reload on page 2 reopens on page 2 (letter-place.spec.ts).",
+    "pnpm gate snug: no errors. Its warnings are on screens this change does not touch (sample screen spacing, sign-in duplicate headings) and were there before.",
+    "Playwright: letter-place, ereader-pages, letter and letter-history suites pass on phone and desktop (86 tests), including no extra history step after a restore and the same frame kept when the app is hidden and shown.",
+    "Could not verify: a real Android PWA being discarded and restored (Chris's phone is the final check); this is covered by a page reload in the browser."
+  ]
+}
