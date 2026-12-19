@@ -47,9 +47,9 @@ description: "Tasks for spec 112, keep my place in a newsletter"
 
 ## Phase 6: Polish
 
-- [ ] T014 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` and fix; run `pnpm gate snug` and the Playwright UI suites for the newsletter and e-reader specs
-- [ ] T015 Visual QA with the `visual-qa` skill (nothing new is drawn, but confirm no jump or flash in light, dark and e-ink), then `pnpm gate qa-report --write` and fill in findings
-- [ ] T016 `/speckit-converge` before pushing, implement any convergence tasks, tick tasks here, update `specs/112-keep-newsletter-place/README.md` status
+- [x] T014 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling` and fix; run `pnpm gate snug` and the Playwright UI suites for the newsletter and e-reader specs
+- [x] T015 Visual QA with the `visual-qa` skill (nothing new is drawn, but confirm no jump or flash in light, dark and e-ink), then `pnpm gate qa-report --write` and fill in findings
+- [x] T016 `/speckit-converge` before pushing, implement any convergence tasks, tick tasks here, update `specs/112-keep-newsletter-place/README.md` status
 - [ ] T017 `pnpm record:ui`, publish `.recordings/` with `publish_files`, comment the link on the PR through the REST API, `pnpm record:link <link>`
 
 ## Dependencies

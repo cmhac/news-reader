@@ -18,7 +18,7 @@ This is part of the newsletter reading view built in [spec 039](../039-newslette
 
 ## Status
 
-In progress (spec approved, draft PR 209)
+Built, in review (PR 209)
 
 ## Links
 
