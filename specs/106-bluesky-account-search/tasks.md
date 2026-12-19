@@ -91,7 +91,7 @@ description: "Tasks for spec 106, Bluesky account search in Add outlet"
 - [X] T022 Visual QA (visual-qa skill) of every changed screen in light, dark and e-ink against design/; fix findings (each layout fix gets a Playwright regression test); write `specs/106-bluesky-account-search/visual-qa/report.json` with `pnpm gate qa-report --write`
 - [X] T023 `/speckit-converge`; implement every convergence task
 - [X] T024 Bookkeeping: tick tasks, README status, project memory note
-- [ ] T025 Push once, watch CI (watch-ci skill), `pnpm record:ui`, publish the recording artifact, comment it on PR 199, `pnpm record:link`, mark ready
+- [X] T025 Push once, watch CI (watch-ci skill), `pnpm record:ui`, publish the recording artifact, comment it on PR 199, `pnpm record:link`, mark ready
 
 ---
 

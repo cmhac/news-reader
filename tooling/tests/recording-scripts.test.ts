@@ -94,6 +94,8 @@ describe('recording scripts (spec 024)', () => {
     // Spec 057: the ⋯ menu and the public page.
     expect(routes).toContain('/feed/letter/demo-letter-2?rec=item-menu');
     expect(routes.some((r) => r.startsWith('/shared/') && r.endsWith('rec=public'))).toBe(true);
+    // Spec 106: search Bluesky accounts by name, a profile, choosing one.
+    expect(routes).toContain('/admin/outlets/new?rec=search-accounts');
     // Spec 084: followed outlets, Discover, an outlet's preview.
     expect(routes).toContain('/sources?demo=reader&rec=followed');
     expect(routes).toContain('/sources/discover?demo=discover&rec=discover');
