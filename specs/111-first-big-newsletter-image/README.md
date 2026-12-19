@@ -2,7 +2,7 @@
 
 ## In short
 
-Newsletter cards in the feed show one picture from the letter. This change makes the card use the first picture in the letter that is big enough to look good, instead of the largest picture in the file.
+Newsletter cards in the feed show a picture from the letter. This change makes the card use the first picture in the letter that is big enough to look good, instead of the largest picture in the file, and falls back to the largest when none is that big.
 
 ## What problem this solves
 
@@ -10,7 +10,7 @@ Some letters open with a good lead picture and then include a later picture that
 
 ## What changes
 
-The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (800 by 400 pixels, well above today's 300 by 150, so a chosen picture looks sharp even as the wide lead picture on a phone) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. Because the rule now picks a single picture by position, the small collage that used to appear when several pictures tied for biggest goes away. Letters from the last 30 days are re-checked once so they pick up the new rule.
+The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (800 by 400 pixels, well above today's 300 by 150, so a chosen picture looks sharp even as the wide lead picture on a phone) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. If a letter has no picture that big, the app falls back to today's rule: the largest picture, with a small collage when several tie for largest, so letters that show a picture today keep one. Letters from the last 30 days are re-checked once so they pick up the new rule.
 
 ## Where it fits
 
