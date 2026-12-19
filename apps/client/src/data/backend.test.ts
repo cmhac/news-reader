@@ -106,6 +106,7 @@ describe('services', () => {
       'adminApi',
       'alerts',
       'catalogue',
+      'collections',
       'feed',
       'senders',
       'settings',

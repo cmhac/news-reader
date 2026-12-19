@@ -14,7 +14,7 @@ vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const routes = <Route path="/saved/*" element={<SavedScreen />} />;
 const start = (
-  path = '/saved',
+  path = '/saved/all',
   feed: FeedApi = demoFeedApi(NOW),
   theme: 'system' | 'eink' = 'system',
 ) => renderAt({ path, routes, feed, display: display({ theme }) });
@@ -51,7 +51,7 @@ describe('Saved page (spec 100)', () => {
 
   it('lists saved newsletters, latest saved first, under the title and meta line', async () => {
     start();
-    expect(screen.getByRole('heading', { level: 1, name: 'Saved' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'All' })).toBeInTheDocument();
     const rows = await cards();
     expect(rows).toHaveLength(3);
     expect(screen.getByText('3 saved items · most recently saved first')).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe('Saved page (spec 100)', () => {
   it('draws every card unread, in full colour, even a read one (spec 105)', async () => {
     const feed = demoFeedApi(NOW);
     await feed.setRead('demo-letter-4', true);
-    start('/saved', feed);
+    start('/saved/all', feed);
     const rows = await cards();
     expect(rows).toHaveLength(3);
     for (const r of document.querySelectorAll('.nr-feed-item'))
@@ -82,7 +82,7 @@ describe('Saved page (spec 100)', () => {
     const feed = demoFeedApi(NOW);
     for (const id of ['demo-letter-4', 'demo-letter-7', 'demo-letter-3'])
       await feed.setSaved(id, false);
-    start('/saved', feed);
+    start('/saved/all', feed);
     expect(await screen.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
     expect(screen.getByText(/tap the bookmark next to ⋯/)).toBeInTheDocument();
     expect(
@@ -94,14 +94,14 @@ describe('Saved page (spec 100)', () => {
   it('offers a retry when the list fails to load', async () => {
     const feed = demoFeedApi(NOW);
     const spy = vi.spyOn(feed, 'savedPage').mockRejectedValueOnce(new FeedError('x', false));
-    start('/saved', feed);
+    start('/saved/all', feed);
     fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
     expect(await cards()).toHaveLength(3);
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
   it('loads older saved newsletters', async () => {
-    start('/saved', smallPages());
+    start('/saved/all', smallPages());
     expect(await cards()).toHaveLength(2);
     expect(screen.getByText('2+ saved items · most recently saved first')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
@@ -113,33 +113,38 @@ describe('Saved page (spec 100)', () => {
     start();
     const [first] = await cards();
     fireEvent.click(within(first!).getAllByRole('button')[0]!);
-    expect(where()).toBe('/saved/letter/demo-letter-4');
+    expect(where()).toBe('/saved/all/letter/demo-letter-4');
     await screen.findByTitle(/^Newsletter:/);
     expect(screen.getByRole('button', { name: 'Save', pressed: true })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to saved' }));
-    expect(where()).toBe('/saved');
-    expect(screen.getByRole('region', { name: 'Saved' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to all' }));
+    expect(where()).toBe('/saved/all');
+    expect(screen.getByRole('region', { name: 'All' })).toBeVisible();
   });
 
   it('unsaving in the reading view takes the card off the list and keeps the letter open', async () => {
     setWide(true);
-    start('/saved/letter/demo-letter-4');
+    start('/saved/all/letter/demo-letter-4');
     expect(await cards()).toHaveLength(3);
     fireEvent.click(await screen.findByRole('button', { name: 'Save', pressed: true }));
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
     expect(screen.getByRole('button', { name: 'Save', pressed: false })).toBeInTheDocument();
-    expect(where()).toBe('/saved/letter/demo-letter-4');
+    expect(where()).toBe('/saved/all/letter/demo-letter-4');
   });
 
   it('unsaves from the card menu with a status line', async () => {
     const feed = demoFeedApi(NOW);
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     const menu = await menuFor(/Sample newsletter issue 7/);
     expect(within(menu).queryByRole('button', { name: /Hide/ })).toBeNull();
     expect(within(menu).queryByRole('button', { name: /Stop following/ })).toBeNull();
+    // Spec 110: it was in the sample Weekend collection, and the message says it left it too.
+    await waitFor(() => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText(REMOVED)).toHaveAttribute('role', 'status');
+    expect(await screen.findByText('Removed from Saved and 1 collection.')).toHaveAttribute(
+      'role',
+      'status',
+    );
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
     expect(await feed.savedEntry('demo-letter-7')).toBeNull();
   });
@@ -147,7 +152,7 @@ describe('Saved page (spec 100)', () => {
   it('alerts and keeps the card when unsaving fails', async () => {
     const feed = demoFeedApi(NOW);
     vi.spyOn(feed, 'setSaved').mockRejectedValue(new FeedError('x', true));
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 7/)).getByRole('button', { name: 'Unsave' }),
@@ -167,7 +172,7 @@ describe('Saved page (spec 100)', () => {
     };
 
     it('asks before unsaving deletes it, and Cancel keeps it', async () => {
-      start('/saved', await keptFeed());
+      start('/saved/all', await keptFeed());
       await cards();
       fireEvent.click(
         within(await menuFor(/Sample newsletter issue 7/)).getByRole('button', { name: 'Unsave' }),
@@ -180,7 +185,7 @@ describe('Saved page (spec 100)', () => {
 
     it('deletes it on Unsave', async () => {
       const feed = await keptFeed();
-      start('/saved', feed);
+      start('/saved/all', feed);
       const before = (await cards()).length;
       fireEvent.click(
         within(await menuFor(/Sample newsletter issue 7/)).getByRole('button', { name: 'Unsave' }),
@@ -195,7 +200,7 @@ describe('Saved page (spec 100)', () => {
     it('alerts when deleting fails', async () => {
       const feed = await keptFeed();
       vi.spyOn(feed, 'setSaved').mockRejectedValue(new FeedError('x', false));
-      start('/saved', feed);
+      start('/saved/all', feed);
       await cards();
       fireEvent.click(
         within(await menuFor(/Sample newsletter issue 7/)).getByRole('button', { name: 'Unsave' }),
@@ -219,7 +224,7 @@ describe('Saved page (spec 100)', () => {
   it('says it is offline when the list cannot load', async () => {
     const feed = demoFeedApi(NOW);
     vi.spyOn(feed, 'savedPage').mockRejectedValue(new FeedError('x', true));
-    start('/saved', feed);
+    start('/saved/all', feed);
     expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
     expect(screen.getByText(/offline/i)).toBeInTheDocument();
   });
@@ -244,11 +249,14 @@ describe('Saved page (spec 100)', () => {
         disconnect = disconnect;
       },
     );
-    start('/saved', smallPages());
+    start('/saved/all', smallPages());
     expect(await cards()).toHaveLength(2);
     act(() => fire([{ isIntersecting: false }]));
-    act(() => fire([{ isIntersecting: true }]));
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
+    // Under load the list can re-observe after its first render: fire the latest observer until it loads.
+    await waitFor(() => {
+      act(() => fire([{ isIntersecting: true }]));
+      expect(screen.getAllByRole('article')).toHaveLength(3);
+    });
     expect(disconnect).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
@@ -271,7 +279,7 @@ describe('Saved page (spec 100)', () => {
     expect(await screen.findByText('Public link turned off.')).toBeInTheDocument();
     expect(await shares.link('demo-letter-7')).toBeNull();
     fireEvent.click(within(await menu()).getByRole('button', { name: 'Open' }));
-    expect(where()).toBe('/saved/letter/demo-letter-7');
+    expect(where()).toBe('/saved/all/letter/demo-letter-7');
   });
 
   it('alerts when sharing or stopping sharing fails, and ignores a failed share lookup', async () => {
@@ -293,23 +301,23 @@ describe('Saved page (spec 100)', () => {
     const feed = demoFeedApi(NOW);
     const entry = (await feed.savedEntry('demo-letter-7'))!;
     feed.removeSender(entry.sender_id as string);
-    start('/saved/letter/demo-letter-7', feed);
+    start('/saved/all/letter/demo-letter-7', feed);
     fireEvent.click(await screen.findByRole('button', { name: 'Save', pressed: true }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this newsletter?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Unsave' }));
     expect(await screen.findByText(DELETED)).toHaveAttribute('role', 'status');
-    expect(where()).toBe('/saved');
+    expect(where()).toBe('/saved/all');
     expect(await feed.savedEntry('demo-letter-7')).toBeNull();
   });
 
   it('stopping following from an open letter goes back to Saved, which keeps it', async () => {
-    start('/saved/letter/demo-letter-4');
+    start('/saved/all/letter/demo-letter-4');
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
     const dialog = await screen.findByRole('alertdialog', { name: /Stop following/ });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
-    await waitFor(() => expect(where()).toBe('/saved'));
+    await waitFor(() => expect(where()).toBe('/saved/all'));
     expect(await screen.findByText(/Stopped following/)).toBeInTheDocument();
     expect(await cards()).toHaveLength(3);
   });
@@ -328,7 +336,7 @@ describe('Saved news articles (spec 108)', () => {
 
   it('lists a saved news article first, with the newsletters', async () => {
     const { feed, news } = await saveNews();
-    start('/saved', feed);
+    start('/saved/all', feed);
     const rows = await cards();
     expect(rows).toHaveLength(4);
     expect(document.querySelector('[data-row]')?.getAttribute('data-row')).toBe(news.id);
@@ -339,11 +347,11 @@ describe('Saved news articles (spec 108)', () => {
     const open = vi.fn();
     vi.stubGlobal('open', open);
     const { feed, news } = await saveNews();
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
     expect(open).toHaveBeenCalledWith(news.item.url, '_blank', 'noopener,noreferrer');
-    expect(where()).toBe('/saved');
+    expect(where()).toBe('/saved/all');
   });
 
   it('says the link cannot be opened when the address is not usable', async () => {
@@ -358,7 +366,7 @@ describe('Saved news articles (spec 108)', () => {
         ),
       };
     };
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
     expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
@@ -366,7 +374,7 @@ describe('Saved news articles (spec 108)', () => {
 
   it('its menu says Unsave and Share, looks up no public link, and unsaving removes the card', async () => {
     const { feed, news } = await saveNews();
-    const { shares } = start('/saved', feed);
+    const { shares } = start('/saved/all', feed);
     const lookup = vi.spyOn(shares, 'link');
     await cards();
     fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
@@ -383,7 +391,7 @@ describe('Saved news articles (spec 108)', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     const { feed, news } = await saveNews();
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
     const menu = await screen.findByRole('dialog', { name: /Actions for/ });
@@ -399,7 +407,7 @@ describe('Saved news articles (spec 108)', () => {
       value: { writeText: write },
     });
     const { feed, news } = await saveNews();
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     const share = async () => {
       fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
@@ -416,7 +424,7 @@ describe('Saved news articles (spec 108)', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     browser.open.mockRejectedValueOnce(new Error('no'));
     const { feed, news } = await saveNews();
-    start('/saved', feed);
+    start('/saved/all', feed);
     await cards();
     fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
     expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
@@ -470,7 +478,7 @@ describe('Saved page in E-reader (spec 100)', () => {
       if (after) await new Promise<void>((r) => (release = r));
       return page(after);
     };
-    start('/saved', feed, 'eink');
+    start('/saved/all', feed, 'eink');
     await screen.findByRole('navigation', { name: 'Saved pages' });
     fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
     expect(await within(bar()).findByRole('button', { name: 'Loading…' })).toBeDisabled();
@@ -479,7 +487,7 @@ describe('Saved page in E-reader (spec 100)', () => {
   });
 
   it('turns pages with the page bar and keys, but not keys in a menu', async () => {
-    start('/saved', demoFeedApi(NOW), 'eink');
+    start('/saved/all', demoFeedApi(NOW), 'eink');
     await screen.findByRole('navigation', { name: 'Saved pages' });
     expect(within(bar()).getByText('Page 1')).toBeInTheDocument();
     expect(within(bar()).getByRole('button', { name: 'Newer' })).toBeDisabled();

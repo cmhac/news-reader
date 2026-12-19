@@ -8,6 +8,7 @@ import { AlertsProvider } from '../src/alerts/useAlerts';
 import type { ConnectionState } from '../src/auth/useConnection';
 import type { AdminApi } from '../src/data/adminApi';
 import type { CatalogueApi } from '../src/data/catalogueApi';
+import { demoCollectionsApi, type CollectionsApi } from '../src/data/collectionsApi';
 import { demoAdminApi } from '../src/data/demoAdmin';
 import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
 import { demoCatalogueApi, demoSettingsApi } from '../src/data/demoCatalogue';
@@ -58,6 +59,8 @@ export interface Setup {
   display?: DisplayState;
   shares?: ShareApi;
   alertsApi?: AlertsApi;
+  /** Named collections (spec 110); by default the sample ones over `feed`. */
+  collections?: CollectionsApi;
   /** The alerts hook's value, for screens that show alerts (spec 102). */
   alerts?: Alerts | null;
 }
@@ -89,6 +92,7 @@ export function renderAt({
   display: d = display(),
   shares = demoShareApi(feed),
   alertsApi = demoAlertsApi({ answered: true }),
+  collections = demoCollectionsApi(feed, () => NOW),
   alerts = null,
 }: Setup) {
   const value = {
@@ -105,6 +109,7 @@ export function renderAt({
     adminApi,
     display: d,
     alerts: alertsApi,
+    collections,
   };
   const utils = render(
     <AppStateProvider value={value}>
@@ -116,7 +121,18 @@ export function renderAt({
       </AlertsProvider>
     </AppStateProvider>,
   );
-  return { ...utils, feed, senders, catalogue, settings, reader: r, display: d, shares, adminApi };
+  return {
+    ...utils,
+    feed,
+    collections,
+    senders,
+    catalogue,
+    settings,
+    reader: r,
+    display: d,
+    shares,
+    adminApi,
+  };
 }
 
 export const where = () => document.querySelector('[data-testid="where"]')?.textContent;

@@ -18,11 +18,12 @@ This builds on the Saved page from [spec 100](../100-saved-newsletters/) and sav
 
 ## Status
 
-Draft, waiting for approval
+Built Dec 19 2026, in review (pull request 206)
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Saved newsletters (spec 100)](../100-saved-newsletters/)
 - [Save news articles (spec 108)](../108-save-news-articles/)

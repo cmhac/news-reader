@@ -1,10 +1,12 @@
 import {
   BookmarkIcon,
+  CollectionAddIcon,
   ExternalIcon,
   EyeOffIcon,
   LinkOffIcon,
   MailOpenIcon,
   MailUnreadIcon,
+  RemoveIcon,
   ShareIcon,
   StopFollowingIcon,
   UnsaveIcon,
@@ -29,6 +31,10 @@ export interface ItemMenuProps {
   onToggleSaved?: () => void;
   /** The newsletter is saved: the row says Unsave. */
   saved?: boolean;
+  /** Spec 110: Add to collection…, which opens the picker. */
+  onAddToCollection?: () => void;
+  /** Spec 110: inside a named collection, Remove from <name> (it stays saved). */
+  removeFrom?: { name: string; onRemove: () => void };
   onClose: () => void;
   /** The label for opening news: a new tab on the web, the browser view or browser in the apps. */
   openLabel?: string;
@@ -46,6 +52,8 @@ export function ItemMenu({
   onToggleHidden,
   onToggleSaved,
   saved = false,
+  onAddToCollection,
+  removeFrom,
   onClose,
   openLabel = 'Open in new tab',
 }: ItemMenuProps) {
@@ -89,6 +97,18 @@ export function ItemMenu({
           <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleSaved)}>
             {saved ? <UnsaveIcon /> : <BookmarkIcon />}
             {saved ? 'Unsave' : 'Save'}
+          </button>
+        ) : null}
+        {onAddToCollection ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onAddToCollection)}>
+            <CollectionAddIcon />
+            Add to collection…
+          </button>
+        ) : null}
+        {removeFrom ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(removeFrom.onRemove)}>
+            <RemoveIcon />
+            Remove from {removeFrom.name}
           </button>
         ) : null}
         <button type="button" className="nr-row nr-row--icon" onClick={act(onShare)}>

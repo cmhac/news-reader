@@ -47,6 +47,7 @@ import { BLOCK_ATTR, useFeedPager } from '../ereader/useFeedPager';
 import { useReaderPaging } from '../ereader/useReaderPaging';
 import { EreaderSwitch } from '../ereader/EreaderSwitch';
 import { carry, originFrom, originLabel } from '../nav/origin';
+import { useFiling } from './useFiling';
 import './feedHidden.css';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
@@ -100,6 +101,10 @@ function FeedView() {
   // "Show hidden items" is not remembered: off again on a fresh visit (spec 043 clarify Q2).
   const [showHidden, setShowHidden] = useState(false);
   const feed = useFeed(app.feed, filter, { showHidden });
+  // Spec 110: Add to collection, and the bars after saving and filing.
+  const filing = useFiling(app.collections, {
+    onSaved: (id) => feed.noteSaved(id, new Date().toISOString()),
+  });
   const alerts = useAlertsContext();
   // The app icon shows the unread newsletter count while the badge is on (spec 102 US4).
   useAppBadge(alerts, feed.status === 'ready' ? newsletterUnread(feed.counts) : null);
@@ -358,6 +363,7 @@ function FeedView() {
   const setMenu = (item: FeedItemView | null) => {
     setMenuItem(item);
     setMenuShared(false);
+    if (item && feed.find(item.id)?.saved_at) filing.prefetch(item.id);
     if (item?.model.kind !== 'newsletter') return;
     app.shares.link(item.id).then(
       (token) => setMenuShared(token !== null),
@@ -398,7 +404,18 @@ function FeedView() {
   };
   const toggleSaved = (id: string) => {
     setAlert(null);
-    feed.setSaved(id, !feed.find(id)?.saved_at).catch(() => setAlert(SAVE_FAILED));
+    const save = !feed.find(id)?.saved_at;
+    // Spec 110: after a save, a bar offers Add to collection; unsaving says what it left.
+    if (save) filing.saved(id);
+    else {
+      filing.clear();
+      setNotice(filing.unsavedText(id));
+    }
+    feed.setSaved(id, save).catch(() => {
+      filing.clear();
+      setNotice(null);
+      setAlert(SAVE_FAILED);
+    });
   };
   const stopFollowing = (ask: { senderId: string; name: string }) => {
     setStopping(true);
@@ -681,6 +698,7 @@ function FeedView() {
           }
           saved={Boolean(feed.find(menu.id)?.saved_at)}
           onToggleSaved={() => toggleSaved(menu.id)}
+          onAddToCollection={() => filing.pick(menu.id, Boolean(feed.find(menu.id)?.saved_at))}
           onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
           onClose={() => setMenu(null)}
         />
@@ -716,7 +734,12 @@ function FeedView() {
       wide={wide}
       onBack={() => navigate(`/feed${search}`, { state: carry(origin) })}
       onMarkRead={(read) => feed.setRead(letterId, read)}
-      onSavedChange={feed.noteSaved}
+      onSavedChange={(savedId, at) => {
+        feed.noteSaved(savedId, at);
+        if (at) filing.saved(savedId);
+        else filing.clear();
+      }}
+      onAddToCollection={() => filing.pick(letterId, Boolean(feed.find(letterId)?.saved_at))}
       onStopped={(senderId, sender) => {
         navigate(`/feed${search}`, { state: carry(origin) });
         stopped(senderId, sender);
@@ -735,6 +758,7 @@ function FeedView() {
           {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : null}
+      {filing.layer}
     </main>
   );
 }

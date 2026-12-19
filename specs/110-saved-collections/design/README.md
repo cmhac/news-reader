@@ -13,4 +13,4 @@ Current screens checked: Saved (spec 100, 105, 108), the feed card menu, the bot
 | Removing, renaming and deleting | `png/Tidying-phone-light.png`, `png/Tidying-phone-dark.png`, `png/Tidying-phone-eink.png` | Card menu gains Add to collection… and Remove from <name>; collection ⋯ with Add saved items, Rename, Delete collection; delete confirm says items stay in All; pick several saved items to add | None |
 | On a computer | `png/Desktop-light.png`, `png/Desktop-dark.png`, `png/Desktop-eink.png` | The list of collections in the feed's column; a collection with a newsletter open beside it | None |
 
-Status: waiting for Chris's approval (Dec 19 2026).
+Status: approved by Chris (Dec 19 2026).
