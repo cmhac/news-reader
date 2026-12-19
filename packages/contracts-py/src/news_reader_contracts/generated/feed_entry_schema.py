@@ -130,3 +130,18 @@ class FeedEntry(BaseModel):
             min_length=1,
         ),
     ] = None
+    collection_id: Annotated[
+        str | None,
+        Field(
+            description="The named collection this entry is listed from (spec 110); only on a collection's own list.",
+            pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+        ),
+    ] = None
+    added_at: Annotated[
+        str | None,
+        Field(
+            description="When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list.",
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None

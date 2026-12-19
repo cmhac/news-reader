@@ -590,7 +590,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.6.0",
+    "x-version": "3.7.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -743,6 +743,17 @@ export const schemas = {
             }
           }
         }
+      },
+      "collection_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The named collection this entry is listed from (spec 110); only on a collection's own list."
+      },
+      "added_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list."
       }
     }
   },
@@ -2573,6 +2584,92 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      }
+    }
+  },
+  "reader-collection-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-collection-item.schema.json",
+    "title": "ReaderCollectionItem",
+    "x-version": "1.0.0",
+    "description": "One saved item filed into one of the reader's named collections (spec 110). Only saved items can be filed; unsaving removes it from every collection; deleting the collection keeps it saved.",
+    "x-db": {
+      "table": "reader_collection_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "collection_id",
+      "owner_id",
+      "item_id"
+    ],
+    "properties": {
+      "collection_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "added_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true,
+        "description": "When it was added: the collection's order, latest first."
+      }
+    }
+  },
+  "reader-collection": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-collection.schema.json",
+    "title": "ReaderCollection",
+    "x-version": "1.0.0",
+    "description": "A reader's named collection of saved items (spec 110). Private to the reader. The default collection All is not a row: it is every saved mark.",
+    "x-db": {
+      "table": "reader_collections"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Trimmed, 1 to 40 characters, unique per reader ignoring case, never \"All\" in any case."
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true,
+        "description": "When the reader made it."
+      },
+      "last_added_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true,
+        "description": "When an item was last added; the Saved page lists collections most recently added-to first."
       }
     }
   },

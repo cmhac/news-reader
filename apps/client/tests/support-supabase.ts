@@ -55,6 +55,8 @@ export interface Stub {
   saved?: Record<string, string>;
   /** Saved newsletters kept after the reader stopped following their sender (spec 100). */
   kept?: FeedEntry[];
+  /** Named collections and what is in each, newest added last (spec 110); none by default. */
+  collections?: StubCollection[];
   /** The reader's saved theme (spec 024). */
   theme?: string | null;
   /** Where the reader is in setup (spec 062); finished unless a test says otherwise. */
@@ -104,6 +106,14 @@ const USER = {
   user_metadata: {},
   created_at: '2026-12-09T00:00:00Z',
 };
+
+/** One named collection in the stub (spec 110). */
+export interface StubCollection {
+  id: string;
+  name: string;
+  last_added_at: string;
+  items: { id: string; at: string }[];
+}
 
 /** Stubs the Supabase calls this feature makes, so tests never reach a real Google or Supabase. */
 export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows: Stub }> {
@@ -428,6 +438,11 @@ async function pictureRoute(
 }
 
 const FEED_PATHS = [
+  '/rest/v1/collection_summaries',
+  '/rest/v1/collection_entries',
+  '/rest/v1/reader_collections',
+  '/rest/v1/reader_collection_items',
+  '/rest/v1/rpc/add_to_collection',
   '/rest/v1/feed_items',
   '/rest/v1/reader_item_state',
   '/rest/v1/newsletter_bodies',
@@ -475,10 +490,108 @@ async function feedRoute(
   const kept = (state.kept ??= []);
   for (const r of rows) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: true });
   for (const r of kept) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: false });
+  const collections = (state.collections ??= []);
+  // Only saved items stay in a collection, as the database's cascade keeps them.
+  for (const c of collections) c.items = c.items.filter((i) => saved[i.id]);
+  const card = (id: string) => [...rows, ...kept].find((r) => r.id === id);
+  const file = (c: StubCollection, id: string) => {
+    if (c.items.some((i) => i.id === id)) return;
+    const at = new Date().toISOString();
+    c.items.push({ id, at });
+    c.last_added_at = at;
+  };
+  if (url.pathname === '/rest/v1/collection_summaries') {
+    const list = [...collections].sort(
+      (a, b) => b.last_added_at.localeCompare(a.last_added_at) || b.id.localeCompare(a.id),
+    );
+    return json(
+      200,
+      list.map((c) => {
+        const newest = c.items[c.items.length - 1];
+        return {
+          id: c.id,
+          name: c.name,
+          last_added_at: c.last_added_at,
+          item_count: c.items.length,
+          cover: newest ? { ...card(newest.id), featured_images: null } : null,
+        };
+      }),
+    );
+  }
+  if (url.pathname === '/rest/v1/collection_entries') {
+    const c = collections.find((x) => x.id === eq(url, 'collection_id'));
+    const found = [...(c?.items ?? [])]
+      .reverse()
+      .map((i) => ({ ...card(i.id), collection_id: c?.id, added_at: i.at, featured_images: null }));
+    return json(200, found);
+  }
+  if (url.pathname === '/rest/v1/reader_collections') {
+    const method = request.method();
+    if (method === 'POST') {
+      const { name } = request.postDataJSON() as { name: string };
+      if (
+        name.toLowerCase() === 'all' ||
+        collections.some((c) => c.name.toLowerCase() === name.toLowerCase())
+      )
+        return json(409, { code: '23505', message: 'duplicate key value' });
+      const made = {
+        id: `stub-collection-${collections.length + 1}`,
+        name,
+        last_added_at: new Date().toISOString(),
+        items: [],
+      };
+      collections.push(made);
+      return json(201, [{ id: made.id, name, last_added_at: made.last_added_at }]);
+    }
+    const id = eq(url, 'id');
+    if (method === 'PATCH') {
+      const { name } = request.postDataJSON() as { name: string };
+      if (collections.some((c) => c.id !== id && c.name.toLowerCase() === name.toLowerCase()))
+        return json(409, { code: '23505', message: 'duplicate key value' });
+      for (const c of collections) if (c.id === id) c.name = name;
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    state.collections = collections.filter((c) => c.id !== id);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+  if (url.pathname === '/rest/v1/reader_collection_items') {
+    const method = request.method();
+    if (method === 'GET') {
+      const item = eq(url, 'item_id');
+      return json(
+        200,
+        collections
+          .filter((c) => c.items.some((i) => i.id === item))
+          .map((c) => ({ collection_id: c.id })),
+      );
+    }
+    if (method === 'DELETE') {
+      const c = collections.find((x) => x.id === eq(url, 'collection_id'));
+      if (c) c.items = c.items.filter((i) => i.id !== eq(url, 'item_id'));
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    const body = request.postDataJSON() as { collection_id: string; item_id: string }[];
+    for (const row of body) {
+      const c = collections.find((x) => x.id === row.collection_id);
+      if (c && saved[row.item_id]) file(c, row.item_id);
+    }
+    return json(201, []);
+  }
+  if (url.pathname === '/rest/v1/rpc/add_to_collection') {
+    const { p_collection, p_item } = request.postDataJSON() as {
+      p_collection: string;
+      p_item: string;
+    };
+    saved[p_item] ??= new Date().toISOString();
+    const c = collections.find((x) => x.id === p_collection);
+    if (c) file(c, p_item);
+    return json(200, null);
+  }
   if (url.pathname === '/rest/v1/reader_saved_items') {
     if (request.method() === 'DELETE') {
       const id = eq(url, 'item_id') as string;
       delete saved[id];
+      for (const c of collections) c.items = c.items.filter((i) => i.id !== id);
       // Unsaving a kept newsletter deletes it, as the database does.
       state.kept = kept.filter((r) => r.id !== id);
       return route.fulfill({ status: 204, headers: CORS });
@@ -518,10 +631,19 @@ async function feedRoute(
       });
     }
     const limit = Number(url.searchParams.get('limit') ?? found.length);
-    return json(
-      200,
-      found.slice(0, limit).map((r) => ({ ...r, featured_images: r.featured_images ?? null })),
-    );
+    // Spec 110: All's row asks for the count with the newest four.
+    return route.fulfill({
+      status: 200,
+      headers: {
+        ...CORS,
+        'content-type': 'application/json',
+        'content-range': `0-${Math.max(0, Math.min(limit, found.length) - 1)}/${found.length}`,
+        'access-control-expose-headers': 'content-range',
+      },
+      body: JSON.stringify(
+        found.slice(0, limit).map((r) => ({ ...r, featured_images: r.featured_images ?? null })),
+      ),
+    });
   }
   if (url.pathname === '/rest/v1/feed_items') {
     for (const r of rows) r.item_hidden = hiddenItems.includes(r.id);

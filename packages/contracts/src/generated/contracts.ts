@@ -87,6 +87,8 @@ platform?: Platform
 "raw-item-newsletter"?: RawItemNewsletter
 "raw-item"?: RawItem
 "reader-alerts"?: ReaderAlerts
+"reader-collection-item"?: ReaderCollectionItem
+"reader-collection"?: ReaderCollection
 "reader-hidden-item"?: ReaderHiddenItem
 "reader-item-state"?: ReaderItemState
 "reader-saved-item"?: ReaderSavedItem
@@ -305,6 +307,14 @@ storage_path: (string | null)
 width: number
 height: number
 }] | null)
+/**
+ * The named collection this entry is listed from (spec 110); only on a collection's own list.
+ */
+collection_id?: string
+/**
+ * When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list.
+ */
+added_at?: string
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
@@ -751,6 +761,37 @@ answered_at?: (string | null)
 last_alert_at?: (string | null)
 last_alert_count?: (number | null)
 updated_at?: string
+}
+/**
+ * One saved item filed into one of the reader's named collections (spec 110). Only saved items can be filed; unsaving removes it from every collection; deleting the collection keeps it saved.
+ */
+export interface ReaderCollectionItem {
+collection_id: string
+owner_id: string
+item_id: string
+/**
+ * When it was added: the collection's order, latest first.
+ */
+added_at?: string
+}
+/**
+ * A reader's named collection of saved items (spec 110). Private to the reader. The default collection All is not a row: it is every saved mark.
+ */
+export interface ReaderCollection {
+id?: string
+owner_id: string
+/**
+ * Trimmed, 1 to 40 characters, unique per reader ignoring case, never "All" in any case.
+ */
+name: string
+/**
+ * When the reader made it.
+ */
+created_at?: string
+/**
+ * When an item was last added; the Saved page lists collections most recently added-to first.
+ */
+last_added_at?: string
 }
 /**
  * One feed item a reader has hidden from their own feed (spec 043). No row means shown. Separate from read state.
