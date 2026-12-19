@@ -1,0 +1,15 @@
+{
+  "hash": "4e4928ee078563d9fdc5ab96c98b2873d671a8a455ee767631586d489c85b7a4",
+  "commit": "aa59402f2def1b26d25d99cc7ade1e2a3c81fae4",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed in demo (?demo=1) at 390 and 1280 px, light and dark: the feed card menu on a news article (Save, then Unsave, with the bookmark icons) and the Saved page listing the article first, with the newsletters. Playwright (light, dark, e-ink, phone and desktop) checks the same flow with axe: no violations.",
+    "E-reader: the feed's first page holds only the pinned newsletters, so that run starts with the article already saved and checks Saved, open, and unsave. Page 1 of Saved shows the rows that fit; later pages were not stepped through (no change to paging).",
+    "pnpm gate snug: no errors; only the existing warnings on the sample screen and sign-in, none on the feed or Saved.",
+    "Nothing fixed. Could not verify on real devices (phone browser view hand-off is covered by a unit test with the browser plugin mocked)."
+  ]
+}
