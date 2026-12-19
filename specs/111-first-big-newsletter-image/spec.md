@@ -30,7 +30,7 @@ Facts this spec builds on (checked in the repository on Dec 19, 2026):
 
 ### Session 2026-12-19
 
-- Q: What is the minimum picture size for the first-big rule? → A: At least 800 × 400 px, shape window 3:1 to 1:2 unchanged (Chris, Dec 19: 400 × 200 felt too small for the large lead picture; 800 × 400 is twice that, so the lead card stays sharp on a phone screen). It lives in one place and can be tuned.
+- Q: What is the minimum picture size for the first-big rule? → A: At least 800 × 400 px, shape window 2:1 to 1:2 (built Dec 19: the saved letter fixtures showed that a 1200 × 400 masthead at exactly 3:1 would be picked as the first big picture, so the first tier stops at 2:1; the fallback keeps 3:1) (Chris, Dec 19: 400 × 200 felt too small for the large lead picture; 800 × 400 is twice that, so the lead card stays sharp on a phone screen). It lives in one place and can be tuned.
 - Q: What if no picture reaches 800 × 400? → A: Fall back to the current rule unchanged (Chris, Dec 19): the largest picture of at least 300 × 150 px, with the tie collage of up to 3. About 11% of letters on dev have no picture 800 wide or more, and they keep a picture this way.
 - Q: What happens to the tie collage? → A: Kept, but only in the fallback. The first-big rule picks one picture by position, so a collage can only come from the fallback.
 - Q: Are stored letters re-chosen? → A: Yes, the last 30 days once, through the existing catch-up, so the Buffett letter is fixed; older letters keep their choice.
@@ -65,7 +65,7 @@ The minimum size is set so a chosen picture looks sharp both as the small thumbn
 **Acceptance Scenarios**:
 
 1. **Given** a picture smaller than the minimum in either direction, **When** the worker chooses, **Then** it is skipped.
-2. **Given** a picture at least the minimum size but wider than 3:1 or taller than 1:2, **When** the worker chooses, **Then** it is skipped.
+2. **Given** a picture at least the minimum size but wider than 2:1 or taller than 1:2, **When** the worker chooses, **Then** it is skipped.
 3. **Given** a picture exactly at the minimum size and inside the shape window, **When** the worker chooses, **Then** it qualifies.
 
 ---
@@ -98,7 +98,7 @@ Some letters have no picture as big as the minimum (about 11% of letters on dev 
 ### Functional Requirements
 
 - **FR-001**: Among a letter's candidate pictures (the same candidates as spec 044 FR-001, in reading order), the featured picture MUST be the first one that is big enough (FR-002), not the one with the largest area.
-- **FR-002**: A candidate is big enough only if its real width and height in pixels are at least 800 × 400 px (the minimum size) and its shape is no wider than 3:1 and no taller than 1:2.
+- **FR-002**: A candidate is big enough only if its real width and height in pixels are at least 800 × 400 px (the minimum size) and its shape is no wider than 2:1 and no taller than 1:2. The first tier is narrower than the fallback's 3:1 so a wide masthead banner (for example 1200 × 400) is never taken as "the first big picture"; the fallback keeps spec 044's 3:1.
 - **FR-003**: The same picture address used more than once counts once, at its first position.
 - **FR-004**: When no candidate is big enough, the system MUST fall back to the spec 044 rule unchanged: among candidates of at least 300 × 150 px with the same shape window, the largest area wins, and up to 3 candidates with exactly the largest size form a collage in reading order. The fallback is used only when no candidate is big enough, never to override a big-enough one.
 - **FR-005**: Both minimum sizes (800 × 400 for the first-big rule, 300 × 150 for the fallback) and the shape window MUST stay in one place in the worker so they can be tuned later.
@@ -123,6 +123,6 @@ Some letters have no picture as big as the minimum (about 11% of letters on dev 
 ## Assumptions
 
 - "Reading order" is the order of the pictures in the letter's HTML, as in spec 044.
-- The shape window (3:1 to 1:2) from spec 044 is unchanged; the first-big rule is added on top, and the fallback is spec 044's rule as it is.
+- The fallback keeps spec 044's shape window (3:1 to 1:2); the first tier uses 2:1 to 1:2.
 - This is a small change to the worker's picking rule; no new screen, so no new mockups. The feed card layouts for one picture and for a collage are already built.
 - Contract: the choice still fits the existing record (a list of up to 3), so no contract change is expected; plan confirms.

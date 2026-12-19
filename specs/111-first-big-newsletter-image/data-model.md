@@ -11,6 +11,7 @@ No new tables or columns.
 | --- | --- | --- |
 | BIG_WIDTH, BIG_HEIGHT | 800, 400 | first-big rule |
 | MIN_WIDTH, MIN_HEIGHT | 300, 150 | fallback rule |
-| MAX_WIDE, MAX_TALL | 3, 2 | shape window, both rules |
+| BIG_MAX_WIDE | 2 | first-big rule: no wider than 2:1 |
+| MAX_WIDE, MAX_TALL | 3, 2 | fallback shape window (3:1 to 1:2); MAX_TALL also used by the first-big rule |
 | MAX_PICTURES | 3 | fallback collage |
 | MAX_REMOTE | 12 | remote pictures measured per letter |

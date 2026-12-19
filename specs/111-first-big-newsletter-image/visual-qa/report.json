@@ -1,0 +1,16 @@
+{
+  "hash": "221472e1ccd5afdedb5ab5870d3650b5d6e5839aef05361a111147b3889373c8",
+  "commit": "f284443c9dc91fb13106df4d0fe3325ce14cad58",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Scope: apps/client changed only in src/gmail/approvalFetch (featured.ts rule port and tests). No CSS, markup or component changed, so no card layout can have moved; the review checks that the picture cards still draw correctly.",
+    "Reviewed: the Money Stuff demo feed with featured pictures (lead, thumbnail, collage of 2 and 3, no picture) in light, dark and e-ink at 390 and 1280 px, through the existing tests/ui/newsletter-featured.spec.ts (20 passed: pictures inside the card, no gap leak, grayscale when read and in e-ink, axe clean) and through screenshots and a clip of the feed.",
+    "Snug: 0 errors. Existing warnings only (spacing-anomaly on sample-screen, duplicate 'Check your email' heading on the sign-in sample); none are on feed cards and none come from this change.",
+    "Fixed: nothing needed fixing on screen. During the build the saved letter fixtures showed a 1200 x 400 masthead would count as the first big picture, so the first tier was limited to 2:1 (worker and in-app copy, with tests).",
+    "Could not verify locally: the choice itself on real letters. The worker must run on dev after the deploy and the re-check migration (quickstart step 3: the Buffett magazine letter should show its first picture of at least 800 x 400)."
+  ]
+}
