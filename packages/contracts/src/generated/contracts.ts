@@ -261,7 +261,7 @@ hidden: boolean
  */
 item_hidden?: boolean
 /**
- * When the reader saved this newsletter for later (spec 100); null or absent when not saved. The Saved page's order, latest first.
+ * When the reader saved this news article or newsletter for later (specs 100, 108); null or absent when not saved. The Saved page's order, latest first.
  */
 saved_at?: (string | null)
 /**
@@ -766,7 +766,7 @@ item_id: string
 read_at?: string
 }
 /**
- * One newsletter a reader saved for later (spec 100). No row means not saved. Separate from read and hidden state; created_at is when it was saved.
+ * One news article or newsletter a reader saved for later (specs 100, 108). No row means not saved. Separate from read and hidden state; created_at is when it was saved.
  */
 export interface ReaderSavedItem {
 owner_id: string

@@ -111,7 +111,7 @@ class FeedEntry(BaseModel):
     saved_at: Annotated[
         str | None,
         Field(
-            description="When the reader saved this newsletter for later (spec 100); null or absent when not saved. The Saved page's order, latest first.",
+            description="When the reader saved this news article or newsletter for later (specs 100, 108); null or absent when not saved. The Saved page's order, latest first.",
             max_length=40,
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),

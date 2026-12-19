@@ -5,7 +5,9 @@ import type { FeedApi } from '../data/feedApi';
 import type { FeedItemView } from '../feed/model';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { useSaved } from '../feed/useSaved';
+import { shareItem } from '../feed/share';
 import { shellKind } from '../native/appLink';
+import { openLink, openTarget } from '../native/openLink';
 import { PageBar } from '../ereader/PageBar';
 import { turnFromKey, type Turn } from '../ereader/turnGestures';
 import { BLOCK_ATTR, useFeedPager } from '../ereader/useFeedPager';
@@ -22,10 +24,11 @@ import './saved.css';
 export const SAVED_PATH = '/saved';
 export const REMOVED = 'Removed from Saved.';
 export const DELETED = 'Newsletter deleted.';
+const CANNOT_OPEN = 'This link cannot be opened.';
 
 /** The line under the title: how many are listed, and the order (spec 100 contracts/ui.md). */
 export const savedMeta = (count: number, more: boolean) =>
-  `${count}${more ? '+' : ''} saved ${count === 1 && !more ? 'newsletter' : 'newsletters'} · most recently saved first`;
+  `${count}${more ? '+' : ''} saved ${count === 1 && !more ? 'item' : 'items'} · most recently saved first`;
 
 /** Nothing saved yet: how to save one (spec 100 FR-008). */
 function SavedEmpty() {
@@ -37,7 +40,7 @@ function SavedEmpty() {
       <h2 className="nr-state__title">Nothing saved yet</h2>
       <p className="nr-state__body">
         While reading a newsletter, tap the bookmark next to ⋯ to keep it here. You can also choose
-        Save from a newsletter’s menu in the feed.
+        Save from the ⋯ menu of a news article or newsletter in the feed.
       </p>
     </section>
   );
@@ -129,6 +132,19 @@ function SavedView() {
   });
 
   const open = (item: FeedItemView) => {
+    // Spec 108: a saved news article opens at the publisher, as in the feed.
+    if (item.model.kind !== 'newsletter') {
+      if (openTarget(kind, item.url) === 'none') {
+        setNotice(null);
+        setAlert(CANNOT_OPEN);
+        return;
+      }
+      saved.setRead(item.id, true);
+      void openLink(item.url, kind).then((opened) => {
+        if (!opened) setAlert(CANNOT_OPEN);
+      });
+      return;
+    }
     saved.setRead(item.id, true);
     savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
     navigate(`${SAVED_PATH}/letter/${encodeURIComponent(item.id)}`);
@@ -138,7 +154,7 @@ function SavedView() {
   const setMenu = (item: FeedItemView | null) => {
     setMenuItem(item);
     setMenuShared(false);
-    if (!item) return;
+    if (item?.model.kind !== 'newsletter') return;
     app.shares.link(item.id).then(
       (token) => setMenuShared(token !== null),
       () => undefined,
@@ -186,6 +202,15 @@ function SavedView() {
       if (result.failed) setAlert(result.text);
       else setNotice(result.text);
     });
+  };
+  const shareNews = (item: FeedItemView) => {
+    setAlert(null);
+    void shareItem({ title: item.model.headline, text: item.model.source, url: item.url }).then(
+      (done) => {
+        if (done === 'failed') setAlert('Could not share the link.');
+        else setNotice(done === 'copied' ? 'Link copied.' : null);
+      },
+    );
   };
   const stopSharing = (item: FeedItemView) => {
     setAlert(null);
@@ -284,7 +309,8 @@ function SavedView() {
           item={menu}
           onToggleRead={() => saved.setRead(menu.id, !menu.model.read)}
           onOpen={() => open(menu)}
-          onShare={() => shareLetter(menu)}
+          onShare={() => (menu.model.kind === 'newsletter' ? shareLetter(menu) : shareNews(menu))}
+          openLabel={kind === 'browser' ? 'Open in new tab' : 'Open'}
           shared={menuShared}
           onStopSharing={() => stopSharing(menu)}
           saved={Boolean(menuEntry?.saved_at)}

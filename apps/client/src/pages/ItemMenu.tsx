@@ -25,7 +25,7 @@ export interface ItemMenuProps {
   /** Hides the item from the feed, or shows it again when it is hidden (spec 043). Left out on
    * screens with no hiding (Saved). */
   onToggleHidden?: () => void;
-  /** Newsletters only (spec 100): save it for later, or unsave it. */
+  /** Save it for later, or unsave it (spec 100 newsletters, spec 108 news). */
   onToggleSaved?: () => void;
   /** The newsletter is saved: the row says Unsave. */
   saved?: boolean;
@@ -34,7 +34,7 @@ export interface ItemMenuProps {
   openLabel?: string;
 }
 
-/** Item actions without opening it: read state, open, share, hide, and for newsletters save and stop following. */
+/** Item actions without opening it: read state, open, save, share, hide, and for newsletters stop following. */
 export function ItemMenu({
   item,
   onToggleRead,
@@ -85,7 +85,7 @@ export function ItemMenu({
           <ExternalIcon />
           {letter ? 'Open' : openLabel}
         </button>
-        {letter && onToggleSaved ? (
+        {onToggleSaved ? (
           <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleSaved)}>
             {saved ? <UnsaveIcon /> : <BookmarkIcon />}
             {saved ? 'Unsave' : 'Save'}

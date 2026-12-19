@@ -162,9 +162,21 @@ describe('demo feed', () => {
     await api.setSaved('demo-letter-1', false);
     expect((await api.entry('demo-letter-1'))?.saved_at).toBeNull();
     expect(await api.savedEntry('demo-letter-1')).toBeNull();
-    // News cannot be saved.
+  });
+
+  it('saves and unsaves news articles, listed with the newsletters (spec 108)', async () => {
+    const api = demoFeedApi(NOW);
     const news = (await api.page({ kind: 'all' })).entries.find((e) => e.source_kind === 'outlet')!;
-    await expect(api.setSaved(news.id, true)).rejects.toThrow();
+    await api.setSaved(news.id, true);
+    expect((await api.savedPage()).entries[0]).toMatchObject({
+      id: news.id,
+      sender_followed: true,
+    });
+    expect((await api.entry(news.id))?.saved_at).toBeTruthy();
+    await api.setSaved(news.id, false);
+    expect(await api.savedEntry(news.id)).toBeNull();
+    // An unknown item cannot be saved.
+    await expect(api.setSaved('nope', true)).rejects.toThrow();
   });
 
   it('pages saved newsletters after a cursor (spec 100)', async () => {

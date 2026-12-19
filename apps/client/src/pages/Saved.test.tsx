@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,9 @@ import { FeedError, type FeedApi } from '../data/feedApi';
 import { BLOCK_ATTR } from '../ereader/useFeedPager';
 import { setWide } from '../test-setup';
 import { DELETED, REMOVED, SavedScreen, savedMeta } from './Saved';
+
+const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
+vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const routes = <Route path="/saved/*" element={<SavedScreen />} />;
 const start = (
@@ -40,9 +44,9 @@ afterEach(() => {
 
 describe('Saved page (spec 100)', () => {
   it('says how many are saved and in what order', () => {
-    expect(savedMeta(3, false)).toBe('3 saved newsletters · most recently saved first');
-    expect(savedMeta(1, false)).toBe('1 saved newsletter · most recently saved first');
-    expect(savedMeta(1, true)).toBe('1+ saved newsletters · most recently saved first');
+    expect(savedMeta(3, false)).toBe('3 saved items · most recently saved first');
+    expect(savedMeta(1, false)).toBe('1 saved item · most recently saved first');
+    expect(savedMeta(1, true)).toBe('1+ saved items · most recently saved first');
   });
 
   it('lists saved newsletters, latest saved first, under the title and meta line', async () => {
@@ -50,7 +54,7 @@ describe('Saved page (spec 100)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Saved' })).toBeInTheDocument();
     const rows = await cards();
     expect(rows).toHaveLength(3);
-    expect(screen.getByText('3 saved newsletters · most recently saved first')).toBeInTheDocument();
+    expect(screen.getByText('3 saved items · most recently saved first')).toBeInTheDocument();
     const order = [...document.querySelectorAll('[data-row]')].map((r) =>
       r.getAttribute('data-row'),
     );
@@ -80,8 +84,11 @@ describe('Saved page (spec 100)', () => {
       await feed.setSaved(id, false);
     start('/saved', feed);
     expect(await screen.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
-    expect(screen.getByText(/tap the bookmark next to ⋯ to keep it here/)).toBeInTheDocument();
-    expect(screen.queryByText(/saved newsletters ·/)).toBeNull();
+    expect(screen.getByText(/tap the bookmark next to ⋯/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Save from the ⋯ menu of a news article or newsletter/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/saved items ·/)).toBeNull();
   });
 
   it('offers a retry when the list fails to load', async () => {
@@ -96,7 +103,7 @@ describe('Saved page (spec 100)', () => {
   it('loads older saved newsletters', async () => {
     start('/saved', smallPages());
     expect(await cards()).toHaveLength(2);
-    expect(screen.getByText('2+ saved newsletters · most recently saved first')).toBeVisible();
+    expect(screen.getByText('2+ saved items · most recently saved first')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
     expect(screen.getByText('That is everything.')).toBeInTheDocument();
@@ -309,6 +316,118 @@ describe('Saved page (spec 100)', () => {
 });
 
 // Spec 087 paging in E-reader: jsdom has no layout, so every row is 200 px and the list 500 px.
+describe('Saved news articles (spec 108)', () => {
+  const saveNews = async () => {
+    const feed = demoFeedApi(NOW);
+    const news = (await feed.page({ kind: 'all' })).entries.find(
+      (e) => e.source_kind === 'outlet',
+    )!;
+    await feed.setSaved(news.id, true);
+    return { feed, news };
+  };
+
+  it('lists a saved news article first, with the newsletters', async () => {
+    const { feed, news } = await saveNews();
+    start('/saved', feed);
+    const rows = await cards();
+    expect(rows).toHaveLength(4);
+    expect(document.querySelector('[data-row]')?.getAttribute('data-row')).toBe(news.id);
+    expect(screen.getByText('4 saved items · most recently saved first')).toBeInTheDocument();
+  });
+
+  it('opens the article at the publisher in a new tab and stays on Saved', async () => {
+    const open = vi.fn();
+    vi.stubGlobal('open', open);
+    const { feed, news } = await saveNews();
+    start('/saved', feed);
+    await cards();
+    fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
+    expect(open).toHaveBeenCalledWith(news.item.url, '_blank', 'noopener,noreferrer');
+    expect(where()).toBe('/saved');
+  });
+
+  it('says the link cannot be opened when the address is not usable', async () => {
+    const { feed, news } = await saveNews();
+    const page = feed.savedPage.bind(feed);
+    feed.savedPage = async (after) => {
+      const full = await page(after);
+      return {
+        ...full,
+        entries: full.entries.map((e) =>
+          e.id === news.id ? { ...e, item: { ...e.item, url: 'nope' } } : e,
+        ),
+      };
+    };
+    start('/saved', feed);
+    await cards();
+    fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+  });
+
+  it('its menu says Unsave and Share, looks up no public link, and unsaving removes the card', async () => {
+    const { feed, news } = await saveNews();
+    const { shares } = start('/saved', feed);
+    const lookup = vi.spyOn(shares, 'link');
+    await cards();
+    fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
+    const menu = await screen.findByRole('dialog', { name: /Actions for/ });
+    expect(within(menu).getByRole('button', { name: 'Open in new tab' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('button', { name: 'Stop sharing' })).toBeNull();
+    expect(lookup).not.toHaveBeenCalled();
+    fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
+    expect(await screen.findByText(REMOVED)).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector(`[data-row="${news.id}"]`)).toBeNull());
+  });
+
+  it('shares the article by its link from the menu', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    const { feed, news } = await saveNews();
+    start('/saved', feed);
+    await cards();
+    fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
+    const menu = await screen.findByRole('dialog', { name: /Actions for/ });
+    fireEvent.click(within(menu).getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+  });
+
+  it('says when a shared link was copied, or could not be shared', async () => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    const write = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('no'));
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: write },
+    });
+    const { feed, news } = await saveNews();
+    start('/saved', feed);
+    await cards();
+    const share = async () => {
+      fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
+      const menu = await screen.findByRole('dialog', { name: /Actions for/ });
+      fireEvent.click(within(menu).getByRole('button', { name: 'Share' }));
+    };
+    await share();
+    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    await share();
+    expect(await screen.findByText('Could not share the link.')).toBeInTheDocument();
+  });
+
+  it('alerts when the phone browser view cannot open the article', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    browser.open.mockRejectedValueOnce(new Error('no'));
+    const { feed, news } = await saveNews();
+    start('/saved', feed);
+    await cards();
+    fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
+    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(browser.open).toHaveBeenCalled();
+    // On a phone the menu's row says Open (the browser view), not Open in new tab.
+    fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);
+    const menu = await screen.findByRole('dialog', { name: /Actions for/ });
+    expect(within(menu).getByRole('button', { name: 'Open' })).toBeInTheDocument();
+  });
+});
+
 describe('Saved page in E-reader (spec 100)', () => {
   const ROW = 200;
   const LIST = 500;
