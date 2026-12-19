@@ -38,6 +38,18 @@ const PALETTE: Record<
   eink: { paper: '#fff', ink: '#000', link: '#000', meta: '#000', box: '#000' },
 };
 
+/**
+ * Find in a newsletter (spec 109): the marks the app adds while the find bar is open. A match is
+ * never shown by color alone: the current one also has an outline (light, dark) or inverts (e-ink),
+ * and e-ink matches are underlined.
+ */
+const FIND_STYLE: Record<FrameMode, string> = {
+  light:
+    'mark.nr-find{background:#ffe98a !important;color:#000 !important;border-radius:2px}\nmark.nr-find.nr-find--current{background:#ffc933 !important;outline:2px solid #000;outline-offset:1px}',
+  dark: 'mark.nr-find{background:rgba(255,214,10,.32) !important;color:inherit !important;border-radius:2px}\nmark.nr-find.nr-find--current{background:#ffd60a !important;color:#000 !important;outline:2px solid #fff;outline-offset:1px}',
+  eink: 'mark.nr-find{background:none !important;color:inherit !important;text-decoration:underline !important;text-decoration-thickness:2px;text-underline-offset:3px}\nmark.nr-find.nr-find--current{background:#000 !important;color:#fff !important;text-decoration:none !important;outline:2px solid #000;outline-offset:1px}',
+};
+
 /** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
 const frameStyle = (mode: FrameMode, narrow = false, scale = 1) => {
   const c = PALETTE[mode];
@@ -53,7 +65,8 @@ table{max-width:100%}
 border:1px dashed ${c.box};color:${c.meta};font:${px(13)}/1.4 system-ui,sans-serif;text-align:center}
 .nr-letter-head{display:block !important;margin:12px 0 16px !important;padding:0 !important}
 .nr-letter-head__date{display:block !important;margin:0 0 4px !important;color:${c.meta} !important;font:400 ${px(13)}/1.3 'Schibsted Grotesk',system-ui,sans-serif !important}
-.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 ${px(22)}/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}`;
+.nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 ${px(22)}/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}
+${FIND_STYLE[mode]}`;
 };
 
 /**

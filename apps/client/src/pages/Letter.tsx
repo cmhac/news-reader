@@ -2,10 +2,12 @@ import type { FeedEntry } from '@news-reader/contracts';
 import {
   CollectionAddIcon,
   EmptyState,
+  FindBar,
   LetterFrame,
   LinkOffIcon,
   MailOpenIcon,
   MailUnreadIcon,
+  SearchIcon,
   ShareIcon,
   StopFollowingIcon,
   type ActionMenuItem,
@@ -25,6 +27,7 @@ import type { NewsletterApi, Sender } from '../data/sendersApi';
 import type { ShareApi } from '../data/shareApi';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
+import { useFindInLetter } from '../feed/useFindInLetter';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { useFrameMode } from '../feed/useFrameMode';
 import { TEXT_SIZES } from '../settings/textSize';
@@ -340,8 +343,75 @@ export function Letter({
       },
     );
   };
+  // E-reader pages (spec 087): page k of total, kept while the letter is open.
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(1);
+  const frameEl = useRef<HTMLIFrameElement | null>(null);
+  const stopListening = useRef<(() => void) | null>(null);
+  const turn = (to: Turn) => {
+    if (to === 'prev') setPage((p) => Math.max(0, p - 1));
+    else if (page + 1 >= total) onBack();
+    else setPage(page + 1);
+  };
+  const turnRef = useRef(turn);
+  turnRef.current = turn;
+  /** Pages: the stored place has been turned to, so page changes are the reader's own (spec 112). */
+  const placed = useRef(false);
+  const relayout = useCallback(() => {
+    const doc = frameEl.current?.contentDocument;
+    if (!doc?.body) return;
+    const laid = layOutPages(doc);
+    placed.current = true;
+    setTotal(laid.total);
+    const at = keepAt.current;
+    if (at !== null) {
+      keepAt.current = null;
+      setPage(Math.round(at * Math.max(0, laid.total - 1)));
+    } else setPage((p) => Math.min(p, laid.total - 1));
+  }, []);
+  // Find in a newsletter (spec 109): the bar's state; the frame is searched from outside.
+  const find = useFindInLetter({
+    getDoc: () => frameEl.current?.contentDocument,
+    paged,
+    onPage: setPage,
+    onMarked: () => {
+      if (paged) relayout();
+    },
+  });
+  const findBox = useRef<HTMLInputElement | null>(null);
+  const section = useRef<HTMLElement | null>(null);
+  const focusFindBox = () => {
+    findBox.current?.focus();
+    findBox.current?.select();
+  };
+  useEffect(() => {
+    if (find.open) focusFindBox();
+  }, [find.open]);
+  const closeFind = () => {
+    find.hide();
+    section.current?.querySelector<HTMLElement>('.nr-action-menu__button')?.focus();
+  };
+  // Ctrl or Cmd+F on a computer opens (or refocuses) the app's bar instead of the browser's, only
+  // while a newsletter is shown; everywhere else the browser's own find is left alone (FR-007).
+  const onFindKey = (event: KeyboardEvent) => {
+    if (!clean || phone) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (event.key.toLowerCase() !== 'f') return;
+    event.preventDefault();
+    if (find.open) focusFindBox();
+    else find.show();
+  };
+  const findKey = useRef(onFindKey);
+  findKey.current = onFindKey;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => findKey.current(event);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   // Spec 057: the ⋯ menu, in the order of contracts/ui.md.
   const moreItems: ActionMenuItem[] = [
+    ...(clean ? [{ label: 'Find', icon: <SearchIcon />, onSelect: find.show }] : []),
     read
       ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
       : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: () => setReadState(true) },
@@ -436,32 +506,6 @@ export function Letter({
     };
   };
 
-  // E-reader pages (spec 087): page k of total, kept while the letter is open.
-  const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(1);
-  const frameEl = useRef<HTMLIFrameElement | null>(null);
-  const stopListening = useRef<(() => void) | null>(null);
-  const turn = (to: Turn) => {
-    if (to === 'prev') setPage((p) => Math.max(0, p - 1));
-    else if (page + 1 >= total) onBack();
-    else setPage(page + 1);
-  };
-  const turnRef = useRef(turn);
-  turnRef.current = turn;
-  /** Pages: the stored place has been turned to, so page changes are the reader's own (spec 112). */
-  const placed = useRef(false);
-  const relayout = useCallback(() => {
-    const doc = frameEl.current?.contentDocument;
-    if (!doc?.body) return;
-    const laid = layOutPages(doc);
-    placed.current = true;
-    setTotal(laid.total);
-    const at = keepAt.current;
-    if (at !== null) {
-      keepAt.current = null;
-      setPage(Math.round(at * Math.max(0, laid.total - 1)));
-    } else setPage((p) => Math.min(p, laid.total - 1));
-  }, []);
   useEffect(() => {
     const doc = frameEl.current?.contentDocument;
     if (paged && doc) showPage(doc, page);
@@ -566,6 +610,8 @@ export function Letter({
               watchFrame(doc as Document);
             }
             if (phone) catchLinks(event);
+            else (doc as Document).addEventListener('keydown', (key) => findKey.current(key));
+            find.reapply(doc as Document);
           }}
         />
       </div>
@@ -574,6 +620,7 @@ export function Letter({
 
   return (
     <section
+      ref={section}
       className="nr-letter"
       aria-label={`Newsletter from ${sender}`}
       onKeyDown={paged ? onKeyDown : undefined}
@@ -600,6 +647,26 @@ export function Letter({
                 </p>
               ) : null}
             </>
+          ) : undefined
+        }
+        find={
+          find.open ? (
+            <FindBar
+              query={find.query}
+              onQueryChange={find.setQuery}
+              count={
+                !find.query.trim()
+                  ? ''
+                  : find.total === 0
+                    ? 'No matches'
+                    : `${find.index} of ${find.total}`
+              }
+              hasMatches={find.total > 0}
+              onNext={find.next}
+              onPrevious={find.previous}
+              onClose={closeFind}
+              inputRef={findBox}
+            />
           ) : undefined
         }
         onBackToFeed={onBack}

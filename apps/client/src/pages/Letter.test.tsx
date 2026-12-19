@@ -366,7 +366,12 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const feed = demoFeedApi(NOW);
     await feed.setRead('demo-letter-2', true);
     await show('demo-letter-2', { feed });
-    expect(await openMenu()).toEqual(['Mark unread', 'Stop following this newsletter', 'Share']);
+    expect(await openMenu()).toEqual([
+      'Find',
+      'Mark unread',
+      'Stop following this newsletter',
+      'Share',
+    ]);
   });
 
   it('offers Mark read for an unread newsletter and changes the read state both ways', async () => {
@@ -383,6 +388,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
   it('shows Share public link and Stop sharing only while a link is live', async () => {
     await show('demo-letter-1');
     expect(await openMenu()).toEqual([
+      'Find',
       'Mark read',
       'Stop following this newsletter',
       'Share public link',
@@ -499,7 +505,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
         kind="browser"
       />,
     );
-    expect((await openMenu())[0]).toBe('Mark unread');
+    expect((await openMenu())[1]).toBe('Mark unread');
   });
 
   it('has no Stop following while the sender is unknown', async () => {
@@ -699,6 +705,160 @@ describe('Letter bookmark (spec 100)', () => {
     expect(
       await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Letter find (spec 109)', () => {
+  const frameOf = () => screen.getByTitle(/^Newsletter:/) as HTMLIFrameElement;
+  /** jsdom does not load srcdoc: put the letter's own body into the frame, then fire its load. */
+  const loadFrame = async () => {
+    const frame = frameOf();
+    const body = new DOMParser().parseFromString(srcdoc(), 'text/html').body.innerHTML;
+    (frame.contentDocument as Document).body.innerHTML = body;
+    await act(async () => void fireEvent.load(frame));
+  };
+  const marks = () => [...(frameOf().contentDocument?.querySelectorAll('mark.nr-find') ?? [])];
+  const findBox = () => screen.getByRole('searchbox', { name: 'Find' });
+  const openFind = async (options?: ShowOptions) => {
+    await show('demo-letter-1', options);
+    await screen.findByTitle(/^Newsletter:/);
+    await act(async () => undefined);
+    await loadFrame();
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Find' }));
+  };
+
+  it('opens the bar from ⋯ with the box focused, and keeps the frame without scripts', async () => {
+    await openFind();
+    expect(findBox()).toHaveFocus();
+    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(frameOf().getAttribute('sandbox')).not.toContain('allow-scripts');
+  });
+
+  it('marks matches as the reader types, steps and wraps, and says when nothing matches', async () => {
+    await openFind();
+    fireEvent.change(findBox(), { target: { value: 'NEWSLETTER' } });
+    await waitFor(() => expect(marks().length).toBeGreaterThan(0));
+    const total = new Set(marks().map((m) => m.getAttribute('data-nr-find'))).size;
+    expect(screen.getByText(`1 of ${total}`)).toBeInTheDocument();
+    fireEvent.keyDown(findBox(), { key: 'Enter' });
+    expect(screen.getByText(`${Math.min(2, total)} of ${total}`)).toBeInTheDocument();
+    fireEvent.keyDown(findBox(), { key: 'Enter', shiftKey: true });
+    expect(screen.getByText(`1 of ${total}`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous match' }));
+    expect(screen.getByText(`${total} of ${total}`)).toBeInTheDocument();
+    fireEvent.change(findBox(), { target: { value: 'zzzz' } });
+    expect(screen.getByText('No matches')).toBeInTheDocument();
+    expect(marks()).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Next match' })).toBeDisabled();
+  });
+
+  it('closes with the button or Escape, removes the marks, and returns focus to ⋯', async () => {
+    await openFind();
+    fireEvent.change(findBox(), { target: { value: 'newsletter' } });
+    await waitFor(() => expect(marks().length).toBeGreaterThan(0));
+    const before = frameOf().contentDocument?.body.innerHTML ?? '';
+    fireEvent.keyDown(findBox(), { key: 'Escape' });
+    expect(screen.queryByRole('search')).toBeNull();
+    expect(marks()).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus();
+    expect(frameOf().contentDocument?.body.innerHTML).not.toBe(before);
+    expect(frameOf().contentDocument?.body.querySelector('mark')).toBeNull();
+    // Reopen: empty box, no old search.
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Find' }));
+    expect(findBox()).toHaveValue('');
+    fireEvent.click(screen.getByRole('button', { name: 'Close find' }));
+    expect(screen.queryByRole('search')).toBeNull();
+  });
+
+  it('starts empty for another newsletter and offers Find only once a letter is shown', async () => {
+    const feed = demoFeedApi(NOW);
+    const missing = { ...feed, newsletterBody: () => Promise.resolve(null) } as FeedApi;
+    await show('demo-letter-1', { feed: missing });
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(screen.queryByRole('menuitem', { name: 'Find' })).toBeNull();
+  });
+
+  it('puts the marks back, with the same current match, when the frame is rebuilt', async () => {
+    localStorage.clear();
+    await openFind();
+    fireEvent.change(findBox(), { target: { value: 'newsletter' } });
+    await waitFor(() => expect(marks().length).toBeGreaterThan(0));
+    const first = frameOf();
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+      target: { value: '2' },
+    });
+    await waitFor(() => expect(frameOf()).not.toBe(first));
+    expect(marks()).toHaveLength(0);
+    await loadFrame();
+    expect(marks().length).toBeGreaterThan(0);
+    expect(findBox()).toHaveValue('newsletter');
+    localStorage.clear();
+    startTextSize();
+  });
+
+  describe('Ctrl or Cmd+F on a computer', () => {
+    it('opens the app bar and stops the browser find, from the page and from the frame', async () => {
+      await show('demo-letter-1');
+      await screen.findByTitle(/^Newsletter:/);
+      await act(async () => undefined);
+      await loadFrame();
+      const page = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, cancelable: true });
+      await act(async () => void document.dispatchEvent(page));
+      expect(page.defaultPrevented).toBe(true);
+      expect(findBox()).toHaveFocus();
+      // Already open: focus returns to the box and its text is selected.
+      fireEvent.change(findBox(), { target: { value: 'link' } });
+      (document.activeElement as HTMLElement).blur();
+      const again = new KeyboardEvent('keydown', { key: 'F', metaKey: true, cancelable: true });
+      await act(async () => void document.dispatchEvent(again));
+      expect(again.defaultPrevented).toBe(true);
+      expect(findBox()).toHaveFocus();
+      // From inside the newsletter's frame.
+      fireEvent.click(screen.getByRole('button', { name: 'Close find' }));
+      const inside = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, cancelable: true });
+      await act(async () => void frameOf().contentDocument?.dispatchEvent(inside));
+      expect(inside.defaultPrevented).toBe(true);
+      expect(screen.getByRole('search')).toBeInTheDocument();
+    });
+
+    it('leaves other keys alone', async () => {
+      await show('demo-letter-1');
+      await screen.findByTitle(/^Newsletter:/);
+      for (const init of [
+        { key: 'f' },
+        { key: 'g', ctrlKey: true },
+        { key: 'f', ctrlKey: true, shiftKey: true },
+        { key: 'f', ctrlKey: true, altKey: true },
+      ]) {
+        const event = new KeyboardEvent('keydown', { ...init, cancelable: true });
+        document.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(screen.queryByRole('search')).toBeNull();
+    });
+
+    it('is not bound on a phone, nor once the letter is gone', async () => {
+      const phone = await show('demo-letter-1', { kind: 'phone' });
+      await screen.findByTitle(/^Newsletter:/);
+      const event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, cancelable: true });
+      document.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      phone.unmount();
+      const after = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, cancelable: true });
+      document.dispatchEvent(after);
+      expect(after.defaultPrevented).toBe(false);
+    });
+
+    it('does nothing before the letter has loaded', async () => {
+      await show('demo-letter-1');
+      const early = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, cancelable: true });
+      document.dispatchEvent(early);
+      expect(early.defaultPrevented).toBe(false);
+      await screen.findByTitle(/^Newsletter:/);
+    });
   });
 });
 

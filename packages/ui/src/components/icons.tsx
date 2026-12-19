@@ -173,6 +173,24 @@ export const UnsaveIcon = () => (
     <path d="M9.5 8.5l5 5M14.5 8.5l-5 5" />
   </Svg>
 );
+
+export const SearchIcon = () => (
+  <Svg name="search">
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="M15 15l5 5" />
+  </Svg>
+);
+export const ChevronUp = () => (
+  <Svg>
+    <path d="M6 15l6-6 6 6" />
+  </Svg>
+);
+export const ChevronDown = () => (
+  <Svg>
+    <path d="M6 9l6 6 6-6" />
+  </Svg>
+);
+
 /** Spec 110: Add to collection, a bookmark with a plus. */
 export const CollectionAddIcon = () => (
   <Svg name="collection-add">

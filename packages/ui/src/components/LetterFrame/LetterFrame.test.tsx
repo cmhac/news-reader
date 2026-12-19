@@ -162,4 +162,18 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     render(<LetterFrame {...base(handlers())} layout="toolbar" backLabel="Saved" />);
     expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument();
   });
+
+  it('shows the find bar (spec 109) right under the top bar and above notices', () => {
+    const { container } = render(
+      <LetterFrame
+        {...base(handlers())}
+        find={<div data-testid="find">find</div>}
+        notices={<p>notice</p>}
+      />,
+    );
+    const order = [...container.querySelector('.nr-frame')!.children].map(
+      (c) => c.getAttribute('data-testid') ?? c.className,
+    );
+    expect(order).toEqual(['nr-frame__bar', 'find', 'nr-frame__notices', 'nr-frame__content']);
+  });
 });

@@ -1,0 +1,15 @@
+{
+  "hash": "00899c80096fc0ab89bd8b023fd3730cbd48c964a292c11a6f3eebfe89e9680f",
+  "commit": "519565a2d07df60e664ad267546628a66217d3ea",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Screens changed: the newsletter reader gains a Find bar under the top bar (phone and desktop). Pass criteria: bar fits 320/390/1280 px with 40 px or taller controls, no sideways scroll, count and buttons readable, current match distinguishable without colour.",
+    "Reviewed the sample app reader with the bar open in light, dark and e-ink at 390 and 1280 px (screenshots of 'the' with 4 matches): light match tint plus outline on the current one; dark tint plus brighter current with outline; e-ink underlines with the current inverted. Bar sits flush under the top bar, field outlined in ink, no clipping or overlap.",
+    "Fixed: the text box was 26 px tall (too small to tap); it now stretches to the bar height, and its focus outline uses a token. Playwright tests/ui/find.spec.ts (48 across phone and desktop projects) checks control size, no sideways scroll, axe with the bar open, and the current match's outline, at Small and Extra large, 320/390/1280 px, three modes.",
+    "Snug: no errors; warnings are on screens this change does not touch. Could not verify: the bar above a real on-screen keyboard on a phone (it is at the top, outside the keyboard area) and E-reader page turning on a real device; unit tests cover the page turn."
+  ]
+}

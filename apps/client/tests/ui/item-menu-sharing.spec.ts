@@ -36,6 +36,7 @@ for (const width of [390, 1280]) {
       await more(page).click();
       await expect(more(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(entries(page)).toHaveText([
+        'Find',
         'Mark unread',
         'Add to collection…',
         'Stop following this newsletter',
@@ -68,7 +69,7 @@ test('Mark unread and Mark read swap in the menu', async ({ page }) => {
   await more(page).click();
   await page.getByRole('menuitem', { name: 'Mark read' }).click();
   await more(page).click();
-  await expect(entries(page).first()).toHaveText('Mark unread');
+  await expect(entries(page).nth(1)).toHaveText('Mark unread');
 });
 
 test('Share makes a public link, copies it, then offers Stop sharing', async ({ page }) => {
@@ -85,6 +86,7 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
   );
   await more(page).click();
   await expect(entries(page)).toHaveText([
+    'Find',
     'Mark unread',
     'Add to collection…',
     'Stop following this newsletter',
