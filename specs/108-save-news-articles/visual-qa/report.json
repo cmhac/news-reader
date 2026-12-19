@@ -1,5 +1,5 @@
 {
-  "hash": "f505034b5fd9df2c2312d53e539802bcdf486d6550c3276c3f727ffdf5b17c33",
+  "hash": "bf13cb7eb4595c30d324e8b2d22276db00969707ca21fac93b913d541f3724fd",
   "commit": "aa59402f2def1b26d25d99cc7ade1e2a3c81fae4",
   "modes": [
     "light",
@@ -10,6 +10,7 @@
     "Reviewed in demo (?demo=1) at 390 and 1280 px, light and dark: the feed card menu on a news article (Save, then Unsave, with the bookmark icons) and the Saved page listing the article first, with the newsletters. Playwright (light, dark, e-ink, phone and desktop) checks the same flow with axe: no violations.",
     "E-reader: the feed's first page holds only the pinned newsletters, so that run starts with the article already saved and checks Saved, open, and unsave. Page 1 of Saved shows the rows that fit; later pages were not stepped through (no change to paging).",
     "pnpm gate snug: no errors; only the existing warnings on the sample screen and sign-in, none on the feed or Saved.",
-    "Nothing fixed. Could not verify on real devices (phone browser view hand-off is covered by a unit test with the browser plugin mocked)."
+    "Nothing fixed. Could not verify on real devices (phone browser view hand-off is covered by a unit test with the browser plugin mocked).",
+    "CI found the existing item-menu-sharing spec still expected four rows on a news card menu; updated to five (Save) and re-ran that spec on phone and desktop."
   ]
 }
