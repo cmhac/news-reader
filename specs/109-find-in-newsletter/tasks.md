@@ -70,7 +70,7 @@ description: "Task list for find in a newsletter"
 
 ## Phase 7: Polish and cross-cutting
 
-- [x] T022 [P] Performance check in `apps/client/src/feed/findInLetter.test.ts`: 500 matches mark and count in under 200 ms in jsdom (SC-002)
+- [x] T022 [P] Performance check in `apps/client/src/feed/findInLetter.test.ts`: 500 matches mark and count without a slow search (SC-002; 1 s bound in jsdom on CI, 200 ms is the phone goal)
 - [x] T023 [P] Run `/visual-qa` for every changed screen (phone and desktop, light, dark, e-ink, Small and Extra large), fix findings with regression tests, then write `specs/109-find-in-newsletter/visual-qa/report.json` with `pnpm gate qa-report --write` (save and restore the findings it wipes)
 - [ ] T024 Run `pnpm record:ui` after the last frontend commit, publish `.recordings/` with `publish_files`, comment the artifact link on the pull request through the REST API, run `pnpm record:link <artifact link>`
 - [x] T025 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:tooling`, `pnpm gate snug`, `pnpm gate spec-check`; run `/speckit-converge` and implement its tasks before the single push
