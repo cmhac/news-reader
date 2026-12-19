@@ -18,7 +18,7 @@ This extends the Saved page from [spec 100](../100-saved-newsletters/), which al
 
 ## Status
 
-Approved, planned, building
+Built, in review (PR 203)
 
 ## Links
 

@@ -40,8 +40,8 @@ description: "Tasks for spec 108, save news articles"
 
 ## Phase 5: Polish
 
-- [ ] T012 Run visual QA (`visual-qa` skill) on the feed menu and Saved in light, dark, e-ink; `pnpm gate qa-report --write`; run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm gate migration-tests`
-- [ ] T013 `pnpm record:ui`, publish the recording, comment the link on PR 203, `pnpm record:link`; run `/speckit-converge`; tick tasks, README status, project memory note; push once and watch CI
+- [x] T012 Run visual QA (`visual-qa` skill) on the feed menu and Saved in light, dark, e-ink; `pnpm gate qa-report --write`; run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm gate migration-tests`
+- [x] T013 `pnpm record:ui`, publish the recording, comment the link on PR 203, `pnpm record:link`; run `/speckit-converge`; tick tasks, README status, project memory note; push once and watch CI
 
 ## Dependencies
 
