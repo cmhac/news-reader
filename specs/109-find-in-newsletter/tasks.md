@@ -34,7 +34,7 @@ description: "Task list for find in a newsletter"
 
 - [ ] T008 [P] [US1] Write failing tests in `apps/client/src/feed/useFindInLetter.test.tsx`: open sets focus request, typing sets query and index 1, next and previous wrap, no matches gives index 0 and total 0, reset on newsletter change (data-model.md `Search`)
 - [ ] T009 [US1] Implement `apps/client/src/feed/useFindInLetter.ts` (state per `data-model.md`; applies marks to the frame document; scrolls the current match to the middle) so T008 passes
-- [ ] T010 [US1] Write failing tests in `apps/client/src/pages/Letter.test.tsx`: "Find" is the first ⋯ item only when the letter has loaded; choosing it shows the bar with the box focused; typing marks matches in the frame; Enter and the arrows step; "No matches" state
+- [ ] T010 [US1] Write failing tests in `apps/client/src/pages/Letter.test.tsx`: "Find" is the first ⋯ item only when the letter has loaded; choosing it shows the bar with the box focused; typing marks matches in the frame; Enter and the arrows step; "No matches" state; the frame's `sandbox` value is unchanged (no scripts, FR-010) and `Letter` makes no extra network request (FR-017)
 - [ ] T011 [US1] Wire "Find" into `moreItems` and render `FindBar` through the `find` slot in `apps/client/src/pages/Letter.tsx` so T010 passes
 - [ ] T012 [US1] Add Playwright `apps/client/tests/ui/find.spec.ts` for phone and desktop in light mode: open, count equals the true number of occurrences in the sample letter, step and wrap, no matches, matches inside the frame scrolled into view
 

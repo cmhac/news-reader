@@ -91,7 +91,7 @@ The find bar and highlights look right and stay readable in light, dark and e-in
 ### Edge Cases
 
 - A word that straddles formatting, such as "news<b>letter</b>", matches as one word, because matching reads the visible text, not the markup.
-- Text hidden by the newsletter's own styles, alt text, link addresses, and the app's date/subject header are not searched, except that the date and subject shown at the top of the letter on phones are part of what the reader sees and so are searched.
+- Text hidden by the newsletter's own styles, alt text and link addresses are not searched. Only what is inside the reading frame is searched: on phones the date and subject shown at the top of the letter are inside the frame and so are searched; on computers the sender, date and subject heading above the frame is app chrome and is not.
 - Very long newsletters with hundreds of matches: typing stays responsive and the count is shown (for example "17 of 342").
 - A single character or an all-space search: matches for a single character are shown; an all-space or empty box shows no matches and no message.
 - Images still loading or the letter reflowing as pictures load while a search is open: the current match stays in view.
