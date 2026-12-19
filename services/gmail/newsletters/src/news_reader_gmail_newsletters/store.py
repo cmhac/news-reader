@@ -496,7 +496,13 @@ class GmailStorage(PostgrestStorage):
     async def save_featured(
         self, item_id: str, owner_id: str, chosen: Sequence[Picture], at: datetime
     ) -> None:
-        """Write the chosen pictures, then mark the letter checked even when none qualified."""
+        """Replace the letter's pictures with the chosen ones and mark it checked, even with none."""
+        await self._send(
+            "DELETE",
+            "/newsletter_featured_images",
+            params={"item_id": f"eq.{item_id}"},
+            prefer="return=minimal",
+        )
         if chosen:
             await self._send(
                 "POST",

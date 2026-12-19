@@ -561,6 +561,8 @@ class FakeStore(FakeStorage):
         self._maybe_fail("save_featured")
         if chosen:
             self.featured[item_id] = list(chosen)
+        else:
+            self.featured.pop(item_id, None)  # a re-choice replaces the earlier rows
         self.checked[item_id] = at
 
     def _item(self, item_id: str) -> Item:

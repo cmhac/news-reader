@@ -189,14 +189,14 @@ describe('runApprovalFetch (spec 089)', () => {
     expect(store.letters).toEqual([]);
   });
 
-  it('stores pictures sent in the email and features the biggest picture, measured by the server', async () => {
+  it('stores pictures sent in the email and features the first big picture, measured by the server', async () => {
     const html =
       '<img src="https://cdn.p.test/hero.jpg"><img src="https://cdn.p.test/gone.jpg"><img src="cid:inline@p"><img src="cid:fetched@p"><img src="cid:missing@p">';
     const parts: GmailPart[] = [
       {
         mimeType: 'image/png',
         headers: [{ name: 'Content-ID', value: '<inline@p>' }],
-        body: { data: b64(png(900, 450)), size: 33 },
+        body: { data: b64(png(640, 480)), size: 33 },
       },
       {
         mimeType: 'image/png',
@@ -206,7 +206,7 @@ describe('runApprovalFetch (spec 089)', () => {
       { mimeType: 'image/png', body: { attachmentId: 'BIG', size: 3 * 1024 * 1024 } },
     ];
     const store = fakeStore();
-    const server = fakeServer({ token: 't' }, { 'https://cdn.p.test/hero.jpg': [900, 450] });
+    const server = fakeServer({ token: 't' }, { 'https://cdn.p.test/hero.jpg': [640, 480] });
     // A picture on the web the server could not measure is left out.
     const result = await run({
       store,
@@ -222,18 +222,32 @@ describe('runApprovalFetch (spec 089)', () => {
         item: 'item-m1',
         number: 1,
         contentId: 'inline@p',
-        size: [900, 450],
+        size: [640, 480],
         contentType: 'image/png',
       },
       { item: 'item-m1', number: 2, contentId: 'fetched@p', size: [800, 400] },
     ]);
+    // The stored 800 x 400 picture is the first big one, so it beats the smaller pictures before it.
     expect(store.featured).toEqual([
       {
         item: 'item-m1',
-        pictures: [
-          { url: 'https://cdn.p.test/hero.jpg', imageId: null, width: 900, height: 450 },
-          { url: null, imageId: 'img-1', width: 900, height: 450 },
-        ],
+        pictures: [{ url: null, imageId: 'img-2', width: 800, height: 400 }],
+      },
+    ]);
+  });
+
+  it('features only the first big picture, whatever comes later (spec 111)', async () => {
+    const html = '<img src="https://cdn.p.test/lead.jpg"><img src="https://cdn.p.test/later.jpg">';
+    const store = fakeStore();
+    const server = fakeServer(
+      { token: 't' },
+      { 'https://cdn.p.test/lead.jpg': [900, 500], 'https://cdn.p.test/later.jpg': [1800, 1200] },
+    );
+    await run({ store, server, gmailFake: fakeGmail([[mail('m1', { html })]]) });
+    expect(store.featured).toEqual([
+      {
+        item: 'item-m1',
+        pictures: [{ url: 'https://cdn.p.test/lead.jpg', imageId: null, width: 900, height: 500 }],
       },
     ]);
   });

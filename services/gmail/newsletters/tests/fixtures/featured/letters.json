@@ -90,11 +90,7 @@
         "kind": "photo"
       }
     ],
-    "expected": [
-      "https://cdn.letters.test/g0.jpg",
-      "https://cdn.letters.test/g1.jpg",
-      "https://cdn.letters.test/g2.jpg"
-    ]
+    "expected": ["https://cdn.letters.test/g0.jpg"]
   },
   {
     "name": "pair",
@@ -415,5 +411,66 @@
       }
     ],
     "expected": ["https://cdn.letters.test/h10.jpg"]
+  },
+  {
+    "name": "small lead then bigger later picture",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/m1.png\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/lead1.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/later1.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/m1.png",
+        "real": [600, 90],
+        "kind": "banner"
+      },
+      {
+        "src": "https://cdn.letters.test/lead1.jpg",
+        "real": [900, 500],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/later1.jpg",
+        "real": [1800, 1200],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/lead1.jpg"]
+  },
+  {
+    "name": "lead under 800 then big photo",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/lead2.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/big2.jpg\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/lead2.jpg",
+        "real": [640, 420],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/big2.jpg",
+        "real": [1000, 600],
+        "kind": "photo"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/big2.jpg"]
+  },
+  {
+    "name": "no big picture keeps the largest",
+    "html": "<table><tr><td><img src=\"https://cdn.letters.test/a3.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/b3.jpg\" alt=\"\"><p>Body text of the letter.</p><img src=\"https://cdn.letters.test/c3.png\" alt=\"\"><p>Body text of the letter.</p></td></tr></table>",
+    "pictures": [
+      {
+        "src": "https://cdn.letters.test/a3.jpg",
+        "real": [500, 300],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/b3.jpg",
+        "real": [700, 400],
+        "kind": "photo"
+      },
+      {
+        "src": "https://cdn.letters.test/c3.png",
+        "real": [32, 32],
+        "kind": "icon"
+      }
+    ],
+    "expected": ["https://cdn.letters.test/b3.jpg"]
   }
 ]

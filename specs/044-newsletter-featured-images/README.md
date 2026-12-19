@@ -18,7 +18,7 @@ This sits between the Gmail newsletter import ([016](../016-gmail-newsletter-ing
 
 ## Status
 
-Approved Dec 11, 2026, and built: the Gmail worker measures and picks pictures (with a 30-day catch-up), and the feed shows them. In review in pull request 79. The worker must run once against dev after merge to fill real pictures. Spec 081 (Dec 15, 2026) later removed the per-sender off switch, so every approved sender's letters now get featured pictures.
+Approved Dec 11, 2026, and built: the Gmail worker measures and picks pictures (with a 30-day catch-up), and the feed shows them. In review in pull request 79. The worker must run once against dev after merge to fill real pictures. Spec 081 (Dec 15, 2026) later removed the per-sender off switch, so every approved sender's letters now get featured pictures. Spec 111 (Dec 19, 2026) changed which picture is chosen: the first picture that is at least 800 by 400 pixels, falling back to the largest as described here when none is that big.
 
 ## Links
 

@@ -1,11 +1,15 @@
 /**
  * A letter's featured picture(s), as the Gmail worker's featured.py chooses them (spec 044, ported
- * for spec 089). Candidates are the remote pictures and the `cid:` pictures sent inside the email,
- * in reading order; the rule keeps pictures at least 300 x 150 with a shape between 1:2 and 3:1,
- * takes the largest area and makes a collage of up to 3 pictures of exactly that size. The shared
+ * for spec 089, spec 111 added the first tier). Candidates are the remote pictures and the `cid:`
+ * pictures sent inside the email, in reading order. First tier: the first picture at least
+ * 800 x 400 with a shape between 1:2 and 2:1. If none is that big: pictures at least 300 x 150 with
+ * a shape between 1:2 and 3:1, the largest area, and a collage of up to 3 of exactly that size. The shared
  * fixture services/gmail/newsletters/tests/fixtures/featured-cases.json keeps the two in step.
  */
 
+export const BIG_WIDTH = 800;
+export const BIG_HEIGHT = 400;
+export const BIG_MAX_WIDE = 2;
 export const MIN_WIDTH = 300;
 export const MIN_HEIGHT = 150;
 export const MAX_WIDE = 3;
@@ -85,15 +89,25 @@ export function qualifies(width: number, height: number): boolean {
   );
 }
 
-/** The featured picture, or a collage of up to 3 exact ties, in reading order. */
+export function big(width: number, height: number): boolean {
+  return (
+    width >= BIG_WIDTH &&
+    height >= BIG_HEIGHT &&
+    width <= BIG_MAX_WIDE * height &&
+    height <= MAX_TALL * width
+  );
+}
+
+/** The first big picture; else the largest, or a collage of up to 3 exact ties, in reading order. */
 export function choose(pictures: Picture[]): Picture[] {
   const kept: Picture[] = [];
   const seen = new Set<string>();
   for (const picture of pictures) {
     const key = picture.url ?? `image:${picture.imageId}`;
-    if (seen.has(key) || !qualifies(picture.width, picture.height)) continue;
+    if (seen.has(key)) continue;
     seen.add(key);
-    kept.push(picture);
+    if (big(picture.width, picture.height)) return [picture];
+    if (qualifies(picture.width, picture.height)) kept.push(picture);
   }
   if (kept.length === 0) return [];
   const best = kept.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
