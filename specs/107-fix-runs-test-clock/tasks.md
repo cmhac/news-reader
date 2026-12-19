@@ -25,6 +25,10 @@
 
 - [X] T006 Tick tasks, set README status, and update the project memory note for spec 107
 
+## Phase 4: Convergence
+
+- [X] T007 Make the Setup check "shows the pass running here, with waiting senders to decide" let the progress bar start its clock (flush React's pending effects with an empty `act`) before advancing time, so it passes on its own, in apps/client/src/pages/Setup.test.tsx per FR-005 (missing)
+
 ## Dependencies
 
 T001 → T002 → T003, T004 → T005 → T006. T003 and T004 edit the same file, so they run in sequence.

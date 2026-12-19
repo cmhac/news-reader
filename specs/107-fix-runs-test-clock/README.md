@@ -10,11 +10,11 @@ The Runs screen groups the ingest passes by day ("Today", "Yesterday" and so on)
 
 ## What changes
 
-The two tests now set the clock they see to a fixed time in the middle of the day, so the sample passes always land on "Today". Every expectation in them stays exactly as strict as before. The tests also run once more with the computer's clock set to 10 minutes after midnight UTC, to prove the old failure window is gone. Only the date and time are pinned; timers the tests rely on keep running normally.
+The two tests now set the clock they see to a fixed time in the middle of the day, so the sample passes always land on "Today". Every expectation stays as strict as before, and they run again with the clock just after midnight UTC to prove the window is gone. Only the date and time are pinned; timers the tests rely on keep running normally. A third test, on the setup screen, failed the same way only some of the time (its progress bar started counting after the test moved time forward); it now waits for the bar to start first.
 
 ## Where it fits
 
-This touches only the tests for the admin section built in `../078-admin-section/`. It was found while building Bluesky account search in `../106-bluesky-account-search/`, whose commits were blocked by it.
+This touches only tests: the admin section's (`../078-admin-section/`) and one setup screen test (`../062-new-user-onboarding/`). It was found while building Bluesky account search in `../106-bluesky-account-search/`, whose commits were blocked by it.
 
 ## Status
 
@@ -25,3 +25,4 @@ Built Dec 19 2026; waiting for review.
 - [Full specification](spec.md)
 - [Admin section](../078-admin-section/)
 - [Bluesky account search](../106-bluesky-account-search/)
+- [New user onboarding](../062-new-user-onboarding/)

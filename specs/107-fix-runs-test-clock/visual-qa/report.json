@@ -1,5 +1,5 @@
 {
-  "hash": "47132dcceee12ce2550b0524e6e67dc6fea3964c2187ba5a73e3c07c40621f15",
+  "hash": "02e1ca0c26bc3e591deb09f4a54fe76d8e6bd87b89c542bd680d442feed6ea2a",
   "commit": "57fe8cdf289bd1197cee0fef38a1586a6e864b95",
   "modes": [
     "light",
@@ -7,10 +7,10 @@
     "eink"
   ],
   "findings": [
-    "Test-only change: apps/client/src/pages/Admin.runs.test.tsx pins the Date clock in the two Admin Runs day-grouping tests; no app, style or screen file changed, so what any screen shows is unchanged.",
-    "Pass criteria for the screen these tests cover: Admin > Runs shows the latest-pass line, Passes/Errors switch, recent passes under one 'Today' heading, and Show older passes; nothing clipped or overlapping at 390 and 1280 px.",
+    "Test-only change: apps/client/src/pages/Admin.runs.test.tsx pins the Date clock in the two Admin Runs day-grouping tests, and apps/client/src/pages/Setup.test.tsx flushes React's pending effects before advancing time in one Setup test. No app, style or screen file changed, so what any screen shows is unchanged.",
+    "Pass criteria for the screen the Runs tests cover: Admin > Runs shows the latest-pass line, Passes/Errors switch, recent passes under one 'Today' heading, and Show older passes; nothing clipped or overlapping at 390 and 1280 px.",
     "Reviewed /admin/runs in the sample app in light, dark (prefers-color-scheme) and e-ink at 390 and 1280 px: only the 'Today' region, layout as on main, no console errors. The browser here runs in UTC and the review ran at about 01:14 UTC.",
-    "Client vitest: 1719 passed, including the two tests under the real clock and under a simulated 00:10 UTC computer clock; without the pin the 00:10 case fails (2 failed), which reproduces issue 200.",
-    "Snug and Playwright not rerun: no file they render changed. Nothing fixed in layout. Could not verify: nothing outstanding."
+    "Client vitest: 1719 passed, including the two Runs tests under the real clock and under a simulated 00:10 UTC computer clock; without the pin the 00:10 case fails (2 failed), which reproduces issue 200. The Setup test failed every time when run on its own (progress bar value 0: its interval started after the 3 s advance) and passes 4 of 4 parallel runs after the fix.",
+    "Snug and Playwright not rerun locally: no file they render changed (CI Playwright shards passed on 061d1e7e). Nothing fixed in layout. Could not verify: nothing outstanding."
   ]
 }

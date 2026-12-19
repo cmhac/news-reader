@@ -42,6 +42,7 @@ A developer (or an agent) commits a change to the app at 7:10 PM Eastern. The ch
 - **FR-001**: The two Runs screen checks MUST give the same result whatever the real time of day.
 - **FR-002**: The checks MUST keep every existing expectation unchanged.
 - **FR-003**: A check MUST prove the Runs screen checks pass when the clock is just after midnight UTC.
+- **FR-005**: The Setup check "shows the pass running here, with waiting senders to decide" MUST pass when run on its own and under load, not only after earlier checks in its file (found when it failed this pull request's CI on Dec 19 2026: the progress bar's clock started only after the check moved time forward).
 - **FR-004**: Only test code changes; the app, its screens and the shared data contract stay as they are.
 
 ## Success Criteria *(mandatory)*
