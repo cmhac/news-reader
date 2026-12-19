@@ -16,6 +16,10 @@ const directory = {
   resolve: vi.fn(async () => null),
   handleOf: vi.fn(async () => 'x.test'),
   activity: vi.fn(async () => ({ posts: 0, linkCards: 0, newest: [], topHost: null })),
+  search: vi.fn(async () => ({ accounts: [], cursor: null })),
+  profile: vi.fn(async () => {
+    throw new Error('not_found');
+  }),
 };
 
 function fakeClient(results: (Result | Error)[]) {
@@ -383,5 +387,9 @@ describe('supabaseAdminApi', () => {
     expect(directory.lookUp).toHaveBeenCalledWith('@x.test', '');
     expect(await api.activity('did:plc:x')).toMatchObject({ posts: 0 });
     expect(await api.handleOf('did:plc:x')).toBe('x.test');
+    expect(await api.search('Tampa Bay', 'next')).toEqual({ accounts: [], cursor: null });
+    expect(directory.search).toHaveBeenCalledWith('Tampa Bay', 'next');
+    await expect(api.profile('did:plc:x')).rejects.toThrow('not_found');
+    expect(directory.profile).toHaveBeenCalledWith('did:plc:x');
   });
 });

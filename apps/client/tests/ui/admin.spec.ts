@@ -62,6 +62,61 @@ for (const mode of ['light', 'dark', 'eink']) {
   });
 }
 
+// Spec 106: find an outlet's account by name, see who verified it and its whole profile.
+for (const mode of ['light', 'dark', 'eink']) {
+  test(`search Bluesky accounts by name, open a profile and choose it (${mode})`, async ({
+    page,
+  }) => {
+    await open(page, `/admin/outlets/new?mode=${mode}`);
+    await page.getByLabel('Find the outlet on Bluesky').fill('Boston Globe');
+    await page.getByRole('button', { name: 'Search' }).click();
+    const results = page.getByRole('region', { name: 'Bluesky accounts · 3' });
+    const rows = results.getByRole('listitem');
+    await expect(rows.first()).toContainText('Verified by Bluesky');
+    await expect(rows.nth(1)).toContainText('Verified by The Boston Globe');
+    await expect(rows.nth(0)).toContainText('312,000 followers');
+    await fits(page);
+    await axe(page);
+    await page.getByRole('button', { name: 'Profile for @bostonglobe.com' }).click();
+    const profile = page.getByRole('region', { name: 'The Boston Globe' });
+    await expect(profile.getByRole('region', { name: 'Recent posts' })).toBeVisible();
+    await expect(profile).toContainText('Joined May 2023');
+    await fits(page);
+    await axe(page);
+    await page.getByRole('button', { name: '‹ Back to results' }).click();
+    await expect(results).toBeVisible();
+    await page.getByRole('button', { name: 'Choose @bostonglobe.com' }).click();
+    const found = page.getByRole('group', { name: 'Bluesky account' });
+    await expect(found).toContainText('Verified by Bluesky');
+    await expect(page.getByLabel('Outlet name')).toHaveValue('The Boston Globe');
+    await fits(page);
+    await axe(page);
+  });
+}
+
+test('search shows a check no longer valid, an account already listed, and more pages', async ({
+  page,
+}) => {
+  await open(page, '/admin/outlets/new');
+  const box = page.getByLabel('Find the outlet on Bluesky');
+  await box.fill('athletic');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('region', { name: 'Bluesky accounts · 1' })).toContainText(
+    '⚠ Check no longer valid',
+  );
+  await box.fill('tampa');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('region', { name: 'Bluesky accounts · 1' })).toContainText(
+    'Listed under Tampa Bay Times',
+  );
+  await box.fill('local news');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('region', { name: 'Bluesky accounts · 25' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.getByRole('region', { name: 'Bluesky accounts · 30' })).toBeVisible();
+  await fits(page);
+});
+
 test('a reader who is not an administrator has no Admin place and is sent to the feed', async ({
   page,
 }) => {
@@ -81,8 +136,8 @@ test('the Admin place shows the waiting request count', async ({ page }) => {
 test('add an outlet from its Bluesky handle', async ({ page }) => {
   await open(page, '/admin/outlets');
   await page.getByRole('button', { name: '+ Add outlet' }).click();
-  await page.getByLabel('Bluesky handle').fill('@houstonchronicle.com');
-  await page.getByRole('button', { name: 'Look up' }).click();
+  await page.getByLabel('Find the outlet on Bluesky').fill('@houstonchronicle.com');
+  await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByRole('group', { name: 'Bluesky account' })).toContainText(
     'handle on the outlet’s domain',
   );
@@ -232,4 +287,19 @@ test('a reader’s actions menu stays on the same line as the email and mark', a
   // The button is vertically level with the email (within the button’s own height), not wrapped below.
   expect(Math.abs(button - head)).toBeLessThan(30);
   await fits(page);
+});
+
+test('a chosen account shows its picture beside its name, with short flags', async ({ page }) => {
+  await open(page, '/admin/outlets/new');
+  await page.getByLabel('Find the outlet on Bluesky').fill('@bostonglobe.com');
+  await page.getByRole('button', { name: 'Search' }).click();
+  const card = page.getByRole('group', { name: 'Bluesky account' });
+  await expect(card).toContainText('handle on the outlet’s domain');
+  const avatar = await card.locator('.nr-admin-found__avatar').boundingBox();
+  const name = await card.locator('.nr-admin-row__name').boundingBox();
+  const flag = await card.locator('.nr-admin-flag').boundingBox();
+  const text = await card.locator('.nr-admin-found__text').boundingBox();
+  expect(avatar!.width).toBeGreaterThan(30);
+  expect(avatar!.x + avatar!.width).toBeLessThanOrEqual(name!.x);
+  expect(flag!.width).toBeLessThan(text!.width - 8);
 });

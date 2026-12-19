@@ -297,7 +297,8 @@ p.nr-admin-callout {
 }
 
 /* The Bluesky account a handle points to. */
-.nr-admin-found {
+.nr-admin-found,
+.nr-admin-seen {
   display: flex;
   align-items: center;
   gap: var(--nr-space-3);
@@ -319,6 +320,7 @@ p.nr-admin-callout {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
   min-width: 0;
   font: 400 var(--nr-text-small) / 1.35 var(--nr-font-sans);
@@ -419,4 +421,191 @@ p.nr-admin-callout {
 
 .nr-admin-setting__state {
   font: 600 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+/* Spec 106: Bluesky accounts found by name, who verified them, and an account's profile. */
+.nr-admin-results__list,
+.nr-admin-profile__list,
+.nr-admin-profile__posts {
+  margin: 0 0 var(--nr-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.nr-admin-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--nr-space-2) var(--nr-space-3);
+  padding: var(--nr-space-3) 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-admin-result__avatar {
+  flex-shrink: 0;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  border-radius: 50%;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
+.nr-admin-result__text {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font: 400 var(--nr-text-small) / 1.35 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+/* Bluesky bios are short (256 characters at most), so they show whole, never cut. */
+.nr-admin-result__bio {
+  color: var(--nr-color-meta);
+}
+
+.nr-admin-result__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--nr-space-2);
+  margin-inline-start: auto;
+}
+
+.nr-admin-verify {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nr-space-1) var(--nr-space-2);
+  color: var(--nr-color-ink);
+  font: 500 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-admin-verify__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nr-space-1);
+}
+
+/* Bluesky's own check colour in light and dark; ink on e-ink, which shows no colour. */
+.nr-admin-check {
+  flex-shrink: 0;
+}
+
+.nr-admin-check circle {
+  fill: #1185fe;
+}
+
+.nr-admin-check path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+:root[data-mode='eink'] .nr-admin-check circle {
+  fill: var(--nr-color-ink);
+}
+
+:root[data-mode='eink'] .nr-admin-check path {
+  stroke: var(--nr-color-ground);
+}
+
+/* The back link drawn as a button (it changes the view, not the address). */
+button.nr-admin-profile__back {
+  margin-top: var(--nr-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.nr-admin-profile__banner {
+  display: block;
+  width: 100%;
+  max-height: 12.5rem;
+  margin-top: var(--nr-space-2);
+  aspect-ratio: 3 / 1;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
+.nr-admin-profile__head {
+  margin-top: -2.25rem;
+  padding: 0 var(--nr-space-3);
+}
+
+.nr-admin-profile__avatar {
+  display: block;
+  width: 5.25rem;
+  height: 5.25rem;
+  border: 3px solid var(--nr-color-ground);
+  border-radius: 50%;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
+.nr-admin-profile__name {
+  margin: var(--nr-space-2) 0 0;
+  font: 600 var(--nr-text-headline) / 1.2 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-admin-profile .nr-admin-verify {
+  margin-top: var(--nr-space-1);
+}
+
+.nr-admin-profile__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nr-space-1) var(--nr-space-4);
+  margin: var(--nr-space-2) 0;
+  color: var(--nr-color-meta);
+  font: 400 var(--nr-text-small) / 1.4 var(--nr-font-sans);
+}
+
+.nr-admin-profile__counts b {
+  color: var(--nr-color-ink);
+  font-weight: 600;
+}
+
+.nr-admin-profile__bio {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nr-admin-profile .nr-actions {
+  margin: var(--nr-space-3) 0;
+}
+
+.nr-admin-profile__list li,
+.nr-admin-post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-1);
+  padding: var(--nr-space-2) 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  font: 400 var(--nr-text-small) / 1.45 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-admin-profile__list li {
+  display: block;
+}
+
+.nr-admin-post__text {
+  white-space: pre-line;
+}
+
+.nr-admin-post__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--nr-space-2) var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-admin-post__title {
+  font: 500 var(--nr-text-small) / 1.35 var(--nr-font-serif);
 }

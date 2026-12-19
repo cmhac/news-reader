@@ -48,8 +48,21 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
   '/admin/outlets/new?rec=add-outlet': [
-    { type: '@houstonchronicle.com', into: 'Bluesky handle' },
-    { click: 'Look up' },
+    { type: '@houstonchronicle.com', into: 'Find the outlet on Bluesky' },
+    { click: 'Search' },
+    { scroll: 500 },
+  ],
+  // Spec 106: search Bluesky accounts by a publication's name, see who verified each,
+  // open one's whole profile, go back to the list and choose an account.
+  '/admin/outlets/new?rec=search-accounts': [
+    { type: 'Boston Globe', into: 'Find the outlet on Bluesky' },
+    { click: 'Search' },
+    { wait: 800 },
+    { click: 'Profile for @bostonglobe.com' },
+    { scroll: 600 },
+    { scroll: 600 },
+    { click: '‹ Back to results' },
+    { click: 'Choose @bostonglobe.com' },
     { scroll: 500 },
   ],
   // Spec 078 and 099: a reader's actions sit in a ⋯ menu (Make admin last); suspending asks first.

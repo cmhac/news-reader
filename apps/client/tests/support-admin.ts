@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminApi } from '../src/data/adminApi';
-import { DEMO_HANDLES, demoAdminApi } from '../src/data/demoAdmin';
+import { DEMO_HANDLES, demoAdminApi, demoBlueskyAnswer } from '../src/data/demoAdmin';
+import { ACTIVITY_POSTS } from '../src/data/bluesky';
 import { explainInvitation, type InviteOutcome } from '../src/data/invitations';
 import { SUPABASE } from './support-supabase';
 
@@ -204,7 +205,8 @@ async function invitations(route: Route, api: AdminApi): Promise<void> {
   }
 }
 
-/** Bluesky's public directory for the sample handles: resolve, profile and author feed. */
+/** Bluesky's public directory for the sample handles: resolve, search (spec 106), profile and
+ * author feed. */
 async function bluesky(route: Route, api: AdminApi): Promise<void> {
   const url = new URL(route.request().url());
   const method = url.pathname.replace('/xrpc/', '');
@@ -219,13 +221,26 @@ async function bluesky(route: Route, api: AdminApi): Promise<void> {
     const found = DEMO_HANDLES[url.searchParams.get('handle') ?? ''];
     return found ? json(200, { did: found.did }) : json(400, { error: 'InvalidRequest' });
   }
+  if (method === 'app.bsky.actor.searchActors' || method === 'app.bsky.actor.getProfiles') {
+    const sample = demoBlueskyAnswer(url.href, new Date());
+    return sample ? json(sample.status, sample.body) : route.abort('internetdisconnected');
+  }
   if (method === 'app.bsky.actor.getProfile') {
     const did = url.searchParams.get('actor');
     const found = known.find((h) => h.did === did);
-    if (did === 'did:plc:acc-4') return json(200, { did, handle: 'tampabay.com' });
+    const sample = demoBlueskyAnswer(url.href, new Date());
+    const full = sample?.status === 200 ? (sample.body as Record<string, unknown>) : {};
+    if (did === 'did:plc:acc-4') return json(200, { ...full, did, handle: 'tampabay.com' });
     const handle = (await api.handleOf(did ?? '')) ?? found?.handle;
     if (!handle) return json(400, { error: 'InvalidRequest' });
-    return json(200, { did, handle, displayName: found?.displayName });
+    return json(200, { ...full, did, handle, displayName: found?.displayName });
+  }
+  if (
+    method === 'app.bsky.feed.getAuthorFeed' &&
+    url.searchParams.get('limit') !== String(ACTIVITY_POSTS)
+  ) {
+    const sample = demoBlueskyAnswer(url.href, new Date());
+    return json(sample!.status, sample!.body);
   }
   if (method === 'app.bsky.feed.getAuthorFeed') {
     const did = url.searchParams.get('actor') ?? '';

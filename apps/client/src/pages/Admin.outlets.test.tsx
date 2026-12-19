@@ -332,14 +332,14 @@ describe('Admin: one outlet', () => {
 
 describe('Admin: add an outlet', () => {
   const lookUp = async (handle: string) => {
-    type('Bluesky handle', handle);
-    click('Look up');
+    type('Find the outlet on Bluesky', handle);
+    click('Search');
     await settle();
   };
 
   it('looks up a handle, shows its activity and fills in the details', async () => {
     openAdmin('/admin/outlets/new');
-    expect(await screen.findByRole('button', { name: 'Look up' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Search' })).toBeDisabled();
     await lookUp('@houstonchronicle.com');
     const found = screen.getByRole('group', { name: 'Bluesky account' });
     expect(found).toHaveTextContent('Houston Chronicle');
@@ -355,7 +355,7 @@ describe('Admin: add an outlet', () => {
 
   it('stops when the account already belongs to an outlet', async () => {
     openAdmin('/admin/outlets/new');
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('tampabay.com');
     expect(screen.getByRole('alert')).toHaveTextContent(
       'That account is already listed under Tampa Bay Times. Nothing was added.',
@@ -365,7 +365,7 @@ describe('Admin: add an outlet', () => {
 
   it('adds a new outlet with its account, after confirming no proof', async () => {
     openAdmin('/admin/outlets/new');
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('chicagotribune.com');
     expect(screen.getByRole('group', { name: 'Bluesky account' })).toHaveTextContent(
       'handle on the outlet’s domain',
@@ -394,7 +394,7 @@ describe('Admin: add an outlet', () => {
     openAdmin('/admin/outlets/new', {
       api: { activity: (did) => (quiet ? demo.activity(did) : Promise.reject(new Error('x'))) },
     });
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('heraldsports.bsky.social');
     expect(screen.getByText(/None of its last 50 posts link a story/)).toBeInTheDocument();
     quiet = false;
@@ -408,15 +408,15 @@ describe('Admin: add an outlet', () => {
     openAdmin('/admin/outlets/new', {
       api: {
         lookUp: async (h) => {
-          if (h === 'boom') throw new Error('network');
+          if (h === 'boom.example') throw new Error('network');
           throw new DirectoryError('not_found');
         },
       },
     });
-    await screen.findByLabelText('Bluesky handle');
-    await lookUp('nobody.example');
+    await screen.findByLabelText('Find the outlet on Bluesky');
+    await lookUp('@nobody.example');
     expect(screen.getByRole('alert')).toHaveTextContent(new DirectoryError('not_found').message);
-    await lookUp('boom');
+    await lookUp('boom.example');
     expect(screen.getByRole('alert')).toHaveTextContent('Bluesky could not be reached. Try again.');
   });
 
@@ -429,7 +429,7 @@ describe('Admin: add an outlet', () => {
         removeOutlet,
       },
     });
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('houstonchronicle.com');
     type('Short name (can’t change later)', 'houston-two');
     click('Add outlet');
@@ -444,7 +444,7 @@ describe('Admin: add an outlet', () => {
 
   it('reports a failed save with a plain message when it has none', async () => {
     openAdmin('/admin/outlets/new', { api: { saveOutlet: () => Promise.reject(new Error('')) } });
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('chicagotribune.com');
     type('Outlet name', 'Another');
     type('Short name (can’t change later)', 'another');
@@ -456,7 +456,7 @@ describe('Admin: add an outlet', () => {
 
   it('cancels back to the list', async () => {
     openAdmin('/admin/outlets/new');
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('chicagotribune.com');
     click('Cancel');
     expect(where()).toBe('/admin/outlets');
@@ -469,7 +469,7 @@ describe('Admin: add an outlet', () => {
         lookUp: async (h) => ({ ...(await demo.lookUp(h)), avatar: 'https://cdn.example/a.jpg' }),
       },
     });
-    await screen.findByLabelText('Bluesky handle');
+    await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('houstonchronicle.com');
     expect(container.querySelector('img.nr-admin-found__avatar')).toHaveAttribute(
       'src',
@@ -484,8 +484,8 @@ describe('Admin: add an account to an outlet', () => {
     fireEvent.click(await screen.findByRole('button', { name: '+ Add account' }));
     expect(where()).toBe('/admin/outlets/demo-outlet-6/account');
     expect(screen.getByRole('heading', { name: 'Add account' })).toBeInTheDocument();
-    type('Bluesky handle', 'houstonchronicle.com');
-    click('Look up');
+    type('Find the outlet on Bluesky', 'houstonchronicle.com');
+    click('Search');
     await settle();
     expect(screen.getByRole('group', { name: 'Bluesky account' })).toHaveTextContent(
       'Adds to: Houston Chronicle',
@@ -500,8 +500,8 @@ describe('Admin: add an account to an outlet', () => {
 
   it('goes back to the outlet on Cancel', async () => {
     openAdmin('/admin/outlets/demo-outlet-6/account');
-    type('Bluesky handle', 'houstonchronicle.com');
-    click('Look up');
+    type('Find the outlet on Bluesky', 'houstonchronicle.com');
+    click('Search');
     await settle();
     click('Cancel');
     expect(where()).toBe('/admin/outlets/demo-outlet-6');
@@ -618,8 +618,8 @@ describe('Admin: less common outlet cases', () => {
         }),
       },
     });
-    type(await screen.findByLabelText('Bluesky handle'), 'houstonchronicle.com');
-    click('Look up');
+    type(await screen.findByLabelText('Find the outlet on Bluesky'), 'houstonchronicle.com');
+    click('Search');
     await settle();
     expect(screen.getByRole('group', { name: 'Bluesky account' })).toHaveTextContent(
       /^houstonchronicle\.com@houstonchronicle\.com/,
@@ -638,8 +638,8 @@ describe('Admin: less common outlet cases', () => {
         removeOutlet: () => Promise.reject(new Error('also down')),
       },
     });
-    type(await screen.findByLabelText('Bluesky handle'), 'houstonchronicle.com');
-    click('Look up');
+    type(await screen.findByLabelText('Find the outlet on Bluesky'), 'houstonchronicle.com');
+    click('Search');
     await settle();
     type('Short name (can’t change later)', 'houston-two');
     click('Add outlet');

@@ -9,14 +9,32 @@ import {
   type Run,
   type RunAccount,
 } from './adminApi';
-import { activityOf, DirectoryError, normalize, type Identity } from './bluesky';
+import { activityOf, blueskyDirectory, DirectoryError, normalize, type Identity } from './bluesky';
 import { demoInvitationsApi } from './invitations';
 
 const iso = (now: Date, minutesAgo: number) =>
   new Date(now.getTime() - minutesAgo * 60_000).toISOString();
 
-/** Handles the sample directory knows: a domain handle with cards, one with none, and the rest. */
-export const DEMO_HANDLES: Record<string, Omit<Identity, 'evidence'> & { cards: number }> = {
+/** A sample Bluesky account: what lookUp returns, plus what search and the profile show. */
+export interface DemoHandle extends Omit<Identity, 'evidence'> {
+  /** How many of the last 50 posts carry a link card. */
+  cards: number;
+  bio?: string;
+  followers?: number;
+  /** Bluesky's verification object, as the public API returns it (spec 106). */
+  verification?: Record<string, unknown>;
+}
+
+const BY_BLUESKY = {
+  issuer: 'did:plc:z72i7hdynmk6r22z27h6tvur',
+  issuerDisplayName: 'Bluesky',
+  issuerHandle: 'bsky.app',
+  isValid: true,
+  createdAt: '2025-04-21T10:46:45.929Z',
+};
+
+/** Handles the sample directory knows, in the order its search lists them (spec 078, 106). */
+export const DEMO_HANDLES: Record<string, DemoHandle> = {
   'houstonchronicle.com': {
     handle: 'houstonchronicle.com',
     did: 'did:plc:demohouston',
@@ -24,6 +42,8 @@ export const DEMO_HANDLES: Record<string, Omit<Identity, 'evidence'> & { cards: 
     avatar: null,
     verified: false,
     cards: 38,
+    bio: 'News, sports and weather for Houston and Texas.',
+    followers: 48200,
   },
   'heraldsports.bsky.social': {
     handle: 'heraldsports.bsky.social',
@@ -32,6 +52,7 @@ export const DEMO_HANDLES: Record<string, Omit<Identity, 'evidence'> & { cards: 
     avatar: null,
     verified: false,
     cards: 0,
+    followers: 310,
   },
   'chicagotribune.com': {
     handle: 'chicagotribune.com',
@@ -40,6 +61,7 @@ export const DEMO_HANDLES: Record<string, Omit<Identity, 'evidence'> & { cards: 
     avatar: null,
     verified: false,
     cards: 41,
+    followers: 61500,
   },
   'tampabay.com': {
     handle: 'tampabay.com',
@@ -48,14 +70,192 @@ export const DEMO_HANDLES: Record<string, Omit<Identity, 'evidence'> & { cards: 
     avatar: null,
     verified: false,
     cards: 30,
+    bio: 'Florida’s best newspaper.',
+    followers: 22900,
+  },
+  'bostonglobe.com': {
+    handle: 'bostonglobe.com',
+    did: 'did:plc:demoglobe',
+    displayName: 'The Boston Globe',
+    avatar: null,
+    verified: true,
+    cards: 40,
+    bio: 'Breaking news, analysis and investigations from Boston and New England.',
+    followers: 312000,
+    verification: {
+      verifiedStatus: 'valid',
+      trustedVerifierStatus: 'valid',
+      verifications: [BY_BLUESKY],
+    },
+  },
+  'globesports.bsky.social': {
+    handle: 'globesports.bsky.social',
+    did: 'did:plc:demoglobesports',
+    displayName: 'Boston Globe Sports',
+    avatar: null,
+    verified: true,
+    cards: 25,
+    bio: 'Sports coverage from The Boston Globe.',
+    followers: 21400,
+    verification: {
+      verifiedStatus: 'valid',
+      trustedVerifierStatus: 'none',
+      verifications: [
+        {
+          issuer: 'did:plc:demoglobe',
+          issuerDisplayName: 'The Boston Globe',
+          issuerHandle: 'bostonglobe.com',
+          isValid: true,
+          createdAt: '2025-06-02T14:20:00.000Z',
+        },
+      ],
+    },
+  },
+  'bostonglobenews.bsky.social': {
+    handle: 'bostonglobenews.bsky.social',
+    did: 'did:plc:demoglobenews',
+    displayName: 'Boston Globe News',
+    avatar: null,
+    verified: false,
+    cards: 2,
+    bio: 'Unofficial. Reposting the Globe’s headlines.',
+    followers: 140,
+  },
+  'theathletic.com': {
+    handle: 'theathletic.com',
+    did: 'did:plc:demoathletic',
+    displayName: 'The Athletic',
+    avatar: null,
+    verified: false,
+    cards: 4,
+    bio: 'Sports journalism from The New York Times.',
+    followers: 404000,
+    verification: {
+      verifiedStatus: 'invalid',
+      trustedVerifierStatus: 'valid',
+      verifications: [{ ...BY_BLUESKY, isValid: false }],
+    },
   },
 };
+
+// Thirty small accounts, so a search fills more than one page.
+for (let n = 1; n <= 30; n += 1) {
+  const handle = `localnews${n}.bsky.social`;
+  DEMO_HANDLES[handle] = {
+    handle,
+    did: `did:plc:demolocal${n}`,
+    displayName: `Local News ${n}`,
+    avatar: null,
+    verified: false,
+    cards: n % 6,
+    followers: n * 37,
+  };
+}
 
 const HEADLINES = [
   'City council approves flood plan',
   'What the new toll lanes will cost you',
   'Astros trade talks heat up',
 ];
+
+const actorOf = (h: DemoHandle) => ({
+  did: h.did,
+  handle: h.handle,
+  displayName: h.displayName,
+  ...(h.bio ? { description: h.bio } : {}),
+  ...(h.verification ? { verification: h.verification } : {}),
+});
+
+/** The newest posts of a sample account: a repost, a plain post, then link cards. */
+function demoFeed(h: DemoHandle, now: Date, limit: number) {
+  const host = h.handle.endsWith('.bsky.social') ? 'example.com' : h.handle;
+  return Array.from({ length: limit }, (_, i) => {
+    const createdAt = iso(now, 40 + i * 55);
+    if (i === 0) {
+      return {
+        post: { record: { text: 'Worth a read.', createdAt }, likeCount: 4 },
+        reason: { $type: 'app.bsky.feed.defs#reasonRepost' },
+      };
+    }
+    if (i === 1) {
+      return { post: { record: { text: 'Our newsroom is hiring.', createdAt }, likeCount: 12 } };
+    }
+    return {
+      post: {
+        record: { text: HEADLINES[i % HEADLINES.length], createdAt },
+        embed: {
+          $type: 'app.bsky.embed.external#view',
+          external: {
+            uri: `https://www.${host}/story-${i}`,
+            title: HEADLINES[i % HEADLINES.length],
+          },
+        },
+        likeCount: 30 + i,
+        repostCount: i,
+      },
+    };
+  });
+}
+
+/**
+ * The sample directory's answer to a Bluesky public API address (spec 106): search, counts,
+ * profiles and author feeds, in the API's own shape. The Playwright stub serves the same.
+ * Searching for "offline" stands for Bluesky being out of reach (null).
+ */
+export function demoBlueskyAnswer(
+  address: string,
+  now: Date,
+): { status: number; body: unknown } | null {
+  const url = new URL(address);
+  const method = url.pathname.replace('/xrpc/', '');
+  const all = Object.values(DEMO_HANDLES);
+  const byDid = (did: string | null) => all.find((h) => h.did === did);
+  if (method === 'app.bsky.actor.searchActors') {
+    const q = String(url.searchParams.get('q')).toLowerCase();
+    if (q === 'offline') return null;
+    const words = q.split(/\s+/).filter(Boolean);
+    const found = all.filter((h) =>
+      words.every((w) => `${h.displayName} ${h.handle}`.toLowerCase().includes(w)),
+    );
+    const start = Number(url.searchParams.get('cursor'));
+    const end = start + Number(url.searchParams.get('limit'));
+    return {
+      status: 200,
+      body: {
+        actors: found.slice(start, end).map(actorOf),
+        ...(end < found.length ? { cursor: String(end) } : {}),
+      },
+    };
+  }
+  if (method === 'app.bsky.actor.getProfiles') {
+    const profiles = url.searchParams
+      .getAll('actors')
+      .map(byDid)
+      .filter((h): h is DemoHandle => h !== undefined)
+      .map((h) => ({ ...actorOf(h), followersCount: h.followers }));
+    return { status: 200, body: { profiles } };
+  }
+  if (method === 'app.bsky.actor.getProfile') {
+    const h = byDid(url.searchParams.get('actor'));
+    if (!h) return { status: 400, body: { error: 'InvalidRequest' } };
+    return {
+      status: 200,
+      body: {
+        ...actorOf(h),
+        followersCount: h.followers,
+        followsCount: 180 + h.cards,
+        postsCount: 1200 + h.cards * 210,
+        createdAt: '2023-05-22T18:10:58.179Z',
+      },
+    };
+  }
+  if (method === 'app.bsky.feed.getAuthorFeed') {
+    const h = byDid(url.searchParams.get('actor'));
+    const limit = Number(url.searchParams.get('limit'));
+    return { status: 200, body: { feed: h ? demoFeed(h, now, limit) : [] } };
+  }
+  return { status: 400, body: { error: 'InvalidRequest' } };
+}
 
 /**
  * The sample admin section (spec 078): the mockups' outlets, passes, errors, users and owner
@@ -271,6 +471,15 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     return u;
   };
   const known = (input: string) => DEMO_HANDLES[normalize(input)] ?? null;
+  const directory = blueskyDirectory(async (address) => {
+    const answer = demoBlueskyAnswer(address, now);
+    if (answer === null) throw new TypeError('Failed to fetch');
+    return {
+      ok: answer.status < 300,
+      status: answer.status,
+      json: async () => answer.body,
+    } as Response;
+  });
   let nextId = 100;
 
   const invitations = demoInvitationsApi(
@@ -441,5 +650,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       if (did === 'did:plc:acc-4') return 'tampabay.com';
       return accounts.find((a) => a.did === did)?.handle ?? null;
     },
+    search: (query, cursor) => directory.search(query, cursor),
+    profile: (did) => directory.profile(did),
   };
 }
