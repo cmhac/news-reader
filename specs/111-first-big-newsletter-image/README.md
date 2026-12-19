@@ -10,7 +10,7 @@ Some letters open with a good lead picture and then include a later picture that
 
 ## What changes
 
-The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (800 by 400 pixels, well above today's 300 by 150, so a chosen picture looks sharp even as the wide lead picture on a phone) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. If a letter has no picture that big, the app falls back to today's rule: the largest picture, with a small collage when several tie for largest, so letters that show a picture today keep one. Letters from the last 30 days are re-checked once so they pick up the new rule.
+The app that reads the reader's Gmail still skips logos, banners, icons and tracking pixels. It now sets a minimum size for a picture to count (800 by 400 pixels, well above today's 300 by 150, so a chosen picture looks sharp even as the wide lead picture on a phone) and picks the first picture in the letter that meets it, whatever the size of the pictures after it. If a letter has no picture that big, the app falls back to today's rule: the largest picture, with a small collage when several tie for largest, so letters that show a picture today keep one. Letters from the last 30 days are re-checked once, a few at a time by the regular background run, so they pick up the new rule; their old picture stays until the new choice is made.
 
 ## Where it fits
 
@@ -18,9 +18,10 @@ This amends the newsletter pictures feature ([044](../044-newsletter-featured-im
 
 ## Status
 
-Draft, waiting for Chris's approval
+Approved by Chris Dec 19, 2026; planned, building next
 
 ## Links
 
 - [Full specification](spec.md)
+- [Implementation plan](plan.md)
 - [Newsletter pictures in the feed](../044-newsletter-featured-images/)
