@@ -38,7 +38,11 @@ export {
 } from './components/SignInPanel/SignInPanel';
 export {
   BookmarkIcon,
+  CheckIcon,
+  ChevronRight,
   CloseIcon,
+  CollectionAddIcon,
+  DeleteIcon,
   ExternalIcon,
   EyeOffIcon,
   FeedIcon,
@@ -47,7 +51,10 @@ export {
   MailIcon,
   MailOpenIcon,
   MailUnreadIcon,
+  MoreIcon,
   PlusIcon,
+  RemoveIcon,
+  RenameIcon,
   Share as ShareIcon,
   SavedIcon,
   StopFollowingIcon,

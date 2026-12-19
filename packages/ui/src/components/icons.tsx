@@ -173,3 +173,40 @@ export const UnsaveIcon = () => (
     <path d="M9.5 8.5l5 5M14.5 8.5l-5 5" />
   </Svg>
 );
+/** Spec 110: Add to collection, a bookmark with a plus. */
+export const CollectionAddIcon = () => (
+  <Svg name="collection-add">
+    <path d={BOOKMARK} />
+    <path d="M12 7v6M9 10h6" />
+  </Svg>
+);
+/** Spec 110: Remove from a collection. */
+export const RemoveIcon = () => (
+  <Svg name="remove">
+    <path d="M4 12h16" />
+  </Svg>
+);
+/** Spec 110: Rename. */
+export const RenameIcon = () => (
+  <Svg name="rename">
+    <path d="M4 20h4L20 8l-4-4L4 16z" />
+  </Svg>
+);
+/** Spec 110: Delete. */
+export const DeleteIcon = () => (
+  <Svg name="delete">
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+  </Svg>
+);
+/** Spec 110: a row that opens something, pointing forward. */
+export const ChevronRight = () => (
+  <Svg name="chevron-right">
+    <path d="M9 5l7 7-7 7" />
+  </Svg>
+);
+/** Spec 110: a tick in a checkbox. */
+export const CheckIcon = () => (
+  <Svg name="check">
+    <path d="M5 12l5 5 9-10" />
+  </Svg>
+);

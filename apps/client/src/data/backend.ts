@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoAlertsApi, supabaseAlertsApi, type AlertsApi } from '../alerts/alertsApi';
 import { createAuthClient } from '../auth/supabase';
+import { demoCollectionsApi, supabaseCollectionsApi, type CollectionsApi } from './collectionsApi';
 import { supabaseAdminApi, type AdminApi } from './adminApi';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { demoAdminApi } from './demoAdmin';
@@ -27,6 +28,8 @@ export interface Services {
   adminApi: AdminApi;
   /** Push alerts and the unread badge (spec 102). */
   alerts: AlertsApi;
+  /** Named collections of saved items (spec 110). */
+  collections: CollectionsApi;
 }
 
 export type Backend =
@@ -83,6 +86,7 @@ export function demoServices(
   const feed = demoFeedApi(now, hidden);
   return {
     feed,
+    collections: demoCollectionsApi(feed),
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader' && variant !== 'discover'),
@@ -104,6 +108,7 @@ export function demoServices(
 export function supabaseServices(client: SupabaseClient): Services {
   return {
     feed: supabaseFeedApi(client),
+    collections: supabaseCollectionsApi(client),
     senders: supabaseNewsletterApi(client),
     shares: supabaseShareApi(client),
     catalogue: supabaseCatalogueApi(client),

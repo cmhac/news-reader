@@ -3,6 +3,12 @@ import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   BookmarkIcon,
+  CheckIcon,
+  ChevronRight,
+  CollectionAddIcon,
+  DeleteIcon,
+  RemoveIcon,
+  RenameIcon,
   CloseIcon,
   ExternalIcon,
   EyeOffIcon,
@@ -99,5 +105,26 @@ describe('spec 100 bookmark icons', () => {
     const svg = render(<UnsaveIcon />).container.querySelector('svg')!;
     expect(svg).toHaveAttribute('data-icon', 'unsave');
     expect(svg.querySelectorAll('path')).toHaveLength(2);
+  });
+});
+
+describe('spec 110 collection icons', () => {
+  it('are named decorative stroke icons', () => {
+    const icons: [() => ReactElement, string][] = [
+      [CollectionAddIcon, 'collection-add'],
+      [RemoveIcon, 'remove'],
+      [RenameIcon, 'rename'],
+      [DeleteIcon, 'delete'],
+      [ChevronRight, 'chevron-right'],
+      [CheckIcon, 'check'],
+    ];
+    for (const [Icon, name] of icons) {
+      const { container, unmount } = render(<Icon />);
+      const svg = container.querySelector('svg')!;
+      expect(svg).toHaveAttribute('data-icon', name);
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      unmount();
+    }
   });
 });

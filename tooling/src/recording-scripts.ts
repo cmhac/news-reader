@@ -427,15 +427,70 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Save' },
     { wait: 1200 },
   ],
-  // Spec 100: the Saved page; a saved newsletter opens from it, its bookmark unsaves it, and back
-  // on Saved the card is gone.
-  '/saved?rec=saved': [
+  // Spec 100: All on the Saved page; a saved newsletter opens from it, its bookmark unsaves it,
+  // and back in All the card is gone.
+  '/saved/all?rec=saved': [
     { wait: 1000 },
     { click: 'Sample newsletter issue 4', exact: false },
     { wait: 1500 },
     { click: 'Save' },
     { wait: 1200 },
     { back: true },
+    { wait: 1500 },
+  ],
+  // Spec 110: Saved is a list of collections. Open one, go back, make a new collection and add
+  // saved items to it from its empty state.
+  '/saved?rec=collections': [
+    { wait: 1000 },
+    { click: 'Long reads', exact: false },
+    { wait: 1500 },
+    { click: 'Back to Saved' },
+    { wait: 1000 },
+    { click: 'New collection', exact: false },
+    { type: 'Recipes', into: 'Name', role: 'textbox' },
+    { click: 'Create' },
+    { wait: 1500 },
+    { click: 'Add saved items' },
+    { wait: 1000 },
+    { click: 'Sample newsletter issue 4', role: 'checkbox', exact: false },
+    { click: 'Sample newsletter issue 7', role: 'checkbox', exact: false },
+    { click: 'Add 2 items' },
+    { wait: 1500 },
+  ],
+  // Spec 110: Add to collection from a feed card's ⋯ menu, then open the collection from the bar.
+  '/feed?rec=add-to-collection': [
+    { wait: 1000 },
+    { click: 'More actions for', exact: false },
+    { wait: 800 },
+    { click: 'Save' },
+    { wait: 1500 },
+    { click: 'Add to collection' },
+    { wait: 1000 },
+    { click: 'Weekend', role: 'checkbox', exact: false },
+    { wait: 800 },
+    { click: 'Done' },
+    { wait: 1200 },
+    { click: 'Open' },
+    { wait: 1500 },
+  ],
+  // Spec 110: inside a collection, Remove from <name>, then rename and delete the collection.
+  '/saved/c/demo-collection-1?rec=tidy-collection': [
+    { wait: 1000 },
+    { click: 'More actions for', exact: false },
+    { wait: 800 },
+    { click: 'Remove from Long reads' },
+    { wait: 1200 },
+    { click: 'Collection actions' },
+    { wait: 800 },
+    { click: 'Rename' },
+    { type: ' 2026', into: 'Name', role: 'textbox' },
+    { click: 'Save name' },
+    { wait: 1200 },
+    { click: 'Collection actions' },
+    { wait: 800 },
+    { click: 'Delete collection' },
+    { wait: 1000 },
+    { click: 'Delete collection' },
     { wait: 1500 },
   ],
   // Spec 100: stopping following says the saved newsletter stays; it is still on Saved.
