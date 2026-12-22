@@ -58,6 +58,9 @@ pre-commit:
     - name: spec check
       glob: '{specs/**,.specify/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock,.devcontainer/**,.node-version,.python-version}'
       run: pnpm gate spec-check
+    - name: interface text rules
+      glob: '{apps/client/src/**,apps/client/index.html,apps/client/public/manifest.webmanifest,apps/desktop/src/**,packages/ui/src/**,packages/gmail-edge/src/**,packages/invite-edge/src/**,supabase/templates/**,supabase/migrations/**,services/alerts/src/**,services/gmail/newsletters/src/**,tooling/**,lefthook.yml,.github/**,pnpm-lock.yaml,uv.lock,.devcontainer/**,.node-version,.python-version}'
+      run: pnpm gate ui-copy --rules --staged
     - name: actionlint
       glob: '.github/workflows/*.yml'
       run: >-
@@ -136,6 +139,8 @@ pre-push:
         --fix "Raise x-version in each changed schema (major for a breaking change) and packages/contracts/VERSION."
         --fix "If origin/main is missing, run git fetch origin main."
         -- pnpm gate contracts --check --base origin/main
+    - name: interface text review
+      run: pnpm gate if-scope copy -- pnpm gate ui-copy --review --head
     - name: migration tests (a migration change needs a database test)
       run: >-
         pnpm gate if-scope database --

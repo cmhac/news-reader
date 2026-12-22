@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, waiting for Chris's review
+**Status**: Approved (Chris, Dec 22 2026)
 
 **UI impact**: minor
 
@@ -27,9 +27,9 @@ Checking the text against the app also turned up lines that are wrong or leave o
 - Q: What should the Privacy page say about Gmail access? → A: Say what Google's permission covers, including changing and sending mail, and that News reader only adds a label and updates read marks (Chris, card). The text is entry 297.
 - Q: How should the app describe the feed's order? → A: Don't describe it (Chris, card).
 
-## Decisions for Chris
+## Approved with the spec
 
-These are settled when Chris approves the spec. The recommended answer to each is written in.
+Chris approved these with the spec on Dec 22, 2026.
 
 1. **House style and length limits** (FR-007 to FR-010), including no final period on single-sentence text. These are recommendations from the report.
 2. **A sentence in the project constitution** (FR-018) making the copy skill a rule for every change to interface text. Recommended, because every thread reads the constitution first and it outranks the other instructions.

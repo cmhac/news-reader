@@ -36,11 +36,12 @@ jobs:
       checks: read # ci-reuse reads the check runs of the commit (spec 094)
     # Spec 094: when a pull request is marked ready and its commit already has a green CI summary,
     # every scope except frontend reads 'false' (so its job is skipped and the summary accepts that),
-    # and frontend runs its early stage only. Everything else (opened, new commits, main) is unchanged.
+    # and frontend runs its early stage only. The quick interface text check runs too: its review becomes strict on ready (spec 115). Everything else (opened, new commits, main) is unchanged.
     outputs:
       reuse: ${{ steps.reuse.outputs.reuse == 'true' && 'true' || 'false' }}
       files: ${{ steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      copy: ${{ steps.filter.outputs.copy }}
       heavy: ${{ steps.filter.outputs.frontend == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
       workers: ${{ steps.filter.outputs.workers == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
       contracts: ${{ steps.filter.outputs.contracts == 'true' && steps.reuse.outputs.reuse != 'true' && 'true' || 'false' }}
@@ -117,6 +118,20 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm gate ci-run --scope specs --base "$BASE"
+
+  run-copy:
+    name: Interface text
+    needs: scopes
+    if: needs.scopes.outputs.copy == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      NR_PR_DRAFT: ${{ github.event.pull_request.draft }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm gate ci-run --scope copy --base "$BASE"
 
   run-frontend:
     name: Frontend gates
@@ -281,6 +296,7 @@ jobs:
         run-files,
         run-tooling,
         run-specs,
+        run-copy,
         run-frontend,
         run-frontend-e2e,
         run-workers,
@@ -302,6 +318,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           FILES: ${{ needs.scopes.outputs.files }}
           FRONTEND: ${{ needs.scopes.outputs.frontend }}
+          COPY: ${{ needs.scopes.outputs.copy }}
           HEAVY: ${{ needs.scopes.outputs.heavy }}
           WORKERS: ${{ needs.scopes.outputs.workers }}
           CONTRACTS: ${{ needs.scopes.outputs.contracts }}
@@ -313,6 +330,6 @@ jobs:
         run: |
           # desktop is needed when the frontend changed. Android and iOS run on release tags and by hand only (specs 031, 085).
           # files, desktop and frontend-e2e are 'false' on the cheap ready run (spec 094): a skipped job then passes.
-          SCOPES=$(printf '{"files":"%s","frontend":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","desktop":"%s","frontend-e2e":"%s"}' \
-            "$FILES" "$FRONTEND" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$HEAVY" "$HEAVY")
+          SCOPES=$(printf '{"files":"%s","frontend":"%s","copy":"%s","workers":"%s","contracts":"%s","database":"%s","specs":"%s","tooling":"%s","deploy":"%s","desktop":"%s","frontend-e2e":"%s"}' \
+            "$FILES" "$FRONTEND" "$COPY" "$WORKERS" "$CONTRACTS" "$DATABASE" "$SPECS" "$TOOLING" "$DEPLOY" "$HEAVY" "$HEAVY")
           pnpm gate ci-summary --needs "$NEEDS" --scopes "$SCOPES" --run-url "$RUN_URL" --base "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"

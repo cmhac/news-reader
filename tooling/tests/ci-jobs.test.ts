@@ -127,12 +127,19 @@ describe('the real template', () => {
         'tooling',
         'specs',
         'frontend',
+        'copy',
         'workers',
         'contracts',
         'database',
         'deploy',
       ]),
     );
+  });
+  it('repeats both interface text checks in CI, reading the checked-out files (spec 115)', () => {
+    expect(jobsForScope(jobs, 'copy').map((j) => withFiles(j, []))).toEqual([
+      'pnpm gate ui-copy --rules --all',
+      'pnpm gate ui-copy --review --head',
+    ]);
   });
   it('includes the pre-push browser, recording and visual QA checks in the frontend scope', () => {
     const names = jobsForScope(jobs, 'frontend').map((j) => j.name);

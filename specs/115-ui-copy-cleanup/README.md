@@ -20,11 +20,12 @@ It touches the text on every screen of the app, plus the sign-in and invitation 
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [How it is built](plan.md)
 - [Wording decisions](copy-decisions.md)
 - [Feed order by posting frequency](../093-rarity-time-credit/)
 - [Gmail labels and read marks](../040-gmail-labels-sync/)

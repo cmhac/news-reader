@@ -24,7 +24,7 @@ interface Settings {
 const rows = JSON.parse(read('tooling/claude-hooks/mapping.json')) as Row[];
 const settings = JSON.parse(read('.claude/settings.json')) as Settings;
 const lefthook = parse(read('lefthook.yml')) as Record<string, { jobs?: { name: string }[] }>;
-const mappingDoc = read('specs/003-agent-skills-and-hooks/contracts/mapping.md');
+const mappingDoc = read('tooling/claude-hooks/mapping.md');
 
 const configured = Object.entries(settings.hooks).flatMap(([event, groups]) =>
   groups.flatMap((g) =>
@@ -96,7 +96,7 @@ describe('hook mapping', () => {
     for (const r of rows) expect(r.gap.trim().length, `${r.hook} gap`).toBeGreaterThan(3);
   });
 
-  it('is mirrored in the human table in contracts/mapping.md', () => {
+  it('is mirrored in the human table in mapping.md', () => {
     for (const r of rows) {
       expect(mappingDoc.toLowerCase(), r.hook).toContain(r.hook.toLowerCase());
     }
