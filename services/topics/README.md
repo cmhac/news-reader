@@ -37,7 +37,7 @@ The model bundles (fine-tuned weights, heads and a manifest) are private: they l
 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POLLER_CONTACT` (worker-core), and:
 
 - `TOPIC_MODELS`: `distilled`, `heavy` or both, comma separated (default `distilled`).
-- `TOPIC_BUNDLE_VERSIONS`: overrides the pinned versions, for example `distilled=2026-12-22.1`.
+- `TOPIC_BUNDLE_VERSIONS`: overrides the pinned versions, for example `distilled=2026-12-22.2`.
 - `TOPIC_BUNDLE_DIR`: read bundles from a local folder instead of Storage (local runs).
 - `TOPIC_MODELS_DIR`: where the build step puts the models (default `models`).
 - `TOPIC_BACKFILL_LIMIT`: items per run (default 2000).

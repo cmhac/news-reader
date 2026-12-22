@@ -4,7 +4,7 @@ from __future__ import annotations
 
 __all__ = ["BASE_ENCODERS", "BUNDLE_VERSIONS"]
 
-BUNDLE_VERSIONS = {"heavy": "2026-12-22.1", "distilled": "2026-12-22.1"}
+BUNDLE_VERSIONS = {"heavy": "2026-12-22.1", "distilled": "2026-12-22.2"}
 
 # name -> (Hugging Face repo, pinned revision); licences checked Dec 22 2026 (research R2).
 BASE_ENCODERS = {

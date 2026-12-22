@@ -231,3 +231,7 @@ description: "Task list for spec 113: topic labels and story groups"
 - [x] T075 Add the `backfill --days N` command (backfill queue only, run by hand) to `services/topics/src/news_reader_topics/cli.py` and `run.py`, with tests in `services/topics/tests/test_topics_cli.py` per contracts/worker.md (missing)
 - [x] T076 Add the `eval` command: score the loaded models on the repo's invented fixture set (smoke) or, with `--gold <path>` outside the repo, report hierarchical F1 at the top level, second level and full path; keep `export-corrections` as its own command and make contracts/worker.md say so, per contracts/worker.md and SC-002 (missing)
 - [x] T077 Add `services/topics/tests/test_topics_store_integration.py` (marked integration, skipped without the local stack): writes as the service role land in `item_topics`, `item_section_topics`, `story_group_items` and `story_group_sections`, and newsletter rows carry `owner_id`, per T023 (missing)
+
+## Phase 13: Mail-free distilled model
+
+- [x] T078 Rebuild the distilled bundle as `2026-12-22.2` from the retrain on public headlines, public news and synthetic passages only (no reader mail, Chris's choice Dec 22, Google Workspace API user data policy); pin it in `services/topics/src/news_reader_topics/expected_versions.py` and check it with `eval --gold` on the 200 reviewed public headlines (research R4)

@@ -5,8 +5,12 @@ Run by hand, never in CI (needs the spike folder, scikit-learn and the spike's w
     uv run python services/topics/scripts/build_bundle.py <spike dir> <out dir> <version>
 
 Writes <out>/heavy/<version>/ and <out>/distilled/<version>/ in the layout of
-specs/113-topic-labels/contracts/model-bundle.md. The output holds weights trained partly on
-readers' newsletter sections: it goes to the private `topic-models` bucket, never the repo.
+specs/113-topic-labels/contracts/model-bundle.md. The output goes to the private `topic-models`
+bucket, never the repo.
+
+The distilled encoder comes from the spike's mail-free retrain (p10/nomailB.pt, Dec 22): public
+headlines, public news (MN-DS) and synthetic passages only. Google's Workspace API user data
+policy bars training shared models on readers' mail, so no reader mail went into it.
 """
 
 from __future__ import annotations
@@ -147,7 +151,7 @@ def main(spike: Path, out_root: Path, version: str) -> None:
     # Distilled --------------------------------------------------------------------------
     out = out_root / "distilled" / version
     out.mkdir(parents=True, exist_ok=True)
-    dist = torch.load(spike / "p8/distB.pt", map_location="cpu")
+    dist = torch.load(spike / "p10/nomailB.pt", map_location="cpu")
     assert [code(c) for c in dist["cls"]] == list(codes)
     np.savez(
         out / "heads.npz",
@@ -155,7 +159,7 @@ def main(spike: Path, out_root: Path, version: str) -> None:
         all_b=dist["head"]["bias"].numpy().astype(np.float32),
         all_classes=codes,
     )
-    files = [save_weights(dist["enc"], out, "distB.safetensors"), plain_file(out, "heads.npz")]
+    files = [save_weights(dist["enc"], out, "nomail.safetensors"), plain_file(out, "heads.npz")]
     manifest = {
         "model": "distilled",
         "version": version,
@@ -165,20 +169,21 @@ def main(spike: Path, out_root: Path, version: str) -> None:
         ],
         "encoders": [
             {
-                "name": "distB",
+                "name": "nomail",
                 "base": "gte-small",
                 "pooling": "mean",
-                "weights": "distB.safetensors",
+                "weights": "nomail.safetensors",
             },
             # Story vectors from the base model: the distilled encoder is tuned to topics and
             # separates stories badly (precision 0.88 at best vs 0.90 for base gte-small at 0.92).
             {"name": "gte", "base": "gte-small", "pooling": "mean"},
         ],
         "heads": {
-            "news": {"name": "all", "encoders": ["distB"]},
-            "newsletter": {"name": "all", "encoders": ["distB"]},
+            "news": {"name": "all", "encoders": ["nomail"]},
+            "newsletter": {"name": "all", "encoders": ["nomail"]},
         },
-        "decode": {"tau": 0.4, "second_r": 0.4},
+        # τ picked on held-out public headlines only (0.45 best there), never on mail.
+        "decode": {"tau": 0.45, "second_r": 0.4},
         "story": {"encoder": "gte", "cutoff": 0.92},
         "files": files,
     }

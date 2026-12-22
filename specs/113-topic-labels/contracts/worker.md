@@ -14,7 +14,7 @@ Package `services/topics` (`news_reader_topics`), Render cron `topics-dev`, sche
 
 ## Environment (names only)
 
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY` (existing env group), `TOPIC_MODELS` (`distilled` on dev since Chris's Dec 22 choice), `TOPIC_BUNDLE_VERSIONS` (e.g. `heavy=2026-12-22.1,distilled=2026-12-22.1`, read at build), `TOPIC_BACKFILL_LIMIT` (default 2000).
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` (existing env group), `TOPIC_MODELS` (`distilled` on dev since Chris's Dec 22 choice), `TOPIC_BUNDLE_VERSIONS` (e.g. `heavy=2026-12-22.1,distilled=2026-12-22.2`, read at build), `TOPIC_BACKFILL_LIMIT` (default 2000).
 
 ## One run, per model
 

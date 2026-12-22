@@ -18,7 +18,7 @@ It adds to the feed, each item's menu, the newsletter reading view and the Admin
 
 ## Status
 
-Built and in review (draft pull request 211). Chris chose the distilled model (Dec 22). A retrain on public and synthetic text only is being scored before any model is uploaded
+Built and in review (draft pull request 211). Chris chose the distilled model (Dec 22), retrained on public and synthetic text only so no reader mail goes into it; the model files wait for Chris to upload them
 
 ## Links
 
