@@ -32,17 +32,41 @@ test('Settings slider changes the text size at once and survives a reload', asyn
   await noViolations(page);
 });
 
-test('the reader menu slider shares the value with Settings', async ({ page }) => {
-  await open(page, '/feed/letter/demo-letter-1');
-  await page
+const frameFont = (page: Page) =>
+  page
+    .frameLocator('iframe[title^="Newsletter:"]')
+    .locator('body')
+    .evaluate((el) => getComputedStyle(el).fontSize);
+const openMenu = (page: Page) =>
+  page
     .getByRole('region', { name: /^Newsletter from/ })
     .getByRole('button', { name: 'More actions' })
     .click();
+
+test('the reader menu sizes only that newsletter, and it is remembered (spec 114)', async ({
+  page,
+}) => {
+  await open(page, '/feed/letter/demo-letter-1');
+  await openMenu(page);
+  await expect(slider(page)).toHaveAccessibleName('Text size for this newsletter');
   await slider(page).fill('2');
-  expect(await scaleOf(page)).toBe('1.2');
-  await page.keyboard.press('Escape');
-  await page.goto('/settings');
+  await expect.poll(() => frameFont(page)).toBe('18px');
+  expect(await scaleOf(page)).toBe('1');
+  await page.reload();
+  await expect.poll(() => frameFont(page)).toBe('18px');
+  await openMenu(page);
   await expect(slider(page)).toHaveAttribute('aria-valuetext', 'Large');
+  await noViolations(page);
+  await page.goto('/settings');
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', 'Default');
+});
+
+test('the Settings size changes the app text and not the newsletter (spec 114)', async ({
+  page,
+}) => {
+  await open(page, '/feed/letter/demo-letter-1', 'xlarge');
+  expect(await scaleOf(page)).toBe('1.45');
+  await expect.poll(() => frameFont(page)).toBe('15px');
 });
 
 for (const step of ['small', 'xlarge']) {

@@ -10,7 +10,7 @@ import {
   type TextSizeKey,
 } from './textSize';
 
-/** One value per device, shared by every control and every newsletter (spec 097). */
+/** The app's own text size: one value per device. Newsletters have their own (spec 114). */
 let current: TextSizeKey = readTextSize(deviceStorage());
 const listeners = new Set<() => void>();
 
