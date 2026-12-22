@@ -1,5 +1,5 @@
 {
-  "hash": "bd1f53f97e456dc39f5887a1d053117e22691c4c95b27326ea99beb5799d7d65",
+  "hash": "3bbdece2570a49296f71771cea796fdce28882d11895055103723d18f575d3e5",
   "commit": "44056ec201258d431bf58489f46b8f5e24d454e4",
   "modes": [
     "light",
@@ -15,6 +15,7 @@
     "Fixed while reviewing (earlier rounds): fold toggle and topic bar clearance on phones, each with a Playwright regression test in tests/ui/topics.spec.ts. After merging main, live arrivals follow the picked topic and fold an older card under a newer one (two new Playwright tests).",
     "Snug: no errors. Its warnings are the existing feed link-gap, sign-in duplicate link and sidebar patterns from main, none in the topic bar, fold or sheet.",
     "Could not verify here: real phone safe areas and the native shells' scroll under the bar; real labels from the distilled model (the sample app has fixed sample topics).",
-    "Dec 22 refresh: the only frontend change since the last review is a test-only fix in apps/client/src/pages/Senders.test.tsx (wait for the search box focus instead of checking it one render early). No screen changed, so the screenshots and checks above still hold."
+    "Dec 22 refresh: the only frontend change since the last review is a test-only fix in apps/client/src/pages/Senders.test.tsx (wait for the search box focus instead of checking it one render early). No screen changed, so the screenshots and checks above still hold.",
+    "Dec 22 refresh 2: test-only change in apps/client/tests/ui/saved-newsletters.spec.ts (no waiting outlet requests in the 320 px tab test, so the Admin badge can't race the text check). Checked separately at 320 px with the Admin badge showing 2: all five tabs fit, at least 44 px tall, no clipped text."
   ]
 }
