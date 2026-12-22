@@ -63,7 +63,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Text size', role: 'slider' },
     { key: 'End' },
     { wait: 2000 },
-    { click: 'Feed', role: 'link' },
+    { click: 'Feed', role: 'link', exact: false },
     { wait: 2000 },
   ],
   // Spec 109: Find in a newsletter. Open it from the ⋯ menu, type a word, step through the
