@@ -1,4 +1,4 @@
-/** Spec 097: the four text sizes, kept on each device (never sent to the server). */
+/** Specs 097 and 114: the four text sizes, kept on each device (never sent to the server). */
 export const TEXT_SIZE_KEY = 'nr.textSize';
 
 export const TEXT_SIZES = [
@@ -36,7 +36,44 @@ export function writeTextSize(store: Store | null, key: TextSizeKey): void {
   }
 }
 
-/** Every --nr-text-* token multiplies by this property (icons, thumbnails and spacing do not). */
+/** Every --nr-text-* token (the app's own text) multiplies by this property. */
 export function applyTextScale(root: HTMLElement, key: TextSizeKey): void {
   root.style.setProperty('--nr-text-scale', String(scaleOf(key)));
+}
+
+/** Spec 114: the size each newsletter was given, by sender (or issue); Default is not kept. */
+export const LETTER_SIZES_KEY = 'nr.letterTextSizes';
+
+function letterSizes(store: Store | null): Record<string, unknown> {
+  try {
+    const parsed: unknown = JSON.parse(store?.getItem(LETTER_SIZES_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function readLetterSize(store: Store | null, newsletter: string): TextSizeKey {
+  const saved = letterSizes(store)[newsletter];
+  return parseTextSize(typeof saved === 'string' ? saved : null);
+}
+
+/** False when the device did not keep the choice. */
+export function writeLetterSize(
+  store: Store | null,
+  newsletter: string,
+  size: TextSizeKey,
+): boolean {
+  if (!store) return false;
+  const sizes = letterSizes(store);
+  if (size === 'default') delete sizes[newsletter];
+  else sizes[newsletter] = size;
+  try {
+    store.setItem(LETTER_SIZES_KEY, JSON.stringify(sizes));
+    return true;
+  } catch {
+    return false;
+  }
 }
