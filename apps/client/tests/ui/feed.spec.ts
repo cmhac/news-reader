@@ -30,52 +30,6 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await expect(page.getByText('That is everything.')).toBeVisible();
 });
 
-const addFresh = (rows: { feed?: unknown[] }) => {
-  const feed = rows.feed as {
-    id: string;
-    feed_time: string;
-    rank_time?: string;
-    source_kind: string;
-    item: { title: string };
-  }[];
-  const top = feed.find((r) => r.source_kind === 'outlet')!;
-  // Later than every ranking time on screen, so it is first in ranked order too (spec 093).
-  const latest = Math.max(...feed.map((r) => Date.parse(r.rank_time ?? r.feed_time)));
-  feed.push({
-    ...top,
-    id: 'fresh',
-    feed_time: new Date(Math.max(latest, Date.now()) + 60_000).toISOString(),
-    item: { ...top.item, title: 'Sample fresh headline' },
-  });
-};
-
-test('a new item waits behind the "N new" pill when scrolled down', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
-  await page.locator('.nr-feed__scroll').evaluate((el) => (el.scrollTop = 600));
-  const before = await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop);
-  expect(before).toBeGreaterThan(0);
-  addFresh(rows);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  const pill = page.getByRole('button', { name: '↑ 1 new' });
-  await expect(pill).toBeVisible();
-  // The list stays where the reader is until they ask.
-  expect(await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop)).toBe(before);
-  await pill.click();
-  await expect(dated(page).first()).toContainText('Sample fresh headline');
-});
-
-test('a new item joins at once when the reader is at the top', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
-  addFresh(rows);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(dated(page).first()).toContainText('Sample fresh headline');
-  await expect(page.getByRole('button', { name: /new$/ })).toHaveCount(0);
-});
-
 test('source filter and item menu have no axe violations', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');

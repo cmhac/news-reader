@@ -162,15 +162,6 @@ describe('supabaseFeedApi', () => {
     expect(again.entries[0]!.featured_images).toBeNull();
   });
 
-  it('counts new entries with a head request', async () => {
-    const { client, calls } = fakeClient([{ count: 3 }, { count: null }]);
-    const api = supabaseFeedApi(client);
-    expect(await api.newSince({ kind: 'all' }, 'T')).toBe(3);
-    expect(await api.newSince({ kind: 'all' }, 'T')).toBe(0);
-    expect(calls).toContainEqual(['gt', 'feed_time', 'T']);
-    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
-  });
-
   it('takes a smaller page when asked (spec 084)', async () => {
     const { client, calls } = fakeClient([{ data: [entry('a'), entry('b'), entry('c')] }]);
     const page = await supabaseFeedApi(client).page({ kind: 'source', id: 's1' }, undefined, {
@@ -194,10 +185,10 @@ describe('supabaseFeedApi', () => {
   });
 
   it('shows hidden items only when asked (spec 043)', async () => {
-    const { client, calls } = fakeClient([{ data: [] }, { count: 1 }]);
+    const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
     const api = supabaseFeedApi(client);
     await api.page({ kind: 'all' }, undefined, { showHidden: true });
-    expect(await api.newSince({ kind: 'sender', id: 'n1' }, 'T', { showHidden: true })).toBe(1);
+    await api.page({ kind: 'sender', id: 'n1' }, undefined, { showHidden: true });
     expect(calls.filter((c) => c[0] === 'match')).toEqual([
       ['match', { hidden: false }],
       ['match', { sender_id: 'n1' }],

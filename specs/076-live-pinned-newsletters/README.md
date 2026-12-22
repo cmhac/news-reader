@@ -18,7 +18,7 @@ This is a small fix to the feed screen. It builds on the pinned group (spec 043,
 
 ## Status
 
-Built, in review
+Built, in review All new items now join live (116-live-feed-updates).
 
 ## Links
 

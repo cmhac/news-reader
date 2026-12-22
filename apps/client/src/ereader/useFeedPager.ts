@@ -10,7 +10,7 @@ export interface FeedPagerOptions {
   enabled: boolean;
   /** The list the rows are drawn in; its height is the page. */
   container: RefObject<HTMLElement | null>;
-  /** A change (new filter, new items at the top) goes back to page 1. */
+  /** A change (a new filter) goes back to page 1. */
   resetKey: string;
   /** A change (a notice above the rows) lays the same page out again from its first row. */
   layoutKey?: string;
@@ -82,6 +82,13 @@ export function useFeedPager({
   lastStart.current = startIdx;
   const candidate = keys.slice(startIdx, startIdx + MEASURE_ROWS);
   const visible = !enabled ? null : pageKeys ? pageKeys.filter((k) => keys.includes(k)) : candidate;
+
+  // Page 1 takes rows that joined among its own (spec 116); later pages keep exactly theirs.
+  useLayoutEffect(() => {
+    if (!enabled || startKey !== null || !pageKeys?.length) return;
+    const end = Math.max(...pageKeys.map((k) => keys.indexOf(k)));
+    if (keys.slice(0, end).some((k) => !pageKeys.includes(k))) setPageKeys(null);
+  });
 
   // Measure before paint: keep the rows whose bottom is inside the list (at least one).
   useLayoutEffect(() => {
@@ -179,7 +186,8 @@ export function useFeedPager({
 
   const prev = () => {
     if (stack.length === 0) return;
-    setStartKey(stack[stack.length - 1] as string);
+    // Page 1 starts at the newest row, not the one it began with (spec 116).
+    setStartKey(stack.length === 1 ? null : (stack[stack.length - 1] as string));
     setStack((s) => s.slice(0, -1));
     setPageKeys(null);
     setAdvanceAfter(null);

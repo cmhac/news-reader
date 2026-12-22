@@ -18,7 +18,7 @@ Drawn with the design system from 008, reading items from 018 and 016. Sources a
 
 ## Status
 
-Shipped Dec 10, 2026.
+Shipped Dec 10, 2026. The "n new" popup was later removed (116-live-feed-updates).
 
 ## Links
 
