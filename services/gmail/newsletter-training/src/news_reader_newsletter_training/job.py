@@ -7,7 +7,7 @@ senders pass and what is still missing is worked out from those files each time.
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
@@ -62,6 +62,11 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def _print(line: str) -> None:
+    """At once, so the log of a long run shows where it is."""
+    print(line, flush=True)
+
+
 @dataclass
 class Job:
     """``make_client`` builds the Claude client around the run's ledger."""
@@ -74,7 +79,7 @@ class Job:
     models: Store | None = None
     code: str = "unknown"
     now: Callable[[], datetime] = _utc_now
-    log: Callable[[str], None] = print
+    log: Callable[[str], None] = _print
     _state: State = field(init=False)
 
     # Saved state
@@ -155,6 +160,8 @@ class Job:
         ledger = Ledger(self.recipe.limits.dollars, self._state.spent)
         writer = Writer(self.recipe, self.prompts, self.make_client(ledger))
         work = units(slots)
+        # Each start gets the full number of rounds, so a stopped run can be tried again.
+        before = Counter(a.slot for a in attempts)
         while True:
             accepted = settle(work, attempts)
             tried: dict[str, int] = defaultdict(int)
@@ -167,7 +174,7 @@ class Job:
                 f"{len(accepted)} of {len(slots)} senders ready, "
                 f"{sum(len(u) for u, _ in missing)} to write, ${ledger.spent:.2f} spent"
             )
-            if any(n > self.recipe.limits.rounds for _, n in missing):
+            if any(n - before[u[0].id] > self.recipe.limits.rounds for u, n in missing):
                 short = check.shortages(slots, accepted)
                 names = ", ".join(f"{k} ({n})" for k, n in short.items())
                 raise self._stop(f"replacements kept failing; still short: {names}")

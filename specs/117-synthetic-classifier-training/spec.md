@@ -128,7 +128,7 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 - **Chris presses Trigger Run while a run is active**: Render cancels the active run and starts the new one. The new run picks up the saved work, so little is lost and finished work is not paid for twice.
 - **The blind check disagrees with the intended label**: the sender is dropped and replaced. If one edge case loses more than a fifth of its senders this way, the report flags it for Chris, because the definition or the prompt may be unclear and the hardest examples may be the ones disappearing.
 - **Claude refuses, or returns a broken or cut-off email**: the email is written again a limited number of times, then its sender is replaced.
-- **Replacements keep failing**: after a set number of rounds the job stops and names the groups that are short. It never lowers a minimum by itself.
+- **Replacements keep failing**: after a set number of rounds the job stops and names the groups that are short. Starting it again gives the same run another set of rounds, inside the same spending limit. It never lowers a minimum by itself.
 - **A made-up sender matches a real one**: senders whose web address is a well-known site are replaced. An invented address could still belong to somebody, but no mail is ever sent to it.
 - **Too few real newsletters in the export**: the sets shrink in proportion and the bar stays at 95% and 50%. Below 50 newsletters in the final test, the report cannot clear a model and Chris decides what to do.
 - **A real sender does not fit the definition cleanly**: Chris can skip it, and skipped senders are counted but not used.

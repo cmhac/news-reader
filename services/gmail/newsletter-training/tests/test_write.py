@@ -112,6 +112,18 @@ def test_disagreement_and_failure(recipe: Recipe, slots: list[Slot]) -> None:
     assert len(client.asked) == recipe.limits.tries
 
 
+def test_extra_emails_are_dropped(recipe: Recipe, slots: list[Slot]) -> None:
+    slot = next(s for s in slots if not s.pair and s.emails == 1)
+
+    def more(r: Request, d: Any) -> Reply | None:
+        extra = {**d["emails"][0], "subject": "One too many"} if r.kind == "write" else None
+        return Reply({**d, "emails": [*d["emails"], extra]}, None, 0) if extra else None
+
+    out = _first(recipe, slot, more)
+    assert out.record and len(out.record.emails) == 1
+    assert out.record.emails[0].subject != "One too many"
+
+
 @pytest.mark.parametrize(
     ("change", "reason"),
     [({"domain": "not a domain"}, "unusable domain"), ({"emails": []}, "wrong number of emails")],
