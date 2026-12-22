@@ -15,14 +15,14 @@
   by Chris before any UI code is written. `pnpm gate spec-check` enforces this.
 -->
 
-**Input**: User description: "Topic labels for news and newsletters. Every news item and every newsletter (labelled per section, rolled up to the issue) gets hierarchical topic labels from the IPTC Media Topics tree plus a few reader groups the tree lacks, with an optional second topic, and facets for sports level and region. Labels are produced in near real time by a local model on our own infrastructure: no LLM or third-party API at runtime. Two candidate models exist ('heavy' and 'distilled'); which one ships is an explicit open question: both run on dev side by side and an admin-only switch picks which one the app shows, so Chris can compare recordings of his and Hannah's real data and then choose. Reader UX: topic chips on feed cards, a topic feed with a breadcrumb, a Topics list, and a Wrong topic action." (Chris, Dec 22: "design the spec without choosing heavy or distilled. Leave that an open question. Instead, design the whole rest of the feature including UX design and mockups, for me to review. Once [approved], build the feature. Run both heavy and distilled in dev on my data, and show me via screen recordings what it looks like powered by distilled and heavy … also use Hannah's data." Builds on the Wave 5 topic spike, Dec 19–20, Notion card "Spike: hierarchical topic classification".)
+**Input**: User description: "Topic labels for news and newsletters. Every news item and every newsletter (labelled per section, rolled up to the issue) gets hierarchical topic labels from the IPTC Media Topics tree plus a few reader groups the tree lacks, with an optional second topic, and facets for sports level and region. Labels are produced in near real time by a local model on our own infrastructure: no LLM or third-party API at runtime. Two candidate models exist ('heavy' and 'distilled'); which one ships is an explicit open question: both run on dev side by side and an admin-only switch picks which one the app shows, so Chris can compare recordings of his and Hannah's real data and then choose. Reader UX: topic chips on feed cards, a topic feed with a breadcrumb, a Topics list, and a Wrong topic action." (Reader UX later changed by Chris to a topic bar; see Clarifications.) (Chris, Dec 22: "design the spec without choosing heavy or distilled. Leave that an open question. Instead, design the whole rest of the feature including UX design and mockups, for me to review. Once [approved], build the feature. Run both heavy and distilled in dev on my data, and show me via screen recordings what it looks like powered by distilled and heavy … also use Hannah's data." Builds on the Wave 5 topic spike, Dec 19–20, Notion card "Spike: hierarchical topic classification".)
 
 ## Clarifications
 
 ### Session 2026-12-22
 
 - Q: Should this feature also group the same story from several outlets? → A: Yes, include story grouping (Chris, decision card, Dec 22). Added User Story 7, FR-025 to FR-031, SC-008, and the constitution note below.
-- Q: Where does the Topics list sit on a computer? → A: In the sidebar under Feed, with 7-day counts (first-round mockups, pending Chris's review). FR-017 updated.
+- Q: How should readers see and use topics in the feed? → A: Option A from the round 2 mockups: a topic bar above the bottom tabs that filters the feed in place, with narrower topics after a tap; no chips on cards and no Topics page (Chris, decision card, Dec 22). User Stories 1 to 3 and FR-015 to FR-017 rewritten.
 
 ## Open question for Chris (deliberately left open)
 
@@ -40,55 +40,52 @@ Until Chris decides, both models run on dev only, and no production setting assu
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - See what each item is about at a glance (Priority: P1)
+### User Story 1 - See the topics in my feed and filter by one (Priority: P1)
 
-A reader scrolling the feed sees a small topic label on each news card and each newsletter card, such as "AI" or "College football". A news card shows its main topic and, when the item clearly has one, a second topic ("Courts" and "Immigration"). A newsletter card shows the issue's main one or two topics, worked out from the topics of its sections (a morning digest covering politics, weather and sports shows its two biggest). Labels use short, plain names ("Politics", not "politics and government"), and the label shown is the most specific topic the system is confident about, never deeper.
+On phones, a topic bar sits just above the bottom tabs on the Feed screen. It lists the topics in the reader's feed right now (items from the last 7 days that the reader can see), top-level topics only, most items first, each with its count, after an "All" tab that is selected by default. Tapping a topic filters the feed in place to items on that topic or anything under it, in the usual feed order. Feed cards do not change: no labels are drawn on cards, and there is no separate Topics page or button.
 
-**Why this priority**: The labels are the base everything else uses, and on their own they already help a reader skim.
+**Why this priority**: This is how readers use the labels (Chris, Dec 22: "a secondary bar that shows different topics currently in that user's feed as their own nav row").
 
-**Independent Test**: With labels stored for a handful of news items and newsletters, open the feed and see the expected chips on each card in light, dark and e-ink modes, with no layout change to cards that have no labels.
+**Independent Test**: With labels stored for a handful of news items and newsletters, open the feed, see the bar with the expected topics and counts, tap one and see only its items, tap All and see everything again.
 
 **Acceptance Scenarios**:
 
-1. **Given** a news item labelled "Science and technology › Technology › AI", **When** the reader sees its card, **Then** the card shows one chip reading "AI".
-2. **Given** a news item with a confident second topic, **When** the reader sees its card, **Then** it shows two chips, the main topic first.
-3. **Given** a newsletter issue whose sections carry several topics, **When** the reader sees its card, **Then** it shows at most two chips: the topics with the most weight across its sections.
-4. **Given** an item that has not been labelled yet, or one where no topic was confident enough, **When** the reader sees its card, **Then** the card shows no chip and looks exactly as it does today.
-5. **Given** a sports item that names a level ("high school", "college", the pros) or a region the reader groups use (for example the Middle East), **When** the reader sees its card, **Then** the chip text includes it where it adds meaning ("College football"), and the topic feed can be narrowed by it.
+1. **Given** labelled items from the last 7 days, **When** the reader opens the feed, **Then** the bar shows All, then each top-level topic with at least one item, ordered by count, each with its count.
+2. **Given** the bar, **When** the reader taps a topic, **Then** the feed shows only items whose main or second topic is that topic or under it, newest first by the same rules as the main feed, and the header line names the topic and its count.
+3. **Given** a filtered feed, **When** the reader taps All, **Then** the full feed returns at the reader's previous place.
+4. **Given** an item that is not labelled yet, or has no confident topic, **When** the reader looks at All, **Then** it shows as usual; it appears under no topic.
+5. **Given** a newsletter issue whose sections carry several topics, **When** the reader taps one of those topics, **Then** the issue is listed, and opening it from there opens at the first section on that topic.
 
 ---
 
-### User Story 2 - Open a topic and move up and down its tree (Priority: P1)
+### User Story 2 - Narrow a topic down (Priority: P1)
 
-Tapping a chip opens a topic feed: every item the reader can see whose main or second topic is that topic or anything under it, in the usual feed order. The top of the page shows the topic's path as a breadcrumb ("Science and technology › Technology › AI"); tapping a higher step widens the feed to that topic. Below the title, the topic's narrower topics that have items appear as a row of chips to narrow down. A back control returns to where the reader came from.
+After a topic is picked, the bar swaps to that topic's narrower topics that have items ("All Sport", "Football", "Basketball", "Hockey"), with a back arrow at the start. Tapping a narrower topic narrows the feed; the back arrow returns to the full list of topics. Sports levels (pro, college, high school) and regions narrow the same way where they apply.
 
 **Why this priority**: Moving between levels is what a hierarchy is for; Chris asked for labels like "technology > AI > AI safety".
 
-**Independent Test**: From a card's "AI" chip, open the AI topic feed, see only AI items, tap "Technology" in the breadcrumb and see AI items plus other technology items, then tap a narrower chip to narrow again.
+**Independent Test**: Tap Sport, see the bar show All Sport, Football, Basketball with counts; tap Football and see only football; tap back and see the full bar.
 
 **Acceptance Scenarios**:
 
-1. **Given** the reader taps a chip, **When** the topic feed opens, **Then** it lists the reader's news and newsletters on that topic or under it, newest first by the same rules as the main feed, with the breadcrumb at the top.
-2. **Given** the topic feed for "AI", **When** the reader taps "Technology" in the breadcrumb, **Then** the feed widens to all technology items and the breadcrumb ends at Technology.
-3. **Given** a topic with narrower topics that have items, **When** the topic feed opens, **Then** those narrower topics are offered as chips with counts, and tapping one narrows the feed.
-4. **Given** a topic feed of a newsletter topic, **When** the reader opens a newsletter from it, **Then** the newsletter opens at the section that carries the topic (falling back to the top).
-5. **Given** a topic with no items for this reader, **When** its feed is opened (for example from an old link), **Then** a plain empty state says nothing is filed under it yet and offers the way back.
+1. **Given** the reader taps a topic with narrower topics that have items, **When** the feed filters, **Then** the bar shows the back arrow, "All <topic>" (selected), and the narrower topics with counts.
+2. **Given** a narrower topic is picked, **When** the reader taps it again or taps "All <topic>", **Then** the feed widens back to the whole topic.
+3. **Given** a topic with no narrower topics that have items, **When** it is picked, **Then** the bar keeps the top-level list with that topic selected.
 
 ---
 
-### User Story 3 - Browse all topics (Priority: P2)
+### User Story 3 - The same bar on computers and e-readers (Priority: P2)
 
-A reader can open a Topics list from the feed (a Topics button in the feed's header on phones, a column beside the feed on a computer). It lists the top-level topics that have items in the last 7 days with their counts, most items first; each can be expanded to show its narrower topics, and tapping any row opens that topic's feed. The reader groups the tree lacks (Gifts and shopping, Things to do) appear in their place under Lifestyle.
+On a computer the topic bar sits under the feed's header as a row of tabs, with the same behaviour; the sidebar does not change. On an e-reader the bar sits above the Newer / Older page buttons, in e-reader styles, and filtering starts again at page 1.
 
-**Why this priority**: It lets a reader start from a topic rather than from a card, but chips and topic feeds already work without it.
+**Why this priority**: Every screen size must work (constitution VII), but phones are where Chris asked for it.
 
-**Independent Test**: Open Topics, see the top-level topics with counts, expand one, and open a narrower topic's feed.
+**Independent Test**: Open the feed at computer width and on an e-reader, pick a topic, see the feed filter.
 
 **Acceptance Scenarios**:
 
-1. **Given** labelled items from the last 7 days, **When** the reader opens Topics, **Then** they see the top-level topics with at least one item, each with its count, ordered by count.
-2. **Given** the Topics list, **When** the reader expands a topic, **Then** its narrower topics with items appear indented with their counts.
-3. **Given** a topic with no items in the last 7 days, **When** the reader opens Topics, **Then** it is not listed.
+1. **Given** a computer-width window, **When** the reader opens the feed, **Then** the topic tabs show under the header and behave as on phones.
+2. **Given** e-reader mode, **When** the reader picks a topic, **Then** the feed filters and shows page 1.
 
 ---
 
@@ -98,12 +95,12 @@ When a label is wrong, the reader opens the card's ⋯ menu (or the newsletter's
 
 **Why this priority**: The labels will make mistakes; a cheap way to report them gives the data to improve the model later. It is not needed to use the labels.
 
-**Independent Test**: Mark a news item's topic wrong, pick the right topic, see the card's chip change for this reader only, and find the correction recorded for retraining.
+**Independent Test**: Mark a news item's topic wrong, pick the right topic, see the item move to that topic in the bar's filters for this reader only, and find the correction recorded for retraining.
 
 **Acceptance Scenarios**:
 
 1. **Given** any labelled card, **When** the reader chooses Wrong topic… and picks another topic, **Then** the card shows the picked topic for that reader from then on, and the correction is recorded with the item, the old labels, the new topic and the model that made the old labels.
-2. **Given** the sheet, **When** the reader chooses "None of these fit", **Then** the item shows no chip for that reader and the correction is recorded.
+2. **Given** the sheet, **When** the reader chooses "None of these fit", **Then** the item is under no topic for that reader and the correction is recorded.
 3. **Given** a news item another reader corrected, **When** this reader sees it, **Then** they still see the model's labels.
 
 ---
@@ -131,7 +128,7 @@ While this feature is being built and reviewed, both candidate models label ever
 
 **Why this priority**: Chris will decide the open question from this comparison.
 
-**Independent Test**: On dev, set the switch to heavy, see a card's chips, set it to distilled, see the same card's chips from the other model.
+**Independent Test**: On dev, set the switch to heavy, see the topic bar's topics and counts, set it to distilled, see the other model's topics and counts.
 
 **Acceptance Scenarios**:
 
@@ -153,7 +150,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 2. **Given** a folded group, **When** the reader opens the fold, **Then** each other item shows outlet, time and headline, and opens its own article.
 3. **Given** one of the reader's newsletter sections is on the same story, **When** the fold is open, **Then** it names that newsletter and section, for that reader only.
 4. **Given** a wrong group, **When** the reader picks Not the same story, **Then** its items show as separate cards for that reader and the fix is recorded for tuning.
-5. **Given** a topic feed, a one-source feed or Saved, **When** the reader opens it, **Then** items are not folded there (folding is only in the main feed).
+5. **Given** a one-source feed or Saved, **When** the reader opens it, **Then** items are not folded there (folding is only in the main feed).
 
 ### Edge Cases
 
@@ -161,14 +158,14 @@ When several outlets run the same story within 48 hours, the feed shows one card
 - A story that keeps going past 48 hours: a new group starts; groups never chain beyond 48 hours from their first item.
 - A reader who follows only one of the outlets in a group: they see only the items they would see anyway; a group of one shows as a normal card.
 
-- An item in a language other than English: labelled like any other; if no topic is confident, it shows no chip.
+- An item in a language other than English: labelled like any other; if no topic is confident, it is under no topic.
 - A very short item (a headline with no description, or a one-line newsletter section): labelled from what there is; sections under about 30 words are merged with a neighbour before labelling.
 - A newsletter that is one long essay: one section; its topics are the issue's topics.
-- A digest whose sections cover many topics: the card still shows at most two chips; the topic feeds of every section's topic list the issue.
+- A digest whose sections cover many topics: the issue is listed under every topic its sections carry, and counts it once per topic.
 - A topic name the IPTC tree words awkwardly: shown by its short reader name from the project's name list.
-- A reader opens a topic feed from a link for a topic that no longer exists in the tree version: they see the nearest existing broader topic.
+- The reader is filtered to a topic when its last item ages out of the 7 days: the filter stays until they change it, and the bar shows the topic with a count of 0.
 - The model is replaced or retrained: new labels carry the new model version; items keep their old labels until relabelled, and corrections keep the version they corrected.
-- The labelling worker is down: items simply show no chips until it catches up; nothing else in the app waits on it.
+- The labelling worker is down: new items are under no topic until it catches up; nothing else in the app waits on it.
 - A reader's correction on a newsletter section: applies to that section and the issue's rolled-up topics for that reader.
 
 ## Requirements *(mandatory)*
@@ -181,7 +178,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 - **FR-002**: Every topic MUST have a short reader name (from that list; IPTC's own name when it is already short) used everywhere topics are shown.
 - **FR-003**: Each news item MUST get a main topic path (from the top level down to the deepest level the model is confident about) and at most one second topic path, or a recorded "no confident topic".
 - **FR-004**: Each newsletter MUST be split into sections, each section labelled as in FR-003, and the issue MUST get at most two topics rolled up from its sections by total weight.
-- **FR-005**: Sports items MUST carry a sports level facet (high school, college, professional) and items MAY carry a region facet from a fixed list, both found from the item's own text; facets refine chip text and can narrow a topic feed, and are not topics.
+- **FR-005**: Sports items MUST carry a sports level facet (high school, college, professional) and items MAY carry a region facet from a fixed list, both found from the item's own text; facets can narrow a topic in the bar and are not topics.
 - **FR-006**: Labels MUST record the model and model version that made them, and when.
 
 **Labelling**
@@ -196,16 +193,16 @@ When several outlets run the same story within 48 hours, the feed shows one card
 
 - **FR-012**: Newsletter labels, section labels and corrections on newsletters MUST be readable only by the reader who owns the newsletter, and MUST be deleted when the newsletter is deleted (Gmail disconnect, sender rejected, account deleted, or a saved newsletter unsaved under spec 100's rules).
 - **FR-013**: News labels are shared by all readers; a reader's correction on a news item MUST be visible only to that reader.
-- **FR-014**: Topic labels MUST NOT change feed order or decide what the main feed shows (constitution VIII); topic feeds are filters using the main feed's order.
+- **FR-014**: Topic labels MUST NOT change feed order or decide what the main feed shows (constitution VIII); the topic bar is a filter using the main feed's order.
 
 **Reader screens**
 
-- **FR-015**: Feed cards (news and newsletters, in the feed, Saved, collections and one-source feeds) MUST show up to two topic chips as described in User Story 1, and MUST look unchanged when an item has none.
-- **FR-016**: Tapping a chip MUST open that topic's feed with a breadcrumb of its path, narrower-topic chips with counts, and a back control (User Story 2).
-- **FR-017**: A Topics list MUST show top-level topics with items in the last 7 days, with counts, expandable to narrower topics (User Story 3); on phones it opens from a Topics button in the feed header, on a computer it sits in the sidebar under Feed with an All topics… link to the full list.
+- **FR-015**: Feed cards MUST NOT show topic labels; there MUST be no separate Topics page or Topics button. Topics appear only in the topic bar (User Stories 1 to 3).
+- **FR-016**: The Feed screen MUST show a topic bar (above the bottom tabs on phones, under the feed header on computers, above the page buttons on e-readers) listing All plus the top-level topics with items in the reader's feed from the last 7 days, ordered by count, with counts; picking one MUST filter the feed in place without changing its order.
+- **FR-017**: Picking a topic with narrower topics that have items MUST swap the bar to a back control, "All <topic>" and those narrower topics with counts; sports level and region facets narrow the same way.
 - **FR-018**: Each card's ⋯ menu and the newsletter reading view's ⋯ menu MUST offer Wrong topic…, which lets the reader pick the right topic (search or tree) or "None of these fit", applies it for that reader at once, and records the correction (User Story 4).
-- **FR-019**: Opening a newsletter from a topic feed MUST open it at the first section carrying that topic.
-- **FR-020**: All new screens and chips MUST work in light, dark and e-ink modes, on phones, tablets and computers, and with the reader's font size.
+- **FR-019**: Opening a newsletter while the feed is filtered to a topic MUST open it at the first section carrying that topic.
+- **FR-020**: The topic bar, the Wrong topic sheet and story groups MUST work in light, dark and e-ink modes, on phones, tablets and computers, and with the reader's font size.
 
 **Model comparison (build-time)**
 
@@ -221,7 +218,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 - **FR-027**: Opening the fold MUST list each other item's outlet, time and headline, each opening its own article like any feed card.
 - **FR-028**: A reader's newsletter sections on the same story MUST be named in the fold for that reader only; newsletters are never folded into a news card and stay in the feed as they are.
 - **FR-029**: Each card in a group MUST offer Not the same story in its ⋯ menu; it splits that item out for that reader at once and records the fix.
-- **FR-030**: Folding MUST apply only to the main feed; topic feeds, one-source feeds, Saved and collections show every item.
+- **FR-030**: Folding MUST apply only to the main feed (also when it is filtered to a topic); one-source feeds, Saved and collections show every item.
 - **FR-031**: Story groups MUST be made by the same model and run as the labels (no outside calls), and the comparison switch (FR-022) MUST also pick which model's groups are shown.
 
 ### Key Entities
@@ -240,8 +237,8 @@ When several outlets run the same story within 48 hours, the feed shows one card
 
 - **SC-001**: 95% of new items have labels within 10 minutes of being stored, and 99% within 20 minutes.
 - **SC-002**: On Chris's 200 reviewed news items, the shipped model scores at least 0.80 at the top level, 0.65 at the second level and 0.50 on the full path (hierarchical F1), the bar Chris set on Dec 20.
-- **SC-003**: At least 80% of feed cards in Chris's and Hannah's feeds show a chip (the rest have no confident topic).
-- **SC-004**: A reader can go from a chip to a broader topic's feed in two taps, and to any topic from the Topics list in three.
+- **SC-003**: At least 80% of items in Chris's and Hannah's feeds fall under at least one topic in the bar (the rest have no confident topic).
+- **SC-004**: A reader can filter the feed to any top-level topic in one tap and to a narrower topic in two.
 - **SC-005**: No item text leaves the project's infrastructure for labelling (zero outside calls in labelling runs).
 - **SC-006**: The added monthly hosting cost per environment stays within the estimate for the chosen model (about $4 for distilled, about $15 for heavy at 5–10 readers).
 - **SC-007**: Chris receives the four comparison recordings and makes the model choice from them.
@@ -251,7 +248,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 
 - The Dec 20 spike's models, synthetic training text and evaluation sets are the starting point; their weights move to private storage like the newsletter classifier bundle (spec 095).
 - Labels are computed by a new step in the workers that already run every 10 minutes on Render; its plan size depends on the model chosen.
-- Topic counts in the Topics list cover the last 7 days; topic feeds cover everything the reader can see.
+- Topic counts in the bar cover the last 7 days of the reader's feed; a picked topic filters everything the reader can see.
 - Story grouping is part of this feature (Chris, Dec 22). **Constitution note for Chris:** principle VIII says no AI decides the feed. Folding a story group does not change order, but a model decides which cards are folded, so this likely needs a small VIII amendment (proposed wording: "a model may fold several outlets' cards on the same story into one card; it never changes order or hides an item the reader cannot open from the fold"). The amendment goes in this feature's pull request only if Chris approves it.
 - Grouping "related" stories (same topic, different event) is not part of this feature; the spike found similarity alone cannot separate them.
 - Following, muting or getting alerts for topics is not part of this feature.

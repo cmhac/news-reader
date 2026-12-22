@@ -2,7 +2,7 @@
 
 ## In short
 
-Every news story and newsletter gets small topic labels, such as "AI" or "College football", that a reader can tap to see everything else on that topic. When several outlets cover the same story, the feed shows it once with the others folded underneath.
+Every news story and newsletter is filed under topics, such as "AI" or "College football", and a bar of the topics in your feed lets you filter the feed to one. When several outlets cover the same story, the feed shows it once with the others folded underneath.
 
 ## What problem this solves
 
@@ -10,7 +10,7 @@ The feed mixes many outlets and newsletters, so it is hard to see at a glance wh
 
 ## What changes
 
-Feed cards show up to two topic labels. Tapping one opens a page for that topic, with the path of broader topics at the top and narrower ones to choose from. A Topics list shows what has been covered in the last week. A "Wrong topic" option in each card's menu lets a reader fix a bad label for themselves and collects fixes for improving the model later. When outlets run the same story within two days, one card shows with "Same story from N more outlets" under it, and opening that lists the others (and any of the reader's newsletters on the story). Newsletters are split into their sections and each section is labelled. The labels come from a model the project runs on its own servers every 10 minutes; no text, and especially no email, is sent to an outside AI service.
+A topic bar above the phone's bottom tabs (under the feed header on a computer) lists the topics in your feed this week with counts. Tapping one filters the feed; the bar then offers narrower topics, such as Football under Sport. Cards themselves don't change. A "Wrong topic" option in each card's menu lets a reader fix a bad label for themselves and collects fixes for improving the model later. When outlets run the same story within two days, one card shows with "Same story from N more outlets" under it, and opening that lists the others (and any of the reader's newsletters on the story). Newsletters are split into their sections and each section is labelled. The labels come from a model the project runs on its own servers every 10 minutes; no text, and especially no email, is sent to an outside AI service.
 
 ## Where it fits
 
