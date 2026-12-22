@@ -6,23 +6,24 @@ Every news story and newsletter is filed under topics, such as "AI" or "College 
 
 ## What problem this solves
 
-The feed mixes many outlets and newsletters, so it is hard to see at a glance what each item is about, or to pull together everything on one subject. Labels make the feed easier to skim and let a reader dig into one topic and move up or down a tree of topics (technology, then AI, then AI safety).
+The feed mixes many outlets and newsletters, so it is hard to see at a glance what each item is about, or to pull together everything on one subject. Labels let a reader dig into one topic and move up or down a tree of topics (technology, then AI, then AI safety).
 
 ## What changes
 
-A topic bar above the phone's bottom tabs (under the feed header on a computer) lists the topics in your feed this week with counts. Tapping one filters the feed; the bar then offers narrower topics, such as Football under Sport. Cards themselves don't change. A "Wrong topic" option in each card's menu lets a reader fix a bad label for themselves and collects fixes for improving the model later. When outlets run the same story within two days, one card shows with "Same story from N more outlets" under it, and opening that lists the others (and any of the reader's newsletters on the story). Newsletters are split into their sections and each section is labelled. The labels come from a model the project runs on its own servers every 10 minutes; no text, and especially no email, is sent to an outside AI service.
+A topic bar above the phone's bottom tabs (under the feed header on a computer) lists the topics in your feed this week with counts. Tapping one filters the feed; the bar then offers narrower topics, such as Football under Sport. A "Wrong topic" option in each card's menu lets a reader fix a bad label for themselves and collects fixes for improving the model later. When outlets run the same story within two days, one card shows with "Same story from N more outlets" under it, and opening that lists the others (and any of the reader's newsletters on the story). Newsletters are split into their sections and each section is labelled. The labels come from a model the project runs on its own servers, in a background job every 10 minutes; no text, and especially no email, is sent to an outside AI service.
 
 ## Where it fits
 
-It adds to the feed, saved items and newsletter screens. The topic tree is IPTC Media Topics, a standard newsroom list, with a few groups added. Two candidate models were built in a research spike in December 2026; while this feature is built, both run on the development site so Chris can compare them on real data and pick one.
+It adds to the feed, each item's menu, the newsletter reading view and the Admin pages. The topic tree is IPTC Media Topics, a standard newsroom list, with a few groups added. Two candidate models were built in a research spike in December 2026; while this feature is built, both run on the development site so Chris can compare them on real data and pick one: an Admin switch picks which model's labels everyone on the development site sees. The production site gets no topic labels until he has chosen.
 
 ## Status
 
-Draft, waiting for approval
+Spec and mockups approved (Dec 22); plan written, build next
 
 ## Links
 
 - [Full specification](spec.md)
+- [Implementation plan](plan.md)
 - [Mockups](design/README.md)
 - [Saved collections](../110-saved-collections/)
 - [Newsletter classifier](../095-newsletter-classifier-search/)
