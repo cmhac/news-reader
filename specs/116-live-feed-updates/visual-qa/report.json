@@ -1,0 +1,17 @@
+{
+  "hash": "e79a591b015fa4531d1e269d87640fab04cbca2f1556a4278fd75028489cde47",
+  "commit": "8db1e0946a2eda0524142795240aefca4be968fe",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed after a live arrival at 390 and 1280 wide in light, dark and E-reader: no popup, pinned group and header intact, nothing clipped or overlapping.",
+    "pnpm gate snug: no errors; its warnings are on the component gallery and sign-in sample pages, which this change does not touch.",
+    "axe: no violations on the scrolled feed after new items joined (tests/ui/feed-live.spec.ts).",
+    "Found by browser tests and fixed: holding the item cut off at the top moved what was being read when a row joined just under it; rows that start on screen are now held first.",
+    "Sample screenshots show a header count one lower than the pinned rows because the test stand-in only counts its known senders; not an app behavior.",
+    "Could not verify: momentum scrolling on a real phone while a check lands, and e-ink hardware refresh."
+  ]
+}

@@ -29,4 +29,4 @@ Tests come before the code they cover.
 ## Phase 4: Polish
 
 - [X] T010 Note the replaced popup in the README status of specs/023-client-feed, specs/076-live-pinned-newsletters and specs/093-rarity-time-credit
-- [ ] T011 Visual QA report specs/116-live-feed-updates/visual-qa/report.json and recording
+- [X] T011 Visual QA report specs/116-live-feed-updates/visual-qa/report.json and recording

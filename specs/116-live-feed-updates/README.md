@@ -18,7 +18,7 @@ This is the main feed. It builds on the original feed (`023-client-feed`), live 
 
 ## Status
 
-In progress: approved Dec 22 2026, being built.
+Built, waiting for review and merge (Dec 22 2026).
 
 ## Links
 
