@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   TEXT_SIZES,
+  LETTER_SIZES_KEY,
   TEXT_SIZE_KEY,
   applyTextScale,
   parseTextSize,
+  readLetterSize,
   readTextSize,
   scaleOf,
+  writeLetterSize,
   writeTextSize,
 } from './textSize';
 
@@ -68,5 +71,36 @@ describe('text sizes', () => {
     expect(scaleOf('bogus' as never)).toBe(1);
     applyTextScale(document.documentElement, 'default');
     expect(document.documentElement.style.getPropertyValue('--nr-text-scale')).toBe('1');
+  });
+});
+
+describe('newsletter text sizes (spec 114)', () => {
+  it('keeps one size per newsletter and drops the default', () => {
+    const s = store();
+    expect(readLetterSize(s, 'a')).toBe('default');
+    expect(writeLetterSize(s, 'a', 'large')).toBe(true);
+    writeLetterSize(s, 'b', 'small');
+    expect([readLetterSize(s, 'a'), readLetterSize(s, 'b')]).toEqual(['large', 'small']);
+    writeLetterSize(s, 'a', 'default');
+    expect(JSON.parse(s.data[LETTER_SIZES_KEY] as string)).toEqual({ b: 'small' });
+    expect(s.data[TEXT_SIZE_KEY]).toBeUndefined();
+  });
+
+  it('reads anything unusable as default', () => {
+    for (const raw of ['not json', 'null', '[1]', '"large"', '{"a":"huge"}', '{"a":3}']) {
+      expect(readLetterSize(store({ [LETTER_SIZES_KEY]: raw }), 'a')).toBe('default');
+    }
+    expect(readLetterSize(null, 'a')).toBe('default');
+  });
+
+  it('says when the device did not keep the choice', () => {
+    expect(writeLetterSize(null, 'a', 'large')).toBe(false);
+    const bad = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('denied');
+      },
+    };
+    expect(writeLetterSize(bad, 'a', 'large')).toBe(false);
   });
 });

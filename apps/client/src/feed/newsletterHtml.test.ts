@@ -90,17 +90,30 @@ describe('text size (spec 097)', () => {
     expect(css(prepareNewsletter(email).html)).toContain('font:15px/1.55');
   });
 
-  it("scales the frame base sizes, the head and the email's own sizes", () => {
+  it("scales the email with textScale and leaves the app's head alone (spec 114)", () => {
     const out = prepareNewsletter(email, {
       textScale: 1.45,
       head: { date: 'Dec 10', subject: 'Hi' },
     }).html;
     expect(css(out)).toContain('font:21.75px/1.55');
-    expect(css(out)).toContain('font:400 18.85px/1.3');
-    expect(css(out)).toContain('font:700 31.9px/1.2');
+    expect(css(out)).toContain('font:400 13px/1.3');
+    expect(css(out)).toContain('font:700 22px/1.2');
     const doc = body(out);
     expect(doc.querySelector('p:not([class])')?.getAttribute('style')).toBe(
       'font-size:29px;line-height:40.6px',
+    );
+  });
+
+  it("scales the app's head with uiScale and leaves the email alone (spec 114)", () => {
+    const out = prepareNewsletter(email, {
+      uiScale: 1.45,
+      head: { date: 'Dec 10', subject: 'Hi' },
+    }).html;
+    expect(css(out)).toContain('font:15px/1.55');
+    expect(css(out)).toContain('font:400 18.85px/1.3');
+    expect(css(out)).toContain('font:700 31.9px/1.2');
+    expect(body(out).querySelector('p:not([class])')?.getAttribute('style')).toBe(
+      body(prepareNewsletter(email).html).querySelector('p:not([class])')?.getAttribute('style'),
     );
   });
 
@@ -111,8 +124,8 @@ describe('text size (spec 097)', () => {
     expect(img?.getAttribute('style')).toBe('width:300px');
   });
 
-  it('scales the hidden-picture box text too', () => {
-    const out = prepareNewsletter('<img src="https://i.test/a.jpg">', { textScale: 0.9 }).html;
+  it("sizes the app's hidden-picture box with the app size", () => {
+    const out = prepareNewsletter('<img src="https://i.test/a.jpg">', { uiScale: 0.9 }).html;
     expect(css(out)).toContain('font:11.7px/1.4 system-ui');
   });
 });

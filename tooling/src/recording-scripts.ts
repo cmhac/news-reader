@@ -45,6 +45,30 @@ export interface ScriptPage {
 export const PAUSE_MS = 1400;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 114: a newsletter's own text size, from its ⋯ menu; only the email changes.
+  '/feed/letter/demo-letter-1?rec=text-size': [
+    { wait: 800 },
+    { click: 'More actions' },
+    { click: 'Text size for this newsletter', role: 'slider' },
+    { key: 'End' },
+    { wait: 1500 },
+    { key: 'Home' },
+    { wait: 1500 },
+    { key: 'End' },
+    { wait: 1500 },
+  ],
+  // Spec 114: the Settings size changes the app's text only; the newsletter opened after stays put.
+  '/settings?rec=text-size': [
+    { wait: 800 },
+    { click: 'Text size', role: 'slider' },
+    { key: 'End' },
+    { wait: 2000 },
+    { click: 'Feed' },
+    { wait: 800 },
+    { click: 'Sample newsletter subject line', exact: false },
+    { wait: 1500 },
+    { wait: 2000 },
+  ],
   // Spec 109: Find in a newsletter. Open it from the ⋯ menu, type a word, step through the
   // matches and close the bar again.
   '/feed/letter/demo-letter-1?rec=find': [

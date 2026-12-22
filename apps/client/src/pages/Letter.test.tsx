@@ -522,10 +522,38 @@ const withScrolling = (frame: HTMLIFrameElement) => {
   return doc;
 };
 
-describe('Letter text size (spec 097)', () => {
+describe('Letter text size (specs 097, 114)', () => {
+  let senderOf = '';
+  beforeEach(async () => {
+    senderOf = (await demoFeedApi(NOW).entry('demo-letter-1'))?.sender_id ?? '';
+  });
+
   afterEach(() => {
     localStorage.clear();
     startTextSize();
+  });
+
+  it('opens at this newsletter\u2019s saved size, whatever the app size', async () => {
+    localStorage.setItem('nr.textSize', 'xlarge');
+    startTextSize();
+    localStorage.setItem('nr.letterTextSizes', JSON.stringify({ [senderOf]: 'small' }));
+    await show('demo-letter-1');
+    await screen.findByTitle(/^Newsletter:/);
+    expect(srcdoc()).toContain('font:13.5px/1.55');
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(
+      await screen.findByRole('slider', { name: 'Text size for this newsletter' }),
+    ).toHaveAttribute('aria-valuetext', 'Small');
+  });
+
+  it('remembers the size by issue when the sender is unknown', async () => {
+    localStorage.setItem('nr.letterTextSizes', JSON.stringify({ 'demo-letter-1': 'large' }));
+    const feed = demoFeedApi(NOW);
+    const entry = await feed.entry('demo-letter-1');
+    vi.spyOn(feed, 'entry').mockResolvedValue(entry ? { ...entry, sender_id: null } : null);
+    await show('demo-letter-1', { feed });
+    await screen.findByTitle(/^Newsletter:/);
+    expect(srcdoc()).toContain('font:18px/1.55');
   });
 
   it('shows the slider in the ⋯ menu and rebuilds the letter at the chosen step', async () => {
@@ -534,15 +562,18 @@ describe('Letter text size (spec 097)', () => {
     await screen.findByTitle(/^Newsletter:/);
     const before = srcdoc();
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    const slider = await screen.findByRole('slider', { name: 'Text size' });
+    const slider = await screen.findByRole('slider', { name: 'Text size for this newsletter' });
     expect(slider).toHaveAttribute('aria-valuetext', 'Default');
     fireEvent.change(slider, { target: { value: '3' } });
     await waitFor(() => expect(srcdoc()).not.toBe(before));
-    expect(screen.getByRole('slider', { name: 'Text size' })).toHaveAttribute(
+    expect(screen.getByRole('slider', { name: 'Text size for this newsletter' })).toHaveAttribute(
       'aria-valuetext',
       'Extra large',
     );
-    expect(localStorage.getItem('nr.textSize')).toBe('xlarge');
+    expect(JSON.parse(localStorage.getItem('nr.letterTextSizes') ?? '{}')).toEqual({
+      [senderOf]: 'xlarge',
+    });
+    expect(localStorage.getItem('nr.textSize')).toBeNull();
   });
 
   it('keeps the reader at the same fraction of a phone letter when the size changes', async () => {
@@ -555,7 +586,7 @@ describe('Letter text size (spec 097)', () => {
     const old = withScrolling(first);
     (old.scrollingElement as Element).scrollTop = 250;
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size for this newsletter' }), {
       target: { value: '2' },
     });
     await waitFor(() => expect(screen.getByTitle(/^Newsletter:/)).not.toBe(first));
@@ -579,12 +610,12 @@ describe('Letter text size (spec 097)', () => {
     const first = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
     await act(async () => fireEvent.load(first));
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size for this newsletter' }), {
       target: { value: '2' },
     });
     await waitFor(() => expect(screen.getByTitle(/^Newsletter:/)).not.toBe(first));
     await act(async () => fireEvent.load(screen.getByTitle(/^Newsletter:/)));
-    expect(localStorage.getItem('nr.textSize')).toBe('large');
+    expect(localStorage.getItem('nr.letterTextSizes')).toContain('large');
   });
 });
 
@@ -782,7 +813,7 @@ describe('Letter find (spec 109)', () => {
     await waitFor(() => expect(marks().length).toBeGreaterThan(0));
     const first = frameOf();
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size for this newsletter' }), {
       target: { value: '2' },
     });
     await waitFor(() => expect(frameOf()).not.toBe(first));

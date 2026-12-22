@@ -51,13 +51,15 @@ const FIND_STYLE: Record<FrameMode, string> = {
 };
 
 /** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
-const frameStyle = (mode: FrameMode, narrow = false, scale = 1) => {
+const frameStyle = (mode: FrameMode, narrow = false, textScale = 1, uiScale = 1) => {
   const c = PALETTE[mode];
-  /** The frame's own sizes follow the reader's text size (spec 097). */
-  const px = (n: number) => `${Math.round(n * scale * 100) / 100}px`;
+  const sized = (scale: number) => (n: number) => `${Math.round(n * scale * 100) / 100}px`;
+  /** The email's base size follows the newsletter; the app's additions follow the app (spec 114). */
+  const email = sized(textScale);
+  const px = sized(uiScale);
   return `
 :root{color-scheme:${mode === 'dark' ? 'dark' : 'light'}}
-body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:${px(15)}/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
+body{margin:0;padding:4px 20px 20px;background:${c.paper};color:${c.ink};font:${email(15)}/1.55 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-wrap:anywhere}
 a{color:${c.link}}
 img{max-width:100%;height:auto${mode === 'eink' ? ';filter:grayscale(1)' : ''}}${mode === 'dark' ? '\nimg,svg{filter:brightness(.9)}' : ''}
 table{max-width:100%}
@@ -140,8 +142,10 @@ export interface PrepareOptions {
   head?: { date?: string; subject: string };
   /** E-reader (spec 087): laid out as pages the app turns. */
   paged?: boolean;
-  /** The reader's text size (spec 097): 1 is today's size; the email's own font sizes follow it. */
+  /** This newsletter's text size (spec 114): 1 is as sent; the email's font sizes follow it. */
   textScale?: number;
+  /** The app's text size, for what the app adds inside the frame (date, subject, picture box). */
+  uiScale?: number;
 }
 
 /**
@@ -159,6 +163,7 @@ export function prepareNewsletter(
     head,
     paged = false,
     textScale = 1,
+    uiScale = 1,
   }: PrepareOptions = {},
 ): PreparedNewsletter {
   const body = DOMPurify.sanitize(html, {
@@ -255,7 +260,7 @@ export function prepareNewsletter(
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
       '<meta name="referrer" content="no-referrer">',
       '<base target="_blank">',
-      `<style>${frameStyle(mode, narrow, textScale)}${paged ? PAGED_STYLE : ''}</style>`,
+      `<style>${frameStyle(mode, narrow, textScale, uiScale)}${paged ? PAGED_STYLE : ''}</style>`,
       `</head><body>${body.innerHTML}</body></html>`,
     ].join(''),
     hiddenImages,

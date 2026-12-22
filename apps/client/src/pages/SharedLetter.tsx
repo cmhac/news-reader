@@ -79,7 +79,7 @@ export function SharedLetter() {
     };
   }, [app, token, attempt]);
 
-  // Spec 097: a signed-out visitor reads at this device's text size too.
+  // Spec 114: the email shows as sent; only the app's own words follow this device's size.
   const { scale } = useTextSize();
   const letter = state.kind === 'shown' ? state.letter : null;
   const prepared = useMemo(
@@ -89,7 +89,7 @@ export function SharedLetter() {
             mode: frame,
             images: images ? 'load' : 'hide',
             narrow: !wide,
-            textScale: scale,
+            uiScale: scale,
           })
         : null,
     [letter, frame, images, wide, scale],

@@ -4,7 +4,7 @@ import { useTextSize } from '../../settings/useTextSize';
 
 const STEPS = TEXT_SIZES.map((t) => t.label);
 
-/** Font size (spec 097): one slider for the whole app on this device, with a sample paragraph. */
+/** Font size (specs 097, 114): the app's own text on this device, with a sample paragraph. */
 export function SettingsTextSize() {
   const size = useTextSize();
   return (
@@ -13,8 +13,10 @@ export function SettingsTextSize() {
         Font size
       </h2>
       <TextSizeSlider value={size.index} steps={STEPS} onChange={size.chooseIndex} />
-      <p className="nr-settings__hint">Only on this device</p>
-      <p className="nr-settings__sample">This is how text looks in the app and in newsletters</p>
+      <p className="nr-settings__hint">
+        Only on this device. Each newsletter has its own size in its ⋯ menu.
+      </p>
+      <p className="nr-settings__sample">This is how text looks in News reader</p>
     </section>
   );
 }

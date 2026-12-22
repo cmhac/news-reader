@@ -173,7 +173,7 @@ describe('Letter pages keep their place when the text size changes (spec 097)', 
 
   const change = async (value: string) => {
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.change(await screen.findByRole('slider', { name: 'Text size' }), {
+    fireEvent.change(await screen.findByRole('slider', { name: 'Text size for this newsletter' }), {
       target: { value },
     });
     await act(async () => undefined);

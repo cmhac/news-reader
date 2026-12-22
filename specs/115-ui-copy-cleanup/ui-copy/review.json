@@ -1898,18 +1898,15 @@
     },
     {
       "file": "apps/client/src/pages/settings/SettingsTextSize.tsx",
-      "old": "Applies to this device only.",
-      "text": "Only on this device",
+      "old": "Changes the app’s text on this device. Each newsletter has its own size, in its ⋯ menu.",
+      "text": "Only on this device. Each newsletter has its own size in its ⋯ menu.",
       "decision": "shorten"
     },
     {
       "file": "apps/client/src/pages/settings/SettingsTextSize.tsx",
-      "old": "The quick brown fox jumps over the lazy dog. This is how text looks across the app and in newsletters.",
-      "text": "This is how text looks in the app and in newsletters",
-      "decision": "shorten",
-      "exceptions": {
-        "name": "sets the app apart from the newsletters shown in it"
-      }
+      "old": "The quick brown fox jumps over the lazy dog. This is how text looks across the app.",
+      "text": "This is how text looks in News reader",
+      "decision": "shorten"
     },
     {
       "file": "apps/client/src/pages/setup/StepGmail.tsx",

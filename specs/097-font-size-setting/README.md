@@ -18,10 +18,11 @@ It adds one row to the newsletter ⋯ menu built in [057](../057-item-menu-publi
 
 ## Status
 
-Spec and mockups approved by Chris (Dec 17); built and checked, in review. The app's text sizes already scale from one set of design values, so the work is client-only with no database change.
+Shipped Dec 18; partly replaced by 114. The Settings size now changes only the app's own text, and each newsletter has its own size.
 
 ## Links
 
 - [Full specification](spec.md)
 - [Plan](plan.md)
 - [Mockups](design/README.md)
+- [The change that followed](../114-newsletter-text-size/)

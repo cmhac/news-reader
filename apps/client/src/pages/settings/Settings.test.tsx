@@ -98,4 +98,11 @@ describe('Settings font size (spec 097)', () => {
     expect(document.documentElement.style.getPropertyValue('--nr-text-scale')).toBe('0.9');
     localStorage.clear();
   });
+
+  it('says it sizes the app’s text and where a newsletter is sized (spec 114)', async () => {
+    at();
+    expect(
+      await screen.findByText(/Each newsletter has its own size in its ⋯ menu/),
+    ).toBeInTheDocument();
+  });
 });

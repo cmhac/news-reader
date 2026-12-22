@@ -2,7 +2,7 @@
 
 Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
-388 lines, 3973 words before and 2865 after. `[…]` is a value filled in by the app.
+388 lines, 3981 words before and 2871 after. `[…]` is a value filled in by the app.
 
 ## What was checked
 
@@ -617,8 +617,8 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
 | Before | After | Decision |
 | --- | --- | --- |
-| Applies to this device only. | Only on this device | shorten |
-| The quick brown fox jumps over the lazy dog. This is how text looks across the app and in newsletters. | This is how text looks in the app and in newsletters | shorten (name: sets the app apart from the newsletters shown in it) |
+| Changes the app’s text on this device. Each newsletter has its own size, in its ⋯ menu. | Only on this device. Each newsletter has its own size in its ⋯ menu. | shorten |
+| The quick brown fox jumps over the lazy dog. This is how text looks across the app. | This is how text looks in News reader | shorten |
 
 ## apps/client/src/pages/setup/StepGmail.tsx
 
