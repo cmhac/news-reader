@@ -65,7 +65,8 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 2000 },
     { click: 'Feed' },
     { wait: 800 },
-    { click: 'Sample newsletter subject line', role: 'link', exact: false },
+    { click: 'Sample newsletter subject line', exact: false },
+    { wait: 1500 },
     { wait: 2000 },
   ],
   // Spec 109: Find in a newsletter. Open it from the ⋯ menu, type a word, step through the
