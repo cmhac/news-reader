@@ -24,7 +24,7 @@ It replaces the training data behind the model from 095. How the app uses the mo
 
 ## Status
 
-Approved Dec 22 2026, being built. The current model stays live.
+Built Dec 22 2026; pull request in review. No dataset has been made yet: that needs a paid run Chris approves. The current model stays live.
 
 ## Links
 

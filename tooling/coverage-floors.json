@@ -74,6 +74,11 @@
     "branches": 100,
     "functions": 90
   },
+  "newsletter-training": {
+    "lines": 100,
+    "branches": 100,
+    "functions": 90
+  },
   "alerts": {
     "lines": 100,
     "branches": 100,

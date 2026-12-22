@@ -6,7 +6,7 @@ Run with `uv run newsletter-training <command>`.
 | --- | --- | --- |
 | `plan [--mode trial\|full]` | prints the counts the recipe produces | nothing |
 | `run --out DIR [--mode trial\|full] [--fake]` | a whole run with results in a local folder; `--fake` uses the free stand-in | `ANTHROPIC_API_KEY` unless `--fake` |
-| `train --data DIR --out DIR [--test-list FILE] [--final]` | trains and tests on a dataset folder; no Claude | nothing |
+| `train --data DIR --out DIR [--test-list FILE]` | trains and tests on a dataset folder; no Claude | nothing |
 | `check-data DIR` | markers, counts and fingerprint of a dataset folder | nothing |
 | `unpack ARCHIVE --out DIR` | unpacks a run's `dataset.tar.gz` and checks its fingerprint | nothing |
 | `takeout EXPORT --out FILE [--count-only] [--months N]` | counts, labels and writes the private test list; no network | nothing |

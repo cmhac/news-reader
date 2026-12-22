@@ -1,0 +1,429 @@
+# The recipe for the synthetic newsletter dataset (spec 117). Changing it and starting a full run
+# makes a new dataset. `newsletter-training plan` prints the counts it produces.
+
+seed = 20261222
+
+[models]
+writer = "claude-haiku-5-5"
+pair_writer = "claude-sonnet-5-6"
+labeller = "claude-haiku-5-5"
+second_labeller = "claude-sonnet-5-6"
+
+# Dollars per million tokens, Dec 22 2026.
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+
+[prices.claude-sonnet-5-6]
+input = 2.00
+output = 10.00
+
+[limits]
+dollars = 20.0 # the most one run may spend, restarts included
+rounds = 6     # rounds of replacements before the job stops and names what is short
+tries = 2      # times a refused, broken or cut-off reply is asked for again
+workers = 8    # requests at once
+batch = 20     # senders saved together
+
+# A block is 200 senders with the exact mix below. A trial is one smaller block of 120.
+[blocks]
+train = 10
+test = 1
+stages = [2, 5, 10]
+
+[difficulty] # senders per label in one block; hard senders come from the edge cases
+easy = 30
+medium = 40
+hard = 30
+
+[difficulty_trial]
+easy = 18
+medium = 24
+hard = 18
+
+[[email_counts]]
+share = 0.4
+values = [1]
+
+[[email_counts]]
+share = 0.3
+values = [2, 3]
+
+[[email_counts]]
+share = 0.2
+values = [4, 5, 6]
+
+[[email_counts]]
+share = 0.1
+values = [7, 8, 9, 10]
+
+# Which of the app's detection rules flags the sender. The same mix for both labels.
+[rules]
+2 = 0.15 # "newsletter" in the address
+3 = 0.40 # a List-Id header
+4 = 0.15 # "newsletter" in the name, a subject or a header
+5 = 0.30 # a phrase such as "view in browser" in the text
+
+# Matched pairs per block: same organization, topic and style, opposite labels. A trial uses the first 3.
+[pairs]
+types = [
+  ["publication", "account"],
+  ["brand", "store"],
+  ["institution", "fundraising"],
+  ["expert", "product"],
+  ["publication", "account"],
+]
+
+[[topics]]
+id = "national-world"
+name = "National and world news"
+
+[[topics]]
+id = "local-civic"
+name = "Local and civic news"
+
+[[topics]]
+id = "politics-policy"
+name = "Politics and policy"
+
+[[topics]]
+id = "business-finance"
+name = "Business and personal finance"
+
+[[topics]]
+id = "technology-ai"
+name = "Technology and AI"
+
+[[topics]]
+id = "careers-education"
+name = "Careers and education"
+
+[[topics]]
+id = "trade-professional"
+name = "Trade and professional (one industry's own news)"
+
+[[topics]]
+id = "science"
+name = "Science"
+
+[[topics]]
+id = "health-fitness"
+name = "Health and fitness"
+
+[[topics]]
+id = "climate-energy"
+name = "Climate and energy"
+
+[[topics]]
+id = "religion-philosophy"
+name = "Religion, philosophy and essays"
+
+[[topics]]
+id = "books-arts"
+name = "Books and arts"
+
+[[topics]]
+id = "music-film-tv"
+name = "Music, film and TV"
+
+[[topics]]
+id = "sports"
+name = "Sports"
+
+[[topics]]
+id = "games-hobbies"
+name = "Games, hobbies and humor"
+
+[[topics]]
+id = "food-drink"
+name = "Food and drink"
+
+[[topics]]
+id = "travel"
+name = "Travel"
+
+[[topics]]
+id = "style-design"
+name = "Style and design"
+
+[[topics]]
+id = "home-garden"
+name = "Home, garden and crafts"
+
+[[topics]]
+id = "parenting-relationships"
+name = "Parenting and relationships"
+
+# Sender types: senders in one block, and in a trial.
+[[types]]
+id = "solo"
+name = "Solo writer"
+label = "newsletter"
+per_block = 25
+trial = 15
+about = "One person who writes regularly for subscribers: reporting, essays, advice or commentary in their own voice."
+
+[[types]]
+id = "publication"
+name = "Publication"
+label = "newsletter"
+per_block = 25
+trial = 15
+about = "A newspaper, magazine, website or small newsroom, from a two-person local site to a large title, sending its journalism."
+
+[[types]]
+id = "expert"
+name = "Expert or trade letter"
+label = "newsletter"
+per_block = 15
+trial = 9
+about = "A specialist, firm or trade title explaining what happened in a field and what it means for people who work in it."
+
+[[types]]
+id = "institution"
+name = "Museum, school or nonprofit"
+label = "newsletter"
+per_block = 10
+trial = 6
+about = "A museum, library, university, union or nonprofit whose letter is mostly articles worth reading for themselves."
+
+[[types]]
+id = "hobby"
+name = "Hobby or community letter"
+label = "newsletter"
+per_block = 10
+trial = 6
+about = "An amateur or a club writing for people who share an interest, with stories, notes and tips."
+
+[[types]]
+id = "brand"
+name = "Brand-run magazine"
+label = "newsletter"
+per_block = 10
+trial = 6
+about = "A company's editorial letter where most of each issue is useful or interesting without buying anything."
+
+[[types]]
+id = "roundup"
+name = "Link roundup"
+label = "newsletter"
+per_block = 5
+trial = 3
+about = "An editor's pick of links with a line or two of commentary on each."
+
+[[types]]
+id = "store"
+name = "Store promotion"
+label = "other"
+per_block = 30
+trial = 18
+about = "A shop selling things: sales, new arrivals, restocks, gift guides made only of its own products."
+
+[[types]]
+id = "product"
+name = "Product or company update"
+label = "other"
+per_block = 15
+trial = 9
+about = "A company telling customers about its own features, releases, policy changes or announcements."
+
+[[types]]
+id = "account"
+name = "Receipt, alert or account mail"
+label = "other"
+per_block = 15
+trial = 9
+about = "Mail caused by the reader's account: receipts, renewals, statements, shipping, security and subscription offers."
+
+[[types]]
+id = "fundraising"
+name = "Fundraising or membership appeal"
+label = "other"
+per_block = 15
+trial = 9
+about = "A campaign, charity or institution asking for money, membership, signatures or votes."
+
+[[types]]
+id = "event"
+name = "Event or venue marketing"
+label = "other"
+per_block = 10
+trial = 6
+about = "A venue, festival, conference or organizer promoting dates and tickets."
+
+[[types]]
+id = "digest"
+name = "Automated job, deal or listing digest"
+label = "other"
+per_block = 10
+trial = 6
+about = "Software sending matches: jobs, homes, price drops, posts from a forum or social network. Nobody wrote it."
+
+[[types]]
+id = "discussion"
+name = "Discussion list"
+label = "other"
+per_block = 5
+trial = 3
+about = "A mailing list where members write to each other: questions, replies, notices, minutes."
+
+# Edge cases: 5 senders each in one block. `types` gives the type of each; a trial uses the first 3.
+[[edges]]
+id = "sponsored"
+name = "Heavy with sponsors or affiliate links"
+label = "newsletter"
+types = ["publication", "roundup", "publication", "roundup", "publication"]
+about = "Several sponsor messages or affiliate links break up the writing, but the writing is still the reason to subscribe."
+
+[[edges]]
+id = "no-reply"
+name = "Sent from a no-reply or bulk-mail address"
+label = "newsletter"
+types = ["publication", "institution", "expert", "publication", "institution"]
+about = "A real newsletter whose address and footer look like automatic bulk mail. The content is plainly editorial."
+
+[[edges]]
+id = "brand-editorial"
+name = "Run by a shop or brand, but truly editorial"
+label = "newsletter"
+types = ["brand", "brand", "brand", "brand", "brand"]
+about = "The sender sells something and the name says so, but each issue is mainly an article, interview or guide that stands on its own. At most one short mention of a product."
+
+[[edges]]
+id = "short"
+name = "Very short, or only a teaser and a link"
+label = "newsletter"
+types = ["publication", "solo", "roundup", "publication", "solo"]
+about = "One to three sentences pointing to a new essay, story or episode, or a tiny daily note. No sale and no account business."
+
+[[edges]]
+id = "personal"
+name = "Plain personal note with little formatting"
+label = "newsletter"
+types = ["solo", "hobby", "solo", "hobby", "solo"]
+about = "Reads like a letter from a friend: no headings, no logo, first person, a sign-off. It still goes to all subscribers."
+
+[[edges]]
+id = "off-format"
+name = "Off-format issue: welcome, paywall or subscriber drive"
+label = "newsletter"
+types = ["solo", "publication", "expert", "solo", "publication"]
+about = "A genuine newsletter caught on an unusual day: a welcome note, a paid-post preview, a break announcement or a drive for subscribers. If the sender has several emails, about half are normal issues. Each one makes clear that the sender publishes writing."
+
+[[edges]]
+id = "store-letter"
+name = "Store promotion that calls itself a newsletter"
+label = "other"
+types = ["store", "store", "store", "store", "store"]
+about = "The name or subject says newsletter, letter, journal, weekly or edit, but everything in it is there to sell the shop's own products."
+
+[[edges]]
+id = "product-digest"
+name = "Product updates written as a digest"
+label = "other"
+types = ["product", "product", "product", "product", "product"]
+about = "Laid out like a monthly issue with headings and an editor's hello, but every item is about the company's own product."
+
+[[edges]]
+id = "auto-digest"
+name = "Automated digest of posts, jobs or listings"
+label = "other"
+types = ["digest", "digest", "digest", "digest", "digest"]
+about = "Called a daily or weekly digest and full of headlines, but put together by software from other people's posts, jobs or listings."
+
+[[edges]]
+id = "publisher-offer"
+name = "A publisher's subscription offers and account mail"
+label = "other"
+types = ["account", "store", "account", "store", "account"]
+about = "Comes from a news outlet, magazine or writer platform, but it is a subscription offer, renewal, receipt or account notice, with no journalism to read."
+
+[[edges]]
+id = "essay-appeal"
+name = "Fundraising or campaign mail written as an essay"
+label = "other"
+types = ["fundraising", "fundraising", "fundraising", "fundraising", "fundraising"]
+about = "A long, personal, well-written letter that tells a story, and exists to ask for a donation, a vote or a membership."
+
+[[edges]]
+id = "event-calendar"
+name = "Event calendar or member announcements"
+label = "other"
+types = ["event", "event", "event", "event", "event"]
+about = "Called a bulletin, calendar or newsletter, but it is only dates, tickets, rooms and member notices."
+
+# Style choices. Code draws one of each for every sender.
+[styles]
+tones = ["warm and chatty", "dry and precise", "breezy", "earnest", "wry", "formal", "urgent", "understated", "enthusiastic", "plainspoken"]
+names = [
+  "the organization's name alone",
+  "a person's full name",
+  "a first name and the organization, like 'Dana at Northfold'",
+  "a title for the letter, unrelated to the organization's name",
+  "the organization's name with a department or section",
+  "a short made-up word",
+  "a title starting with 'The'",
+]
+formats = [
+  "short paragraphs only",
+  "a few headings with paragraphs under them",
+  "a numbered or bulleted list",
+  "one long piece",
+  "several short items separated by blank lines",
+  "a question and answer",
+]
+footers = [
+  "a full footer with a made-up postal address, unsubscribe and preferences links",
+  "one line with an unsubscribe link",
+  "a sign-off and no footer",
+  "a legal notice and an unsubscribe link",
+  "a line about why the reader is getting this, with links to manage it",
+]
+places = [
+  "a large American city", "a small town in the Midwest", "the Pacific Northwest", "the American South", "New England",
+  "the Mountain West", "Texas", "California", "Canada", "England", "Scotland or Wales", "Ireland", "Australia or New Zealand",
+  "India", "Nigeria, Kenya or South Africa", "Singapore or Hong Kong", "an online-only outfit with no fixed place",
+]
+angles = [
+  "beginners", "people who have done this for decades", "people on a tight budget", "busy parents", "retirees", "students",
+  "professionals", "skeptics", "collectors", "volunteers", "small-business owners", "people who just moved", "night-shift workers",
+  "a very narrow niche within the topic", "the history of the topic", "the money side of the topic", "the people behind the topic",
+]
+# Words per email. The model reads the first 2,000 characters, so longer mail adds cost and nothing else.
+lengths = [[40, 90], [100, 180], [180, 280], [280, 400]]
+short_length = [15, 60]
+# Share of senders whose mail has a plain-text part with web addresses in it. The rest is text pulled out of HTML.
+plain_text = 0.65
+
+# How often each address style is used. `{name}` is the writer's first name, `{org}` the organization.
+[styles.addresses.newsletter]
+hello = 3
+"{name}" = 5
+news = 3
+editor = 2
+"{org}" = 3
+info = 2
+no-reply = 2
+updates = 2
+mail = 1
+team = 1
+
+[styles.addresses.other]
+hello = 3
+"{name}" = 2
+news = 3
+"{org}" = 3
+info = 3
+no-reply = 5
+updates = 3
+mail = 1
+team = 2
+support = 1
+
+# The part before the domain, for both labels.
+[styles.subdomains]
+"" = 6
+email = 2
+mail = 1
+news = 1
+e = 1

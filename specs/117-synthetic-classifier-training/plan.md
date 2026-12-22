@@ -70,7 +70,7 @@ services/gmail/newsletter-training/
 ├── README.md                    # how it works, how to run without private data, where real test data is
 ├── pyproject.toml
 ├── recipe.toml                  # counts, tables, models, prices, limits, seed
-├── prompts/                     # definition.md, write.md, pair.md, label.md, sender-types.md
+├── prompts/                     # definition.md, write.md, pair.md, label.md (sender types are described in recipe.toml)
 ├── data/                        # finished synthetic datasets, <version>/{train,test}/<topic>.jsonl
 ├── releases/                    # one public record per released model
 ├── src/news_reader_newsletter_training/

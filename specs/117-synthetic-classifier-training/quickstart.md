@@ -9,10 +9,13 @@ uv run newsletter-training run --fake --mode trial --out /tmp/trial
 uv run newsletter-training train --data /tmp/trial/dataset --out /tmp/a
 uv run newsletter-training train --data /tmp/trial/dataset --out /tmp/b
 cmp /tmp/a/model.json /tmp/b/model.json              # identical
-uv run pytest services/gmail/newsletter-training services/gmail/newsletter-model
+uv run pytest services/gmail/newsletter-training
+uv run pytest services/gmail/newsletter-model
 ```
 
 Expected: the report says the real-mail test was skipped and the model is not cleared to ship.
+
+A full-size stand-in run (`run --fake --mode full`, 2,200 senders and 6,556 emails) took 2 minutes 9 seconds on the 4-core cloud machine used on Dec 22 2026. With the real Claude, writing takes longer.
 
 Once a dataset is released, use `services/gmail/newsletter-training/data/<version>` in place of `/tmp/trial/dataset`.
 
