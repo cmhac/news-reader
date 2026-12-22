@@ -41,7 +41,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     await stubSupabase(page, { session: true, collections: seed() });
     await page.goto(`/saved?mode=${mode}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Saved' })).toBeVisible();
-    await expect(page.getByText('3 saved items · 3 collections')).toBeVisible();
+    await expect(page.getByText('3 items · 3 collections')).toBeVisible();
     await expect
       .poll(() => rowNames(page))
       .toEqual(['All', 'Long reads', 'Weekend', 'New collection']);
@@ -58,7 +58,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
       .click();
     await expect(page).toHaveURL(/\/saved\/c\/c-long/);
     await expect(page.getByRole('heading', { level: 1, name: 'Long reads' })).toBeVisible();
-    await expect(page.getByText('2 items · most recently added first')).toBeVisible();
+    await expect(page.getByText('2 items · newest additions first')).toBeVisible();
     await expect
       .poll(() => listRows(page, 'Long reads'))
       .toEqual(['demo-letter-4', 'demo-letter-3']);
@@ -137,7 +137,7 @@ test('a new collection: a taken name is refused, then it opens empty and takes s
   const sheet = page.getByRole('dialog', { name: 'New collection' });
   await sheet.getByRole('textbox').fill('weekend');
   await sheet.getByRole('button', { name: 'Create' }).click();
-  await expect(sheet.getByText('You already have a collection called weekend.')).toBeVisible();
+  await expect(sheet.getByText('You already have a collection called weekend')).toBeVisible();
   await sheet.getByRole('textbox').fill('all');
   await sheet.getByRole('button', { name: 'Create' }).click();
   await expect(sheet.getByRole('alert')).toBeVisible();
@@ -151,7 +151,7 @@ test('a new collection: a taken name is refused, then it opens empty and takes s
   const pick = page.getByRole('region', { name: 'Add to Recipes' });
   await pick.getByRole('checkbox').first().check();
   await pick.getByRole('button', { name: 'Add 1 item' }).click();
-  await expect(page.getByText('Added 1 item to Recipes.')).toBeVisible();
+  await expect(page.getByText('Added 1 item to Recipes')).toBeVisible();
   await expect.poll(async () => (await listRows(page, 'Recipes')).length).toBe(1);
 });
 
@@ -163,7 +163,7 @@ test('remove from a collection keeps the item saved; rename; delete keeps items 
   await page.goto('/saved/c/c-long');
   const menu = await cardMenu(page, /Sample newsletter issue 3/);
   await menu.getByRole('button', { name: 'Remove from Long reads' }).click();
-  await expect(page.getByText('Removed from Long reads.')).toBeVisible();
+  await expect(page.getByText('Removed from Long reads')).toBeVisible();
   await expect.poll(() => listRows(page, 'Long reads')).toEqual(['demo-letter-4']);
   expect(rows.saved?.['demo-letter-3']).toBeTruthy();
 
@@ -172,7 +172,7 @@ test('remove from a collection keeps the item saved; rename; delete keeps items 
   const sheet = page.getByRole('dialog', { name: 'Rename collection' });
   await sheet.getByRole('textbox').fill('Weekend');
   await sheet.getByRole('button', { name: 'Save name' }).click();
-  await expect(sheet.getByText('You already have a collection called Weekend.')).toBeVisible();
+  await expect(sheet.getByText('You already have a collection called Weekend')).toBeVisible();
   await sheet.getByRole('textbox').fill('Longer reads');
   await sheet.getByRole('button', { name: 'Save name' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Longer reads' })).toBeVisible();
@@ -184,7 +184,7 @@ test('remove from a collection keeps the item saved; rename; delete keeps items 
   await noViolations(page);
   await ask.getByRole('button', { name: 'Delete collection' }).click();
   await expect(page).toHaveURL(/\/saved(\?|$)/);
-  await expect(page.getByText('Deleted Longer reads. Its items are still in All.')).toBeVisible();
+  await expect(page.getByText('Deleted Longer reads. Its items are still in Saved.')).toBeVisible();
   await expect.poll(() => rowNames(page)).toEqual(['All', 'Weekend', 'New collection']);
   expect(rows.saved?.['demo-letter-4']).toBeTruthy();
 });
@@ -195,7 +195,7 @@ test('unsaving says how many collections it left', async ({ page }) => {
   await page.goto('/saved/all');
   const menu = await cardMenu(page, /Sample newsletter issue 4/);
   await menu.getByRole('button', { name: 'Unsave' }).click();
-  await expect(page.getByText('Removed from Saved and 1 collection.')).toBeVisible();
+  await expect(page.getByText('Removed from Saved and 1 collection')).toBeVisible();
   await expect
     .poll(() => rows.collections?.find((c) => c.id === 'c-long')?.items.map((i) => i.id))
     .toEqual(['demo-letter-3']);

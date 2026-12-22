@@ -35,7 +35,6 @@ describe('ItemMenu hide row (spec 043)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
     expect(p.onToggleHidden).toHaveBeenCalledTimes(1);
     expect(p.onClose).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/the ⋯ button/)).toBeInTheDocument();
   });
 
   it('offers Unhide for a hidden item', () => {
@@ -70,14 +69,8 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
   it('a newsletter adds Stop following last', () => {
     const p = { ...props(), onStopFollowing: vi.fn() };
     render(<ItemMenu item={letter()} {...p} />);
-    expect(rowsOf()).toEqual([
-      'Mark unread',
-      'Open',
-      'Share',
-      'Hide',
-      'Stop following this newsletter',
-    ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Stop following this newsletter' }));
+    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Share', 'Hide', 'Stop following']);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop following' }));
     expect(p.onStopFollowing).toHaveBeenCalledOnce();
     expect(p.onClose).toHaveBeenCalledOnce();
   });
@@ -91,7 +84,7 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
       'Share public link',
       'Stop sharing',
       'Hide',
-      'Stop following this newsletter',
+      'Stop following',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Stop sharing' }));
     expect(p.onStopSharing).toHaveBeenCalledOnce();
@@ -99,7 +92,7 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
 
   it('no Stop following without a known sender', () => {
     render(<ItemMenu item={letter()} {...props()} />);
-    expect(rowsOf()).not.toContain('Stop following this newsletter');
+    expect(rowsOf()).not.toContain('Stop following');
   });
 });
 

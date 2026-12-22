@@ -7,7 +7,7 @@ describe('UnsaveKept (spec 100)', () => {
     render(<UnsaveKept name="Sample Daily" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     const dialog = screen.getByRole('alertdialog', { name: 'Delete this newsletter?' });
     expect(dialog).toHaveAccessibleDescription(
-      'You no longer follow Sample Daily, so this newsletter will be deleted.',
+      'You no longer follow Sample Daily, so unsaving this newsletter deletes it',
     );
     expect([...dialog.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
       'Cancel',

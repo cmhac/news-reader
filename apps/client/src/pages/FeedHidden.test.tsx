@@ -42,7 +42,7 @@ describe('hidden outlets in the feed', () => {
       name: /Chicago Tribune/,
     });
     expect(option).toHaveAttribute('aria-selected', 'true');
-    expect(option).toHaveTextContent('Outlet · hidden from your feed');
+    expect(option).toHaveTextContent('Not in your feed');
   });
 
   it('says so on a hidden outlet’s own feed, which still shows its items', async () => {
@@ -52,9 +52,7 @@ describe('hidden outlets in the feed', () => {
       feed: demoFeedApi(NOW, new Set(['demo-outlet-1'])),
     });
     expect(await screen.findAllByRole('article')).not.toHaveLength(0);
-    expect(
-      screen.getByText(/Chicago Tribune isn’t in your feed. Its items show only here/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/You don’t follow Chicago Tribune/)).toBeInTheDocument();
   });
 
   it('says the feed is empty and points to Sources when nothing is chosen (spec 062)', async () => {
@@ -70,9 +68,7 @@ describe('hidden outlets in the feed', () => {
     };
     renderAt({ path: '/feed', routes, feed: empty });
     expect(await screen.findByText('Your feed is empty')).toBeInTheDocument();
-    expect(
-      screen.getByText('You haven’t chosen any news outlets or approved any newsletters yet.'),
-    ).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Choose outlets in Sources' }));
     expect(where()).toBe('/sources');
   });
@@ -87,7 +83,7 @@ describe('hidden outlets in the feed', () => {
         (await feed.unreadCounts()).map((c) => ({ ...c, hidden: c.kind === 'outlet' })),
     };
     renderAt({ path: '/feed', routes, feed: empty });
-    expect(await screen.findByText('You haven’t chosen any news outlets yet.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your feed is empty' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Run setup again' }));
     expect(where()).toBe('/setup');
   });

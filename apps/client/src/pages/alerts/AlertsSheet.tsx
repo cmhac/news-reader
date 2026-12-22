@@ -7,14 +7,14 @@ import { AlertsControls } from './AlertsControls';
 import { BellIcon } from './BellIcon';
 import { alertsOffNote, ASK_START, badgeOffNote, BLOCKED_TEXT, DECLINED } from './notes';
 
-export const ASK_TITLE = 'Stay up to date';
+export const ASK_TITLE = 'Get newsletter alerts';
 
 /** The short explanation shared by the sheet and setup step 5. */
 export function AskText() {
   return (
     <p className="nr-text">
-      Get a short alert like <strong>“You have 3 unread newsletters”</strong>. It never says who
-      sent what. You can change this any time in Settings.
+      Alerts say how many newsletters are unread, never who sent them. Change this any time in
+      Settings.
     </p>
   );
 }
@@ -110,7 +110,7 @@ export function AlertsSheet({
         />
         {failed ? (
           <p role="alert" className="nr-message">
-            That was not saved. Try again.
+            Couldn’t save. Try again.
           </p>
         ) : null}
         <div className="nr-alerts-actions">

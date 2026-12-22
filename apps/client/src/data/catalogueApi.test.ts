@@ -38,27 +38,21 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
 
 describe('explain', () => {
   it('puts database and network failures in plain words', () => {
-    expect(explain({ message: 'TypeError: Failed to fetch' })).toBe(
-      'Could not reach the server. Try again.',
-    );
-    expect(explain({ message: 'x', code: '42501' })).toBe(
-      'Only an administrator can change sources.',
-    );
-    expect(explain({ message: 'x', code: 'P0002' })).toBe('That account is no longer listed.');
+    expect(explain({ message: 'TypeError: Failed to fetch' })).toBe('Couldn’t save. Try again.');
+    expect(explain({ message: 'x', code: '42501' })).toBe('Only an admin can change sources');
+    expect(explain({ message: 'x', code: 'P0002' })).toBe('That account is no longer listed');
     expect(explain({ message: 'that account is already listed under X', code: '23505' })).toBe(
       'That account is already listed under X.',
     );
     expect(explain({ message: 'Bad handle!', code: '22023' })).toBe('Bad handle!');
-    expect(explain({ message: 'boom', code: 'XX000' })).toBe(
-      'The change was not saved. Try again.',
-    );
+    expect(explain({ message: 'boom', code: 'XX000' })).toBe('Couldn’t save. Try again.');
   });
 });
 
 describe('explainRequest', () => {
   it('says why a request was not sent', () => {
     expect(explainRequest({ message: 'NetworkError when attempting to fetch' })).toBe(
-      'The request was not sent. Check your connection and try again; what you typed is kept.',
+      'Couldn’t send your request. Try again.',
     );
     expect(
       explainRequest({
@@ -66,25 +60,25 @@ describe('explainRequest', () => {
         hint: 'listed',
         message: 'Los Angeles Times is already in the list',
       }),
-    ).toBe('Los Angeles Times is already in the list. Nothing was sent.');
+    ).toBe('Los Angeles Times is already in the list');
     expect(
       explainRequest({
         code: '23505',
         hint: 'asked',
         message: 'you already asked for latimes.com',
       }),
-    ).toBe('You already asked for latimes.com. We’ll answer that one first.');
+    ).toBe('You already asked for latimes.com');
     expect(explainRequest({ code: '54000', message: 'x' })).toBe(
-      'You have 10 requests waiting. Wait for an answer before asking for more.',
+      'You have 10 requests waiting. You can ask for more once one is answered.',
     );
     expect(explainRequest({ code: '22023', message: 'x' })).toBe(
-      'Type the outlet’s name and website, such as houstonchronicle.com.',
+      'Enter the outlet’s name and website',
     );
     expect(explainRequest({ code: '42501', message: 'x' })).toBe(
-      'You are signed out. Sign in again.',
+      'You’re signed out. Sign in again.',
     );
     expect(explainRequest({ code: 'XX000', message: 'x' })).toBe(
-      'The request was not sent. Try again; what you typed is kept.',
+      'Couldn’t send your request. Try again.',
     );
   });
 });
@@ -203,16 +197,16 @@ describe('supabaseCatalogueApi', () => {
     ]);
     await expect(
       supabaseCatalogueApi(client).requestOutlet('Four', 'four.test', ''),
-    ).rejects.toThrow('You already asked for four.test. We’ll answer that one first.');
+    ).rejects.toThrow('You already asked for four.test');
     const thrower = {
       rpc: () => Promise.reject(new TypeError('Failed to fetch')),
     } as unknown as SupabaseClient;
     await expect(
       supabaseCatalogueApi(thrower).requestOutlet('Four', 'four.test', ''),
-    ).rejects.toThrow('The request was not sent. Check your connection');
+    ).rejects.toThrow('Couldn’t send your request. Try again.');
     const odd = { rpc: () => Promise.reject('boom') } as unknown as SupabaseClient;
     await expect(supabaseCatalogueApi(odd).requestOutlet('Four', 'four.test', '')).rejects.toThrow(
-      'The request was not sent. Try again',
+      'Couldn’t send your request. Try again.',
     );
   });
 
@@ -249,7 +243,7 @@ describe('supabaseCatalogueApi', () => {
       .adminRequests()
       .catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(CatalogueError);
-    expect((refused as Error).message).toBe('Only an administrator can change sources.');
+    expect((refused as Error).message).toBe('Only an admin can change sources');
     const throwing = {
       rpc: () => {
         throw new Error('Load failed');
@@ -259,7 +253,7 @@ describe('supabaseCatalogueApi', () => {
       },
     } as unknown as SupabaseClient;
     const api = supabaseCatalogueApi(throwing);
-    await expect(api.isAdmin()).rejects.toThrow('Could not reach the server. Try again.');
-    await expect(api.outlets()).rejects.toThrow('The change was not saved. Try again.');
+    await expect(api.isAdmin()).rejects.toThrow('Couldn’t save. Try again.');
+    await expect(api.outlets()).rejects.toThrow('Couldn’t save. Try again.');
   });
 });

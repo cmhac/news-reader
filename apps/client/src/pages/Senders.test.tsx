@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
@@ -81,13 +81,15 @@ describe('Senders', () => {
   it('approves and rejects with Undo, and the badge follows at once', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Approve Platformer Weekend' }));
-    expect(message()).toHaveTextContent(/Platformer Weekend approved\. Fetching its newsletters/);
+    expect(message()).toHaveTextContent(
+      /Platformer Weekend approved\. Getting newsletters from the last 30 days/,
+    );
     expect(screen.getByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sources 11 newsletters to review' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reject PBS' }));
-    expect(message()).toHaveTextContent('PBS rejected.');
+    expect(message()).toHaveTextContent('PBS rejected');
     expect(screen.getByRole('tab', { name: 'Rejected 2' })).toBeInTheDocument();
   });
 
@@ -106,7 +108,7 @@ describe('Senders', () => {
     dialog = screen.getByRole('alertdialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reject 12' }));
     expect(message()).toHaveTextContent('12 senders rejected');
-    expect(await screen.findByText('No senders waiting.')).toBeInTheDocument();
+    expect(await screen.findByText('No senders waiting')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
   });
@@ -126,15 +128,16 @@ describe('Senders', () => {
     const api = demoNewsletterApi(NOW);
     const counted: NewsletterApi = {
       ...api,
-      storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 7 }),
+      storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 9 }),
+      savedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 2 }),
     };
     open('/sources/senders?group=approved', counted);
     expect(await screen.findByRole('tab', { name: 'Approved 2' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    expect(await within(list()).findByText('1 stored newsletter')).toBeInTheDocument();
-    expect(within(list()).getByText('7 stored newsletters')).toBeInTheDocument();
+    expect(await within(list()).findByText('1 newsletter')).toBeInTheDocument();
+    expect(within(list()).getByText('9 newsletters')).toBeInTheDocument();
     // Spec 081: no image switch and no settings caret on an approved row.
     expect(within(list()).queryByRole('switch')).toBeNull();
     expect(within(list()).queryByText('Always load images')).toBeNull();
@@ -143,25 +146,31 @@ describe('Senders', () => {
     ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[1].name}` }));
     const dialog = screen.getByRole('alertdialog', { name: `Reject ${DEMO_SENDERS[1].name}?` });
-    expect(dialog).toHaveTextContent('Its 7 stored newsletters will be deleted');
+    expect(dialog).toHaveTextContent(
+      'This deletes its 7 newsletters from News reader, except any you saved.',
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reject and delete 7' }));
     expect(
-      await screen.findByText(`${DEMO_SENDERS[1].name} rejected. 7 newsletters deleted.`),
+      await screen.findByText(`Rejected ${DEMO_SENDERS[1].name} and deleted 7 newsletters`),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[0].name}` }));
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Its 1 stored newsletter will be');
+    const none = screen.getByRole('alertdialog');
+    expect(none).toHaveTextContent('This deletes no newsletters, and any you saved stay.');
+    expect(within(none).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
   });
 
   it('shows Counting, never a false zero, before the counts arrive', async () => {
     const api = demoNewsletterApi(NOW);
     open('/sources/senders?group=approved', { ...api, storedCounts: () => new Promise(() => {}) });
     const panel = await screen.findByRole('tabpanel');
-    expect((await within(panel).findAllByText('Counting stored newsletters…')).length).toBe(2);
-    expect(within(panel).queryByText('0 stored newsletters')).toBeNull();
+    expect((await within(panel).findAllByText('Counting newsletters…')).length).toBe(2);
+    expect(within(panel).queryByText('0 newsletters')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: `Reject ${DEMO_SENDERS[0].name}` }));
     const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Its stored newsletters will be deleted');
+    expect(dialog).toHaveTextContent(
+      'This deletes its newsletters from News reader, except any you saved.',
+    );
     expect(within(dialog).getByRole('button', { name: 'Reject and delete' })).toBeInTheDocument();
   });
 
@@ -173,7 +182,7 @@ describe('Senders', () => {
     expect(screen.getByText(/brings back its newsletters from the last 30 days/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Approve Example Shop Deals' }));
     expect(message()).toHaveTextContent('Example Shop Deals approved.');
-    expect(await screen.findByText('No rejected senders.')).toBeInTheDocument();
+    expect(await screen.findByText('No rejected senders')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Waiting 12' }));
     expect(where()).toBe('/sources/senders');
   });
@@ -181,9 +190,9 @@ describe('Senders', () => {
   it('says when a group is empty', async () => {
     const api = demoNewsletterApi(NOW);
     open('/sources/senders?group=approved', { ...api, list: async () => [] });
-    expect(await screen.findByText('No approved senders.')).toBeInTheDocument();
+    expect(await screen.findByText('No approved senders')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Waiting 0' }));
-    expect(screen.getByText('No senders waiting.')).toBeInTheDocument();
+    expect(screen.getByText('No senders waiting')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reject all waiting' })).toBeNull();
   });
 
@@ -195,10 +204,11 @@ describe('Senders', () => {
       .mockRejectedValueOnce(new Error('boom'))
       .mockImplementation(() => api.list());
     open('/sources/senders', { ...api, list });
-    expect(await screen.findByText('Senders did not load.')).toBeInTheDocument();
-    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load senders')).toBeInTheDocument();
+    expect(screen.getByText(/You’re offline/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText(/The server did not answer/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/You’re offline/)).toBeNull());
+    expect(screen.getByText('Couldn’t load senders')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
   });
@@ -207,14 +217,14 @@ describe('Senders', () => {
     const api = demoNewsletterApi(NOW);
     open('/sources/senders', { ...api, decide: () => Promise.reject(new Error('no')) });
     fireEvent.click(await screen.findByRole('button', { name: 'Approve PBS' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('That change was not saved.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(screen.getByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
   });
 
   it('explains how to connect when Gmail is not connected, and comes back here', async () => {
     const r = reader();
     open('/sources/senders', demoNewsletterApi(NOW), r);
-    expect(screen.getByText('Newsletters come from your Gmail.')).toBeInTheDocument();
+    expect(screen.getByText('Connect Gmail to add newsletters')).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/sources/senders');
@@ -224,7 +234,7 @@ describe('Senders', () => {
   it('keeps the list when Google stopped the connection, with a way to reconnect', async () => {
     const r = reader({ connection: { ...CONNECTED, needsReconnectSince: '2026-12-10T10:00:00Z' } });
     open('/sources/senders', demoNewsletterApi(NOW), r);
-    expect(screen.getByRole('alert')).toHaveTextContent('Google stopped the Gmail connection.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Reconnect Gmail to get new newsletters');
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     expect(r.connect).toHaveBeenCalled();
@@ -310,7 +320,7 @@ describe('Senders: recent email previews (spec 052)', () => {
     open();
     expect(
       await screen.findByText(
-        'Gmail mail that looks like a newsletter. Until you decide, the app keeps only the subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.',
+        'Until you decide, News reader keeps only the subject and first line of a sender’s 5 latest emails. Rejecting deletes them.',
       ),
     ).toBeVisible();
     expect(screen.queryByText(/Nothing from a sender is stored/)).toBeNull();
@@ -333,9 +343,7 @@ describe('Senders: recent email previews (spec 052)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Recent emails from PBS' }));
     const emails = await screen.findByRole('list', { name: 'Recent emails' });
     expect(within(emails).getAllByRole('listitem')).toHaveLength(2);
-    expect(
-      screen.getByText('Review some examples of recent emails from this sender'),
-    ).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Recent emails' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Approve PBS' }));
     expect(await screen.findByRole('tab', { name: 'Waiting 11' })).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Recent emails' })).toBeNull();
@@ -349,12 +357,12 @@ describe('Senders: recent email previews (spec 052)', () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Reject all waiting' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(
-      'The app deletes the recent email previews it kept for them.',
+      'This deletes the email previews kept for them.',
     );
   });
 });
 
-const search = () => screen.getByRole('searchbox', { name: 'Search your senders and Gmail' });
+const search = () => screen.getByRole('searchbox', { name: 'Search senders and Gmail' });
 const type = (text: string) => fireEvent.change(search(), { target: { value: text } });
 
 const HEATMAP: GmailSenderMatch = {
@@ -386,8 +394,10 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
     const { api } = withGmail({ status: 'ok', senders: [] });
     open('/sources/senders', api);
     await screen.findByRole('tab', { name: 'Waiting 12' });
-    expect(search()).toHaveAttribute('placeholder', 'Search your senders and Gmail');
-    expect(screen.getByText(/Looking for a newsletter that isn’t here\?/)).toBeInTheDocument();
+    expect(search()).toHaveAttribute('placeholder', 'Search senders and Gmail');
+    expect(
+      screen.getByText('Search also checks the last 3 months of your Gmail'),
+    ).toBeInTheDocument();
     type('  PLATFORMER ');
     expect(where()).toBe('/sources/senders?q=++PLATFORMER+');
     expect(screen.queryByRole('tablist')).toBeNull();
@@ -423,12 +433,14 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Morning climate news', 'A new grid record']);
-    expect(screen.getByText('None of your senders match “heat”.')).toBeInTheDocument();
+    expect(screen.getByText('None of your senders match “heat”')).toBeInTheDocument();
     expect(screen.getByText('Newest email just now')).toBeInTheDocument();
     expect(screen.getByText('0 of your senders, 1 in your Gmail')).toBeInTheDocument();
     expect(searchGmail.mock.calls[0]?.[0]).toBe('heat');
     fireEvent.click(screen.getByRole('button', { name: 'Add Heatmap AM' }));
-    expect(message()).toHaveTextContent('Heatmap AM added. Its last 30 days are on the way.');
+    expect(message()).toHaveTextContent(
+      'Added Heatmap AM. Newsletters from the last 30 days are on the way.',
+    );
     expect(await screen.findAllByText('Following')).toHaveLength(2);
     fireEvent.click(within(message() as HTMLElement).getByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('button', { name: 'Add Heatmap AM' })).toBeInTheDocument();
@@ -439,20 +451,20 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
     open('/sources/senders', api);
     await screen.findByRole('tab', { name: 'Waiting 12' });
     type('h');
-    expect(screen.getByText('Type at least 2 letters to search your Gmail.')).toBeInTheDocument();
+    expect(screen.getByText('Enter at least 2 letters to search Gmail')).toBeInTheDocument();
     type('zq');
     expect(screen.getByRole('status', { name: 'Searching your Gmail' })).toBeInTheDocument();
     fireEvent.submit(search().closest('form') as HTMLFormElement);
     expect(searchGmail).toHaveBeenCalledTimes(1);
     expect(
       await screen.findByText(
-        'No senders in the last 3 months of your Gmail match “zq” either. Try part of the address, like the word after the @.',
+        'No matches in the last 3 months of your Gmail. Try part of the address, like the word after the @.',
       ),
     ).toBeInTheDocument();
     type('pbs');
     expect(
       await screen.findByText(
-        'No senders in the last 3 months of your Gmail match “pbs”. Try part of the address, like the word after the @.',
+        'No matches in the last 3 months of your Gmail. Try part of the address, like the word after the @.',
       ),
     ).toBeInTheDocument();
   });
@@ -501,9 +513,7 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
     let answer: GmailSearchResult = { status: 'failed' };
     const { api, searchGmail } = withGmail(async () => answer);
     open('/sources/senders?q=heat', api);
-    expect(
-      await screen.findByText('Couldn’t search your Gmail. Check your connection and try again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t search your Gmail. Try again.')).toBeInTheDocument();
     answer = { status: 'ok', senders: [HEATMAP] };
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('button', { name: 'Add Heatmap AM' })).toBeInTheDocument();
@@ -533,7 +543,7 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
   it('searches only your senders without a Gmail search', async () => {
     open('/sources/senders?q=RENDER.com', { ...demoNewsletterApi(NOW), searchGmail: undefined });
     const box = await screen.findByRole('searchbox', { name: 'Search senders' });
-    expect(box).toHaveAttribute('placeholder', 'Search senders by name or address');
+    expect(box).toHaveAttribute('placeholder', 'Search by name or address');
     expect(document.querySelector('.nr-sender__address')).toHaveTextContent('updates@render.com');
     expect(screen.queryByRole('heading', { name: 'In your Gmail' })).toBeNull();
     expect(screen.queryByText(/Looking for a newsletter/)).toBeNull();

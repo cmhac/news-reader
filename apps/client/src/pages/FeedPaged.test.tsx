@@ -158,7 +158,7 @@ describe('feed in E-reader (spec 087)', () => {
       }
       await act(async () => fireEvent.click(older));
     }
-    expect(screen.getByText('That is everything.')).toBeInTheDocument();
+    expect(screen.getByText('No more items')).toBeInTheDocument();
     expect(within(bar()).getByRole('button', { name: 'Older' })).toBeDisabled();
   });
 

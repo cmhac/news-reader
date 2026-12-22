@@ -161,7 +161,7 @@ describe('useSenders', () => {
     const { result } = setup(api());
     await ready(result);
     act(() => result.current.reject('demo-waiting-7'));
-    expect(result.current.message?.text).toBe('updates@render.com rejected.');
+    expect(result.current.message?.text).toBe('updates@render.com rejected');
     expect(result.current.groups.rejected[0]?.id).toBe('demo-waiting-7');
     expect(result.current.message?.undo).toBeTypeOf('function');
   });
@@ -193,14 +193,18 @@ describe('useSenders', () => {
   it('rejects an approved sender with no Undo, deletes its newsletters and tells the feed', async () => {
     const onSenderRejected = vi.fn();
     const counts = { [PLATFORMER]: 4, [DEMO_SENDERS[1].id]: 1 };
-    const { result } = setup(api({ storedCounts: async () => counts }), { onSenderRejected });
+    const zero = { [PLATFORMER]: 0, [DEMO_SENDERS[1].id]: 0 };
+    const { result } = setup(
+      api({ storedCounts: async () => counts, savedCounts: async () => zero }),
+      { onSenderRejected },
+    );
     await ready(result);
     await waitFor(() => expect(result.current.stored).toEqual(counts));
     act(() => result.current.reject(PLATFORMER));
     expect(result.current.groups.rejected[0]?.id).toBe(PLATFORMER);
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[0].name} rejected. 4 newsletters deleted.`,
+        `Rejected ${DEMO_SENDERS[0].name} and deleted 4 newsletters`,
       ),
     );
     expect(result.current.message?.undo).toBeUndefined();
@@ -209,9 +213,45 @@ describe('useSenders', () => {
     act(() => result.current.reject(DEMO_SENDERS[1].id));
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[1].name} rejected. 1 newsletter deleted.`,
+        `Rejected ${DEMO_SENDERS[1].name} and deleted 1 newsletter`,
       ),
     );
+  });
+
+  it('leaves saved newsletters out of what rejecting deletes (spec 115)', async () => {
+    const other = DEMO_SENDERS[1].id;
+    const { result } = setup(
+      api({
+        storedCounts: async () => ({ [PLATFORMER]: 5, [other]: 2 }),
+        savedCounts: async () => ({ [PLATFORMER]: 2, [other]: 2 }),
+      }),
+    );
+    await ready(result);
+    await waitFor(() => expect(result.current.deletedByReject(PLATFORMER)).toBe(3));
+    expect(result.current.deletedByReject(other)).toBe(0);
+    act(() => result.current.reject(PLATFORMER));
+    await waitFor(() =>
+      expect(result.current.message?.text).toBe(
+        `Rejected ${DEMO_SENDERS[0].name} and deleted 3 newsletters`,
+      ),
+    );
+    expect(result.current.stored[PLATFORMER]).toBe(2);
+    act(() => result.current.reject(other));
+    await waitFor(() =>
+      expect(result.current.message?.text).toBe(`Rejected ${DEMO_SENDERS[1].name}`),
+    );
+  });
+
+  it('gives no number when the saved ones could not be counted (spec 115)', async () => {
+    const { result } = setup(
+      api({
+        storedCounts: async () => ({ [PLATFORMER]: 5 }),
+        savedCounts: () => Promise.reject(offline()),
+      }),
+    );
+    await ready(result);
+    await waitFor(() => expect(result.current.stored[PLATFORMER]).toBe(5));
+    expect(result.current.deletedByReject(PLATFORMER)).toBeNull();
   });
 
   it('says the stored newsletters were deleted when the count is unknown, and puts an approved sender back on failure', async () => {
@@ -224,7 +264,7 @@ describe('useSenders', () => {
     act(() => result.current.reject(PLATFORMER));
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[0].name} rejected. Its stored newsletters were deleted.`,
+        `Rejected ${DEMO_SENDERS[0].name}. Its newsletters were deleted, except any you saved.`,
       ),
     );
     act(() => result.current.reject(DEMO_SENDERS[1].id));
@@ -281,11 +321,9 @@ describe('useSenders', () => {
     });
 
     it('words the end of a fetch', () => {
-      expect(fetchedText('P', result({ stored: 4 }))).toBe('P: 4 newsletters added.');
-      expect(fetchedText('P', result({ stored: 1 }))).toBe('P: 1 newsletter added.');
-      expect(fetchedText('P', result({ stored: 0 }))).toBe(
-        'P: no newsletters in the last 30 days.',
-      );
+      expect(fetchedText('P', result({ stored: 4 }))).toBe('Added 4 newsletters from P');
+      expect(fetchedText('P', result({ stored: 1 }))).toBe('Added 1 newsletter from P');
+      expect(fetchedText('P', result({ stored: 0 }))).toBe('P: no newsletters in the last 30 days');
       expect(fetchedText('P', result({ state: 'failed', reason: 'error' }))).toBe(
         `P approved. ${APPROVED_NOTE}`,
       );
@@ -316,7 +354,7 @@ describe('useSenders', () => {
       await ready(r);
       act(() => r.current.approve('demo-waiting-1'));
       await waitFor(() =>
-        expect(r.current.message?.text).toBe('Platformer Weekend: 2 newsletters added.'),
+        expect(r.current.message?.text).toBe('Added 2 newsletters from Platformer Weekend'),
       );
       expect(fetchOnApprove).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'demo-waiting-1' }),
@@ -425,7 +463,7 @@ describe('useSenders', () => {
       const { result: r } = setup(api({ fetchOnApprove }));
       await ready(r);
       act(() => r.current.approve('demo-rejected-1'));
-      await waitFor(() => expect(r.current.message?.text).toMatch(/: 1 newsletter added\.$/));
+      await waitFor(() => expect(r.current.message?.text).toMatch(/^Added 1 newsletter from /));
       expect(fetchOnApprove).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'demo-rejected-1' }),
         expect.any(AbortSignal),
@@ -457,13 +495,15 @@ describe('useSenders: Add from Gmail (spec 095)', () => {
     await ready(result);
     expect(result.current.has(heatmap.address, 'heatmap am')).toBeUndefined();
     act(() => result.current.add(heatmap));
-    expect(result.current.message?.text).toBe('Heatmap AM added. Its last 30 days are on the way.');
+    expect(result.current.message?.text).toBe(
+      'Added Heatmap AM. Newsletters from the last 30 days are on the way.',
+    );
     await waitFor(() => expect(result.current.groups.approved).toHaveLength(3));
     expect(result.current.has('am@heatmap.news', ' Heatmap  AM ')?.status).toBe('approved');
     expect(onWaitingChange).toHaveBeenCalledWith(12);
     await waitFor(() => expect(fetchOnApprove).toHaveBeenCalled());
     await waitFor(() =>
-      expect(result.current.message?.text).toBe('Heatmap AM: 2 newsletters added.'),
+      expect(result.current.message?.text).toBe('Added 2 newsletters from Heatmap AM'),
     );
     act(() => result.current.message?.undo?.());
     await waitFor(() => expect(undoAdd).toHaveBeenCalled());
@@ -484,7 +524,9 @@ describe('useSenders: Add from Gmail (spec 095)', () => {
     const { result } = setup({ ...base, add, undoAdd });
     await ready(result);
     act(() => result.current.add({ address: 'x@y.test', display_name: null }));
-    expect(result.current.message?.text).toBe('x@y.test added. Its last 30 days are on the way.');
+    expect(result.current.message?.text).toBe(
+      'Added x@y.test. Newsletters from the last 30 days are on the way.',
+    );
     act(() => result.current.message?.undo?.());
     expect(result.current.message).toBeNull();
     await act(async () =>

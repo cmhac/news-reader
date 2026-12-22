@@ -94,7 +94,7 @@ export function AccountProfile({
               Verification
             </h4>
             {profile.verification.by.length === 0 && !profile.verification.trusted ? (
-              <p className="nr-text">Bluesky shows no verification for this account.</p>
+              <p className="nr-text">Not verified on Bluesky</p>
             ) : (
               <ul className="nr-admin-profile__list">
                 {profile.verification.by.map((b, i) => (
@@ -102,17 +102,14 @@ export function AccountProfile({
                     <b>{b.name}</b>
                     <span className="nr-admin-row__meta">
                       {b.at ? ` · granted ${day(b.at)}` : null}
-                      {b.valid ? ' · valid' : ' · Bluesky marks it no longer valid'}
+                      {b.valid ? ' · valid' : ' · no longer valid on Bluesky'}
                     </span>
                   </li>
                 ))}
                 {profile.verification.trusted ? (
                   <li>
                     <b>Trusted verifier</b>
-                    <span className="nr-admin-row__meta">
-                      {' '}
-                      · Bluesky lets this account verify others
-                    </span>
+                    <span className="nr-admin-row__meta"> · can verify others on Bluesky</span>
                   </li>
                 ) : null}
               </ul>
@@ -124,9 +121,9 @@ export function AccountProfile({
               Recent posts
             </h4>
             {profile.recent === null ? (
-              <p className="nr-text">Bluesky did not show its recent posts.</p>
+              <p className="nr-text">Couldn’t load recent posts</p>
             ) : profile.recent.length === 0 ? (
-              <p className="nr-text">No posts yet.</p>
+              <p className="nr-text">No posts yet</p>
             ) : (
               <ul className="nr-admin-profile__posts">
                 {profile.recent.map((post, i) => (

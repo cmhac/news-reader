@@ -74,7 +74,7 @@ export function RequestOutlet({
     setSending(true);
     try {
       await catalogue.requestOutlet(name.trim(), website.trim(), note.trim());
-      setSent(`Thanks. We’ll look at adding ${name.trim()}.`);
+      setSent(`Request sent. We’ll look at adding ${name.trim()}.`);
       setName('');
       setWebsite('');
       setNote('');
@@ -101,10 +101,7 @@ export function RequestOutlet({
       <h1 className="nr-page__title" id="nr-request-title">
         Request an outlet
       </h1>
-      <p className="nr-page__intro">
-        Tell us which news site you’d like to read here. We review every request and add outlets
-        ourselves.
-      </p>
+      <p className="nr-page__intro">Which news site should we add? We review each request.</p>
       {sent ? (
         <p role="status" className="nr-message">
           {sent}
@@ -138,7 +135,7 @@ export function RequestOutlet({
           onChange={(e) => setWebsite(e.target.value)}
         />
         <p className="nr-field__hint" id="nr-request-site-hint">
-          A web address, such as houstonchronicle.com.
+          Such as houstonchronicle.com
         </p>
         <label className="nr-field" htmlFor="nr-request-note">
           Note (optional)

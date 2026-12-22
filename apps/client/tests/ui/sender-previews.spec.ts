@@ -32,7 +32,7 @@ for (const width of [320, 390, 1280]) {
       await expect(emails.getByRole('listitem')).toHaveCount(5);
       await page.getByRole('button', { name: 'Recent emails from PBS' }).click();
       await page.getByRole('button', { name: 'Recent emails from updates@render.com' }).click();
-      await expect(page.getByText('No recent emails to show yet.')).toBeVisible();
+      await expect(page.getByText('No recent emails yet')).toBeVisible();
       await noSideScroll(page);
       await noViolations(page);
       // Every snippet stays on one line, every subject on at most two.
@@ -86,7 +86,7 @@ test('a failed load says so, and Try again is a full-size target', async ({ page
   const caret = page.getByRole('button', { name: 'Recent emails from PBS' });
   await caret.click();
   await expect(caret).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('Recent emails did not load.')).toBeVisible();
+  await expect(page.getByText('Couldn’t load recent emails')).toBeVisible();
   const retry = page.getByRole('button', { name: 'Try again' });
   expect((await retry.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   expect((await caret.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);

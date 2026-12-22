@@ -25,4 +25,10 @@ describe('ErrorState', () => {
     expect(screen.getByRole('heading', { name: 'You are offline.' })).toBeInTheDocument();
     expect(container.querySelector('.nr-state__actions')).toBeNull();
   });
+
+  it('leaves out the body when the title says it all', () => {
+    const { container } = render(<ErrorState title="Couldn’t load your feed" />);
+    expect(screen.getByRole('heading', { name: 'Couldn’t load your feed' })).toBeInTheDocument();
+    expect(container.querySelector('.nr-state__body')).toBeNull();
+  });
 });

@@ -71,9 +71,9 @@ describe('snapshot pages', () => {
     expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
     const alerts = screen.getAllByRole('alert').map((a) => a.textContent);
     expect(alerts).toContain(
-      'That code didn’t work. Check it, or send a new email and use the newest code.',
+      'That code didn’t work. Check it, or use the code in your newest email.',
     );
-    expect(alerts.some((t) => t?.startsWith('The link was not sent.'))).toBe(true);
+    expect(alerts.some((t) => t?.startsWith('Couldn’t send the email'))).toBe(true);
   });
 
   it('is the package snapshot entry', () => {

@@ -38,9 +38,7 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
   const setOnly = (on: boolean) =>
     act('switch', async () => {
       await api.setInviteOnly(on);
-      return on
-        ? 'Invite-only is on. New accounts need an invitation.'
-        : 'Sign-up is open. Anyone can create an account.';
+      return on ? 'Invite-only is on' : 'Sign-up is open to anyone';
     });
 
   const open = invitations !== null && invitations !== 'error' ? invitations : [];
@@ -58,9 +56,7 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
           Invitations · {waiting.length} waiting
         </h2>
         {waiting.length === 0 ? (
-          <p className="nr-admin-row__meta nr-admin-message">
-            No open invitations. Use Invite to add someone.
-          </p>
+          <p className="nr-admin-row__meta nr-admin-message">No open invitations</p>
         ) : null}
         {waiting.map((invitation) => (
           <div
@@ -78,7 +74,7 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
             <p className="nr-admin-row__meta">{invitationLine(invitation, me, now)}</p>
             {invitation.sendFailed ? (
               <p>
-                <span className="nr-admin-flag">The email didn’t send. Try Resend.</span>
+                <span className="nr-admin-flag">Email not sent. Use Resend to try again.</span>
               </p>
             ) : null}
             <div className="nr-actions">
@@ -157,12 +153,10 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
           </div>
           <p className="nr-admin-row__meta">
             {inviteOnly
-              ? 'Only invited addresses can create an account. People who already have one are not affected.'
-              : 'Anyone who finds the app can create an account. Gmail stays limited to each person’s own address.'}
+              ? 'Only invited addresses can create an account. Existing accounts aren’t affected.'
+              : 'Anyone can create an account'}
           </p>
-          {app.owner ? null : (
-            <p className="nr-admin-row__meta">Only the owner can turn this on or off.</p>
-          )}
+          {app.owner ? null : <p className="nr-admin-row__meta">Only the owner can change this</p>}
         </section>
       )}
       {list}
@@ -179,7 +173,7 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
       ) : null}
       {ask?.kind === 'cancel' ? (
         <ConfirmSheet
-          title={`Cancel the invitation for ${ask.invitation.email}?`}
+          title={`Cancel invitation for ${ask.invitation.email}?`}
           confirmLabel="Cancel invitation"
           cancelLabel="Keep it"
           busy={busy !== null}
@@ -187,13 +181,12 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
           onConfirm={() =>
             void act('cancel', async () => {
               await api.cancelInvitation(ask.invitation.id);
-              return `The invitation for ${ask.invitation.email} is cancelled.`;
+              return `Invitation for ${ask.invitation.email} cancelled`;
             })
           }
           onCancel={() => setAsk(null)}
         >
-          {ask.invitation.email} won’t be able to create an account. The email you sent stops
-          working.
+          {ask.invitation.email} can’t create an account, and the link in the email stops working
         </ConfirmSheet>
       ) : null}
       {ask?.kind === 'open-signup' ? (
@@ -206,8 +199,8 @@ export function Invitations({ app, store }: { app: ReadyState; store: AdminStore
           onConfirm={() => void setOnly(false)}
           onCancel={() => setAsk(null)}
         >
-          Anyone who finds the app can create an account, by email or with Google. Waiting
-          invitations keep working. Gmail stays limited to each person’s own address.
+          Anyone can create an account, by email or with Google. Waiting invitations keep working.
+          Gmail stays limited to each person’s own address.
         </ConfirmSheet>
       ) : null}
     </>

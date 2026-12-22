@@ -81,7 +81,7 @@ describe('feed', () => {
     start();
     await loaded();
     fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
   });
 
   it('says when an item has no address it can open', async () => {
@@ -99,7 +99,7 @@ describe('feed', () => {
     start('/feed', api);
     await loaded();
     fireEvent.click(screen.getAllByRole('button', { name: headline })[0]!);
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
     expect(window.open).not.toHaveBeenCalled();
   });
 
@@ -119,7 +119,7 @@ describe('feed', () => {
 
   it('says when an old article address names nothing', async () => {
     start('/feed/article/missing');
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
     expect(where()).toBe('/feed');
   });
 
@@ -127,7 +127,7 @@ describe('feed', () => {
     const api = demoFeedApi(NOW);
     api.entry = () => Promise.reject(new FeedError('offline', true));
     start('/feed/article/demo-news-1', api);
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
   });
 
   it('opens a newsletter in the frame on a phone, then goes back with the filter kept', async () => {
@@ -211,7 +211,7 @@ describe('feed', () => {
       newsletterBody: () => Promise.reject(new Error('x')),
     };
     start('/feed/letter/nope', broken);
-    expect(await screen.findByText('This newsletter is no longer available.')).toBeInTheDocument();
+    expect(await screen.findByText('This newsletter is no longer available')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Newsletter from Newsletter' })).toBeInTheDocument();
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -269,10 +269,10 @@ describe('feed', () => {
     start('/feed/letter/demo-letter-1');
     await screen.findByTitle(/Newsletter:/);
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Platformer?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
-    expect(await screen.findByText('Stopped following Platformer.')).toBeInTheDocument();
+    expect(await screen.findByText('Stopped following Platformer')).toBeInTheDocument();
     expect(where()).toBe('/feed');
     await loaded();
     expect(screen.queryByRole('button', { name: /Sample newsletter subject line/ })).toBeNull();
@@ -300,7 +300,7 @@ describe('feed', () => {
 
   it('shows the filtered empty state for a source with no items, and keeps it in the list', async () => {
     start('/feed?source=demo-outlet-3');
-    expect(await screen.findByText('Nothing from Miami Herald yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing from Miami Herald yet')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Miami Herald' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
     expect(screen.getByRole('option', { name: /Miami Herald/ })).toHaveAttribute(
@@ -321,7 +321,7 @@ describe('feed', () => {
     fireEvent.keyDown(screen.getAllByRole('option')[0]!, { key: 'Escape' });
     expect(screen.queryByRole('listbox')).toBeNull();
     fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole('button', { name: 'Close the source list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close sources' }));
     expect(screen.queryByRole('listbox')).toBeNull();
     fireEvent.click(toggle);
     fireEvent.keyDown(screen.getByRole('option', { name: /Platformer/ }), { key: ' ' });
@@ -350,23 +350,19 @@ describe('feed', () => {
     const shared = await menu();
     await within(shared).findByRole('button', { name: 'Stop sharing' });
     fireEvent.click(within(shared).getByRole('button', { name: 'Stop sharing' }));
-    expect(await screen.findByText('Public link turned off.')).toBeInTheDocument();
+    expect(await screen.findByText('Public link turned off')).toBeInTheDocument();
     expect(await shares.link('demo-letter-2')).toBeNull();
-    fireEvent.click(
-      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
-    );
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    fireEvent.click(
-      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
-    );
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Stop following' }));
     fireEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', {
         name: 'Stop following',
       }),
     );
-    expect(await screen.findByText('Stopped following Money Stuff.')).toBeInTheDocument();
+    expect(await screen.findByText('Stopped following Money Stuff')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Sample newsletter issue 2/ })).toBeNull();
     expect(where()).toBe('/feed');
   });
@@ -391,21 +387,21 @@ describe('feed', () => {
       return dialog;
     };
     fireEvent.click(within(await menu()).getByRole('button', { name: 'Share public link' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not share the link.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t share the link. Try again.',
+    );
     fireEvent.click(within(await menu()).getByRole('button', { name: 'Stop sharing' }));
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.'),
+      expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save. Try again.'),
     );
-    fireEvent.click(
-      within(await menu()).getByRole('button', { name: 'Stop following this newsletter' }),
-    );
+    fireEvent.click(within(await menu()).getByRole('button', { name: 'Stop following' }));
     fireEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', {
         name: 'Stop following',
       }),
     );
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
-    expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(
       screen.getAllByRole('button', { name: /Sample newsletter issue 2/ }).length,
     ).toBeGreaterThan(0);
@@ -438,7 +434,7 @@ describe('feed', () => {
 
   it('names an unknown source plainly', async () => {
     start('/feed?source=gone');
-    expect(await screen.findByText('Nothing from This source yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing from This source yet')).toBeInTheDocument();
   });
 
   it('offers item actions without opening: read state, open, share', async () => {
@@ -477,18 +473,18 @@ describe('feed', () => {
     await loaded();
     fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    expect(await screen.findByText('Could not share the link.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t share the link. Try again.')).toBeInTheDocument();
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
     });
     fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    expect(await screen.findByText('Link copied')).toBeInTheDocument();
     vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockResolvedValue(undefined) });
     fireEvent.contextMenu(screen.getAllByRole('button', { name: headline })[0]!);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    await waitFor(() => expect(screen.queryByText('Link copied.')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Link copied')).toBeNull());
   });
 
   it('has no Mark all read button, question or undo bar in any view (spec 066)', async () => {
@@ -509,9 +505,7 @@ describe('feed', () => {
     // Wait for the end-of-list message, which appears only once every row is rendered. Forty rows
     // can take several seconds in jsdom on a busy CI runner (spec 094), so the wait is long and the
     // test's own limit is longer.
-    expect(
-      await screen.findByText('That is everything.', {}, { timeout: 15000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(40);
   }, 30000);
 
@@ -536,9 +530,7 @@ describe('feed', () => {
     // can take several seconds in jsdom on a busy CI runner (spec 094; failed on main 3022c36 and
     // PR 172 with 30 rows), so the wait is long and the test's own limit must outlast it, or
     // vitest's default 5 s cuts it off first (CI run 48982092236 on PR 94).
-    expect(
-      await screen.findByText('That is everything.', {}, { timeout: 15000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(40);
     expect(disconnect).toHaveBeenCalled();
   }, 30000);
@@ -742,7 +734,7 @@ describe('feed', () => {
       ...feed,
       page: (f, a) => (fail ? Promise.reject(new Error('500')) : feed.page(f, a)),
     });
-    expect(await screen.findByText('The feed did not load.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load your feed')).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await loaded();
@@ -755,14 +747,13 @@ describe('feed', () => {
       page: () => Promise.resolve({ entries: [], hasMore: false }),
       pinned: () => Promise.resolve([]),
     });
-    expect(await screen.findByText('That is everything.')).toBeInTheDocument();
-    expect(screen.getByText(/Nothing has come in since/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Nothing new since / })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('button', { name: 'Check now' })).toBeInTheDocument();
     // The browser really is offline, so a check that settles after the event keeps the notice.
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
-    expect(await screen.findByText(/You are offline/)).toBeInTheDocument();
+    expect(await screen.findByText(/You’re offline/)).toBeInTheDocument();
   });
 });
 
@@ -866,9 +857,7 @@ describe('Feed saving (spec 100)', () => {
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', { name: 'Save' }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Couldn’t save. Check your connection and try again.',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
   });
 
   it('says saved newsletters stay when stopping following from the menu', async () => {
@@ -876,12 +865,12 @@ describe('Feed saving (spec 100)', () => {
     await loaded();
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
-        name: 'Stop following this newsletter',
+        name: 'Stop following',
       }),
     );
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
     expect(
-      await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
+      await within(dialog).findByText('The newsletter you saved stays in Saved'),
     ).toBeInTheDocument();
   });
 
@@ -892,7 +881,7 @@ describe('Feed saving (spec 100)', () => {
     await loaded();
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
-        name: 'Stop following this newsletter',
+        name: 'Stop following',
       }),
     );
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
@@ -907,7 +896,7 @@ describe('Feed saving (spec 100)', () => {
     await loaded();
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', {
-        name: 'Stop following this newsletter',
+        name: 'Stop following',
       }),
     );
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });

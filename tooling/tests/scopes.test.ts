@@ -53,10 +53,11 @@ describe('parseScopes', () => {
 });
 
 describe('the real scopes.yaml', () => {
-  it('defines the six scopes of the plan plus deploy (spec 004)', () => {
+  it('defines the six scopes of the plan plus deploy (spec 004) and copy (spec 115)', () => {
     const real = loadScopes(SCOPES_FILE);
     expect(Object.keys(real.scopes).sort()).toEqual([
       'contracts',
+      'copy',
       'database',
       'deploy',
       'frontend',

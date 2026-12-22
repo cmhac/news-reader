@@ -23,7 +23,7 @@ export const DECLINED = (choices: AlertChoices): AlertChoices => ({
 export function alertsOffNote(alerts: Alerts): string | null {
   const support = alerts.support;
   if (!support || support.kind === 'ok') return null;
-  if (support.kind === 'blocked') return 'Blocked by this device';
+  if (support.kind === 'blocked') return 'Blocked on this device';
   if (support.kind === 'home-screen-needed') return 'Not available in a browser tab on iPhone';
   if (support.reason === 'native-ios') return 'Not available in the iPhone app yet';
   if (support.reason === 'no-push') return 'Not available in this browser';
@@ -40,23 +40,22 @@ export function badgeOffNote(alerts: Alerts): string | null {
 export function statusNote(alerts: Alerts): string | null {
   const support = alerts.support;
   if (support?.kind === 'home-screen-needed') {
-    return 'On iPhone, alerts work in the app added to your Home Screen. In Safari, tap Share › Add to Home Screen, then open News reader from there.';
+    return 'Alerts on iPhone need the Home Screen app. In Safari, tap Share › Add to Home Screen, then open News reader from there.';
   }
   if (support?.kind === 'blocked') {
-    return 'This device is blocking alerts from News reader. To allow them, open the notification settings of your phone, computer or browser and allow News reader.';
+    return 'Alerts are blocked. Allow News reader in this device’s or browser’s notification settings.';
   }
   if (support?.kind === 'unavailable' && support.reason === 'native-ios') {
-    return 'Alerts are not in the iPhone app yet. They work in the News reader web app added to your Home Screen.';
+    return 'Alerts aren’t in the iPhone app yet. They work in the web app added to your Home Screen.';
   }
   if (alerts.state.alertsOn && support?.kind === 'ok' && alerts.registered) {
-    return 'On for this device. Alerts also go to your other devices where you turned them on.';
+    return 'On for this device and others where you turned them on';
   }
   if (alerts.state.badgeOn && alerts.badgeSupport === 'while-open') {
-    return 'The number on the app icon changes only while News reader is open.';
+    return 'The icon count updates only while News reader is open';
   }
   return null;
 }
 
 /** After a tap that asked this device: the words for a refusal (spec US2 scenario 4). */
-export const BLOCKED_TEXT =
-  'This device did not allow alerts. Your choice is saved; you can allow them later in Settings.';
+export const BLOCKED_TEXT = 'This device blocked alerts. You can allow them later in Settings.';

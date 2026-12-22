@@ -47,5 +47,21 @@
     "lefthook": ["pre-push: watch the pull request"],
     "ci": "CI summary (ci.yml aggregate check over every job)",
     "gap": "Nothing stops a thread from ending while checks run; CLAUDE.md tells it to watch, and a red check keeps the pull request unmergeable in practice."
+  },
+  {
+    "hook": "ui-copy-reminder",
+    "event": "PostToolUse",
+    "script": "ui-copy-reminder.ts",
+    "lefthook": ["pre-commit: interface text rules"],
+    "ci": "Interface text (ci.yml job run-copy: pnpm gate ci-run --scope copy; a missing or outdated review is a warning on a draft pull request, a failure once it is ready)",
+    "gap": "The checks prove that a review exists and matches the text. They cannot prove that the writing is good or true."
+  },
+  {
+    "hook": "ui-copy-before-finishing",
+    "event": "Stop",
+    "script": "stop-ui-copy.ts",
+    "lefthook": ["pre-push: interface text review"],
+    "ci": "Interface text (ci.yml job run-copy: pnpm gate ci-run --scope copy; a missing or outdated review is a warning on a draft pull request, a failure once it is ready)",
+    "gap": "Nothing once the review is committed."
   }
 ]

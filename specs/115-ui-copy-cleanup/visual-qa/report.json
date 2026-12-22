@@ -1,0 +1,17 @@
+{
+  "hash": "664b76b8ebf414e4159867f5e09111dcc954c4dbcd762748da8d30826a7e763c",
+  "commit": "8db1e0946a2eda0524142795240aefca4be968fe",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed 29 screens (public pages, setup, feed, sources, review, saved, settings, admin) in light, dark and e-ink at 390 px, all in light and a sample in dark and e-ink at 1280 px, plus 9 dialogs, sheets and menus at 390 px.",
+    "Fixed: on setup's welcome screen, a point that lost its second line sat at the top of its icon instead of level with it. onboarding.spec.ts covers it and fails without the fix.",
+    "No text is clipped, overlapping or missing a style, and deleted lines leave no gaps elsewhere.",
+    "Not changed here: on an outlet's Admin page the title sits close to the details list, and the See runs link uses the browser's default blue. Neither comes from this branch.",
+    "Snug: no errors. Its warnings are spacing notes, the unread badge over its tab icon and repeated headings or links on list pages, which this branch did not add.",
+    "Could not verify: a real phone, a real e-ink device, or how a screen reader sounds. Spoken names are checked by axe and the tests."
+  ]
+}

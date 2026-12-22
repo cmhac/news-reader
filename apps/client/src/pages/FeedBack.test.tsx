@@ -53,14 +53,14 @@ describe('back to all sources', () => {
 
   it('works from the empty state of a source with no items', async () => {
     start('/feed?source=demo-outlet-3');
-    expect(await screen.findByText('Nothing from Miami Herald yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing from Miami Herald yet')).toBeInTheDocument();
     fireEvent.click(back() as HTMLElement);
     await expectFullFeed();
   });
 
   it('returns to the full feed from a source hidden from the feed', async () => {
     start('/feed?source=demo-outlet-1', new Set(['demo-outlet-1']));
-    expect(await screen.findByText(/Chicago Tribune isn’t in your feed/)).toBeInTheDocument();
+    expect(await screen.findByText(/You don’t follow Chicago Tribune/)).toBeInTheDocument();
     fireEvent.click(back() as HTMLElement);
     await expectFullFeed();
   });

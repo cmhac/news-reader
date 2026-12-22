@@ -14,7 +14,7 @@ describe('demoAdminApi', () => {
   it('refuses everything for a reader who is not an administrator', async () => {
     const api = demoAdminApi(NOW, false);
     expect(await api.me()).toEqual({ admin: false, owner: false });
-    await expect(api.outlets()).rejects.toThrow('Only an administrator can do that.');
+    await expect(api.outlets()).rejects.toThrow('Only an admin can do that');
   });
 
   it('checks outlet details like the server', async () => {
@@ -41,9 +41,7 @@ describe('demoAdminApi', () => {
     const owner = demoAdminApi(NOW);
     await expect(owner.setAdmin('user-owner', false)).rejects.toThrow(/owner/i);
     await expect(owner.setAdmin('user-pat', true)).rejects.toThrow(/unsuspend the account/i);
-    await expect(owner.suspend('user-sam')).rejects.toThrow(
-      'Administrators cannot be suspended or deleted.',
-    );
+    await expect(owner.suspend('user-sam')).rejects.toThrow('Admins can’t be suspended or deleted');
     await expect(owner.deleteUser('user-reader', 'someone@example.com')).rejects.toThrow(
       /type the account/i,
     );

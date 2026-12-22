@@ -32,16 +32,16 @@ import './collections.css';
 
 export const SAVED_PATH = '/saved';
 export const REMOVED = unsavedText(0);
-export const DELETED = 'Newsletter deleted.';
-const CANNOT_OPEN = 'This link cannot be opened.';
+export const DELETED = 'Newsletter deleted';
+const CANNOT_OPEN = 'Couldn’t open this link';
 
 /** The line under the title: how many are listed, and the order (spec 100 contracts/ui.md). */
 export const savedMeta = (count: number, more: boolean) =>
-  `${count}${more ? '+' : ''} saved ${count === 1 && !more ? 'item' : 'items'} · most recently saved first`;
+  `${count}${more ? '+' : ''} ${count === 1 && !more ? 'item' : 'items'} · newest saves first`;
 
 /** A named collection's meta line (spec 110 contracts/ui.md). */
 export const collectionMeta = (count: number) =>
-  count === 0 ? 'No items yet' : `${itemCount(count)} · most recently added first`;
+  count === 0 ? 'No items yet' : `${itemCount(count)} · newest additions first`;
 
 /** An empty named collection: add items already saved (spec 110 FR-010). */
 function CollectionEmpty({ name, onAdd }: { name: string; onAdd: () => void }) {
@@ -51,9 +51,7 @@ function CollectionEmpty({ name, onAdd }: { name: string; onAdd: () => void }) {
         <CollectionAddIcon />
       </span>
       <h2 className="nr-state__title">Nothing in {name} yet</h2>
-      <p className="nr-state__body">
-        Add items you already saved, or choose Add to collection from any card’s ⋯ menu.
-      </p>
+      <p className="nr-state__body">Add saved items here, or use Add to collection in any ⋯ menu</p>
       <div className="nr-actions nr-saved__empty-actions">
         <Button variant="primary" onClick={onAdd}>
           Add saved items
@@ -267,7 +265,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
   const removeHere = (item: FeedItemView) => {
     setAlert(null);
     saved.drop(item.id);
-    setNotice(`Removed from ${title}.`);
+    setNotice(`Removed from ${title}`);
     collections.take(here, item.id).then(refreshInfo, () => {
       setNotice(null);
       setAlert(PICKER_FAILED);
@@ -286,7 +284,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     collections.remove(here).then(
       () =>
         navigate(SAVED_PATH, {
-          state: { notice: `Deleted ${title}. Its items are still in All.` },
+          state: { notice: `Deleted ${title}. Its items are still in Saved.` },
         }),
       () => {
         setAdding(false);
@@ -302,7 +300,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       () => {
         setAdding(false);
         setPicking(false);
-        setNotice(`Added ${itemCount(ids.length)} to ${title}.`);
+        setNotice(`Added ${itemCount(ids.length)} to ${title}`);
         saved.retry();
         refreshInfo();
       },
@@ -347,8 +345,8 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     setAlert(null);
     void shareItem({ title: item.model.headline, text: item.model.source, url: item.url }).then(
       (done) => {
-        if (done === 'failed') setAlert('Could not share the link.');
-        else setNotice(done === 'copied' ? 'Link copied.' : null);
+        if (done === 'failed') setAlert('Couldn’t share the link. Try again.');
+        else setNotice(done === 'copied' ? 'Link copied' : null);
       },
     );
   };
@@ -385,7 +383,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
   else if (paged) {
     const blocks = new Map<string, ReactNode>();
     for (const item of saved.items) blocks.set(item.id, <div data-row={item.id}>{row(item)}</div>);
-    blocks.set('end', <p className="nr-feed__end">That is everything.</p>);
+    blocks.set('end', <p className="nr-feed__end">No more items</p>);
     body = (pager.visible as string[]).map((k) => (
       <div key={k} {...{ [BLOCK_ATTR]: k }}>
         {blocks.get(k)}
@@ -407,7 +405,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
             </Button>
           </div>
         ) : (
-          <p className="nr-feed__end">That is everything.</p>
+          <p className="nr-feed__end">No more items</p>
         )}
       </>
     );

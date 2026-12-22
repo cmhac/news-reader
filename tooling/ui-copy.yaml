@@ -1,0 +1,35 @@
+# What counts as interface text and where a rule does not apply (spec 115). Read by `pnpm gate ui-copy`.
+# This file decides how strict the check is, so a change to it needs Chris (`pnpm gate ci-guards`).
+# Paths here must also be in the `copy` scope of tooling/scopes.yaml (a test checks this).
+maxWords: 15
+watch:
+  - kind: tsx
+    paths:
+      - 'apps/client/src/**/*.{ts,tsx}'
+      - 'apps/desktop/src/**/*.{ts,cts}'
+      - 'packages/ui/src/**/*.{ts,tsx}'
+      - 'packages/gmail-edge/src/**/*.ts'
+      - 'packages/invite-edge/src/**/*.ts'
+    ignore:
+      - '**/*.test.{ts,tsx}'
+      - '**/tests/**'
+      - '**/fixtures/**'
+      - '**/demo*.{ts,tsx}' # sample data for ?demo and the tests
+      - 'packages/ui/src/{snapshots,tokens}/**' # design system samples
+  - kind: html
+    paths: ['apps/client/index.html', 'supabase/templates/*.html']
+  - kind: manifest
+    paths: ['apps/client/public/manifest.webmanifest']
+  - kind: sql # messages a migration raises and the app shows
+    paths: ['supabase/migrations/*.sql']
+  - kind: python
+    paths:
+      - 'services/alerts/src/**/message.py'
+      - 'services/gmail/newsletters/src/**/build.py'
+exempt:
+  # A legal page: written out in full, in paragraphs.
+  - paths: ['apps/client/src/pages/Privacy.tsx']
+    rules: [length, period, semicolon, contraction, name]
+  # Emails are read as letters, with normal punctuation.
+  - paths: ['supabase/templates/*.html', 'packages/invite-edge/src/email.ts']
+    rules: [period]

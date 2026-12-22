@@ -56,6 +56,9 @@ pre-commit:
     - name: spec check
       glob: {{scope:specs}}
       run: pnpm gate spec-check
+    - name: interface text rules
+      glob: {{scope:copy}}
+      run: pnpm gate ui-copy --rules --staged
     - name: actionlint
       glob: '.github/workflows/*.yml'
       run: >-
@@ -134,6 +137,8 @@ pre-push:
         --fix "Raise x-version in each changed schema (major for a breaking change) and packages/contracts/VERSION."
         --fix "If origin/main is missing, run git fetch origin main."
         -- pnpm gate contracts --check --base origin/main
+    - name: interface text review
+      run: pnpm gate if-scope copy -- pnpm gate ui-copy --review --head
     - name: migration tests (a migration change needs a database test)
       run: >-
         pnpm gate if-scope database --

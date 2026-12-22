@@ -28,7 +28,7 @@ for (const mode of ['light', 'dark', 'eink']) {
     await section(page)
       .getByRole('radio', { name: /Once a day/ })
       .check();
-    await section(page).getByLabel('Time for the daily alert').selectOption('18:30');
+    await section(page).getByLabel('Daily alert time').selectOption('18:30');
     // A browser tab cannot show an icon count.
     await expect(section(page).getByText('Not available on this device')).toBeVisible();
     await axe(page);
@@ -42,7 +42,7 @@ for (const mode of ['light', 'dark', 'eink']) {
     await fakePush(page, { permission: 'denied' });
     await stubSupabase(page, { session: true });
     await page.goto(`/settings?mode=${mode}`);
-    await expect(section(page).getByText('Blocked by this device')).toBeVisible();
+    await expect(section(page).getByText('Blocked on this device')).toBeVisible();
     await axe(page);
   });
 }

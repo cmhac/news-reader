@@ -98,8 +98,8 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
   if (!connection) {
     body = (
       <EmptyState
-        title="Newsletters come from your Gmail."
-        body="Connect Gmail and the app lists mail that looks like a newsletter here, for you to approve. It only reads; it never sends or deletes mail."
+        title="Connect Gmail to add newsletters"
+        body="News reader lists senders that look like newsletters, and you choose which to add. It never sends or deletes your mail."
         actions={
           <Button variant="primary" onClick={connect}>
             Connect Gmail
@@ -118,11 +118,9 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
   } else if (senders.status === 'error') {
     body = (
       <ErrorState
-        title="Senders did not load."
+        title="Couldn’t load senders"
         body={
-          senders.offline
-            ? 'You are offline. Nothing you decided was lost.'
-            : 'The server did not answer. Nothing you decided was lost.'
+          senders.offline ? 'You’re offline. Connect to the internet and try again.' : undefined
         }
         actions={
           <Button variant="primary" onClick={senders.retry}>
@@ -148,10 +146,8 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
             type="search"
             enterKeyHint="search"
             className="nr-senders__search-input"
-            aria-label={searchesGmail ? 'Search your senders and Gmail' : 'Search senders'}
-            placeholder={
-              searchesGmail ? 'Search your senders and Gmail' : 'Search senders by name or address'
-            }
+            aria-label={searchesGmail ? 'Search senders and Gmail' : 'Search senders'}
+            placeholder={searchesGmail ? 'Search senders and Gmail' : 'Search by name or address'}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -209,9 +205,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
             </div>
             {searchesGmail && group === 'waiting' ? (
               <p className="nr-text nr-senders__note">
-                Looking for a newsletter that isn’t here? Type its name or part of its address
-                above. The search also looks at the last 3 months of your Gmail, never Spam or
-                Trash, and keeps nothing about senders you don’t add.
+                Search also checks the last 3 months of your Gmail
               </p>
             ) : null}
           </>
@@ -231,15 +225,12 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
           )}
           <h1 className="nr-page__title">Review newsletters</h1>
           <p className="nr-page__intro">
-            Gmail mail that looks like a newsletter. Until you decide, the app keeps only the
-            subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.
+            Until you decide, News reader keeps only the subject and first line of a sender’s 5
+            latest emails. Rejecting deletes them.
           </p>
           {connection?.needsReconnectSince ? (
             <div role="alert" className="nr-callout">
-              <p className="nr-text">
-                Google stopped the Gmail connection. Your decisions still save, but new mail will
-                not arrive until you connect again.
-              </p>
+              <p className="nr-text">Reconnect Gmail to get new newsletters</p>
               <Button variant="primary" onClick={connect}>
                 Connect Gmail
               </Button>
@@ -253,14 +244,18 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
           {...(asking.kind === 'all'
             ? {
                 title: `Reject all ${plural(asking.count, 'waiting sender', 'waiting senders')}?`,
-                body: 'The app deletes the recent email previews it kept for them. Their mail stays in Gmail; the app just stops asking. You can undo straight after.',
+                body: 'This deletes the email previews kept for them. Their mail stays in your Gmail. You can undo this right after.',
                 confirm: `Reject ${asking.count}`,
               }
             : {
                 title: `Reject ${senderName(asking.sender)}?`,
-                body: `${asking.count === null ? 'Its stored newsletters' : `Its ${plural(asking.count, 'stored newsletter', 'stored newsletters')}`} will be deleted from your feed now. This cannot be undone. You can approve it again later; that brings back only the last 30 days.`,
+                body: rejectText(asking.count),
                 confirm:
-                  asking.count === null ? 'Reject and delete' : `Reject and delete ${asking.count}`,
+                  asking.count === null
+                    ? 'Reject and delete'
+                    : asking.count === 0
+                      ? 'Reject'
+                      : `Reject and delete ${asking.count}`,
               })}
           onConfirm={() => {
             if (asking.kind === 'all') senders.rejectAllWaiting();
@@ -278,6 +273,14 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
       ) : null}
     </div>
   );
+}
+
+/** What rejecting an approved sender deletes. Saved newsletters stay (spec 100). */
+function rejectText(count: number | null): string {
+  if (count === 0)
+    return 'This deletes no newsletters, and any you saved stay. If you approve it again, only the last 30 days come back.';
+  const what = count === null ? 'newsletters' : plural(count, 'newsletter', 'newsletters');
+  return `This deletes its ${what} from News reader, except any you saved. It can’t be undone. If you approve it again, only the last 30 days come back.`;
 }
 
 function GroupPanel({
@@ -304,12 +307,7 @@ function GroupPanel({
   );
   if (group === 'waiting') {
     if (list.length === 0) {
-      return (
-        <EmptyState
-          title="No senders waiting."
-          body="When Gmail mail looks like a newsletter, its sender shows up here for you to approve or reject."
-        />
-      );
+      return <EmptyState title="No senders waiting" />;
     }
     return (
       <>
@@ -342,12 +340,7 @@ function GroupPanel({
   }
   if (group === 'approved') {
     if (list.length === 0) {
-      return (
-        <EmptyState
-          title="No approved senders."
-          body="Approve a waiting sender to bring its newsletters into your feed."
-        />
-      );
+      return <EmptyState title="No approved senders" />;
     }
     return (
       <>
@@ -357,9 +350,11 @@ function GroupPanel({
               key={s.id}
               sender={s}
               text=""
-              // Unknown until the counts arrive: never show a false "0 stored newsletters".
+              // Unknown until the counts arrive: never show a false "0 newsletters".
               count={senders.stored[s.id] ?? null}
-              reject={(count) => ask({ kind: 'approved', sender: s, count })}
+              reject={() =>
+                ask({ kind: 'approved', sender: s, count: senders.deletedByReject(s.id) })
+              }
             />
           ))}
         </ul>
@@ -367,12 +362,7 @@ function GroupPanel({
     );
   }
   if (list.length === 0) {
-    return (
-      <EmptyState
-        title="No rejected senders."
-        body="Senders you reject show up here, so you can change your mind."
-      />
-    );
+    return <EmptyState title="No rejected senders" />;
   }
   return (
     <>
@@ -394,7 +384,7 @@ function GroupPanel({
         )}
       </ul>
       <p className="nr-text nr-senders__note">
-        Approving a rejected sender brings back its newsletters from the last 30 days.
+        Approving a sender brings back its newsletters from the last 30 days
       </p>
     </>
   );
@@ -490,7 +480,7 @@ function ApprovedRow({
   sender: Sender;
   text: string;
   count: number | null;
-  reject: (count: number | null) => void;
+  reject: () => void;
 }) {
   return (
     <SenderRow
@@ -499,15 +489,13 @@ function ApprovedRow({
       under={
         <p className="nr-sender__meta">
           <span>
-            {count === null
-              ? 'Counting stored newsletters…'
-              : plural(count, 'stored newsletter', 'stored newsletters')}
+            {count === null ? 'Counting newsletters…' : plural(count, 'newsletter', 'newsletters')}
           </span>
         </p>
       }
     >
       <div className="nr-sender__actions">
-        <Button aria-label={`Reject ${senderName(sender)}`} onClick={() => reject(count)}>
+        <Button aria-label={`Reject ${senderName(sender)}`} onClick={reject}>
           Reject
         </Button>
       </div>
@@ -520,9 +508,7 @@ function senderNote(sender: Sender, stored: Record<string, number>): string {
   if (sender.status === 'pending') return 'Waiting for review';
   if (sender.status === 'rejected') return 'You rejected it';
   const count = stored[sender.id];
-  return count === undefined
-    ? 'Counting stored newsletters…'
-    : plural(count, 'stored newsletter', 'stored newsletters');
+  return count === undefined ? 'Counting newsletters…' : plural(count, 'newsletter', 'newsletters');
 }
 
 /** With a term (spec 095): your matching senders, then senders new to you in Gmail. */
@@ -554,7 +540,7 @@ function SearchResults({
         <span className="nr-senders__count">{mine.length}</span>
       </div>
       {mine.length === 0 ? (
-        <p className="nr-text nr-senders__none">None of your senders match {shown}.</p>
+        <p className="nr-text nr-senders__none">None of your senders match {shown}</p>
       ) : (
         <ul className="nr-senders__list">
           {mine.map((s) => (
@@ -590,8 +576,6 @@ function SearchResults({
           <GmailMatches
             gmail={gmail}
             text={search.text}
-            shown={shown}
-            nothingMine={mine.length === 0}
             senders={senders}
             retry={retry}
             reconnect={reconnect}
@@ -612,24 +596,18 @@ function SearchResults({
 function GmailMatches({
   gmail,
   text,
-  shown,
-  nothingMine,
   senders,
   retry,
   reconnect,
 }: {
   gmail: GmailSearchState;
   text: string;
-  shown: string;
-  nothingMine: boolean;
   senders: SendersState;
   retry: () => void;
   reconnect: () => void;
 }) {
   if (gmail.status === 'idle') {
-    return (
-      <p className="nr-text nr-senders__none">Type at least 2 letters to search your Gmail.</p>
-    );
+    return <p className="nr-text nr-senders__none">Enter at least 2 letters to search Gmail</p>;
   }
   if (gmail.status === 'loading') {
     return (
@@ -649,7 +627,7 @@ function GmailMatches({
   if (gmail.status === 'failed') {
     return (
       <div className="nr-gmail-failed">
-        <p className="nr-text">Couldn’t search your Gmail. Check your connection and try again.</p>
+        <p className="nr-text">Couldn’t search your Gmail. Try again.</p>
         <Button onClick={retry}>Try again</Button>
       </div>
     );
@@ -657,10 +635,7 @@ function GmailMatches({
   if (gmail.status === 'reconnect') {
     return (
       <div className="nr-gmail-failed">
-        <p className="nr-text">
-          Google stopped the Gmail connection, so the app can’t search your Gmail. Connect again to
-          search it.
-        </p>
+        <p className="nr-text">Reconnect Gmail to search it</p>
         <Button variant="primary" onClick={reconnect}>
           Connect Gmail
         </Button>
@@ -670,8 +645,8 @@ function GmailMatches({
   if (gmail.senders.length === 0) {
     return (
       <p className="nr-text nr-senders__none">
-        No senders in the last 3 months of your Gmail match {shown}
-        {nothingMine ? ' either' : ''}. Try part of the address, like the word after the @.
+        No matches in the last 3 months of your Gmail. Try part of the address, like the word after
+        the @.
       </p>
     );
   }

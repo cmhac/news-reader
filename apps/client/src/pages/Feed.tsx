@@ -289,7 +289,7 @@ function FeedView() {
     navigate(-origin.steps);
   };
 
-  const cannotOpen = () => setNotice('This link cannot be opened.');
+  const cannotOpen = () => setNotice('Couldn’t open this link');
   const openOutside = (url: string) =>
     void openLink(url, kind).then((opened) => {
       if (!opened) cannotOpen();
@@ -331,7 +331,11 @@ function FeedView() {
   const share = async (title: string, text: string, url: string) => {
     const done = await shareItem({ title, text, url });
     setNotice(
-      done === 'copied' ? 'Link copied.' : done === 'failed' ? 'Could not share the link.' : null,
+      done === 'copied'
+        ? 'Link copied'
+        : done === 'failed'
+          ? 'Couldn’t share the link. Try again.'
+          : null,
     );
   };
 
@@ -431,11 +435,7 @@ function FeedView() {
     body = name ? (
       <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
     ) : allHidden ? (
-      <NothingChosen
-        hasNewsletters={feed.counts.some((c) => c.kind === 'newsletter')}
-        onSources={() => navigate('/sources')}
-        onSetup={() => navigate('/setup')}
-      />
+      <NothingChosen onSources={() => navigate('/sources')} onSetup={() => navigate('/setup')} />
     ) : (
       <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
     );
@@ -490,7 +490,7 @@ function FeedView() {
           </div>,
         );
       }
-      blocks.set('end', <p className="nr-feed__end">That is everything.</p>);
+      blocks.set('end', <p className="nr-feed__end">No more items</p>);
       // The pager is enabled exactly when paged, so it always names the rows to draw.
       body = (pager.visible as string[]).map((k) => (
         <div key={k} {...{ [BLOCK_ATTR]: k }}>
@@ -531,7 +531,7 @@ function FeedView() {
               </Button>
             </div>
           ) : (
-            <p className="nr-feed__end">That is everything.</p>
+            <p className="nr-feed__end">No more items</p>
           )}
         </>
       );
@@ -581,7 +581,7 @@ function FeedView() {
       </header>
       {hiddenHere ? (
         <p className="nr-feed__note">
-          {name} isn’t in your feed. Its items show only here; choose it in Sources to add it.
+          You don’t follow {name}. Follow it in Sources to add it to your feed.
         </p>
       ) : null}
       <div

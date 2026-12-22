@@ -130,7 +130,7 @@ test('Show hidden items brings hidden items back, labelled, to unhide', async ({
   await expect(page.locator('[data-hidden="true"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Sources ▾' }).click();
   const toggle = page.getByRole('switch', { name: 'Show hidden items' });
-  await expect(page.getByText('Turns off again next time you open the app')).toBeVisible();
+  await expect(page.getByText('Turns off when you reopen News reader')).toBeVisible();
   await noViolations(page);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');

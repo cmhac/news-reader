@@ -23,9 +23,7 @@ for (const mode of ['light', 'dark', 'eink']) {
     await page.goto(`/sources?mode=${mode}`);
     await page.getByRole('button', { name: 'Add new sources' }).click();
     await expect(page.getByRole('heading', { name: 'Discover outlets' })).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: '3 outlets you don’t follow · A to Z' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: '3 outlets · A to Z' })).toBeVisible();
     await expect
       .poll(() => cardNames(page))
       .toEqual(['Chicago Tribune', 'Tampa Bay Times', 'The Washington Post']);
@@ -42,7 +40,7 @@ test('search narrows the cards, and no match offers a request with the name', as
   await search.fill('tamp');
   await expect.poll(() => cardNames(page)).toEqual(['Tampa Bay Times']);
   await search.fill('Houston');
-  await expect(page.getByText('No outlet matches “Houston”.')).toBeVisible();
+  await expect(page.getByText('No outlets match “Houston”')).toBeVisible();
   await axe(page);
   await page.getByRole('button', { name: /^Request an outlet/ }).click();
   await expect(page.getByRole('textbox', { name: 'Outlet name' })).toHaveValue('Houston');
@@ -67,7 +65,7 @@ test('the preview shows stories and follows from its bar', async ({ page }) => {
   await page.goto('/sources/discover');
   await page
     .locator('.nr-card', { hasText: 'Tampa Bay Times' })
-    .getByRole('button', { name: /^See recent stories/ })
+    .getByRole('button', { name: /^Recent stories/ })
     .click();
   await expect(page.getByRole('heading', { name: 'Tampa Bay Times' })).toBeVisible();
   await expect(

@@ -25,6 +25,7 @@ describe('CLAUDE.md', () => {
       '## Gates (Lefthook)',
       '## Rules no git hook can enforce',
       '## Visual QA',
+      '## Interface text',
       '## Recordings',
       '## Skills',
       '## Claude Code hooks',
@@ -45,6 +46,7 @@ describe('CLAUDE.md', () => {
   it('names every project skill', () => {
     for (const s of [
       'visual-qa',
+      'ui-copy',
       'design-mockups',
       'watch-ci',
       'contract-change',
@@ -105,7 +107,7 @@ describe('CLAUDE.md', () => {
   it('says project threads do not run hooks and points at the mapping', () => {
     const hooks = md.slice(md.indexOf('## Claude Code hooks'), md.indexOf('## Supabase MCP'));
     expect(hooks).toMatch(/project threads do not run/i);
-    expect(hooks).toContain('specs/003-agent-skills-and-hooks/contracts/mapping.md');
+    expect(hooks).toContain('tooling/claude-hooks/mapping.md');
     for (const m of mapping) expect(hooks, m.hook).toContain(m.hook);
   });
 });

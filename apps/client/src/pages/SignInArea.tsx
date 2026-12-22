@@ -21,7 +21,7 @@ export function SignInArea({ app, invited }: { app: AppState; invited?: string }
   if (app.kind === 'error') {
     return (
       <div role="alert">
-        <ErrorState title="The app is not set up." body={app.message} />
+        <ErrorState title="News reader isn’t set up" body={app.message} />
       </div>
     );
   }

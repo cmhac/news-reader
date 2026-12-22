@@ -32,8 +32,8 @@ export function SyncNotice({ reader }: { reader: ConnectionState }) {
       <div className="nr-sync__body">
         <p className="nr-sync__title">Keep Gmail in sync</p>
         <p className="nr-sync__text">
-          Label your newsletters “{LABEL_NAME}” in Gmail, and mark them read there as they arrive.
-          They stay unread here until you read them. Google asks once.
+          Label newsletters “{LABEL_NAME}” in Gmail and mark them read there. They stay unread here
+          until you read them.
         </p>
         <div>
           <Button variant="primary" onClick={turnOn}>

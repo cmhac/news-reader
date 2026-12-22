@@ -69,8 +69,8 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
   else if (loaded === 'error')
     body = (
       <ErrorState
-        title="This outlet did not load."
-        body="It may have been removed, or the server did not answer. Go back and try again."
+        title="Couldn’t load this outlet"
+        body="It may have been removed. Go back and try again."
       />
     );
   else {
@@ -84,7 +84,7 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
             <span className="nr-card__domain">{outlet.domain}</span>
           </span>
         </div>
-        <p className="nr-outlet-preview__note">Recent stories. Follow to see them in your feed.</p>
+        <p className="nr-outlet-preview__note">Follow to add these to your feed</p>
         {stories.length === 0 ? (
           <p className="nr-text">No recent stories yet</p>
         ) : (
@@ -124,7 +124,7 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
           ) : null}
           {follow.problem || linkFailed ? (
             <p role="alert" className="nr-message">
-              {follow.problem ?? 'This link cannot be opened.'}
+              {follow.problem ?? 'Couldn’t open this link'}
             </p>
           ) : null}
           {body}

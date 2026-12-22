@@ -108,7 +108,7 @@ function SetupScreen({ app }: { app: ReadyState }) {
       mark(outlet.id, { busy: false });
     } catch {
       mark(outlet.id, { chosen: !chosen, busy: false });
-      setProblem(`${outlet.name} could not be changed. Try again.`);
+      setProblem(`Couldn’t change ${outlet.name}. Try again.`);
     }
   };
 
@@ -171,7 +171,7 @@ function SetupScreen({ app }: { app: ReadyState }) {
     body = <StepReview api={senders} connection={reader.connection} progress={progress} />;
     footer = (
       <Button variant="primary" className="nr-setup__wide" onClick={() => go(5)}>
-        {progress?.status === 'running' ? 'Continue, keep checking in the background' : 'Continue'}
+        {progress?.status === 'running' ? 'Continue while Gmail is checked' : 'Continue'}
       </Button>
     );
   } else {

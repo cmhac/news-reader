@@ -41,7 +41,7 @@ export function PickSaved({
   let body;
   if (saved.status === 'loading') body = <FeedSkeleton />;
   else if (saved.status === 'error') body = <FeedFailed onRetry={saved.retry} />;
-  else if (saved.items.length === 0) body = <p className="nr-feed__end">Nothing is saved yet.</p>;
+  else if (saved.items.length === 0) body = <p className="nr-feed__end">Nothing saved yet</p>;
   else
     body = (
       <>

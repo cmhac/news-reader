@@ -28,25 +28,23 @@ describe('explainInvitation and sentLine (spec 096)', () => {
   it('words every refusal', () => {
     expect(explainInvitation('bad_email')).toMatch(/full email address/);
     expect(explainInvitation('has_account', ' Jo@Example.com ')).toBe(
-      'jo@example.com already has an account. Nothing was sent.',
+      'jo@example.com already has an account',
     );
-    expect(explainInvitation('has_account')).toBe(
-      'That address already has an account. Nothing was sent.',
-    );
+    expect(explainInvitation('has_account')).toBe('That address already has an account');
     expect(explainInvitation('already_invited', 'a@b.co')).toBe(
-      'a@b.co already has an invitation. Use Resend on it instead.',
+      'a@b.co is already invited. Use Resend instead.',
     );
     expect(explainInvitation('not_found')).toMatch(/no longer open/);
-    expect(explainInvitation('admin')).toMatch(/administrator/);
+    expect(explainInvitation('admin')).toMatch(/Only an admin can/);
     expect(explainInvitation('owner')).toMatch(/Only the owner/);
     expect(explainInvitation('signed-out')).toMatch(/signed out/);
-    expect(explainInvitation('anything')).toMatch(/Could not reach the server/);
+    expect(explainInvitation('anything')).toMatch(/Couldn’t connect/);
   });
 
   it('says whether the email went', () => {
-    expect(sentLine({ email: 'a@b.co', sent: true })).toBe('Invitation sent to a@b.co.');
+    expect(sentLine({ email: 'a@b.co', sent: true })).toBe('Invitation sent to a@b.co');
     expect(sentLine({ email: 'a@b.co', sent: false, reason: 'limit' })).toMatch(/Too many emails/);
-    expect(sentLine({ email: 'a@b.co', sent: false })).toMatch(/Couldn’t reach the email service/);
+    expect(sentLine({ email: 'a@b.co', sent: false })).toMatch(/not emailed/);
   });
 });
 
@@ -80,14 +78,14 @@ describe('supabaseInvitationsApi', () => {
 
   it('explains the function’s refusals', async () => {
     const cases: [unknown, RegExp][] = [
-      [failing(400, { error: 'already_invited' }), /already has an invitation/],
+      [failing(400, { error: 'already_invited' }), /is already invited/],
       [failing(401, {}), /signed out/],
-      [failing(500, { error: 7 }), /Could not reach/],
+      [failing(500, { error: 7 }), /Couldn’t connect/],
       [
         { data: null, error: { context: new Response('not json', { status: 500 }) } },
-        /Could not reach/,
+        /Couldn’t connect/,
       ],
-      [{ data: null, error: new Error('network') }, /Could not reach/],
+      [{ data: null, error: new Error('network') }, /Couldn’t connect/],
     ];
     for (const [result, words] of cases) {
       const api = supabaseInvitationsApi(client(async () => result as never));
@@ -186,12 +184,12 @@ describe('supabaseInvitationsApi', () => {
       refusing({ code: '22023', hint: 'not_found' }).cancelInvitation('x'),
     ).rejects.toThrow(/no longer open/);
     await expect(refusing({ code: '42501', hint: null }).setInviteOnly(false)).rejects.toThrow(
-      /administrator/,
+      /Only an admin can/,
     );
     await expect(refusing({ code: '42501', hint: 'owner' }).setInviteOnly(false)).rejects.toThrow(
       /Only the owner/,
     );
-    await expect(refusing({ code: 'XX000' }).invitations()).rejects.toThrow(/Could not reach/);
+    await expect(refusing({ code: 'XX000' }).invitations()).rejects.toThrow(/Couldn’t connect/);
     const thrown = supabaseInvitationsApi(
       client(
         async () => ({}),
@@ -200,7 +198,7 @@ describe('supabaseInvitationsApi', () => {
         },
       ),
     );
-    await expect(thrown.signupSettings()).rejects.toThrow(/Could not reach/);
+    await expect(thrown.signupSettings()).rejects.toThrow(/Couldn’t connect/);
   });
 });
 
@@ -229,7 +227,7 @@ describe('demoInvitationsApi', () => {
     });
     await expect(api.invite('nope')).rejects.toThrow(/full email address/);
     await expect(api.invite('casey@example.com')).rejects.toThrow(/already has an account/);
-    await expect(api.invite('maya@example.com')).rejects.toThrow(/already has an invitation/);
+    await expect(api.invite('maya@example.com')).rejects.toThrow(/is already invited/);
     expect(await api.invite('old.friend@example.com')).toEqual({
       email: 'old.friend@example.com',
       sent: true,

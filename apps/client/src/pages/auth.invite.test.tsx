@@ -71,7 +71,7 @@ describe('the invitation email’s sign-in page', () => {
     await signal('INITIAL_SESSION', null);
     expect(screen.getByRole('heading', { name: 'You’re invited' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Your invitation is for maya@example.com. You picked the Google account other@gmail.com',
+      'Your invitation is for maya@example.com, but you chose other@gmail.com',
     );
   });
 });
@@ -88,9 +88,11 @@ describe('uninvited sign-up', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('News reader is invite-only for now.'),
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'News reader is invite-only, and there’s no invitation for ana@example.com.',
+      ),
     );
-    expect(screen.getByRole('alert')).not.toHaveTextContent('The link was not sent.');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Couldn’t send the email');
     expect(screen.getByLabelText('Email address')).toHaveValue('ana@example.com');
   });
 
@@ -98,7 +100,7 @@ describe('uninvited sign-up', () => {
     start('/sign-in#error=server_error&error_description=invite_only%3Aana.b%40gmail.com');
     await signal('INITIAL_SESSION', null);
     expect(screen.getByRole('status')).toHaveTextContent(
-      'There’s no invitation for the Google account ana.b@gmail.com, so no account was made.',
+      'there’s no invitation for the Google account ana.b@gmail.com.',
     );
   });
 });
@@ -119,7 +121,7 @@ describe('Gmail is only the reader’s own address', () => {
     vi.stubGlobal('fetch', tokenFor('other@gmail.com'));
     await signal('USER_UPDATED', { ...maya(), provider_refresh_token: 'r' } as never);
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Gmail has to be maya@example.com. You picked other@gmail.com.',
+      'You chose other@gmail.com. Connect maya@example.com instead',
     );
     expect(fake.rpc).not.toHaveBeenCalledWith('connect_gmail', expect.anything());
   });
@@ -129,7 +131,7 @@ describe('Gmail is only the reader’s own address', () => {
     start('/settings?error=server_error&error_description=invite_only%3Aother%40gmail.com');
     await signal('INITIAL_SESSION', maya());
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Gmail has to be maya@example.com. You picked other@gmail.com.',
+      'You chose other@gmail.com. Connect maya@example.com instead',
     );
     window.sessionStorage.setItem('gmail-for', 'maya@example.com');
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
@@ -142,6 +144,6 @@ describe('Gmail is only the reader’s own address', () => {
     window.sessionStorage.setItem('gmail-for', 'maya@example.com');
     start('/settings?error=server_error&error_description=invite_only%3A');
     await signal('INITIAL_SESSION', maya());
-    expect(screen.getByRole('status')).toHaveTextContent('You picked another account.');
+    expect(screen.getByRole('status')).toHaveTextContent('You chose another account.');
   });
 });

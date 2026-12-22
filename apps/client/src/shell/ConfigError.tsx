@@ -5,7 +5,7 @@ export function ConfigError({ message }: { message: string }) {
   return (
     <main className="nr-app__center">
       <div role="alert">
-        <ErrorState title="The app is not set up." body={message} />
+        <ErrorState title="News reader isn’t set up" body={message} />
       </div>
     </main>
   );

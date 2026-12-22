@@ -54,11 +54,9 @@ function RunRow({ run, open, now }: { run: Run; open: boolean; now: Date }) {
 export function lastPassLine(run: Run, now: Date): string {
   const took = duration(run);
   const at = when(run.startedAt, now);
-  if (!took) return `A pass started at ${at} and is still running.`;
+  if (!took) return `Running since ${at}`;
   const failed = run.failingAccounts;
-  return `Last pass ${at} finished in ${took}.${
-    failed > 0 ? ` ${failed} ${failed === 1 ? 'account' : 'accounts'} failed.` : ''
-  }`;
+  return `Last pass ${at}, took ${took}${failed > 0 ? `. ${failed} ${failed === 1 ? 'account' : 'accounts'} failed.` : ''}`;
 }
 
 /** Ingest passes and grouped worker errors, read-only (spec 078 US2). */
@@ -97,15 +95,12 @@ export function RunsTab({
     const list = store.errors;
     return (
       <>
-        <p className="nr-page__intro">
-          Errors the workers recorded, grouped when they are the same error. Most recently seen
-          first.
-        </p>
+        <p className="nr-page__intro">Newest first, with repeats grouped</p>
         {switcher}
         {list === null ? <FeedSkeleton /> : null}
         {list === 'error' ? <Failed what="errors" onRetry={() => void store.loadRuns()} /> : null}
         {Array.isArray(list) && list.length === 0 ? (
-          <p className="nr-text">No errors recorded.</p>
+          <p className="nr-text">No errors recorded</p>
         ) : null}
         {Array.isArray(list)
           ? list.map((e) => (
@@ -177,11 +172,8 @@ export function RunsTab({
         {switcher}
         {shown.length === 0 ? (
           <>
-            <h2 className="nr-admin-empty__title">Runs, nothing in 7 days</h2>
-            <p className="nr-text">
-              No passes in the last 7 days.
-              {newest ? ` The last one was ${when(newest.startedAt, now)}.` : ''}
-            </p>
+            <h2 className="nr-admin-empty__title">Nothing in 7 days</h2>
+            {newest ? <p className="nr-text">Last pass: {when(newest.startedAt, now)}</p> : null}
           </>
         ) : null}
         {[...days].map(([day, list]) => (
@@ -210,9 +202,7 @@ export function RunsTab({
   }
   return (
     <>
-      <p className="nr-page__intro">
-        Ingest passes of the last 7 days, newest first. News is read every 10 minutes.
-      </p>
+      <p className="nr-page__intro">Last 7 days. News is read every 10 minutes.</p>
       {body}
     </>
   );

@@ -113,6 +113,20 @@ describe('checkGuards', () => {
       }),
     ).toHaveLength(1);
   });
+  it('requires an approval line when the interface text rules changed, not when they are new (spec 115)', () => {
+    const input = {
+      baseFloors: base,
+      headFloors: base,
+      changed: ['tooling/ui-copy.yaml'],
+      manifests,
+    };
+    const approved = 'UI-copy-rules-approved-by: cmhac';
+    expect(checkGuards({ ...input, prBody: '', copyRulesOnBase: true })[0]).toMatch(
+      /ui-copy\.yaml/,
+    );
+    expect(checkGuards({ ...input, prBody: approved, copyRulesOnBase: true })).toEqual([]);
+    expect(checkGuards({ ...input, prBody: '', copyRulesOnBase: false })).toEqual([]);
+  });
   it('does not mind the baseline when it did not change', () => {
     expect(
       checkGuards({ baseFloors: base, headFloors: base, changed: ['a.ts'], prBody: '', manifests }),

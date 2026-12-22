@@ -49,32 +49,30 @@ describe('Admin: users (owner)', () => {
   it('makes a reader an admin and takes the role away again', async () => {
     openAdmin('/admin/users');
     pick(await user('casey@example.com'), 'casey@example.com', 'Make admin');
-    expect(sheet()).toHaveTextContent(
-      'casey@example.com will see Admin the next time the app opens',
-    );
+    expect(sheet()).toHaveTextContent('casey@example.com will see all of Admin');
     confirm('Make admin');
-    expect(await screen.findByText('casey@example.com is an admin.')).toBeInTheDocument();
+    expect(await screen.findByText('casey@example.com is now an admin')).toBeInTheDocument();
     const casey = await user('casey@example.com');
     await waitFor(() => expect(casey).toHaveTextContent('Admin'));
     expect(items(casey, 'casey@example.com')).toEqual(['Remove admin']);
     pick(casey, 'casey@example.com', 'Remove admin');
     confirm('Remove admin');
-    expect(await screen.findByText('casey@example.com is no longer an admin.')).toBeInTheDocument();
+    expect(await screen.findByText('casey@example.com is no longer an admin')).toBeInTheDocument();
   });
 
   it('suspends and unsuspends a reader', async () => {
     openAdmin('/admin/users');
     pick(await user('casey@example.com'), 'casey@example.com', 'Suspend');
-    expect(sheet()).toHaveTextContent('Nothing they have is deleted.');
+    expect(sheet()).toHaveTextContent('Nothing is deleted');
     confirm('Suspend');
-    expect(await screen.findByText('casey@example.com is suspended.')).toBeInTheDocument();
+    expect(await screen.findByText('casey@example.com is suspended')).toBeInTheDocument();
     const casey = await user('casey@example.com');
     await waitFor(() => expect(casey).toHaveTextContent('Suspended'));
     expect(items(casey, 'casey@example.com')).toEqual(['Unsuspend', 'Delete…']);
     expect(screen.queryByRole('menu')).toBeNull();
     pick(casey, 'casey@example.com', 'Unsuspend');
     confirm('Unsuspend');
-    expect(await screen.findByText('casey@example.com can sign in again.')).toBeInTheDocument();
+    expect(await screen.findByText('casey@example.com can sign in again')).toBeInTheDocument();
   });
 
   it('deletes a reader only after their email is typed', async () => {
@@ -87,7 +85,7 @@ describe('Admin: users (owner)', () => {
       target: { value: 'pat@example.com' },
     });
     fireEvent.click(go);
-    expect(await screen.findByText('pat@example.com is deleted.')).toBeInTheDocument();
+    expect(await screen.findByText('pat@example.com is deleted')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'pat@example.com' })).toBeNull(),
     );
@@ -97,14 +95,13 @@ describe('Admin: users (owner)', () => {
   it('keeps the sheet open with the server’s reason when a change is refused', async () => {
     openAdmin('/admin/users', {
       api: {
-        suspend: () =>
-          Promise.reject(new AdminError('Administrators cannot be suspended or deleted.')),
+        suspend: () => Promise.reject(new AdminError('Admins can’t be suspended or deleted')),
       },
     });
     pick(await user('casey@example.com'), 'casey@example.com', 'Suspend');
     confirm('Suspend');
     expect(await within(sheet()).findByRole('alert')).toHaveTextContent(
-      'Administrators cannot be suspended or deleted.',
+      'Admins can’t be suspended or deleted',
     );
     confirm('Cancel');
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -133,7 +130,7 @@ describe('Admin: users (an admin who is not the owner)', () => {
   it('has no role buttons and nothing for other admins', async () => {
     openAdmin('/admin/users', { owner: false });
     expect(
-      await screen.findByText(/Only the owner can make someone an admin or remove the role\./),
+      await screen.findByText(/Only the owner can add or remove admins\./),
     ).toBeInTheDocument();
     expect(await user('sam@example.com')).toHaveTextContent('Owner');
     expect(within(await user('sam@example.com')).queryByRole('button')).toBeNull();
@@ -165,9 +162,7 @@ describe('Admin: requests', () => {
     expect(houston).toHaveTextContent('houstonchronicle.com');
     expect(houston).toHaveTextContent('“For Texas politics”');
     expect(houston).toHaveTextContent(/sam@example\.com, Dec 9, /);
-    expect(
-      screen.getByText(/Add the outlet under Outlets, then mark it Added\./),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Add the outlet/)).toBeInTheDocument();
   });
 
   it('marks a website Added or Not added for everyone who asked', async () => {
@@ -179,13 +174,13 @@ describe('Admin: requests', () => {
         { name: '✓ Added' },
       ),
     );
-    expect(await screen.findByText('axios.com: the request is marked Added.')).toBeInTheDocument();
+    expect(await screen.findByText('axios.com: 1 request marked Added')).toBeInTheDocument();
     expect(await screen.findByRole('region', { name: '1 waiting' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Not added' }));
     expect(
-      await screen.findByText('houstonchronicle.com: the request is marked Not added.'),
+      await screen.findByText('houstonchronicle.com: 1 request marked Not added'),
     ).toBeInTheDocument();
-    expect(await screen.findByText('No outlet requests are waiting.')).toBeInTheDocument();
+    expect(await screen.findByText('No requests waiting')).toBeInTheDocument();
   });
 
   it('says how many requests one answer covered, and reports a refusal', async () => {
@@ -193,17 +188,17 @@ describe('Admin: requests', () => {
     openAdmin('/admin/requests', {
       catalogue: {
         answerRequests: async () => {
-          if (fail) throw new CatalogueError('Only an administrator can change sources.');
+          if (fail) throw new CatalogueError('Only an admin can change sources');
           return 3;
         },
       },
     });
     const section = await screen.findByRole('region', { name: '2 waiting' });
     fireEvent.click(within(section).getAllByRole('button', { name: '✓ Added' })[0]!);
-    expect(await screen.findByText('axios.com: 3 requests are marked Added.')).toBeInTheDocument();
+    expect(await screen.findByText('axios.com: 3 requests marked Added')).toBeInTheDocument();
     fail = true;
     fireEvent.click(within(section).getAllByRole('button', { name: 'Not added' })[0]!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Only an administrator');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Only an admin can change sources');
   });
 
   it('offers Try again when requests do not load', async () => {
@@ -216,6 +211,6 @@ describe('Admin: requests', () => {
     expect(await screen.findByText(/Couldn’t load requests/)).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No outlet requests are waiting.')).toBeInTheDocument();
+    expect(await screen.findByText('No requests waiting')).toBeInTheDocument();
   });
 });

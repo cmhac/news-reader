@@ -40,29 +40,28 @@ export function takeGmailFor(): string | null {
 /** The sign-in page's notice for a refused new account (research R6). */
 export function inviteOnlyNotice(refused: string, invited: string | null, google: boolean): string {
   if (invited && refused && invited !== refused && !google) {
-    return `Your invitation is for ${invited}. There’s no invitation for ${refused}, so no account was made and no email was sent. Use ${invited} instead.`;
+    return `Your invitation is for ${invited}, not ${refused}. Use the invited address to sign in.`;
   }
   if (invited && refused && invited !== refused) {
-    return `Your invitation is for ${invited}. You picked the Google account ${refused}, so no account was made. Continue with Google again and choose ${invited}, or use the sign-in email.`;
+    return `Your invitation is for ${invited}, but you chose ${refused}. Continue with Google again and choose the invited address, or sign in by email.`;
   }
   if (invited) {
-    return `News reader is invite-only for now. The invitation for ${invited} was cancelled or has expired. Ask the person who invited you to send a new one.`;
+    return `Your invitation for ${invited} was cancelled or has expired. Ask the person who invited you for a new one.`;
   }
   const who = refused ? (google ? `the Google account ${refused}` : refused) : 'that account';
-  const what = google ? 'no account was made' : 'no account was made and no email was sent';
-  return `News reader is invite-only for now. There’s no invitation for ${who}, so ${what}. If someone told you about the app, ask them to invite you.`;
+  return `News reader is invite-only, and there’s no invitation for ${who}. Ask someone who uses it to invite you.`;
 }
 
 /** Settings' notice when the Gmail account picked isn't the reader's own (FR-012). */
 export function notOwnGmail(expected: string, picked: string): string {
-  return `Gmail has to be ${expected}. You picked ${picked}. The app connects only the Gmail account with your own address. Nothing from ${picked} was kept.`;
+  return `You chose ${picked}. Connect ${expected} instead, the address you sign in with. Nothing from ${picked} was kept.`;
 }
 
 /** First-run setup's version, after its bold "Gmail has to be …" title: the step can be skipped. */
 export function notOwnGmailInSetup(expected: string, picked: string): string {
-  return `You picked ${picked}. Connect the Gmail account for ${expected}, or skip this step for now.`;
+  return `You chose ${picked}. Connect ${expected}, or skip this step.`;
 }
 
 /** A sign-in notice from this file starts with one of these: shown bold, as in the mockups. */
 export const isInviteNotice = (text: string): boolean =>
-  text.startsWith('News reader is invite-only') || text.startsWith('Your invitation is for');
+  text.startsWith('News reader is invite-only') || text.startsWith('Your invitation');

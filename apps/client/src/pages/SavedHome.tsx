@@ -15,7 +15,7 @@ export const ALL_PATH = '/saved/all';
 
 /** The Saved list's meta line: saved items and collections, All counted (spec 110 contracts/ui.md). */
 export const homeMeta = (saved: number, collections: number) =>
-  `${saved} saved ${saved === 1 ? 'item' : 'items'} · ${collections} ${collections === 1 ? 'collection' : 'collections'}`;
+  `${saved} ${saved === 1 ? 'item' : 'items'} · ${collections} ${collections === 1 ? 'collection' : 'collections'}`;
 
 /** Nothing saved yet: how to save one (spec 100 FR-008). */
 export function SavedEmpty() {
@@ -26,8 +26,7 @@ export function SavedEmpty() {
       </span>
       <h2 className="nr-state__title">Nothing saved yet</h2>
       <p className="nr-state__body">
-        While reading a newsletter, tap the bookmark next to ⋯ to keep it here. You can also choose
-        Save from the ⋯ menu of a news article or newsletter in the feed.
+        Tap the bookmark in a newsletter, or choose Save in any ⋯ menu
       </p>
     </section>
   );
@@ -42,7 +41,7 @@ function Row({
 }: {
   cover: ReactNode;
   name: string;
-  sub: string;
+  sub?: string;
   onOpen: () => void;
   chevron?: boolean;
 }) {
@@ -51,7 +50,7 @@ function Row({
       {cover}
       <span className="nr-collection-row__text">
         <span className="nr-collection-row__name">{name}</span>
-        <span className="nr-collection-row__count">{sub}</span>
+        {sub ? <span className="nr-collection-row__count">{sub}</span> : null}
       </span>
       {chevron ? <ChevronRight /> : null}
     </button>
@@ -111,7 +110,7 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
             <Row
               cover={<CollectionCover entries={all.covers} variant="grid" />}
               name="All"
-              sub={`${itemCount(all.count)} · everything you save`}
+              sub={itemCount(all.count)}
               onOpen={() => navigate(ALL_PATH)}
             />
           ) : null}
@@ -127,7 +126,6 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
           <Row
             cover={<CollectionCover entries={[]} variant="new" />}
             name="New collection"
-            sub="Group saved items your way"
             onOpen={() => setNaming(true)}
             chevron={false}
           />

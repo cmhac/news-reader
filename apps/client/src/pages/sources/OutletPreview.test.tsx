@@ -34,9 +34,7 @@ describe('Outlet preview (spec 084)', () => {
     setup('demo-outlet-4', hidden);
     expect(await screen.findByRole('heading', { name: 'Tampa Bay Times' })).toBeInTheDocument();
     expect(screen.getByText('tampabay.com')).toBeInTheDocument();
-    expect(
-      screen.getByText('Recent stories. Follow to see them in your feed.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Follow to add these to your feed')).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Recent stories from Tampa Bay Times' });
     expect(list.querySelectorAll('li').length).toBeGreaterThan(0);
     expect(list.querySelector('[aria-haspopup]')).toBeNull();
@@ -56,7 +54,7 @@ describe('Outlet preview (spec 084)', () => {
     const list = await screen.findByRole('list', { name: 'Recent stories from Tampa Bay Times' });
     fireEvent.click(list.querySelector('li button') as HTMLElement);
     await waitFor(() => expect(opened).toHaveBeenCalled());
-    expect(await screen.findByRole('alert')).toHaveTextContent('This link cannot be opened.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t open this link');
   });
 
   it('shows Following for an outlet the reader already follows', async () => {
@@ -82,7 +80,7 @@ describe('Outlet preview (spec 084)', () => {
 
   it('shows the error state for an unknown outlet or a failed load', async () => {
     setup('nope', new Set());
-    expect(await screen.findByText('This outlet did not load.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load this outlet')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Follow/ })).toBeNull();
   });
 
@@ -90,7 +88,7 @@ describe('Outlet preview (spec 084)', () => {
     setup('demo-outlet-2', new Set(), {
       catalogue: { outlets: () => Promise.reject(new Error('x')) },
     });
-    expect(await screen.findByText('This outlet did not load.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load this outlet')).toBeInTheDocument();
   });
 
   it('ignores a late answer after leaving', async () => {

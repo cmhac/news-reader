@@ -34,6 +34,26 @@ workers:
   - .devcontainer/**
   - .node-version
   - .python-version
+copy:
+  - apps/client/src/**
+  - apps/client/index.html
+  - apps/client/public/manifest.webmanifest
+  - apps/desktop/src/**
+  - packages/ui/src/**
+  - packages/gmail-edge/src/**
+  - packages/invite-edge/src/**
+  - supabase/templates/**
+  - supabase/migrations/**
+  - services/alerts/src/**
+  - services/gmail/newsletters/src/**
+  - tooling/**
+  - lefthook.yml
+  - .github/**
+  - pnpm-lock.yaml
+  - uv.lock
+  - .devcontainer/**
+  - .node-version
+  - .python-version
 contracts:
   - packages/contracts/**
   - packages/contracts-py/**

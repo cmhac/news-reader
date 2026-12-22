@@ -53,7 +53,7 @@ export function OutletCard(props: OutletCardProps) {
   let list;
   if (stories === 'loading') list = <p className="nr-card__note">Loading recent stories…</p>;
   else if (stories === 'error')
-    list = <p className="nr-card__note">Recent stories did not load.</p>;
+    list = <p className="nr-card__note">Couldn’t load recent stories</p>;
   else if (stories.length === 0) list = <p className="nr-card__note">No recent stories yet</p>;
   else
     list = (
@@ -91,7 +91,7 @@ export function OutletCard(props: OutletCardProps) {
       </div>
       {list}
       <button type="button" className="nr-card__more" onClick={props.onPreview}>
-        See recent stories
+        Recent stories
         <span className="nr-sr-only"> from {outlet.name}</span>
       </button>
     </li>

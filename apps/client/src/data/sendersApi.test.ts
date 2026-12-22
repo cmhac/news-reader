@@ -104,6 +104,12 @@ describe('supabaseNewsletterApi', () => {
     expect(await api.storedCounts([])).toEqual({});
   });
 
+  it('counts saved newsletters per sender the same way (spec 115)', async () => {
+    const { api, calls } = fakeClient([{ data: [{ sender_id: 's1' }] }]);
+    expect(await api.savedCounts(['s1', 's2'])).toEqual({ s1: 1, s2: 0 });
+    expect(calls).toContainEqual(['from', 'saved_items']);
+  });
+
   it('reads one sender, or null', async () => {
     const { api } = fakeClient([{ data: [sender] }, { data: [] }]);
     expect(await api.sender('s1')).toEqual(sender);

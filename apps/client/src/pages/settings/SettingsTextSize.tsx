@@ -14,11 +14,9 @@ export function SettingsTextSize() {
       </h2>
       <TextSizeSlider value={size.index} steps={STEPS} onChange={size.chooseIndex} />
       <p className="nr-settings__hint">
-        Changes the app’s text on this device. Each newsletter has its own size, in its ⋯ menu.
+        Only on this device. Each newsletter has its own size in its ⋯ menu.
       </p>
-      <p className="nr-settings__sample">
-        The quick brown fox jumps over the lazy dog. This is how text looks across the app.
-      </p>
+      <p className="nr-settings__sample">This is how text looks in News reader</p>
     </section>
   );
 }

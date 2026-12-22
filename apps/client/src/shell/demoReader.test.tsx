@@ -28,14 +28,14 @@ describe('sample first pass (spec 062)', () => {
     expect(result.current.connection).toBeNull();
     act(() => result.current.connect());
     expect(result.current.connection?.email).toBe('reader@example.com');
-    expect(result.current.message).toBe('Gmail connected: reader@example.com.');
+    expect(result.current.message).toBe('Gmail connected: reader@example.com');
     expect(result.current.firstPass?.status).toBe('running');
     await act(async () => vi.advanceTimersByTime(DEMO_PASS_TICK_MS * DEMO_PASS_TICKS));
     expect(result.current.firstPass?.status).toBe('done');
     await act(async () => vi.advanceTimersByTime(DEMO_PASS_TICK_MS * 3));
     expect(result.current.firstPass?.status).toBe('done');
     act(() => result.current.connect());
-    expect(result.current.message).toBe('This is the sample app; nothing was sent.');
+    expect(result.current.message).toBe('This is the sample app, so nothing was sent');
     unmount();
   });
 

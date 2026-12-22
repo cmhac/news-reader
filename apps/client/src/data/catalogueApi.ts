@@ -47,42 +47,42 @@ const sentence = (text: string) => {
 /** Plain words for a database or network failure. */
 export function explain(error: DbError): string {
   if (OFFLINE.test(error.message)) {
-    return 'Could not reach the server. Try again.';
+    return 'Couldn’t save. Try again.';
   }
   switch (error.code) {
     case '42501':
-      return 'Only an administrator can change sources.';
+      return 'Only an admin can change sources';
     case 'P0002':
-      return 'That account is no longer listed.';
+      return 'That account is no longer listed';
     case '23505':
     case '22023':
       return sentence(error.message);
     default:
-      return 'The change was not saved. Try again.';
+      return 'Couldn’t save. Try again.';
   }
 }
 
 /** Plain words for a refused or failed outlet request (the form keeps what was typed). */
 export function explainRequest(error: DbError): string {
   if (OFFLINE.test(error.message)) {
-    return 'The request was not sent. Check your connection and try again; what you typed is kept.';
+    return 'Couldn’t send your request. Try again.';
   }
   switch (error.code) {
     case '23505': {
       if (error.hint === 'asked') {
         const domain = error.message.replace(/^you already asked for /i, '');
-        return `You already asked for ${domain}. We’ll answer that one first.`;
+        return `You already asked for ${domain}`;
       }
-      return `${sentence(error.message)} Nothing was sent.`;
+      return error.message;
     }
     case '54000':
-      return 'You have 10 requests waiting. Wait for an answer before asking for more.';
+      return 'You have 10 requests waiting. You can ask for more once one is answered.';
     case '22023':
-      return 'Type the outlet’s name and website, such as houstonchronicle.com.';
+      return 'Enter the outlet’s name and website';
     case '42501':
-      return 'You are signed out. Sign in again.';
+      return 'You’re signed out. Sign in again.';
     default:
-      return 'The request was not sent. Try again; what you typed is kept.';
+      return 'Couldn’t send your request. Try again.';
   }
 }
 
@@ -137,7 +137,7 @@ export function supabaseCatalogueApi(client: SupabaseClient): CatalogueApi {
   const owner = async () => {
     const { data } = await client.auth.getSession();
     const id = data.session?.user.id;
-    if (!id) throw new CatalogueError('You are signed out. Sign in again.');
+    if (!id) throw new CatalogueError('You’re signed out. Sign in again.');
     return id;
   };
 

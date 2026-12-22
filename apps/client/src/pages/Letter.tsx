@@ -93,9 +93,9 @@ export const LETTER_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
 export const PHONE_LETTER_SANDBOX = `allow-same-origin ${LETTER_SANDBOX}`;
 /** E-reader pages (spec 087 R3): the app lays out and turns the frame's pages, still with no scripts. */
 export const PAGED_LETTER_SANDBOX = PHONE_LETTER_SANDBOX;
-export const LINK_NOT_OPENED = 'This link cannot be opened.';
+export const LINK_NOT_OPENED = 'Couldn’t open this link';
 /** Spec 100: the bookmark could not store the change. */
-export const SAVE_FAILED = 'Couldn’t save. Check your connection and try again.';
+export const SAVE_FAILED = 'Couldn’t save. Try again.';
 
 /** A newsletter in the in-app frame: sanitised HTML in a sandboxed frame that cannot reach the network. */
 export function Letter({
@@ -433,7 +433,7 @@ export function Letter({
     ...(senderId && !kept
       ? [
           {
-            label: 'Stop following this newsletter',
+            label: 'Stop following',
             icon: <StopFollowingIcon />,
             onSelect: () => askStop(senderId),
           },
@@ -573,8 +573,8 @@ export function Letter({
     content = (
       <div className="nr-letter__state">
         <EmptyState
-          title="This newsletter is no longer available."
-          body="It may have been removed when Gmail was disconnected."
+          title="This newsletter is no longer available"
+          body="It may have been deleted when Gmail was disconnected"
         />
       </div>
     );

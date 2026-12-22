@@ -53,16 +53,16 @@ describe('words (spec 110 contracts/ui.md)', () => {
   it('counts items, collections and what unsaving left', () => {
     expect(itemCount(1)).toBe('1 item');
     expect(itemCount(3)).toBe('3 items');
-    expect(homeMeta(1, 1)).toBe('1 saved item · 1 collection');
-    expect(homeMeta(5, 3)).toBe('5 saved items · 3 collections');
+    expect(homeMeta(1, 1)).toBe('1 item · 1 collection');
+    expect(homeMeta(5, 3)).toBe('5 items · 3 collections');
     expect(collectionMeta(0)).toBe('No items yet');
-    expect(collectionMeta(2)).toBe('2 items · most recently added first');
-    expect(unsavedText(0)).toBe('Removed from Saved.');
-    expect(unsavedText(1)).toBe('Removed from Saved and 1 collection.');
-    expect(unsavedText(2)).toBe('Removed from Saved and 2 collections.');
-    expect(deleteText(0)).toBe('The collection goes away. Nothing is unsaved.');
-    expect(deleteText(1)).toBe('The collection goes away. Its 1 item stays saved in All.');
-    expect(deleteText(3)).toBe('The collection goes away. Its 3 items stay saved in All.');
+    expect(collectionMeta(2)).toBe('2 items · newest additions first');
+    expect(unsavedText(0)).toBe('Removed from Saved');
+    expect(unsavedText(1)).toBe('Removed from Saved and 1 collection');
+    expect(unsavedText(2)).toBe('Removed from Saved and 2 collections');
+    expect(deleteText(0)).toBe('This collection is empty');
+    expect(deleteText(1)).toBe('Its 1 item stays in Saved');
+    expect(deleteText(3)).toBe('Its 3 items stay in Saved');
     expect(addLabel(1)).toBe('Add 1 item');
     expect(addLabel(2)).toBe('Add 2 items');
   });
@@ -104,12 +104,12 @@ describe('Saved list of collections (spec 110 US3)', () => {
     const text = (r: HTMLElement) =>
       [...r.querySelectorAll('.nr-collection-row__text > span')].map((t) => t.textContent);
     expect(rows.map(text)).toEqual([
-      ['All', '3 items · everything you save'],
+      ['All', '3 items'],
       ['Long reads', '2 items'],
       ['Weekend', '1 item'],
-      ['New collection', 'Group saved items your way'],
+      ['New collection'],
     ]);
-    expect(screen.getByText('3 saved items · 3 collections')).toBeInTheDocument();
+    expect(screen.getByText('3 items · 3 collections')).toBeInTheDocument();
     fireEvent.click(rows[1]!);
     expect(where()).toBe('/saved/c/demo-collection-1');
   });
@@ -191,16 +191,16 @@ describe('the name sheet', () => {
     fireEvent.change(input, { target: { value: 'recipes' } });
     fireEvent.submit(input.closest('form')!);
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'You already have a collection called recipes.',
+      'You already have a collection called recipes',
     );
     expect(input).toHaveAttribute('aria-invalid', 'true');
     fireEvent.change(input, { target: { value: 'all' } });
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.submit(input.closest('form')!);
-    expect(screen.getByRole('alert')).toHaveTextContent('called all.');
+    expect(screen.getByRole('alert')).toHaveTextContent('called all');
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.submit(input.closest('form')!);
-    expect(screen.getByRole('alert')).toHaveTextContent('Give the collection a name.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a name');
     expect(onSave).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: 'Escape' });
   });
@@ -216,7 +216,7 @@ describe('the name sheet', () => {
     fireEvent.change(input, { target: { value: 'Trips' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'You already have a collection called Trips.',
+      'You already have a collection called Trips',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(NAME_FAILED);
@@ -418,7 +418,7 @@ describe('filing from the feed (spec 110 FR-004, FR-005)', () => {
     const menu = await menuFor(/Sample newsletter issue 2/);
     await act(async () => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection.')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from Saved and 1 collection')).toBeInTheDocument();
   });
 
   it('takes the bar and message back when saving fails', async () => {
@@ -455,7 +455,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Long reads' }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('2 items · most recently added first')).toBeInTheDocument();
+    expect(await screen.findByText('2 items · newest additions first')).toBeInTheDocument();
     const order = [...document.querySelectorAll('[data-row]')].map((r) =>
       r.getAttribute('data-row'),
     );
@@ -482,10 +482,10 @@ describe('a named collection (spec 110 US3, US4)', () => {
         name: 'Remove from Long reads',
       }),
     );
-    expect(await screen.findByText('Removed from Long reads.')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from Long reads')).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
     expect(await feed.savedEntry('demo-letter-4')).not.toBeNull();
-    expect(await screen.findByText('1 item · most recently added first')).toBeInTheDocument();
+    expect(await screen.findByText('1 item · newest additions first')).toBeInTheDocument();
   });
 
   it('puts a removed item back when removing fails', async () => {
@@ -510,7 +510,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     const menu = await menuFor(/Sample newsletter issue 4/);
     await act(async () => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection.')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from Saved and 1 collection')).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
   });
 
@@ -539,7 +539,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     fireEvent.change(input, { target: { value: 'weekend' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'You already have a collection called weekend.',
+      'You already have a collection called weekend',
     );
     fireEvent.change(input, { target: { value: 'Longer reads' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
@@ -571,7 +571,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete collection' }));
     await waitFor(() => expect(where()).toBe('/saved'));
     expect(
-      await screen.findByText('Deleted Long reads. Its items are still in All.'),
+      await screen.findByText('Deleted Long reads. Its items are still in Saved.'),
     ).toBeInTheDocument();
     expect(await feed.savedEntry('demo-letter-4')).not.toBeNull();
   });
@@ -614,7 +614,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Sample newsletter issue 7/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Sample newsletter issue 7/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Add 2 items' }));
-    expect(await screen.findByText('Added 2 items to Recipes.')).toBeInTheDocument();
+    expect(await screen.findByText('Added 2 items to Recipes')).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
   });
 
@@ -675,7 +675,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     const made = await collections.create('Recipes');
     start(`/saved/c/${made.id}`, feed, collections);
     fireEvent.click(await screen.findByRole('button', { name: 'Add saved items' }));
-    expect(await screen.findByText('Nothing is saved yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing saved yet')).toBeInTheDocument();
   });
 
   it('goes back to the list when the collection is gone', async () => {
@@ -798,7 +798,7 @@ describe('less common paths (spec 110)', () => {
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
   });
 
-  it('says only "Removed from Saved." when the collection count could not be read', async () => {
+  it('says only "Removed from Saved" when the collection count could not be read', async () => {
     const feed = demoFeedApi(NOW);
     const collections = demoCollectionsApi(feed, () => NOW);
     vi.spyOn(collections, 'memberships').mockRejectedValue(failing());
@@ -807,7 +807,7 @@ describe('less common paths (spec 110)', () => {
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 4/)).getByRole('button', { name: 'Unsave' }),
     );
-    expect(await screen.findByText('Removed from Saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from Saved')).toBeInTheDocument();
   });
 
   it('loads older items in a collection', async () => {

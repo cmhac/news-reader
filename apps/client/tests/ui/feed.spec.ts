@@ -27,7 +27,7 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
   await page.getByRole('article').last().scrollIntoViewIfNeeded();
   await expect(page.getByRole('article')).toHaveCount(40);
-  await expect(page.getByText('That is everything.')).toBeVisible();
+  await expect(page.getByText('No more items')).toBeVisible();
 });
 
 test('source filter and item menu have no axe violations', async ({ page }) => {
@@ -53,14 +53,14 @@ test('loading, empty, filtered-empty and error states', async ({ page }) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await stubSupabase(page, { session: true, feed: [] });
   await page.goto('/feed?mode=eink');
-  await expect(page.getByRole('heading', { name: 'That is everything.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Nothing new since / })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto('/feed?source=demo-outlet-2');
-  await expect(page.getByText('Nothing from Los Angeles Times yet.')).toBeVisible();
+  await expect(page.getByText('Nothing from Los Angeles Times yet')).toBeVisible();
   await page.unrouteAll();
   await stubSupabase(page, { session: true, feedStatus: 500 });
   await page.goto('/feed');
-  await expect(page.getByText('The feed did not load.')).toBeVisible();
+  await expect(page.getByText('Couldn’t load your feed')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

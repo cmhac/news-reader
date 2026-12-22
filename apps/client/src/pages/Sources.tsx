@@ -19,7 +19,7 @@ import './sources/sources.css';
 /** How long the Undo bar stays after stopping following an outlet (spec 084). */
 export const UNDO_MS = 6000;
 
-const NOT_SAVED = 'The change was not saved. Try again.';
+const NOT_SAVED = 'Couldn’t save. Try again.';
 
 /** Sources: newsletters, the outlets the reader follows and a way to add more (spec 084); Discover,
  * an outlet's preview and the request form live under it. Readers' waiting requests
@@ -152,7 +152,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     mark(outlet.id, true);
     try {
       await catalogue.setChosen(outlet.id, true);
-      say(`${outlet.name} is in your feed.`);
+      say(`Following ${outlet.name}`);
     } catch (error) {
       mark(outlet.id, false);
       fail(error);
@@ -174,9 +174,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   let body;
   if (outlets === null) body = <FeedSkeleton />;
   else if (outlets === 'error')
-    body = (
-      <ErrorState title="Sources did not load." body="The server did not answer. Try again soon." />
-    );
+    body = <ErrorState title="Couldn’t load your sources" body="Try again in a few minutes" />;
   else {
     const byKey = new Map(counts.map((c) => [c.key, c]));
     const letters = counts.filter((c) => c.kind === 'newsletter');
@@ -231,9 +229,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
           </div>
           {followed.length === 0 ? (
             <div className="nr-outlets-empty">
-              <p className="nr-text">
-                You don’t follow any news outlets yet. Add some to see their stories in your feed.
-              </p>
+              <p className="nr-text">You don’t follow any outlets yet</p>
               {addButton(true)}
             </div>
           ) : (
@@ -266,11 +262,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       <main className="nr-app__body">
         <div className="nr-page">
           <h1 className="nr-page__title">Sources</h1>
-          <p className="nr-page__intro">
-            {gmail
-              ? 'Approve newsletters, open a source, or stop one.'
-              : 'Open an outlet to see only its stories.'}
-          </p>
           {status ? (
             <p role="status" className="nr-message">
               {status}
@@ -285,7 +276,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
         </div>
       </main>
       {undo ? (
-        <UndoBar text={`${undo.name} is out of your feed.`} onUndo={() => void undoStop(undo)} />
+        <UndoBar text={`Stopped following ${undo.name}`} onUndo={() => void undoStop(undo)} />
       ) : null}
     </div>
   );

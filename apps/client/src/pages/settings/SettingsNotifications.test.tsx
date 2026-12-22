@@ -36,9 +36,9 @@ describe('Settings › Notifications (mockups 4 to 7)', () => {
       failed: true,
     });
     show(alerts);
-    expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     fireEvent.click(screen.getByRole('switch', { name: 'Alerts' }));
-    expect(await screen.findByText(/did not allow alerts/)).toBeInTheDocument();
+    expect(await screen.findByText(/blocked alerts/)).toBeInTheDocument();
   });
 
   it('does not ask again when turning off or for a device already on', () => {
@@ -52,7 +52,7 @@ describe('Settings › Notifications (mockups 4 to 7)', () => {
   it('offers this device when alerts are on for the account only', async () => {
     const alerts = fakeAlerts({}, { alertsOn: true });
     const { unmount } = show(alerts);
-    fireEvent.click(screen.getByRole('button', { name: 'Turn on for this device' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(alerts.enableDevice).toHaveBeenCalled();
     unmount();
     const refusing = fakeAlerts(
@@ -60,8 +60,8 @@ describe('Settings › Notifications (mockups 4 to 7)', () => {
       { alertsOn: true },
     );
     show(refusing);
-    fireEvent.click(screen.getByRole('button', { name: 'Turn on for this device' }));
-    await waitFor(() => expect(screen.getByText(/did not allow alerts/)).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await waitFor(() => expect(screen.getByText(/blocked alerts/)).toBeInTheDocument());
   });
 
   it('shows Off and the note on a device that cannot', () => {

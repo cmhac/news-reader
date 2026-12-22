@@ -160,18 +160,18 @@ const sentence = (text: string) => {
 
 /** Plain words for a refused or failed admin call. */
 export function explainAdmin(error: DbError): string {
-  if (OFFLINE.test(error.message)) return 'Could not reach the server. Nothing changed. Try again.';
+  if (OFFLINE.test(error.message)) return 'Couldn’t connect. Nothing changed. Try again.';
   switch (error.code) {
     case '42501':
-      if (error.hint === 'owner') return 'Only the owner can change who is an administrator.';
-      if (error.hint === 'admin') return 'Administrators cannot be suspended or deleted.';
-      return 'Only an administrator can do that.';
+      if (error.hint === 'owner') return 'Only the owner can change admins';
+      if (error.hint === 'admin') return 'Admins can’t be suspended or deleted';
+      return 'Only an admin can do that';
     case 'P0002':
     case '23505':
     case '22023':
       return sentence(error.message);
     default:
-      return 'That did not work. Nothing changed. Try again.';
+      return 'That didn’t work. Nothing changed. Try again.';
   }
 }
 

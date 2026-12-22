@@ -91,7 +91,7 @@ test('every feed row appears exactly once across the pages, ending with the end 
   }
   expect(seen.at(-1)).toBe('end');
   expect(new Set(seen).size).toBe(seen.length);
-  await expect(page.getByText('That is everything.')).toBeVisible();
+  await expect(page.getByText('No more items')).toBeVisible();
 });
 
 test('edge taps, keys and swipes turn pages; a tap in the middle opens the item', async ({

@@ -28,6 +28,22 @@ scopes:
       ]
   workers:
     paths: ['services/**', 'packages/worker-core/**', 'packages/py-smoke/**']
+  # Text people see or hear (spec 115). tooling/ui-copy.yaml says which of these files are read and how.
+  copy:
+    paths:
+      [
+        'apps/client/src/**',
+        'apps/client/index.html',
+        'apps/client/public/manifest.webmanifest',
+        'apps/desktop/src/**',
+        'packages/ui/src/**',
+        'packages/gmail-edge/src/**',
+        'packages/invite-edge/src/**',
+        'supabase/templates/**',
+        'supabase/migrations/**',
+        'services/alerts/src/**',
+        'services/gmail/newsletters/src/**',
+      ]
   contracts:
     paths: ['packages/contracts/**', 'packages/contracts-py/**']
     also: [frontend, workers]

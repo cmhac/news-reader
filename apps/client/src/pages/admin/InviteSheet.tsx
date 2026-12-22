@@ -62,9 +62,8 @@ export function InviteSheet({ onSend, onClose }: InviteSheetProps) {
           }}
         >
           <p className="nr-text" id={`${id}-body`}>
-            They get an email with a button to the sign-in page. They can create an account only
-            with this address, by email or with Google, and connect only this Gmail. The invitation
-            works for 30 days.
+            They can sign up only with this address and connect only this Gmail. The invitation
+            lasts 30 days.
           </p>
           <label className="nr-field" htmlFor={`${id}-email`}>
             Email address

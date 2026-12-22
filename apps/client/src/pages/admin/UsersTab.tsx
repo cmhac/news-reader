@@ -23,35 +23,35 @@ const SHEETS: Record<
   grant: {
     title: (u) => `Make ${u.email} an admin?`,
     body: (u) =>
-      `${u.email} will see Admin the next time the app opens: outlets, runs, every user’s email and these controls.`,
+      `${u.email} will see all of Admin: outlets, runs, every user’s email and these controls`,
     confirm: 'Make admin',
-    done: (u) => `${u.email} is an admin.`,
+    done: (u) => `${u.email} is now an admin`,
   },
   revoke: {
     title: (u) => `Remove admin from ${u.email}?`,
-    body: (u) => `${u.email} loses every admin screen and action straight away.`,
+    body: (u) => `${u.email} loses access to Admin right away`,
     confirm: 'Remove admin',
-    done: (u) => `${u.email} is no longer an admin.`,
+    done: (u) => `${u.email} is no longer an admin`,
   },
   suspend: {
     title: (u) => `Suspend ${u.email}?`,
     body: (u) =>
-      `${u.email} is signed out and can’t sign in or use the app until unsuspended. Nothing they have is deleted.`,
+      `${u.email} is signed out and can’t sign in until unsuspended. Nothing is deleted.`,
     confirm: 'Suspend',
-    done: (u) => `${u.email} is suspended.`,
+    done: (u) => `${u.email} is suspended`,
   },
   unsuspend: {
     title: (u) => `Unsuspend ${u.email}?`,
-    body: (u) => `${u.email} can sign in again, with everything as before.`,
+    body: (u) => `${u.email} can sign in again. Nothing was deleted.`,
     confirm: 'Unsuspend',
-    done: (u) => `${u.email} can sign in again.`,
+    done: (u) => `${u.email} can sign in again`,
   },
   delete: {
     title: (u) => `Delete ${u.email}?`,
     body: (u) =>
-      `This deletes ${u.email} and everything that is theirs: stored newsletters, senders, the Gmail connection, followed outlets, reading state, shared links and outlet requests. It can’t be undone. To keep their data, suspend them instead.`,
+      `This deletes ${u.email} and all their data: newsletters, senders, the Gmail connection, followed outlets, reading history, shared links and outlet requests. It can’t be undone. To keep their data, suspend them instead.`,
     confirm: 'Delete account',
-    done: (u) => `${u.email} is deleted.`,
+    done: (u) => `${u.email} is deleted`,
   },
 };
 
@@ -155,9 +155,9 @@ export function UsersTab({ app, store }: { app: ReadyState; store: AdminStore })
   return (
     <>
       <p className="nr-page__intro">
-        Everyone with an account, and the people you invited. Nothing a reader reads or receives is
-        shown here.
-        {app.owner ? '' : ' Only the owner can make someone an admin or remove the role.'}
+        {app.owner
+          ? 'Reading activity isn’t shown'
+          : 'Reading activity isn’t shown. Only the owner can add or remove admins.'}
       </p>
       <Invitations app={app} store={store} />
       {body}

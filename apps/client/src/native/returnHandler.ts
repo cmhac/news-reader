@@ -6,7 +6,7 @@ import {
 import { readReturnError, type Outcome } from '../auth/google';
 import type { AppLinkReturn } from './appLink';
 
-export const NO_CONNECTION = 'No connection. Check your internet, then try again.';
+export const NO_CONNECTION = 'You’re offline. Connect to the internet and try again.';
 
 export type ReturnResult = Exclude<Outcome, { kind: 'none' | 'connected' }> | { kind: 'signed-in' };
 

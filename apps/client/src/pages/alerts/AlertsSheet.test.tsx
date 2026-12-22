@@ -17,7 +17,7 @@ describe('AlertsSheet (mockups 1, 2)', () => {
     const alerts = fakeAlerts();
     const onClose = vi.fn();
     render(<AlertsSheet alerts={alerts} onClose={onClose} />);
-    expect(screen.getByRole('dialog', { name: 'Stay up to date' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Get newsletter alerts' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Alerts' })).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(null));
@@ -54,7 +54,7 @@ describe('AlertsSheet (mockups 1, 2)', () => {
     const onClose = vi.fn();
     render(<AlertsSheet alerts={alerts} onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('That was not saved');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Turn on' })).toBeEnabled();
   });
