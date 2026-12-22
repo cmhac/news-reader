@@ -55,8 +55,6 @@ export interface SourceCount {
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
 export interface FeedApi {
   page(filter: Filter, after?: Cursor, options?: ViewOptions): Promise<FeedPage>;
-  /** How many entries are newer than the given feed time (real time, not ranking time). */
-  newSince(filter: Filter, feedTime: string, options?: ViewOptions): Promise<number>;
   /** Unread, not hidden newsletters to pin above the feed, in ranked order; none in an outlet's view. */
   pinned(filter: Filter): Promise<FeedEntry[]>;
   /** Hides one item from the reader's feed, or shows it again (spec 043). */
@@ -223,16 +221,6 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
         ) as FeedEntry[];
         const entries = await signPictures(client, rows.slice(0, size));
         return { entries, hasMore: rows.length > size };
-      }),
-    newSince: (filter, feedTime, options) =>
-      run(async () => {
-        const result = await client
-          .from('feed_items')
-          .select('id', { count: 'exact', head: true })
-          .match(match(filter, options))
-          .gt('feed_time', feedTime);
-        check(result);
-        return result.count ?? 0;
       }),
     unreadCounts: () =>
       run(async () => {

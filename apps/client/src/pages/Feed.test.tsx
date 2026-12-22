@@ -566,18 +566,17 @@ describe('feed', () => {
     return list;
   };
 
-  it('shows new items behind a pill when scrolled down and puts them on top when asked', async () => {
+  it('adds new items with no popup when scrolled down (spec 116)', async () => {
     const feed = demoFeedApi(NOW);
     const listens = vi.spyOn(window, 'addEventListener');
     start('/feed', feed);
     await loaded();
     await listening(listens);
-    const list = scrolledTo(400);
+    scrolledTo(400);
     await addFresh(feed);
     act(() => void window.dispatchEvent(new Event('focus')));
-    fireEvent.click(await screen.findByRole('button', { name: '↑ 1 new' }));
-    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
-    expect(list.scrollTop).toBe(0);
+    await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'), { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /new$/ })).toBeNull();
   });
 
   it('adds new items at once when the reader is at the top', async () => {
@@ -597,45 +596,63 @@ describe('feed', () => {
     expect(screen.queryByRole('button', { name: /new$/ })).toBeNull();
   });
 
+  it('returns from a newsletter to where the list was (spec 116)', async () => {
+    start();
+    await loaded();
+    const list = scrolledTo(300);
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Sample newsletter subject line/ })[0] as HTMLElement,
+    );
+    list.scrollTop = 0;
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to feed' }));
+    await waitFor(() => expect(list.scrollTop).toBe(300));
+  });
+
+  /** Holds back the next read of the feed until released; counts the reads made while held. */
+  const heldPages = (feed: ReturnType<typeof demoFeedApi>) => {
+    const held = { on: false, calls: 0, release: () => undefined as void };
+    const page: typeof feed.page = (f, after, o) => {
+      if (!held.on) return feed.page(f, after, o);
+      held.calls += 1;
+      return new Promise((resolve) => {
+        held.release = () => {
+          held.on = false;
+          void feed.page(f, after, o).then(resolve);
+        };
+      });
+    };
+    return { held, api: { ...feed, page } };
+  };
+
   it('checks for new items with Refresh on a desktop', async () => {
     setWide(true);
     const feed = demoFeedApi(NOW);
-    let release: () => void = () => undefined;
-    const newSince = vi.fn(
-      (f: Parameters<typeof feed.newSince>[0], t: string) =>
-        new Promise<number>((resolve) => {
-          release = () => void feed.newSince(f, t).then(resolve);
-        }),
-    );
-    start('/feed', { ...feed, newSince });
+    const { held, api } = heldPages(feed);
+    start('/feed', api);
     await loaded();
+    held.on = true;
     await addFresh(feed);
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(await screen.findByRole('button', { name: 'Checking…' })).toBeDisabled();
-    act(() => release());
+    act(() => held.release());
     await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
-    expect(newSince).toHaveBeenCalledTimes(1);
+    expect(held.calls).toBe(1);
   });
 
   it('pulls to refresh on touch from the top of the list only', async () => {
     const feed = demoFeedApi(NOW);
-    let release: () => void = () => undefined;
-    const newSince = vi.fn(
-      (f: Parameters<typeof feed.newSince>[0], t: string) =>
-        new Promise<number>((resolve) => {
-          release = () => void feed.newSince(f, t).then(resolve);
-        }),
-    );
-    start('/feed', { ...feed, newSince });
+    const { held, api } = heldPages(feed);
+    start('/feed', api);
     await loaded();
+    held.on = true;
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     const list = scrolledTo(300);
     // Further down the list a drag just scrolls.
     fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
     fireEvent.touchMove(list, { touches: [{ clientY: 300 }] });
     fireEvent.touchEnd(list);
-    expect(newSince).not.toHaveBeenCalled();
+    expect(held.calls).toBe(0);
     scrolledTo(0);
     // A short pull is let go without a check.
     fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
@@ -643,7 +660,7 @@ describe('feed', () => {
     expect(screen.getByText('Pull to check for new items')).toHaveAttribute('role', 'status');
     fireEvent.touchMove(list, { touches: [{ clientY: 80 }] });
     fireEvent.touchEnd(list);
-    expect(newSince).not.toHaveBeenCalled();
+    expect(held.calls).toBe(0);
     // A long pull checks.
     await addFresh(feed);
     fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
@@ -651,7 +668,7 @@ describe('feed', () => {
     expect(screen.getByText('Release to check for new items')).toBeInTheDocument();
     fireEvent.touchEnd(list);
     expect(await screen.findByText('Checking for new items…')).toBeInTheDocument();
-    act(() => release());
+    act(() => held.release());
     await waitFor(() => expect(firstDated()).toHaveTextContent('Fresh one'));
     expect(screen.queryByText(/check for new items|Checking for new/)).toBeNull();
   });
@@ -697,15 +714,10 @@ describe('feed', () => {
 
     it('still checks on release past the threshold after the hint hid', async () => {
       const feed = demoFeedApi(NOW);
-      let release: () => void = () => undefined;
-      const newSince = vi.fn(
-        (f: Parameters<typeof feed.newSince>[0], t: string) =>
-          new Promise<number>((resolve) => {
-            release = () => void feed.newSince(f, t).then(resolve);
-          }),
-      );
-      start('/feed', { ...feed, newSince });
+      const { held, api } = heldPages(feed);
+      start('/feed', api);
       await loaded();
+      held.on = true;
       const list = scrolledTo(0);
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
@@ -714,12 +726,12 @@ describe('feed', () => {
       expect(screen.queryByText(/check for new items/)).toBeNull();
       fireEvent.touchEnd(list);
       await act(async () => undefined);
-      expect(newSince).toHaveBeenCalledTimes(1);
+      expect(held.calls).toBe(1);
       // The checking status is not hidden by the timer.
       expect(screen.getByText('Checking for new items…')).toBeInTheDocument();
       act(() => void vi.advanceTimersByTime(5000));
       expect(screen.getByText('Checking for new items…')).toBeInTheDocument();
-      act(() => release());
+      act(() => held.release());
     });
   });
 
@@ -764,8 +776,10 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
       this: HTMLElement,
     ) {
       if (this === list) return { top: 0, bottom: 800, height: 800 } as DOMRect;
-      const at = this.hasAttribute('data-row')
-        ? [...document.querySelectorAll('[data-row]')].indexOf(this) * ROW - list.scrollTop
+      // A card sits where its row does.
+      const row = this.closest('[data-row]');
+      const at = row
+        ? [...document.querySelectorAll('[data-row]')].indexOf(row) * ROW - list.scrollTop
         : 0;
       return { top: at, bottom: at + ROW, height: ROW } as DOMRect;
     });

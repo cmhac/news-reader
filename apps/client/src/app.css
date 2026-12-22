@@ -268,26 +268,6 @@ body,
   text-align: center;
 }
 
-.nr-pill {
-  position: absolute;
-  top: 7rem;
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  min-height: var(--nr-target);
-  padding: 0 var(--nr-space-4);
-  border: var(--nr-border-width) solid var(--nr-color-ink);
-  background: var(--nr-color-ink);
-  color: var(--nr-color-ground);
-  font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
-  cursor: pointer;
-}
-
-.nr-pill:focus-visible {
-  outline: var(--nr-bar-width) solid var(--nr-color-ink);
-  outline-offset: var(--nr-border-width);
-}
-
 .nr-feed__aside {
   display: flex;
   flex: 1;

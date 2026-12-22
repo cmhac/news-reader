@@ -23,13 +23,6 @@ export const byRank = (a: FeedEntry, b: FeedEntry): number => (before(a, b) ? -1
 const newer = (a: Ranked, b: Ranked): boolean =>
   a.feed_time === b.feed_time ? a.id > b.id : a.feed_time > b.feed_time;
 
-/** The latest real feed time among the given entries ("N new" counts from it, spec 093 FR-010). */
-export const latestFeedTime = (entries: Pick<FeedEntry, 'feed_time'>[]): string | undefined =>
-  entries.reduce<string | undefined>(
-    (top, e) => (top === undefined || e.feed_time > top ? e.feed_time : top),
-    undefined,
-  );
-
 /** Puts an entry back in its place (Undo after hiding); a list that already holds it is kept. */
 export function insertSorted(list: FeedEntry[], entry: FeedEntry): FeedEntry[] {
   if (list.some((e) => e.id === entry.id)) return list;

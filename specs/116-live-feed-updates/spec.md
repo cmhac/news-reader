@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Approved (Chris, Dec 22)
 
 **UI impact**: minor
 
@@ -80,6 +80,7 @@ In E-reader mode the feed is shown a page at a time. Page 1 shows new items as t
 - **FR-007**: New unread newsletters MUST keep joining the pinned "Unread newsletters" group and its count, as today.
 - **FR-008**: In E-reader mode, a check MUST NOT change the rows or page number of any page after the first; page 1 MUST show new items, including when the reader pages back to it.
 - **FR-009**: A failed check MUST leave the feed unchanged.
+- **FR-010**: Only a check the reader asked for (pull to refresh or Refresh) shows a "Checking" line; timed checks are silent, so they never push the list down.
 
 This replaces the popup described in spec 023 (FR-009), spec 076 (FR-006) and spec 093 (FR-010).
 
