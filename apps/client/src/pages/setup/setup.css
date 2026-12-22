@@ -118,6 +118,7 @@
 
 .nr-setup__point {
   display: flex;
+  align-items: center;
   gap: var(--nr-space-3);
   padding-block: var(--nr-space-3);
   border-bottom: var(--nr-border-width) solid var(--nr-color-line);
@@ -137,6 +138,10 @@
 .nr-setup__noticetitle {
   margin: 0 0 var(--nr-space-1);
   font: 600 var(--nr-text-body) / var(--nr-leading-tight) var(--nr-font-sans);
+}
+
+.nr-setup__pointtitle:last-child {
+  margin-bottom: 0;
 }
 
 .nr-setup__pointtext {

@@ -12,7 +12,7 @@ import { ConfirmSheet } from './ConfirmSheet';
 import { accountLine, outletState, PROOF } from './format';
 
 const message = (error: unknown) =>
-  (error as Error)?.message || 'That did not work. Nothing changed. Try again.';
+  (error as Error)?.message || 'That didn’t work. Nothing changed. Try again.';
 
 /** What a handle check found: still the same, or a new handle with its proof. */
 type Checked =
@@ -53,9 +53,7 @@ function AccountCard({
   const toggle = () =>
     act(async () => {
       await api.setAccountActive(account.id, !account.active);
-      store.say(
-        account.active ? `@${account.handle} is paused.` : `@${account.handle} is read again.`,
-      );
+      store.say(account.active ? `@${account.handle} paused` : `@${account.handle} resumed`);
       await store.loadCatalogue();
     });
   const check = () =>
@@ -64,7 +62,7 @@ function AccountCard({
       try {
         const handle = await api.handleOf(account.did);
         if (handle === null) {
-          setChecked({ kind: 'problem', text: 'Bluesky has no account with this id any more.' });
+          setChecked({ kind: 'problem', text: 'This Bluesky account no longer exists' });
           return;
         }
         if (handle === account.handle) {
@@ -77,9 +75,7 @@ function AccountCard({
         setChecked({
           kind: 'problem',
           text:
-            error instanceof DirectoryError
-              ? error.message
-              : 'Bluesky could not be reached. Try again.',
+            error instanceof DirectoryError ? error.message : 'Couldn’t reach Bluesky. Try again.',
         });
       }
     });
@@ -87,7 +83,7 @@ function AccountCard({
     act(async () => {
       await api.updateHandle(account.id, handle, evidence);
       setChecked(null);
-      store.say(`The account now reads as @${handle}.`);
+      store.say(`Handle changed to @${handle}`);
       await store.loadCatalogue();
     });
 
@@ -101,19 +97,19 @@ function AccountCard({
       <p className="nr-admin-row__meta">{accountLine(account, now)}</p>
       {account.handleMovedSince ? (
         <p className="nr-callout nr-admin-callout">
-          Handle moved: @{account.handle} no longer points at this account (noticed{' '}
-          {when(account.handleMovedSince, now)}). Reading stopped. Check the handle to see where it
-          went.
+          @{account.handle} no longer points to this account (noticed{' '}
+          {when(account.handleMovedSince, now)}), so reading stopped. Check the handle to see where
+          it went.
         </p>
       ) : account.failures > 0 ? (
         <p className="nr-callout nr-admin-callout">
-          The last {account.failures === 1 ? 'read' : `${account.failures} reads`} failed. The next
-          pass tries again. <Link to="/admin/runs">See runs</Link>
+          The last {account.failures === 1 ? 'read' : `${account.failures} reads`} failed. Next try
+          within 10 minutes. <Link to="/admin/runs">See runs</Link>
         </p>
       ) : null}
       {checked?.kind === 'same' ? (
         <p role="status" className="nr-message">
-          The handle still points at this account.
+          The handle is still correct
         </p>
       ) : null}
       {checked?.kind === 'problem' ? (
@@ -124,7 +120,7 @@ function AccountCard({
       {checked?.kind === 'moved' ? (
         <div className="nr-callout nr-admin-callout">
           <p className="nr-admin-callout__text">
-            The account is now @{checked.handle} (proof: {PROOF[checked.evidence]}).
+            The account is now @{checked.handle} (proof: {PROOF[checked.evidence]})
           </p>
           <div className="nr-actions">
             <Button
@@ -195,7 +191,7 @@ export function OutletDetail({
     return (
       <>
         {back}
-        <p className="nr-text">That outlet is no longer listed.</p>
+        <p className="nr-text">That outlet is no longer listed</p>
       </>
     );
   }
@@ -206,7 +202,7 @@ export function OutletDetail({
     setProblem(null);
     try {
       await api.setOutletActive(outlet.id, !outlet.active);
-      store.say(outlet.active ? `${outlet.name} is paused.` : `${outlet.name} is read again.`);
+      store.say(outlet.active ? `${outlet.name} paused` : `${outlet.name} resumed`);
       await store.loadCatalogue();
     } catch (error) {
       setProblem(message(error));
@@ -220,10 +216,10 @@ export function OutletDetail({
     try {
       if (sheet?.kind === 'account') {
         await api.removeAccount(sheet.account.id);
-        store.say(`@${sheet.account.handle} is removed. Its stories stay.`);
+        store.say(`Removed @${sheet.account.handle}. Its stories stay.`);
       } else {
         await api.removeOutlet(outlet.id, typed);
-        navigate('/admin/outlets', saying(`${outlet.name} is removed.`));
+        navigate('/admin/outlets', saying(`${outlet.name} is removed`));
       }
       setSheet(null);
       await store.loadCatalogue();
@@ -261,7 +257,7 @@ export function OutletDetail({
       </div>
       <h3 className="nr-label nr-admin__rule">Bluesky accounts · {accounts.length}</h3>
       {accounts.length === 0 ? (
-        <p className="nr-text">No accounts: this outlet is not read. Add its Bluesky account.</p>
+        <p className="nr-text">No accounts, so no stories arrive. Add its Bluesky account.</p>
       ) : null}
       {accounts.map((account) => (
         <AccountCard
@@ -283,8 +279,8 @@ export function OutletDetail({
       </div>
       <h3 className="nr-label nr-admin__rule">Remove</h3>
       <p className="nr-text">
-        Deletes the outlet, its accounts and the {outlet.itemCount.toLocaleString('en-US')}{' '}
-        {outlet.itemCount === 1 ? 'story' : 'stories'} it brought in, for every reader.
+        Deletes the outlet, its accounts and its {outlet.itemCount.toLocaleString('en-US')}{' '}
+        {outlet.itemCount === 1 ? 'story' : 'stories'} for every reader{' '}
       </p>
       <Button
         onClick={() => {
@@ -303,7 +299,7 @@ export function OutletDetail({
           onConfirm={() => void confirm('')}
           onCancel={() => setSheet(null)}
         >
-          The news feed stops reading this account. The stories it already brought in stay.
+          News reader stops reading this account. Its stories stay.
         </ConfirmSheet>
       ) : null}
       {sheet?.kind === 'outlet' ? (
@@ -317,9 +313,9 @@ export function OutletDetail({
           onCancel={() => setSheet(null)}
         >
           This deletes {outlet.name}, its{' '}
-          {accounts.length === 1 ? 'account' : `${accounts.length} accounts`} and the{' '}
+          {accounts.length === 1 ? 'account' : `${accounts.length} accounts`} and its{' '}
           {outlet.itemCount.toLocaleString('en-US')} {outlet.itemCount === 1 ? 'story' : 'stories'}{' '}
-          it brought in, for every reader. It can’t be undone.
+          for every reader. It can’t be undone.
         </ConfirmSheet>
       ) : null}
     </>

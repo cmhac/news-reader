@@ -32,7 +32,7 @@ export interface CollectionCursor {
 /** The reader already has a collection with this name (or chose "All"). */
 export class CollectionNameTaken extends FeedError {
   constructor(readonly name: string) {
-    super(`You already have a collection called ${name}.`, false);
+    super(`You already have a collection called ${name}`, false);
   }
 }
 
@@ -66,8 +66,8 @@ export function checkName(
   self?: string,
 ): { name: string; error: string | null } {
   const name = raw.trim();
-  if (!name) return { name, error: 'Give the collection a name.' };
-  if (name.length > NAME_MAX) return { name, error: `Use ${NAME_MAX} characters or fewer.` };
+  if (!name) return { name, error: 'Enter a name' };
+  if (name.length > NAME_MAX) return { name, error: `Use ${NAME_MAX} characters or fewer` };
   const lower = name.toLowerCase();
   if (
     lower === ALL_NAME.toLowerCase() ||
@@ -139,7 +139,7 @@ export function supabaseCollectionsApi(client: SupabaseClient): CollectionsApi {
           .select('id, name, last_added_at');
         taken(result, trimmed);
         const [row] = check(result) as { id: string; name: string; last_added_at: string }[];
-        if (!row) throw new FeedError('The collection was not made', false);
+        if (!row) throw new FeedError('Couldn’t save. Try again.', false);
         return {
           id: row.id,
           name: row.name,

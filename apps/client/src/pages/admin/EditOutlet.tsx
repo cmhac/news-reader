@@ -27,7 +27,7 @@ function Form({ app, store, outlet }: { app: ReadyState; store: AdminStore; outl
     try {
       await app.adminApi.saveOutlet(outlet.id, draft);
       await store.loadCatalogue();
-      navigate(back, saying(`${draft.name.trim()} is saved.`));
+      navigate(back, saying(`${draft.name.trim()} saved`));
     } catch (error) {
       setProblem((error as Error).message);
     } finally {
@@ -106,7 +106,7 @@ export function EditOutlet({ app, store, id }: { app: ReadyState; store: AdminSt
         <Link to="/admin/outlets" className="nr-back">
           ‹ Outlets
         </Link>
-        <p className="nr-text">That outlet is no longer listed.</p>
+        <p className="nr-text">That outlet is no longer listed</p>
       </>
     );
   }

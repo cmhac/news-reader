@@ -416,6 +416,12 @@ describe('ready-for-review run (spec 094 FR-001 to FR-004)', () => {
       "--stage ${{ needs.scopes.outputs.reuse == 'true' && 'early' || 'early,main' }}",
     );
   });
+  it('repeats the interface text check on the ready run, when its review turns strict (spec 115)', () => {
+    expect(scopes.outputs?.['copy']).toBe('${{ steps.filter.outputs.copy }}');
+    expect(jobs['run-copy']?.if).toBe("needs.scopes.outputs.copy == 'true'");
+    expect(ci?.raw).toMatch(/run-copy:[\s\S]*?NR_PR_DRAFT[\s\S]*?ci-run --scope copy/);
+    expect(ci?.raw).toContain('"$FRONTEND" "$COPY"');
+  });
   it('tells the summary which scopes were skipped on purpose', () => {
     expect(ci?.raw).toContain('"files":"%s"');
     expect(ci?.raw).toContain('"$FILES" "$FRONTEND"');

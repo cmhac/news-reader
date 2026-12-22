@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 const repo = resolve(import.meta.dirname, '../../..');
-const SKILLS = ['visual-qa', 'design-mockups', 'watch-ci', 'contract-change', 'db-migration'];
+const SKILLS = [
+  'visual-qa',
+  'ui-copy',
+  'design-mockups',
+  'watch-ci',
+  'contract-change',
+  'db-migration',
+];
 const SECTIONS = ['## When to use', '## Steps', '## Output', '## Never'];
 /** Paths a skill may name before the feature that creates them has merged. */
 const FUTURE = [
@@ -65,7 +72,7 @@ describe.each(SKILLS)('skill %s', (skill) => {
 });
 
 describe('skill folder', () => {
-  it('has exactly the five project skills next to the Spec Kit ones', () => {
+  it('has exactly the six project skills next to the Spec Kit ones', () => {
     const dirs = readdirSync(resolve(repo, '.claude/skills')).filter(
       (d) => !d.startsWith('speckit-'),
     );
@@ -100,6 +107,29 @@ describe('skill rules', () => {
       expect(t, needle).toContain(needle);
     expect(t).not.toMatch(/Chris uploads/);
     expect(t).not.toMatch(/gh pr comment <|gh pr comment --attach/);
+  });
+  it('ui-copy holds every rule the gate checks, and the settings it uses (spec 115)', () => {
+    const t = read('ui-copy');
+    const code = readFileSync(resolve(repo, 'tooling/src/ui-copy/rules.ts'), 'utf8');
+    const names = [...code.matchAll(/\badd\(\s*'([a-z]+)'/g)].map((m) => m[1] as string);
+    expect(new Set(names).size).toBe(8);
+    for (const n of names) expect(t, n).toContain(`\`${n}\``);
+    const { maxWords } = parse(readFileSync(resolve(repo, 'tooling/ui-copy.yaml'), 'utf8')) as {
+      maxWords: number;
+    };
+    expect(t).toContain(`${maxWords} words`);
+    for (const standard of code.matchAll(/start: '([^']+)'/g))
+      expect(t).toContain((standard[1] as string).trim());
+    expect(t).toMatch(/only Chris/i);
+  });
+  it('every other instruction points to the ui-copy skill instead of repeating it (spec 115)', () => {
+    for (const p of [
+      'CLAUDE.md',
+      '.specify/memory/constitution.md',
+      '.claude/skills/visual-qa/SKILL.md',
+      '.claude/skills/design-mockups/SKILL.md',
+    ])
+      expect(readFileSync(resolve(repo, p), 'utf8'), p).toMatch(/`ui-copy` skill/);
   });
   it('watch-ci forbids skipping tests and merging', () => {
     const t = read('watch-ci');

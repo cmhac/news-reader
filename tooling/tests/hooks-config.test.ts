@@ -33,6 +33,7 @@ describe('lefthook.yml', () => {
         'ruff format',
         'ruff check',
         'spec check',
+        'interface text rules',
         'javascript types',
         'javascript tests and coverage',
         'python types',
@@ -47,6 +48,7 @@ describe('lefthook.yml', () => {
     expect(names(push)).toEqual([
       'push guard (no non-fast-forward push to main)',
       'contract versions',
+      'interface text review',
       'migration tests (a migration change needs a database test)',
       'database',
       'watch the pull request',
@@ -64,7 +66,7 @@ describe('lefthook.yml', () => {
     for (const j of push) {
       if (j.name.startsWith('push guard') || j.name === 'watch the pull request') continue;
       expect(j.glob, j.name).toBeUndefined();
-      expect(j.run, j.name).toMatch(/pnpm gate if-scope (frontend|database|contracts) --/);
+      expect(j.run, j.name).toMatch(/pnpm gate if-scope (frontend|copy|database|contracts) --/);
     }
   });
 
@@ -76,7 +78,7 @@ describe('lefthook.yml', () => {
     for (const j of [...commit, ...push]) {
       if (j.name === 'watch the pull request' || j.name === 'database') continue;
       expect(j.run, j.name).toMatch(
-        /pnpm gate (run|lefthook|spec-check|snug|recording-check|qa-report|push-guard)/,
+        /pnpm gate (run|lefthook|spec-check|snug|recording-check|qa-report|push-guard|ui-copy|if-scope copy)/,
       );
     }
   });

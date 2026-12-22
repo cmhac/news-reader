@@ -55,7 +55,7 @@ async function show(over: { startAt?: string | null; paged?: boolean; onWrongTop
 async function load(html: string) {
   await waitFor(() =>
     expect(screen.getByTitle(/^Newsletter:/).getAttribute('srcdoc') ?? '').not.toContain(
-      'Remote image hidden',
+      'Image hidden',
     ),
   );
   const frame = screen.getByTitle(/^Newsletter:/) as HTMLIFrameElement;

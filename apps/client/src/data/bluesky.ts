@@ -37,10 +37,10 @@ export interface Activity {
 export type DirectoryErrorKind = 'empty' | 'not_found' | 'no_name_back' | 'unreachable';
 
 const MESSAGES: Record<DirectoryErrorKind, string> = {
-  empty: 'Type a Bluesky handle.',
-  not_found: 'Bluesky has no account with that handle.',
-  no_name_back: 'That handle points at an account that does not name it back.',
-  unreachable: 'Bluesky could not be reached. Try again in a minute.',
+  empty: 'Enter a Bluesky handle',
+  not_found: 'No Bluesky account has that handle',
+  no_name_back: 'That handle points to an account that uses a different handle',
+  unreachable: 'Couldn’t reach Bluesky. Try again.',
 };
 
 export class DirectoryError extends Error {

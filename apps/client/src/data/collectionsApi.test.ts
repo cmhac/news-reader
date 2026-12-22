@@ -69,13 +69,11 @@ describe('collection names (spec 110 FR-002)', () => {
     expect(checkName('  Trips  ', others)).toEqual({ name: 'Trips', error: null });
   });
   it('refuses empty, too long, taken and All, ignoring case', () => {
-    expect(checkName('   ', others).error).toBe('Give the collection a name.');
-    expect(checkName('x'.repeat(41), others).error).toBe('Use 40 characters or fewer.');
+    expect(checkName('   ', others).error).toBe('Enter a name');
+    expect(checkName('x'.repeat(41), others).error).toBe('Use 40 characters or fewer');
     expect(checkName('x'.repeat(40), others).error).toBeNull();
-    expect(checkName('recipes', others).error).toBe(
-      'You already have a collection called recipes.',
-    );
-    expect(checkName('ALL', others).error).toBe('You already have a collection called ALL.');
+    expect(checkName('recipes', others).error).toBe('You already have a collection called recipes');
+    expect(checkName('ALL', others).error).toBe('You already have a collection called ALL');
   });
   it('lets a collection keep its own name on rename', () => {
     expect(checkName('recipes', others, 'c1').error).toBeNull();
@@ -148,7 +146,7 @@ describe('supabaseCollectionsApi', () => {
     expect(calls).toContainEqual(['update', { name: 'Cooking' }]);
     expect(calls).toContainEqual(['eq', 'id', 'c1']);
     await expect(api.rename('c1', 'All')).rejects.toThrow(
-      'You already have a collection called All.',
+      'You already have a collection called All',
     );
     await api.remove('c1');
     expect(calls).toContainEqual(['from', 'reader_collections']);

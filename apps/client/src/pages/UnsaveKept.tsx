@@ -34,7 +34,7 @@ export function UnsaveKept({ name, busy = false, onConfirm, onCancel }: UnsaveKe
           Delete this newsletter?
         </h2>
         <p className="nr-text" id="nr-unsave-body">
-          You no longer follow {name}, so this newsletter will be deleted.
+          You no longer follow {name}, so unsaving this newsletter deletes it
         </p>
         <div className="nr-actions" ref={actions}>
           <Button data-cancel onClick={onCancel} disabled={busy}>

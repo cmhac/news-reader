@@ -89,22 +89,145 @@ describe('useFeed', () => {
     expect(loadQueue()).toEqual({ 'demo-news-1': 'read' });
   });
 
-  it('checks for new items on focus, and shows them on request', async () => {
+  const focus = () => act(() => void window.dispatchEvent(new Event('focus')));
+  const ids = (list: { id: string }[]) => list.map((i) => i.id);
+  /** A copy of an outlet item with its own id and time. */
+  const arrive = async (api: ReturnType<typeof demoFeedApi>, id: string, feedTime: string) =>
+    api.add({
+      ...((await api.entry('demo-news-1')) as FeedEntry),
+      id,
+      feed_time: feedTime,
+    });
+  const LATER = '2026-12-10T19:10:00.000Z';
+
+  it('adds new items on focus without being asked (spec 116)', async () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
     await ready(result);
     const top = result.current.items[0]!;
-    api.add({
-      ...((await api.entry(top.id)) as FeedEntry),
-      id: 'fresh',
-      feed_time: '2026-12-10T19:10:00.000Z',
-    });
-    act(() => void window.dispatchEvent(new Event('focus')));
-    await waitFor(() => expect(result.current.newCount).toBe(1));
-    await act(() => result.current.showNew());
-    expect(result.current.newCount).toBe(0);
-    expect(result.current.items[0]?.id).toBe('fresh');
+    await arrive(api, 'fresh', LATER);
+    focus();
+    await waitFor(() => expect(result.current.items[0]?.id).toBe('fresh'));
     expect(result.current.items[1]?.id).toBe(top.id);
+  });
+
+  it('reads as many pages as it takes, so nothing is missed or doubled', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const held = ids(result.current.items);
+    const added = Array.from({ length: 70 }, (_, i) => `burst-${i}`);
+    for (const [i, id] of added.entries())
+      await arrive(api, id, new Date(Date.parse(LATER) + i * 1000).toISOString());
+    focus();
+    await waitFor(() => expect(result.current.items.length).toBe(held.length + added.length));
+    const now = ids(result.current.items);
+    expect(new Set(now).size).toBe(now.length);
+    expect(now).toEqual(expect.arrayContaining([...added, ...held]));
+  });
+
+  it('leaves an item below the loaded ones for the next page', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    await arrive(api, 'ancient', '2020-01-01T00:00:00.000Z');
+    await act(() => result.current.refresh());
+    expect(ids(result.current.items)).not.toContain('ancient');
+    await act(() => result.current.loadMore());
+    expect(ids(result.current.items).filter((id) => id === 'ancient')).toHaveLength(1);
+  });
+
+  it('adds an item below everything once the whole feed is loaded', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    while (result.current.hasMore) await act(() => result.current.loadMore());
+    await arrive(api, 'ancient', '2020-01-01T00:00:00.000Z');
+    await act(() => result.current.refresh());
+    expect(result.current.items.at(-1)?.id).toBe('ancient');
+  });
+
+  it('does not bring back an item just hidden, even before the server knows', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup({ ...api, setHidden: () => Promise.resolve() });
+    await ready(result);
+    const top = result.current.items[0]!.id;
+    act(() => result.current.setHidden(top, true));
+    await act(() => result.current.refresh());
+    expect(ids(result.current.items)).not.toContain(top);
+    await act(() => result.current.undoHide());
+    await act(() => result.current.refresh());
+    expect(ids(result.current.items).filter((id) => id === top)).toHaveLength(1);
+  });
+
+  it('does not bring back a stopped sender from a check already under way', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const sender = 'demo-sender-1';
+    await act(async () => {
+      const running = result.current.refresh();
+      result.current.dropSender(sender);
+      await running;
+    });
+    const entries = [...result.current.pinned, ...result.current.items];
+    expect(entries.map((i) => result.current.find(i.id)?.sender_id)).not.toContain(sender);
+  });
+
+  it('drops the answer of a check made for another filter', async () => {
+    const api = demoFeedApi(NOW);
+    let release: () => void = () => undefined;
+    let slow = false;
+    const { result, rerender } = setup({
+      ...api,
+      page: (f, after, o) =>
+        slow && f.kind === 'all'
+          ? new Promise((resolve) => {
+              release = () => void api.page(f, after, o).then(resolve);
+            })
+          : api.page(f, after, o),
+    });
+    await ready(result);
+    slow = true;
+    let running: Promise<void> = Promise.resolve();
+    act(() => void (running = result.current.refresh()));
+    rerender({ f: { kind: 'sender', id: 'demo-sender-1' } });
+    await ready(result);
+    const shown = ids(result.current.items);
+    await act(async () => {
+      release();
+      await running;
+    });
+    expect(ids(result.current.items)).toEqual(shown);
+  });
+
+  it('says it is checking only when the reader asked', async () => {
+    const api = demoFeedApi(NOW);
+    let release: () => void = () => undefined;
+    let slow = false;
+    const { result } = setup({
+      ...api,
+      page: (f, after, o) =>
+        slow
+          ? new Promise((resolve) => {
+              release = () => void api.page(f, after, o).then(resolve);
+            })
+          : api.page(f, after, o),
+    });
+    await ready(result);
+    slow = true;
+    focus();
+    expect(result.current.checking).toBe(false);
+    await act(async () => release());
+    let running: Promise<void> = Promise.resolve();
+    act(() => void (running = result.current.refresh()));
+    expect(result.current.checking).toBe(true);
+    await waitFor(() => expect(release).toBeDefined());
+    await act(async () => {
+      release();
+      await running;
+    });
+    expect(result.current.checking).toBe(false);
   });
 
   it('sends queued changes when the network returns', async () => {
@@ -159,14 +282,13 @@ describe('useFeed', () => {
     const wrapped: FeedApi = {
       ...api,
       page: (f, after) => (broken ? Promise.reject(offline) : api.page(f, after)),
-      newSince: () => Promise.reject(offline),
     };
     const { result } = setup(wrapped, ALL, 30);
     await ready(result);
-    await waitFor(() => expect(result.current.offline).toBe(true));
     broken = true;
+    await waitFor(() => expect(result.current.offline).toBe(true));
     await act(() => result.current.loadMore());
-    await act(() => result.current.showNew());
+    await act(() => result.current.refresh());
     expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
     expect(result.current.status).toBe('ready');
   });
@@ -303,7 +425,7 @@ describe('useFeed: pinned unread newsletters (spec 043, #53)', () => {
       id: 'fresh-news',
       feed_time: '2026-12-10T19:11:00.000Z',
     });
-    await act(() => result.current.showNew());
+    await act(() => result.current.refresh());
     expect(result.current.pinned[0]?.id).toBe('fresh-letter');
     expect(result.current.items[0]?.id).toBe('fresh-news');
     expect(ids(result.current.items)).not.toContain('fresh-letter');
@@ -337,7 +459,6 @@ describe('useFeed: pinned group follows the unread count (spec 076, #145)', () =
     await waitFor(() => expect(ids(result.current.pinned)).toContain('late-letter'));
     // Existing rows keep their order; the new one takes its newest-first place.
     expect(ids(result.current.pinned).filter((id) => before.includes(id))).toEqual(before);
-    expect(result.current.newCount).toBe(0);
   });
 
   it('adds the late newsletter on a manual refresh too', async () => {
@@ -363,7 +484,6 @@ describe('useFeed: pinned group follows the unread count (spec 076, #145)', () =
     });
     await act(() => result.current.refresh());
     expect(result.current.pinned[0]?.id).toBe('newer-letter');
-    expect(result.current.newCount).toBe(0);
   });
 
   it('moves a newsletter out of the dated list when it becomes pinned (never shown twice)', async () => {
@@ -559,7 +679,7 @@ describe('useFeed: an outlet view never pins (spec 043)', () => {
       id: 'fresh-news',
       feed_time: '2026-12-10T19:11:00.000Z',
     });
-    await act(() => result.current.showNew());
+    await act(() => result.current.refresh());
     expect(result.current.items[0]?.id).toBe('fresh-news');
     expect(result.current.pinned).toEqual([]);
   });
@@ -689,7 +809,7 @@ describe('useFeed: read newsletters leave the pinned group after 30 seconds (spe
     expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
   });
 
-  it('does not change the unread counts or the "N new" count when a row leaves', async () => {
+  it('does not change the unread counts when a row leaves', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-2', true));
     const unread = result.current.unread;
@@ -697,7 +817,6 @@ describe('useFeed: read newsletters leave the pinned group after 30 seconds (spe
     tick(LINGER + 1);
     expect(result.current.unread).toBe(unread);
     expect(result.current.shownUnread).toBe(shown);
-    expect(result.current.newCount).toBe(0);
   });
 
   it('keeps the newsletter when it is marked unread inside the 30 seconds', async () => {
@@ -855,6 +974,29 @@ describe('useFeed: saving (spec 100)', () => {
       await expect(result.current.setSaved('demo-letter-4', false)).rejects.toThrow('fetch');
     });
     expect(result.current.find('demo-letter-4')?.saved_at).toBe(before);
+  });
+});
+
+describe('useFeed: live arrivals and story folds (spec 113 with spec 116)', () => {
+  it('takes out a card the server folded under a newer card on the next check', async () => {
+    const base = demoFeedApi(NOW);
+    let folded: string | null = null;
+    const api = {
+      ...base,
+      page: async (...args: Parameters<typeof base.page>) => {
+        const page = await base.page(...args);
+        return { ...page, entries: page.entries.filter((e) => e.id !== folded) };
+      },
+    };
+    const { result } = setup(api);
+    await ready(result);
+    expect(result.current.find('demo-news-2')).toBeDefined();
+    folded = 'demo-news-2';
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await waitFor(() => expect(result.current.find('demo-news-2')).toBeUndefined());
+    expect(result.current.find('demo-news-1')).toBeDefined();
   });
 });
 

@@ -87,10 +87,7 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
 
   const reconnect = app.reader.connection?.needsReconnectSince ? (
     <div role="alert" className="nr-callout">
-      <p className="nr-text">
-        Google stopped the Gmail connection. Your decisions still save, but new mail will not arrive
-        until you connect again.
-      </p>
+      <p className="nr-text">Reconnect Gmail to get new newsletters</p>
       <Button
         variant="primary"
         onClick={() => {
@@ -150,18 +147,20 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
         ) : senders.status === 'error' ? (
           <ErrorState
             tone="inline"
-            title="Newsletters did not load."
+            title="Couldn’t load your newsletters"
             body={
               senders.offline
-                ? 'You are offline. Try again when you are back online.'
-                : 'The server did not answer. Try again soon.'
+                ? 'You’re offline. Connect to the internet and try again.'
+                : 'Try again in a few minutes'
             }
             actions={<Button onClick={senders.retry}>Try again</Button>}
           />
         ) : (
           <>
             {approved.length === 0 ? (
-              <p className="nr-text nr-review__empty">Newsletters you approve show up here.</p>
+              <p className="nr-text nr-review__empty">
+                No newsletters yet. Approve a sender to add one.
+              </p>
             ) : (
               approved.map((s) => (
                 <FollowedRow
@@ -188,7 +187,7 @@ export function NewsletterReview({ app, counts, coarse, onChanged }: NewsletterR
                 </span>
                 <span className="nr-missing__text">
                   <span className="nr-row__name">Missing a newsletter?</span>
-                  <span className="nr-missing__sub">Find it in your Gmail and add it</span>
+                  <span className="nr-missing__sub">Search your Gmail</span>
                 </span>
                 <span aria-hidden="true">›</span>
               </Link>

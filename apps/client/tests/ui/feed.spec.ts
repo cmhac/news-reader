@@ -28,53 +28,7 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await page.getByRole('article').last().scrollIntoViewIfNeeded();
   // 40 sample items, two of them folded under their story's newest card (spec 113).
   await expect(page.getByRole('article')).toHaveCount(38);
-  await expect(page.getByText('That is everything.')).toBeVisible();
-});
-
-const addFresh = (rows: { feed?: unknown[] }) => {
-  const feed = rows.feed as {
-    id: string;
-    feed_time: string;
-    rank_time?: string;
-    source_kind: string;
-    item: { title: string };
-  }[];
-  const top = feed.find((r) => r.source_kind === 'outlet')!;
-  // Later than every ranking time on screen, so it is first in ranked order too (spec 093).
-  const latest = Math.max(...feed.map((r) => Date.parse(r.rank_time ?? r.feed_time)));
-  feed.push({
-    ...top,
-    id: 'fresh',
-    feed_time: new Date(Math.max(latest, Date.now()) + 60_000).toISOString(),
-    item: { ...top.item, title: 'Sample fresh headline' },
-  });
-};
-
-test('a new item waits behind the "N new" pill when scrolled down', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
-  await page.locator('.nr-feed__scroll').evaluate((el) => (el.scrollTop = 600));
-  const before = await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop);
-  expect(before).toBeGreaterThan(0);
-  addFresh(rows);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  const pill = page.getByRole('button', { name: '↑ 1 new' });
-  await expect(pill).toBeVisible();
-  // The list stays where the reader is until they ask.
-  expect(await page.locator('.nr-feed__scroll').evaluate((el) => el.scrollTop)).toBe(before);
-  await pill.click();
-  await expect(dated(page).first()).toContainText('Sample fresh headline');
-});
-
-test('a new item joins at once when the reader is at the top', async ({ page }) => {
-  const { rows } = await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
-  addFresh(rows);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(dated(page).first()).toContainText('Sample fresh headline');
-  await expect(page.getByRole('button', { name: /new$/ })).toHaveCount(0);
+  await expect(page.getByText('No more items')).toBeVisible();
 });
 
 test('source filter and item menu have no axe violations', async ({ page }) => {
@@ -100,14 +54,14 @@ test('loading, empty, filtered-empty and error states', async ({ page }) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await stubSupabase(page, { session: true, feed: [] });
   await page.goto('/feed?mode=eink');
-  await expect(page.getByRole('heading', { name: 'That is everything.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Nothing new since / })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto('/feed?source=demo-outlet-2');
-  await expect(page.getByText('Nothing from Los Angeles Times yet.')).toBeVisible();
+  await expect(page.getByText('Nothing from Los Angeles Times yet')).toBeVisible();
   await page.unrouteAll();
   await stubSupabase(page, { session: true, feedStatus: 500 });
   await page.goto('/feed');
-  await expect(page.getByText('The feed did not load.')).toBeVisible();
+  await expect(page.getByText('Couldn’t load your feed')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

@@ -187,7 +187,7 @@ export const signInStates: [string, SignInState][] = [
       email: 'reader@example.com',
       sentTo: 'reader@example.com',
       code: '418205',
-      codeFailure: 'That code didn’t work. Check it, or send a new email and use the newest code.',
+      codeFailure: 'That code didn’t work. Check it, or use the code in your newest email.',
     },
   ],
   ['Address not valid', { phase: 'idle', email: 'reader@example', invalid: true }],
@@ -197,8 +197,8 @@ export const signInStates: [string, SignInState][] = [
       phase: 'failed',
       email: 'reader@example.com',
       failure: {
-        title: 'The link was not sent.',
-        body: 'Too many links were asked for. Wait a few minutes, then try again.',
+        title: 'Couldn’t send the email',
+        body: 'Too many emails requested. Wait a few minutes, then try again.',
       },
     },
   ],
@@ -207,7 +207,7 @@ export const signInStates: [string, SignInState][] = [
     {
       phase: 'idle',
       email: '',
-      message: { title: 'That link is no longer valid.', body: 'Ask for a new one below.' },
+      message: { title: 'That link no longer works.', body: 'Get a new one below.' },
     },
   ],
   [
@@ -216,8 +216,8 @@ export const signInStates: [string, SignInState][] = [
       phase: 'idle',
       email: '',
       message: {
-        title: 'Sign-in did not complete.',
-        body: 'Nothing changed. Try again when you are ready.',
+        title: 'Couldn’t sign you in.',
+        body: 'Try again.',
       },
     },
   ],

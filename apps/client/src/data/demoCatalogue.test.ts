@@ -10,11 +10,11 @@ describe('demo catalogue', () => {
     expect(await api.isAdmin()).toBe(false);
     expect((await api.myRequests()).map((r) => r.status)).toEqual(['added', 'not_added']);
     await expect(api.requestOutlet('LA', 'https://www.latimes.com/', '')).rejects.toThrow(
-      'Los Angeles Times is already in the list. Nothing was sent.',
+      'Los Angeles Times is already in the list',
     );
-    await expect(api.requestOutlet('', 'x.test', '')).rejects.toThrow('Type the outlet’s name.');
+    await expect(api.requestOutlet('', 'x.test', '')).rejects.toThrow('Enter the outlet’s name');
     await expect(api.requestOutlet('Off', 'offline.example', '')).rejects.toThrow(
-      'Check your connection',
+      'Couldn’t send your request. Try again.',
     );
     expect(await api.requestOutlet(' Houston Chronicle ', 'houstonchronicle.com', ' Texas ')).toBe(
       'demo-request-5',
@@ -26,7 +26,7 @@ describe('demo catalogue', () => {
       status: 'waiting',
     });
     await expect(api.requestOutlet('Again', 'www.houstonchronicle.com', '')).rejects.toThrow(
-      'You already asked for houstonchronicle.com.',
+      'You already asked for houstonchronicle.com',
     );
     for (let i = 0; i < 9; i += 1) await api.requestOutlet(`Site ${i}`, `site${i}.test`, '');
     await expect(api.requestOutlet('Eleven', 'eleven.test', '')).rejects.toThrow(

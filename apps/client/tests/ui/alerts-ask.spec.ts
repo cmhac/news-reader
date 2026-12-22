@@ -17,7 +17,7 @@ const noSidewaysScroll = async (page: Page) => {
   expect(overflow).toBeLessThanOrEqual(0);
 };
 
-const sheet = (page: Page) => page.getByRole('dialog', { name: 'Stay up to date' });
+const sheet = (page: Page) => page.getByRole('dialog', { name: 'Get newsletter alerts' });
 const offer = (page: Page) => page.getByRole('complementary', { name: 'Alerts on this device' });
 const feedReady = (page: Page) =>
   expect(page.getByRole('heading', { name: 'Unread newsletters' })).toBeVisible();
@@ -48,7 +48,7 @@ for (const mode of ['light', 'dark', 'eink']) {
     await sheet(page)
       .getByRole('radio', { name: /Once a day/ })
       .check();
-    await expect(sheet(page).getByLabel('Time for the daily alert')).toHaveValue('08:00');
+    await expect(sheet(page).getByLabel('Daily alert time')).toHaveValue('08:00');
     await noSidewaysScroll(page);
     await axe(page);
     await sheet(page).getByRole('button', { name: 'Turn on' }).click();
@@ -71,7 +71,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       alerts: ALERTS,
     });
     await page.goto(`/feed?mode=${mode}`);
-    await expect(page.getByRole('heading', { name: 'Stay up to date' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Get newsletter alerts' })).toBeVisible();
     await expect(page.getByText('Step 5 of 5')).toBeAttached();
     await expect(page.getByRole('switch', { name: 'Alerts' })).toBeVisible();
     await noSidewaysScroll(page);
@@ -113,7 +113,7 @@ test('a reader with alerts on gets a one-tap offer on a new device', async ({ pa
   const { rows } = await stubSupabase(page, { session: true, alerts: ALERTS_ON });
   await page.goto('/feed');
   await expect(offer(page)).toBeVisible();
-  await expect(offer(page)).toContainText('Your alerts are on. Get them on this device too?');
+  await expect(offer(page)).toContainText('Get alerts on this device too?');
   await noSidewaysScroll(page);
   await axe(page);
   await offer(page).getByRole('button', { name: 'Turn on' }).click();

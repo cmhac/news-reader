@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Sender, SenderPreview } from '../data/sendersApi';
-import { PREVIEWS_INTRO, useSenderPreviews, type PreviewLinks } from './SenderPreviews';
+import { useSenderPreviews, type PreviewLinks } from './SenderPreviews';
 
 const openLink = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../native/openLink', () => ({ openLink }));
@@ -76,11 +76,11 @@ describe('SenderPreviews', () => {
     const load = vi.fn(async () => []);
     show(load);
     expect(caret()).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText(PREVIEWS_INTRO)).toBeNull();
+    expect(document.querySelector('.nr-previews')).toBeNull();
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('opens the list: intro, loading, then subject, time and first line, newest first', async () => {
+  it('opens the list: loading, then subject, time and first line, newest first', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     onTestFinished(() => void vi.useRealTimers());
@@ -89,9 +89,7 @@ describe('SenderPreviews', () => {
     show(load);
     fireEvent.click(caret());
     expect(caret()).toHaveAttribute('aria-expanded', 'true');
-    expect(document.getElementById(caret().getAttribute('aria-controls')!)).toHaveTextContent(
-      PREVIEWS_INTRO,
-    );
+    expect(document.getElementById(caret().getAttribute('aria-controls')!)).toBeVisible();
     expect(screen.getByRole('status', { name: 'Loading recent emails' })).toBeInTheDocument();
     wait.resolve([preview(1), preview(2, { subject: '  ', snippet: '' }), preview(3)]);
     const list = await screen.findByRole('list', { name: 'Recent emails' });
@@ -121,7 +119,7 @@ describe('SenderPreviews', () => {
   it('says when there are no recent emails yet', async () => {
     show(async () => []);
     fireEvent.click(caret());
-    expect(await screen.findByText('No recent emails to show yet.')).toBeVisible();
+    expect(await screen.findByText('No recent emails yet')).toBeVisible();
   });
 
   it('says when they did not load, and Try again loads them', async () => {
@@ -131,7 +129,7 @@ describe('SenderPreviews', () => {
       .mockResolvedValueOnce([preview(1)]);
     show(load);
     fireEvent.click(caret());
-    expect(await screen.findByText('Recent emails did not load.')).toBeVisible();
+    expect(await screen.findByText('Couldn’t load recent emails')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('list', { name: 'Recent emails' })).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(2);
@@ -152,8 +150,8 @@ describe('SenderPreviews', () => {
     fireEvent.click(caret());
     fireEvent.click(screen.getByRole('button', { name: 'Recent emails from Evening Letter' }));
     expect(await screen.findByRole('list', { name: 'Recent emails' })).toBeInTheDocument();
-    expect(await screen.findByText('No recent emails to show yet.')).toBeVisible();
-    expect(screen.getAllByText(PREVIEWS_INTRO)).toHaveLength(2);
+    expect(await screen.findByText('No recent emails yet')).toBeVisible();
+    expect(document.querySelectorAll('.nr-previews')).toHaveLength(2);
   });
 
   it('gives every preview an Open in Gmail link to that email in the connected account', async () => {

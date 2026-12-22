@@ -1,0 +1,2462 @@
+{
+  "notes": [
+    "Each line marked accuracy in copy-decisions.md was checked against the code that reads Gmail, stores, saves and deletes newsletters, and orders the feed."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/index.html",
+      "old": "News reader: the news outlets you follow and the newsletters you choose, in one list, newest first. Stories open at the publisher.",
+      "text": "The news outlets you follow and the newsletters you choose, in one feed. Stories open at the publisher.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "search results and install prompts show a full description of the app"
+      }
+    },
+    {
+      "file": "apps/client/public/manifest.webmanifest",
+      "old": "News reader: the news outlets you follow and the newsletters you choose, in one list, newest first. Stories open at the publisher.",
+      "text": "The news outlets you follow and the newsletters you choose, in one feed. Stories open at the publisher.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "search results and install prompts show a full description of the app"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Could not start Google sign-in.",
+      "text": "Couldn’t start Google sign-in. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Could not start connecting Gmail.",
+      "text": "Couldn’t connect Gmail. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "That code didn’t work. Check it, or send a new email and use the newest code.",
+      "text": "That code didn’t work. Check it, or use the code in your newest email.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "No connection. Check your internet, then try again.",
+      "text": "You’re offline. Connect to the internet and try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Too many links were asked for. Wait a few minutes, then try again.",
+      "text": "Too many emails requested. Wait a few minutes, then try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Could not disconnect Gmail.",
+      "text": "Couldn’t disconnect Gmail. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Google did not allow Gmail access. Gmail was not connected.",
+      "text": "Gmail wasn’t connected because Google didn’t allow access",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Gmail permission was not granted. Gmail was not connected.",
+      "text": "Gmail wasn’t connected because permission wasn’t given",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Google did not share an address. Gmail was not connected.",
+      "text": "Gmail wasn’t connected because Google didn’t share an address",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Saving the connection failed. Gmail was not connected.",
+      "text": "Couldn’t connect Gmail. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Gmail permission was declined. Gmail was not connected.",
+      "text": "Gmail wasn’t connected because permission was declined",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/google.ts",
+      "old": "Sign-in did not complete. Try again.",
+      "text": "Couldn’t sign you in. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "Your invitation is for […]. There’s no invitation for […], so no account was made and no email was sent. Use […] instead.",
+      "text": "Your invitation is for […], not […]. Use the invited address to sign in.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "Your invitation is for […]. You picked the Google account […], so no account was made. Continue with Google again and choose […], or use the sign-in email.",
+      "text": "Your invitation is for […], but you chose […]. Continue with Google again and choose the invited address, or sign in by email.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "names both addresses and the two ways to sign in"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "News reader is invite-only for now. The invitation for […] was cancelled or has expired. Ask the person who invited you to send a new one.",
+      "text": "Your invitation for […] was cancelled or has expired. Ask the person who invited you for a new one.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says why sign-up is refused and what to do"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "News reader is invite-only for now. There’s no invitation for […], so […]. If someone told you about the app, ask them to invite you.",
+      "text": "News reader is invite-only, and there’s no invitation for […]. Ask someone who uses it to invite you.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says why sign-up is refused and what to do"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "no account was made",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "no account was made and no email was sent",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "Gmail has to be […]. You picked […]. The app connects only the Gmail account with your own address. Nothing from […] was kept.",
+      "text": "You chose […]. Connect […] instead, the address you sign in with. Nothing from […] was kept.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "names both addresses and says nothing from the wrong Gmail was kept"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/inviteOnly.ts",
+      "old": "You picked […]. Connect the Gmail account for […], or skip this step for now.",
+      "text": "You chose […]. Connect […], or skip this step.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "That link is no longer valid. Ask for a new one below.",
+      "text": "That link no longer works. Get a new one below.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Open the link on the device where you asked for it.",
+      "text": "Open the link on the device where you asked for it",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Sign-in did not complete. Try again.",
+      "text": "Couldn’t sign you in. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Gmail sync is on. Your newsletters get the label within about 10 minutes, older ones included.",
+      "text": "Gmail sync is on. Your newsletters, including older ones, get the label within about 10 minutes.",
+      "decision": "reword",
+      "exceptions": {
+        "length": "says older newsletters are labelled too, and when"
+      }
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Gmail syncing was not turned on. Newsletters keep arriving as before.",
+      "text": "Gmail sync is still off. Newsletters still arrive here.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Gmail connected: […].",
+      "text": "Gmail connected: […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/auth/useConnection.ts",
+      "old": "Gmail disconnected. Stored credential and newsletters removed.",
+      "text": "Gmail disconnected and newsletters deleted",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/adminApi.ts",
+      "old": "Could not reach the server. Nothing changed. Try again.",
+      "text": "Couldn’t connect. Nothing changed. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/adminApi.ts",
+      "old": "Only the owner can change who is an administrator.",
+      "text": "Only the owner can change admins",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/adminApi.ts",
+      "old": "Administrators cannot be suspended or deleted.",
+      "text": "Admins can’t be suspended or deleted",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/adminApi.ts",
+      "old": "Only an administrator can do that.",
+      "text": "Only an admin can do that",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/adminApi.ts",
+      "old": "That did not work. Nothing changed. Try again.",
+      "text": "That didn’t work. Nothing changed. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/bluesky.ts",
+      "old": "Type a Bluesky handle.",
+      "text": "Enter a Bluesky handle",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/bluesky.ts",
+      "old": "Bluesky has no account with that handle.",
+      "text": "No Bluesky account has that handle",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/bluesky.ts",
+      "old": "That handle points at an account that does not name it back.",
+      "text": "That handle points to an account that uses a different handle",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/bluesky.ts",
+      "old": "Bluesky could not be reached. Try again in a minute.",
+      "text": "Couldn’t reach Bluesky. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "Could not reach the server. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "Only an administrator can change sources.",
+      "text": "Only an admin can change sources",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "That account is no longer listed.",
+      "text": "That account is no longer listed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "The change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "The request was not sent. Check your connection and try again; what you typed is kept.",
+      "text": "Couldn’t send your request. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "You already asked for […]. We’ll answer that one first.",
+      "text": "You already asked for […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "[…] Nothing was sent.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "You have 10 requests waiting. Wait for an answer before asking for more.",
+      "text": "You have 10 requests waiting. You can ask for more once one is answered.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "Type the outlet’s name and website, such as houstonchronicle.com.",
+      "text": "Enter the outlet’s name and website",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "You are signed out. Sign in again.",
+      "text": "You’re signed out. Sign in again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/catalogueApi.ts",
+      "old": "The request was not sent. Try again; what you typed is kept.",
+      "text": "Couldn’t send your request. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/collectionsApi.ts",
+      "old": "You already have a collection called […].",
+      "text": "You already have a collection called […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/collectionsApi.ts",
+      "old": "Give the collection a name.",
+      "text": "Enter a name",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/collectionsApi.ts",
+      "old": "Use […] characters or fewer.",
+      "text": "Use […] characters or fewer",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/collectionsApi.ts",
+      "old": "The collection was not made",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Enter a full email address, like name@example.com.",
+      "text": "Enter a full email address, like name@example.com",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "[…] already has an account. Nothing was sent.",
+      "text": "[…] already has an account",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "[…] already has an invitation. Use Resend on it instead.",
+      "text": "[…] is already invited. Use Resend instead.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "That invitation is no longer open. Nothing was sent.",
+      "text": "That invitation is no longer open",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Only an administrator can do that.",
+      "text": "Only an admin can do that",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Only the owner can turn invite-only on or off.",
+      "text": "Only the owner can turn invite-only on or off",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "You were signed out. Sign in again and retry.",
+      "text": "You’re signed out. Sign in again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Could not reach the server. Nothing changed. Try again.",
+      "text": "Couldn’t connect. Nothing changed. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Invitation sent to […].",
+      "text": "Invitation sent to […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Too many emails were sent in the last hour. The invitation for […] is saved; Resend it later.",
+      "text": "Invitation saved, but not emailed. Too many emails were sent this hour, so use Resend later.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what was saved, why the email failed and what to do"
+      }
+    },
+    {
+      "file": "apps/client/src/data/invitations.ts",
+      "old": "Couldn’t reach the email service. The invitation for […] is saved; Resend it.",
+      "text": "Invitation saved, but not emailed. Use Resend to try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/outletRequest.ts",
+      "old": "Type the outlet’s website, such as houstonchronicle.com.",
+      "text": "Enter a website, such as houstonchronicle.com",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/outletRequest.ts",
+      "old": "Type the outlet’s name.",
+      "text": "Enter the outlet’s name",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/data/outletRequest.ts",
+      "old": "Keep the name under […] characters.",
+      "text": "Use […] characters or fewer",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/data/outletRequest.ts",
+      "old": "Keep the note under […] characters.",
+      "text": "Use […] characters or fewer",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/ereader/EreaderSwitch.tsx",
+      "old": "E-reader mode is on: this looks like an e-ink screen.",
+      "text": "E-reader mode is on for this e-ink screen",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/feed/newsletterHtml.ts",
+      "old": "Remote image hidden: […]",
+      "text": "Image hidden: […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/feed/newsletterHtml.ts",
+      "old": "Remote image hidden",
+      "text": "Image hidden",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/feed/publicLink.ts",
+      "old": "Could not share the link.",
+      "text": "Couldn’t share the link. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/feed/publicLink.ts",
+      "old": "Public link turned off.",
+      "text": "Public link turned off",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/gmail/SyncNotice.tsx",
+      "old": "Label your newsletters “[…]” in Gmail, and mark them read there as they arrive. They stay unread here until you read them. Google asks once.",
+      "text": "Label newsletters “[…]” in Gmail and mark them read there. They stay unread here until you read them.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what News reader changes in Gmail before asking for permission"
+      }
+    },
+    {
+      "file": "apps/client/src/native/returnHandler.ts",
+      "old": "No connection. Check your internet, then try again.",
+      "text": "You’re offline. Connect to the internet and try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionMenu.tsx",
+      "old": "The collection goes away. Nothing is unsaved.",
+      "text": "This collection is empty",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionMenu.tsx",
+      "old": "The collection goes away. Its 1 item stays saved in All.",
+      "text": "Its 1 item stays in Saved",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionMenu.tsx",
+      "old": "The collection goes away. Its […] items stay saved in All.",
+      "text": "Its […] items stay in Saved",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionName.tsx",
+      "old": "Up to 40 characters. Only you can see your collections.",
+      "text": "Up to 40 characters. Only you can see it.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionName.tsx",
+      "old": "Couldn’t save the name. Check your connection and try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionPicker.tsx",
+      "old": "Everything saved stays in All. Tick every collection this belongs in.",
+      "text": "No collections yet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionPicker.tsx",
+      "old": "Couldn’t change the collection. Check your connection and try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionPicker.tsx",
+      "old": "Make your first collection.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/ExampleFeed.tsx",
+      "old": "Example feed: sample items, not real stories. A news story, a newsletter and a Bluesky post, newest first.",
+      "text": "Sample items, not real stories",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "This link cannot be opened.",
+      "text": "Couldn’t open this link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "Link copied.",
+      "text": "Link copied",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "Could not share the link.",
+      "text": "Couldn’t share the link. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "That is everything.",
+      "text": "No more items",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "[…] isn’t in your feed. Its items show only here; choose it in Sources to add it.",
+      "text": "You don’t follow […]. Follow it in Sources to add it to your feed.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "Nothing has come in[…]. New items show here when they arrive.",
+      "text": "Nothing new since […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "That is everything.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "You haven’t chosen any news outlets yet.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "You haven’t chosen any news outlets or approved any newsletters yet.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "Nothing from […] yet.",
+      "text": "Nothing from […] yet",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "The feed did not load.",
+      "text": "Couldn’t load your feed",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "Its newest items will show here when they arrive.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "The server did not answer. Your items are safe.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "You are offline. Loaded items still open; read marks save when you are back.",
+      "text": "You’re offline. You can still open loaded items.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": "Long press, right click, the ⋯ button, or the menu key on a focused item.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": "Stop following this newsletter",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "Stories come from outlets’ official Bluesky accounts: the posts where they share their own links.",
+      "text": "From outlets’ official Bluesky accounts, where they share their own links",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "Your newsletters, kept private",
+      "text": "Newsletters from your Gmail",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "Connect Gmail with read-only access and approve the senders you want. Only their newsletters are kept, for you alone, plus a short preview while you decide; other mail is never stored.",
+      "text": "Connect Gmail and approve the senders you want. News reader keeps only their newsletters, plus a short preview while you decide. Other mail is never stored.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what is kept from Gmail before the reader connects it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "Every story opens on the outlet’s own site, where your subscriptions and sign-ins work. No article text is copied.",
+      "text": "Stories open on the outlet’s own site, so your subscriptions work. No article text is copied.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "landing page: says subscriptions work and no article text is copied"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "Your outlets and newsletters, newest first.",
+      "text": "Your news outlets and newsletters in one feed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Landing.tsx",
+      "old": "One list for the news outlets you follow and the newsletters you choose. No ranking and no algorithm: the newest item is on top, and every story opens at the publisher.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": "This link cannot be opened.",
+      "text": "Couldn’t open this link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": "Couldn’t save. Check your connection and try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": "Stop following this newsletter",
+      "text": "Stop following",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": "This newsletter is no longer available.",
+      "text": "This newsletter is no longer available",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": "It may have been removed when Gmail was disconnected.",
+      "text": "It may have been deleted when Gmail was disconnected",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/PickSaved.tsx",
+      "old": "Nothing is saved yet.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": "If you connect Gmail, News reader asks for read-only access to your mailbox. It can never send, change or delete your email. It looks at your incoming messages to find newsletters. Messages that are not newsletters are discarded after the check and are never stored.",
+      "text": "If you connect Gmail, News reader asks Google for permission to read and change your mail. Google’s permission also covers sending email, but News reader never sends, deletes or archives anything. It makes only two changes: it adds a “News reader” label to your newsletters and updates whether they’re marked read. It checks your incoming mail to find newsletters. Mail that isn’t a newsletter is discarded after the check and never stored.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": "The first time a sender looks like a newsletter, it waits for your decision. Only newsletters from senders you approve are stored, for you alone. If you reject a sender, its stored newsletters are deleted at once. While a sender waits for your decision, the app keeps the subject, time and first line of up to five of its newest emails so you can review them; they are deleted as soon as you approve or reject the sender. Your Google access credential is stored encrypted and is never shown to anyone, including you.",
+      "text": "The first time a sender looks like a newsletter, it waits for your decision. Only newsletters from senders you approve are stored, and only you can see them unless you share one by public link. If you reject a sender, its newsletters are deleted at once, except any you saved. While a sender waits for your decision, News reader keeps the subject, time and first line of up to five of its newest emails so you can review them; they are deleted as soon as you approve or reject the sender. Your Google access credential is stored encrypted and is never shown to anyone, including you.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": "Choose Disconnect Gmail in Settings. This deletes the stored credential, your Gmail connection, your stored newsletters and any email previews immediately. You can also remove access at any time in your Google account settings.",
+      "text": "Choose Disconnect Gmail in Settings. This immediately deletes the stored credential, your Gmail connection, your newsletters (including saved ones) and any email previews. You can also remove access at any time in your Google account settings.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Newsletter deleted.",
+      "text": "Newsletter deleted",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "This link cannot be opened.",
+      "text": "Couldn’t open this link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "[…][…] saved […] · most recently saved first",
+      "text": "[…][…] […] · newest saves first",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "[…] · most recently added first",
+      "text": "[…] · newest additions first",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Add items you already saved, or choose Add to collection from any card’s ⋯ menu.",
+      "text": "Add saved items here, or use Add to collection in any ⋯ menu",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Removed from […].",
+      "text": "Removed from […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Deleted […]. Its items are still in All.",
+      "text": "Deleted […]. Its items are still in Saved.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Added […] to […].",
+      "text": "Added […] to […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Could not share the link.",
+      "text": "Couldn’t share the link. Try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Link copied.",
+      "text": "Link copied",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "That is everything.",
+      "text": "No more items",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": "[…] saved […] · […] […]",
+      "text": "Nothing saved yet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": "While reading a newsletter, tap the bookmark next to ⋯ to keep it here. You can also choose Save from the ⋯ menu of a news article or newsletter in the feed.",
+      "text": "Tap the bookmark in a newsletter, or choose Save in any ⋯ menu",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": "[…] · everything you save",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": "Group saved items your way",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Connect Gmail and the app lists mail that looks like a newsletter here, for you to approve. It only reads; it never sends or deletes mail.",
+      "text": "Connect Gmail to add newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Newsletters come from your Gmail.",
+      "text": "News reader lists senders that look like newsletters, and you choose which to add. It never sends or deletes your mail.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what News reader does with Gmail before the reader connects it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Senders did not load.",
+      "text": "Couldn’t load senders",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Google stopped the Gmail connection. Your decisions still save, but new mail will not arrive until you connect again.",
+      "text": "You’re offline. Connect to the internet and try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "You are offline. Nothing you decided was lost.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "The server did not answer. Nothing you decided was lost.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Search your senders and Gmail",
+      "text": "Search senders and Gmail",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Search senders by name or address",
+      "text": "Search by name or address",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Looking for a newsletter that isn’t here? Type its name or part of its address above. The search also looks at the last 3 months of your Gmail, never Spam or Trash, and keeps nothing about senders you don’t add.",
+      "text": "Search also checks the last 3 months of your Gmail",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Gmail mail that looks like a newsletter. Until you decide, the app keeps only the subject and first line of a sender’s 5 latest emails. Rejecting a sender deletes them.",
+      "text": "Until you decide, News reader keeps only the subject and first line of a sender’s 5 latest emails. Rejecting deletes them.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what is kept from Gmail and what rejecting deletes"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Its stored newsletters",
+      "text": "Reconnect Gmail to get new newsletters",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "The app deletes the recent email previews it kept for them. Their mail stays in Gmail; the app just stops asking. You can undo straight after.",
+      "text": "This deletes the email previews kept for them. Their mail stays in your Gmail. You can undo this right after.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "deletion dialog: says what is deleted, what stays and that it can be undone"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "[…] will be deleted from your feed now. This cannot be undone. You can approve it again later; that brings back only the last 30 days.",
+      "text": "This deletes no newsletters, and any you saved stay. If you approve it again, only the last 30 days come back.",
+      "decision": "new",
+      "exceptions": {
+        "length": "deletion dialog: says what stays and what comes back"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Its […]",
+      "text": "This deletes its […] from News reader, except any you saved. It can’t be undone. If you approve it again, only the last 30 days come back.",
+      "decision": "reword",
+      "exceptions": {
+        "length": "deletion dialog: says what is deleted, what stays and that it can’t be undone"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "No senders waiting.",
+      "text": "No senders waiting",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "When Gmail mail looks like a newsletter, its sender shows up here for you to approve or reject.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "No approved senders.",
+      "text": "No approved senders",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Approve a waiting sender to bring its newsletters into your feed.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "No rejected senders.",
+      "text": "No rejected senders",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Approving a rejected sender brings back its newsletters from the last 30 days.",
+      "text": "Approving a sender brings back its newsletters from the last 30 days",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Counting stored newsletters…",
+      "text": "Counting newsletters…",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "None of your senders match […].",
+      "text": "None of your senders match […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Type at least 2 letters to search your Gmail.",
+      "text": "Enter at least 2 letters to search Gmail",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Couldn’t search your Gmail. Check your connection and try again.",
+      "text": "Couldn’t search your Gmail. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Google stopped the Gmail connection, so the app can’t search your Gmail. Connect again to search it.",
+      "text": "Reconnect Gmail to search it",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "No senders in the last 3 months of your Gmail match […] […]. Try part of the address, like the word after the @.",
+      "text": "No matches in the last 3 months of your Gmail. Try part of the address, like the word after the @.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says how far back the search went and how to search better"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "Senders you reject show up here, so you can change your mind.",
+      "text": "Reject",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/SettingsGmail.tsx",
+      "old": "Connected: […], since […]. Disconnecting also removes your stored newsletters.",
+      "text": "Connected to […] since […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SettingsGmail.tsx",
+      "old": "Google stopped the connection. Connect Gmail again to keep receiving newsletters.",
+      "text": "Reconnect Gmail to get new newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SettingsGmail.tsx",
+      "old": "The app stops reading your Gmail and deletes your stored newsletters and your sender list. Your Gmail itself is not touched.",
+      "text": "News reader stops reading your Gmail and deletes your newsletters, including saved ones, and your sender list. Your Gmail doesn’t change.",
+      "decision": "reword",
+      "exceptions": {
+        "length": "deletion dialog: says what is deleted and that Gmail doesn’t change"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/SettingsGmail.tsx",
+      "old": "Gmail is not connected. Connect it to bring approved newsletters into your feed.",
+      "text": "Connect Gmail to add newsletters to your feed",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Setup.tsx",
+      "old": "[…] could not be changed. Try again.",
+      "text": "Couldn’t change […]. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Setup.tsx",
+      "old": "Continue, keep checking in the background",
+      "text": "Continue while Gmail is checked",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SharedLetter.tsx",
+      "old": "This newsletter is no longer shared.",
+      "text": "This newsletter is no longer shared",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/SharedLetter.tsx",
+      "old": "The link may have been turned off by the person who shared it.",
+      "text": "The person who shared it may have turned off the link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SharedLetter.tsx",
+      "old": "This newsletter could not be loaded.",
+      "text": "Couldn’t load this newsletter",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SharedLetter.tsx",
+      "old": "Images are hidden so the sender cannot track this visit.",
+      "text": "Images are hidden so the sender can’t track you",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SignIn.tsx",
+      "old": "Create your account with […]: continue with that Google account, or get a sign-in email.",
+      "text": "Use […] to create your account",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SignIn.tsx",
+      "old": "Your outlets and newsletters are waiting, newest first.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SignIn.tsx",
+      "old": "This account is suspended. Nothing in it was deleted. Ask the person who runs the app to restore it.",
+      "text": "This account is suspended. Nothing was deleted. Ask the person who runs News reader to restore it.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says nothing was deleted and who can restore the account"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/SignInArea.tsx",
+      "old": "The app is not set up.",
+      "text": "News reader isn’t set up",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "[…] · hidden from your feed",
+      "text": "Not in your feed",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Close the source list",
+      "text": "Close sources",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Turns off again next time you open the app",
+      "text": "Turns off when you reopen News reader",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "The change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "[…] is in your feed.",
+      "text": "Following […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "Sources did not load.",
+      "text": "Couldn’t load your sources",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "The server did not answer. Try again soon.",
+      "text": "Try again in a few minutes",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "You don’t follow any news outlets yet. Add some to see their stories in your feed.",
+      "text": "You don’t follow any outlets yet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "Approve newsletters, open a source, or stop one.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "Open an outlet to see only its stories.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": null,
+      "text": "Stopped following […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "[…] is out of your feed.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "Stopped following […].",
+      "text": "Stopped following […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "That change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "The newsletter you saved stays on your Saved page.",
+      "text": "The newsletter you saved stays in Saved",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "The […] newsletters you saved stay on your Saved page.",
+      "text": "The […] newsletters you saved stay in Saved",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "Its other newsletters will be removed from News reader, and new ones will not be stored. Your Gmail is not changed. You can follow it again from Review newsletters on Sources.",
+      "text": "This deletes its other newsletters from News reader and stops new ones. Your Gmail doesn’t change. You can follow it again in Sources, under Review newsletters.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "deletion dialog: says what is deleted, that Gmail doesn’t change and how to undo it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": null,
+      "text": "Stop following",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/UnsaveKept.tsx",
+      "old": "You no longer follow […], so this newsletter will be deleted.",
+      "text": "You no longer follow […], so unsaving this newsletter deletes it",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": "Bluesky did not show its recent posts.",
+      "text": "Not verified on Bluesky",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": "Bluesky shows no verification for this account.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": "· Bluesky marks it no longer valid",
+      "text": "· no longer valid on Bluesky",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": "· Bluesky lets this account verify others",
+      "text": "· can verify others on Bluesky",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": null,
+      "text": "Couldn’t load recent posts",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountProfile.tsx",
+      "old": "No posts yet.",
+      "text": "No posts yet",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AccountResults.tsx",
+      "old": "No Bluesky accounts matched “[…]”. Try a shorter name, or the outlet’s web domain.",
+      "text": "No accounts match “[…]”. Try a shorter name or the outlet’s domain.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "That did not work. Nothing changed. Try again.",
+      "text": "That didn’t work. Nothing changed. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "Bluesky could not be reached. Try again.",
+      "text": "Couldn’t reach Bluesky. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "@[…] is added to […].",
+      "text": "Added @[…] to […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "[…] is added. The next pass reads it.",
+      "text": "Added […]. Its stories arrive within about 10 minutes.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "Search for its Bluesky account by name. Nothing is stored until you add it.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "A publication’s name, a handle, @handle or bsky.app profile link.",
+      "text": "Name, handle or bsky.app link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "That account is already listed under […]. Nothing was added.",
+      "text": "Already listed under […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "Bluesky did not show its recent posts. You can still add it.",
+      "text": "Couldn’t load recent posts. You can still add it.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "None of its last […] posts link a story, so it would bring in no stories. Add it anyway?",
+      "text": "None of its last […] posts link to a story. Add it anyway?",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "[…] of its last […] posts link a story.",
+      "text": "[…] of its last […] posts link to a story",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "Filled in from the Bluesky account. Check it.",
+      "text": "From the Bluesky account. Check it.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "Used in links. Lower-case letters, numbers and dashes.",
+      "text": "Used in links. Lowercase letters, numbers and dashes.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": "No proof this is the outlet’s own account: the handle is not on […] and Bluesky shows no verification. Add it as unverified?",
+      "text": "Can’t confirm this is the outlet’s own account. The handle isn’t on […] and Bluesky hasn’t verified it. Add it as unverified?",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "Admin warning: gives both failed checks before the owner decides"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/EditOutlet.tsx",
+      "old": "[…] is saved.",
+      "text": "[…] saved",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/EditOutlet.tsx",
+      "old": "That outlet is no longer listed.",
+      "text": "That outlet is no longer listed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/ErrorDetail.tsx",
+      "old": "That error is no longer recorded.",
+      "text": "That error is no longer recorded",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Failed.tsx",
+      "old": "Couldn’t load […]. Check your connection.",
+      "text": "Couldn’t load […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Failed.tsx",
+      "old": "Could not load",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Invite-only is on. New accounts need an invitation.",
+      "text": "Invite-only is on",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Sign-up is open. Anyone can create an account.",
+      "text": "Sign-up is open to anyone",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "No open invitations. Use Invite to add someone.",
+      "text": "No open invitations",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "The email didn’t send. Try Resend.",
+      "text": "Email not sent. Use Resend to try again.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Only invited addresses can create an account. People who already have one are not affected.",
+      "text": "Only invited addresses can create an account. Existing accounts aren’t affected.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Anyone who finds the app can create an account. Gmail stays limited to each person’s own address.",
+      "text": "Anyone can create an account",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Only the owner can turn this on or off.",
+      "text": "Only the owner can change this",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "[…] won’t be able to create an account. The email you sent stops working.",
+      "text": "[…] can’t create an account, and the link in the email stops working",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Cancel the invitation for […]?",
+      "text": "Cancel invitation for […]?",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "The invitation for […] is cancelled.",
+      "text": "Invitation for […] cancelled",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Invitations.tsx",
+      "old": "Anyone who finds the app can create an account, by email or with Google. Waiting invitations keep working. Gmail stays limited to each person’s own address.",
+      "text": "Anyone can create an account, by email or with Google. Waiting invitations keep working. Gmail stays limited to each person’s own address.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "dialog for opening sign-up to everyone: says exactly what changes"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/InviteSheet.tsx",
+      "old": "They get an email with a button to the sign-in page. They can create an account only with this address, by email or with Google, and connect only this Gmail. The invitation works for 30 days.",
+      "text": "They can sign up only with this address and connect only this Gmail. The invitation lasts 30 days.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says how the invitation is limited before it is sent"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "That did not work. Nothing changed. Try again.",
+      "text": "That didn’t work. Nothing changed. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "@[…] is read again.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "Bluesky has no account with this id any more.",
+      "text": "This Bluesky account no longer exists",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "Bluesky could not be reached. Try again.",
+      "text": "Couldn’t reach Bluesky. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "Handle changed to @[…]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "The account now reads as @[…].",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "Handle moved: @[…] no longer points at this account (noticed […]). Reading stopped. Check the handle to see where it went.",
+      "text": "@[…] no longer points to this account (noticed […]), so reading stopped. Check the handle to see where it went.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "Admin warning: says why reading stopped and how to fix it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "The last […] failed. The next pass tries again. See runs",
+      "text": "The last […] failed. Next try within 10 minutes. See runs",
+      "decision": "reword",
+      "exceptions": {
+        "period": "ends with a link, See runs, not a sentence"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "The handle still points at this account.",
+      "text": "The handle is still correct",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "The account is now @[…] (proof: […]).",
+      "text": "The account is now @[…] (proof: […])",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "That outlet is no longer listed.",
+      "text": "That outlet is no longer listed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "[…] is paused.",
+      "text": "[…] paused",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "[…] resumed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "[…] is read again.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "[…] is removed.",
+      "text": "Removed @[…]. Its stories stay.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "@[…] is removed. Its stories stay.",
+      "text": "[…] is removed",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "No accounts: this outlet is not read. Add its Bluesky account.",
+      "text": "No accounts, so no stories arrive. Add its Bluesky account.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "Deletes the outlet, its accounts and the […] […] it brought in, for every reader.",
+      "text": "Deletes the outlet, its accounts and its […] […] for every reader",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "The news feed stops reading this account. The stories it already brought in stay.",
+      "text": "News reader stops reading this account. Its stories stay.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "This deletes […], its […] and the […] […] it brought in, for every reader. It can’t be undone.",
+      "text": "This deletes […], its […] and its […] […] for every reader. It can’t be undone.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "deletion dialog: says what is deleted and that it can’t be undone"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletsTab.tsx",
+      "old": "No outlets yet. Add the first one from its Bluesky handle.",
+      "text": "No outlets yet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletsTab.tsx",
+      "old": "Outlets the news feed reads, and their Bluesky accounts.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletsTab.tsx",
+      "old": "Needs a look · […]",
+      "text": "Needs attention · […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RequestsList.tsx",
+      "old": "No outlet requests are waiting.",
+      "text": "No requests waiting",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RequestsTab.tsx",
+      "old": "[…]: […] marked […].",
+      "text": "[…]: […] marked […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RequestsTab.tsx",
+      "old": "[…] requests are",
+      "text": "[…] requests",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RequestsTab.tsx",
+      "old": "Outlets readers asked for. Add the outlet under Outlets, then mark it Added.",
+      "text": "Add the outlet under Outlets, then mark it Added",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunDetail.tsx",
+      "old": "This pass recorded no account results.",
+      "text": "No accounts in this pass",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "A pass started at […] and is still running.",
+      "text": "Running since […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "No passes in the last 7 days. […]",
+      "text": "Last pass […], took […][…]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "[…] […] failed.",
+      "text": ". […] […] failed.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "Errors the workers recorded, grouped when they are the same error. Most recently seen first.",
+      "text": "Newest first, with repeats grouped",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "No errors recorded.",
+      "text": "No errors recorded",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "Runs, nothing in 7 days",
+      "text": "Nothing in 7 days",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "Last pass […] finished in […].[…]",
+      "text": "Last pass: […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "The last one was […].",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/RunsTab.tsx",
+      "old": "Ingest passes of the last 7 days, newest first. News is read every 10 minutes.",
+      "text": "Last 7 days. News is read every 10 minutes.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] will see Admin the next time the app opens: outlets, runs, every user’s email and these controls.",
+      "text": "[…] will see all of Admin: outlets, runs, every user’s email and these controls",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] is an admin.",
+      "text": "[…] is now an admin",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] loses every admin screen and action straight away.",
+      "text": "[…] loses access to Admin right away",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] is no longer an admin.",
+      "text": "[…] is no longer an admin",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] is signed out and can’t sign in or use the app until unsuspended. Nothing they have is deleted.",
+      "text": "[…] is signed out and can’t sign in until unsuspended. Nothing is deleted.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] is suspended.",
+      "text": "[…] is suspended",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] can sign in again, with everything as before.",
+      "text": "[…] can sign in again. Nothing was deleted.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] can sign in again.",
+      "text": "[…] can sign in again",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "This deletes […] and everything that is theirs: stored newsletters, senders, the Gmail connection, followed outlets, reading state, shared links and outlet requests. It can’t be undone. To keep their data, suspend them instead.",
+      "text": "This deletes […] and all their data: newsletters, senders, the Gmail connection, followed outlets, reading history, shared links and outlet requests. It can’t be undone. To keep their data, suspend them instead.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "deletion dialog: lists everything deleted and the way to keep it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "[…] is deleted.",
+      "text": "[…] is deleted",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "Everyone with an account, and the people you invited. Nothing a reader reads or receives is shown here. […]",
+      "text": "Reading activity isn’t shown",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/admin/UsersTab.tsx",
+      "old": "Only the owner can make someone an admin or remove the role.",
+      "text": "Reading activity isn’t shown. Only the owner can add or remove admins.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": "Did not finish",
+      "text": "Didn’t finish",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsControls.tsx",
+      "old": "At most one alert an hour",
+      "text": "At most one an hour",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsControls.tsx",
+      "old": "At the time you choose",
+      "text": "At […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsControls.tsx",
+      "old": "At […] unless you change it",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsControls.tsx",
+      "old": "Time for the daily alert",
+      "text": "Daily alert time",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsControls.tsx",
+      "old": "How many newsletters are unread",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsSheet.tsx",
+      "old": "Stay up to date",
+      "text": "Get newsletter alerts",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsSheet.tsx",
+      "old": "Get a short alert like “You have 3 unread newsletters”. It never says who sent what. You can change this any time in Settings.",
+      "text": "Alerts say how many newsletters are unread, never who sent them. Change this any time in Settings.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what an alert shows before asking for permission"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/alerts/AlertsSheet.tsx",
+      "old": "That was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/DeviceOffer.tsx",
+      "old": "Your alerts are on. Get them on this device too?",
+      "text": "Get alerts on this device too?",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "Blocked by this device",
+      "text": "Blocked on this device",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "On iPhone, alerts work in the app added to your Home Screen. In Safari, tap Share › Add to Home Screen, then open News reader from there.",
+      "text": "Alerts on iPhone need the Home Screen app. In Safari, tap Share › Add to Home Screen, then open News reader from there.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "step-by-step instructions for iPhone"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "This device is blocking alerts from News reader. To allow them, open the notification settings of your phone, computer or browser and allow News reader.",
+      "text": "Alerts are blocked. Allow News reader in this device’s or browser’s notification settings.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "Alerts are not in the iPhone app yet. They work in the News reader web app added to your Home Screen.",
+      "text": "Alerts aren’t in the iPhone app yet. They work in the web app added to your Home Screen.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says where alerts do work on an iPhone"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "On for this device. Alerts also go to your other devices where you turned them on.",
+      "text": "On for this device and others where you turned them on",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "The number on the app icon changes only while News reader is open.",
+      "text": "The icon count updates only while News reader is open",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/alerts/notes.ts",
+      "old": "This device did not allow alerts. Your choice is saved; you can allow them later in Settings.",
+      "text": "This device blocked alerts. You can allow them later in Settings.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsDisplay.tsx",
+      "old": "Light or dark, as the device is set",
+      "text": "Matches your device",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsDisplay.tsx",
+      "old": "Paper grey ground",
+      "text": "Light gray background",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsDisplay.tsx",
+      "old": "True black",
+      "text": "Black background",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsDisplay.tsx",
+      "old": "Black and white, turns pages instead of scrolling. For e-ink screens",
+      "text": "Black and white with page turns, for e-ink screens",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsDisplay.tsx",
+      "old": "[…] is on for this device, but it could not be saved to your account. It will try again next time.",
+      "text": "[…] is on for this device, but couldn’t be saved to your account",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsNotifications.tsx",
+      "old": "That change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsNotifications.tsx",
+      "old": "Alerts are on for your account but not on this device. Turn on for this device",
+      "text": "Alerts are off on this device. Turn on",
+      "decision": "shorten",
+      "exceptions": {
+        "period": "ends with a button, Turn on, not a sentence"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsTextSize.tsx",
+      "old": "Changes the app’s text on this device. Each newsletter has its own size, in its ⋯ menu.",
+      "text": "Only on this device. Each newsletter has its own size in its ⋯ menu.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsTextSize.tsx",
+      "old": "The quick brown fox jumps over the lazy dog. This is how text looks across the app.",
+      "text": "This is how text looks in News reader",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepGmail.tsx",
+      "old": "Gmail is connected: […]. Next, review the newsletters found there.",
+      "text": "[…] is connected. Next, review your newsletters.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepGmail.tsx",
+      "old": "The app looks through your last 30 days of Gmail for mail that looks like a newsletter. You decide which ones go in your feed.",
+      "text": "News reader checks your last 30 days of Gmail for newsletters. You choose which ones to add.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "says what is read from Gmail before the reader connects it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepGmail.tsx",
+      "old": "Until you approve a sender, the app keeps only the subject and first line of its 5 latest emails. Other mail is never stored.",
+      "text": "Until you approve a sender, News reader keeps only the subject and first line of its 5 latest emails. Other mail is never stored.",
+      "decision": "reword",
+      "exceptions": {
+        "length": "says what is kept from Gmail before the reader connects it"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepGmail.tsx",
+      "old": "Gmail has to be […].",
+      "text": "Connect […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepOutlets.tsx",
+      "old": "These are the outlets in your feed now. Change them here or any time in Sources.",
+      "text": "You can change these any time in Sources",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepOutlets.tsx",
+      "old": "Pick the outlets whose stories you want in your feed. Change this any time in Sources.",
+      "text": "You can change these any time in Sources",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepOutlets.tsx",
+      "old": "The outlets could not be loaded. You can choose them later in Sources.",
+      "text": "Couldn’t load outlets. You can choose them later in Sources.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepReview.tsx",
+      "old": "Approve the ones you want in your feed. Rejecting one deletes what the app kept from it.",
+      "text": "Approve the ones you want. Rejecting a sender deletes its email previews.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepReview.tsx",
+      "old": "Senders show up here as they are found.",
+      "text": "Looking for newsletters…",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepReview.tsx",
+      "old": "No senders are waiting. New ones show up under Review newsletters in Sources.",
+      "text": "No newsletters to review. New ones appear in Sources.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepReview.tsx",
+      "old": "Gmail isn’t connected, so there is nothing to review yet. Connect it any time in Settings; its newsletters then wait for you under Review newsletters in Sources.",
+      "text": "Connect Gmail in Settings to review newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Three quick steps and your feed is ready. You can skip any of them.",
+      "text": "Set up your feed in three steps. You can skip any of them.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "One feed, newest first",
+      "text": "News and newsletters in one feed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "News and your newsletters arrive together. Nothing is ranked or hidden from you.",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Two kinds, two colors",
+      "text": "Colors show the type",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Blue marks news from outlets. Red marks newsletters from your Gmail.",
+      "text": "Blue is news. Red is newsletters.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Sources is yours",
+      "text": "Change it in Sources",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Choose outlets and review newsletters there, any time.",
+      "text": "Choose outlets and review newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/progressText.ts",
+      "old": "Couldn’t check Gmail right now",
+      "text": "Couldn’t check Gmail",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/progressText.ts",
+      "old": "New senders will appear under Review newsletters as the background check finds them.",
+      "text": "New newsletters to review will appear in Sources",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/setup/progressText.ts",
+      "old": "[…] · […] found. The rest of your last 30 days is checked in the background.",
+      "text": "[…] checked, […] found. Still checking the rest of your last 30 days.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "Outlets did not load.",
+      "text": "Couldn’t load outlets",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "The server did not answer. Try again soon.",
+      "text": "Try again in a few minutes",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "You follow every outlet we have.",
+      "text": "You follow every outlet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "Missing a news site? Ask us to add it.",
+      "text": "Missing a site? Request it",
+      "decision": "shorten",
+      "exceptions": {
+        "period": "link text: a question and an action"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "[…] […] you don’t follow · A to Z",
+      "text": "[…] […] · A to Z",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "No outlet matches “[…]”.",
+      "text": "No outlets match “[…]”",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "Can’t find “[…]”? Ask us to add it.",
+      "text": "Request “[…]”",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "This link cannot be opened.",
+      "text": "Couldn’t open this link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Google stopped the Gmail connection. Your decisions still save, but new mail will not arrive until you connect again.",
+      "text": "Reconnect Gmail to get new newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Newsletters did not load.",
+      "text": "Couldn’t load your newsletters",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "You are offline. Try again when you are back online.",
+      "text": "You’re offline. Connect to the internet and try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "The server did not answer. Try again soon.",
+      "text": "Try again in a few minutes",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Newsletters you approve show up here.",
+      "text": "No newsletters yet. Approve a sender to add one.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Find it in your Gmail and add it",
+      "text": "Search your Gmail",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": "Recent stories did not load.",
+      "text": "Couldn’t load recent stories",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": "See recent stories from […]",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletPreview.tsx",
+      "old": "This outlet did not load.",
+      "text": "Couldn’t load this outlet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletPreview.tsx",
+      "old": "It may have been removed, or the server did not answer. Go back and try again.",
+      "text": "It may have been removed. Go back and try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletPreview.tsx",
+      "old": "Recent stories. Follow to see them in your feed.",
+      "text": "Follow to add these to your feed",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletPreview.tsx",
+      "old": null,
+      "text": "Recent stories from […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletPreview.tsx",
+      "old": "This link cannot be opened.",
+      "text": "Couldn’t open this link",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/RequestOutlet.tsx",
+      "old": "Thanks. We’ll look at adding […].",
+      "text": "Request sent. We’ll look at adding […].",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/sources/RequestOutlet.tsx",
+      "old": "Tell us which news site you’d like to read here. We review every request and add outlets ourselves.",
+      "text": "Which news site should we add? We review each request.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/RequestOutlet.tsx",
+      "old": "A web address, such as houstonchronicle.com.",
+      "text": "Such as houstonchronicle.com",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/useFollow.ts",
+      "old": "The change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/useFollow.ts",
+      "old": "[…] is in your feed.",
+      "text": "Following […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/useFollow.ts",
+      "old": "[…] is out of your feed.",
+      "text": "Stopped following […]",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/useFiling.tsx",
+      "old": "Removed from Saved.",
+      "text": "Removed from Saved",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/useFiling.tsx",
+      "old": "Removed from Saved and […] […].",
+      "text": "Removed from Saved and […] […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/useSignIn.ts",
+      "old": "The link was not sent.",
+      "text": "Couldn’t send the email",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/SenderPreviews.tsx",
+      "old": "Review some examples of recent emails from this sender",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/senders/SenderPreviews.tsx",
+      "old": "No recent emails to show yet.",
+      "text": "No recent emails yet",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/SenderPreviews.tsx",
+      "old": "Recent emails did not load.",
+      "text": "Couldn’t load recent emails",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "Its newsletters from the last 30 days arrive after the next Gmail check, within about 10 minutes.",
+      "text": "Newsletters from the last 30 days will arrive within about 10 minutes",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "Fetching its newsletters from the last 30 days…",
+      "text": "Getting newsletters from the last 30 days…",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…]: no newsletters in the last 30 days.",
+      "text": "[…]: no newsletters in the last 30 days",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…]: […] added.",
+      "text": "Added […] from […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "That change was not saved. Try again.",
+      "text": "Couldn’t save. Try again.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…] added. Its last 30 days are on the way.",
+      "text": "Added […]. Newsletters from the last 30 days are on the way.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…] rejected. […] deleted.",
+      "text": "Rejected […]. Its newsletters were deleted, except any you saved.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…] rejected. Its stored newsletters were deleted.",
+      "text": "Rejected […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": "[…] rejected.",
+      "text": "Rejected […] and deleted […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/senders/useSenders.ts",
+      "old": null,
+      "text": "[…] rejected",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/shell/AppContext.tsx",
+      "old": "This is the sample app; nothing was sent.",
+      "text": "This is the sample app, so nothing was sent",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/shell/AppContext.tsx",
+      "old": "Gmail connected: […].",
+      "text": "Gmail connected: […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/shell/ConfigError.tsx",
+      "old": "The app is not set up.",
+      "text": "News reader isn’t set up",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/invite-edge/src/email.ts",
+      "old": "News reader puts the news outlets and the newsletters you follow in one quiet feed, newest first. Someone who runs it invited you to join.",
+      "text": "News reader puts the news outlets and newsletters you follow in one feed. The person who runs it invited you to join.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "an email to someone who has never seen News reader has to say what it is"
+      }
+    },
+    {
+      "file": "packages/invite-edge/src/email.ts",
+      "old": "The button opens the sign-in page. Sign in with",
+      "text": "Sign in with",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/invite-edge/src/email.ts",
+      "old": ", by email or with the Google account for that address. This invitation works until […].",
+      "text": ", by email or with Google. This invitation works until […].",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/invite-edge/src/email.ts",
+      "old": "If you weren’t expecting this, you can ignore it; no account is made unless you sign in.",
+      "text": "If you weren’t expecting this, you can ignore it. No account is made unless you sign in.",
+      "decision": "reword",
+      "exceptions": {
+        "length": "tells a stranger that the invitation email is safe to ignore"
+      }
+    },
+    {
+      "file": "packages/invite-edge/src/email.ts",
+      "old": "The link opens the sign-in page. Sign in with […], by email or with the Google account for that address. This invitation works until […].",
+      "text": "Sign in with […], by email or with Google. This invitation works until […].",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "Continue in your browser. Choose your Google account there, then come back to the app.",
+      "text": "Choose your Google account in the browser, then come back here",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "Google may say the app is unverified: Google has not reviewed it yet. Choose Advanced, then continue to News reader.",
+      "text": "Google may say the app is unverified because it hasn’t reviewed it yet. Choose Advanced, then continue to News reader.",
+      "decision": "reword",
+      "exceptions": {
+        "name": "Google’s own warning calls it the app",
+        "length": "names the steps past Google’s warning screen"
+      }
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "We sent a sign-in link and a 6-digit code to […]. Open the link on this device, or type the code here.",
+      "text": "We emailed a link and a 6-digit code to […]. Open the link on this device or enter the code.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "names the address and both ways to finish signing in"
+      }
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "We sent a sign-in link to […]. Open it on this device to finish signing in.",
+      "text": "We emailed a sign-in link to […]. Open it on this device.",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "A new email was sent. Use the newest link or code.",
+      "text": "New email sent. Use its link or code.",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "A new link was sent. Use the newest one.",
+      "text": "New email sent. Use its link.",
+      "decision": "shorten"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "Enter the 6-digit code from the email.",
+      "text": "Enter the 6-digit code from the email",
+      "decision": "reword"
+    },
+    {
+      "file": "packages/ui/src/components/SignInPanel/SignInPanel.tsx",
+      "old": "Enter a full email address, like name@example.com.",
+      "text": "Enter a full email address, like name@example.com",
+      "decision": "reword"
+    },
+    {
+      "file": "supabase/templates/confirmation.html",
+      "old": "Follow the link below to confirm this email address and finish signing up.",
+      "text": "Use this link to confirm your email address and finish signing up.",
+      "decision": "shorten"
+    },
+    {
+      "file": "supabase/templates/confirmation.html",
+      "old": "Or type this code in the app:",
+      "text": "Or enter this code in the app:",
+      "decision": "reword",
+      "exceptions": {
+        "name": "sets the app apart from the browser that opens the link"
+      }
+    },
+    {
+      "file": "supabase/templates/confirmation.html",
+      "old": "Use the code if the link opens somewhere you are not signing in, such as Safari when you use News reader from your iPhone's Home Screen.",
+      "text": "Use the code if the link opens in the wrong place, such as Safari when News reader is on your iPhone’s Home Screen.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "explains when the code is needed, with the one common case"
+      }
+    },
+    {
+      "file": "supabase/templates/magic_link.html",
+      "old": "Follow the link below to sign in. This link expires shortly and can only be used once.",
+      "text": "Use this link to sign in. It expires soon and works once.",
+      "decision": "shorten"
+    },
+    {
+      "file": "supabase/templates/magic_link.html",
+      "old": "Or type this code in the app:",
+      "text": "Or enter this code in the app:",
+      "decision": "reword",
+      "exceptions": {
+        "name": "sets the app apart from the browser that opens the link"
+      }
+    },
+    {
+      "file": "supabase/templates/magic_link.html",
+      "old": "Use the code if the link opens somewhere you are not signing in, such as Safari when you use News reader from your iPhone's Home Screen.",
+      "text": "Use the code if the link opens in the wrong place, such as Safari when News reader is on your iPhone’s Home Screen.",
+      "decision": "shorten",
+      "exceptions": {
+        "length": "explains when the code is needed, with the one common case"
+      }
+    }
+  ]
+}

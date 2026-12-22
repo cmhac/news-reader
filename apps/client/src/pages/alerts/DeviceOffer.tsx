@@ -34,7 +34,7 @@ export function DeviceOffer({
   return (
     <aside aria-label="Alerts on this device" className="nr-alerts-offer">
       <BellIcon />
-      <p className="nr-alerts-offer__text">Your alerts are on. Get them on this device too?</p>
+      <p className="nr-alerts-offer__text">Get alerts on this device too?</p>
       <Button
         onClick={() => {
           void alerts?.enableDevice().then((result) => {

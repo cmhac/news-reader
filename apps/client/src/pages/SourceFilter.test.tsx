@@ -22,7 +22,7 @@ describe('SourceFilter: Show hidden items (spec 043)', () => {
     );
     const toggle = screen.getByRole('switch', { name: 'Show hidden items' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText('Turns off again next time you open the app')).toBeInTheDocument();
+    expect(screen.getByText('Turns off when you reopen News reader')).toBeInTheDocument();
     fireEvent.click(toggle);
     expect(onShowHidden).toHaveBeenCalledWith(true);
     rerender(
@@ -304,7 +304,7 @@ describe('SourceFilter: closes on any outside click (spec 077)', () => {
 
   it('leaves a press on the dimmed area to its own click, so the tap is not passed on (spec 104)', () => {
     const { onClose } = open();
-    const backdrop = screen.getByRole('button', { name: 'Close the source list' });
+    const backdrop = screen.getByRole('button', { name: 'Close sources' });
     press(backdrop);
     expect(onClose).not.toHaveBeenCalled();
     backdrop.click();

@@ -90,22 +90,22 @@ test('the source list leaves out sources the reader hid (#55)', async ({ page, i
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
   await stopFollowing(page, 'Chicago Tribune', isMobile);
-  await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
+  await expect(page.getByText('Stopped following Chicago Tribune')).toBeVisible();
   await page.goto('/feed');
   await page.getByRole('button', { name: 'Sources ▾' }).click();
   const list = page.getByRole('listbox');
   await expect(list.getByRole('option', { name: /Los Angeles Times/ })).toBeVisible();
   await expect(list.getByRole('option', { name: /Chicago Tribune/ })).toHaveCount(0);
-  await expect(list.getByText(/out of your feed/)).toHaveCount(0);
+  await expect(list.getByText(/not in your feed/i)).toHaveCount(0);
 });
 
 test('a source shown again comes back to the list (#55)', async ({ page, isMobile }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
   await stopFollowing(page, 'Chicago Tribune', isMobile);
-  await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
+  await expect(page.getByText('Stopped following Chicago Tribune')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByText('Chicago Tribune is in your feed.')).toBeVisible();
+  await expect(page.getByText('Following Chicago Tribune')).toBeVisible();
   await page.goto('/feed');
   await page.getByRole('button', { name: 'Sources ▾' }).click();
   await expect(

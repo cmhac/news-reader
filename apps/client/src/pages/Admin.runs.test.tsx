@@ -38,11 +38,11 @@ describe('routeOf', () => {
 
 describe('lastPassLine', () => {
   it('says how the latest pass went in one sentence', () => {
-    expect(lastPassLine(run(), NOW)).toMatch(/^Last pass .* finished in 38 s\.$/);
+    expect(lastPassLine(run(), NOW)).toMatch(/^Last pass .*, took 38 s$/);
     expect(lastPassLine(run({ failingAccounts: 1 }), NOW)).toMatch(/ 1 account failed\.$/);
     expect(lastPassLine(run({ failingAccounts: 2 }), NOW)).toMatch(/ 2 accounts failed\.$/);
     expect(lastPassLine(run({ finishedAt: null, status: 'running' }), NOW)).toMatch(
-      /is still running\.$/,
+      /^Running since /,
     );
   });
 });
@@ -113,7 +113,7 @@ describe.each([
     pinClock(MIDDAY);
     openAdmin('/admin/runs');
     expect(
-      await screen.findByText(/^Last pass .* finished in 1 min 0 s\. 1 account failed\.$/),
+      await screen.findByText(/^Last pass .*, took 1 min 0 s\. 1 account failed\.$/),
     ).toBeInTheDocument();
     const today = screen.getByRole('region', { name: 'Today' });
     const rows = within(today).getAllByRole('link');
@@ -123,7 +123,7 @@ describe.each([
     expect(within(today).getByRole('link', { name: /Newsletters · Gmail/ })).toHaveTextContent(
       '198 emails seen · 7 newsletters stored',
     );
-    expect(within(today).getByRole('link', { name: /Did not finish/ })).toHaveTextContent(
+    expect(within(today).getByRole('link', { name: /Didn’t finish/ })).toHaveTextContent(
       'Stopped after 10 min with no finish',
     );
     expect(screen.queryByText('205 posts seen', { exact: false })).toBeInTheDocument();
@@ -167,15 +167,14 @@ describe('Admin: runs', () => {
         runs: async () => [run({ startedAt: old.toISOString(), finishedAt: old.toISOString() })],
       },
     });
-    expect(
-      await screen.findByRole('heading', { name: 'Runs, nothing in 7 days' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/No passes in the last 7 days\. The last one was/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Nothing in 7 days' })).toBeInTheDocument();
+    expect(screen.getByText(/^Last pass: /)).toBeInTheDocument();
   });
 
   it('says when nothing ever ran', async () => {
     openAdmin('/admin/runs', { api: { runs: async () => [] } });
-    expect(await screen.findByText('No passes in the last 7 days.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Nothing in 7 days' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Last pass/)).toBeNull();
   });
 
   it('says when a pass is running', async () => {
@@ -183,7 +182,7 @@ describe('Admin: runs', () => {
     openAdmin('/admin/runs', {
       api: { runs: async () => [run({ startedAt: now, finishedAt: null, status: 'running' })] },
     });
-    expect(await screen.findByText(/is still running\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Running since /)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Running/ })).toBeInTheDocument();
   });
 
@@ -229,7 +228,7 @@ describe('Admin: runs', () => {
 
   it('says a gmail pass recorded no account results', async () => {
     openAdmin('/admin/runs/run-3');
-    expect(await screen.findByText('This pass recorded no account results.')).toBeInTheDocument();
+    expect(await screen.findByText('No accounts in this pass')).toBeInTheDocument();
   });
 
   it('names a running pass, and a pass that is not in the list', async () => {
@@ -254,7 +253,7 @@ describe('Admin: runs', () => {
     expect(await screen.findByText(/Couldn’t load this pass/)).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('This pass recorded no account results.')).toBeInTheDocument();
+    expect(await screen.findByText('No accounts in this pass')).toBeInTheDocument();
   });
 });
 
@@ -306,7 +305,7 @@ describe('Admin: errors', () => {
     fireEvent.click(screen.getAllByRole('link', { name: /ReadTimeout/ })[0]!);
     cleanup();
     openAdmin('/admin/errors/gone');
-    expect(await screen.findByText('That error is no longer recorded.')).toBeInTheDocument();
+    expect(await screen.findByText('That error is no longer recorded')).toBeInTheDocument();
   });
 
   it('shows one occurrence on the detail page', async () => {
@@ -328,7 +327,7 @@ describe('Admin: errors', () => {
     expect(await screen.findByText(/Couldn’t load this error/)).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('That error is no longer recorded.')).toBeInTheDocument();
+    expect(await screen.findByText('That error is no longer recorded')).toBeInTheDocument();
   });
 
   it('retries the error list', async () => {
@@ -339,7 +338,7 @@ describe('Admin: errors', () => {
     expect(await screen.findByText(/Couldn’t load errors/)).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No errors recorded.')).toBeInTheDocument();
+    expect(await screen.findByText('No errors recorded')).toBeInTheDocument();
   });
 });
 

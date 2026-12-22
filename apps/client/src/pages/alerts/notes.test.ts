@@ -20,7 +20,7 @@ describe('notes by device (mockups 4, 6, 7)', () => {
     expect(alertsOffNote(fakeAlerts())).toBeNull();
     expect(alertsOffNote(fakeAlerts({ support: null }))).toBeNull();
     expect(alertsOffNote(fakeAlerts({ support: { kind: 'blocked' } }))).toBe(
-      'Blocked by this device',
+      'Blocked on this device',
     );
     expect(alertsOffNote(fakeAlerts({ support: { kind: 'home-screen-needed' } }))).toMatch(
       /iPhone/,
@@ -47,7 +47,7 @@ describe('notes by device (mockups 4, 6, 7)', () => {
     expect(statusNote(fakeAlerts({ support: { kind: 'home-screen-needed' } }))).toMatch(
       /Add to Home Screen/,
     );
-    expect(statusNote(fakeAlerts({ support: { kind: 'blocked' } }))).toMatch(/blocking alerts/);
+    expect(statusNote(fakeAlerts({ support: { kind: 'blocked' } }))).toMatch(/^Alerts are blocked/);
     expect(
       statusNote(fakeAlerts({ support: { kind: 'unavailable', reason: 'native-ios' } })),
     ).toMatch(/Home Screen/);

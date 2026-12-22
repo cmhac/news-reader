@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { CatalogueApi, Outlet } from '../../data/catalogueApi';
 
-const NOT_SAVED = 'The change was not saved. Try again.';
+const NOT_SAVED = 'Couldn’t save. Try again.';
 
 export interface Follow {
   following: (id: string) => boolean;
@@ -45,7 +45,7 @@ export function useFollow(catalogue: CatalogueApi): Follow {
     setProblem(null);
     try {
       await catalogue.setChosen(outlet.id, on);
-      setStatus(on ? `${outlet.name} is in your feed.` : `${outlet.name} is out of your feed.`);
+      setStatus(on ? `Following ${outlet.name}` : `Stopped following ${outlet.name}`);
     } catch (error) {
       mark(outlet.id, !on);
       setStatus(null);

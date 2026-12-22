@@ -59,10 +59,10 @@ describe('SyncNotice', () => {
     const r = reader({ connection: READ_ONLY, turnOnSync: vi.fn() });
     render(<SyncNotice reader={r} />);
     const notice = screen.getByRole('complementary', { name: 'Keep Gmail in sync' });
-    expect(notice).toHaveTextContent('Label your newsletters “News reader” in Gmail');
+    expect(notice).toHaveTextContent('Label newsletters “News reader” in Gmail');
     expect(notice).not.toHaveTextContent(/in step/);
     // Spec 090: marked read in Gmail on arrival; they stay unread in the app until read here.
-    expect(notice).toHaveTextContent('mark them read there as they arrive');
+    expect(notice).toHaveTextContent('mark them read there');
     expect(notice).toHaveTextContent('They stay unread here until you read them');
     expect(notice).not.toHaveTextContent(/both places/);
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));

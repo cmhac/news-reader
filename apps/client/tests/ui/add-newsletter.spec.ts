@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase, type Stub } from '../support-supabase';
 
-// Spec 095: "Search your senders and Gmail" on Review newsletters, and "Missing a newsletter?" on
+// Spec 095: "Search senders and Gmail" on Review newsletters, and "Missing a newsletter?" on
 // Sources. Gmail and the database are stubbed; names and addresses are samples.
 
 const CONNECTED = {
@@ -38,7 +38,7 @@ const noSideScroll = async (page: Page) =>
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(0);
 
-const box = (page: Page) => page.getByRole('searchbox', { name: 'Search your senders and Gmail' });
+const box = (page: Page) => page.getByRole('searchbox', { name: 'Search senders and Gmail' });
 
 for (const width of [390, 1280]) {
   for (const mode of ['light', 'dark', 'eink']) {
@@ -73,7 +73,7 @@ for (const width of [390, 1280]) {
 
         await add.click();
         await expect(
-          page.getByRole('status').filter({ hasText: 'Heatmap AM added' }),
+          page.getByRole('status').filter({ hasText: 'Added Heatmap AM' }),
         ).toBeVisible();
         await expect(page.getByText('Following').first()).toBeVisible();
         await axe(page);
@@ -112,11 +112,9 @@ test('Undo takes an added sender back, and nothing about the search is kept', as
 test('says when Gmail could not be searched, and when nothing matches', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one width is enough');
   await open(page, '/sources/senders?q=heat', { gmailSearch: { ...GMAIL, status: 500 } });
-  await expect(
-    page.getByText('Couldn’t search your Gmail. Check your connection and try again.'),
-  ).toBeVisible();
+  await expect(page.getByText('Couldn’t search your Gmail. Try again.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await axe(page);
   await box(page).fill('zzqq');
-  await expect(page.getByText('None of your senders match “zzqq”.')).toBeVisible();
+  await expect(page.getByText('None of your senders match “zzqq”')).toBeVisible();
 });

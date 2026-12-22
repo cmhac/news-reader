@@ -95,7 +95,7 @@ describe('Letter images (spec 081)', () => {
   it('loads remote pictures at once, with no controls and no hidden-picture boxes', async () => {
     await show('demo-letter-1');
     await waitFor(() => expect(srcdoc()).toContain('newsletter-hero.svg'));
-    expect(srcdoc()).not.toContain('Remote image hidden');
+    expect(srcdoc()).not.toContain('Image hidden');
     expect(srcdoc()).toContain('img-src');
     noImagesControls();
   });
@@ -213,7 +213,7 @@ describe('Letter layout (spec 039)', () => {
     const feed = demoFeedApi(NOW);
     const gone: FeedApi = { ...feed, newsletterBody: () => Promise.reject(new Error('gone')) };
     await show('demo-letter-1', { feed: gone });
-    expect(await screen.findByText('This newsletter is no longer available.')).toBeVisible();
+    expect(await screen.findByText('This newsletter is no longer available')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Back to feed' })).toBeInTheDocument();
     noImagesControls();
   });
@@ -222,7 +222,7 @@ describe('Letter layout (spec 039)', () => {
 describe('Letter pictures in the phone apps (spec 081)', () => {
   it('leaves a click on a picture box alone: nothing opens, nothing is focused', async () => {
     await show('demo-letter-1', { kind: 'phone' });
-    await waitFor(() => expect(srcdoc()).not.toContain('Remote image hidden'));
+    await waitFor(() => expect(srcdoc()).not.toContain('Image hidden'));
     const frame = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
     frame.contentDocument!.body.innerHTML = '<div class="nr-remote-image"><span>Chart</span></div>';
     fireEvent.load(frame);
@@ -237,7 +237,7 @@ describe('Letter frame and links (spec 033)', () => {
   /** jsdom does not load srcdoc: put a link in the frame's document and say it loaded. */
   const loadWithLink = async (href: string) => {
     // Spec 081: the frame is replaced once when the picture check finishes; use the final one.
-    await waitFor(() => expect(srcdoc()).not.toContain('Remote image hidden'));
+    await waitFor(() => expect(srcdoc()).not.toContain('Image hidden'));
     const frame = (await screen.findByTitle(/^Newsletter:/)) as HTMLIFrameElement;
     const doc = frame.contentDocument!;
     doc.body.innerHTML = `<p><a href="${href}" target="_blank"><span>Read the story</span></a></p>`;
@@ -366,12 +366,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const feed = demoFeedApi(NOW);
     await feed.setRead('demo-letter-2', true);
     await show('demo-letter-2', { feed });
-    expect(await openMenu()).toEqual([
-      'Find',
-      'Mark unread',
-      'Stop following this newsletter',
-      'Share',
-    ]);
+    expect(await openMenu()).toEqual(['Find', 'Mark unread', 'Stop following', 'Share']);
   });
 
   it('offers Mark read for an unread newsletter and changes the read state both ways', async () => {
@@ -390,7 +385,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     expect(await openMenu()).toEqual([
       'Find',
       'Mark read',
-      'Stop following this newsletter',
+      'Stop following',
       'Share public link',
       'Stop sharing',
     ]);
@@ -413,7 +408,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     await show('demo-letter-1', { shares });
     expect(await openMenu()).toContain('Stop sharing');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop sharing' }));
-    await screen.findByText('Public link turned off.');
+    await screen.findByText('Public link turned off');
     expect(await shares.shared(DEMO_SHARED_TOKEN)).toBeNull();
     expect(await openMenu()).toContain('Share');
   });
@@ -428,10 +423,12 @@ describe('Letter ⋯ menu (spec 057)', () => {
     await show('demo-letter-2', { shares });
     expect(await openMenu()).toContain('Stop sharing');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Share public link' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not share the link.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t share the link. Try again.',
+    );
     await pick('Stop sharing');
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('That change was not saved. Try again.'),
+      expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save. Try again.'),
     );
   });
 
@@ -451,7 +448,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const decide = vi.spyOn(senders, 'decide');
     const onStopped = vi.fn();
     await show('demo-letter-1', { senders, onStopped });
-    await pick('Stop following this newsletter');
+    await pick('Stop following');
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Platformer?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
     await waitFor(() => expect(onStopped).toHaveBeenCalledWith(DEMO_SENDERS[0].id, 'Platformer'));
@@ -462,7 +459,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const senders = demoNewsletterApi(NOW);
     const decide = vi.spyOn(senders, 'decide');
     await show('demo-letter-1', { senders });
-    await pick('Stop following this newsletter');
+    await pick('Stop following');
     const dialog = await screen.findByRole('alertdialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -474,15 +471,13 @@ describe('Letter ⋯ menu (spec 057)', () => {
     vi.spyOn(senders, 'decide').mockRejectedValue(new Error('offline'));
     const onStopped = vi.fn();
     await show('demo-letter-1', { senders, onStopped });
-    await pick('Stop following this newsletter');
+    await pick('Stop following');
     fireEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', {
         name: 'Stop following',
       }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'That change was not saved. Try again.',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(onStopped).not.toHaveBeenCalled();
   });
@@ -513,7 +508,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const entry = await feed.entry('demo-letter-2');
     vi.spyOn(feed, 'entry').mockResolvedValue(entry ? { ...entry, sender_id: null } : null);
     await show('demo-letter-2', { feed });
-    expect(await openMenu()).not.toContain('Stop following this newsletter');
+    expect(await openMenu()).not.toContain('Stop following');
   });
 });
 
@@ -673,7 +668,7 @@ describe('Letter bookmark (spec 100)', () => {
     await show('demo-letter-1', { feed });
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog', { name: /Stop following/ });
     expect(within(dialog).queryByText(/Saved page/)).toBeNull();
   });
@@ -691,14 +686,14 @@ describe('Letter bookmark (spec 100)', () => {
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
     expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).not.toContain(
-      'Stop following this newsletter',
+      'Stop following',
     );
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
 
     fireEvent.click(await bookmark());
     let dialog = await screen.findByRole('alertdialog', { name: 'Delete this newsletter?' });
     expect(dialog).toHaveAccessibleDescription(
-      `You no longer follow ${DEMO_SENDERS[1].name}, so this newsletter will be deleted.`,
+      `You no longer follow ${DEMO_SENDERS[1].name}, so unsaving this newsletter deletes it`,
     );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(await bookmark()).toHaveAttribute('aria-pressed', 'true');
@@ -731,10 +726,10 @@ describe('Letter bookmark (spec 100)', () => {
     await show('demo-letter-2', { feed });
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(
-      await within(dialog).findByText('The newsletter you saved stays on your Saved page.'),
+      await within(dialog).findByText('The newsletter you saved stays in Saved'),
     ).toBeInTheDocument();
   });
 });

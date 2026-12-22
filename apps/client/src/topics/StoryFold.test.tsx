@@ -66,7 +66,7 @@ describe('StoryFold (spec 113)', () => {
     } as unknown as TopicsApi;
     const { unmount } = show(api);
     fireEvent.click(screen.getByRole('button', { name: /Same story/ }));
-    expect(await screen.findByText("Couldn't load the other outlets")).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load the other outlets')).toBeInTheDocument();
     unmount();
     const { container } = show(api, 0);
     expect(container).toBeEmptyDOMElement();

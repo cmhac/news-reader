@@ -93,7 +93,7 @@ export function StoryFold({
       </button>
       {open ? (
         <ul className="nr-fold__list" id={listId}>
-          {failed ? <li className="nr-fold__item">Couldn't load the other outlets</li> : null}
+          {failed ? <li className="nr-fold__item">Couldn’t load the other outlets</li> : null}
           {!failed && items === null ? <li className="nr-fold__item">Loading…</li> : null}
           {(items ?? []).map(({ view: item, entry }) => (
             <li key={item.id} className="nr-fold__item">

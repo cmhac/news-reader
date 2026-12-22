@@ -3,7 +3,7 @@ import type { DisplayState } from '../settings/useDisplayMode';
 import { UndoBar } from '../pages/UndoBar';
 import { detectEreader } from './detect';
 
-export const SWITCH_TEXT = 'E-reader mode is on: this looks like an e-ink screen.';
+export const SWITCH_TEXT = 'E-reader mode is on for this e-ink screen';
 /** How long the bar stays (ms). */
 export const SWITCH_BAR_MS = 8000;
 

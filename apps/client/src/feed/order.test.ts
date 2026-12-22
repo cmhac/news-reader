@@ -1,14 +1,6 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it } from 'vitest';
-import {
-  before,
-  byRank,
-  insertSorted,
-  latestFeedTime,
-  mergePinned,
-  newestPerSender,
-  rankTime,
-} from './order';
+import { before, byRank, insertSorted, mergePinned, newestPerSender, rankTime } from './order';
 
 const e = (id: string, feed_time: string) => ({ id, feed_time }) as FeedEntry;
 const a = e('a', '2026-12-10T10:00:00Z');
@@ -40,11 +32,6 @@ describe('feed order (spec 043)', () => {
     expect(mergePinned(list, [a, b])).toBe(list);
     expect(mergePinned(list, [])).toBe(list);
   });
-
-  it('finds the latest real feed time', () => {
-    expect(latestFeedTime([b, a, c])).toBe(a.feed_time);
-    expect(latestFeedTime([])).toBeUndefined();
-  });
 });
 
 describe('ranked order (spec 093)', () => {
@@ -63,10 +50,6 @@ describe('ranked order (spec 093)', () => {
     expect(insertSorted([busy, c], rare).map((x) => x.id)).toEqual(['r', 'b', 'c']);
     expect(byRank(rare, busy)).toBe(-1);
     expect(byRank(busy, rare)).toBe(1);
-  });
-
-  it('counts "N new" from the latest real time, not the top ranked item', () => {
-    expect(latestFeedTime([rare, busy])).toBe(busy.feed_time);
   });
 
   it("still pins each sender's newest by real time", () => {

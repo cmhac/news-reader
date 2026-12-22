@@ -40,7 +40,7 @@ for (const width of [390, 1280]) {
         'Mark unread',
         'Wrong topic…',
         'Add to collection…',
-        'Stop following this newsletter',
+        'Stop following',
         'Share',
       ]);
       await expect(entries(page).first()).toBeFocused();
@@ -91,12 +91,12 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
     'Mark unread',
     'Wrong topic…',
     'Add to collection…',
-    'Stop following this newsletter',
+    'Stop following',
     'Share public link',
     'Stop sharing',
   ]);
   await page.getByRole('menuitem', { name: 'Stop sharing' }).click();
-  await expect(page.getByText('Public link turned off.')).toBeAttached();
+  await expect(page.getByText('Public link turned off')).toBeAttached();
   expect(rows.shares?.['demo-letter-1']).toBeUndefined();
 });
 
@@ -107,14 +107,14 @@ test('Stop following asks first, then goes back to the feed without its newslett
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed/letter/demo-letter-1');
   await more(page).click();
-  await page.getByRole('menuitem', { name: 'Stop following this newsletter' }).click();
+  await page.getByRole('menuitem', { name: 'Stop following' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Stop following Platformer?' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await noViolations(page);
   await dialog.getByRole('button', { name: 'Stop following' }).click();
   await expect(page).toHaveURL(/\/feed$/);
-  await expect(page.getByText('Stopped following Platformer.')).toBeVisible();
+  await expect(page.getByText('Stopped following Platformer')).toBeVisible();
   await expect(page.locator('.nr-feed-item', { hasText: 'Platformer' })).toHaveCount(0);
   expect(rows.patches?.at(-1)?.body).toEqual({ status: 'rejected' });
 });
@@ -123,9 +123,9 @@ test('a failed stop following changes nothing and says so', async ({ page }) => 
   await stubSupabase(page, { session: true, sendersStatus: 500 });
   await page.goto('/feed/letter/demo-letter-1');
   await more(page).click();
-  await page.getByRole('menuitem', { name: 'Stop following this newsletter' }).click();
+  await page.getByRole('menuitem', { name: 'Stop following' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Stop following' }).click();
-  await expect(letter(page).getByRole('alert')).toHaveText('That change was not saved. Try again.');
+  await expect(letter(page).getByRole('alert')).toHaveText('Couldn’t save. Try again.');
   await expect(page).toHaveURL(/\/feed\/letter\/demo-letter-1$/);
 });
 
@@ -149,7 +149,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
     'Share public link',
     'Stop sharing',
     'Hide',
-    'Stop following this newsletter',
+    'Stop following',
   ]);
   await noViolations(page);
   await panel.getByRole('button', { name: 'Share public link' }).click();
@@ -199,9 +199,7 @@ for (const width of [390, 1280]) {
       const frame = page.locator('iframe[title^="Newsletter:"]');
       await expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
       const banner = page.getByRole('region', { name: 'Remote images hidden' });
-      await expect(banner).toContainText(
-        'Images are hidden so the sender cannot track this visit.',
-      );
+      await expect(banner).toContainText('Images are hidden so the sender can’t track you');
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
@@ -222,11 +220,11 @@ test('a link that is not live says so, the same for any token', async ({ page })
   await stubSupabase(page, { session: false });
   await page.goto(`/shared/${TOKEN}`);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'This newsletter is no longer shared.' }),
+    page.getByRole('heading', { level: 1, name: 'This newsletter is no longer shared' }),
   ).toBeVisible();
   await noViolations(page);
   await page.goto('/shared/not-a-token');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'This newsletter is no longer shared.' }),
+    page.getByRole('heading', { level: 1, name: 'This newsletter is no longer shared' }),
   ).toBeVisible();
 });

@@ -44,7 +44,7 @@ test('the empty state offers Add new sources', async ({ page }) => {
     hidden: ['demo-outlet-1', 'demo-outlet-2', 'demo-outlet-3', 'demo-outlet-4', 'demo-outlet-5'],
   });
   await page.goto('/sources');
-  await expect(page.getByText('You don’t follow any news outlets yet.')).toBeVisible();
+  await expect(page.getByText('You don’t follow any outlets yet')).toBeVisible();
   await page.getByRole('button', { name: 'Add new sources' }).click();
   await expect(page).toHaveURL(/\/sources\/discover$/);
   await axe(page);
@@ -75,7 +75,7 @@ test('stopping following takes the row out, with Undo', async ({ page, isMobile 
     await page.getByRole('menuitem', { name: 'Stop following' }).click();
   }
   await expect.poll(() => followedNames(page)).not.toContain('Miami Herald');
-  await expect(page.getByText('Miami Herald is out of your feed.')).toBeVisible();
+  await expect(page.getByText('Stopped following Miami Herald')).toBeVisible();
   await axe(page);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => followedNames(page)).toContain('Miami Herald');

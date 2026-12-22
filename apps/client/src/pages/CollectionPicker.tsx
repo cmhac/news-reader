@@ -4,9 +4,8 @@ import type { CollectionSummary, CollectionsApi } from '../data/collectionsApi';
 import { CollectionCover } from './CollectionCover';
 import { CollectionName } from './CollectionName';
 
-export const PICKER_TEXT = 'Everything saved stays in All. Tick every collection this belongs in.';
-export const PICKER_FIRST = 'Make your first collection.';
-export const PICKER_FAILED = 'Couldn’t change the collection. Check your connection and try again.';
+export const PICKER_FIRST = 'No collections yet';
+export const PICKER_FAILED = 'Couldn’t save. Try again.';
 
 export const itemCount = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
 
@@ -129,7 +128,6 @@ export function CollectionPicker({
         <h2 className="nr-panel__title" id={`${id}-title`}>
           Add to collection
         </h2>
-        <p className="nr-text">{PICKER_TEXT}</p>
         {loaded && collections.length === 0 && !problem ? (
           <p className="nr-text">{PICKER_FIRST}</p>
         ) : null}

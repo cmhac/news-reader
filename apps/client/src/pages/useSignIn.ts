@@ -5,7 +5,7 @@ import { isInviteNotice } from '../auth/inviteOnly';
 import type { ConnectionState } from '../auth/useConnection';
 
 const FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const NOT_SENT = 'The link was not sent.';
+const NOT_SENT = 'Couldn’t send the email';
 
 /** Splits a message into a bold first sentence and the rest. */
 export const toNotice = (text: string): SignInNotice => {

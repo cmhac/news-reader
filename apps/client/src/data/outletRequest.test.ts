@@ -12,15 +12,11 @@ describe('bareDomain', () => {
 
 describe('checkRequest', () => {
   it('needs a name and a web address, within the limits', () => {
-    expect(checkRequest('', 'four.test', '')).toBe('Type the outlet’s name.');
-    expect(checkRequest('x'.repeat(121), 'four.test', '')).toBe(
-      'Keep the name under 120 characters.',
-    );
+    expect(checkRequest('', 'four.test', '')).toBe('Enter the outlet’s name');
+    expect(checkRequest('x'.repeat(121), 'four.test', '')).toBe('Use 120 characters or fewer');
     expect(checkRequest('Four', 'not a site', '')).toBe(NOT_A_SITE);
     expect(checkRequest('Four', `${'a'.repeat(300)}.test`, '')).toBe(NOT_A_SITE);
-    expect(checkRequest('Four', 'four.test', 'n'.repeat(501))).toBe(
-      'Keep the note under 500 characters.',
-    );
+    expect(checkRequest('Four', 'four.test', 'n'.repeat(501))).toBe('Use 500 characters or fewer');
     expect(checkRequest(' Four ', 'https://four.test/', 'why')).toBeNull();
   });
 });

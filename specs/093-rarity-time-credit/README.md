@@ -18,7 +18,7 @@ It changes how the feed is ordered, built on the client feed (`../023-client-fee
 
 ## Status
 
-Approved by Chris Dec 16 2026; built and in review (pull request 175).
+Approved by Chris Dec 16 2026; built and in review (pull request 175). The "n new" count it mentions was later removed (116-live-feed-updates).
 
 ## Links
 

@@ -19,7 +19,7 @@ describe('AlertsAsk (spec 102 Q2)', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(onNote).toHaveBeenCalledWith(expect.stringMatching(/did not allow/));
+    expect(onNote).toHaveBeenCalledWith(expect.stringMatching(/blocked alerts/));
     unmount();
     render(<AlertsAsk alerts={alerts} settings={settings(FINISHED)} who="a@x" onNote={onNote} />);
     await new Promise((r) => setTimeout(r, 0));

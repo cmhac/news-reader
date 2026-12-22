@@ -243,7 +243,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             checked
             onChange={noop}
             title="Light"
-            description="Paper grey ground"
+            description="Light gray background"
           />
           <RadioRow name="mode" value="eink" checked={false} onChange={noop} title="E-ink" />
         </div>
@@ -256,7 +256,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
       <>
         <Section label="Empty">
           <EmptyState
-            title="That is everything."
+            title="No more items"
             body="Nothing has come in since 2:41 PM. Pull down to check again, or filter by a different source."
             actions={
               <>

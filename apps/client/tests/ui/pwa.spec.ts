@@ -41,7 +41,7 @@ for (const mode of ['light', 'dark', 'eink']) {
     await sendEmail(page);
     await page.getByLabel('Code from the email').fill('12');
     await page.getByRole('button', { name: 'Sign in with code' }).click();
-    await expect(page.getByText('Enter the 6-digit code from the email.')).toBeVisible();
+    await expect(page.getByText('Enter the 6-digit code from the email')).toBeVisible();
     await page.getByLabel('Code from the email').fill('418 205');
     await page.getByRole('button', { name: 'Sign in with code' }).click();
     await expect(page.getByRole('alert')).toContainText('That code didn’t work.');

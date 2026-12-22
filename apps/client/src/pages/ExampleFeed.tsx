@@ -54,8 +54,7 @@ export function ExampleFeed() {
         </span>
       </div>
       <figcaption id="nr-example-caption" className="nr-example__caption">
-        Example feed: sample items, not real stories. A news story, a newsletter and a Bluesky post,
-        newest first.
+        Sample items, not real stories
       </figcaption>
       <div className="nr-example__items" inert>
         {EXAMPLE_ITEMS.map((item) => (

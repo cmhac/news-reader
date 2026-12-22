@@ -7,15 +7,15 @@ import { SignInArea } from './SignInArea';
 const POINTS = [
   {
     title: 'News from the source',
-    body: 'Stories come from outlets’ official Bluesky accounts: the posts where they share their own links.',
+    body: 'From outlets’ official Bluesky accounts, where they share their own links',
   },
   {
-    title: 'Your newsletters, kept private',
-    body: 'Connect Gmail with read-only access and approve the senders you want. Only their newsletters are kept, for you alone, plus a short preview while you decide; other mail is never stored.',
+    title: 'Newsletters from your Gmail',
+    body: 'Connect Gmail and approve the senders you want. News reader keeps only their newsletters, plus a short preview while you decide. Other mail is never stored.',
   },
   {
     title: 'Read at the publisher',
-    body: 'Every story opens on the outlet’s own site, where your subscriptions and sign-ins work. No article text is copied.',
+    body: 'Stories open on the outlet’s own site, so your subscriptions work. No article text is copied.',
   },
 ];
 
@@ -32,11 +32,7 @@ export function Landing() {
       <div className="nr-landing">
         <div className="nr-landing__intro">
           <p className="nr-public__kicker">A personal news reader</p>
-          <h1 className="nr-landing__title">Your outlets and newsletters, newest first.</h1>
-          <p className="nr-landing__dek">
-            One list for the news outlets you follow and the newsletters you choose. No ranking and
-            no algorithm: the newest item is on top, and every story opens at the publisher.
-          </p>
+          <h1 className="nr-landing__title">Your news outlets and newsletters in one feed</h1>
           <div className="nr-landing__signin">
             <SignInArea app={app} />
           </div>

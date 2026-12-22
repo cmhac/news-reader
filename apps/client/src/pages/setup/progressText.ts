@@ -15,9 +15,8 @@ export interface ProgressText {
 export function progressText(progress: FirstPassProgress): ProgressText {
   if (progress.status === 'failed') {
     return {
-      title: 'Couldn’t check Gmail right now',
-      detail:
-        'New senders will appear under Review newsletters as the background check finds them.',
+      title: 'Couldn’t check Gmail',
+      detail: 'New newsletters to review will appear in Sources',
     };
   }
   const back = progress.backTo ? `, back to ${dayOf(progress.backTo)}` : '';
@@ -35,6 +34,6 @@ export function progressText(progress: FirstPassProgress): ProgressText {
     title: progress.backTo
       ? `Checked back to ${dayOf(progress.backTo)}`
       : 'Checked your newest mail',
-    detail: `${plural(progress.checked, 'email', 'emails')} · ${senders} found. The rest of your last 30 days is checked in the background.`,
+    detail: `${plural(progress.checked, 'email', 'emails')} checked, ${senders} found. Still checking the rest of your last 30 days.`,
   };
 }

@@ -15,9 +15,11 @@ function Harness({ items, start = false }: { items: ActionMenuItem[]; start?: bo
 
 const make = () => {
   const calls: string[] = [];
-  const items: ActionMenuItem[] = ['Mark unread', 'Stop following this newsletter', 'Share'].map(
-    (label) => ({ label, icon: <svg data-icon={label} />, onSelect: () => calls.push(label) }),
-  );
+  const items: ActionMenuItem[] = ['Mark unread', 'Stop following', 'Share'].map((label) => ({
+    label,
+    icon: <svg data-icon={label} />,
+    onSelect: () => calls.push(label),
+  }));
   return { calls, items };
 };
 const more = () => screen.getByRole('button', { name: 'More actions' });
@@ -38,11 +40,7 @@ describe('ActionMenu (spec 057)', () => {
     fireEvent.click(more());
     expect(more()).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('menu', { name: 'More actions' })).toBeInTheDocument();
-    expect(entries().map((e) => e.textContent)).toEqual([
-      'Mark unread',
-      'Stop following this newsletter',
-      'Share',
-    ]);
+    expect(entries().map((e) => e.textContent)).toEqual(['Mark unread', 'Stop following', 'Share']);
     expect(entries()[0]).toHaveFocus();
     expect(entries()[2]?.querySelector('[data-icon="Share"]')).not.toBeNull();
   });

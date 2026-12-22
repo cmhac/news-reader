@@ -59,10 +59,10 @@ export function CollectionMenu({
 /** What deleting keeps: every item stays saved in All. */
 export const deleteText = (count: number) =>
   count === 0
-    ? 'The collection goes away. Nothing is unsaved.'
+    ? 'This collection is empty'
     : count === 1
-      ? 'The collection goes away. Its 1 item stays saved in All.'
-      : `The collection goes away. Its ${count} items stay saved in All.`;
+      ? 'Its 1 item stays in Saved'
+      : `Its ${count} items stay in Saved`;
 
 export interface DeleteCollectionProps {
   name: string;

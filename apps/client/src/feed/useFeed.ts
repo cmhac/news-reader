@@ -12,7 +12,7 @@ import {
 } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
-import { before, insertSorted, latestFeedTime, mergePinned, rankTime } from './order';
+import { before, insertSorted, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
 import { inTopic } from '../topics/entryTopics';
 
@@ -32,8 +32,6 @@ export interface Feed {
   items: FeedItemView[];
   hasMore: boolean;
   loadingMore: boolean;
-  /** Entries newer than the top of the list, waiting behind the "N new" pill. */
-  newCount: number;
   offline: boolean;
   updatedAt: Date | null;
   counts: SourceCount[];
@@ -43,11 +41,10 @@ export interface Feed {
   shownUnread: number | null;
   /** The item just hidden, while its Undo is offered. */
   hiddenUndo: PendingHide | null;
-  /** A new-item check is running (timer, focus or the reader's refresh). */
+  /** A check the reader asked for is running; timed ones are silent (spec 116). */
   checking: boolean;
   find: (id: string) => FeedEntry | undefined;
   loadMore: () => Promise<void>;
-  showNew: () => Promise<void>;
   /** Check for new items now (pull to refresh, the desktop Refresh control). */
   refresh: () => Promise<void>;
   retry: () => void;
@@ -97,7 +94,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const [pinnedEntries, setPinnedEntries] = useState<FeedEntry[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [newCount, setNewCount] = useState(0);
   const [offline, setOffline] = useState(offlineNow);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [counts, setCounts] = useState<SourceCount[]>([]);
@@ -110,6 +106,12 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   pinnedRef.current = pinnedEntries;
   /** The last row of the last page fetched: where "Show older items" continues. */
   const cursorRef = useRef<FeedEntry | undefined>(undefined);
+  const hasMoreRef = useRef(hasMore);
+  hasMoreRef.current = hasMore;
+  /** Grows with each new load, so a check made for an earlier one is dropped. */
+  const loadRef = useRef(0);
+  /** Hidden items and stopped senders: a check may still hold them from before the server knew. */
+  const goneRef = useRef({ items: new Set<string>(), senders: new Set<string>() });
   /** What a hide took out of the lists, so Undo can put it back in place. */
   const removedRef = useRef<{ entry: FeedEntry; pinned: boolean } | null>(null);
   const filterRef = useRef(filter);
@@ -136,10 +138,11 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   // First page and the pinned group whenever the filter changes (or Try again).
   useEffect(() => {
     let live = true;
+    loadRef.current += 1;
+    goneRef.current = { items: new Set(), senders: new Set() };
     setStatus('loading');
     setEntries([]);
     setPinnedEntries([]);
-    setNewCount(0);
     Promise.all([
       api.page(filterRef.current, undefined, viewRef.current),
       api.unreadCounts(),
@@ -167,42 +170,86 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     };
   }, [api, key, showHidden, attempt, failed, dated]);
 
-  const check = useCallback(async () => {
-    setChecking(true);
-    try {
-      await flushQueue(api);
-      // Bring the pinned group up to date first (spec 076): a newsletter that arrives late, with a
-      // time older than the top item, raises the unread count but never shows in "N new".
-      const pins = await api.pinned(filterRef.current);
-      const merged = mergePinned(pinnedRef.current, pins);
-      if (merged !== pinnedRef.current) {
-        const ids = new Set(merged.map((e) => e.id));
+  /**
+   * The feed from the top down to the last row loaded (all of it once the whole feed is loaded).
+   * Lifted and late items can rank anywhere in there (specs 093, 116), so only reading it finds them.
+   */
+  const reread = useCallback(async () => {
+    const cursor = cursorRef.current;
+    const whole = !hasMoreRef.current;
+    let page = await api.page(filterRef.current, undefined, viewRef.current);
+    const rows = [...page.entries];
+    let last = rows[rows.length - 1];
+    while (cursor && last && page.hasMore && (whole || before(last, cursor))) {
+      page = await api.page(
+        filterRef.current,
+        { rankTime: rankTime(last), id: last.id },
+        viewRef.current,
+      );
+      rows.push(...page.entries);
+      last = page.entries[page.entries.length - 1];
+    }
+    // Rows below the last loaded one come with the next page.
+    const inRange = cursor && !whole ? rows.filter((e) => !before(cursor, e)) : rows;
+    return { cursor, rows: inRange, hasMore: page.hasMore };
+  }, [api]);
+
+  const check = useCallback(
+    async (asked = false) => {
+      const load = loadRef.current;
+      if (asked) setChecking(true);
+      try {
+        await flushQueue(api);
+        const read = await reread();
+        // After the pages, so a newsletter arriving in between is pinned rather than listed twice.
+        const pins = await api.pinned(filterRef.current);
+        const nextCounts = await api.unreadCounts();
+        if (load !== loadRef.current) return;
+        const gone = goneRef.current;
+        const wanted = (e: FeedEntry) =>
+          !gone.items.has(e.id) && !(e.sender_id && gone.senders.has(e.sender_id));
+        // Newsletters that arrived join the pinned group (spec 076).
+        const current = pinnedRef.current.every(wanted)
+          ? pinnedRef.current
+          : pinnedRef.current.filter(wanted);
+        const merged = mergePinned(current, pins.filter(wanted));
         pinnedRef.current = merged;
         setPinnedEntries(merged);
-        entriesRef.current = entriesRef.current.filter((e) => !ids.has(e.id));
-        setEntries(entriesRef.current);
+        const pinnedSet = new Set(merged.map((e) => e.id));
+        // Spec 113: a row the server stopped listing within the re-read range was folded under a
+        // newer card of its story (or moved out of the picked topic), so it leaves the list.
+        const fresh = new Map(read.rows.map((e) => [e.id, e]));
+        const edge = read.cursor ?? read.rows[read.rows.length - 1];
+        const inReread = (e: FeedEntry) => edge !== undefined && !before(edge, e);
+        setEntries((current) => {
+          const held = new Set(current.map((e) => e.id));
+          const added = read.rows.filter(
+            (e) => !held.has(e.id) && !pinnedSet.has(e.id) && wanted(e),
+          );
+          // The server's copy wins, so a changed fold or topic shows at once.
+          const latest = new Map([...current.map((e) => [e.id, e] as const), ...fresh]);
+          const kept = current
+            .filter((e) => !pinnedSet.has(e.id) && wanted(e) && (fresh.has(e.id) || !inReread(e)))
+            .map((e) => latest.get(e.id) as FeedEntry);
+          return added.reduce(insertSorted, kept);
+        });
+        if (!read.cursor) {
+          cursorRef.current = read.rows[read.rows.length - 1];
+          setHasMore(read.hasMore);
+        }
+        setCounts(nextCounts);
+        setUpdatedAt(nowRef.current());
+        setOffline(offlineNow());
+      } catch (error) {
+        failed(error);
+      } finally {
+        if (asked) setChecking(false);
       }
-      const first = entriesRef.current[0];
-      if (first) {
-        // "N new" counts by real time from the latest item on screen (spec 093 FR-010): in ranked
-        // order the top item is not always the newest.
-        const latest = latestFeedTime([...entriesRef.current, ...pinnedRef.current]) as string;
-        setNewCount(await api.newSince(filterRef.current, latest, viewRef.current));
-      } else {
-        const page = await api.page(filterRef.current, undefined, viewRef.current);
-        cursorRef.current = page.entries[page.entries.length - 1];
-        setEntries(dated(page.entries));
-        setHasMore(page.hasMore);
-      }
-      await loadCounts();
-      setUpdatedAt(nowRef.current());
-      setOffline(offlineNow());
-    } catch (error) {
-      failed(error);
-    } finally {
-      setChecking(false);
-    }
-  }, [api, loadCounts, failed, dated]);
+    },
+    [api, reread, failed],
+  );
+
+  const refresh = useCallback(() => check(true), [check]);
 
   // New-item checks: every two minutes, when the window gets focus, when the network returns, and
   // when a quick fetch stored newsletters (spec 089).
@@ -253,25 +300,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       setLoadingMore(false);
     }
   }, [api, loadingMore, failed, dated]);
-
-  const showNew = useCallback(async () => {
-    try {
-      const page = await api.page(filterRef.current, undefined, viewRef.current);
-      const seen = new Set([...entriesRef.current, ...pinnedRef.current].map((e) => e.id));
-      const fresh = page.entries.filter((e) => !seen.has(e.id));
-      const pins =
-        filterRef.current.kind === 'source'
-          ? []
-          : fresh.filter((e) => e.source_kind === 'newsletter' && !e.is_read && !e.item_hidden);
-      const pinIds = new Set(pins.map((e) => e.id));
-      if (pins.length > 0) setPinnedEntries((current) => [...pins, ...current]);
-      setEntries((current) => [...fresh.filter((e) => !pinIds.has(e.id)), ...current]);
-      setNewCount(0);
-      await loadCounts();
-    } catch (error) {
-      failed(error);
-    }
-  }, [api, loadCounts, failed]);
 
   const update = useCallback((ids: Set<string>, change: (entry: FeedEntry) => FeedEntry) => {
     const apply = (current: FeedEntry[]) =>
@@ -354,6 +382,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     (id: string, hidden: boolean) => {
       const entry = find(id);
       if (entry && entry.item_hidden !== hidden && !entry.is_read) bump(entry, hidden ? -1 : 1);
+      if (hidden && !viewRef.current.showHidden) goneRef.current.items.add(id);
+      else goneRef.current.items.delete(id);
       if (viewRef.current.showHidden) {
         // Shown in place, marked as hidden.
         update(new Set([id]), (e) => ({ ...e, item_hidden: hidden }));
@@ -415,6 +445,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     if (!hiddenUndo) return;
     const { id } = hiddenUndo;
     setHiddenUndo(null);
+    goneRef.current.items.delete(id);
     const removed = removedRef.current;
     removedRef.current = null;
     if (removed && removed.entry.id === id) {
@@ -468,6 +499,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
 
   const dropSender = useCallback(
     (senderId: string) => {
+      goneRef.current.senders.add(senderId);
       const keep = (current: FeedEntry[]) => current.filter((e) => e.sender_id !== senderId);
       setEntries(keep);
       setPinnedEntries(keep);
@@ -504,7 +536,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     items,
     hasMore,
     loadingMore,
-    newCount,
     offline,
     updatedAt,
     counts,
@@ -513,8 +544,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     hiddenUndo,
     find: (id) => entries.find((e) => e.id === id) ?? pinnedEntries.find((e) => e.id === id),
     loadMore,
-    showNew,
-    refresh: check,
+    refresh,
     checking,
     retry: () => setAttempt((n) => n + 1),
     setRead,

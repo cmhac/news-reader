@@ -143,7 +143,7 @@ test('Stop following a newsletter from Sources asks first, then moves it to Reje
     await page.getByRole('menuitem', { name: 'Stop following' }).click();
   }
   const ask = page.getByRole('alertdialog', { name: 'Stop following Platformer?' });
-  await expect(ask).toContainText('Review newsletters on Sources');
+  await expect(ask).toContainText('You can follow it again in Sources');
   await axe(page);
   await ask.getByRole('button', { name: 'Stop following' }).click();
   await expect(list.getByText('Platformer', { exact: true })).toHaveCount(0);

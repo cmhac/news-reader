@@ -12,10 +12,10 @@ import { LETTER_SANDBOX } from './Letter';
 import './public.css';
 import './sharedLetter.css';
 
-export const SHARED_GONE = 'This newsletter is no longer shared.';
-export const SHARED_GONE_BODY = 'The link may have been turned off by the person who shared it.';
-export const SHARED_FAILED = 'This newsletter could not be loaded.';
-export const SHARED_IMAGES = 'Images are hidden so the sender cannot track this visit.';
+export const SHARED_GONE = 'This newsletter is no longer shared';
+export const SHARED_GONE_BODY = 'The person who shared it may have turned off the link';
+export const SHARED_FAILED = 'Couldn’t load this newsletter';
+export const SHARED_IMAGES = 'Images are hidden so the sender can’t track you';
 export const SHARED_FOOTER =
   "Personal links, the footer and the reader's email address were removed.";
 

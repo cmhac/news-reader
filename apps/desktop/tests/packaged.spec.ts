@@ -12,7 +12,7 @@ test('the packaged desktop build opens the landing page and knows its version', 
   try {
     const page = await app.firstWindow();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Your outlets and newsletters, newest first.',
+      'Your news outlets and newsletters in one feed',
       { timeout: 30_000 },
     );
     expect(page.url()).toBe('app://news-reader/');

@@ -83,7 +83,7 @@ describe('first Gmail pass hand-off (spec 062)', () => {
     await waitFor(() => expect(hook.result.current.loading).toBe(false));
     window.sessionStorage.setItem('gmail-intent', 'connect');
     await act(async () => fake.emit('SIGNED_IN', googleSession({ provider_token: null })));
-    await waitFor(() => expect(hook.result.current.message).toMatch(/not connected/));
+    await waitFor(() => expect(hook.result.current.message).toMatch(/wasn’t connected/));
     expect(pass.calls).toHaveLength(0);
   });
 

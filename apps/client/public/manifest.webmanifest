@@ -2,7 +2,7 @@
   "id": "/",
   "name": "News reader",
   "short_name": "News",
-  "description": "News reader: the news outlets you follow and the newsletters you choose, in one list, newest first. Stories open at the publisher.",
+  "description": "The news outlets you follow and the newsletters you choose, in one feed. Stories open at the publisher.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

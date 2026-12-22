@@ -32,7 +32,7 @@ export function SettingsNotifications() {
       </h2>
       {alerts.failed ? (
         <p role="alert" className="nr-message">
-          That change was not saved. Try again.
+          Couldn’t save. Try again.
         </p>
       ) : null}
       {note ? (
@@ -51,13 +51,13 @@ export function SettingsNotifications() {
         <div className="nr-alerts-note">
           <BellIcon />
           <span>
-            Alerts are on for your account but not on this device.{' '}
+            Alerts are off on this device.{' '}
             <Button
               onClick={() =>
                 void alerts.enableDevice().then((r) => r === 'denied' && setNote(BLOCKED_TEXT))
               }
             >
-              Turn on for this device
+              Turn on
             </Button>
           </span>
         </div>

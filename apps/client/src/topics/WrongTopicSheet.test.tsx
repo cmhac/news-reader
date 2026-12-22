@@ -12,12 +12,13 @@ const TREE: TopicNode[] = [
   { code: 'H', parent: 'E', level: 2, name: 'Housing' },
 ];
 
-function open(codes: string[] = ['S', 'F', 'facet:sport-level:pro']) {
+function open(codes: string[] = ['S', 'F', 'facet:sport-level:pro'], newsletter = false) {
   const onPick = vi.fn();
   const onClose = vi.fn();
   render(
     <WrongTopicSheet
       headline="A story"
+      newsletter={newsletter}
       codes={codes}
       tree={TREE}
       onPick={onPick}
@@ -29,6 +30,19 @@ function open(codes: string[] = ['S', 'F', 'facet:sport-level:pro']) {
 }
 
 describe('WrongTopicSheet (spec 113)', () => {
+  it('says a news fix may help later, and a newsletter fix stays with the reader', () => {
+    const { dialog } = open();
+    expect(dialog).toHaveTextContent(
+      'Only changes what you see. It may help improve topics later.',
+    );
+  });
+
+  it('never promises a newsletter fix will train anything', () => {
+    const { dialog } = open(['S'], true);
+    expect(dialog).toHaveTextContent('Only changes what you see');
+    expect(dialog).not.toHaveTextContent('improve');
+  });
+
   it('shows where the item is filed, likely topics, and focuses the search', () => {
     const { dialog, onPick } = open();
     expect(dialog).toHaveTextContent('Now filed under');
@@ -57,7 +71,7 @@ describe('WrongTopicSheet (spec 113)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Economy' }));
     expect(onPick).toHaveBeenCalledWith('E');
     fireEvent.change(field, { target: { value: 'zebra' } });
-    expect(screen.getByText('No topic matches “zebra”.')).toBeInTheDocument();
+    expect(screen.getByText('No topic matches “zebra”')).toBeInTheDocument();
   });
 
   it('browses the tree down and back up', () => {

@@ -33,6 +33,8 @@ export interface NewsletterApi {
   rejectAllWaiting(ids: string[]): Promise<string[]>;
   /** Stored newsletters per sender, for the given senders. */
   storedCounts(ids: string[]): Promise<Record<string, number>>;
+  /** Saved newsletters per sender, for the given senders: rejecting a sender keeps these (spec 100). */
+  savedCounts(ids: string[]): Promise<Record<string, number>>;
   sender(id: string): Promise<Sender | null>;
   /** Up to 5 of a waiting sender's newest emails, newest first (spec 052). */
   previews(senderId: string): Promise<SenderPreview[]>;
@@ -92,6 +94,16 @@ export const SENDER_COLUMNS = 'id,address,display_name,detected_as,status,first_
 /** Senders against Supabase (PostgREST). Row-level security limits every row to the reader's own. */
 export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
   const senders = () => client.from('newsletter_senders');
+  const countPerSender = (table: 'items' | 'saved_items', ids: string[]) =>
+    run(async () => {
+      const counts: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
+      if (ids.length === 0) return counts;
+      const rows = check(await client.from(table).select('sender_id').in('sender_id', ids)) as {
+        sender_id: string;
+      }[];
+      for (const row of rows) counts[row.sender_id] = (counts[row.sender_id] ?? 0) + 1;
+      return counts;
+    });
   return {
     list: () => run(async () => check(await senders().select(SENDER_COLUMNS)) as Sender[]),
     waitingCount: () =>
@@ -119,16 +131,8 @@ export function supabaseNewsletterApi(client: SupabaseClient): NewsletterApi {
         ) as { id: string }[];
         return rows.map((r) => r.id);
       }),
-    storedCounts: (ids) =>
-      run(async () => {
-        const counts: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
-        if (ids.length === 0) return counts;
-        const rows = check(await client.from('items').select('sender_id').in('sender_id', ids)) as {
-          sender_id: string;
-        }[];
-        for (const row of rows) counts[row.sender_id] = (counts[row.sender_id] ?? 0) + 1;
-        return counts;
-      }),
+    storedCounts: (ids) => countPerSender('items', ids),
+    savedCounts: (ids) => countPerSender('saved_items', ids),
     sender: (id) =>
       run(async () => {
         const rows = check(await senders().select(SENDER_COLUMNS).eq('id', id)) as Sender[];

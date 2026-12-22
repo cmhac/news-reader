@@ -26,7 +26,7 @@ const fits = async (page: Page) => {
 for (const mode of ['light', 'dark', 'eink']) {
   test(`outlets list and detail (${mode})`, async ({ page }) => {
     await open(page, `/admin/outlets?mode=${mode}`);
-    const needs = page.getByRole('region', { name: 'Needs a look · 3' });
+    const needs = page.getByRole('region', { name: 'Needs attention · 3' });
     await expect(needs.getByRole('link', { name: /^Miami Herald/ })).toContainText(
       '4 reads failed in a row',
     );
@@ -43,7 +43,7 @@ for (const mode of ['light', 'dark', 'eink']) {
 
   test(`runs, errors, users and requests (${mode})`, async ({ page }) => {
     await open(page, `/admin/runs?mode=${mode}`);
-    await expect(page.getByText(/^Last pass .* finished in/)).toBeVisible();
+    await expect(page.getByText(/^Last pass .*, took /)).toBeVisible();
     await axe(page);
     await page.getByRole('region', { name: 'Today' }).getByRole('link').first().click();
     await expect(page.getByText(/^Accounts · \d+ · 2 failed$/)).toBeVisible();
@@ -141,12 +141,14 @@ test('add an outlet from its Bluesky handle', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Bluesky account' })).toContainText(
     'handle on the outlet’s domain',
   );
-  await expect(page.getByText('38 of its last 50 posts link a story.')).toBeVisible();
+  await expect(page.getByText('38 of its last 50 posts link to a story')).toBeVisible();
   await expect(page.getByLabel('Outlet name')).toHaveValue('Houston Chronicle');
   await axe(page);
   await page.getByLabel('Short name (can’t change later)').fill('houston-chronicle-2');
   await page.getByRole('button', { name: 'Add outlet', exact: true }).click();
-  await expect(page.getByText('Houston Chronicle is added. The next pass reads it.')).toBeVisible();
+  await expect(
+    page.getByText('Added Houston Chronicle. Its stories arrive within about 10 minutes.'),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Houston Chronicle' })).toBeVisible();
 });
 
@@ -156,7 +158,7 @@ test('check a moved handle and use the new one', async ({ page }) => {
   await card.getByRole('button', { name: 'Check handle' }).click();
   await expect(card).toContainText('The account is now @tampabay.com');
   await card.getByRole('button', { name: 'Use @tampabay.com' }).click();
-  await expect(page.getByText('The account now reads as @tampabay.com.')).toBeVisible();
+  await expect(page.getByText('Handle changed to @tampabay.com')).toBeVisible();
   await expect(page.getByText('Read every 10 minutes')).toBeVisible();
 });
 
@@ -168,7 +170,7 @@ test('remove an outlet only after typing its name', async ({ page }) => {
   await axe(page);
   await sheet.getByLabel('Type Newsday to confirm').fill('Newsday');
   await sheet.getByRole('button', { name: 'Remove outlet' }).click();
-  await expect(page.getByText('Newsday is removed.')).toBeVisible();
+  await expect(page.getByText('Newsday is removed')).toBeVisible();
   await expect(page.getByRole('link', { name: /^Newsday/ })).toHaveCount(0);
 });
 
@@ -181,14 +183,14 @@ test('suspend a reader; an admin who is not the owner has no role buttons', asyn
   await axe(page);
   await page.getByRole('menuitem', { name: 'Suspend' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
-  await expect(page.getByText('casey@example.com is suspended.')).toBeVisible();
+  await expect(page.getByText('casey@example.com is suspended')).toBeVisible();
   await casey.getByRole('button', { name: 'More for casey@example.com' }).click();
   await expect(page.getByRole('menuitem', { name: 'Unsuspend' })).toBeVisible();
   await page.keyboard.press('Escape');
 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await open(page, '/admin/users', { owner: false });
-  await expect(page.getByText(/Only the owner can make someone an admin/)).toBeVisible();
+  await expect(page.getByText(/Only the owner can add or remove admins/)).toBeVisible();
   await expect(page.getByRole('button', { name: /Make admin|Remove admin/ })).toHaveCount(0);
 });
 
@@ -198,7 +200,7 @@ test('answer a request', async ({ page }) => {
     .getByRole('group', { name: 'Request: Axios Local' })
     .getByRole('button', { name: 'Not added' })
     .click();
-  await expect(page.getByText('axios.com: the request is marked Not added.')).toBeVisible();
+  await expect(page.getByText('axios.com: 1 request marked Not added')).toBeVisible();
   await expect(page.getByRole('region', { name: '1 waiting' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Admin 1 outlet request waiting' })).toBeVisible();
 });
@@ -226,9 +228,7 @@ test('a suspended reader is signed out and told why', async ({ page }) => {
   );
   await page.goto('/feed');
   await expect(page).toHaveURL(/\/sign-in\?suspended=1/);
-  await expect(
-    page.getByText(/This account is suspended\. Nothing in it was deleted\./),
-  ).toBeVisible();
+  await expect(page.getByText(/This account is suspended\. Nothing was deleted\./)).toBeVisible();
 });
 
 test('five bottom tabs fit a 390px phone, and a long outlet page stays inside its pane', async ({

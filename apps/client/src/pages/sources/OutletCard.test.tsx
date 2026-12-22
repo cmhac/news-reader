@@ -17,7 +17,7 @@ describe('OutletCard (spec 084)', () => {
     render(<OutletCard {...props} stories="loading" following={false} busy />);
     expect(screen.getByText('Loading recent stories…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Follow Tampa Bay Times' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^See recent stories/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Recent stories/ })).toBeEnabled();
   });
 
   it('shows Following, pressed, for a followed outlet', () => {

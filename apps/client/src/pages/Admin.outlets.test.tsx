@@ -49,7 +49,7 @@ describe('Admin: who sees it', () => {
 describe('Admin: outlets list', () => {
   it('lists outlets that need a look first, with why', async () => {
     openAdmin('/admin/outlets');
-    const needs = await screen.findByRole('region', { name: 'Needs a look · 3' });
+    const needs = await screen.findByRole('region', { name: 'Needs attention · 3' });
     const names = within(needs)
       .getAllByRole('link')
       .map((l) => l.querySelector('.nr-admin-row__name')?.textContent);
@@ -68,9 +68,7 @@ describe('Admin: outlets list', () => {
 
   it('says when nothing is listed yet', async () => {
     openAdmin('/admin/outlets', { api: { outlets: async () => [], accounts: async () => [] } });
-    expect(
-      await screen.findByText('No outlets yet. Add the first one from its Bluesky handle.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('No outlets yet')).toBeInTheDocument();
   });
 
   it('offers Try again when the list does not load', async () => {
@@ -101,20 +99,20 @@ describe('Admin: one outlet', () => {
     const card = screen.getByRole('group', { name: '@miamiherald.com' });
     expect(card).toHaveTextContent('Proof: handle on the outlet’s domain');
     expect(card).toHaveTextContent('4 failed in a row');
-    expect(card).toHaveTextContent('The last 4 reads failed. The next pass tries again.');
-    expect(screen.getByText(/1,204 stories it brought in/)).toBeInTheDocument();
+    expect(card).toHaveTextContent('The last 4 reads failed. Next try within 10 minutes.');
+    expect(screen.getByText(/its 1,204 stories for every reader/)).toBeInTheDocument();
   });
 
   it('says a moved handle stopped reading', async () => {
     openAdmin('/admin/outlets/demo-outlet-4');
     expect(await screen.findByText('Not read: handle moved')).toBeInTheDocument();
-    expect(screen.getByText(/no longer points at this account/)).toBeInTheDocument();
+    expect(screen.getByText(/no longer points to this account/)).toBeInTheDocument();
   });
 
   it('explains an outlet with no accounts and a paused one', async () => {
     openAdmin('/admin/outlets/demo-outlet-7');
     expect(
-      await screen.findByText('No accounts: this outlet is not read. Add its Bluesky account.'),
+      await screen.findByText('No accounts, so no stories arrive. Add its Bluesky account.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Not read: no active account')).toBeInTheDocument();
   });
@@ -122,22 +120,20 @@ describe('Admin: one outlet', () => {
   it('pauses and resumes the outlet', async () => {
     openAdmin('/admin/outlets/demo-outlet-1');
     fireEvent.click(await screen.findByRole('button', { name: 'Pause outlet' }));
-    expect(await screen.findByText('Chicago Tribune is paused.')).toBeInTheDocument();
+    expect(await screen.findByText('Chicago Tribune paused')).toBeInTheDocument();
     expect(await screen.findByText('Paused: not read')).toBeInTheDocument();
     click('Resume outlet');
-    expect(await screen.findByText('Chicago Tribune is read again.')).toBeInTheDocument();
+    expect(await screen.findByText('Chicago Tribune resumed')).toBeInTheDocument();
   });
 
   it('reports a refused change and keeps the outlet as it was', async () => {
     openAdmin('/admin/outlets/demo-outlet-1', {
       api: {
-        setOutletActive: () => Promise.reject(new AdminError('Only an administrator can do that.')),
+        setOutletActive: () => Promise.reject(new AdminError('Only an admin can do that')),
       },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Pause outlet' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Only an administrator can do that.',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Only an admin can do that');
     expect(screen.getByText('Read every 10 minutes')).toBeInTheDocument();
   });
 
@@ -147,7 +143,7 @@ describe('Admin: one outlet', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Pause outlet' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'That did not work. Nothing changed. Try again.',
+      'That didn’t work. Nothing changed. Try again.',
     );
   });
 
@@ -155,11 +151,11 @@ describe('Admin: one outlet', () => {
     openAdmin('/admin/outlets/demo-outlet-2');
     const card = await screen.findByRole('group', { name: '@latimes.com' });
     fireEvent.click(within(card).getByRole('button', { name: 'Pause' }));
-    expect(await screen.findByText('@latimes.com is paused.')).toBeInTheDocument();
+    expect(await screen.findByText('@latimes.com paused')).toBeInTheDocument();
     const again = await screen.findByRole('group', { name: '@latimes.com' });
     await waitFor(() => expect(again).toHaveTextContent('Paused'));
     fireEvent.click(within(again).getByRole('button', { name: 'Resume' }));
-    expect(await screen.findByText('@latimes.com is read again.')).toBeInTheDocument();
+    expect(await screen.findByText('@latimes.com resumed')).toBeInTheDocument();
   });
 
   it('shows an account change that failed inside its card', async () => {
@@ -175,9 +171,7 @@ describe('Admin: one outlet', () => {
     openAdmin('/admin/outlets/demo-outlet-1');
     const card = await screen.findByRole('group', { name: '@chicagotribune.com' });
     fireEvent.click(within(card).getByRole('button', { name: 'Check handle' }));
-    expect(
-      await within(card).findByText('The handle still points at this account.'),
-    ).toBeInTheDocument();
+    expect(await within(card).findByText('The handle is still correct')).toBeInTheDocument();
   });
 
   it('finds where a moved handle went and uses it', async () => {
@@ -186,11 +180,11 @@ describe('Admin: one outlet', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Check handle' }));
     expect(
       await within(card).findByText(
-        'The account is now @tampabay.com (proof: handle on the outlet’s domain).',
+        'The account is now @tampabay.com (proof: handle on the outlet’s domain)',
       ),
     ).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: 'Use @tampabay.com' }));
-    expect(await screen.findByText('The account now reads as @tampabay.com.')).toBeInTheDocument();
+    expect(await screen.findByText('Handle changed to @tampabay.com')).toBeInTheDocument();
     expect(await screen.findByText('Read every 10 minutes')).toBeInTheDocument();
   });
 
@@ -200,7 +194,7 @@ describe('Admin: one outlet', () => {
     const card = await screen.findByRole('group', { name: '@chicagotribune.com' });
     fireEvent.click(within(card).getByRole('button', { name: 'Check handle' }));
     expect(await within(card).findByRole('alert')).toHaveTextContent(
-      'Bluesky has no account with this id any more.',
+      'This Bluesky account no longer exists',
     );
     answer = () => Promise.reject(new DirectoryError('unreachable'));
     fireEvent.click(within(card).getByRole('button', { name: 'Check handle' }));
@@ -213,7 +207,7 @@ describe('Admin: one outlet', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Check handle' }));
     await waitFor(() =>
       expect(within(card).getByRole('alert')).toHaveTextContent(
-        'Bluesky could not be reached. Try again.',
+        'Couldn’t reach Bluesky. Try again.',
       ),
     );
   });
@@ -226,7 +220,7 @@ describe('Admin: one outlet', () => {
     expect(within(sheet).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Remove account' }));
     expect(
-      await screen.findByText('@latimesopinion.bsky.social is removed. Its stories stay.'),
+      await screen.findByText('Removed @latimesopinion.bsky.social. Its stories stay.'),
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: '@latimesopinion.bsky.social' })).toBeNull(),
@@ -253,7 +247,7 @@ describe('Admin: one outlet', () => {
   it('keeps the sheet open with the reason when removing fails', async () => {
     openAdmin('/admin/outlets/demo-outlet-2', {
       api: {
-        removeAccount: () => Promise.reject(new AdminError('That account is no longer listed.')),
+        removeAccount: () => Promise.reject(new AdminError('That account is no longer listed')),
       },
     });
     const card = await screen.findByRole('group', { name: '@latimes.com' });
@@ -261,7 +255,7 @@ describe('Admin: one outlet', () => {
     click('Remove account');
     const sheet = screen.getByRole('alertdialog');
     expect(await within(sheet).findByRole('alert')).toHaveTextContent(
-      'That account is no longer listed.',
+      'That account is no longer listed',
     );
   });
 
@@ -269,7 +263,7 @@ describe('Admin: one outlet', () => {
     openAdmin('/admin/outlets/demo-outlet-1');
     fireEvent.click(await screen.findByRole('button', { name: 'Remove outlet…' }));
     const sheet = screen.getByRole('alertdialog', { name: 'Remove Chicago Tribune?' });
-    expect(sheet).toHaveTextContent('its account and the 9 stories it brought in');
+    expect(sheet).toHaveTextContent('its account and its 9 stories for every reader');
     click('Close');
     expect(screen.queryByRole('alertdialog')).toBeNull();
     click('Remove outlet…');
@@ -282,7 +276,7 @@ describe('Admin: one outlet', () => {
     expect(go).toBeDisabled();
     fireEvent.change(input, { target: { value: ' Chicago Tribune ' } });
     fireEvent.click(go);
-    expect(await screen.findByText('Chicago Tribune is removed.')).toBeInTheDocument();
+    expect(await screen.findByText('Chicago Tribune is removed')).toBeInTheDocument();
     expect(where()).toBe('/admin/outlets');
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: /^Chicago Tribune/ })).toBeNull(),
@@ -301,13 +295,13 @@ describe('Admin: one outlet', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Remove outlet…' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(
-      'its 2 accounts and the 1 story it brought in',
+      'its 2 accounts and its 1 story for every reader',
     );
   });
 
   it('says when the outlet is not listed (or the list failed)', async () => {
     openAdmin('/admin/outlets/nope');
-    expect(await screen.findByText('That outlet is no longer listed.')).toBeInTheDocument();
+    expect(await screen.findByText('That outlet is no longer listed')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: '‹ Outlets' }));
     expect(where()).toBe('/admin/outlets');
   });
@@ -319,7 +313,7 @@ describe('Admin: one outlet', () => {
     const open = await screen.findAllByRole('link', { name: /^Miami Herald/ });
     expect(open.some((l) => l.getAttribute('aria-current') === 'true')).toBe(true);
     click('Pause outlet');
-    expect(await screen.findByText('Miami Herald is paused.')).toBeInTheDocument();
+    expect(await screen.findByText('Miami Herald paused')).toBeInTheDocument();
   });
 
   it('shows an empty pane beside the list when nothing is open on a desktop', async () => {
@@ -344,7 +338,7 @@ describe('Admin: add an outlet', () => {
     const found = screen.getByRole('group', { name: 'Bluesky account' });
     expect(found).toHaveTextContent('Houston Chronicle');
     expect(found).toHaveTextContent('New outlet');
-    expect(screen.getByText('38 of its last 50 posts link a story.')).toBeInTheDocument();
+    expect(screen.getByText('38 of its last 50 posts link to a story')).toBeInTheDocument();
     expect(screen.getAllByText('City council approves flood plan').length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Outlet name')).toHaveValue('Houston Chronicle');
     expect(screen.getByLabelText('Short name (can’t change later)')).toHaveValue(
@@ -357,9 +351,7 @@ describe('Admin: add an outlet', () => {
     openAdmin('/admin/outlets/new');
     await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('tampabay.com');
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'That account is already listed under Tampa Bay Times. Nothing was added.',
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Already listed under Tampa Bay Times');
     expect(screen.queryByRole('button', { name: 'Add outlet' })).toBeNull();
   });
 
@@ -377,13 +369,15 @@ describe('Admin: add an outlet', () => {
     expect(screen.getByText('⚠ No proof')).toBeInTheDocument();
     click('Add outlet');
     const ask = await screen.findByRole('alert');
-    expect(ask).toHaveTextContent('the handle is not on other.com');
+    expect(ask).toHaveTextContent('The handle isn’t on other.com');
     click('Cancel');
     expect(screen.queryByText(/Add it as unverified\?/)).toBeNull();
     click('Add outlet');
     click('Add as unverified');
     expect(
-      await screen.findByText('Chicago Tribune Two is added. The next pass reads it.'),
+      await screen.findByText(
+        'Added Chicago Tribune Two. Its stories arrive within about 10 minutes.',
+      ),
     ).toBeInTheDocument();
     expect(where()).toMatch(/^\/admin\/outlets\/demo-outlet-\d+$/);
   });
@@ -396,11 +390,11 @@ describe('Admin: add an outlet', () => {
     });
     await screen.findByLabelText('Find the outlet on Bluesky');
     await lookUp('heraldsports.bsky.social');
-    expect(screen.getByText(/None of its last 50 posts link a story/)).toBeInTheDocument();
+    expect(screen.getByText(/None of its last 50 posts link to a story/)).toBeInTheDocument();
     quiet = false;
     await lookUp('heraldsports.bsky.social');
     expect(
-      screen.getByText('Bluesky did not show its recent posts. You can still add it.'),
+      screen.getByText('Couldn’t load recent posts. You can still add it.'),
     ).toBeInTheDocument();
   });
 
@@ -417,7 +411,7 @@ describe('Admin: add an outlet', () => {
     await lookUp('@nobody.example');
     expect(screen.getByRole('alert')).toHaveTextContent(new DirectoryError('not_found').message);
     await lookUp('boom.example');
-    expect(screen.getByRole('alert')).toHaveTextContent('Bluesky could not be reached. Try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t reach Bluesky. Try again.');
   });
 
   it('takes back a new outlet when its account could not be added', async () => {
@@ -450,7 +444,7 @@ describe('Admin: add an outlet', () => {
     type('Short name (can’t change later)', 'another');
     click('Add outlet');
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'That did not work. Nothing changed.',
+      'That didn’t work. Nothing changed. Try again.',
     );
   });
 
@@ -493,7 +487,7 @@ describe('Admin: add an account to an outlet', () => {
     expect(screen.queryByLabelText('Outlet name')).toBeNull();
     click('Add account');
     expect(
-      await screen.findByText('@houstonchronicle.com is added to Houston Chronicle.'),
+      await screen.findByText('Added @houstonchronicle.com to Houston Chronicle'),
     ).toBeInTheDocument();
     expect(where()).toBe('/admin/outlets/demo-outlet-6');
   });
@@ -519,7 +513,7 @@ describe('Admin: edit an outlet', () => {
     type('Homepage', 'https://www.chicagotribune.com/news/');
     fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
     click('Save');
-    expect(await screen.findByText('Chicago Tribune is saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Chicago Tribune saved')).toBeInTheDocument();
     expect(where()).toBe('/admin/outlets/demo-outlet-1');
     expect(screen.getByText('https://www.chicagotribune.com/news/')).toBeInTheDocument();
   });
@@ -538,7 +532,7 @@ describe('Admin: edit an outlet', () => {
 
   it('says when the outlet is gone', async () => {
     openAdmin('/admin/outlets/nope/edit');
-    expect(await screen.findByText('That outlet is no longer listed.')).toBeInTheDocument();
+    expect(await screen.findByText('That outlet is no longer listed')).toBeInTheDocument();
   });
 });
 
@@ -628,7 +622,7 @@ describe('Admin: less common outlet cases', () => {
     type('Web domain', '');
     type('Short name (can’t change later)', 'houston-two');
     click('Add outlet');
-    expect(await screen.findByRole('alert')).toHaveTextContent('the handle is not on its domain');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The handle isn’t on its domain');
   });
 
   it('still reports the first failure when taking back the new outlet fails too', async () => {

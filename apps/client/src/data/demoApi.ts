@@ -133,10 +133,6 @@ export function demoFeedApi(
       const size = options?.limit ?? PAGE_SIZE;
       return { entries: shown.slice(0, size).map((r) => copy(r)), hasMore: shown.length > size };
     },
-    async newSince(filter, feedTime, options) {
-      return rows.filter((r) => matches(r, filter) && visible(r, options) && r.feed_time > feedTime)
-        .length;
-    },
     async pinned(filter) {
       if (filter.kind === 'source') return [];
       const letters = rows.filter(
@@ -338,7 +334,7 @@ export function demoPreviews(now: Date): Record<string, SenderPreview[]> {
 /** Senders held in memory for development builds with no backend. Rejecting drops feed letters. */
 export function demoNewsletterApi(
   now: Date = new Date(),
-  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts'> = demoFeedApi(now),
+  feed: Pick<DemoFeedApi, 'removeSender' | 'letterCounts' | 'savedCount'> = demoFeedApi(now),
 ): NewsletterApi {
   const rows = demoSenders(now);
   const previews = demoPreviews(now);
@@ -371,6 +367,11 @@ export function demoNewsletterApi(
     async storedCounts(ids) {
       const counts = feed.letterCounts();
       return Object.fromEntries(ids.map((id) => [id, counts[id] ?? 0]));
+    },
+    async savedCounts(ids) {
+      return Object.fromEntries(
+        await Promise.all(ids.map(async (id) => [id, await feed.savedCount(id)] as const)),
+      );
     },
     async sender(id) {
       const row = find(id);

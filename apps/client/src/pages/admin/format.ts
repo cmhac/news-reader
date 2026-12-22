@@ -102,7 +102,7 @@ export function runCounts(run: Run): string {
 /** What is wrong with a pass, if anything. */
 export function runProblem(run: Run): string | null {
   if (run.status === 'running') return 'Running';
-  if (run.status === 'error') return 'Did not finish';
+  if (run.status === 'error') return 'Didn’t finish';
   if (run.failingAccounts > 0) {
     return `${plural(run.failingAccounts, 'account')} failed`;
   }

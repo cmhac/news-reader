@@ -85,9 +85,6 @@ export function ItemMenu({
           if (e.key === 'Escape') onClose();
         }}
       >
-        <p className="nr-text">
-          Long press, right click, the ⋯ button, or the menu key on a focused item.
-        </p>
         <button
           ref={first}
           type="button"
@@ -150,7 +147,7 @@ export function ItemMenu({
         {letter && onStopFollowing ? (
           <button type="button" className="nr-row nr-row--icon" onClick={act(onStopFollowing)}>
             <StopFollowingIcon />
-            Stop following this newsletter
+            Stop following
           </button>
         ) : null}
       </div>

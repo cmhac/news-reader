@@ -29,11 +29,11 @@ for (const width of [390, 1280]) {
       await page.getByRole('button', { name: 'Approve PBS' }).click();
       const notice = page.getByRole('status').filter({ hasText: 'PBS' });
       await expect(notice).toContainText(
-        'PBS approved. Fetching its newsletters from the last 30 days…',
+        'PBS approved. Getting newsletters from the last 30 days…',
       );
       await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-      await expect(notice).toContainText('PBS: 2 newsletters added.');
+      await expect(notice).toContainText('Added 2 newsletters from PBS');
       await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
@@ -70,5 +70,5 @@ test('Undo while fetching stops the fetch and keeps the sender waiting', async (
   await expect(page.getByRole('button', { name: 'Approve PBS' })).toBeVisible();
   await expect.poll(() => rows.approvalCalls?.at(-1)).toBe('finish_approval_fetch');
   expect(rows.approvalCalls).not.toContain('store_approval_letter');
-  await expect(page.getByText('newsletters added')).toHaveCount(0);
+  await expect(page.getByText(/^Added \d+ newsletters? from/)).toHaveCount(0);
 });

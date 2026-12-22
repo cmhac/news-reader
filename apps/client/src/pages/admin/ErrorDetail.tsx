@@ -41,7 +41,7 @@ export function ErrorDetail({ app, id }: { app: ReadyState; id: string }) {
     return (
       <>
         {back}
-        <p className="nr-text">That error is no longer recorded.</p>
+        <p className="nr-text">That error is no longer recorded</p>
       </>
     );
   }

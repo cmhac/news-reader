@@ -13,9 +13,11 @@ export function Privacy() {
         <section className="nr-policy__section">
           <h2>What we read from Gmail</h2>
           <p>
-            If you connect Gmail, News reader asks for read-only access to your mailbox. It can
-            never send, change or delete your email. It looks at your incoming messages to find
-            newsletters. Messages that are not newsletters are discarded after the check and are
+            If you connect Gmail, News reader asks Google for permission to read and change your
+            mail. Google’s permission also covers sending email, but News reader never sends,
+            deletes or archives anything. It makes only two changes: it adds a “News reader” label
+            to your newsletters and updates whether they’re marked read. It checks your incoming
+            mail to find newsletters. Mail that isn’t a newsletter is discarded after the check and
             never stored.
           </p>
           <p>
@@ -53,9 +55,9 @@ export function Privacy() {
         <section className="nr-policy__section">
           <h2>Topics and stories</h2>
           <p>
-            The app files news and newsletters under topics, and groups the same story from several
-            outlets, with its own model on its own servers. No outside AI service sees your mail.
-            The topics of your newsletters are kept for you alone.
+            News reader files news and newsletters under topics, and groups the same story from
+            several outlets, with its own model on its own servers. No outside AI service sees your
+            mail. The topics of your newsletters are kept for you alone.
           </p>
           <p>
             When you choose Wrong topic or Not the same story, your choice is kept for you. Choices
@@ -74,11 +76,12 @@ export function Privacy() {
           <h2>What we store</h2>
           <p>
             The first time a sender looks like a newsletter, it waits for your decision. Only
-            newsletters from senders you approve are stored, for you alone. If you reject a sender,
-            its stored newsletters are deleted at once. While a sender waits for your decision, the
-            app keeps the subject, time and first line of up to five of its newest emails so you can
-            review them; they are deleted as soon as you approve or reject the sender. Your Google
-            access credential is stored encrypted and is never shown to anyone, including you.
+            newsletters from senders you approve are stored, and only you can see them unless you
+            share one by public link. If you reject a sender, its newsletters are deleted at once,
+            except any you saved. While a sender waits for your decision, News reader keeps the
+            subject, time and first line of up to five of its newest emails so you can review them;
+            they are deleted as soon as you approve or reject the sender. Your Google access
+            credential is stored encrypted and is never shown to anyone, including you.
           </p>
         </section>
         <section className="nr-policy__section">
@@ -96,9 +99,9 @@ export function Privacy() {
         <section className="nr-policy__section">
           <h2>Disconnecting and deleting your data</h2>
           <p>
-            Choose Disconnect Gmail in Settings. This deletes the stored credential, your Gmail
-            connection, your stored newsletters and any email previews immediately. You can also
-            remove access at any time in your Google account settings.
+            Choose Disconnect Gmail in Settings. This immediately deletes the stored credential,
+            your Gmail connection, your newsletters (including saved ones) and any email previews.
+            You can also remove access at any time in your Google account settings.
           </p>
         </section>
         <section className="nr-policy__section">

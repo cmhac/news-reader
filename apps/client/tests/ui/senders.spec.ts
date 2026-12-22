@@ -78,12 +78,14 @@ for (const width of [390, 1280]) {
 
       test('not connected, and Google stopped the connection', async ({ page }) => {
         await open(page, '/sources/senders', mode, { row: null });
-        await expect(page.getByText('Newsletters come from your Gmail.')).toBeVisible();
+        await expect(page.getByText('Connect Gmail to add newsletters')).toBeVisible();
         await noViolations(page);
         await open(page, '/sources/senders', mode, {
           row: { ...CONNECTED, needs_reconnect_since: '2026-12-10T10:00:00Z' },
         });
-        await expect(page.getByRole('alert')).toContainText('Google stopped the Gmail connection');
+        await expect(page.getByRole('alert')).toContainText(
+          'Reconnect Gmail to get new newsletters',
+        );
         await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
         await noViolations(page);
       });
@@ -91,14 +93,14 @@ for (const width of [390, 1280]) {
       test('searching your senders, and finding nothing anywhere, pass axe', async ({ page }) => {
         // Spec 095 replaced the per-group search: matches from every group show together.
         await open(page, '/sources/senders', mode);
-        const box = page.getByRole('searchbox', { name: 'Search your senders and Gmail' });
+        const box = page.getByRole('searchbox', { name: 'Search senders and Gmail' });
         await box.fill('news');
         await expect(page.getByRole('heading', { name: 'Your senders' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Approve PBS' })).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
         await box.fill('zzz');
-        await expect(page.getByText('None of your senders match “zzz”.')).toBeVisible();
+        await expect(page.getByText('None of your senders match “zzz”')).toBeVisible();
         await noViolations(page);
         await noSideScroll(page);
       });
@@ -149,9 +151,9 @@ test('the caret, the search box and Clear are full-size targets on a phone', asy
   await page.goto('/sources/senders');
   const caret = page.getByRole('button', { name: 'Recent emails from PBS' });
   expect((await caret.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-  await page.getByRole('searchbox', { name: 'Search your senders and Gmail' }).fill('news');
+  await page.getByRole('searchbox', { name: 'Search senders and Gmail' }).fill('news');
   const targets = [
-    page.getByRole('searchbox', { name: 'Search your senders and Gmail' }),
+    page.getByRole('searchbox', { name: 'Search senders and Gmail' }),
     page.getByRole('button', { name: 'Clear search' }),
     page.getByRole('button', { name: 'Approve PBS' }),
   ];

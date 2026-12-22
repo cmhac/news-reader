@@ -54,12 +54,12 @@ export interface ConnectionState {
   gmailNotOwn?: { expected: string; picked: string } | null;
 }
 
-const LINK_INVALID = 'That link is no longer valid. Ask for a new one below.';
-export const WRONG_DEVICE = 'Open the link on the device where you asked for it.';
-export const NOT_COMPLETED = 'Sign-in did not complete. Try again.';
+const LINK_INVALID = 'That link no longer works. Get a new one below.';
+export const WRONG_DEVICE = 'Open the link on the device where you asked for it';
+export const NOT_COMPLETED = 'Couldn’t sign you in. Try again.';
 export const SYNC_ON =
-  'Gmail sync is on. Your newsletters get the label within about 10 minutes, older ones included.';
-export const SYNC_OFF = 'Gmail syncing was not turned on. Newsletters keep arriving as before.';
+  'Gmail sync is on. Your newsletters, including older ones, get the label within about 10 minutes.';
+export const SYNC_OFF = 'Gmail sync is still off. Newsletters still arrive here.';
 /** How long a closed in-app browser waits for the app link before it counts as a cancel. */
 export const CLOSE_GRACE_MS = 1500;
 
@@ -80,7 +80,7 @@ function resolve(outcome: Ended): Ended {
 function describe(outcome: Ended): string {
   switch (outcome.kind) {
     case 'connected':
-      return `Gmail connected: ${outcome.email}.`;
+      return `Gmail connected: ${outcome.email}`;
     case 'wrong-device':
       return WRONG_DEVICE;
     case 'not-connected':
@@ -271,7 +271,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
       stopFirstPass();
       setFirstPass(null);
       void disconnectGmail(client).then(async (error) => {
-        report(error ?? 'Gmail disconnected. Stored credential and newsletters removed.');
+        report(error ?? 'Gmail disconnected and newsletters deleted');
         await refresh();
       });
     },

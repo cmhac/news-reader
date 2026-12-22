@@ -18,6 +18,22 @@ const noSidewaysScroll = async (page: Page) => {
 
 const next = (page: Page) => page.getByRole('contentinfo').getByRole('button').click();
 
+// Spec 115: a point with no second line sits level with its icon, not at the top of it.
+test('each welcome point lines up with its icon', async ({ page }) => {
+  await stubSupabase(page, { session: true, onboarding: { state: 'not_started', step: null } });
+  await page.goto('/setup');
+  const points = page.locator('.nr-setup__point');
+  await expect(points).toHaveCount(3);
+  for (const point of await points.all()) {
+    const icon = await point.locator('.nr-setup__icon').boundingBox();
+    const first = await point.locator('p').first().boundingBox();
+    const last = await point.locator('p').last().boundingBox();
+    if (!icon || !first || !last) throw new Error('a welcome point is not on screen');
+    const middle = (first.y + last.y + last.height) / 2;
+    expect(Math.abs(icon.y + icon.height / 2 - middle)).toBeLessThanOrEqual(1);
+  }
+});
+
 for (const mode of ['light', 'dark', 'eink']) {
   {
     test(`a new reader is set up step by step (${mode})`, async ({ page }) => {
@@ -55,7 +71,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
       // Spec 102: the last step asks about alerts; Finish records the answer.
-      await expect(page.getByRole('heading', { name: 'Stay up to date' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Get newsletter alerts' })).toBeVisible();
       await noSidewaysScroll(page);
       await axe(page);
       await page.getByRole('button', { name: 'Finish' }).click();

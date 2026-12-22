@@ -40,21 +40,17 @@ export function SignIn() {
           <>
             <h1 className="nr-public__title">You’re invited</h1>
             <p className="nr-public__dek">
-              Create your account with <strong>{invited}</strong>: continue with that Google
-              account, or get a sign-in email.
+              Use <strong>{invited}</strong> to create your account
             </p>
           </>
         ) : (
           <>
             <h1 className="nr-public__title">Sign in</h1>
-            <p className="nr-public__dek">
-              Your outlets and newsletters are waiting, newest first.
-            </p>
           </>
         )}
         {suspended ? (
           <p role="status" className="nr-message">
-            This account is suspended. Nothing in it was deleted. Ask the person who runs the app to
+            This account is suspended. Nothing was deleted. Ask the person who runs News reader to
             restore it.
           </p>
         ) : null}

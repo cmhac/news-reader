@@ -13,12 +13,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP_ID = 'io.chrishacker.newsreader';
-const HEADLINE = 'Your outlets and newsletters, newest first.';
+const HEADLINE = 'Your news outlets and newsletters in one feed';
 /** How long any one wait may take. */
 const LIMIT_MS = 90_000;
 // Spec 028: an expired-link return needs no sign-in service, so it checks the app link route alone.
 const APP_LINK = 'io.chrishacker.newsreader://sign-in#error_code=otp_expired';
-const LINK_NOTICE = 'That link is no longer valid.';
+const LINK_NOTICE = 'That link no longer works.';
 const here = dirname(fileURLToPath(import.meta.url));
 const apk = join(here, '..', 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 const out = process.env.NATIVE_SHOTS ?? join(here, '..', 'native-shots');

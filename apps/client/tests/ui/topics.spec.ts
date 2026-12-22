@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { FeedEntry } from '@news-reader/contracts';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 113: the topic bar, story folds and Wrong topic, on phones, computers and E-reader. */
@@ -103,4 +104,48 @@ test('in E-reader the topic bar sits above the page bar', async ({ page }) => {
   const pages = await box(page, '[aria-label="Feed pages"]');
   expect(topic.y + topic.height).toBeLessThanOrEqual(pages.y + 1);
   await noViolations(page);
+});
+
+/** Spec 113 with spec 116: items arriving while the feed is open follow the topic and the folds. */
+const arrive = (feed: FeedEntry[], title: string, over: Partial<FeedEntry> = {}) => {
+  const top = feed.find((r) => r.source_kind === 'outlet')!;
+  const at = new Date(
+    Math.max(Date.now(), ...feed.map((r) => Date.parse(r.rank_time ?? r.feed_time))) + 60_000,
+  ).toISOString();
+  const row = { ...top, id: `fresh-${feed.length}`, feed_time: at, rank_time: at, ...over };
+  feed.unshift({ ...row, item: { ...top.item, title } });
+  return row;
+};
+const check = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+test('with a topic picked, only arrivals in that topic join the feed', async ({ page }) => {
+  const { rows } = await stubSupabase(page, { session: true });
+  const feed = rows.feed as FeedEntry[];
+  await page.goto('/feed?topic=11000000');
+  await expect(page.getByText(/^Politics · /)).toBeVisible();
+  arrive(feed, 'Sample fresh politics headline', { topics: ['11000000'] });
+  arrive(feed, 'Sample fresh weather headline', { topics: ['17000000'] });
+  await check(page);
+  await expect(page.getByText('Sample fresh politics headline')).toBeVisible();
+  await expect(page.getByText('Sample fresh weather headline')).toHaveCount(0);
+});
+
+test('an arrival on a story already on screen folds the older card under it', async ({ page }) => {
+  const { rows } = await stubSupabase(page, { session: true });
+  const feed = rows.feed as FeedEntry[];
+  const older = feed.find((r) => r.source_kind === 'outlet' && !r.story_group_id)!;
+  older.item = { ...older.item, title: 'Sample story told first' };
+  await page.goto('/feed');
+  await expect(page.getByText('Sample story told first')).toBeVisible();
+  arrive(feed, 'Sample story told again', {
+    story_group_id: 'live-story',
+    story_others: 1,
+    story_folded: false,
+  });
+  Object.assign(older, { story_group_id: 'live-story', story_folded: true });
+  await check(page);
+  await expect(page.getByText('Sample story told again')).toBeVisible();
+  // The older card leaves the list and waits in the fold, one tap away.
+  await expect(page.getByText('Sample story told first')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Same story from 1 more outlet/ })).toBeVisible();
 });

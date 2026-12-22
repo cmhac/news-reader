@@ -46,7 +46,7 @@ describe('sign in with Google', () => {
     const fake = fakeClient();
     fake.auth.signInWithOAuth.mockResolvedValueOnce({ error: new Error('x') });
     expect(await signInWithGoogle(fake.client, 'https://a')).toBe(
-      'Could not start Google sign-in.',
+      'Couldn’t start Google sign-in. Try again.',
     );
   });
 });
@@ -116,7 +116,7 @@ describe('connect Gmail later', () => {
     const fake = fakeClient();
     fake.auth.getUserIdentities.mockResolvedValueOnce({ data: null });
     fake.auth.linkIdentity.mockResolvedValueOnce({ error: new Error('x') });
-    expect(await connectGmail(fake.client, 'https://a')).toBe('Could not start connecting Gmail.');
+    expect(await connectGmail(fake.client, 'https://a')).toBe('Couldn’t connect Gmail. Try again.');
   });
 });
 
@@ -133,14 +133,14 @@ describe('email link', () => {
   });
 
   it.each([
-    [{ status: 429 }, 'Too many links were asked for. Wait a few minutes, then try again.'],
+    [{ status: 429 }, 'Too many emails requested. Wait a few minutes, then try again.'],
     [
       { code: 'over_email_send_rate_limit' },
-      'Too many links were asked for. Wait a few minutes, then try again.',
+      'Too many emails requested. Wait a few minutes, then try again.',
     ],
     [
       { name: 'AuthRetryableFetchError', status: 0 },
-      'No connection. Check your internet, then try again.',
+      'You’re offline. Connect to the internet and try again.',
     ],
     [
       { code: 'email_address_invalid' },
@@ -161,7 +161,7 @@ describe('invite-only email sign-in (spec 096)', () => {
       error: Object.assign(new Error('invite_only:ana@example.com'), { status: 403 }),
     });
     expect(await sendMagicLink(fake.client, 'Ana@Example.com', 'https://a')).toBe(
-      'News reader is invite-only for now. There’s no invitation for ana@example.com, so no account was made and no email was sent. If someone told you about the app, ask them to invite you.',
+      'News reader is invite-only, and there’s no invitation for ana@example.com. Ask someone who uses it to invite you.',
     );
   });
 
@@ -192,7 +192,7 @@ describe('sign-in code (spec 053)', () => {
     [{ code: 'over_request_rate_limit' }, 'Too many tries. Wait a few minutes, then try again.'],
     [
       { name: 'AuthRetryableFetchError', status: 0 },
-      'No connection. Check your internet, then try again.',
+      'You’re offline. Connect to the internet and try again.',
     ],
   ])('says why a code did not work (%o)', async (fields, reason) => {
     const fake = fakeClient();
@@ -213,7 +213,7 @@ describe('disconnect and sign out', () => {
     expect(await disconnectGmail(fake.client)).toBeNull();
     expect(fake.rpc).toHaveBeenCalledWith('disconnect_gmail');
     fake.rpc.mockResolvedValueOnce({ error: new Error('x') });
-    expect(await disconnectGmail(fake.client)).toBe('Could not disconnect Gmail.');
+    expect(await disconnectGmail(fake.client)).toBe('Couldn’t disconnect Gmail. Try again.');
     await signOut(fake.client);
     expect(fake.auth.signOut).toHaveBeenCalled();
   });

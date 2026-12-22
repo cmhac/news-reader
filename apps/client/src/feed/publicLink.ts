@@ -4,8 +4,8 @@ import type { ShellKind } from '../native/appLink';
 import { shareItem } from './share';
 
 export const LINK_COPIED = 'Link copied. Anyone with it can read this newsletter.';
-export const SHARE_FAILED = 'Could not share the link.';
-export const LINK_OFF = 'Public link turned off.';
+export const SHARE_FAILED = 'Couldn’t share the link. Try again.';
+export const LINK_OFF = 'Public link turned off';
 
 /**
  * Shares a newsletter through its public link (spec 057, FR-012): makes the link or reuses the live

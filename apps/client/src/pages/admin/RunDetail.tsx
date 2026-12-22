@@ -86,9 +86,7 @@ export function RunDetail({ app, store, id }: { app: ReadyState; store: AdminSto
             Accounts · {rows.length}
             {failed ? ` · ${failed} failed` : ''}
           </h3>
-          {rows.length === 0 ? (
-            <p className="nr-text">This pass recorded no account results.</p>
-          ) : null}
+          {rows.length === 0 ? <p className="nr-text">No accounts in this pass</p> : null}
           {[...rows]
             // Problems first, as on the list: a failed account is what the admin came to see.
             .sort((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok'))

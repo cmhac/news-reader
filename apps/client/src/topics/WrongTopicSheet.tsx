@@ -5,6 +5,8 @@ import './topics.css';
 
 export interface WrongTopicSheetProps {
   headline: string;
+  /** A newsletter's fix stays with the reader and never trains the shared model. */
+  newsletter?: boolean;
   /** The item's topic codes as shown (main path, second path, facets). */
   codes: readonly string[];
   tree: readonly TopicNode[];
@@ -31,7 +33,14 @@ function pathAbove(node: TopicNode, names: ReadonlyMap<string, TopicNode>): stri
  * topics, the whole tree, and None of these fit. The pick changes what this reader sees at once
  * and is recorded for retraining.
  */
-export function WrongTopicSheet({ headline, codes, tree, onPick, onClose }: WrongTopicSheetProps) {
+export function WrongTopicSheet({
+  headline,
+  newsletter = false,
+  codes,
+  tree,
+  onPick,
+  onClose,
+}: WrongTopicSheetProps) {
   const names = useMemo(() => new Map(tree.map((n) => [n.code, n])), [tree]);
   const [query, setQuery] = useState('');
   /** undefined: not browsing; null: the top level; a code: that topic's narrower topics. */
@@ -104,7 +113,7 @@ export function WrongTopicSheet({ headline, codes, tree, onPick, onClose }: Wron
             found.length > 0 ? (
               found.map(option)
             ) : (
-              <li className="nr-text">No topic matches “{query.trim()}”.</li>
+              <li className="nr-text">No topic matches “{query.trim()}”</li>
             )
           ) : browse !== undefined ? (
             <>
@@ -166,7 +175,9 @@ export function WrongTopicSheet({ headline, codes, tree, onPick, onClose }: Wron
           </li>
         </ul>
         <p className="nr-text" id="nr-wrongtopic-note">
-          Only changes what you see. Your fix helps improve the labels later.
+          {newsletter
+            ? 'Only changes what you see'
+            : 'Only changes what you see. It may help improve topics later.'}
         </p>
       </div>
     </>

@@ -33,9 +33,7 @@ describe('DeviceOffer (mockup 8)', () => {
     const alerts = fakeAlerts({}, { answered: true, alertsOn: true });
     const onNote = vi.fn();
     render(<DeviceOffer alerts={alerts} onNote={onNote} />);
-    expect(
-      screen.getByText('Your alerts are on. Get them on this device too?'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Get alerts on this device too?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     await waitFor(() => expect(alerts.enableDevice).toHaveBeenCalled());
     expect(onNote).not.toHaveBeenCalled();

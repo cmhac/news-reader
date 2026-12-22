@@ -193,6 +193,10 @@ export const liveProbe: FitProbe = async (t, selectors) => {
   try {
     const page = await browser.newPage({ viewport: { width: t.width, height: t.height } });
     await page.goto(`${BASE_URL}${t.route}`, { waitUntil: 'networkidle' });
+    // On a slow machine the network is idle before the page has drawn. An element that never
+    // appears is still reported as an error.
+    for (const sel of selectors)
+      await page.waitForSelector(sel, { state: 'attached', timeout: 10_000 }).catch(() => null);
     return await page.evaluate(
       (list) =>
         Object.fromEntries(

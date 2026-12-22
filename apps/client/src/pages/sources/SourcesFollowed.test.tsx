@@ -28,7 +28,7 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     const list = await section();
     expect(names(list)).toEqual(['Los Angeles Times', 'Tampa Bay Times', 'The Washington Post']);
     expect(within(list).getByText('3 outlets')).toBeInTheDocument();
-    expect(screen.getByText('Open an outlet to see only its stories.')).toBeInTheDocument();
+
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Request an outlet/ })).toBeNull();
     fireEvent.click(within(list).getByRole('button', { name: 'Add new sources' }));
@@ -51,7 +51,7 @@ describe('Sources lists only followed outlets (spec 084)', () => {
       ]),
     );
     const list = await section();
-    expect(list).toHaveTextContent('You don’t follow any news outlets yet.');
+    expect(list).toHaveTextContent('You don’t follow any outlets yet');
     expect(names(list)).toEqual([]);
     fireEvent.click(within(list).getByRole('button', { name: 'Add new sources' }));
     expect(where()).toBe('/sources/discover');
@@ -81,11 +81,11 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Stop following' }));
     await waitFor(() => expect(names(list)).not.toContain('Miami Herald'));
     expect(hidden.has('demo-outlet-3')).toBe(true);
-    const undo = screen.getByText('Miami Herald is out of your feed.').closest('.nr-undo')!;
+    const undo = screen.getByText('Stopped following Miami Herald').closest('.nr-undo')!;
     fireEvent.click(within(undo as HTMLElement).getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(names(list)).toContain('Miami Herald'));
     expect(hidden.has('demo-outlet-3')).toBe(false);
-    expect(await screen.findByText('Miami Herald is in your feed.')).toBeInTheDocument();
+    expect(await screen.findByText('Following Miami Herald')).toBeInTheDocument();
   });
 
   it('opens an outlet from the ⋯ menu', async () => {
@@ -100,23 +100,23 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'More for Miami Herald' }));
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
-    expect(screen.getByText('Miami Herald is out of your feed.')).toBeInTheDocument();
+    expect(screen.getByText('Stopped following Miami Herald')).toBeInTheDocument();
     await act(async () => {
       vi.advanceTimersByTime(UNDO_MS);
     });
-    expect(screen.queryByText('Miami Herald is out of your feed.')).toBeNull();
+    expect(screen.queryByText('Stopped following Miami Herald')).toBeNull();
   });
 
   it('puts the row back with an alert when stopping fails', async () => {
     setup(new Set(), {
-      setChosen: () => Promise.reject(new CatalogueError('The change was not saved. Try again.')),
+      setChosen: () => Promise.reject(new CatalogueError('Couldn’t save. Try again.')),
     });
     const list = await section();
     fireEvent.click(within(list).getByRole('button', { name: 'More for Miami Herald' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(names(list)).toContain('Miami Herald');
-    expect(screen.queryByText('Miami Herald is out of your feed.')).toBeNull();
+    expect(screen.queryByText('Stopped following Miami Herald')).toBeNull();
   });
 
   it('takes the row out again when Undo fails', async () => {
@@ -132,7 +132,7 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     await waitFor(() => expect(names(list)).not.toContain('Miami Herald'));
     fail = true;
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(names(list)).not.toContain('Miami Herald');
   });
 

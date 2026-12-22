@@ -46,7 +46,7 @@ describe('Settings', () => {
     expect(screen.queryByRole('radio', { name: /^E-ink/ })).toBeNull();
     const ereader = screen.getByRole('radio', { name: /^E-reader/ });
     expect(ereader.closest('label')).toHaveTextContent(
-      'Black and white, turns pages instead of scrolling. For e-ink screens',
+      'Black and white with page turns, for e-ink screens',
     );
     fireEvent.click(ereader);
     expect(d.choose).toHaveBeenCalledWith('eink');
@@ -54,21 +54,21 @@ describe('Settings', () => {
 
   it('names E-reader when it could not be saved (spec 087)', () => {
     at({ display: display({ theme: 'eink', saveFailed: true }) });
-    expect(screen.getByText(/could not be saved to your account/)).toHaveTextContent(
+    expect(screen.getByText(/couldn’t be saved to your account/)).toHaveTextContent(
       'E-reader is on for this device',
     );
   });
 
   it('says when a mode is on here but could not be saved to the account', () => {
     at({ display: display({ theme: 'dark', saveFailed: true }) });
-    expect(screen.getByText(/could not be saved to your account/)).toHaveTextContent(
-      'Dark is on for this device, but it could not be saved to your account.',
+    expect(screen.getByText(/couldn’t be saved to your account/)).toHaveTextContent(
+      'Dark is on for this device, but couldn’t be saved to your account',
     );
   });
 
   it('shows the reader message and keeps the Gmail block', async () => {
-    at({ reader: reader({ message: 'Gmail connected: x@y.z.' }) });
-    expect(screen.getByText('Gmail connected: x@y.z.')).toBeInTheDocument();
+    at({ reader: reader({ message: 'Gmail connected: x@y.z' }) });
+    expect(screen.getByText('Gmail connected: x@y.z')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Connect Gmail' })).toBeInTheDocument(),
     );
@@ -102,7 +102,7 @@ describe('Settings font size (spec 097)', () => {
   it('says it sizes the app’s text and where a newsletter is sized (spec 114)', async () => {
     at();
     expect(
-      await screen.findByText(/Each newsletter has its own size, in its ⋯ menu/),
+      await screen.findByText(/Each newsletter has its own size in its ⋯ menu/),
     ).toBeInTheDocument();
   });
 });
