@@ -14,4 +14,4 @@ Current screens checked: the feed and its header (Sources button), feed cards (n
 | On a computer, and the Admin switch | `png/Desktop-light.png`, `png/Desktop-dark.png` | Topic tabs under the feed header; filtered feed; Admin › Topics heavy/distilled switch (comparison only) | Which model ships (spec's open question) |
 | E-reader | `png/E-reader-eink.png`, `png/E-reader-desktop-eink.png` | Bar above the Newer / Older buttons; same sheet and menu row; computer size with tabs and the Admin switch | None |
 
-Status: round 2 option A picked by Chris (Dec 22 2026); waiting for his approval of the final set and the spec.
+Status: final set (round 2, option A) approved by Chris with the spec (Dec 22 2026).
