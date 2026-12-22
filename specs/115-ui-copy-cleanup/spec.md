@@ -18,14 +18,22 @@ This feature deletes what isn't needed, shortens what is, and gives repeated mes
 
 Checking the text against the app also turned up lines that are wrong or leave out something important. They are kept apart from the style edits (User Story 1).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the Gmail wording be corrected now as its own fix, or in this feature? → A: In this feature (Chris).
+- Q: How do we stop future work from bringing bad copy back? → A: Add a Claude skill to the repo on writing good UI copy, and enforce it in layers the way visual QA is enforced, including a pre-push hook, with agents told to run it any time they write UI copy (Chris). See User Story 3 and FR-016 to FR-025.
+- Q: What should the Privacy page say about Gmail access? → A: Say what Google's permission covers, including changing and sending mail, and that News reader only adds a label and updates read marks (Chris, card). The text is entry 297.
+- Q: How should the app describe the feed's order? → A: Don't describe it (Chris, card).
+
 ## Decisions for Chris
 
-The spec is written with the recommended answer to each. The first two are also asked on cards in the thread.
+These are settled when Chris approves the spec. The recommended answer to each is written in.
 
-1. **What the Privacy page says about Gmail access.** Recommended: say plainly that Google's permission also covers changing and sending mail, and that News reader only adds a label and updates read marks. Proposed text is entry 297.
-2. **How to describe the feed's order.** Recommended: stop describing it. The alternative is to keep "newest first" and add that sources that post rarely get a boost.
-3. **House style and length limits** (FR-007 to FR-010), including no final period on single-sentence text. These are recommendations from the report.
-4. **The wording itself.** Any line in copy-decisions.md can be changed by its number.
+1. **House style and length limits** (FR-007 to FR-010), including no final period on single-sentence text. These are recommendations from the report.
+2. **A sentence in the project constitution** (FR-018) making the copy skill a rule for every change to interface text. Recommended, because every thread reads the constitution first and it outranks the other instructions.
+3. **The wording itself.** Any line in copy-decisions.md can be changed by its number.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,7 +81,38 @@ A reader moves through sign-in, Setup, the feed, newsletters, Saved, Sources and
 
 ---
 
-### User Story 3 - The same problem always reads the same way (Priority: P2)
+### User Story 3 - Bad copy can't creep back in (Priority: P1)
+
+An agent adds a screen months from now. It is told to use the copy skill before it writes any text, and the skill walks it through the same steps this cleanup used. If the agent skips it, or writes text that breaks the rules, its work is stopped before it reaches Chris.
+
+**Why this priority**: Chris asked for it. Without it, the next feature starts the problem again.
+
+**How it is layered**: This follows visual QA, which has a skill, written instructions, a check when a Claude session tries to finish, and a check on every pull request. Visual QA's own pre-push check was removed in spec 065 because it depended on slow browser tests. Checking text takes seconds, so the copy check does run before a push.
+
+| Layer | What it does | Works in project threads |
+| --- | --- | --- |
+| Copy skill | Teaches the method and produces a copy review | Yes |
+| Project instructions, constitution and related skills | Tell agents to run the skill whenever they write or change interface text | Yes |
+| Claude Code hooks | Remind the agent as soon as it edits interface text, and stop it finishing without a current copy review | No, local sessions only |
+| Commit hook | Blocks changed text that breaks a rule a machine can check | Yes |
+| Pre-push hook | Blocks a push when interface text changed and the copy review is missing or out of date | Yes |
+| Pull request checks | Repeat both checks, so skipping a hook shows as a failure | Yes |
+
+**Independent Test**: In a project thread, add a screen with an over-long, uncontracted error message and try to commit it, then push it without a review. Both are blocked with instructions that lead to the skill.
+
+**Acceptance Scenarios**:
+
+1. **Given** an agent about to write interface text, **When** it reads the project instructions, **Then** they tell it to run the copy skill first, whatever the size of the change.
+2. **Given** changed text with an em dash, "could not" or a different wording for a standard error, **When** the agent commits, **Then** the commit is blocked and the message names the line, the rule and the skill.
+3. **Given** a branch that changed interface text with no copy review, **When** the agent pushes, **Then** the push is blocked and the message says to run the skill.
+4. **Given** a finished copy review, **When** any of the reviewed text changes again, **Then** the review is out of date. **When** only other code changes, **Then** it stays valid.
+5. **Given** a branch that changed no interface text, **When** it is committed and pushed, **Then** the agent is not asked for a review.
+6. **Given** a hook was skipped, **When** the pull request's checks run, **Then** they fail for the same reason.
+7. **Given** a pull request that changes interface text, **When** Chris opens it, **Then** he can read every changed line, before and after, in one list.
+
+---
+
+### User Story 4 - The same problem always reads the same way (Priority: P2)
 
 When something fails, the reader sees a short message in a familiar form that says what happened and what to do.
 
@@ -89,7 +128,7 @@ When something fails, the reader sees a short message in a familiar form that sa
 
 ---
 
-### User Story 4 - Admin, emails and alerts match (Priority: P3)
+### User Story 5 - Admin, emails and alerts match (Priority: P3)
 
 Admin screens, the sign-in and invitation emails and the alerts follow the same rules.
 
@@ -104,18 +143,6 @@ Admin screens, the sign-in and invitation emails and the alerts follow the same 
 
 ---
 
-### User Story 5 - New text stays clean (Priority: P3)
-
-Someone adding a screen later finds a one-page guide with the rules and standard messages, and uses it.
-
-**Why this priority**: Without it, the old habits come back with the next feature.
-
-**Independent Test**: Follow the project's instructions for a screen change and see that they lead to the guide.
-
-**Acceptance Scenarios**:
-
-1. **Given** a new feature with interface text, **When** its author follows the project instructions, **Then** they are pointed to the guide before writing text and again when the screens are reviewed.
-
 ### Edge Cases
 
 - A deleted line was the only text a control was described by: the control keeps a spoken description or name.
@@ -124,6 +151,10 @@ Someone adding a screen later finds a one-page guide with the rules and standard
 - Shorter text next to larger text sizes, and in dark and e-reader modes, must not leave gaps or misaligned rows.
 - Text that appears in two places, such as the "too large to show" message, changes in both.
 - Newsletters already stored with that message keep the old wording.
+- Text can change without a screen file changing: emails, alerts, database messages and the search preview count as interface text too.
+- A rule can be wrong for one line, such as a newsletter's name that contains a semicolon, or a deletion warning that needs more words. The review records an exception with its reason, and the check accepts it.
+- Text built from parts, or moved between files without changing, must not be reported as new or missed.
+- A branch that was started before this feature merges gets the checks when it takes in main, for its own text only.
 - Topic labels (spec 113) and newsletter font size (spec 114) are being built at the same time and add text of their own (see FR-015).
 
 ## Requirements *(mandatory)*
@@ -164,13 +195,29 @@ Someone adding a screen later finds a one-page guide with the rules and standard
 - **FR-014**: Tests that check wording MUST be updated to the approved wording, never removed or loosened.
 - **FR-015**: Text added by other features that merge first MUST be brought in line with these rules and listed in copy-decisions.md before this feature is finished. Text those features changed MUST not be overwritten.
 
-**Guide**
+**Copy skill**
 
-- **FR-016**: The repository MUST have a copy guide of about one page with the editing steps, house style, limits, standard messages and a few before and after examples. The project instructions and the screen review steps MUST point to it.
+- **FR-016**: The repository MUST have a Claude skill for writing interface text. Its description MUST make agents use it whenever they write or change text a reader or administrator sees or hears, including errors, emails, alerts and screen reader names.
+- **FR-017**: The skill MUST contain what this cleanup used: the editing steps (delete first, then one idea, point first, what the reader sees, everyday wording, read aloud, check it is true), the house style, the limits, the standard messages, the facts that may never be dropped, and before and after examples from this app. It MUST be the only copy of these rules; other instructions point to it.
+- **FR-018**: The project instructions, the constitution, and the skills for visual QA and mockups MUST tell agents to run the copy skill any time they write or change interface text: when wording is proposed in a spec or mockup, when it is written in code, and after any later edit.
+- **FR-019**: Running the skill MUST produce a copy review kept with the feature. It lists every changed line with its old and new text, the decision and any exception with a reason.
+
+**Enforcement**
+
+- **FR-020**: When a commit adds or changes interface text, a commit hook MUST check it against the rules a machine can judge: banned punctuation and words, missing contractions, final periods, standard messages and length. Unchanged text MUST NOT be reported.
+- **FR-021**: When a branch changed interface text, a pre-push hook MUST block the push unless the copy review is complete and matches the current text.
+- **FR-022**: The pull request checks MUST repeat FR-020 and FR-021 and be part of the one required result. On a draft, a missing or outdated review only warns, as with visual QA.
+- **FR-023**: In local Claude Code sessions, a hook MUST remind the agent of the skill when it edits interface text, and another MUST stop it from finishing once without a current review. Every rule these hooks enforce MUST also be covered by FR-020 to FR-022, because project threads don't run them.
+- **FR-024**: Every failure message MUST say which line and rule failed, how to fix it by running the skill, and not to weaken the check. The rules and limits MUST NOT be loosened, and existing text MUST NOT be excused in bulk, without Chris's approval.
+- **FR-025**: The commit and pre-push checks MUST each add no more than 5 seconds. They MUST have tests, including one that shows each rule catching a bad example.
+
+This feature's own text changes go through the skill and the checks, so the skill is built before the cleanup starts.
 
 ### Key Entities
 
 - **Wording decision**: one entry in copy-decisions.md, with its number, where it shows, the current text, the proposed text and the decision (delete, shorten, reword, period only, keep), and whether it corrects something inaccurate.
+
+- **Copy review**: the record the skill produces for one feature: the changed lines, old and new text, decisions, exceptions with reasons, and which version of the text it covers.
 
 ## Success Criteria *(mandatory)*
 
@@ -182,6 +229,8 @@ Someone adding a screen later finds a one-page guide with the rules and standard
 - **SC-004**: Each repeated event in FR-011 has one wording across all reader screens.
 - **SC-005**: Every deletion dialog still states what is deleted, what stays and whether it can be undone, wherever it does so today.
 - **SC-006**: Chris reads the finished screens and finds no line he would call over-explained or AI-sounding.
+- **SC-007**: In a trial in a project thread, where Claude Code hooks don't run, each of these is stopped before a pull request can pass: a line that breaks a checkable rule, changed text with no review, and text edited after its review.
+- **SC-008**: Changes with no interface text are never asked for a copy review.
 
 ## Assumptions
 
@@ -191,4 +240,5 @@ Someone adding a screen later finds a one-page guide with the rules and standard
 - Text inside readers' newsletters and news stories is not touched.
 - The humanizer skill is used only as a last check on the final wording. It is built for longer writing.
 - The list was made from main at 9aae3b9. It is checked again against main when the work starts.
+- The checks can prove that a review exists and matches the text, and catch mechanical problems. They can't prove the writing is good or that a claim is true. The skill, and the before and after list Chris sees, cover that.
 - App store listings, documentation and the repository's own readme are out of scope.

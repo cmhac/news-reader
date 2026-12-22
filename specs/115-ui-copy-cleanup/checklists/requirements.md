@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Four decisions are open for Chris ("Decisions for Chris" in the spec). Each has a recommended answer written in, so none blocks review.
+- Three decisions are open for Chris ("Decisions for Chris" in the spec). Each has a recommended answer written in, so none blocks review.
 - copy-decisions.md names source files and lines so that each entry can be found; the spec itself does not.
+- FR-016 to FR-025 name hooks and skills because the enforcement itself is what Chris asked for. How each is built is left to the plan.
