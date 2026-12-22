@@ -31,6 +31,7 @@ import { useFindInLetter } from '../feed/useFindInLetter';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { useFrameMode } from '../feed/useFrameMode';
 import { TEXT_SIZES } from '../settings/textSize';
+import { useLetterTextSize } from '../settings/useLetterTextSize';
 import { useTextSize } from '../settings/useTextSize';
 import { preloadImages } from '../feed/preloadImages';
 import { senderName } from '../senders/labels';
@@ -138,8 +139,8 @@ export function Letter({
   const [keptCount, setKeptCount] = useState(0);
   // Spec 041: an open letter follows the app's mode (or the device's) as it changes.
   const frame = useFrameMode();
-  // Spec 097: the device's text size, changed from the ⋯ menu.
-  const size = useTextSize();
+  // The app's text size (spec 097), for the app's own words inside the frame.
+  const appSize = useTextSize();
   /** Where the reader was (0 to 1) when the size changed; put back once the new frame loads. */
   const keepAt = useRef<number | null>(null);
   // Spec 112: the reader's place in this newsletter (0 to 1), kept on this device so a reloaded or
@@ -182,6 +183,10 @@ export function Letter({
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
   const byAddress = useRef(!inList);
+  // Spec 114: this newsletter's own text size, by sender so every issue shares it.
+  const newsletter = useRef<string | null>(null);
+  newsletter.current = senderId ?? newsletter.current;
+  const size = useLetterTextSize(newsletter.current ?? id);
 
   // Opened by its address (not from the list): load the entry and mark it read.
   useEffect(() => {
@@ -249,9 +254,10 @@ export function Letter({
             head: wide ? undefined : { date, subject },
             paged,
             textScale: size.scale,
+            uiScale: appSize.scale,
           })
         : null,
-    [html, frame, failed, wide, date, subject, paged, size.scale],
+    [html, frame, failed, wide, date, subject, paged, size.scale, appSize.scale],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
@@ -441,7 +447,7 @@ export function Letter({
       : [{ label: 'Share', icon: <ShareIcon />, onSelect: share }]),
   ];
 
-  // Spec 097: the size slider sits at the foot of the ⋯ menu. The frame is rebuilt at the new size,
+  // Specs 097, 114: this newsletter's size slider sits at the foot of the ⋯ menu. The frame is rebuilt at the new size,
   // so remember how far through the letter the reader is and return there.
   const chooseSize = (index: number) => {
     const doc = frameEl.current?.contentDocument;
@@ -676,9 +682,10 @@ export function Letter({
           items: moreItems,
           open: moreOpen,
           onOpenChange: setMoreOpen,
-          footerLabel: 'Text size',
+          footerLabel: 'Text size for this newsletter',
           footer: (
             <TextSizeSlider
+              label="Text size for this newsletter"
               value={size.index}
               steps={TEXT_SIZES.map((t) => t.label)}
               onChange={chooseSize}

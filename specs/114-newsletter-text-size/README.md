@@ -21,9 +21,10 @@ This is part of the newsletter reading view and the Settings screen. It changes 
 
 ## Status
 
-In progress.
+Built, waiting for review.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [The earlier font size setting](../097-font-size-setting/)

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOW, renderAt } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
 import { DEMO_SHARED_TOKEN, demoShareApi, type ShareApi } from '../data/shareApi';
+import { startTextSize } from '../settings/useTextSize';
 import { AppStateProvider } from '../shell/AppContext';
 import { render } from '@testing-library/react';
 import { MemoryRouter, Routes } from 'react-router-dom';
@@ -21,6 +22,16 @@ const open = (token: string, shares: ShareApi = demoShareApi(demoFeedApi(NOW))) 
   renderAt({ path: `/shared/${token}`, routes, shares });
 
 describe('SharedLetter (spec 057)', () => {
+  it('shows the email as sent, whatever this device\u2019s app size (spec 114)', async () => {
+    localStorage.setItem('nr.textSize', 'xlarge');
+    startTextSize();
+    open(DEMO_SHARED_TOKEN);
+    const frame = await screen.findByTitle(/^Newsletter:/);
+    expect(frame.getAttribute('srcdoc')).toContain('font:15px/1.55');
+    localStorage.clear();
+    startTextSize();
+  });
+
   it('shows the sender, long date, subject as the h1, and the newsletter in a sandboxed frame', async () => {
     open(DEMO_SHARED_TOKEN);
     expect(
