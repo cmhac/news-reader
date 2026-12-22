@@ -1,5 +1,5 @@
 {
-  "hash": "b6bab658cb2a77612302e45062fa7830fa1d99da0de6f600d5aecd6773a987f8",
+  "hash": "bd1f53f97e456dc39f5887a1d053117e22691c4c95b27326ea99beb5799d7d65",
   "commit": "44056ec201258d431bf58489f46b8f5e24d454e4",
   "modes": [
     "light",
@@ -7,13 +7,14 @@
     "eink"
   ],
   "findings": [
-    "Reviewed in the sample app (?demo=1) at 390 px and 1280 px in light, dark and E-reader: the feed with the topic bar, a picked topic (Politics, with the back arrow and narrower tabs), an open story fold, the ⋯ menu with Wrong topic…, and the Wrong topic sheet. No console errors on any of the 18 screens.",
+    "Reviewed in the sample app (?demo=1) at 390 px and 1280 px in light, dark and E-reader: the feed with the topic bar, a picked topic (Politics, with the back arrow and narrower tabs), an open story fold, the \u22ef menu with Wrong topic\u2026, and the Wrong topic sheet. No console errors on any of the 18 screens.",
     "Phone: the topic bar sits above the bottom tabs and never covers the last card; names only, no counts (Chris, Dec 22). Long bars scroll inside themselves, with no sideways page scroll (Playwright checks both).",
     "Computer: the bar sits under the feed header as tabs. E-reader: it sits above Newer/Older, black on white, the picked tab marked by an underline and weight, not color.",
-    "Story fold: the toggle names the count and any newsletter (“Same story from 2 more outlets · 1 newsletter”); opened, each outlet row has its own ⋯ for Not the same story.",
-    "Wrong topic sheet: search focused on open, “Now filed under” path, Maybe suggestions, Browse all topics, None of these fit. For a newsletter the note says only “Only changes what you see”; for news it adds that it may help improve topics later.",
+    "Story fold: the toggle names the count and any newsletter (\u201cSame story from 2 more outlets \u00b7 1 newsletter\u201d); opened, each outlet row has its own \u22ef for Not the same story.",
+    "Wrong topic sheet: search focused on open, \u201cNow filed under\u201d path, Maybe suggestions, Browse all topics, None of these fit. For a newsletter the note says only \u201cOnly changes what you see\u201d; for news it adds that it may help improve topics later.",
     "Fixed while reviewing (earlier rounds): fold toggle and topic bar clearance on phones, each with a Playwright regression test in tests/ui/topics.spec.ts. After merging main, live arrivals follow the picked topic and fold an older card under a newer one (two new Playwright tests).",
     "Snug: no errors. Its warnings are the existing feed link-gap, sign-in duplicate link and sidebar patterns from main, none in the topic bar, fold or sheet.",
-    "Could not verify here: real phone safe areas and the native shells' scroll under the bar; real labels from the distilled model (the sample app has fixed sample topics)."
+    "Could not verify here: real phone safe areas and the native shells' scroll under the bar; real labels from the distilled model (the sample app has fixed sample topics).",
+    "Dec 22 refresh: the only frontend change since the last review is a test-only fix in apps/client/src/pages/Senders.test.tsx (wait for the search box focus instead of checking it one render early). No screen changed, so the screenshots and checks above still hold."
   ]
 }
