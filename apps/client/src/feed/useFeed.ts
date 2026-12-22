@@ -1,11 +1,20 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { FEED_CHANGED } from './feedChanged';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FeedError, filterKey, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
+import {
+  FeedError,
+  filterKey,
+  folds,
+  topicOf,
+  type FeedApi,
+  type Filter,
+  type SourceCount,
+} from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
 import { before, insertSorted, latestFeedTime, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
+import { inTopic } from '../topics/entryTopics';
 
 export const POLL_MS = 120_000;
 export const UNDO_MS = 6_000;
@@ -53,6 +62,12 @@ export interface Feed {
   setSaved: (id: string, saved: boolean) => Promise<void>;
   /** Shows a saved state already stored elsewhere (the reading view's bookmark). */
   noteSaved: (id: string, savedAt: string | null) => void;
+  /**
+   * Spec 113: shows fresh copies of entries after a Wrong topic fix or Not the same story. Each
+   * is updated in place, put in its ranked place if the view now shows it, or taken out if the
+   * view no longer does (another topic, folded under a newer card). Order never changes.
+   */
+  merge: (rows: FeedEntry[]) => void;
 }
 
 export interface FeedOptions {
@@ -414,6 +429,43 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     sendHidden(id, false);
   }, [hiddenUndo, bump, find, update, sendHidden]);
 
+  const merge = useCallback((rows: FeedEntry[]) => {
+    const current = filterRef.current;
+    const topic = topicOf(current);
+    const shows = (e: FeedEntry) =>
+      inTopic(e, topic) &&
+      !(folds(current) && e.story_folded === true) &&
+      (viewRef.current.showHidden || !e.item_hidden);
+    for (const row of rows) {
+      const inPinned = pinnedRef.current.some((e) => e.id === row.id);
+      const inList = entriesRef.current.some((e) => e.id === row.id);
+      if (!shows(row)) {
+        if (inPinned) {
+          pinnedRef.current = pinnedRef.current.filter((e) => e.id !== row.id);
+          setPinnedEntries(pinnedRef.current);
+        }
+        if (inList) {
+          entriesRef.current = entriesRef.current.filter((e) => e.id !== row.id);
+          setEntries(entriesRef.current);
+        }
+        continue;
+      }
+      if (inPinned) {
+        pinnedRef.current = pinnedRef.current.map((e) => (e.id === row.id ? row : e));
+        setPinnedEntries(pinnedRef.current);
+      } else if (inList) {
+        entriesRef.current = entriesRef.current.map((e) => (e.id === row.id ? row : e));
+        setEntries(entriesRef.current);
+      } else {
+        // Older than the pages loaded so far: the next page brings it, so it is not listed twice.
+        const cursor = cursorRef.current;
+        if (cursor && before(cursor, row)) continue;
+        entriesRef.current = insertSorted(entriesRef.current, row);
+        setEntries(entriesRef.current);
+      }
+    }
+  }, []);
+
   const dropSender = useCallback(
     (senderId: string) => {
       const keep = (current: FeedEntry[]) => current.filter((e) => e.sender_id !== senderId);
@@ -471,5 +523,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     dropSender,
     setSaved,
     noteSaved,
+    merge,
   };
 }

@@ -10,7 +10,19 @@ import {
   type TouchEvent,
 } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
-import { filterFromSearch, filterKey, filterToSearch, type Filter } from '../data/feedApi';
+import type { FeedEntry } from '@news-reader/contracts';
+import {
+  filterFromSearch,
+  filterKey,
+  filterToSearch,
+  folds,
+  topicOf,
+  type Filter,
+} from '../data/feedApi';
+import { StoryFold } from '../topics/StoryFold';
+import { TopicBar } from '../topics/TopicBar';
+import { useTopicBar } from '../topics/useTopicBar';
+import { WrongTopicSheet } from '../topics/WrongTopicSheet';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
 import { headerMeta, newsletterUnread } from '../feed/counts';
@@ -49,6 +61,7 @@ import { EreaderSwitch } from '../ereader/EreaderSwitch';
 import { carry, originFrom, originLabel } from '../nav/origin';
 import { useFiling } from './useFiling';
 import './feedHidden.css';
+import { othersOf, topicsOf } from '../topics/entryTopics';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
@@ -112,6 +125,18 @@ function FeedView() {
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [menu, setMenuItem] = useState<FeedItemView | null>(null);
+  /** Spec 113: the menu's entry when it was opened inside a story fold (not in the lists). */
+  const [foldEntry, setFoldEntry] = useState<FeedEntry | null>(null);
+  /** Spec 113: the item whose Wrong topic sheet is open. */
+  const [wrongFor, setWrongFor] = useState<FeedEntry | null>(null);
+  /** Spec 113: Undo for a Wrong topic fix or Not the same story. */
+  const [topicUndo, setTopicUndo] = useState<{ text: string; undo: () => Promise<void> } | null>(
+    null,
+  );
+  /** Grows after each topic change, so the topic bar counts again. */
+  const [topicChanges, setTopicChanges] = useState(0);
+  /** Spec 113 FR-019: where a newsletter opened from a topic starts (its section's first words). */
+  const [topicStart, setTopicStart] = useState<{ id: string; anchor: string | null } | null>(null);
   /** Whether the newsletter in the menu has a live public link (spec 057). */
   const [menuShared, setMenuShared] = useState(false);
   const [stopAsk, setStopAsk] = useState<{
@@ -131,10 +156,29 @@ function FeedView() {
   // The pull hint hides itself after HINT_MS, even while the pull is held (spec 101).
   const [hintExpired, setHintExpired] = useState(false);
   const search = filterToSearch(filter);
+  const topic = topicOf(filter);
+  /** Spec 113 FR-028: a fold's newsletter row opens the letter at that section. */
+  const stateStart = (location.state as { startAt?: unknown } | null)?.startAt;
+  useEffect(() => {
+    if (!letterId || !topic || typeof stateStart === 'string') return;
+    let live = true;
+    app.topics.sectionAnchor(letterId, topic).then(
+      (anchor) => live && setTopicStart({ id: letterId, anchor }),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [app.topics, letterId, topic, stateStart]);
+  const bar = useTopicBar(app.topics, topic, topicChanges + (feed.updatedAt?.getTime() ?? 0));
+  const showBar = filter.kind === 'all' && bar !== null && (bar.tabs.length > 0 || topic !== null);
+  const pickTopic = (code: string | null) =>
+    navigate(`/feed${filterToSearch(code ? { kind: 'all', topic: code } : { kind: 'all' })}`);
   const key = filterKey(filter);
   const name =
     filter.kind === 'all' ? null : (feed.counts.find((c) => c.key === key)?.name ?? 'This source');
   const listHidden = Boolean(letterId) && !wide;
+  const menuEntry = menu ? (feed.find(menu.id) ?? foldEntry) : null;
   const outlets = feed.counts.filter((c) => c.kind === 'outlet');
   const allHidden = outlets.length > 0 && outlets.every((c) => c.hidden);
   const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
@@ -247,6 +291,13 @@ function FeedView() {
     // Back in the group after Undo: from now on it leaves or returns like any other row.
     for (const id of pinnedNow) hiddenIds.current.delete(id);
   });
+
+  // The topic Undo lasts as long as the hide Undo (spec 113, spec 043).
+  useEffect(() => {
+    if (!topicUndo) return;
+    const timer = window.setTimeout(() => setTopicUndo(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [topicUndo]);
 
   const pulling = pull > 0;
   useEffect(() => {
@@ -454,6 +505,49 @@ function FeedView() {
     turn(to);
   };
 
+  // Spec 113: fresh copies of an item and its story after a fix, shown in place.
+  const refetch = async (ids: string[], groupId?: string | null) => {
+    const rows = (await Promise.all(ids.map((id) => app.feed.entry(id)))).filter(
+      (r): r is FeedEntry => r !== null,
+    );
+    const story = groupId ? await app.topics.storyItems(groupId) : [];
+    feed.merge([...rows, ...story]);
+    setTopicChanges((n) => n + 1);
+  };
+  const fixTopic = (entry: FeedEntry, code: string | null, where: string | null) => {
+    setWrongFor(null);
+    setAlert(null);
+    app.topics.correct(entry.id, code).then(
+      async (correction) => {
+        await refetch([entry.id]);
+        setTopicUndo({
+          text: where ? `Moved to ${where} for you` : 'Topic removed for you',
+          undo: async () => {
+            await app.topics.undoCorrection(correction);
+            await refetch([entry.id]);
+          },
+        });
+      },
+      () => setAlert(NOT_SAVED),
+    );
+  };
+  const notSameStory = (entry: FeedEntry, groupId: string) => {
+    setAlert(null);
+    app.topics.split(entry.id, groupId).then(
+      async () => {
+        await refetch([entry.id], groupId);
+        setTopicUndo({
+          text: 'Taken out of the story for you',
+          undo: async () => {
+            await app.topics.unsplit(entry.id);
+            await refetch([entry.id], groupId);
+          },
+        });
+      },
+      () => setAlert(NOT_SAVED),
+    );
+  };
+
   let body;
   if (feed.status === 'loading') body = <FeedSkeleton />;
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
@@ -481,12 +575,38 @@ function FeedView() {
           menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
         />
       );
-      return coarse && !paged ? (
-        <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
-          {card}
-        </SwipeRow>
-      ) : (
-        card
+      const entry = feed.find(item.id);
+      const fold =
+        folds(filter) && entry?.story_group_id && othersOf(entry) > 0 ? (
+          <StoryFold
+            api={app.topics}
+            groupId={entry.story_group_id}
+            leadId={entry.id}
+            others={othersOf(entry)}
+            onOpen={open}
+            onOpenLetter={(letter, anchor) => {
+              feed.setRead(letter, true);
+              navigate(`/feed/letter/${encodeURIComponent(letter)}${search}`, {
+                state: { ...carry(origin), startAt: anchor },
+              });
+            }}
+            onMenu={(view, row) => {
+              setFoldEntry(row);
+              setMenu(view);
+            }}
+          />
+        ) : null;
+      return (
+        <>
+          {coarse && !paged ? (
+            <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
+              {card}
+            </SwipeRow>
+          ) : (
+            card
+          )}
+          {fold}
+        </>
       );
     };
     const pinned = feed.pinned.length > 0;
@@ -595,7 +715,17 @@ function FeedView() {
         </div>
         <div className="nr-feed__row nr-feed__meta">
           <span>
-            {headerMeta(filter, feed.shownUnread, feed.updatedAt ? updated(feed.updatedAt) : null)}
+            {topic && bar
+              ? `${bar.name(topic)}${
+                  bar.selectedCount !== null
+                    ? ` · ${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed`
+                    : ''
+                } · newest first`
+              : headerMeta(
+                  filter,
+                  feed.shownUnread,
+                  feed.updatedAt ? updated(feed.updatedAt) : null,
+                )}
           </span>
           {wide ? (
             <button
@@ -609,6 +739,9 @@ function FeedView() {
           ) : null}
         </div>
       </header>
+      {showBar && wide && !paged ? (
+        <TopicBar bar={bar} selected={topic} onPick={pickTopic} place="top" />
+      ) : null}
       {hiddenHere ? (
         <p className="nr-feed__note">
           {name} isn’t in your feed. Its items show only here; choose it in Sources to add it.
@@ -655,6 +788,14 @@ function FeedView() {
         ) : null}
         {body}
       </div>
+      {showBar && (paged || !wide) ? (
+        <TopicBar
+          bar={bar}
+          selected={topic}
+          onPick={pickTopic}
+          place={paged ? 'pages' : 'bottom'}
+        />
+      ) : null}
       {paged && blockKeys.length > 0 ? (
         <PageBar
           label="Feed pages"
@@ -700,7 +841,21 @@ function FeedView() {
           onToggleSaved={() => toggleSaved(menu.id)}
           onAddToCollection={() => filing.pick(menu.id, Boolean(feed.find(menu.id)?.saved_at))}
           onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
-          onClose={() => setMenu(null)}
+          onWrongTopic={
+            menuEntry && topicsOf(menuEntry).length > 0 && bar
+              ? () => setWrongFor(menuEntry)
+              : undefined
+          }
+          onNotSameStory={
+            // A folded card always has a newer visible member, so it counts others too.
+            menuEntry?.story_group_id && othersOf(menuEntry) > 0
+              ? () => notSameStory(menuEntry, menuEntry.story_group_id as string)
+              : undefined
+          }
+          onClose={() => {
+            setMenu(null);
+            setFoldEntry(null);
+          }}
         />
       ) : null}
       {stopAsk ? (
@@ -721,6 +876,39 @@ function FeedView() {
       />
       <EreaderSwitch display={app.display} />
     </section>
+  );
+
+  const letterEntry = letterId ? feed.find(letterId) : undefined;
+  const startAt =
+    typeof stateStart === 'string'
+      ? stateStart
+      : topicStart && topicStart.id === letterId
+        ? topicStart.anchor
+        : null;
+
+  // Spec 113: the Wrong topic sheet and its Undo serve the list and the open letter alike.
+  const topicLayer = (
+    <>
+      {wrongFor && bar ? (
+        <WrongTopicSheet
+          headline={wrongFor.item.title}
+          codes={topicsOf(wrongFor)}
+          tree={[...bar.names.values()]}
+          onPick={(code) => fixTopic(wrongFor, code, code === null ? null : bar.name(code))}
+          onClose={() => setWrongFor(null)}
+        />
+      ) : null}
+      {topicUndo ? (
+        <UndoBar
+          text={topicUndo.text}
+          onUndo={() => {
+            const { undo } = topicUndo;
+            setTopicUndo(null);
+            undo().catch(() => setAlert(NOT_SAVED));
+          }}
+        />
+      ) : null}
+    </>
   );
 
   const letter = letterId ? (
@@ -746,6 +934,12 @@ function FeedView() {
       }}
       kind={kind}
       paged={paged}
+      startAt={startAt}
+      onWrongTopic={
+        letterEntry && topicsOf(letterEntry).length > 0 && bar
+          ? () => setWrongFor(letterEntry)
+          : undefined
+      }
     />
   ) : null;
 
@@ -758,6 +952,7 @@ function FeedView() {
           {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : null}
+      {topicLayer}
       {filing.layer}
     </main>
   );

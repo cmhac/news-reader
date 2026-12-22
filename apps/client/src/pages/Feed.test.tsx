@@ -512,7 +512,8 @@ describe('feed', () => {
     expect(
       await screen.findByText('That is everything.', {}, { timeout: 15000 }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(40);
+    // Two sample cards are folded under their story's lead (spec 113).
+    expect(screen.getAllByRole('article')).toHaveLength(38);
   }, 30000);
 
   it('loads older items as the end comes into view', async () => {
@@ -539,7 +540,8 @@ describe('feed', () => {
     expect(
       await screen.findByText('That is everything.', {}, { timeout: 15000 }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(40);
+    // Two sample cards are folded under their story's lead (spec 113).
+    expect(screen.getAllByRole('article')).toHaveLength(38);
     expect(disconnect).toHaveBeenCalled();
   }, 30000);
 

@@ -3,7 +3,13 @@ import type { Page, Route } from '@playwright/test';
 import { demoPreviews, demoSenders } from '../src/data/demoApi';
 import { demoRequests } from '../src/data/demoCatalogue';
 import type { MyRequest, WaitingRequest } from '../src/data/outletRequest';
-import { DEMO_OUTLETS, DEMO_SAVED, DEMO_SENDERS, demoEntries } from '../src/data/demoData';
+import {
+  DEMO_OUTLETS,
+  DEMO_SAVED,
+  DEMO_SENDERS,
+  DEMO_TOPICS,
+  demoEntries,
+} from '../src/data/demoData';
 import type { Sender } from '../src/data/sendersApi';
 import { newestPerSender } from '../src/feed/order';
 import { rankTimeOf } from '../src/feed/rarity';
@@ -51,6 +57,8 @@ export interface Stub {
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
+  /** Spec 113: Wrong topic fixes by id, for Undo. */
+  topicFixes?: Map<string, { item: string; before: string[] }>;
   /** Saved newsletters and when they were saved (spec 100); defaults to the sample reader's. */
   saved?: Record<string, string>;
   /** Saved newsletters kept after the reader stopped following their sender (spec 100). */
@@ -450,6 +458,13 @@ const FEED_PATHS = [
   '/rest/v1/reader_hidden_items',
   '/rest/v1/reader_saved_items',
   '/rest/v1/saved_items',
+  '/rest/v1/topics',
+  '/rest/v1/rpc/feed_topic_counts',
+  '/rest/v1/rpc/correct_topic',
+  '/rest/v1/topic_corrections',
+  '/rest/v1/story_group_fixes',
+  '/rest/v1/story_group_sections',
+  '/rest/v1/item_section_topics',
 ];
 const isFeed = (path: string) => FEED_PATHS.includes(path);
 
@@ -654,7 +669,14 @@ async function feedRoute(
       const kind = eq(url, 'source_kind');
       const read = eq(url, 'is_read');
       const hidden = eq(url, 'item_hidden');
+      // Spec 113: folded cards, one story's cards, and a topic (topics=cs.{code}).
+      const folded = eq(url, 'story_folded');
+      const group = eq(url, 'story_group_id');
+      const topic = url.searchParams.get('topics')?.match(/^cs\.\{"?([^"}]+)"?\}$/)?.[1];
       return (
+        (!folded || String(r.story_folded === true) === folded) &&
+        (!group || r.story_group_id === group) &&
+        (!topic || (r.topics ?? []).includes(topic)) &&
         (!source || r.source_id === source) &&
         (!sender || r.sender_id === sender) &&
         (!id || r.id === id) &&
@@ -697,6 +719,8 @@ async function feedRoute(
     if (row) row.is_read = request.method() !== 'DELETE';
     return route.fulfill({ status: request.method() === 'DELETE' ? 204 : 201, headers: CORS });
   }
+  const topics = topicsRoute(url, request.method(), () => request.postDataJSON(), rows, state);
+  if (topics) return json(...topics);
   if (url.pathname === '/rest/v1/newsletter_bodies') {
     const html = state.bodies?.[eq(url, 'item_id') ?? ''];
     return json(200, html ? [{ html }] : []);
@@ -1001,4 +1025,82 @@ export async function stopFollowing(page: Page, name: string, touch: boolean): P
     await page.getByRole('button', { name: `More for ${name}` }).click();
     await page.getByRole('menuitem', { name: 'Stop following' }).click();
   }
+}
+
+const TOPIC_TREE = DEMO_TOPICS.map((t) => ({
+  code: t.code,
+  parent_code: t.parent,
+  level: t.parent === null ? 1 : DEMO_TOPICS.some((p) => p.code === t.parent && p.parent) ? 3 : 2,
+  reader_name: t.name,
+}));
+
+/** Spec 113: the topic tree, the topic bar's counts, Wrong topic and Not the same story. */
+function topicsRoute(
+  url: URL,
+  method: string,
+  body: () => unknown,
+  rows: FeedEntry[],
+  state: Stub,
+): [number, unknown] | null {
+  const fixes = (state.topicFixes ??= new Map<string, { item: string; before: string[] }>());
+  const path = url.pathname;
+  if (path === '/rest/v1/topics') return [200, TOPIC_TREE];
+  // No newsletter sections are matched to stories or labelled in the stub.
+  if (path === '/rest/v1/story_group_sections' || path === '/rest/v1/item_section_topics')
+    return [200, []];
+  if (path === '/rest/v1/rpc/feed_topic_counts') {
+    const parent = (body() as { p_parent?: string } | null)?.p_parent ?? null;
+    const counts = new Map<string, number>();
+    for (const r of rows) {
+      if (r.story_folded || r.item_hidden) continue;
+      const codes = r.topics ?? [];
+      if (parent && !codes.includes(parent)) continue;
+      for (const code of new Set(codes)) {
+        const node = TOPIC_TREE.find((t) => t.code === code);
+        const fits = node
+          ? node.parent_code === parent
+          : code.startsWith('facet:') && parent === '15000000';
+        if (fits) counts.set(code, (counts.get(code) ?? 0) + 1);
+      }
+    }
+    const name = (code: string) => TOPIC_TREE.find((t) => t.code === code)?.reader_name ?? code;
+    return [
+      200,
+      [...counts]
+        .map(([code, items]) => ({ code, items, reader_name: name(code) }))
+        .sort((a, b) => b.items - a.items || a.reader_name.localeCompare(b.reader_name)),
+    ];
+  }
+  if (path === '/rest/v1/rpc/correct_topic') {
+    const { p_item, p_code } = body() as { p_item: string; p_code: string | null };
+    const row = rows.find((r) => r.id === p_item);
+    const id = `fix-${fixes.size + 1}`;
+    if (row) {
+      fixes.set(id, { item: p_item, before: row.topics ?? [] });
+      const pathTo: string[] = [];
+      for (
+        let at = TOPIC_TREE.find((t) => t.code === p_code);
+        at;
+        at = TOPIC_TREE.find((t) => t.code === at!.parent_code)
+      )
+        pathTo.unshift(at.code);
+      row.topics = [...pathTo, ...(row.topics ?? []).filter((c) => c.startsWith('facet:'))];
+    }
+    return [200, id];
+  }
+  if (path === '/rest/v1/topic_corrections' && method === 'DELETE') {
+    const fix = fixes.get(eq(url, 'id') ?? '');
+    const row = fix && rows.find((r) => r.id === fix.item);
+    if (fix && row) row.topics = fix.before;
+    return [200, []];
+  }
+  if (path === '/rest/v1/story_group_fixes') {
+    if (method === 'POST') {
+      const { item_id } = body() as { item_id: string };
+      const row = rows.find((r) => r.id === item_id);
+      if (row) Object.assign(row, { story_group_id: null, story_folded: false, story_others: 0 });
+    }
+    return [method === 'POST' ? 201 : 200, []];
+  }
+  return null;
 }

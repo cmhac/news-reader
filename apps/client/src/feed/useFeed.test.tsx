@@ -42,7 +42,8 @@ describe('useFeed', () => {
     expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.updatedAt).toEqual(NOW);
     await act(() => result.current.loadMore());
-    expect(result.current.items).toHaveLength(40 - 3);
+    // 3 pinned letters sit above; 2 cards are folded under the sample story's lead (spec 113).
+    expect(result.current.items).toHaveLength(40 - 3 - 2);
     expect(result.current.pinned).toHaveLength(3);
     expect(result.current.hasMore).toBe(false);
     expect(result.current.find('demo-news-1')?.id).toBe('demo-news-1');
@@ -526,12 +527,12 @@ describe('useFeed: hiding items (spec 043, #54)', () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api);
     await ready(result);
-    expect(result.current.find('demo-news-7')?.is_read).toBe(true);
+    expect(result.current.find('demo-news-10')?.is_read).toBe(true);
     const before = result.current.unread;
-    act(() => result.current.setHidden('demo-news-7', true));
+    act(() => result.current.setHidden('demo-news-10', true));
     await act(() => result.current.undoHide());
     expect(result.current.unread).toBe(before);
-    expect(ids(result.current.items)).toContain('demo-news-7');
+    expect(ids(result.current.items)).toContain('demo-news-10');
   });
 
   it('undoes a hide in place for a read item while hidden items show', async () => {
@@ -541,9 +542,9 @@ describe('useFeed: hiding items (spec 043, #54)', () => {
     );
     await ready(result);
     const before = result.current.unread;
-    act(() => result.current.setHidden('demo-news-7', true));
+    act(() => result.current.setHidden('demo-news-10', true));
     await act(() => result.current.undoHide());
-    expect(result.current.items.find((i) => i.id === 'demo-news-7')?.hidden).toBe(false);
+    expect(result.current.items.find((i) => i.id === 'demo-news-10')?.hidden).toBe(false);
     expect(result.current.unread).toBe(before);
   });
 });
@@ -854,5 +855,52 @@ describe('useFeed: saving (spec 100)', () => {
       await expect(result.current.setSaved('demo-letter-4', false)).rejects.toThrow('fetch');
     });
     expect(result.current.find('demo-letter-4')?.saved_at).toBe(before);
+  });
+});
+
+describe('useFeed: merging fresh rows after a topic fix (spec 113)', () => {
+  it('updates pinned and listed rows in place, and drops rows the feed no longer shows', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const pinnedId = result.current.pinned[0]!.id;
+    const pinned = (await api.entry(pinnedId))!;
+    const listed = result.current.find('demo-news-1')!;
+    act(() => result.current.merge([{ ...pinned, topics: ['04000000'] }]));
+    expect(result.current.find(pinnedId)?.topics).toEqual(['04000000']);
+    act(() =>
+      result.current.merge([
+        { ...pinned, story_folded: true },
+        { ...listed, story_folded: true },
+      ]),
+    );
+    expect(result.current.pinned.some((e) => e.id === pinnedId)).toBe(false);
+    expect(result.current.find('demo-news-1')).toBeUndefined();
+  });
+
+  it('drops rows outside the picked topic, and leaves rows older than the loaded pages to paging', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api, { kind: 'all', topic: '11000000' });
+    await ready(result);
+    const listed = result.current.find(result.current.items[0]!.id)!;
+    act(() => result.current.merge([{ ...listed, topics: ['04000000'] }]));
+    expect(result.current.find(listed.id)).toBeUndefined();
+    const last = result.current.find(result.current.items[result.current.items.length - 1]!.id)!;
+    const older = {
+      ...last,
+      id: 'demo-older-live',
+      feed_time: '2000-01-01T00:00:00Z',
+      rank_time: '2000-01-01T00:00:00Z',
+    };
+    act(() => result.current.merge([older]));
+    expect(result.current.find('demo-older-live')).toBeUndefined();
+    const newer = {
+      ...last,
+      id: 'demo-newer-live',
+      feed_time: NOW.toISOString(),
+      rank_time: NOW.toISOString(),
+    };
+    act(() => result.current.merge([newer]));
+    expect(result.current.find('demo-newer-live')).toBeDefined();
   });
 });

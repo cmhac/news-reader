@@ -1,0 +1,9 @@
+{
+  "item_id": "22222222-2222-4222-8222-222222222222",
+  "model": "heavy",
+  "owner_id": null,
+  "status": "labelled",
+  "main_path": ["15000000"],
+  "facets": ["facet:color:red"],
+  "model_version": "v"
+}

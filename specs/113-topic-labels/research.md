@@ -25,7 +25,7 @@ Decisions for the plan. Spike numbers come from the Dec 19–20 topic spike (res
 
 ## R4. The two models behind one interface
 
-- **Decision**: `TopicModel` with `name` (`heavy` | `distilled`), `version`, `embed(texts, kind)` and `label(texts, kind) → list[Labels]`.
+- **Decision**: `LoadedModel` (named so it does not clash with the contract enum `TopicModel`) with `name` (`heavy` | `distilled`), `version`, `embed(texts, kind)` and `label(texts, kind) → list[Labels]`.
   - **heavy**: news → concatenated normalised embeddings of bge-large + ftnews + mxbai + ftnode, flat head `heavy-news` (C 8, SW 2), top-down decoding at τ 0.4; newsletter sections → bge-large + ftnews with the `heavy-letters` head (spike `p5/flat.py`, τ 0.4). Second topic: spike `p7/sec.py` blend, a 0.3, R 0.35.
   - **distilled**: `distB` (gte-small distilled from heavy's soft labels) with its own head for both kinds, τ 0.4; second topic from the primary mass outside the main path's level-2 subtree, R 0.35.
 - **Story vectors**: each model groups with its own text vector (heavy: bge-large; distilled: distB). The spike's 0.92 cut-off was set on base gte-small; the cut-off for each model is re-tuned on Chris's 40 reviewed story pairs plus the 200 judged pairs so precision stays at least 90% (SC-008), and stored in the bundle manifest.
@@ -69,7 +69,7 @@ Decisions for the plan. Spike numbers come from the Dec 19–20 topic spike (res
 
 ## R11. Topic tree data
 
-- **Decision**: `packages/contracts/data/topic-tree.json` holds the IPTC Media Topics the models can predict (levels 1–4) with code, parent, level, IPTC English name and the project's short reader name, plus the project changes (Fashion `20000011` moved under Lifestyle and leisure; `x:gifts_shopping` and `x:things_to_do` under Lifestyle) and a `tree_version`. The migration seeds `topics` from it (a generated SQL insert, checked by a gate test against the JSON). Attribution (CC BY 4.0, [cv.iptc.org/newscodes/mediatopic](https://cv.iptc.org/newscodes/mediatopic/)) goes on the Privacy page and in the JSON header.
+- **Decision**: `packages/contracts/data/topic-tree.json` holds the IPTC Media Topics (all 1,059 current topics, levels 1–6, release 2026-09-30) with code, parent, level, IPTC English name and the project's short reader name, plus the project changes (Fashion `20000011` moved under Lifestyle and leisure; `x:gifts_shopping` and `x:things_to_do` under Lifestyle) and a `tree_version`. The migration seeds `topics` from it (a generated SQL insert, checked by a gate test against the JSON). Attribution (CC BY 4.0, [cv.iptc.org/newscodes/mediatopic](https://cv.iptc.org/newscodes/mediatopic/)) goes on the Privacy page and in the JSON header.
 - **Facets**: sports level (`high-school`, `college`, `pro`) and region (a fixed list of about 12 world regions) are facet codes, not topics, shown in the bar only under Sport (levels) and under any topic where at least 3 visible items carry a region.
 
 ## R12. Client placement

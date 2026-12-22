@@ -155,6 +155,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--added-at-not-a-date.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--empty-featured-images.json",
     "schema": "feed-entry",
     "expect": "invalid"
@@ -210,7 +215,22 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/feed-entry--negative-story-others.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/feed-entry--rank-time-not-a-date.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--saved-at-not-a-date.json",
+    "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/feed-entry--sender-followed-not-boolean.json",
     "schema": "feed-entry",
     "expect": "invalid"
   },
@@ -432,6 +452,21 @@
   {
     "file": "invalid/item-rank--zero-rate.json",
     "schema": "item-rank",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-section-topic--weight.json",
+    "schema": "item-section-topic",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-topic--bad-facet.json",
+    "schema": "item-topic",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-topic--too-many-failures.json",
+    "schema": "item-topic",
     "expect": "invalid"
   },
   {
@@ -670,6 +705,21 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-collection--name-too-long.json",
+    "schema": "reader-collection",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-collection--name-untrimmed.json",
+    "schema": "reader-collection",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-collection-item--missing-collection.json",
+    "schema": "reader-collection-item",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/reader-hidden-item--missing-item.json",
     "schema": "reader-hidden-item",
     "expect": "invalid"
@@ -677,6 +727,11 @@
   {
     "file": "invalid/reader-item-state--bad-time.json",
     "schema": "reader-item-state",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-saved-item--missing-item.json",
+    "schema": "reader-saved-item",
     "expect": "invalid"
   },
   {
@@ -840,6 +895,26 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/story-group--missing-time.json",
+    "schema": "story-group",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-group-fix--missing-group.json",
+    "schema": "story-group-fix",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-group-item--similarity.json",
+    "schema": "story-group-item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-group-section--missing-owner.json",
+    "schema": "story-group-section",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/suspension--bad-by.json",
     "schema": "suspension",
     "expect": "invalid"
@@ -857,6 +932,31 @@
   {
     "file": "invalid/theme--unknown-value.json",
     "schema": "theme",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic--bad-code.json",
+    "schema": "topic",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic-correction--missing-model.json",
+    "schema": "topic-correction",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic-model--unknown.json",
+    "schema": "topic-model",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic-settings--bad-model.json",
+    "schema": "topic-settings",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic-vector--short.json",
+    "schema": "topic-vector",
     "expect": "invalid"
   },
   {
@@ -1000,6 +1100,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--in-collection.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--item-hidden.json",
     "schema": "feed-entry",
     "expect": "valid"
@@ -1015,12 +1120,27 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--not-saved.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--rank-time.json",
     "schema": "feed-entry",
     "expect": "valid"
   },
   {
     "file": "valid/feed-entry--read.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--saved.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/feed-entry--topics-story.json",
     "schema": "feed-entry",
     "expect": "valid"
   },
@@ -1137,6 +1257,21 @@
   {
     "file": "valid/item-rank.json",
     "schema": "item-rank",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-section-topic.json",
+    "schema": "item-section-topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-topic--failed.json",
+    "schema": "item-topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-topic--news.json",
+    "schema": "item-topic",
     "expect": "valid"
   },
   {
@@ -1290,6 +1425,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/reader-collection-item.json",
+    "schema": "reader-collection-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-collection.json",
+    "schema": "reader-collection",
+    "expect": "valid"
+  },
+  {
     "file": "valid/reader-hidden-item.json",
     "schema": "reader-hidden-item",
     "expect": "valid"
@@ -1302,6 +1447,11 @@
   {
     "file": "valid/reader-item-state.json",
     "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-saved-item.json",
+    "schema": "reader-saved-item",
     "expect": "valid"
   },
   {
@@ -1351,6 +1501,11 @@
   },
   {
     "file": "valid/service--alerts.json",
+    "schema": "service",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/service--topics.json",
     "schema": "service",
     "expect": "valid"
   },
@@ -1415,6 +1570,26 @@
     "expect": "valid"
   },
   {
+    "file": "valid/story-group-fix.json",
+    "schema": "story-group-fix",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/story-group-item.json",
+    "schema": "story-group-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/story-group-section.json",
+    "schema": "story-group-section",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/story-group.json",
+    "schema": "story-group",
+    "expect": "valid"
+  },
+  {
     "file": "valid/suspension--full.json",
     "schema": "suspension",
     "expect": "valid"
@@ -1427,6 +1602,41 @@
   {
     "file": "valid/theme.json",
     "schema": "theme",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic--own-group.json",
+    "schema": "topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-correction--none-fit.json",
+    "schema": "topic-correction",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-correction.json",
+    "schema": "topic-correction",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-model.json",
+    "schema": "topic-model",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-settings.json",
+    "schema": "topic-settings",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-vector.json",
+    "schema": "topic-vector",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic.json",
+    "schema": "topic",
     "expect": "valid"
   },
   {
@@ -1443,70 +1653,5 @@
     "file": "valid/worker-run-status.json",
     "schema": "worker-run-status",
     "expect": "valid"
-  },
-  {
-    "file": "valid/feed-entry--saved.json",
-    "schema": "feed-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/feed-entry--not-saved.json",
-    "schema": "feed-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "invalid/feed-entry--saved-at-not-a-date.json",
-    "schema": "feed-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/feed-entry--sender-followed-not-boolean.json",
-    "schema": "feed-entry",
-    "expect": "invalid"
-  },
-  {
-    "file": "valid/reader-saved-item.json",
-    "schema": "reader-saved-item",
-    "expect": "valid"
-  },
-  {
-    "file": "invalid/reader-saved-item--missing-item.json",
-    "schema": "reader-saved-item",
-    "expect": "invalid"
-  },
-  {
-    "file": "valid/reader-collection.json",
-    "schema": "reader-collection",
-    "expect": "valid"
-  },
-  {
-    "file": "invalid/reader-collection--name-too-long.json",
-    "schema": "reader-collection",
-    "expect": "invalid"
-  },
-  {
-    "file": "invalid/reader-collection--name-untrimmed.json",
-    "schema": "reader-collection",
-    "expect": "invalid"
-  },
-  {
-    "file": "valid/reader-collection-item.json",
-    "schema": "reader-collection-item",
-    "expect": "valid"
-  },
-  {
-    "file": "invalid/reader-collection-item--missing-collection.json",
-    "schema": "reader-collection-item",
-    "expect": "invalid"
-  },
-  {
-    "file": "valid/feed-entry--in-collection.json",
-    "schema": "feed-entry",
-    "expect": "valid"
-  },
-  {
-    "file": "invalid/feed-entry--added-at-not-a-date.json",
-    "schema": "feed-entry",
-    "expect": "invalid"
   }
 ]

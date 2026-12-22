@@ -590,7 +590,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.7.0",
+    "x-version": "3.8.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -754,6 +754,32 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "description": "When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list."
+      },
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": "Topic codes for the shown model (main path, second path, facets), with the reader's own Wrong topic fix applied (spec 113); absent or empty means unlabelled. Filters the feed, never orders it. At most 20 codes (main path 6, second path 6, facets 4)."
+      },
+      "story_group_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 36,
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "description": "The item's story group for the shown model, unless the reader split it out (spec 113)."
+      },
+      "story_others": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many other items in the reader's feed share this story (spec 113)."
+      },
+      "story_folded": {
+        "type": "boolean",
+        "description": "True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged."
       }
     }
   },
@@ -1633,6 +1659,171 @@ export const schemas = {
         "description": "The item's feed time plus credit_hours; the feed sorts by it."
       },
       "computed_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
+  "item-section-topic": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/item-section-topic.schema.json",
+    "title": "ItemSectionTopic",
+    "x-version": "1.0.0",
+    "description": "One model's label for one section of a reader's newsletter (spec 113); the anchor opens the newsletter at that section. Owner-only.",
+    "x-db": {
+      "table": "item_section_topics"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "model",
+      "section_index",
+      "owner_id",
+      "anchor",
+      "weight"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "section_index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 500
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "anchor": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "main_path": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "second_path": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "weight": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  },
+  "item-topic": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/item-topic.schema.json",
+    "title": "ItemTopic",
+    "x-version": "1.0.0",
+    "description": "One model's topic label for one item (spec 113): main path top level first, optional second path, facets. owner_id is null for news and the reader for newsletters.",
+    "x-db": {
+      "table": "item_topics"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "model",
+      "owner_id",
+      "status",
+      "model_version"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "owner_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "labelled",
+          "no_topic",
+          "failed"
+        ]
+      },
+      "main_path": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "second_path": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "facets": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "string",
+          "pattern": "^facet:(sport-level|region):[a-z-]{2,20}$"
+        }
+      },
+      "codes": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "readOnly": true
+      },
+      "model_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "failures": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "labelled_at": {
         "type": "string",
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
@@ -2932,14 +3123,15 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/service.schema.json",
     "title": "Service",
-    "x-version": "1.1.0",
+    "x-version": "1.2.0",
     "type": "string",
     "enum": [
       "news",
       "gmail",
       "bluesky",
       "admin",
-      "alerts"
+      "alerts",
+      "topics"
     ]
   },
   "short-link": {
@@ -3240,6 +3432,164 @@ export const schemas = {
       }
     }
   },
+  "story-group-fix": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-group-fix.schema.json",
+    "title": "StoryGroupFix",
+    "x-version": "1.0.0",
+    "description": "A reader's Not the same story: takes one item out of its fold for that reader only (spec 113).",
+    "x-db": {
+      "table": "story_group_fixes"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "group_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "group_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
+  "story-group-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-group-item.schema.json",
+    "title": "StoryGroupItem",
+    "x-version": "1.0.0",
+    "description": "One news item in a story group (spec 113); an item is in at most one group per model.",
+    "x-db": {
+      "table": "story_group_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "group_id",
+      "item_id",
+      "model",
+      "similarity"
+    ],
+    "properties": {
+      "group_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "similarity": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1.0001
+      }
+    }
+  },
+  "story-group-section": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-group-section.schema.json",
+    "title": "StoryGroupSection",
+    "x-version": "1.0.0",
+    "description": "A section of a reader's newsletter that covers a story group (spec 113). Owner-only.",
+    "x-db": {
+      "table": "story_group_sections"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "group_id",
+      "item_id",
+      "section_index",
+      "owner_id",
+      "similarity"
+    ],
+    "properties": {
+      "group_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "section_index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 500
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "similarity": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1.0001
+      }
+    }
+  },
+  "story-group": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-group.schema.json",
+    "title": "StoryGroup",
+    "x-version": "1.0.0",
+    "description": "Several outlets' items on the same story, grouped by one model (spec 113). first_time is the earliest member's feed time.",
+    "x-db": {
+      "table": "story_groups"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "model_version",
+      "first_time"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "model_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "first_time": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "suspension": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/suspension.schema.json",
@@ -3288,6 +3638,241 @@ export const schemas = {
       "dark",
       "eink"
     ]
+  },
+  "topic-correction": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-correction.schema.json",
+    "title": "TopicCorrection",
+    "x-version": "1.0.0",
+    "description": "A reader's Wrong topic fix (spec 113): what the model said, which model and version, and what the reader picked (null = none of these fit). Kept for retraining; undo within 10 minutes deletes it.",
+    "x-db": {
+      "table": "topic_corrections"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "model",
+      "model_version"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      },
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "section_index": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 500
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "model_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "old_main": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "old_second": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        }
+      },
+      "picked_code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
+  "topic-model": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-model.schema.json",
+    "title": "TopicModel",
+    "x-version": "1.0.0",
+    "description": "Which topic model made a label or story group (spec 113): heavy = four encoders; distilled = one small encoder. Both run during the comparison; one is chosen to ship.",
+    "type": "string",
+    "enum": [
+      "heavy",
+      "distilled"
+    ]
+  },
+  "topic-settings": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-settings.schema.json",
+    "title": "TopicSettings",
+    "x-version": "1.0.0",
+    "description": "The single settings row: which model's topics and story groups every screen shows during the comparison (spec 113). Admins change it.",
+    "x-db": {
+      "table": "topic_settings"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "boolean",
+        "const": true
+      },
+      "shown_model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "updated_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      },
+      "updated_by": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "readOnly": true
+      }
+    }
+  },
+  "topic-vector": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-vector.schema.json",
+    "title": "TopicVector",
+    "x-version": "1.0.0",
+    "description": "A story vector the topics worker keeps for up to 7 days to group stories (spec 113). section_index -1 is the whole item. Service role only.",
+    "x-db": {
+      "table": "topic_vectors"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "model",
+      "owner_id",
+      "vector"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "model": {
+        "$ref": "topic-model.schema.json"
+      },
+      "section_index": {
+        "type": "integer",
+        "minimum": -1,
+        "maximum": 500
+      },
+      "owner_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "vector": {
+        "type": "array",
+        "minItems": 8,
+        "maxItems": 4096,
+        "items": {
+          "type": "number"
+        }
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
+  "topic": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic.schema.json",
+    "title": "Topic",
+    "x-version": "1.0.0",
+    "description": "One node of the topic tree: IPTC Media Topics (CC BY 4.0) plus the project's own groups (spec 113). Seeded from data/topic-tree.json.",
+    "x-db": {
+      "table": "topics"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "parent_code",
+      "level",
+      "iptc_name",
+      "reader_name",
+      "tree_version"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      },
+      "parent_code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      },
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+      },
+      "iptc_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "reader_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "tree_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    }
   },
   "worker-run-status": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

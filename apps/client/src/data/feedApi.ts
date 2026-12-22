@@ -8,9 +8,16 @@ export const PINNED_LIMIT = 200;
 /** How many newsletters are ranked to find each sender's newest 2 (spec 061). */
 export const RANK_LIMIT = 5000;
 
-/** Which part of the feed is shown, kept in the URL as ?source= or ?sender=. */
+/**
+ * Which part of the feed is shown, kept in the URL as ?source=, ?sender= or ?topic=. A topic
+ * narrows the whole feed in place (spec 113); it never changes the order.
+ */
 export type Filter =
-  { kind: 'all' } | { kind: 'source'; id: string } | { kind: 'sender'; id: string };
+  { kind: 'all'; topic?: string } | { kind: 'source'; id: string } | { kind: 'sender'; id: string };
+
+/** The topic the whole feed is narrowed to, if any (spec 113). */
+export const topicOf = (filter: Filter): string | null =>
+  filter.kind === 'all' ? (filter.topic ?? null) : null;
 
 /** Where the next page starts: after this ranking time and id (spec 093). */
 export interface Cursor {
@@ -79,18 +86,34 @@ export interface FeedApi {
 }
 
 export const filterKey = (filter: Filter): string =>
-  filter.kind === 'all' ? 'all' : `${filter.kind}:${filter.id}`;
+  filter.kind === 'all'
+    ? filter.topic
+      ? `topic:${filter.topic}`
+      : 'all'
+    : `${filter.kind}:${filter.id}`;
 
 export const filterFromSearch = (search: string): Filter => {
   const params = new URLSearchParams(search);
   const source = params.get('source');
   if (source) return { kind: 'source', id: source };
   const sender = params.get('sender');
-  return sender ? { kind: 'sender', id: sender } : { kind: 'all' };
+  if (sender) return { kind: 'sender', id: sender };
+  const topic = params.get('topic');
+  return topic ? { kind: 'all', topic } : { kind: 'all' };
 };
 
 export const filterToSearch = (filter: Filter): string =>
-  filter.kind === 'all' ? '' : `?${filter.kind}=${encodeURIComponent(filter.id)}`;
+  filter.kind === 'all'
+    ? filter.topic
+      ? `?topic=${encodeURIComponent(filter.topic)}`
+      : ''
+    : `?${filter.kind}=${encodeURIComponent(filter.id)}`;
+
+/**
+ * Spec 113: the unfiltered main feed folds the same story from several outlets under its newest
+ * card; a folded card shows only inside the fold. Outlet, sender and topic views show every card.
+ */
+export const folds = (filter: Filter): boolean => filter.kind === 'all' && !filter.topic;
 
 export const countKey = (row: {
   source_id: string | null;
@@ -193,10 +216,18 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     if (filter.kind === 'source') return { source_id: filter.id };
     if (filter.kind === 'sender') return { sender_id: filter.id };
     // The whole feed leaves out outlets the reader hid; one outlet's feed shows it anyway.
-    return { hidden: false };
+    return folds(filter) ? { hidden: false, story_folded: false } : { hidden: false };
   };
   const match = (filter: Filter, options: Pick<ViewOptions, 'showHidden'> = {}) =>
     options.showHidden ? where(filter) : { ...where(filter), item_hidden: false };
+  /** Narrows a query to the filter's topic (spec 113): items whose topic codes include it. */
+  const narrow = <Q extends { contains: (column: string, value: string[]) => Q }>(
+    query: Q,
+    filter: Filter,
+  ): Q => {
+    const topic = topicOf(filter);
+    return topic ? query.contains('topics', [topic]) : query;
+  };
   const owner = async () => {
     const { data } = await client.auth.getSession();
     const id = data.session?.user.id;
@@ -208,7 +239,10 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     page: (filter, after, options) =>
       run(async () => {
         const size = options?.limit ?? PAGE_SIZE;
-        let query = client.from('feed_items').select('*').match(match(filter, options));
+        let query = narrow(
+          client.from('feed_items').select('*').match(match(filter, options)),
+          filter,
+        );
         if (after) {
           query = query.or(
             `rank_time.lt."${after.rankTime}",and(rank_time.eq."${after.rankTime}",id.lt.${after.id})`,
@@ -226,11 +260,14 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
       }),
     newSince: (filter, feedTime, options) =>
       run(async () => {
-        const result = await client
-          .from('feed_items')
-          .select('id', { count: 'exact', head: true })
-          .match(match(filter, options))
-          .gt('feed_time', feedTime);
+        const result = await narrow(
+          client
+            .from('feed_items')
+            .select('id', { count: 'exact', head: true })
+            .match(match(filter, options))
+            .gt('feed_time', feedTime),
+          filter,
+        );
         check(result);
         return result.count ?? 0;
       }),
@@ -256,9 +293,7 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
         };
         if (filter.kind === 'sender') letters.sender_id = filter.id;
         const rows = check(
-          await client
-            .from('feed_items')
-            .select('*')
+          await narrow(client.from('feed_items').select('*'), filter)
             .match({ ...letters, is_read: false })
             .order('feed_time', { ascending: false })
             .order('id', { ascending: false })

@@ -6,7 +6,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from . import item_schema
 
@@ -25,6 +25,10 @@ class FeaturedImage(BaseModel):
     storage_path: Annotated[str | None, Field(max_length=1024, min_length=1)]
     width: Annotated[int, Field(ge=300)]
     height: Annotated[int, Field(ge=150)]
+
+
+class Topic(RootModel[str]):
+    root: Annotated[str, Field(max_length=60)]
 
 
 class FeedEntry(BaseModel):
@@ -143,5 +147,32 @@ class FeedEntry(BaseModel):
             description="When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list.",
             max_length=40,
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    topics: Annotated[
+        list[Topic] | None,
+        Field(
+            description="Topic codes for the shown model (main path, second path, facets), with the reader's own Wrong topic fix applied (spec 113); absent or empty means unlabelled. Filters the feed, never orders it. At most 20 codes (main path 6, second path 6, facets 4)."
+        ),
+    ] = None
+    story_group_id: Annotated[
+        str | None,
+        Field(
+            description="The item's story group for the shown model, unless the reader split it out (spec 113).",
+            max_length=36,
+            pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+        ),
+    ] = None
+    story_others: Annotated[
+        int | None,
+        Field(
+            description="How many other items in the reader's feed share this story (spec 113).",
+            ge=0,
+        ),
+    ] = None
+    story_folded: Annotated[
+        bool | None,
+        Field(
+            description='True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged.'
         ),
     ] = None

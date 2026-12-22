@@ -51,6 +51,26 @@ export function Privacy() {
           </p>
         </section>
         <section className="nr-policy__section">
+          <h2>Topics and stories</h2>
+          <p>
+            The app files news and newsletters under topics, and groups the same story from several
+            outlets, with its own model on its own servers. No outside AI service sees your mail.
+            The topics of your newsletters are kept for you alone.
+          </p>
+          <p>
+            When you choose Wrong topic or Not the same story, your choice is kept for you. Choices
+            on news stories may be used, without your name, to improve the model. Choices on
+            newsletters only change what you see and are never used to train it. Each choice is
+            deleted with the item.
+          </p>
+          <p>
+            Topic names come from{' '}
+            <a href="https://iptc.org/standards/media-topics/">IPTC Media Topics</a>, licensed{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with a few
+            changes.
+          </p>
+        </section>
+        <section className="nr-policy__section">
           <h2>What we store</h2>
           <p>
             The first time a sender looks like a newsletter, it waits for your decision. Only

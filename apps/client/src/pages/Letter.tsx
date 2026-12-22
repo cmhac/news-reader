@@ -8,6 +8,7 @@ import {
   MailOpenIcon,
   MailUnreadIcon,
   SearchIcon,
+  TagIcon,
   ShareIcon,
   StopFollowingIcon,
   type ActionMenuItem,
@@ -27,6 +28,7 @@ import type { NewsletterApi, Sender } from '../data/sendersApi';
 import type { ShareApi } from '../data/shareApi';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
+import { elementWithText, pageOfMark } from '../feed/findInLetter';
 import { useFindInLetter } from '../feed/useFindInLetter';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { useFrameMode } from '../feed/useFrameMode';
@@ -74,6 +76,10 @@ interface LetterProps {
   onDeleted?: (id: string) => void;
   /** Spec 110: the ⋯ menu's Add to collection…, which the host opens the picker for. */
   onAddToCollection?: () => void;
+  /** Spec 113 FR-019, FR-028: the opening words of the section the letter starts at. */
+  startAt?: string | null;
+  /** Spec 113 FR-018: the ⋯ menu's Wrong topic…, which the host opens the sheet for. */
+  onWrongTopic?: () => void;
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', {
@@ -114,6 +120,8 @@ export function Letter({
   onSavedChange,
   onAddToCollection,
   onDeleted,
+  startAt = null,
+  onWrongTopic,
 }: LetterProps) {
   const phone = kind === 'phone';
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
@@ -421,6 +429,7 @@ export function Letter({
     read
       ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
       : { label: 'Mark read', icon: <MailOpenIcon />, onSelect: () => setReadState(true) },
+    ...(onWrongTopic ? [{ label: 'Wrong topic…', icon: <TagIcon />, onSelect: onWrongTopic }] : []),
     ...(onAddToCollection
       ? [
           {
@@ -477,6 +486,24 @@ export function Letter({
       settleTimer.current = window.setTimeout(() => (settling.current = false), SETTLE_MS);
     }
   };
+  /** Spec 113: a letter opened from a topic or a story fold starts at that section, once. */
+  const started = useRef<string | null>(null);
+  const goToStart = (doc: Document) => {
+    if (!startAt || started.current === startAt) return;
+    const el = elementWithText(doc, startAt);
+    if (!el) return;
+    started.current = startAt;
+    settling.current = false;
+    if (paged) setPage(pageOfMark(doc, el));
+    else el.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+  };
+  const goToStartRef = useRef(goToStart);
+  goToStartRef.current = goToStart;
+  // The anchor can arrive after the frame has loaded.
+  useEffect(() => {
+    const doc = frameEl.current?.contentDocument;
+    if (doc?.body) goToStartRef.current(doc);
+  }, [startAt]);
   /** Scrolled letters: follow the reader, keep the place while pictures change the height, and
    * leave the reader alone once they scroll or touch. */
   const watchFrame = (doc: Document) => {
@@ -618,6 +645,7 @@ export function Letter({
             if (phone) catchLinks(event);
             else (doc as Document).addEventListener('keydown', (key) => findKey.current(key));
             find.reapply(doc as Document);
+            goToStart(doc as Document);
           }}
         />
       </div>

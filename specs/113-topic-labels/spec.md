@@ -23,8 +23,10 @@
 
 - Q: Should this feature also group the same story from several outlets? → A: Yes, include story grouping (Chris, decision card, Dec 22). Added User Story 7, FR-025 to FR-031, SC-008, and the constitution note below.
 - Q: How should readers see and use topics in the feed? → A: Option A from the round 2 mockups: a topic bar above the bottom tabs that filters the feed in place, with narrower topics after a tap; no chips on cards and no Topics page (Chris, decision card, Dec 22). User Stories 1 to 3 and FR-015 to FR-017 rewritten.
+- Q: Should the topic bar's tabs show item counts? → A: No; drop the counts from the bar (Chris, Dec 22, after the real-data recordings). Tabs keep their order by item count; the feed header line still names the topic and its count.
+- Q: Which model ships, heavy or distilled? → A: Distilled for now (Chris, Dec 22); issue #214 tracks a later move to heavy.
 
-## Open question for Chris (deliberately left open)
+## Model choice (was the open question; decided Dec 22)
 
 **Which model labels topics in production: heavy or distilled?** Chris decides after watching the comparison recordings (User Story 6). Everything else in this spec works the same with either model. What is known from the Dec 20 spike:
 
@@ -36,21 +38,21 @@
 | Memory at peak (measured) | about 3.8 GB (needs the 4 GB plan or larger) | about 0.7 GB (fits the 2 GB plan) |
 | Estimated cost per environment, 5–10 readers / 100 readers | about $14–15 / $22 a month | about $4 / $4 a month |
 
-Until Chris decides, both models run on dev only, and no production setting assumes either one.
+**Decided (Chris, Dec 22 2026, after the real-data comparison recordings): ship distilled.** The worker runs the distilled model only; the code keeps both models so a later switch is a setting change. Issue [#214](https://github.com/cmhac/news-reader/issues/214) tracks whether to move to heavy later. Comparison on a local copy of dev data (two readers): the models gave the same top-level topic to 95% of 1,821 news items and 85% of 136 newsletters, and made 92 (heavy) vs 90 (distilled) story groups.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the topics in my feed and filter by one (Priority: P1)
 
-On phones, a topic bar sits just above the bottom tabs on the Feed screen. It lists the topics in the reader's feed right now (items from the last 7 days that the reader can see), top-level topics only, most items first, each with its count, after an "All" tab that is selected by default. Tapping a topic filters the feed in place to items on that topic or anything under it, in the usual feed order. Feed cards do not change: no labels are drawn on cards, and there is no separate Topics page or button.
+On phones, a topic bar sits just above the bottom tabs on the Feed screen. It lists the topics in the reader's feed right now (items from the last 7 days that the reader can see), top-level topics only, most items first (no counts on the tabs), after an "All" tab that is selected by default. Tapping a topic filters the feed in place to items on that topic or anything under it, in the usual feed order. Feed cards do not change: no labels are drawn on cards, and there is no separate Topics page or button.
 
 **Why this priority**: This is how readers use the labels (Chris, Dec 22: "a secondary bar that shows different topics currently in that user's feed as their own nav row").
 
-**Independent Test**: With labels stored for a handful of news items and newsletters, open the feed, see the bar with the expected topics and counts, tap one and see only its items, tap All and see everything again.
+**Independent Test**: With labels stored for a handful of news items and newsletters, open the feed, see the bar with the expected topics, tap one and see only its items, tap All and see everything again.
 
 **Acceptance Scenarios**:
 
-1. **Given** labelled items from the last 7 days, **When** the reader opens the feed, **Then** the bar shows All, then each top-level topic with at least one item, ordered by count, each with its count.
+1. **Given** labelled items from the last 7 days, **When** the reader opens the feed, **Then** the bar shows All, then each top-level topic with at least one item, ordered by item count, with no counts shown.
 2. **Given** the bar, **When** the reader taps a topic, **Then** the feed shows only items whose main or second topic is that topic or under it, newest first by the same rules as the main feed, and the header line names the topic and its count.
 3. **Given** a filtered feed, **When** the reader taps All, **Then** the full feed returns at the reader's previous place.
 4. **Given** an item that is not labelled yet, or has no confident topic, **When** the reader looks at All, **Then** it shows as usual; it appears under no topic.
@@ -64,11 +66,11 @@ After a topic is picked, the bar swaps to that topic's narrower topics that have
 
 **Why this priority**: Moving between levels is what a hierarchy is for; Chris asked for labels like "technology > AI > AI safety".
 
-**Independent Test**: Tap Sport, see the bar show All Sport, Football, Basketball with counts; tap Football and see only football; tap back and see the full bar.
+**Independent Test**: Tap Sport, see the bar show All Sport, Football, Basketball; tap Football and see only football; tap back and see the full bar.
 
 **Acceptance Scenarios**:
 
-1. **Given** the reader taps a topic with narrower topics that have items, **When** the feed filters, **Then** the bar shows the back arrow, "All <topic>" (selected), and the narrower topics with counts.
+1. **Given** the reader taps a topic with narrower topics that have items, **When** the feed filters, **Then** the bar shows the back arrow, "All <topic>" (selected), and the narrower topics (no counts).
 2. **Given** a narrower topic is picked, **When** the reader taps it again or taps "All <topic>", **Then** the feed widens back to the whole topic.
 3. **Given** a topic with no narrower topics that have items, **When** it is picked, **Then** the bar keeps the top-level list with that topic selected.
 
@@ -91,7 +93,7 @@ On a computer the topic bar sits under the feed's header as a row of tabs, with 
 
 ### User Story 4 - Say a topic is wrong (Priority: P2)
 
-When a label is wrong, the reader opens the card's ⋯ menu (or the newsletter's ⋯ menu while reading) and chooses **Wrong topic…**. A sheet shows the item's current topics and lets them pick the right one from a search of topic names or from the tree, or say "None of these fit". The correction is stored and, for that reader, replaces the label on that item at once. Corrections are gathered for the next offline retraining; they never train anything per reader and never change any other reader's labels directly.
+When a label is wrong, the reader opens the card's ⋯ menu (or the newsletter's ⋯ menu while reading) and chooses **Wrong topic…**. A sheet shows the item's current topics and lets them pick the right one from a search of topic names or from the tree, or say "None of these fit". The correction is stored and, for that reader, replaces the label on that item at once. Corrections on news items are gathered for the next offline retraining; corrections on newsletters only change that reader's own labels and are never used to train a shared model (Chris, Dec 22, after checking Google's Workspace user data policy). No correction changes any other reader's labels directly.
 
 **Why this priority**: The labels will make mistakes; a cheap way to report them gives the data to improve the model later. It is not needed to use the labels.
 
@@ -124,11 +126,11 @@ New news items and newsletters are labelled within one worker run (the workers r
 
 ### User Story 6 - Compare heavy and distilled on real data before choosing (Priority: P1, build-time only)
 
-While this feature is being built and reviewed, both candidate models label everything on dev, and the labels of each are stored separately. An administrator can switch, in Admin, which model's labels the app shows to everyone on dev. Chris watches screen recordings of his own feed and Hannah's, each shown with heavy and with distilled labels (four recordings), and picks the model. After the choice, only that model runs, the other's labels are removed, and the switch goes away.
+While this feature is being built and reviewed, both candidate models label everything on dev, and the labels of each are stored separately. An administrator can switch, in Admin, which model's labels the app shows to everyone on dev. Chris watches screen recordings of his own feed and Hannah's, each shown with heavy and with distilled labels (four recordings), and picks the model. After the choice, only that model runs, the other's labels are removed, and the switch goes away. (Done Dec 22: Chris chose distilled; the Admin switch was removed in this same pull request. The shown model stays a one-row database setting, default distilled, that an administrator can change by hand if issue #214 ever moves to heavy.)
 
 **Why this priority**: Chris will decide the open question from this comparison.
 
-**Independent Test**: On dev, set the switch to heavy, see the topic bar's topics and counts, set it to distilled, see the other model's topics and counts.
+**Independent Test**: On dev, set the switch to heavy, see the topic bar's topics and the header counts, set it to distilled, see the other model's.
 
 **Acceptance Scenarios**:
 
@@ -163,7 +165,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 - A newsletter that is one long essay: one section; its topics are the issue's topics.
 - A digest whose sections cover many topics: the issue is listed under every topic its sections carry, and counts it once per topic.
 - A topic name the IPTC tree words awkwardly: shown by its short reader name from the project's name list.
-- The reader is filtered to a topic when its last item ages out of the 7 days: the filter stays until they change it, and the bar shows the topic with a count of 0.
+- The reader is filtered to a topic when its last item ages out of the 7 days: the filter stays until they change it, the bar still shows the topic, and the header line says 0 items.
 - The model is replaced or retrained: new labels carry the new model version; items keep their old labels until relabelled, and corrections keep the version they corrected.
 - The labelling worker is down: new items are under no topic until it catches up; nothing else in the app waits on it.
 - A reader's correction on a newsletter section: applies to that section and the issue's rolled-up topics for that reader.
@@ -198,8 +200,8 @@ When several outlets run the same story within 48 hours, the feed shows one card
 **Reader screens**
 
 - **FR-015**: Feed cards MUST NOT show topic labels; there MUST be no separate Topics page or Topics button. Topics appear only in the topic bar (User Stories 1 to 3).
-- **FR-016**: The Feed screen MUST show a topic bar (above the bottom tabs on phones, under the feed header on computers, above the page buttons on e-readers) listing All plus the top-level topics with items in the reader's feed from the last 7 days, ordered by count, with counts; picking one MUST filter the feed in place without changing its order.
-- **FR-017**: Picking a topic with narrower topics that have items MUST swap the bar to a back control, "All <topic>" and those narrower topics with counts; sports level and region facets narrow the same way.
+- **FR-016**: The Feed screen MUST show a topic bar (above the bottom tabs on phones, under the feed header on computers, above the page buttons on e-readers) listing All plus the top-level topics with items in the reader's feed from the last 7 days, ordered by item count, with no counts on the tabs; picking one MUST filter the feed in place without changing its order.
+- **FR-017**: Picking a topic with narrower topics that have items MUST swap the bar to a back control, "All <topic>" and those narrower topics (no counts); sports level and region facets narrow the same way.
 - **FR-018**: Each card's ⋯ menu and the newsletter reading view's ⋯ menu MUST offer Wrong topic…, which lets the reader pick the right topic (search or tree) or "None of these fit", applies it for that reader at once, and records the correction (User Story 4).
 - **FR-019**: Opening a newsletter while the feed is filtered to a topic MUST open it at the first section carrying that topic.
 - **FR-020**: The topic bar, the Wrong topic sheet and story groups MUST work in light, dark and e-ink modes, on phones, tablets and computers, and with the reader's font size.
@@ -207,7 +209,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 **Model comparison (build-time)**
 
 - **FR-021**: During the comparison, both candidate models MUST label dev, with their labels kept apart by model.
-- **FR-022**: Admin MUST have a setting, visible and changeable only by administrators, that picks which model's labels every dev reader sees.
+- **FR-022**: A setting, changeable only by administrators, MUST pick which model's labels every reader sees (default distilled). During the comparison it was a switch in Admin; after Chris chose distilled (Dec 22) the Admin switch was removed and the setting is changed by hand only.
 - **FR-023**: The comparison MUST produce four screen recordings for Chris: his data and Hannah's data, each with heavy and with distilled labels. Recordings of real data MUST NOT be committed, attached to issues or pull requests, or shown in public; real mail text and sender names MUST stay out of the repository.
 - **FR-024**: Production MUST NOT run either model until Chris has chosen; after the choice, only the chosen model runs and the comparison setting is removed.
 
@@ -219,7 +221,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 - **FR-028**: A reader's newsletter sections on the same story MUST be named in the fold for that reader only; newsletters are never folded into a news card and stay in the feed as they are.
 - **FR-029**: Each card in a group MUST offer Not the same story in its ⋯ menu; it splits that item out for that reader at once and records the fix.
 - **FR-030**: Folding MUST apply only to the main feed (also when it is filtered to a topic); one-source feeds, Saved and collections show every item.
-- **FR-031**: Story groups MUST be made by the same model and run as the labels (no outside calls), and the comparison switch (FR-022) MUST also pick which model's groups are shown.
+- **FR-031**: Story groups MUST be made by the same model and run as the labels (no outside calls), and the model setting (FR-022) MUST also pick which model's groups are shown.
 
 ### Key Entities
 
@@ -248,7 +250,7 @@ When several outlets run the same story within 48 hours, the feed shows one card
 
 - The Dec 20 spike's models, synthetic training text and evaluation sets are the starting point; their weights move to private storage like the newsletter classifier bundle (spec 095).
 - Labels are computed by a new step in the workers that already run every 10 minutes on Render; its plan size depends on the model chosen.
-- Topic counts in the bar cover the last 7 days of the reader's feed; a picked topic filters everything the reader can see.
+- The bar's order (by item count) covers the last 7 days of the reader's feed; a picked topic filters everything the reader can see.
 - Story grouping is part of this feature (Chris, Dec 22). **Constitution note for Chris:** principle VIII says no AI decides the feed. Folding a story group does not change order, but a model decides which cards are folded, so this likely needs a small VIII amendment (proposed wording: "a model may fold several outlets' cards on the same story into one card; it never changes order or hides an item the reader cannot open from the fold"). The amendment goes in this feature's pull request only if Chris approves it.
 - Grouping "related" stories (same topic, different event) is not part of this feature; the spike found similarity alone cannot separate them.
 - Following, muting or getting alerts for topics is not part of this feature.

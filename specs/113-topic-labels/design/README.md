@@ -8,7 +8,7 @@ Current screens checked: the feed and its header (Sources button), feed cards (n
 
 | Screen | Image | What changed | Open questions |
 | --- | --- | --- | --- |
-| Topic bar on phones | `png/Topic-bar-phone-light.png`, `png/Topic-bar-phone-dark.png` | Bar above the tabs: All plus the feed's top-level topics with 7-day counts; tapping filters the feed in place; then narrower topics with a back arrow | None |
+| Topic bar on phones | `png/Topic-bar-phone-light.png`, `png/Topic-bar-phone-dark.png` | Bar above the tabs: All plus the feed’s top-level topics, most items in the last 7 days first (no counts, Chris Dec 22); tapping filters the feed in place; then narrower topics with a back arrow | None |
 | Fixing a wrong topic | `png/Wrong-topic-phone-light.png`, `png/Wrong-topic-phone-dark.png` | Wrong topic… in the card menu; sheet with current topic, search, likely topics, browse, None of these fit; Undo message above the bar | None |
 | Same story from several outlets | `png/Story-groups-phone-light.png`, `png/Story-groups-phone-dark.png` | "Same story from N more outlets" fold under the newest card; opened list and the reader's newsletter on the story | Constitution VIII amendment (spec Assumptions) |
 | On a computer, and the Admin switch | `png/Desktop-light.png`, `png/Desktop-dark.png` | Topic tabs under the feed header; filtered feed; Admin › Topics heavy/distilled switch (comparison only) | Which model ships (spec's open question) |

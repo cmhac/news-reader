@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/story-group.schema.json",
+  "title": "StoryGroup",
+  "x-version": "1.0.0",
+  "description": "Several outlets' items on the same story, grouped by one model (spec 113). first_time is the earliest member's feed time.",
+  "x-db": {
+    "table": "story_groups"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "model_version", "first_time"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "first_time": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "created_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

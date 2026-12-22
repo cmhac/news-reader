@@ -212,3 +212,23 @@ export function pageOfMark(doc: Document, mark: Element): number {
 export function scrollToMark(mark: Element): void {
   mark.scrollIntoView?.({ block: 'center', inline: 'nearest' });
 }
+
+/**
+ * Spec 113 FR-019: the smallest element whose text holds a section's opening words, so a letter
+ * opened from a topic can start there without marking anything. Spaces are compared loosely.
+ */
+export function elementWithText(doc: Document, text: string): Element | null {
+  const squash = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
+  const needle = squash(text).slice(0, 60);
+  if (!needle || !doc.body) return null;
+  let best: Element | null = null;
+  let bestLength = Infinity;
+  for (const el of Array.from(doc.body.querySelectorAll('*'))) {
+    const value = squash(String(el.textContent));
+    if (value.length < bestLength && value.includes(needle)) {
+      best = el;
+      bestLength = value.length;
+    }
+  }
+  return best;
+}

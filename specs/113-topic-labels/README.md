@@ -14,7 +14,7 @@ A topic bar above the phone's bottom tabs (under the feed header on a computer) 
 
 ## Where it fits
 
-It adds to the feed, each item's menu, the newsletter reading view and the Admin pages. The topic tree is IPTC Media Topics, a standard newsroom list, with a few groups added. Two candidate models were built in a research spike in December 2026; while this feature is built, both run on the development site so Chris can compare them on real data and pick one: an Admin switch picks which model's labels everyone on the development site sees. The production site gets no topic labels until he has chosen.
+It adds to the feed, each item's menu, the newsletter reading view and the Admin pages. The topic tree is IPTC Media Topics, a standard newsroom list, with a few groups added. Two candidate models were built in a research spike in December 2026. Chris compared both on real data and chose the smaller, cheaper "distilled" model on Dec 22; issue #214 tracks whether to move to the larger one later. Only the development site gets topic labels for now.
 
 ## Status
 

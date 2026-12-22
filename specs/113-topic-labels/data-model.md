@@ -12,7 +12,7 @@ One migration (`supabase/migrations/20261222100000_topic_labels.sql`) with its p
 | --- | --- | --- |
 | code | text PK | IPTC code (`20000011`) or project code (`x:gifts_shopping`) |
 | parent_code | text null → topics.code | null for top level |
-| level | smallint 1–4 | |
+| level | smallint 1–6 | |
 | iptc_name | text | English IPTC name; project codes repeat the reader name |
 | reader_name | text not null | short name shown in the app (FR-002) |
 | tree_version | text | e.g. `iptc-2026-10+nr.1` |

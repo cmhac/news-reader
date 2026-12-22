@@ -1,8 +1,19 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { DEMO_OUTLETS, DEMO_SAVED, DEMO_SENDERS, demoEntries } from './demoData';
+import {
+  DEMO_LETTER_ANCHOR,
+  DEMO_OUTLETS,
+  DEMO_SAVED,
+  DEMO_SENDERS,
+  DEMO_STORY,
+  DEMO_STORY_LETTER,
+  DEMO_TOPICS,
+  demoEntries,
+} from './demoData';
+import { isFacet, topicName, type TopicNode, type TopicsApi } from './topicsApi';
 import {
   PAGE_SIZE,
   PINNED_LIMIT,
+  folds,
   type FeedApi,
   type Filter,
   type SourceCount,
@@ -18,6 +29,7 @@ import type {
   SenderPreview,
   SenderStatus,
 } from './sendersApi';
+import { inTopic, topicsOf } from '../topics/entryTopics';
 
 /** The feed held in memory, for development builds with no backend. */
 export type DemoFeedApi = FeedApi & {
@@ -26,6 +38,10 @@ export type DemoFeedApi = FeedApi & {
   removeSender(id: string): void;
   /** Stored newsletters per sender. */
   letterCounts(): Record<string, number>;
+  /** The reader's whole feed as shown, for the sample topic bar (spec 113). */
+  shownRows(): FeedEntry[];
+  /** Changes one stored entry (a sample Wrong topic or Not the same story). */
+  patch(id: string, change: (entry: FeedEntry) => void): void;
 };
 
 export function demoFeedApi(
@@ -70,7 +86,9 @@ export function demoFeedApi(
   // The whole feed leaves out hidden outlets; one outlet's feed shows it anyway.
   const matches = (entry: FeedEntry, filter: Filter) =>
     filter.kind === 'all'
-      ? !isHidden(entry)
+      ? !isHidden(entry) &&
+        inTopic(entry, filter.topic) &&
+        (!folds(filter) || entry.story_folded !== true)
       : filter.kind === 'source'
         ? entry.source_id === filter.id
         : entry.sender_id === filter.id;
@@ -90,6 +108,13 @@ export function demoFeedApi(
         if (saved.has(row.id)) kept.push(row);
         else delete bodies[row.id];
       }
+    },
+    shownRows() {
+      return rows.filter((r) => !isHidden(r) && visible(r)).map((r) => copy(r));
+    },
+    patch(id, change) {
+      const row = find(id);
+      if (row) change(row);
     },
     letterCounts() {
       const counts: Record<string, number> = {};
@@ -118,7 +143,7 @@ export function demoFeedApi(
         (r) =>
           r.source_kind === 'newsletter' &&
           visible(r) &&
-          (filter.kind === 'all' || r.sender_id === filter.id),
+          (filter.kind === 'all' ? inTopic(r, filter.topic) : r.sender_id === filter.id),
       );
       const top = newestPerSender(letters);
       return letters
@@ -465,3 +490,91 @@ export function demoGmailSenders(now: Date): GmailSenderMatch[] {
 
 /** How long the sample app's pretend fetch takes. */
 export const DEMO_FETCH_MS = 3_000;
+
+/** Topic labels and story groups over the sample feed (spec 113). */
+export function demoTopicsApi(feed: DemoFeedApi): TopicsApi {
+  const tree: TopicNode[] = DEMO_TOPICS.map((t) => ({
+    code: t.code,
+    parent: t.parent,
+    level: t.parent === null ? 1 : DEMO_TOPICS.some((p) => p.code === t.parent && p.parent) ? 3 : 2,
+    name: t.name,
+  }));
+  const names = new Map(tree.map((t) => [t.code, t]));
+  const corrections = new Map<string, { item: string; before: string[] }>();
+  let next = 0;
+  const pathTo = (code: string) => {
+    const path: string[] = [];
+    for (let at = names.get(code); at; at = at.parent ? names.get(at.parent) : undefined)
+      path.unshift(at.code);
+    return path;
+  };
+  return {
+    async counts(parent) {
+      const counts = new Map<string, number>();
+      for (const row of feed.shownRows()) {
+        if (row.story_folded) continue;
+        const codes = topicsOf(row);
+        if (parent && !codes.includes(parent)) continue;
+        for (const code of new Set(codes)) {
+          const node = names.get(code);
+          const fits = node
+            ? (node.parent ?? null) === parent
+            : isFacet(code) && parent === '15000000';
+          if (fits) counts.set(code, (counts.get(code) ?? 0) + 1);
+        }
+      }
+      return [...counts]
+        .map(([code, items]) => ({ code, items, name: topicName(code, names) }))
+        .sort((a, b) => b.items - a.items || a.name.localeCompare(b.name));
+    },
+    async tree() {
+      return tree;
+    },
+    async correct(itemId, code) {
+      next += 1;
+      const id = `demo-correction-${next}`;
+      feed.patch(itemId, (entry) => {
+        const before = topicsOf(entry);
+        corrections.set(id, { item: itemId, before });
+        entry.topics = [...(code ? pathTo(code) : []), ...before.filter(isFacet)];
+      });
+      return id;
+    },
+    async undoCorrection(id) {
+      const fix = corrections.get(id);
+      if (!fix) return;
+      corrections.delete(id);
+      feed.patch(fix.item, (entry) => {
+        entry.topics = fix.before;
+      });
+    },
+    async storyItems(groupId) {
+      return feed.shownRows().filter((r) => r.story_group_id === groupId && !r.hidden);
+    },
+    async split(itemId) {
+      feed.patch(itemId, (entry) => {
+        entry.story_group_id = null;
+        entry.story_folded = false;
+      });
+    },
+    async unsplit() {
+      // The sample keeps the split: Undo puts the card back from the screen's own copy.
+    },
+    async storyLetters(groupId) {
+      const letter = feed.shownRows().find((r) => r.id === DEMO_STORY_LETTER);
+      if (groupId !== DEMO_STORY || !letter) return [];
+      return [
+        {
+          itemId: letter.id,
+          section: 1,
+          anchor: DEMO_LETTER_ANCHOR,
+          sender: letter.source_name,
+        },
+      ];
+    },
+    async sectionAnchor(itemId, topic) {
+      const row = feed.shownRows().find((r) => r.id === itemId);
+      return row?.source_kind === 'newsletter' && inTopic(row, topic) ? DEMO_LETTER_ANCHOR : null;
+    },
+  };
+}

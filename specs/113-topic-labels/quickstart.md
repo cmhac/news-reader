@@ -17,8 +17,8 @@ Expected: all pass. The demo app (`pnpm dev:web`, sample reader) shows the topic
 ## 2. Model bundle (Chris, once per model version, by hand)
 
 1. The thread puts the bundle folders in project files (`/mnt/project-files/topic-models/<model>/<version>/`), never in the repo.
-2. In the Supabase dashboard for `news-reader-dev`: Storage › `topic-models` › upload each folder as `heavy/<version>/…` and `distilled/<version>/…`.
-3. Render › `topics-dev` › Manual Deploy. The build log ends with `fetch-models: heavy <version> ok, distilled <version> ok`. A checksum mismatch fails the build.
+2. In the Supabase dashboard for `news-reader-dev`: Storage › `topic-models` › upload the folder as `distilled/<version>/…` (only distilled ships, Dec 22; `heavy/<version>/…` only if issue 214 ever moves to heavy).
+3. Render › `topics-dev` › Manual Deploy. The build log ends with `fetch-models: distilled <version> ok`. A checksum mismatch fails the build, and the build fails until the bundle is uploaded.
 
 ## 3. Database (local stack only; never against dev or prod from a thread)
 
@@ -49,11 +49,11 @@ Expected: the summary lists `topics_labelled` per model; `item_topics` has one r
 
 ## 6. On dev after merge (Chris merges)
 
-1. The Blueprint sync creates `topics-dev`; after the bundle upload (step 2) and a deploy, the first runs backfill 30 days (distilled in one or two runs, heavy over about 3 hours).
-2. Admin › Topics shows both models' counts. Flip the switch and reload the feed: the bar's topics and counts change.
+1. The Blueprint sync creates `topics-dev`; after the bundle upload (step 2) and a deploy, the first runs backfill 30 days (distilled, in one or two runs).
+2. (Comparison done Dec 22; the Admin switch is gone.) The worker labels with distilled only; check the feed's topic bar fills within one run.
 3. Add an item (or wait for ingest), wait for the next run: it is labelled (SC-001).
-4. Pick Wrong topic… on a card, choose another topic: the card moves to that topic for you only; Admin's 7-day count rises.
+4. Pick Wrong topic… on a card, choose another topic: the card moves to that topic for you only, and a `topic_corrections` row is stored. `export-corrections` (services/topics/README.md) writes the fixes for retraining.
 
-## 7. After Chris picks a model (follow-up feature)
+## 7. Model choice (done Dec 22: distilled)
 
-Remove the other model's code, labels and the switch; add `topics-prod` at the chosen model's plan; the dev cron moves to the same plan.
+The Admin switch is gone and `topics-dev` runs distilled on plan `1c-2g`. Both model implementations stay in the worker so issue 214 can move to heavy with a setting and a bundle upload. `topics-prod` comes with the production release, at the same plan.

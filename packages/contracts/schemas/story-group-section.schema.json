@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/story-group-section.schema.json",
+  "title": "StoryGroupSection",
+  "x-version": "1.0.0",
+  "description": "A section of a reader's newsletter that covers a story group (spec 113). Owner-only.",
+  "x-db": {
+    "table": "story_group_sections"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["group_id", "item_id", "section_index", "owner_id", "similarity"],
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "section_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "similarity": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1.0001
+    }
+  }
+}

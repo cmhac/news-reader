@@ -12,3 +12,4 @@ class Service(Enum):
     bluesky = 'bluesky'
     admin = 'admin'
     alerts = 'alerts'
+    topics = 'topics'

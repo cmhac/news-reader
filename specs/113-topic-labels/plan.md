@@ -8,7 +8,7 @@
 
 A new worker, `topics`, labels every new news item and newsletter with IPTC Media Topics paths and groups the same story across outlets, using local text encoders only (no LLM, no outside API). It runs as its own Render cron every 10 minutes on dev, with **both** candidate models (heavy and distilled) writing labels and story groups side by side, kept apart by a `model` column. A singleton setting, changed from a new Admin › Topics tab, picks which model's labels and groups every screen reads. The feed gains a topic bar (phones: above the bottom tabs; computers: tabs under the header; e-readers: above the pager) that filters the existing feed query by topic, a Wrong topic… sheet and a Not the same story action in the item ⋯ menu, and story folds in the main feed. Feed order is untouched.
 
-The open question (heavy or distilled in production) stays open: production gets no topics cron in this feature. Before merge, the four comparison recordings come from the same worker code run in this thread's container against a read-only copy of dev data loaded into a local Supabase stack (research R10); after merge, the dev cron does the same live.
+**Model decided Dec 22 (Chris): distilled** ([#214](https://github.com/cmhac/news-reader/issues/214) tracks a later move to heavy). The dev cron runs `TOPIC_MODELS=distilled` on plan `1c-2g`; production still gets no topics cron in this feature. Before merge, the four comparison recordings come from the same worker code run in this thread's container against a read-only copy of dev data loaded into a local Supabase stack (research R10); after merge, the dev cron does the same live.
 
 ## Technical Context
 
@@ -83,7 +83,7 @@ services/topics/                          # new uv workspace member, package new
 │   ├── sections.py                       # newsletter HTML → sections (port of spike p5/split.py)
 │   ├── facets.py                         # sports level + region (regex, port of spike p5/facets.py)
 │   ├── encoders.py                       # encoder wrapper (mean pooling, normalise, 1 thread)
-│   ├── models/heavy.py, models/distilled.py, models/base.py   # TopicModel interface
+│   ├── models/heavy.py, models/distilled.py, models/base.py   # LoadedModel interface
 │   ├── decode.py                         # flat head → top-down path + second topic
 │   ├── rollup.py                         # sections → issue topics (by weight)
 │   ├── stories.py                        # 48 h cross-outlet grouping, newsletter section matches
@@ -104,7 +104,6 @@ apps/client/src/feed/StoryFold.tsx        # fold under a lead card
 apps/client/src/data/feedApi.ts           # Filter gains topic; topicCounts, correctTopic, splitStory, storyItems
 apps/client/src/data/demoApi.ts, demoData.ts   # demo labels and groups for tests and recordings
 apps/client/src/pages/Feed.tsx, ItemMenu.tsx, Letter.tsx   # bar placement, menu entries, open at section
-apps/client/src/pages/admin/TopicsTab.tsx # Heavy / Distilled switch, label status, 7-day corrections
 apps/client/src/pages/Privacy.tsx         # IPTC attribution (CC BY 4.0)
 apps/client/tests/ui/topics.spec.ts       # Playwright: bar, filter, narrow, sheet, fold, e-ink pager, desktop tabs
 

@@ -28,12 +28,9 @@ unsplitStory(itemId: string): Promise<void>;
 
 `TopicCount = { code: string; name: string; items: number }`; `TopicName = { name: string; parent: string | null; level: number }`; `StoryLetter = { itemId: string; section: number; senderName: string }`.
 
-## AdminApi additions
+## AdminApi additions (removed)
 
-```ts
-topicSettings(): Promise<{ shownModel: 'heavy' | 'distilled'; corrections7d: number; labelled: Record<'heavy' | 'distilled', { items: number; lastRun: string | null }> }>;
-setShownModel(model: 'heavy' | 'distilled'): Promise<void>;
-```
+The comparison switch was removed once Chris chose distilled (Dec 22, FR-022). The shown model is the `topic_settings` row, changed by hand only.
 
 ## Letter opening (FR-019)
 

@@ -8,12 +8,13 @@ Package `services/topics` (`news_reader_topics`), Render cron `topics-dev`, sche
 | --- | --- |
 | `fetch-models` | Build step: downloads the pinned public encoders and the private bundle (see [model-bundle.md](model-bundle.md)) into `./models`, checks every SHA-256, fails the build on any mismatch |
 | `run` | One labelling run (below) for every model listed in `TOPIC_MODELS` |
-| `backfill --days 30` | Same as `run` but only the backfill queue; run by hand |
-| `eval` | Scores the loaded models on the repo's invented fixture set (smoke) or, given `--gold <path>` outside the repo, on Chris's reviewed items; `--export-corrections <path>` writes corrections for retraining |
+| `backfill --days 30 [--limit N]` | Same as `run` with a longer look-back (default 30 days); run by hand |
+| `eval` | Scores the loaded models on the repo's invented fixture set (smoke) or, given `--gold <path>` outside the repo, on Chris's reviewed items; prints hierarchical F1 at the top level, second level and full path, never item text |
+| `export-corrections --out <path> [--days 90]` | Writes Wrong topic fixes as JSON lines for retraining by hand (ids and codes only, never text); prints only the count |
 
 ## Environment (names only)
 
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY` (existing env group), `TOPIC_MODELS` (`heavy,distilled` on dev), `TOPIC_BUNDLE_VERSIONS` (e.g. `heavy=2026-12-22.1,distilled=2026-12-22.1`, read at build), `TOPIC_BACKFILL_LIMIT` (default 2000).
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` (existing env group), `TOPIC_MODELS` (`distilled` on dev since Chris's Dec 22 choice), `TOPIC_BUNDLE_VERSIONS` (e.g. `heavy=2026-12-22.1,distilled=2026-12-22.1`, read at build), `TOPIC_BACKFILL_LIMIT` (default 2000).
 
 ## One run, per model
 

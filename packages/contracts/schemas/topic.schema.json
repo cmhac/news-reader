@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/topic.schema.json",
+  "title": "Topic",
+  "x-version": "1.0.0",
+  "description": "One node of the topic tree: IPTC Media Topics (CC BY 4.0) plus the project's own groups (spec 113). Seeded from data/topic-tree.json.",
+  "x-db": {
+    "table": "topics"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "parent_code", "level", "iptc_name", "reader_name", "tree_version"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+    },
+    "parent_code": {
+      "type": ["string", "null"],
+      "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "iptc_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reader_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "tree_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    }
+  }
+}

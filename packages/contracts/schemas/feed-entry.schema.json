@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
   "title": "FeedEntry",
-  "x-version": "3.7.0",
+  "x-version": "3.8.0",
   "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
   "type": "object",
   "required": [
@@ -133,6 +133,29 @@
       "maxLength": 40,
       "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
       "description": "When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list."
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "description": "Topic codes for the shown model (main path, second path, facets), with the reader's own Wrong topic fix applied (spec 113); absent or empty means unlabelled. Filters the feed, never orders it. At most 20 codes (main path 6, second path 6, facets 4)."
+    },
+    "story_group_id": {
+      "type": ["string", "null"],
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The item's story group for the shown model, unless the reader split it out (spec 113)."
+    },
+    "story_others": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many other items in the reader's feed share this story (spec 113)."
+    },
+    "story_folded": {
+      "type": "boolean",
+      "description": "True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged."
     }
   }
 }
