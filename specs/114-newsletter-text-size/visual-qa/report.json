@@ -6,5 +6,10 @@
     "dark",
     "eink"
   ],
-  "findings": []
+  "findings": [
+    "Reviewed the open newsletter with its ⋯ menu and Settings Font size, app size Large, at 390 and 1280 px in light, dark and e-reader.",
+    "The menu label 'Text size for this newsletter' wraps to two lines; nothing is clipped or overlapping. No layout bugs found.",
+    "Snug passed (only existing warnings on screens this change does not touch); axe passed in the Playwright suites run (text-size, letter, letter-place, find, item menu, a11y).",
+    "Could not verify: a real phone or e-ink device."
+  ]
 }

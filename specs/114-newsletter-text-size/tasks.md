@@ -22,7 +22,7 @@
 ## Phase 4: Polish
 
 - [X] T009 Snug, Playwright, visual QA in light, dark and e-ink (specs/114-newsletter-text-size/visual-qa/report.json)
-- [ ] T010 Recording, README status, mark spec 097 README as changed by 114 (specs/097-font-size-setting/README.md)
+- [X] T010 Recording, README status, mark spec 097 README as changed by 114 (specs/097-font-size-setting/README.md)
 
 ## Dependencies
 
