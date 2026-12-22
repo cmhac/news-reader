@@ -20,7 +20,7 @@ It touches the text on every screen of the app, plus the sign-in and invitation 
 
 ## Status
 
-Approved, being built
+Built, waiting for review and merge
 
 ## Links
 

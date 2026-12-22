@@ -262,7 +262,6 @@ function SourcesScreen({ app }: { app: ReadyState }) {
       <main className="nr-app__body">
         <div className="nr-page">
           <h1 className="nr-page__title">Sources</h1>
-
           {status ? (
             <p role="status" className="nr-message">
               {status}

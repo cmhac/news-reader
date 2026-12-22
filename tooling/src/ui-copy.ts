@@ -47,6 +47,27 @@ const ask = (root: string, args: string[]): string | null => {
   }
 };
 
+/** Reads many files at one version in one git process: one process per file takes seconds. */
+function readAll(root: string, at: string, files: string[]): Map<string, string> {
+  const found = new Map<string, string>();
+  const out = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: root,
+    input: files.map((f) => `${at}:${f}\n`).join(''),
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  let i = 0;
+  for (const file of files) {
+    const end = out.indexOf('\n', i);
+    const header = out.toString('utf8', i, end);
+    i = end + 1;
+    if (header.endsWith(' missing')) continue; // added or deleted on this branch
+    const size = Number(header.split(' ').at(-1));
+    found.set(file, out.toString('utf8', i, i + size));
+    i += size + 1;
+  }
+  return found;
+}
+
 export function kindOf(file: string, settings: Settings): Kind | null {
   const hit = settings.watch.find(
     (w) => picomatch(w.paths)(file) && !picomatch(w.ignore ?? [])(file),
@@ -82,16 +103,19 @@ export function stateOf(root: string, version: Version, settings: Settings): Sta
   const names = git(root, ['diff', '--name-only', '--no-renames', ...target]);
   const extra = version === 'disk' ? git(root, ['ls-files', '-o', '--exclude-standard']) : '';
   const changed = [...new Set(`${names}\n${extra}`.split('\n').filter(Boolean))].sort();
-  const before: Line[] = [];
-  const now: Line[] = [];
-  for (const file of changed) {
-    const kind = kindOf(file, settings);
-    if (!kind) continue;
-    const old = ask(root, ['show', `${base}:${file}`]);
-    const text = read(root, version, file);
-    if (old !== null) before.push(...extract(kind, file, old));
-    if (text !== null) now.push(...extract(kind, file, text));
-  }
+  const watched = changed.filter((f) => kindOf(f, settings));
+  const old = readAll(root, base, watched);
+  const current =
+    version === 'disk'
+      ? new Map(watched.map((f) => [f, read(root, 'disk', f)]))
+      : readAll(root, version === 'head' ? 'HEAD' : '', watched);
+  const lines = (from: Map<string, string | null>): Line[] =>
+    watched.flatMap((f) => {
+      const text = from.get(f);
+      return text == null ? [] : extract(kindOf(f, settings)!, f, text);
+    });
+  const before = lines(old);
+  const now = lines(current);
   return { changed, list: changes(before, now) };
 }
 

@@ -128,7 +128,6 @@ export function CollectionPicker({
         <h2 className="nr-panel__title" id={`${id}-title`}>
           Add to collection
         </h2>
-
         {loaded && collections.length === 0 && !problem ? (
           <p className="nr-text">{PICKER_FIRST}</p>
         ) : null}

@@ -33,7 +33,6 @@ export function Landing() {
         <div className="nr-landing__intro">
           <p className="nr-public__kicker">A personal news reader</p>
           <h1 className="nr-landing__title">Your news outlets and newsletters in one feed</h1>
-
           <div className="nr-landing__signin">
             <SignInArea app={app} />
           </div>

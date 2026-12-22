@@ -31,6 +31,14 @@ describe('text in TypeScript', () => {
       ),
     ).toEqual(['A red fox', 'Close it', 'Open']);
   });
+  it('reads the name of a component or an object, not of a form field or an icon', () => {
+    expect(
+      texts(
+        'tsx',
+        'const a = [<Row name="New collection" />, <input name="Big Box" />, <Svg name="mail-open" />, { name: "All sources" }];',
+      ),
+    ).toEqual(['New collection', 'All sources']);
+  });
   it('reads messages in plain code, joined strings included', () => {
     expect(
       texts(

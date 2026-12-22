@@ -596,15 +596,15 @@
     },
     {
       "file": "apps/client/src/pages/FeedStates.tsx",
-      "old": "Its newest items will show here when they arrive.",
-      "text": null,
-      "decision": "delete"
-    },
-    {
-      "file": "apps/client/src/pages/FeedStates.tsx",
       "old": "The feed did not load.",
       "text": "Couldn’t load your feed",
       "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": "Its newest items will show here when they arrive.",
+      "text": null,
+      "decision": "delete"
     },
     {
       "file": "apps/client/src/pages/FeedStates.tsx",

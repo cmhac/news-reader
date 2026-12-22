@@ -1,6 +1,6 @@
 # Wording decisions
 
-Proposed new wording for every piece of interface text of four words or more, on main at 9aae3b9 (Dec 19, 2026). Nothing here has been built. Chris can change any line by its number.
+Proposed new wording for every piece of interface text of four words or more, on main at 9aae3b9 (Dec 19, 2026). Chris approved it on Dec 22, 2026. Changes made since then are listed under “Changed while building”.
 
 435 entries, 4,654 words now and 3,575 proposed: 22 deleted, 231 shortened, 49 reworded, 22 lose only the final period, 111 kept. 16 of the changes also correct something that is not accurate.
 
@@ -534,6 +534,21 @@ These have three words or fewer, or are parts of an entry below.
 | 433 | User actions: refused by the database | That account no longer exists. | *(same)* | Keep |
 | 434 | Make admin dialog: refused by the database | Unsuspend the account before making it an administrator. | *(same)* | Keep |
 | 435 | Delete user dialog: refused by the database | Type the account’s email to delete it. | *(same)* | Keep |
+
+## Changed while building
+
+Not in the list Chris approved. The first two lines are text that spec 114 (newsletter text size) added after the list was made. The rest follow the same rules in lines the list missed.
+
+| Where | Now | New |
+| --- | --- | --- |
+| Settings › Text size: note (replaces 289) | Changes the app’s text on this device. Each newsletter has its own size, in its ⋯ menu. | Only on this device. Each newsletter has its own size in its ⋯ menu. |
+| Settings › Text size: sample text (replaces 290) | The quick brown fox jumps over the lazy dog. This is how text looks across the app. | This is how text looks in News reader |
+| Newsletter ⋯ menu: size slider (spec 114) | Text size for this newsletter | *(same)* |
+| Admin: a list did not load | Could not load, then Couldn’t load [what]. Check your connection. | Couldn’t load [what] |
+| Admin › Runs: label | Did not finish | Didn’t finish |
+| Newsletter: a picture that is hidden | Remote image hidden | Image hidden |
+| Saved: a new collection failed | The collection was not made | Couldn’t save. Try again. |
+| One-line notices, such as Stopped following [name] | End with a period | No final period |
 
 ## Source locations
 

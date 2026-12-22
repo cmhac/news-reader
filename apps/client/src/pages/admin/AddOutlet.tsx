@@ -274,7 +274,6 @@ export function AddOutlet({
     <div className="nr-admin-form">
       {back}
       <h2 className="nr-page__title">{outlet ? 'Add account' : 'Add outlet'}</h2>
-
       <form onSubmit={(e) => void submit(e)}>
         <label className="nr-field" htmlFor="nr-add-handle">
           Find the outlet on Bluesky

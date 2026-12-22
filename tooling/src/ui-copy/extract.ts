@@ -24,7 +24,7 @@ const hasWord = (s: string) => /\p{L}{2,}/u.test(s.replaceAll(SLOT, ''));
 
 /** JSX attributes that never hold text for people. */
 const CODE_ATTRIBUTES =
-  /^(className|class|id|key|role|type|name|href|to|src|rel|target|d|viewBox|style|points|transform|allow|sandbox|sizes|autoComplete|inputMode|method|htmlFor|data-.+|aria-(labelledby|describedby|controls|live|hidden|haspopup|current|modal|expanded|pressed))$/;
+  /^(className|class|id|key|role|type|href|to|src|rel|target|d|viewBox|style|points|transform|allow|sandbox|sizes|autoComplete|inputMode|method|htmlFor|data-.+|aria-(labelledby|describedby|controls|live|hidden|haspopup|current|modal|expanded|pressed))$/;
 /** Calls and errors whose strings go to logs, the browser or the database, not to a person. */
 const CODE_CALLS =
   /(^|\.)(log|warn|error|debug|info|querySelector|querySelectorAll|closest|matches|select|rpc|from|eq|order|getItem|setItem|removeItem|matchMedia|addEventListener|createElement|setAttribute|getAttribute|test|exec|replace|replaceAll|split|join|includes|startsWith|endsWith|append|set|get|has|describe|it)$/;
@@ -78,7 +78,12 @@ function fromTs(file: string, source: string): Line[] {
   /** Whether a string sits where only code reads it. */
   const inCode = (n: ts.Node): boolean => {
     const p = n.parent;
-    if (ts.isJsxAttribute(p)) return CODE_ATTRIBUTES.test(p.name.getText(sf));
+    if (ts.isJsxAttribute(p)) {
+      const name = p.name.getText(sf);
+      // `name` is a form field on <input>, but often the visible label on a component.
+      if (name === 'name') return /^\p{Ll}/u.test(p.parent.parent.tagName.getText(sf));
+      return CODE_ATTRIBUTES.test(name);
+    }
     if (ts.isJsxExpression(p) || ts.isConditionalExpression(p) || isPlus(p)) return inCode(p);
     if (ts.isNewExpression(p)) return p.expression.getText(sf) === 'Error';
     if (ts.isCallExpression(p)) return CODE_CALLS.test(p.expression.getText(sf));

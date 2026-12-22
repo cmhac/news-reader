@@ -37,7 +37,6 @@ export function NothingChosen({
   return (
     <EmptyState
       title="Your feed is empty"
-
       actions={
         <>
           <Button variant="primary" onClick={onSources}>
@@ -54,7 +53,6 @@ export function FilteredEmpty({ name, onAll }: { name: string; onAll: () => void
   return (
     <EmptyState
       title={`Nothing from ${name} yet`}
-
       actions={<Button onClick={onAll}>All sources</Button>}
     />
   );
@@ -64,7 +62,6 @@ export function FeedFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <ErrorState
       title="Couldn’t load your feed"
-
       actions={
         <Button variant="primary" onClick={onRetry}>
           Try again

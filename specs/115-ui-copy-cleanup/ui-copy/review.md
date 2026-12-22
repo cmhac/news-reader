@@ -211,8 +211,8 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 | You haven’t chosen any news outlets yet. |  | delete |
 | You haven’t chosen any news outlets or approved any newsletters yet. |  | delete |
 | Nothing from […] yet. | Nothing from […] yet | reword |
-| Its newest items will show here when they arrive. |  | delete |
 | The feed did not load. | Couldn’t load your feed | shorten |
+| Its newest items will show here when they arrive. |  | delete |
 | The server did not answer. Your items are safe. |  | delete |
 | You are offline. Loaded items still open; read marks save when you are back. | You’re offline. You can still open loaded items. | shorten |
 

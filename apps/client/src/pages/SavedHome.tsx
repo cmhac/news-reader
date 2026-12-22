@@ -126,7 +126,6 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
           <Row
             cover={<CollectionCover entries={[]} variant="new" />}
             name="New collection"
-
             onOpen={() => setNaming(true)}
             chevron={false}
           />
