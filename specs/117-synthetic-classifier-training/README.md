@@ -24,10 +24,11 @@ It replaces the training data behind the model from 095. How the app uses the mo
 
 ## Status
 
-Draft, waiting for approval. The current model stays live.
+Approved Dec 22 2026, being built. The current model stays live.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [The current classifier](../095-newsletter-classifier-search/)
 - [Gmail newsletter ingest](../016-gmail-newsletter-ingest/)

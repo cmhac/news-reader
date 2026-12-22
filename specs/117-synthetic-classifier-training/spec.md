@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, waiting for Chris's approval
+**Status**: Approved (Chris, Dec 22 2026)
 
 **UI impact**: none
 
@@ -43,6 +43,12 @@ The test: **would someone subscribe for the content itself, even if nothing were
 | Deals                                           | Newsletter if an editor writes it; not if it is an automated alert        |
 | Digests from social networks and forums         | Not a newsletter                                                          |
 | A publisher's subscription offers, account mail | Not a newsletter                                                          |
+
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When a real sender has several emails, does the shipping bar judge it on all of them or on one? → A: All of them (Chris). A sender passes if any of its emails scores high enough, as in the app. The one-email result is shown beside it (FR-028).
 
 ## User Scenarios & Testing *(mandatory)*
 
