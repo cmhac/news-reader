@@ -85,8 +85,7 @@ export function SignInPanel(props: SignInPanelProps) {
       {waiting ? (
         <div role="status" className="nr-signin-panel__waiting">
           <p className="nr-signin-panel__text">
-            <strong>Continue in your browser.</strong> Choose your Google account there, then come
-            back to the app.
+            Choose your Google account in the browser, then come back here
           </p>
           {props.onCancelGoogle ? (
             <button type="button" className="nr-signin-panel__link" onClick={props.onCancelGoogle}>
@@ -96,7 +95,7 @@ export function SignInPanel(props: SignInPanelProps) {
         </div>
       ) : null}
       <p className="nr-signin-panel__note">
-        Google may say the app is unverified: Google has not reviewed it yet. Choose{' '}
+        Google may say the app is unverified because it hasn’t reviewed it yet. Choose{' '}
         <strong>Advanced</strong>, then continue to News reader.
       </p>
       <p className="nr-signin-panel__or" aria-hidden="true">
@@ -107,22 +106,20 @@ export function SignInPanel(props: SignInPanelProps) {
           <h2 className="nr-signin-panel__sent-title">Check your email</h2>
           {withCode ? (
             <p className="nr-signin-panel__text">
-              We sent a sign-in link and a 6-digit code to{' '}
+              We emailed a link and a 6-digit code to{' '}
               <strong className="nr-signin-panel__address">{sentTo}</strong>. Open the link on this
-              device, or type the code here.
+              device or enter the code.
             </p>
           ) : (
             <p className="nr-signin-panel__text">
-              We sent a sign-in link to{' '}
-              <strong className="nr-signin-panel__address">{sentTo}</strong>. Open it on this device
-              to finish signing in.
+              We emailed a sign-in link to{' '}
+              <strong className="nr-signin-panel__address">{sentTo}</strong>. Open it on this
+              device.
             </p>
           )}
           {sentAgain ? (
             <p className="nr-signin-panel__again">
-              {withCode
-                ? 'A new email was sent. Use the newest link or code.'
-                : 'A new link was sent. Use the newest one.'}
+              {withCode ? 'New email sent. Use its link or code.' : 'New email sent. Use its link.'}
             </p>
           ) : null}
           {withCode ? (
@@ -142,7 +139,7 @@ export function SignInPanel(props: SignInPanelProps) {
               />
               {props.codeInvalid ? (
                 <p id={codeNote} className="nr-signin-panel__error">
-                  Enter the 6-digit code from the email.
+                  Enter the 6-digit code from the email
                 </p>
               ) : null}
               {props.codeFailure ? (
@@ -187,7 +184,7 @@ export function SignInPanel(props: SignInPanelProps) {
           />
           {invalid ? (
             <p id={`${id}-error`} className="nr-signin-panel__error">
-              Enter a full email address, like name@example.com.
+              Enter a full email address, like name@example.com
             </p>
           ) : null}
           <Button type="submit" disabled={sending} aria-busy={sending || undefined}>

@@ -60,21 +60,22 @@ export interface SendersOptions {
 }
 
 export const APPROVED_NOTE =
-  'Its newsletters from the last 30 days arrive after the next Gmail check, within about 10 minutes.';
+  'Newsletters from the last 30 days will arrive within about 10 minutes';
 /** Spec 089: while the app fetches a newly approved sender's mail. */
-export const FETCHING_NOTE = 'Fetching its newsletters from the last 30 days…';
+export const FETCHING_NOTE = 'Getting newsletters from the last 30 days…';
 
 /** The notice when a quick fetch ends (spec 089 research R8); null says nothing new. */
 export function fetchedText(name: string, result: ApprovalResult): string | null {
   if (result.reason === 'undone' || result.reason === 'rejected') return null;
   if (result.state !== 'done') return `${name} approved. ${APPROVED_NOTE}`;
-  if (result.stored === 0) return `${name}: no newsletters in the last 30 days.`;
-  return `${name}: ${result.stored === 1 ? '1 newsletter' : `${result.stored} newsletters`} added.`;
+  if (result.stored === 0) return `${name}: no newsletters in the last 30 days`;
+  return `Added ${result.stored === 1 ? '1 newsletter' : `${result.stored} newsletters`} from ${name}`;
 }
-export const NOT_SAVED = 'That change was not saved. Try again.';
+export const NOT_SAVED = 'Couldn’t save. Try again.';
 
 /** Spec 095: the notice after Add. */
-export const addedText = (name: string) => `${name} added. Its last 30 days are on the way.`;
+export const addedText = (name: string) =>
+  `Added ${name}. Newsletters from the last 30 days are on the way.`;
 
 const newest = (key: 'first_seen_at' | 'decided_at') => (a: Sender, b: Sender) =>
   (b[key] ?? '').localeCompare(a[key] ?? '') || a.id.localeCompare(b.id);
@@ -269,7 +270,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
       if (!sender) return;
       const name = senderName(sender);
       if (sender.status !== 'approved') {
-        change([id], 'rejected', `${name} rejected.`, () => api.decide([id], 'rejected'));
+        change([id], 'rejected', `${name} rejected`, () => api.decide([id], 'rejected'));
         return;
       }
       // Stored mail is deleted by the database at once: no Undo.

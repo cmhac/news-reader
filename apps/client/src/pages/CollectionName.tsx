@@ -2,8 +2,8 @@ import { Button } from '@news-reader/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CollectionNameTaken, NAME_MAX, checkName } from '../data/collectionsApi';
 
-export const NAME_HINT = 'Up to 40 characters. Only you can see your collections.';
-export const NAME_FAILED = 'Couldn’t save the name. Check your connection and try again.';
+export const NAME_HINT = 'Up to 40 characters. Only you can see it.';
+export const NAME_FAILED = 'Couldn’t save. Try again.';
 
 export interface CollectionNameProps {
   /** Rename shows the current name; New collection starts empty. */

@@ -106,7 +106,7 @@ export function SourceFilter({
       .map((c) => ({
         key: c.key,
         name: c.name,
-        kind: c.hidden ? `${KIND_LABEL[c.kind]} · hidden from your feed` : KIND_LABEL[c.kind],
+        kind: c.hidden ? 'Not in your feed' : KIND_LABEL[c.kind],
         unread: countsUnread(c.kind) ? c.unread : null,
         all: false,
         filter: c.filter,
@@ -136,12 +136,7 @@ export function SourceFilter({
   };
   return (
     <>
-      <button
-        type="button"
-        className="nr-backdrop"
-        aria-label="Close the source list"
-        onClick={onClose}
-      />
+      <button type="button" className="nr-backdrop" aria-label="Close sources" onClick={onClose} />
       <div className="nr-panel nr-panel--top">
         <div className="nr-filter__head">
           <p className="nr-label nr-filter__label" id="nr-filter-label">
@@ -240,7 +235,7 @@ export function SourceFilter({
         <div className="nr-filter__hidden">
           <span className="nr-filter__hidden-text" aria-hidden="true">
             <span className="nr-filter__hidden-name">Show hidden items</span>
-            <span className="nr-option__kind">Turns off again next time you open the app</span>
+            <span className="nr-option__kind">Turns off when you reopen News reader</span>
           </span>
           <Switch label="Show hidden items" checked={showHidden} onChange={onShowHidden} />
         </div>

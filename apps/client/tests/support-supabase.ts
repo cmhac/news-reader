@@ -89,7 +89,7 @@ export interface Stub {
   /** Spec 089: every quick-fetch call the app made, in order (database functions and the server). */
   approvalCalls?: string[];
   /**
-   * Spec 095: the reader's Gmail for "Search your senders and Gmail": one email per From value,
+   * Spec 095: the reader's Gmail for "Search senders and Gmail": one email per From value,
    * newest first. Gmail searches and the Add / Undo database functions are recorded.
    */
   gmailSearch?: { from: string[]; delayMs?: number; status?: number };

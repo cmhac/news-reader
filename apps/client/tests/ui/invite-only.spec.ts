@@ -31,7 +31,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       'true',
     );
     await expect(page.getByRole('group', { name: 'sam.lee@example.com' })).toContainText(
-      'The email didn’t send. Try Resend.',
+      'Email not sent. Use Resend to try again.',
     );
     await fits(page);
     await axe(page);
@@ -41,16 +41,14 @@ for (const mode of ['light', 'dark', 'eink']) {
     await expect(sheet.getByLabel('Email address')).toBeFocused();
     await sheet.getByLabel('Email address').fill('casey@example.com');
     await sheet.getByRole('button', { name: 'Send invitation' }).click();
-    await expect(sheet.getByRole('alert')).toHaveText(
-      'casey@example.com already has an account. Nothing was sent.',
-    );
+    await expect(sheet.getByRole('alert')).toHaveText('casey@example.com already has an account');
     // Regression: the refusal puts focus back in the field, so Escape still closes the sheet.
     await expect(sheet.getByLabel('Email address')).toBeFocused();
     await fits(page);
     await axe(page);
     await sheet.getByLabel('Email address').fill('new@example.com');
     await sheet.getByRole('button', { name: 'Send invitation' }).click();
-    await said(page, 'Invitation sent to new@example.com.');
+    await said(page, 'Invitation sent to new@example.com');
     await expect(page.getByRole('group', { name: 'new@example.com' })).toContainText('Waiting');
 
     await page
@@ -58,17 +56,17 @@ for (const mode of ['light', 'dark', 'eink']) {
       .getByRole('button', { name: 'Cancel' })
       .click();
     const cancel = page.getByRole('alertdialog');
-    await expect(cancel).toContainText('Cancel the invitation for maya@example.com?');
+    await expect(cancel).toContainText('Cancel invitation for maya@example.com?');
     await axe(page);
     await cancel.getByRole('button', { name: 'Cancel invitation' }).click();
-    await said(page, 'The invitation for maya@example.com is cancelled.');
+    await said(page, 'Invitation for maya@example.com cancelled');
 
     await page.getByRole('switch', { name: 'Invite-only sign-up' }).click();
     const off = page.getByRole('alertdialog');
     await expect(off).toContainText('Turn off invite-only?');
     await axe(page);
     await off.getByRole('button', { name: 'Open sign-up' }).click();
-    await said(page, 'Sign-up is open. Anyone can create an account.');
+    await said(page, 'Sign-up is open to anyone');
     await expect(page.getByRole('switch', { name: 'Invite-only sign-up' })).toHaveAttribute(
       'aria-checked',
       'false',
@@ -80,7 +78,7 @@ test('other admins see the setting without the switch', async ({ page }) => {
   await stubSupabase(page, { session: true, admin: true });
   await stubAdmin(page, { owner: false });
   await page.goto('/admin/users');
-  await expect(page.getByText('Only the owner can turn this on or off.')).toBeVisible();
+  await expect(page.getByText('Only the owner can change this')).toBeVisible();
   await expect(page.getByRole('switch')).toHaveCount(0);
   await axe(page);
 });
@@ -105,9 +103,8 @@ test.describe('sign-in while invite-only', () => {
     await page.getByLabel('Email address').fill('ana@example.com');
     await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
     const notice = page.getByRole('alert');
-    await expect(notice).toContainText('News reader is invite-only for now.');
     await expect(notice).toContainText(
-      'There’s no invitation for ana@example.com, so no account was made and no email was sent.',
+      'News reader is invite-only, and there’s no invitation for ana@example.com.',
     );
     await expect(page.getByLabel('Email address')).toHaveValue('ana@example.com');
     await fits(page);
@@ -120,7 +117,7 @@ test.describe('sign-in while invite-only', () => {
       '/sign-in#error=server_error&error_description=invite_only%3Aana.b%40gmail.com',
     );
     await expect(page.getByRole('status')).toContainText(
-      'There’s no invitation for the Google account ana.b@gmail.com, so no account was made.',
+      'there’s no invitation for the Google account ana.b@gmail.com.',
     );
     await fits(page);
     await axe(page);
@@ -132,7 +129,7 @@ test('Settings explains a Gmail account that isn’t the reader’s own', async 
   await page.addInitScript(() => window.sessionStorage.setItem('gmail-for', 'reader@example.com'));
   await page.goto('/settings?error=server_error&error_description=invite_only%3Aother%40gmail.com');
   await expect(page.getByRole('status').first()).toContainText(
-    'Gmail has to be reader@example.com. You picked other@gmail.com.',
+    'You chose other@gmail.com. Connect reader@example.com',
   );
   await fits(page);
   await axe(page);

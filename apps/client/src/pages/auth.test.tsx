@@ -62,7 +62,7 @@ describe('sign-in page', () => {
     );
     expect(window.location.pathname).toBe('/feed');
     await toSettings();
-    expect(screen.getByRole('status')).toHaveTextContent('Gmail connected: chris@gmail.com.');
+    expect(screen.getByRole('status')).toHaveTextContent('Gmail connected: chris@gmail.com');
     expect(
       screen.getByText('chris@gmail.com', { selector: '.nr-settings__email' }),
     ).toBeInTheDocument();
@@ -88,9 +88,9 @@ describe('sign-in page', () => {
     await waitFor(() => expect(fake.auth.signInWithOAuth).toHaveBeenCalled());
     await signal('SIGNED_IN', googleSession({ provider_refresh_token: null }));
     await toSettings();
-    expect(screen.getByRole('status')).toHaveTextContent('Gmail was not connected');
+    expect(screen.getByRole('status')).toHaveTextContent('Gmail wasn’t connected');
     expect(fake.rpc).not.toHaveBeenCalled();
-    expect(screen.getByText(/Gmail is not connected/)).toBeInTheDocument();
+    expect(screen.getByText('Connect Gmail to add newsletters to your feed')).toBeInTheDocument();
   });
 
   it('sends an email link and says to check email', async () => {
@@ -138,7 +138,7 @@ describe('sign-in page', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent.'),
+      expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t send the email'),
     );
     expect(screen.queryByText('Check your email')).toBeNull();
   });
@@ -146,7 +146,7 @@ describe('sign-in page', () => {
   it('shows an expired link message and clears the address', async () => {
     start('/sign-in#error=access_denied&error_code=otp_expired');
     await signal('INITIAL_SESSION', null);
-    expect(screen.getByRole('status')).toHaveTextContent('That link is no longer valid');
+    expect(screen.getByRole('status')).toHaveTextContent('That link no longer works');
     expect(window.location.hash).toBe('');
   });
 
@@ -154,14 +154,16 @@ describe('sign-in page', () => {
     start('/sign-in?suspended=1');
     await signal('INITIAL_SESSION', null);
     expect(
-      screen.getByText(/This account is suspended\. Nothing in it was deleted\./),
+      screen.getByText(/This account is suspended\. Nothing was deleted\./),
     ).toBeInTheDocument();
   });
 
   it('shows declined consent', async () => {
     start('/sign-in?error=access_denied');
     await signal('INITIAL_SESSION', null);
-    expect(screen.getByRole('status')).toHaveTextContent('Gmail permission was declined');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Gmail wasn’t connected because permission was declined',
+    );
   });
 });
 
@@ -187,7 +189,7 @@ describe('settings', () => {
     });
     start('/settings');
     await signal('INITIAL_SESSION', googleSession());
-    expect(screen.getByRole('alert')).toHaveTextContent('Connect Gmail again');
+    expect(screen.getByRole('alert')).toHaveTextContent('Reconnect Gmail to get new newsletters');
     expect(screen.getByRole('button', { name: 'Connect Gmail' })).toBeInTheDocument();
   });
 
@@ -199,7 +201,6 @@ describe('settings', () => {
     });
     start('/settings');
     await signal('INITIAL_SESSION', googleSession());
-    expect(screen.getByText(/also removes your stored newsletters/)).toBeInTheDocument();
     fake.setRow(null);
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect Gmail' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Disconnect Gmail?' });
@@ -213,7 +214,9 @@ describe('settings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Gmail disconnected'));
     expect(fake.rpc).toHaveBeenCalledWith('disconnect_gmail');
-    await waitFor(() => expect(screen.getByText(/Gmail is not connected/)).toBeInTheDocument());
+    expect(
+      await screen.findByText('Connect Gmail to add newsletters to your feed'),
+    ).toBeInTheDocument();
   });
 
   it('signs out to the sign-in page and unsubscribes on unmount', async () => {

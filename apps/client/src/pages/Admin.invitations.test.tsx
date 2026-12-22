@@ -35,7 +35,7 @@ describe('Admin › Users: invitations (spec 096)', () => {
     expect(maya).toHaveTextContent('Waiting');
     expect(maya).toHaveTextContent(/Invited by you .* · email sent · works until /);
     const sam = await card('sam.lee@example.com');
-    expect(sam).toHaveTextContent('The email didn’t send. Try Resend.');
+    expect(sam).toHaveTextContent('Email not sent. Use Resend to try again.');
     expect(sam).not.toHaveTextContent('email sent');
     const old = await card('old.friend@example.com');
     expect(old).toHaveTextContent('Expired');
@@ -51,12 +51,12 @@ describe('Admin › Users: invitations (spec 096)', () => {
   it('invites an address, and says so', async () => {
     openAdmin('/admin/users');
     await openInvite();
-    expect(dialog()).toHaveTextContent('The invitation works for 30 days.');
+    expect(dialog()).toHaveTextContent('The invitation lasts 30 days.');
     expect(within(dialog()).getByLabelText('Email address')).toHaveFocus();
     expect(within(dialog()).getByRole('button', { name: 'Send invitation' })).toBeDisabled();
     type('New@Example.com');
     send();
-    await said('Invitation sent to new@example.com.');
+    await said('Invitation sent to new@example.com');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await card('new@example.com')).toHaveTextContent('Waiting');
     expect(screen.getByRole('heading', { name: 'Invitations · 4 waiting' })).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('Admin › Users: invitations (spec 096)', () => {
     send();
     await waitFor(() =>
       expect(within(dialog()).getByRole('alert')).toHaveTextContent(
-        'casey@example.com already has an account. Nothing was sent.',
+        'casey@example.com already has an account',
       ),
     );
     expect(within(dialog()).getByRole('button', { name: 'Send invitation' })).toBeEnabled();
@@ -84,9 +84,7 @@ describe('Admin › Users: invitations (spec 096)', () => {
     await openInvite();
     type('bounce@example.com');
     send();
-    await said(
-      'Couldn’t reach the email service. The invitation for bounce@example.com is saved; Resend it.',
-    );
+    await said('Invitation saved, but not emailed. Use Resend to try again.');
   });
 
   it('closes the sheet with Cancel, Close, the backdrop or Escape', async () => {
@@ -109,7 +107,7 @@ describe('Admin › Users: invitations (spec 096)', () => {
     fireEvent.click(
       within(await card('sam.lee@example.com')).getByRole('button', { name: 'Resend' }),
     );
-    await said('Invitation sent to sam.lee@example.com.');
+    await said('Invitation sent to sam.lee@example.com');
     await waitFor(() =>
       expect(screen.getByRole('group', { name: 'sam.lee@example.com' })).not.toHaveTextContent(
         'didn’t send',
@@ -121,23 +119,23 @@ describe('Admin › Users: invitations (spec 096)', () => {
     openAdmin('/admin/users', {
       api: {
         resendInvitation: vi.fn(async () => {
-          throw new InvitationError('That invitation is no longer open. Nothing was sent.');
+          throw new InvitationError('That invitation is no longer open');
         }),
       },
     });
     fireEvent.click(within(await card('maya@example.com')).getByRole('button', { name: 'Resend' }));
-    await said('That invitation is no longer open.');
+    await said('That invitation is no longer open');
   });
 
   it('cancels an invitation only after asking', async () => {
     openAdmin('/admin/users');
     fireEvent.click(within(await card('maya@example.com')).getByRole('button', { name: 'Cancel' }));
-    expect(sheet()).toHaveTextContent('Cancel the invitation for maya@example.com?');
+    expect(sheet()).toHaveTextContent('Cancel invitation for maya@example.com?');
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Keep it' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     fireEvent.click(within(await card('maya@example.com')).getByRole('button', { name: 'Cancel' }));
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Cancel invitation' }));
-    await said('The invitation for maya@example.com is cancelled.');
+    await said('Invitation for maya@example.com cancelled');
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'maya@example.com' })).toBeNull(),
     );
@@ -147,20 +145,18 @@ describe('Admin › Users: invitations (spec 096)', () => {
     openAdmin('/admin/users', {
       api: {
         cancelInvitation: vi.fn(async () => {
-          throw new InvitationError('That invitation is no longer open. Nothing was sent.');
+          throw new InvitationError('That invitation is no longer open');
         }),
       },
     });
     fireEvent.click(within(await card('maya@example.com')).getByRole('button', { name: 'Cancel' }));
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Cancel invitation' }));
-    await waitFor(() => expect(sheet()).toHaveTextContent('That invitation is no longer open.'));
+    await waitFor(() => expect(sheet()).toHaveTextContent('That invitation is no longer open'));
   });
 
   it('shows an empty list and a failed list', async () => {
     openAdmin('/admin/users', { api: { invitations: vi.fn(async () => []) } });
-    expect(
-      await screen.findByText('No open invitations. Use Invite to add someone.'),
-    ).toBeVisible();
+    expect(await screen.findByText('No open invitations')).toBeVisible();
     expect(screen.queryByRole('button', { name: /accepted/ })).toBeNull();
   });
 
@@ -169,9 +165,7 @@ describe('Admin › Users: invitations (spec 096)', () => {
     openAdmin('/admin/users', {
       api: { invitations, signupSettings: vi.fn().mockRejectedValue(new Error('x')) },
     });
-    expect(
-      await screen.findByText('Couldn’t load invitations. Check your connection.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Couldn’t load invitations')).toBeVisible();
     expect(screen.queryByRole('switch')).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]!);
     expect(await screen.findByText(/No open invitations/)).toBeVisible();
@@ -190,23 +184,21 @@ describe('Admin › Users: the invite-only switch (spec 096)', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(toggle);
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Open sign-up' }));
-    await said('Sign-up is open. Anyone can create an account.');
+    await said('Sign-up is open to anyone');
     await waitFor(() =>
       expect(screen.getByRole('switch', { name: 'Invite-only sign-up' })).toHaveAttribute(
         'aria-checked',
         'false',
       ),
     );
-    expect(screen.getByText(/Anyone who finds the app can create an account/)).toBeVisible();
+    expect(screen.getByText('Anyone can create an account')).toBeVisible();
     fireEvent.click(screen.getByRole('switch', { name: 'Invite-only sign-up' }));
-    expect(
-      await screen.findByText('Invite-only is on. New accounts need an invitation.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Invite-only is on')).toBeVisible();
   });
 
   it('shows other admins the setting without the switch', async () => {
     openAdmin('/admin/users', { owner: false });
-    expect(await screen.findByText('Only the owner can turn this on or off.')).toBeVisible();
+    expect(await screen.findByText('Only the owner can change this')).toBeVisible();
     expect(screen.getByText('On')).toBeVisible();
     expect(screen.queryByRole('switch')).toBeNull();
   });
@@ -223,7 +215,7 @@ describe('Admin › Users: the invite-only switch (spec 096)', () => {
     openAdmin('/admin/users', {
       api: {
         setInviteOnly: vi.fn(async () => {
-          throw new InvitationError('Only the owner can turn invite-only on or off.');
+          throw new InvitationError('Only the owner can turn invite-only on or off');
         }),
       },
     });

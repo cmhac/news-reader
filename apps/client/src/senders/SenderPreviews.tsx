@@ -12,9 +12,6 @@ type Load =
   | { kind: 'ready'; list: SenderPreview[] }
   | { kind: 'error' };
 
-/** The line above every open list (Chris's wording, issue 95). */
-export const PREVIEWS_INTRO = 'Review some examples of recent emails from this sender';
-
 /** What a preview's "Open in Gmail" link needs (spec 054). */
 export interface PreviewLinks {
   /** The connected Gmail account; no links without one. */
@@ -62,7 +59,6 @@ export function useSenderPreviews(
     ),
     panel: open ? (
       <div id={id} className="nr-previews">
-        <p className="nr-previews__intro">{PREVIEWS_INTRO}</p>
         <Body state={state} retry={fetch} account={account} />
       </div>
     ) : null,
@@ -93,12 +89,12 @@ function Body({
     );
   }
   if (state.kind === 'ready') {
-    return <p className="nr-previews__note">No recent emails to show yet.</p>;
+    return <p className="nr-previews__note">No recent emails yet</p>;
   }
   if (state.kind === 'error') {
     return (
       <div className="nr-previews__error">
-        <p className="nr-previews__note">Recent emails did not load.</p>
+        <p className="nr-previews__note">Couldn’t load recent emails</p>
         <button type="button" className="nr-linkbutton" onClick={retry}>
           Try again
         </button>

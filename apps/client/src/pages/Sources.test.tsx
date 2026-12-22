@@ -56,9 +56,7 @@ describe('Sources', () => {
     };
     renderAt({ path: '/sources', routes, feed: outletsOnly, reader: reader({ connection }) });
     expect(await screen.findByRole('heading', { name: 'Review newsletters' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Approve newsletters, open a source, or stop one.'),
-    ).toBeInTheDocument();
+
     expect(await screen.findByRole('button', { name: /^Platformer$/ })).toBeInTheDocument();
   });
 
@@ -87,7 +85,7 @@ describe('Sources', () => {
       routes,
       catalogue: { ...catalogue, outlets: () => Promise.reject(new Error('x')) },
     });
-    expect(await screen.findByText('Sources did not load.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load your sources')).toBeInTheDocument();
     const late = renderAt({ path: '/sources', routes });
     late.unmount();
   });

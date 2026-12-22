@@ -44,9 +44,9 @@ afterEach(() => {
 
 describe('Saved page (spec 100)', () => {
   it('says how many are saved and in what order', () => {
-    expect(savedMeta(3, false)).toBe('3 saved items · most recently saved first');
-    expect(savedMeta(1, false)).toBe('1 saved item · most recently saved first');
-    expect(savedMeta(1, true)).toBe('1+ saved items · most recently saved first');
+    expect(savedMeta(3, false)).toBe('3 items · newest saves first');
+    expect(savedMeta(1, false)).toBe('1 item · newest saves first');
+    expect(savedMeta(1, true)).toBe('1+ items · newest saves first');
   });
 
   it('lists saved newsletters, latest saved first, under the title and meta line', async () => {
@@ -54,12 +54,12 @@ describe('Saved page (spec 100)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'All' })).toBeInTheDocument();
     const rows = await cards();
     expect(rows).toHaveLength(3);
-    expect(screen.getByText('3 saved items · most recently saved first')).toBeInTheDocument();
+    expect(screen.getByText('3 items · newest saves first')).toBeInTheDocument();
     const order = [...document.querySelectorAll('[data-row]')].map((r) =>
       r.getAttribute('data-row'),
     );
     expect(order).toEqual(['demo-letter-4', 'demo-letter-7', 'demo-letter-3']);
-    expect(screen.getByText('That is everything.')).toBeInTheDocument();
+    expect(screen.getByText('No more items')).toBeInTheDocument();
   });
 
   it('draws every card unread, in full colour, even a read one (spec 105)', async () => {
@@ -84,11 +84,9 @@ describe('Saved page (spec 100)', () => {
       await feed.setSaved(id, false);
     start('/saved/all', feed);
     expect(await screen.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
-    expect(screen.getByText(/tap the bookmark next to ⋯/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Save from the ⋯ menu of a news article or newsletter/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/saved items ·/)).toBeNull();
+    expect(screen.getByText(/Tap the bookmark in a newsletter/)).toBeInTheDocument();
+    expect(screen.getByText(/choose Save in any ⋯ menu/)).toBeInTheDocument();
+    expect(screen.queryByText(/items ·/)).toBeNull();
   });
 
   it('offers a retry when the list fails to load', async () => {
@@ -103,10 +101,10 @@ describe('Saved page (spec 100)', () => {
   it('loads older saved newsletters', async () => {
     start('/saved/all', smallPages());
     expect(await cards()).toHaveLength(2);
-    expect(screen.getByText('2+ saved items · most recently saved first')).toBeVisible();
+    expect(screen.getByText('2+ items · newest saves first')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
-    expect(screen.getByText('That is everything.')).toBeInTheDocument();
+    expect(screen.getByText('No more items')).toBeInTheDocument();
   });
 
   it('opens a newsletter at /saved/letter/:id and goes back to Saved', async () => {
@@ -141,7 +139,7 @@ describe('Saved page (spec 100)', () => {
     // Spec 110: it was in the sample Weekend collection, and the message says it left it too.
     await waitFor(() => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection.')).toHaveAttribute(
+    expect(await screen.findByText('Removed from Saved and 1 collection')).toHaveAttribute(
       'role',
       'status',
     );
@@ -157,9 +155,7 @@ describe('Saved page (spec 100)', () => {
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 7/)).getByRole('button', { name: 'Unsave' }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Couldn’t save. Check your connection and try again.',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(screen.getAllByRole('article')).toHaveLength(3);
   });
 
@@ -276,7 +272,7 @@ describe('Saved page (spec 100)', () => {
     const shared = await menu();
     await within(shared).findByRole('button', { name: 'Stop sharing' });
     fireEvent.click(within(shared).getByRole('button', { name: 'Stop sharing' }));
-    expect(await screen.findByText('Public link turned off.')).toBeInTheDocument();
+    expect(await screen.findByText('Public link turned off')).toBeInTheDocument();
     expect(await shares.link('demo-letter-7')).toBeNull();
     fireEvent.click(within(await menu()).getByRole('button', { name: 'Open' }));
     expect(where()).toBe('/saved/all/letter/demo-letter-7');
@@ -314,7 +310,7 @@ describe('Saved page (spec 100)', () => {
     start('/saved/all/letter/demo-letter-4');
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following this newsletter' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog', { name: /Stop following/ });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Stop following' }));
     await waitFor(() => expect(where()).toBe('/saved/all'));
@@ -340,7 +336,7 @@ describe('Saved news articles (spec 108)', () => {
     const rows = await cards();
     expect(rows).toHaveLength(4);
     expect(document.querySelector('[data-row]')?.getAttribute('data-row')).toBe(news.id);
-    expect(screen.getByText('4 saved items · most recently saved first')).toBeInTheDocument();
+    expect(screen.getByText('4 items · newest saves first')).toBeInTheDocument();
   });
 
   it('opens the article at the publisher in a new tab and stays on Saved', async () => {
@@ -369,7 +365,7 @@ describe('Saved news articles (spec 108)', () => {
     start('/saved/all', feed);
     await cards();
     fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
   });
 
   it('its menu says Unsave and Share, looks up no public link, and unsaving removes the card', async () => {
@@ -415,9 +411,9 @@ describe('Saved news articles (spec 108)', () => {
       fireEvent.click(within(menu).getByRole('button', { name: 'Share' }));
     };
     await share();
-    expect(await screen.findByText('Link copied.')).toBeInTheDocument();
+    expect(await screen.findByText('Link copied')).toBeInTheDocument();
     await share();
-    expect(await screen.findByText('Could not share the link.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t share the link. Try again.')).toBeInTheDocument();
   });
 
   it('alerts when the phone browser view cannot open the article', async () => {
@@ -427,7 +423,7 @@ describe('Saved news articles (spec 108)', () => {
     start('/saved/all', feed);
     await cards();
     fireEvent.click(document.querySelector(`[data-row="${news.id}"] button`)!);
-    expect(await screen.findByText('This link cannot be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t open this link')).toBeInTheDocument();
     expect(browser.open).toHaveBeenCalled();
     // On a phone the menu's row says Open (the browser view), not Open in new tab.
     fireEvent.contextMenu(document.querySelector(`[data-row="${news.id}"] button`)!);

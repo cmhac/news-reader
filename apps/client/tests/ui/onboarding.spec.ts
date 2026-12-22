@@ -55,7 +55,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
       // Spec 102: the last step asks about alerts; Finish records the answer.
-      await expect(page.getByRole('heading', { name: 'Stay up to date' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Get newsletter alerts' })).toBeVisible();
       await noSidewaysScroll(page);
       await axe(page);
       await page.getByRole('button', { name: 'Finish' }).click();

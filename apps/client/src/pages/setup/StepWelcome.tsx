@@ -14,9 +14,7 @@ export function StepWelcome() {
   return (
     <>
       <h1 className="nr-setup__title">Welcome to News reader</h1>
-      <p className="nr-setup__dek">
-        Three quick steps and your feed is ready. You can skip any of them.
-      </p>
+      <p className="nr-setup__dek">Set up your feed in three steps. You can skip any of them.</p>
       <ul className="nr-setup__points">
         <li className="nr-setup__point">
           <Icon>
@@ -31,10 +29,10 @@ export function StepWelcome() {
             <MailIcon />
           </span>
           <div>
-            <p className="nr-setup__pointtitle">Two kinds, two colors</p>
+            <p className="nr-setup__pointtitle">Colors show the type</p>
             <p className="nr-setup__pointtext">
-              <span className="nr-setup__news">Blue</span> marks news from outlets.{' '}
-              <span className="nr-setup__letters">Red</span> marks newsletters from your Gmail.
+              <span className="nr-setup__news">Blue</span> is news.{' '}
+              <span className="nr-setup__letters">Red</span> is newsletters.
             </p>
           </div>
         </li>
@@ -46,10 +44,8 @@ export function StepWelcome() {
             <rect x="13" y="13" width="7" height="7" />
           </Icon>
           <div>
-            <p className="nr-setup__pointtitle">Sources is yours</p>
-            <p className="nr-setup__pointtext">
-              Choose outlets and review newsletters there, any time.
-            </p>
+            <p className="nr-setup__pointtitle">Change it in Sources</p>
+            <p className="nr-setup__pointtext">Choose outlets and review newsletters</p>
           </div>
         </li>
       </ul>

@@ -16,7 +16,7 @@ const states: [string, string, Stub, string][] = [
     'settings needs reconnect',
     '/settings',
     { session: true, row: { ...CONNECTED, needs_reconnect_since: '2026-12-10T00:00:00Z' } },
-    'Google stopped the connection',
+    'Reconnect Gmail to get new newsletters',
   ],
 ];
 

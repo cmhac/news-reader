@@ -24,7 +24,7 @@ export function whoAsked(group: RequestGroup, now: Date): string {
 /** Readers' waiting outlet requests, in the admin section (spec 078; on Sources before). */
 export function RequestsList({ groups, busy, onAnswer, now = new Date() }: RequestsListProps) {
   if (groups.length === 0) {
-    return <p className="nr-text">No outlet requests are waiting.</p>;
+    return <p className="nr-text">No requests waiting</p>;
   }
   return (
     <section aria-labelledby="nr-group-requests">

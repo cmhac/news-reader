@@ -3,7 +3,7 @@ import '../state.css';
 
 export interface EmptyStateProps {
   title: string;
-  body: string;
+  body?: string;
   actions?: ReactNode;
 }
 
@@ -12,7 +12,7 @@ export function EmptyState({ title, body, actions }: EmptyStateProps) {
   return (
     <section className="nr-state nr-state--page">
       <h2 className="nr-state__title">{title}</h2>
-      <p className="nr-state__body">{body}</p>
+      {body ? <p className="nr-state__body">{body}</p> : null}
       {actions ? <div className="nr-state__actions">{actions}</div> : null}
     </section>
   );

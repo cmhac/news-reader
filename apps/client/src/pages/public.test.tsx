@@ -48,7 +48,7 @@ describe('landing page (US1)', () => {
       within(points)
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(['News from the source', 'Your newsletters, kept private', 'Read at the publisher']);
+    ).toEqual(['News from the source', 'Newsletters from your Gmail', 'Read at the publisher']);
     expect(points).toHaveTextContent(/official Bluesky accounts/);
     expect(points).toHaveTextContent('Connect Gmail and approve the senders you want.');
     expect(points).not.toHaveTextContent(/read-only/);
@@ -76,7 +76,7 @@ describe('landing page (US1)', () => {
 
   it('shows the configuration error in place of the sign-in block, and keeps the page', () => {
     start('/', { kind: 'error', message: 'Missing configuration: VITE_SUPABASE_URL' });
-    expect(screen.getByRole('alert')).toHaveTextContent('The app is not set up.');
+    expect(screen.getByRole('alert')).toHaveTextContent('News reader isn’t set up');
     expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('in one feed');
   });
@@ -121,9 +121,7 @@ describe('sign-in page (US2)', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('a@b.co'));
     fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'A new email was sent. Use the newest link or code.',
-      ),
+      expect(screen.getByRole('status')).toHaveTextContent('New email sent. Use its link or code.'),
     );
     expect(fake.auth.signInWithOtp).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));

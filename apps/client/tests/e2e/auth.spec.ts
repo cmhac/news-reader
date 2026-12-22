@@ -29,14 +29,14 @@ test('email link: says to check email', async ({ page }) => {
 test('expired email link shows a plain message', async ({ page }) => {
   await stubSupabase(page);
   await page.goto('/sign-in#error=access_denied&error_code=otp_expired&error_description=expired');
-  await expect(page.getByText('That link is no longer valid')).toBeVisible();
+  await expect(page.getByText('That link no longer works')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
 });
 
-test('declined Gmail permission says Gmail was not connected', async ({ page }) => {
+test('declined Gmail permission says Gmail wasn’t connected', async ({ page }) => {
   await stubSupabase(page);
   await page.goto('/sign-in?error=access_denied');
-  await expect(page.getByText('Gmail was not connected')).toBeVisible();
+  await expect(page.getByText('Gmail wasn’t connected')).toBeVisible();
 });
 
 test('connected reader can disconnect', async ({ page }) => {
@@ -49,14 +49,14 @@ test('connected reader can disconnect', async ({ page }) => {
     },
   });
   await page.goto('/settings');
-  await expect(page.getByText(/Connected: reader@gmail.com/)).toBeVisible();
+  await expect(page.getByText(/Connected to reader@gmail\.com/)).toBeVisible();
   await page.getByRole('button', { name: 'Disconnect Gmail' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Disconnect Gmail?' });
   await expect(dialog).toContainText(
     'your newsletters, including saved ones, and your sender list',
   );
   await dialog.getByRole('button', { name: 'Disconnect' }).click();
-  await expect(page.getByText(/Gmail is not connected/)).toBeVisible();
+  await expect(page.getByText('Connect Gmail to add newsletters to your feed')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Connect Gmail' })).toBeVisible();
 });
 

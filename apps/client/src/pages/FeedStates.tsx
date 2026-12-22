@@ -14,11 +14,9 @@ export function FeedSkeleton() {
 }
 
 export function FeedEmpty({ since, onCheck }: { since: Date; onCheck: () => void }) {
-  const when = ` since ${clockTime(since)}`;
   return (
     <EmptyState
-      title="That is everything."
-      body={`Nothing has come in${when}. New items show here when they arrive.`}
+      title={`Nothing new since ${clockTime(since)}`}
       actions={
         <Button variant="primary" onClick={onCheck}>
           Check now
@@ -30,22 +28,16 @@ export function FeedEmpty({ since, onCheck }: { since: Date; onCheck: () => void
 
 /** No outlet chosen and nothing came in (spec 062 FR-005). */
 export function NothingChosen({
-  hasNewsletters,
   onSources,
   onSetup,
 }: {
-  hasNewsletters: boolean;
   onSources: () => void;
   onSetup: () => void;
 }) {
   return (
     <EmptyState
       title="Your feed is empty"
-      body={
-        hasNewsletters
-          ? 'You haven’t chosen any news outlets yet.'
-          : 'You haven’t chosen any news outlets or approved any newsletters yet.'
-      }
+
       actions={
         <>
           <Button variant="primary" onClick={onSources}>
@@ -61,8 +53,8 @@ export function NothingChosen({
 export function FilteredEmpty({ name, onAll }: { name: string; onAll: () => void }) {
   return (
     <EmptyState
-      title={`Nothing from ${name} yet.`}
-      body="Its newest items will show here when they arrive."
+      title={`Nothing from ${name} yet`}
+
       actions={<Button onClick={onAll}>All sources</Button>}
     />
   );
@@ -71,8 +63,8 @@ export function FilteredEmpty({ name, onAll }: { name: string; onAll: () => void
 export function FeedFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <ErrorState
-      title="The feed did not load."
-      body="The server did not answer. Your items are safe."
+      title="Couldn’t load your feed"
+
       actions={
         <Button variant="primary" onClick={onRetry}>
           Try again
@@ -85,7 +77,7 @@ export function FeedFailed({ onRetry }: { onRetry: () => void }) {
 export function OfflineNotice() {
   return (
     <div role="status" className="nr-offline">
-      You are offline. Loaded items still open; read marks save when you are back.
+      You’re offline. You can still open loaded items.
     </div>
   );
 }

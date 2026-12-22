@@ -27,15 +27,8 @@ describe('Admin: search Bluesky accounts by name', () => {
   it('asks for a name, a handle or a link', async () => {
     openAdmin('/admin/outlets/new');
     const box = await screen.findByLabelText(LABEL);
-    expect(box).toHaveAccessibleDescription(
-      'A publication’s name, a handle, @handle or bsky.app profile link.',
-    );
+    expect(box).toHaveAccessibleDescription('Name, handle or bsky.app link');
     expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
-    expect(
-      screen.getByText(
-        'Search for its Bluesky account by name. Nothing is stored until you add it.',
-      ),
-    ).toBeInTheDocument();
   });
 
   it('lists matching accounts in Bluesky’s order with followers, bio and who verified them', async () => {
@@ -85,7 +78,7 @@ describe('Admin: search Bluesky accounts by name', () => {
     expect(found).toHaveTextContent('Verified by Bluesky');
     expect(found).toHaveTextContent('New outlet');
     expect(screen.queryByRole('region', { name: /Bluesky accounts/ })).toBeNull();
-    expect(screen.getByText('40 of its last 50 posts link a story.')).toBeInTheDocument();
+    expect(screen.getByText('40 of its last 50 posts link to a story')).toBeInTheDocument();
     expect(screen.getByLabelText('Outlet name')).toHaveValue('The Boston Globe');
     // Back to the same list, with no new search.
     click('‹ Back to results');
@@ -95,7 +88,9 @@ describe('Admin: search Bluesky accounts by name', () => {
     await settle();
     click('Add outlet');
     expect(
-      await screen.findByText('The Boston Globe is added. The next pass reads it.'),
+      await screen.findByText(
+        'Added The Boston Globe. Its stories arrive within about 10 minutes.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -128,12 +123,10 @@ describe('Admin: search Bluesky accounts by name', () => {
     await search('zzz nothing here');
     expect(results()).toHaveAccessibleName('Bluesky accounts · 0');
     expect(results()).toHaveTextContent(
-      'No Bluesky accounts matched “zzz nothing here”. Try a shorter name, or the outlet’s web domain.',
+      'No accounts match “zzz nothing here”. Try a shorter name or the outlet’s domain.',
     );
     await search('offline');
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Bluesky could not be reached. Try again in a minute.',
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t reach Bluesky. Try again.');
     expect(screen.queryByRole('region', { name: /Bluesky accounts/ })).toBeNull();
   });
 
@@ -167,7 +160,7 @@ describe('Admin: search Bluesky accounts by name', () => {
     click('Show more');
     await settle();
     expect(rows()).toHaveLength(25);
-    expect(screen.getByRole('alert')).toHaveTextContent('Bluesky could not be reached.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t reach Bluesky. Try again.');
     fail = false;
     click('Show more');
     await settle();
@@ -208,7 +201,7 @@ describe('Admin: search Bluesky accounts by name', () => {
     });
     await screen.findByLabelText(LABEL);
     await search('Boston Globe');
-    expect(screen.getByRole('alert')).toHaveTextContent('Bluesky could not be reached. Try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t reach Bluesky. Try again.');
   });
 
   it('lists an account with no picture, name, bio or count', async () => {
@@ -260,11 +253,9 @@ describe('Admin: an account’s whole profile', () => {
     expect(profile).toHaveTextContent('Sports journalism from The New York Times.');
     const verification = within(profile).getByRole('region', { name: 'Verification' });
     expect(verification).toHaveTextContent(
-      'Bluesky · granted Apr 21, 2025 · Bluesky marks it no longer valid',
+      'Bluesky · granted Apr 21, 2025 · no longer valid on Bluesky',
     );
-    expect(verification).toHaveTextContent(
-      'Trusted verifier · Bluesky lets this account verify others',
-    );
+    expect(verification).toHaveTextContent('Trusted verifier · can verify others on Bluesky');
     const posts = within(profile).getByRole('region', { name: 'Recent posts' });
     const items = within(posts).getAllByRole('listitem');
     expect(items).toHaveLength(20);
@@ -318,8 +309,8 @@ describe('Admin: an account’s whole profile', () => {
     click('Profile for @bostonglobenews.bsky.social');
     await settle();
     const profile = screen.getByRole('region', { name: 'bostonglobenews.bsky.social' });
-    expect(profile).toHaveTextContent('Bluesky shows no verification for this account.');
-    expect(profile).toHaveTextContent('No posts yet.');
+    expect(profile).toHaveTextContent('Not verified on Bluesky');
+    expect(profile).toHaveTextContent('No posts yet');
     expect(profile).not.toHaveTextContent('followers');
     expect(profile).not.toHaveTextContent('Joined');
     expect(profile.querySelector('img.nr-admin-profile__banner')).toHaveAttribute(
@@ -330,7 +321,7 @@ describe('Admin: an account’s whole profile', () => {
     recent = 'failed';
     click('Profile for @bostonglobenews.bsky.social');
     await settle();
-    expect(screen.getByText('Bluesky did not show its recent posts.')).toBeInTheDocument();
+    expect(screen.getByText('Couldn’t load recent posts')).toBeInTheDocument();
   });
 
   it('says when the profile could not be read, and ignores an answer for an earlier profile', async () => {
@@ -392,7 +383,7 @@ describe('Admin: an exact handle or link still works', () => {
     openAdmin('/admin/outlets/new');
     await screen.findByLabelText(LABEL);
     await search_('nobody.example');
-    expect(results()).toHaveTextContent('No Bluesky accounts matched “nobody.example”.');
+    expect(results()).toHaveTextContent('No accounts match “nobody.example”.');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -534,7 +525,7 @@ describe('Admin: answers that arrive late or fail', () => {
     click('Profile for @theathletic.com');
     await settle();
     const verification = screen.getByRole('region', { name: 'Verification' });
-    expect(verification).toHaveTextContent('A newsroom · Bluesky marks it no longer valid');
+    expect(verification).toHaveTextContent('A newsroom · no longer valid on Bluesky');
     const posts = screen.getByRole('region', { name: 'Recent posts' });
     expect(within(posts).getByRole('listitem')).toHaveTextContent(/^0 likes · 0 reposts$/);
   });

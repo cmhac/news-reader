@@ -33,7 +33,7 @@ describe('sanitizeNewsletter', () => {
       <img src="data:image/png;base64,AAAA" alt="ok">`),
     );
     const boxes = Array.from(doc.querySelectorAll('.nr-remote-image')).map((b) => b.textContent);
-    expect(boxes).toEqual(['Remote image hidden: Hero', 'Remote image hidden']);
+    expect(boxes).toEqual(['Image hidden: Hero', 'Image hidden']);
     const imgs = Array.from(doc.querySelectorAll('img')).map((i) => i.getAttribute('alt'));
     expect(imgs).toEqual(['ok']);
     expect(doc.body.innerHTML).not.toContain('srcset');
@@ -180,7 +180,7 @@ describe('prepareNewsletter', () => {
       'https://cdn.example.com/c.png',
     ]);
     expect(out.html).toContain(NEWSLETTER_CSP);
-    expect(out.html).toContain('Remote image hidden: Chart');
+    expect(out.html).toContain('Image hidden: Chart');
     expect(out.html).not.toContain('cdn.example.com');
   });
 
@@ -204,7 +204,7 @@ describe('prepareNewsletter', () => {
     expect(out.html).not.toContain('t.example.com');
     expect(out.html).not.toContain('<script');
     expect(doc.querySelector('a')?.getAttribute('target')).toBe('_blank');
-    expect(out.html).not.toContain('Remote image hidden');
+    expect(out.html).not.toContain('Image hidden');
   });
 
   it('shows the alt text of a picture that failed, or leaves it out', () => {

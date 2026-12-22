@@ -106,7 +106,7 @@ export function StepReview({
       {connection ? (
         <>
           <p className="nr-setup__dek">
-            Approve the ones you want in your feed. Rejecting one deletes what the app kept from it.
+            Approve the ones you want. Rejecting a sender deletes its email previews.
           </p>
           {progress ? <Progress progress={progress} /> : null}
           {senders.message ? (
@@ -135,16 +135,13 @@ export function StepReview({
           ) : (
             <p className="nr-text">
               {progress?.status === 'running'
-                ? 'Senders show up here as they are found.'
-                : 'No senders are waiting. New ones show up under Review newsletters in Sources.'}
+                ? 'Looking for newsletters…'
+                : 'No newsletters to review. New ones appear in Sources.'}
             </p>
           )}
         </>
       ) : (
-        <p className="nr-setup__dek">
-          Gmail isn’t connected, so there is nothing to review yet. Connect it any time in Settings;
-          its newsletters then wait for you under Review newsletters in Sources.
-        </p>
+        <p className="nr-setup__dek">Connect Gmail in Settings to review newsletters</p>
       )}
     </>
   );

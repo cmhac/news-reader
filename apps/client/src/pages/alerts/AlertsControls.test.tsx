@@ -14,7 +14,7 @@ describe('AlertsControls (mockups 1 to 7)', () => {
     expect(onChange).toHaveBeenLastCalledWith(ON);
     rerender(<AlertsControls choices={ON} onChange={onChange} />);
     expect(screen.getByRole('radio', { name: /As they arrive/ })).toBeChecked();
-    expect(screen.getByText('At 8:00 AM unless you change it')).toBeInTheDocument();
+    expect(screen.getByText('At 8:00 AM')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /A few times a day/ }));
     expect(onChange).toHaveBeenLastCalledWith({ ...ON, frequency: 'few' });
     fireEvent.click(screen.getByRole('radio', { name: /Once a day/ }));
@@ -27,8 +27,8 @@ describe('AlertsControls (mockups 1 to 7)', () => {
     const onChange = vi.fn();
     const daily = { ...ON, frequency: 'daily' as const };
     render(<AlertsControls choices={daily} onChange={onChange} />);
-    expect(screen.getByText('At the time you choose')).toBeInTheDocument();
-    const select = screen.getByRole('combobox', { name: 'Time for the daily alert' });
+
+    const select = screen.getByRole('combobox', { name: 'Daily alert time' });
     expect(select).toHaveValue('08:00');
     fireEvent.change(select, { target: { value: '18:30' } });
     expect(onChange).toHaveBeenLastCalledWith({ ...daily, dailyTime: '18:30' });
@@ -41,13 +41,13 @@ describe('AlertsControls (mockups 1 to 7)', () => {
       <AlertsControls
         choices={ON}
         onChange={vi.fn()}
-        alertsOff="Blocked by this device"
+        alertsOff="Blocked on this device"
         badgeOff="Not available on this device"
       />,
     );
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getAllByText('Off')).toHaveLength(2);
-    expect(screen.getByText('Blocked by this device')).toBeInTheDocument();
+    expect(screen.getByText('Blocked on this device')).toBeInTheDocument();
   });
 
   it('writes times as a clock reads them', () => {

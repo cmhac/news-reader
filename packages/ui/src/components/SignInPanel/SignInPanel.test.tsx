@@ -44,7 +44,7 @@ describe('SignInPanel', () => {
     setup({ phase: 'browser', onCancelGoogle });
     expect(screen.getByRole('button', { name: 'Waiting for Google…' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Continue in your browser. Choose your Google account there, then come back to the app.',
+      'Choose your Google account in the browser, then come back here',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancelGoogle).toHaveBeenCalledOnce();
@@ -87,9 +87,7 @@ describe('SignInPanel', () => {
 
   it('sent again: says a new link went out', () => {
     setup({ phase: 'sent', sentTo: 'reader@example.com', sentAgain: true });
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'A new link was sent. Use the newest one.',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('New email sent. Use its link.');
   });
 
   it('sending again from the confirmation keeps the confirmation, busy', () => {
@@ -102,18 +100,18 @@ describe('SignInPanel', () => {
     setup({
       phase: 'failed',
       email: 'reader@example.com',
-      failure: { title: 'The link was not sent.', body: 'No connection.' },
+      failure: { title: 'Couldn’t send the email', body: 'No connection.' },
     });
-    expect(screen.getByRole('alert')).toHaveTextContent('The link was not sent. No connection.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t send the email No connection.');
     expect(screen.getByLabelText('Email address')).toHaveValue('reader@example.com');
   });
 
   it('a message from a return shows above the actions', () => {
     setup({
-      message: { title: 'That link is no longer valid.', body: 'Ask for a new one below.' },
+      message: { title: 'That link no longer works.', body: 'Get a new one below.' },
     });
     const status = screen.getByRole('status');
-    expect(status).toHaveTextContent('That link is no longer valid. Ask for a new one below.');
+    expect(status).toHaveTextContent('That link no longer works. Get a new one below.');
     const google = screen.getByRole('button', { name: 'Continue with Google' });
     expect(status.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -137,7 +135,7 @@ describe('SignInPanel', () => {
       const onVerify = vi.fn();
       setup({ ...sent, code: '', onCodeChange, onVerify });
       expect(screen.getByRole('status')).toHaveTextContent(
-        'We sent a sign-in link and a 6-digit code to r@x.co. Open the link on this device, or type the code here.',
+        'We emailed a link and a 6-digit code to r@x.co. Open the link on this device or enter the code.',
       );
       const field = screen.getByLabelText('Code from the email');
       expect(field).toHaveAttribute('inputmode', 'numeric');
@@ -158,7 +156,7 @@ describe('SignInPanel', () => {
       setup({ ...sent, code: '12', codeInvalid: true, onVerify: vi.fn() });
       const field = screen.getByLabelText('Code from the email');
       expect(field).toHaveAttribute('aria-invalid', 'true');
-      expect(field).toHaveAccessibleDescription('Enter the 6-digit code from the email.');
+      expect(field).toHaveAccessibleDescription('Enter the 6-digit code from the email');
     });
 
     it('shows why a code did not work as an alert', () => {
@@ -174,7 +172,7 @@ describe('SignInPanel', () => {
 
     it('says to use the newest link or code after sending again', () => {
       setup({ ...sent, sentAgain: true, onVerify: vi.fn() });
-      expect(screen.getByText('A new email was sent. Use the newest link or code.')).toBeVisible();
+      expect(screen.getByText('New email sent. Use its link or code.')).toBeVisible();
     });
 
     it('without a verify handler keeps the link-only wording and no field', () => {

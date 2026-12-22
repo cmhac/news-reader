@@ -12,14 +12,14 @@ export interface StopFollowingProps {
   onCancel: () => void;
 }
 
-export const stoppedText = (name: string) => `Stopped following ${name}.`;
-export const NOT_SAVED = 'That change was not saved. Try again.';
+export const stoppedText = (name: string) => `Stopped following ${name}`;
+export const NOT_SAVED = 'Couldn’t save. Try again.';
 
 /** The line that says saved newsletters stay (spec 100). */
 export const keptText = (count: number) =>
   count === 1
-    ? 'The newsletter you saved stays on your Saved page.'
-    : `The ${count} newsletters you saved stay on your Saved page.`;
+    ? 'The newsletter you saved stays in Saved'
+    : `The ${count} newsletters you saved stay in Saved`;
 
 /**
  * Asks before stopping a newsletter (spec 057): its stored issues are deleted at once, the senders
@@ -52,8 +52,8 @@ export function StopFollowing({
           Stop following {name}?
         </h2>
         <p className="nr-text" id="nr-stop-body">
-          Its other newsletters will be removed from News reader, and new ones will not be stored.
-          Your Gmail is not changed. You can follow it again from Review newsletters on Sources.
+          This deletes its other newsletters from News reader and stops new ones. Your Gmail doesn’t
+          change. You can follow it again in Sources, under Review newsletters.
         </p>
         {savedCount > 0 ? (
           <p className="nr-text nr-stop__kept">

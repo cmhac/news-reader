@@ -146,7 +146,7 @@ export interface PrepareOptions {
 
 /**
  * Cleans a stored email for the sandboxed frame: no scripts, handlers, frames, forms, meta or
- * base; remote pictures become a "Remote image hidden" box, or load when the reader chose so;
+ * base; remote pictures become a "Image hidden" box, or load when the reader chose so;
  * tracking pixels and remote CSS images are always dropped; every link opens in a new tab.
  */
 export function prepareNewsletter(
@@ -211,8 +211,8 @@ export function prepareNewsletter(
     const box = body.ownerDocument.createElement('div');
     box.className = 'nr-remote-image';
     box.textContent = img.getAttribute('alt')
-      ? `Remote image hidden: ${img.getAttribute('alt')}`
-      : 'Remote image hidden';
+      ? `Image hidden: ${img.getAttribute('alt')}`
+      : 'Image hidden';
     img.replaceWith(box);
   }
   for (const el of Array.from(body.querySelectorAll('[style]'))) {

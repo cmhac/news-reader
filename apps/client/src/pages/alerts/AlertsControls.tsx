@@ -72,7 +72,7 @@ export function AlertsControls({
                 checked={choices.frequency === 'arrival'}
                 onChange={(v) => set({ frequency: v as AlertFrequency })}
                 title="As they arrive"
-                description="At most one alert an hour"
+                description="At most one an hour"
               />
               <RadioRow
                 name={name}
@@ -89,16 +89,12 @@ export function AlertsControls({
                   checked={daily}
                   onChange={(v) => set({ frequency: v as AlertFrequency })}
                   title="Once a day"
-                  description={
-                    daily
-                      ? 'At the time you choose'
-                      : `At ${clockText(choices.dailyTime)} unless you change it`
-                  }
+                  description={daily ? undefined : `At ${clockText(choices.dailyTime)}`}
                 />
                 {daily ? (
                   <select
                     className="nr-alerts-daily__time"
-                    aria-label="Time for the daily alert"
+                    aria-label="Daily alert time"
                     value={choices.dailyTime}
                     onChange={(e) => set({ dailyTime: e.target.value })}
                   >
@@ -120,7 +116,6 @@ export function AlertsControls({
         <div className="nr-alerts-row">
           <div className="nr-alerts-row__text">
             <span className="nr-alerts-row__title">Unread count on the app icon</span>
-            <span className="nr-alerts-row__note">How many newsletters are unread</span>
           </div>
           <Switch
             label="Unread count on the app icon"

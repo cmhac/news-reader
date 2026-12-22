@@ -86,7 +86,7 @@ describe('useSignIn (data-model.md, Sign-in block state)', () => {
     expect(result.current).toMatchObject({
       phase: 'failed',
       email: 'reader@example.com',
-      failure: { title: 'The link was not sent.', body: 'No connection.' },
+      failure: { title: 'Couldn’t send the email', body: 'No connection.' },
     });
     expect(result.current.sentTo).toBeUndefined();
   });
@@ -158,11 +158,11 @@ describe('useSignIn (data-model.md, Sign-in block state)', () => {
 
   it('shows the reader message (a return error or Google failure) as a notice', () => {
     const { result } = renderHook(() =>
-      useSignIn(reader({ message: 'That link is no longer valid. Ask for a new one below.' })),
+      useSignIn(reader({ message: 'That link no longer works. Get a new one below.' })),
     );
     expect(result.current.message).toEqual({
-      title: 'That link is no longer valid.',
-      body: 'Ask for a new one below.',
+      title: 'That link no longer works.',
+      body: 'Get a new one below.',
     });
   });
 });
@@ -187,8 +187,8 @@ describe('useSignIn in a native shell (spec 028)', () => {
 
 describe('toNotice', () => {
   it('splits the first sentence into a title', () => {
-    expect(toNotice('Sign-in did not complete. Try again.')).toEqual({
-      title: 'Sign-in did not complete.',
+    expect(toNotice('Couldn’t sign you in. Try again.')).toEqual({
+      title: 'Couldn’t sign you in.',
       body: 'Try again.',
     });
     expect(toNotice('One sentence only')).toEqual({ title: 'One sentence only', body: '' });

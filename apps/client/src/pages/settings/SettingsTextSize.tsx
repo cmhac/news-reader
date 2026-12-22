@@ -13,11 +13,8 @@ export function SettingsTextSize() {
         Font size
       </h2>
       <TextSizeSlider value={size.index} steps={STEPS} onChange={size.chooseIndex} />
-      <p className="nr-settings__hint">Applies to this device only.</p>
-      <p className="nr-settings__sample">
-        The quick brown fox jumps over the lazy dog. This is how text looks across the app and in
-        newsletters.
-      </p>
+      <p className="nr-settings__hint">Only on this device</p>
+      <p className="nr-settings__sample">This is how text looks in the app and in newsletters</p>
     </section>
   );
 }

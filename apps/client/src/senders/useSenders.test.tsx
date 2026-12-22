@@ -161,7 +161,7 @@ describe('useSenders', () => {
     const { result } = setup(api());
     await ready(result);
     act(() => result.current.reject('demo-waiting-7'));
-    expect(result.current.message?.text).toBe('updates@render.com rejected.');
+    expect(result.current.message?.text).toBe('updates@render.com rejected');
     expect(result.current.groups.rejected[0]?.id).toBe('demo-waiting-7');
     expect(result.current.message?.undo).toBeTypeOf('function');
   });
@@ -321,11 +321,9 @@ describe('useSenders', () => {
     });
 
     it('words the end of a fetch', () => {
-      expect(fetchedText('P', result({ stored: 4 }))).toBe('P: 4 newsletters added.');
-      expect(fetchedText('P', result({ stored: 1 }))).toBe('P: 1 newsletter added.');
-      expect(fetchedText('P', result({ stored: 0 }))).toBe(
-        'P: no newsletters in the last 30 days.',
-      );
+      expect(fetchedText('P', result({ stored: 4 }))).toBe('Added 4 newsletters from P');
+      expect(fetchedText('P', result({ stored: 1 }))).toBe('Added 1 newsletter from P');
+      expect(fetchedText('P', result({ stored: 0 }))).toBe('P: no newsletters in the last 30 days');
       expect(fetchedText('P', result({ state: 'failed', reason: 'error' }))).toBe(
         `P approved. ${APPROVED_NOTE}`,
       );
@@ -356,7 +354,7 @@ describe('useSenders', () => {
       await ready(r);
       act(() => r.current.approve('demo-waiting-1'));
       await waitFor(() =>
-        expect(r.current.message?.text).toBe('Platformer Weekend: 2 newsletters added.'),
+        expect(r.current.message?.text).toBe('Added 2 newsletters from Platformer Weekend'),
       );
       expect(fetchOnApprove).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'demo-waiting-1' }),
@@ -465,7 +463,7 @@ describe('useSenders', () => {
       const { result: r } = setup(api({ fetchOnApprove }));
       await ready(r);
       act(() => r.current.approve('demo-rejected-1'));
-      await waitFor(() => expect(r.current.message?.text).toMatch(/: 1 newsletter added\.$/));
+      await waitFor(() => expect(r.current.message?.text).toMatch(/^Added 1 newsletter from /));
       expect(fetchOnApprove).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'demo-rejected-1' }),
         expect.any(AbortSignal),
@@ -497,13 +495,15 @@ describe('useSenders: Add from Gmail (spec 095)', () => {
     await ready(result);
     expect(result.current.has(heatmap.address, 'heatmap am')).toBeUndefined();
     act(() => result.current.add(heatmap));
-    expect(result.current.message?.text).toBe('Heatmap AM added. Its last 30 days are on the way.');
+    expect(result.current.message?.text).toBe(
+      'Added Heatmap AM. Newsletters from the last 30 days are on the way.',
+    );
     await waitFor(() => expect(result.current.groups.approved).toHaveLength(3));
     expect(result.current.has('am@heatmap.news', ' Heatmap  AM ')?.status).toBe('approved');
     expect(onWaitingChange).toHaveBeenCalledWith(12);
     await waitFor(() => expect(fetchOnApprove).toHaveBeenCalled());
     await waitFor(() =>
-      expect(result.current.message?.text).toBe('Heatmap AM: 2 newsletters added.'),
+      expect(result.current.message?.text).toBe('Added 2 newsletters from Heatmap AM'),
     );
     act(() => result.current.message?.undo?.());
     await waitFor(() => expect(undoAdd).toHaveBeenCalled());
@@ -524,7 +524,9 @@ describe('useSenders: Add from Gmail (spec 095)', () => {
     const { result } = setup({ ...base, add, undoAdd });
     await ready(result);
     act(() => result.current.add({ address: 'x@y.test', display_name: null }));
-    expect(result.current.message?.text).toBe('x@y.test added. Its last 30 days are on the way.');
+    expect(result.current.message?.text).toBe(
+      'Added x@y.test. Newsletters from the last 30 days are on the way.',
+    );
     act(() => result.current.message?.undo?.());
     expect(result.current.message).toBeNull();
     await act(async () =>

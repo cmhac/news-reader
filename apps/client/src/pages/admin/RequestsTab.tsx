@@ -35,7 +35,7 @@ export function RequestsTab({ app, say }: { app: ReadyState; say: (message: stri
     try {
       const count = await catalogue.answerRequests(group.domain, status);
       say(
-        `${group.domain}: ${count === 1 ? 'the request is' : `${count} requests are`} marked ${STATUS_LABEL[status]}.`,
+        `${group.domain}: ${count === 1 ? '1 request' : `${count} requests`} marked ${STATUS_LABEL[status]}`,
       );
     } catch (error) {
       setProblem((error as Error).message);
@@ -47,9 +47,7 @@ export function RequestsTab({ app, say }: { app: ReadyState; say: (message: stri
 
   return (
     <>
-      <p className="nr-page__intro">
-        Outlets readers asked for. Add the outlet under Outlets, then mark it Added.
-      </p>
+      <p className="nr-page__intro">Add the outlet under Outlets, then mark it Added</p>
       {problem ? (
         <p role="alert" className="nr-message">
           {problem}

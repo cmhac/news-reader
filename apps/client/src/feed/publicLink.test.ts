@@ -46,7 +46,7 @@ describe('sharePublicLink (spec 057, FR-012)', () => {
     expect(result).toEqual({ text: LINK_COPIED, failed: false, live: true });
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/shared/${TOKEN}`);
     expect(LINK_COPIED).toBe('Link copied. Anyone with it can read this newsletter.');
-    expect(LINK_OFF).toBe('Public link turned off.');
+    expect(LINK_OFF).toBe('Public link turned off');
   });
 
   it('fails when the link cannot be made, or neither sheet nor copy works', async () => {

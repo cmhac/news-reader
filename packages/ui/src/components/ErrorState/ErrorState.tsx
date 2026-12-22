@@ -3,7 +3,7 @@ import '../state.css';
 
 export interface ErrorStateProps {
   title: string;
-  body: string;
+  body?: string;
   actions?: ReactNode;
   /** "inline" is a banner for one failed source; "page" replaces the content, for example when offline. */
   tone?: 'inline' | 'page';
@@ -17,7 +17,7 @@ export function ErrorState({ title, body, actions, tone = 'page' }: ErrorStatePr
       ) : (
         <h2 className="nr-state__title">{title}</h2>
       )}
-      <p className="nr-state__body">{body}</p>
+      {body ? <p className="nr-state__body">{body}</p> : null}
       {actions ? <div className="nr-state__actions">{actions}</div> : null}
     </>
   );

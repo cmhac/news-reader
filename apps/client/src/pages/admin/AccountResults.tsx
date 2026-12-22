@@ -44,7 +44,7 @@ export function AccountResults({
       </h3>
       {accounts.length === 0 ? (
         <p className="nr-text">
-          No Bluesky accounts matched “{query}”. Try a shorter name, or the outlet’s web domain.
+          No accounts match “{query}”. Try a shorter name or the outlet’s domain.
         </p>
       ) : (
         <ul className="nr-admin-results__list">

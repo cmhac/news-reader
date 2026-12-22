@@ -31,7 +31,9 @@ for (const mode of ['light', 'dark', 'eink']) {
     await screen.getByRole('textbox', { name: 'Website' }).fill('houstonchronicle.com');
     await screen.getByRole('textbox', { name: 'Note (optional)' }).fill('For Texas politics');
     await screen.getByRole('button', { name: 'Send request' }).click();
-    await expect(page.getByText('Thanks. We’ll look at adding Houston Chronicle.')).toBeVisible();
+    await expect(
+      page.getByText('Request sent. We’ll look at adding Houston Chronicle.'),
+    ).toBeVisible();
     await expect(screen.getByRole('listitem').first()).toContainText('Waiting');
     await axe(page);
   });
@@ -67,7 +69,7 @@ test('a reader takes an outlet out of their feed (spec 062, 084)', async ({ page
   await page.goto('/sources');
   await expect(page.getByRole('button', { name: /^Accounts for/ })).toHaveCount(0);
   await stopFollowing(page, 'Chicago Tribune', isMobile);
-  await expect(page.getByText('Chicago Tribune is out of your feed.')).toBeVisible();
+  await expect(page.getByText('Stopped following Chicago Tribune')).toBeVisible();
   expect(rows.hidden).toEqual(['demo-outlet-1']);
 });
 
@@ -84,9 +86,7 @@ test('a refused request is explained and what was typed is kept', async ({ page 
   await page.getByRole('textbox', { name: 'Outlet name' }).fill('LA Times');
   await page.getByRole('textbox', { name: 'Website' }).fill('https://www.latimes.com/');
   await page.getByRole('button', { name: 'Send request' }).click();
-  await expect(page.getByRole('alert')).toContainText(
-    'Los Angeles Times is already in the list. Nothing was sent.',
-  );
+  await expect(page.getByRole('alert')).toContainText('Los Angeles Times is already in the list');
   await expect(page.getByRole('textbox', { name: 'Outlet name' })).toHaveValue('LA Times');
   await page.getByRole('button', { name: 'Open Los Angeles Times' }).click();
   await expect(page).toHaveURL(/\/feed\?source=demo-outlet-2$/);

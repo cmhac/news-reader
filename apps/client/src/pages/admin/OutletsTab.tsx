@@ -63,14 +63,11 @@ export function OutletsTab({
   );
   return (
     <>
-      <p className="nr-page__intro">Outlets the news feed reads, and their Bluesky accounts.</p>
-      {outlets.length === 0 ? (
-        <p className="nr-text">No outlets yet. Add the first one from its Bluesky handle.</p>
-      ) : null}
+      {outlets.length === 0 ? <p className="nr-text">No outlets yet</p> : null}
       {needs.length > 0 ? (
         <section aria-labelledby="nr-admin-needs">
           <h2 className="nr-label nr-admin__rule" id="nr-admin-needs">
-            Needs a look · {needs.length}
+            Needs attention · {needs.length}
           </h2>
           {needs.map(row)}
         </section>

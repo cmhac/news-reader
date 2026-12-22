@@ -5,7 +5,7 @@ import { DEMO_SAVED, demoEntries } from '../../src/data/demoData';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 100: save newsletters (bookmark by ⋯, card menus) and the Saved page in the nav. */
-const META = '3 saved items · most recently saved first';
+const META = '3 items · newest saves first';
 const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const letter = (page: Page) => page.getByRole('region', { name: /^Newsletter from/ });
@@ -85,7 +85,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     await stubSupabase(page, { session: true, saved: {} });
     await page.goto(`/saved?mode=${mode}`);
     await expect(page.getByRole('heading', { name: 'Nothing saved yet' })).toBeVisible();
-    await expect(page.getByText(/tap the bookmark next to ⋯/)).toBeVisible();
+    await expect(page.getByText(/Tap the bookmark in a newsletter/)).toBeVisible();
     await noViolations(page);
   });
 
@@ -164,7 +164,7 @@ test('Save and Unsave in card menus, on the feed and on Saved', async ({ page })
   menu = await cardMenu(page, /Sample newsletter issue 2/);
   await expect(menu.getByRole('button', { name: /Hide|Stop following/ })).toHaveCount(0);
   await menu.getByRole('button', { name: 'Unsave' }).click();
-  await expect(page.getByText('Removed from Saved.')).toBeVisible();
+  await expect(page.getByText('Removed from Saved')).toBeVisible();
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-2');
 });
 
@@ -175,9 +175,9 @@ test('stopping following keeps saved newsletters on Saved; unsaving one then del
   await stubSupabase(page, { session: true });
   await page.goto('/feed/letter/demo-letter-4');
   await letter(page).getByRole('button', { name: 'More actions' }).click();
-  await page.getByRole('menuitem', { name: 'Stop following this newsletter' }).click();
+  await page.getByRole('menuitem', { name: 'Stop following' }).click();
   const ask = page.getByRole('alertdialog', { name: /^Stop following/ });
-  await expect(ask.getByText(/you saved stays? on your Saved page/)).toBeVisible();
+  await expect(ask.getByText(/you saved stays? in Saved/)).toBeVisible();
   await noViolations(page);
   await ask.getByRole('button', { name: 'Stop following' }).click();
   await page.goto('/saved/all');
@@ -195,7 +195,7 @@ test('stopping following keeps saved newsletters on Saved; unsaving one then del
   await noViolations(page);
   await confirm.getByRole('button', { name: 'Unsave' }).click();
   await expect(page).toHaveURL(/\/saved\/all(\?|$)/);
-  await expect(page.getByText('Newsletter deleted.')).toBeVisible();
+  await expect(page.getByText('Newsletter deleted')).toBeVisible();
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-4');
 });
 
@@ -253,7 +253,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
       await page.keyboard.press('Escape');
     }
     await page.goto(`/saved/all?mode=${mode}`);
-    await expect(page.getByText('4 saved items · most recently saved first')).toBeVisible();
+    await expect(page.getByText('4 items · newest saves first')).toBeVisible();
     await expect(page.getByRole('button', { name: headline }).first()).toBeVisible();
     await noViolations(page);
     await page.getByRole('button', { name: headline }).first().click();
@@ -263,7 +263,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     ).toHaveLength(1);
     const menu = await cardMenu(page, headline);
     await menu.getByRole('button', { name: 'Unsave' }).click();
-    await expect(page.getByText('Removed from Saved.')).toBeVisible();
+    await expect(page.getByText('Removed from Saved')).toBeVisible();
     await expect(page.getByRole('button', { name: headline })).toHaveCount(0);
   });
 }

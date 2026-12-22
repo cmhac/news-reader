@@ -10,8 +10,8 @@ export const collectionPath = (id: string) => `/saved/c/${encodeURIComponent(id)
 /** What unsaving says: it left All and every collection it was in (spec 110 FR-007). */
 export const unsavedText = (collections: number) =>
   collections === 0
-    ? 'Removed from Saved.'
-    : `Removed from Saved and ${collections} ${collections === 1 ? 'collection' : 'collections'}.`;
+    ? 'Removed from Saved'
+    : `Removed from Saved and ${collections} ${collections === 1 ? 'collection' : 'collections'}`;
 
 type Bar = { kind: 'saved'; itemId: string } | { kind: 'added'; id: string; name: string };
 

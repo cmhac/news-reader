@@ -3,14 +3,14 @@ import type { Theme } from '../../data/settingsApi';
 import type { DisplayState } from '../../settings/useDisplayMode';
 
 const CHOICES: { value: Theme; title: string; description: string }[] = [
-  { value: 'system', title: 'Follow device', description: 'Light or dark, as the device is set' },
-  { value: 'light', title: 'Light', description: 'Paper grey ground' },
-  { value: 'dark', title: 'Dark', description: 'True black' },
+  { value: 'system', title: 'Follow device', description: 'Matches your device' },
+  { value: 'light', title: 'Light', description: 'Light gray background' },
+  { value: 'dark', title: 'Dark', description: 'Black background' },
   // Spec 087: the e-ink mode is shown as E-reader (stored value unchanged).
   {
     value: 'eink',
     title: 'E-reader',
-    description: 'Black and white, turns pages instead of scrolling. For e-ink screens',
+    description: 'Black and white with page turns, for e-ink screens',
   },
 ];
 
@@ -29,8 +29,7 @@ export function SettingsDisplay({ display }: { display: DisplayState }) {
     <section aria-labelledby="nr-settings-display">
       {display.saveFailed ? (
         <p role="status" className="nr-message">
-          {NAME[display.theme]} is on for this device, but it could not be saved to your account. It
-          will try again next time.
+          {NAME[display.theme]} is on for this device, but couldn’t be saved to your account
         </p>
       ) : null}
       <h2 className="nr-label" id="nr-settings-display">

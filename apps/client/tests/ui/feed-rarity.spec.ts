@@ -115,7 +115,7 @@ test('a read rare newsletter sorts above a busy outlet but shows its real time',
 
 test('day headings follow the ranked order and never repeat', async ({ page }) => {
   // Load every page so all the days are on screen.
-  while ((await page.getByText('That is everything.').count()) === 0) {
+  while ((await page.getByText('No more items').count()) === 0) {
     await page.locator('.nr-feed__scroll article').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(100);
   }

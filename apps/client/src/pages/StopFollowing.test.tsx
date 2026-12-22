@@ -7,7 +7,7 @@ describe('StopFollowing (spec 057)', () => {
     render(<StopFollowing name="Platformer" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
     expect(dialog).toHaveAccessibleDescription(
-      'Its other newsletters will be removed from News reader, and new ones will not be stored. Your Gmail is not changed. You can follow it again from Review newsletters on Sources.',
+      'This deletes its other newsletters from News reader and stops new ones. Your Gmail doesn’t change. You can follow it again in Sources, under Review newsletters.',
     );
     const buttons = [...dialog.querySelectorAll('button')].map((b) => b.textContent);
     expect(buttons).toEqual(['Cancel', 'Stop following']);
@@ -36,15 +36,11 @@ describe('StopFollowing (spec 057)', () => {
     rerender(
       <StopFollowing name="Platformer" savedCount={3} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );
-    expect(
-      screen.getByText('The 3 newsletters you saved stay on your Saved page.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('The 3 newsletters you saved stay in Saved')).toBeInTheDocument();
     rerender(
       <StopFollowing name="Platformer" savedCount={1} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );
-    expect(
-      screen.getByText('The newsletter you saved stays on your Saved page.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('The newsletter you saved stays in Saved')).toBeInTheDocument();
     rerender(
       <StopFollowing name="Platformer" savedCount={0} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );
@@ -57,7 +53,7 @@ describe('StopFollowing (spec 057)', () => {
   });
 
   it('has the status and failure texts of contracts/ui.md', () => {
-    expect(stoppedText('Platformer')).toBe('Stopped following Platformer.');
-    expect(NOT_SAVED).toBe('That change was not saved. Try again.');
+    expect(stoppedText('Platformer')).toBe('Stopped following Platformer');
+    expect(NOT_SAVED).toBe('Couldn’t save. Try again.');
   });
 });

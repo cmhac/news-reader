@@ -71,12 +71,12 @@ describe('Setup (spec 062)', () => {
     next();
     next();
     expect(screen.getByRole('heading', { name: 'Add your newsletters' })).toBeInTheDocument();
-    expect(screen.getByText(/Gmail is connected/)).toBeInTheDocument();
+    expect(screen.getByText(/is connected\. Next, review your newsletters\./)).toBeInTheDocument();
     next();
     expect(screen.getByRole('heading', { name: 'Review your newsletters' })).toBeInTheDocument();
     expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
     next();
-    expect(screen.getByRole('heading', { name: 'Stay up to date' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Get newsletter alerts' })).toBeInTheDocument();
     expect(screen.getByText('Step 5 of 5')).toBeInTheDocument();
     expect(save).toHaveBeenLastCalledWith('in_progress', 5);
   });
@@ -118,9 +118,7 @@ describe('Setup (spec 062)', () => {
     at({ catalogue, onboarding: { state: 'in_progress', step: 2 } });
     const box = await screen.findByLabelText('Miami Herald in your feed');
     fireEvent.click(box);
-    expect(
-      await screen.findByText('Miami Herald could not be changed. Try again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t change Miami Herald. Try again.')).toBeInTheDocument();
     expect(box).not.toBeChecked();
     next();
     expect(screen.queryByText(/could not be changed/)).toBeNull();
@@ -130,7 +128,7 @@ describe('Setup (spec 062)', () => {
     const catalogue = demoCatalogueApi(NOW, new Set());
     catalogue.outlets = () => Promise.reject(new Error('down'));
     at({ catalogue, onboarding: { state: 'in_progress', step: 2 } });
-    expect(await screen.findByText(/outlets could not be loaded/)).toBeInTheDocument();
+    expect(await screen.findByText(/Couldn’t load/)).toBeInTheDocument();
   });
 
   it('opens at step 1 when setup state cannot be read', async () => {
@@ -171,7 +169,7 @@ describe('Setup (spec 062)', () => {
     expect(await screen.findByText('Step 3 of 5')).toBeInTheDocument();
     const notice = screen.getByRole('alert');
     expect(notice).toHaveTextContent(
-      'Gmail has to be maya@example.com. You picked other@gmail.com. Connect the Gmail account for maya@example.com, or skip this step for now.',
+      'You chose other@gmail.com. Connect maya@example.com, or skip this step.',
     );
     expect(screen.queryByText(/You picked other@gmail.com\. …/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
@@ -184,7 +182,9 @@ describe('Setup (spec 062)', () => {
     });
     expect(await screen.findByText('Gmail permission was declined.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
-    expect(await screen.findByText(/Gmail isn’t connected/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Connect Gmail in Settings to review newsletters'),
+    ).toBeInTheDocument();
   });
 
   it('skips from any step and finishes from the last, landing on the feed', async () => {
@@ -231,7 +231,7 @@ describe('Setup (spec 062)', () => {
       screen.getByText('Checked 120 emails, back to Dec 3 · 5 senders so far'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Continue, keep checking in the background' }),
+      screen.getByRole('button', { name: 'Continue while Gmail is checked' }),
     ).toBeInTheDocument();
     // Let the bar start its clock (a passive effect) before time moves on.
     await act(async () => {});

@@ -46,33 +46,33 @@ describe('addresses kept for this tab', () => {
 describe('notices', () => {
   it('explains a refused email or Google account with no invitation', () => {
     expect(inviteOnlyNotice('ana@example.com', null, false)).toBe(
-      'News reader is invite-only for now. There’s no invitation for ana@example.com, so no account was made and no email was sent. If someone told you about the app, ask them to invite you.',
+      'News reader is invite-only, and there’s no invitation for ana@example.com. Ask someone who uses it to invite you.',
     );
     expect(inviteOnlyNotice('ana.b@gmail.com', null, true)).toBe(
-      'News reader is invite-only for now. There’s no invitation for the Google account ana.b@gmail.com, so no account was made. If someone told you about the app, ask them to invite you.',
+      'News reader is invite-only, and there’s no invitation for the Google account ana.b@gmail.com. Ask someone who uses it to invite you.',
     );
     expect(inviteOnlyNotice('', null, true)).toContain('no invitation for that account');
   });
 
   it('points an invited reader back to the invited address', () => {
     expect(inviteOnlyNotice('other@gmail.com', 'maya@example.com', true)).toBe(
-      'Your invitation is for maya@example.com. You picked the Google account other@gmail.com, so no account was made. Continue with Google again and choose maya@example.com, or use the sign-in email.',
+      'Your invitation is for maya@example.com, but you chose other@gmail.com. Continue with Google again and choose the invited address, or sign in by email.',
     );
     expect(inviteOnlyNotice('ana@example.com', 'maya@example.com', false)).toBe(
-      'Your invitation is for maya@example.com. There’s no invitation for ana@example.com, so no account was made and no email was sent. Use maya@example.com instead.',
+      'Your invitation is for maya@example.com, not ana@example.com. Use the invited address to sign in.',
     );
     const gone =
-      'News reader is invite-only for now. The invitation for maya@example.com was cancelled or has expired. Ask the person who invited you to send a new one.';
+      'Your invitation for maya@example.com was cancelled or has expired. Ask the person who invited you for a new one.';
     expect(inviteOnlyNotice('maya@example.com', 'maya@example.com', false)).toBe(gone);
     expect(inviteOnlyNotice('', 'maya@example.com', true)).toBe(gone);
   });
 
   it('words the Gmail own-address refusal for Settings and for setup', () => {
     expect(notOwnGmail('maya@example.com', 'other@gmail.com')).toBe(
-      'Gmail has to be maya@example.com. You picked other@gmail.com. The app connects only the Gmail account with your own address. Nothing from other@gmail.com was kept.',
+      'You chose other@gmail.com. Connect maya@example.com instead, the address you sign in with. Nothing from other@gmail.com was kept.',
     );
     expect(notOwnGmailInSetup('maya@example.com', 'other@gmail.com')).toBe(
-      'You picked other@gmail.com. Connect the Gmail account for maya@example.com, or skip this step for now.',
+      'You chose other@gmail.com. Connect maya@example.com, or skip this step.',
     );
   });
 

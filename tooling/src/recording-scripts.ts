@@ -161,9 +161,9 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   '/feed?demo=reader&alerts=ask&rec=alerts-ask': [
     { wait: 800 },
     { click: 'Once a day', role: 'radio', exact: false },
-    { select: '6:30 PM', in: 'Time for the daily alert' },
+    { select: '6:30 PM', in: 'Daily alert time' },
     // The feed under the sheet has its own Turn on (Gmail sync), so look in the sheet.
-    { click: 'Turn on', in: 'Stay up to date', inRole: 'dialog' },
+    { click: 'Turn on', in: 'Get newsletter alerts', inRole: 'dialog' },
     { wait: 1000 },
   ],
   // Spec 102: alerts already on for the account; a new device offers them with one tap.
@@ -178,7 +178,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Alerts', role: 'switch' },
     { click: 'A few times a day', role: 'radio', exact: false },
     { click: 'Once a day', role: 'radio', exact: false },
-    { select: '7:00 AM', in: 'Time for the daily alert' },
+    { select: '7:00 AM', in: 'Daily alert time' },
   ],
   // Spec 102: a device that blocks alerts says how to allow them.
   '/settings?demo=reader&alerts=blocked&rec=alerts-blocked': [{ scroll: 300 }, { wait: 1000 }],
@@ -262,7 +262,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1500 },
     { click: 'More actions' },
     { wait: 1200 },
-    { click: 'Stop following this newsletter', role: 'menuitem' },
+    { click: 'Stop following', role: 'menuitem' },
     { wait: 1500 },
     { click: 'Cancel' },
     { wait: 800 },
@@ -389,7 +389,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { scroll: 400 },
     { click: 'Missing a newsletter?', role: 'link', exact: false },
     { wait: 800 },
-    { type: 'heat', into: 'Search your senders and Gmail', role: 'searchbox' },
+    { type: 'heat', into: 'Search senders and Gmail', role: 'searchbox' },
     { wait: 1600 },
     { click: 'Add Heatmap AM' },
     { wait: 1600 },
@@ -515,7 +515,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { click: 'More actions' },
     { wait: 800 },
-    { click: 'Stop following this newsletter', role: 'menuitem' },
+    { click: 'Stop following', role: 'menuitem' },
     { wait: 1800 },
     { click: 'Stop following' },
     { wait: 1200 },

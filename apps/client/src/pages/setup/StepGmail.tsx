@@ -18,23 +18,22 @@ export function StepGmail({
       <h1 className="nr-setup__title">Add your newsletters</h1>
       {connection ? (
         <p className="nr-setup__dek">
-          Gmail is connected: <strong>{connection.email}</strong>. Next, review the newsletters
-          found there.
+          <strong>{connection.email}</strong> is connected. Next, review your newsletters.
         </p>
       ) : (
         <div className="nr-setup__gmail">
           <p className="nr-setup__gmailtitle">Find the newsletters you already get</p>
           <p className="nr-setup__pointtext">
-            The app looks through your last 30 days of Gmail for mail that looks like a newsletter.
-            You decide which ones go in your feed.
+            News reader checks your last 30 days of Gmail for newsletters. You choose which ones to
+            add.
           </p>
           <p className="nr-setup__fine">
-            Until you approve a sender, the app keeps only the subject and first line of its 5
+            Until you approve a sender, News reader keeps only the subject and first line of its 5
             latest emails. Other mail is never stored.
           </p>
           {notOwn ? (
             <p role="alert" className="nr-message">
-              <strong>Gmail has to be {notOwn.expected}.</strong>{' '}
+              <strong>Connect {notOwn.expected}</strong>{' '}
               {notOwnGmailInSetup(notOwn.expected, notOwn.picked)}
             </p>
           ) : null}

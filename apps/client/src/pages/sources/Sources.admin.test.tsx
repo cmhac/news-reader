@@ -84,7 +84,7 @@ describe('Sources for the administrator', () => {
     setup();
     fireEvent.click(await screen.findByRole('button', { name: 'More for Miami Herald' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
-    expect(await screen.findByText('Miami Herald is out of your feed.')).toBeInTheDocument();
+    expect(await screen.findByText('Stopped following Miami Herald')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Los Angeles Times/ }));
     expect(where()).toBe('/feed?source=demo-outlet-2');
   });
@@ -128,7 +128,7 @@ describe('Requesting an outlet', () => {
     fill('Houston Chronicle', 'https://www.houstonchronicle.com/', 'For Texas politics');
     send();
     expect(
-      await screen.findByText('Thanks. We’ll look at adding Houston Chronicle.'),
+      await screen.findByText('Request sent. We’ll look at adding Houston Chronicle.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Outlet name' })).toHaveValue('');
     const row = (await within(mine).findByText('Houston Chronicle')).closest('li') as HTMLElement;
@@ -149,11 +149,11 @@ describe('Requesting an outlet', () => {
     reader();
     await screen.findByRole('region', { name: 'Request an outlet' });
     send();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Type the outlet’s name.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter the outlet’s name');
     fill('Houston Chronicle', 'not a site');
     fireEvent.submit(screen.getByRole('textbox', { name: 'Website' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Type the outlet’s website, such as houstonchronicle.com.',
+      'Enter a website, such as houstonchronicle.com',
     );
   });
 
@@ -163,7 +163,7 @@ describe('Requesting an outlet', () => {
     fill('LA Times', 'latimes.com');
     send();
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Los Angeles Times is already in the list. Nothing was sent.',
+      'Los Angeles Times is already in the list',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Open Los Angeles Times' }));
     expect(where()).toBe('/feed?source=demo-outlet-2');

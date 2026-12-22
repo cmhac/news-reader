@@ -48,7 +48,7 @@ describe('SettingsGmail', () => {
     show(0, reader({ connection: { ...CONNECTED, syncEnabled: true }, turnOnSync: vi.fn() }));
     expect(screen.queryByText(/Gmail sync/)).toBeNull();
     expect(screen.queryByText(/never deletes, moves or archives mail/)).toBeNull();
-    expect(screen.getByText(/Connected: reader@example.com/)).toBeVisible();
+    expect(screen.getByText(/reader@example.com/)).toBeVisible();
   });
 
   it('still shows the reconnect message and button while Google needs a reconnect', () => {

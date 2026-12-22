@@ -41,9 +41,7 @@ describe('Discover outlets (spec 084)', () => {
   it('lists the outlets the reader does not follow A to Z, each with two headlines', async () => {
     setup(new Set(['demo-outlet-5', 'demo-outlet-1', 'demo-outlet-4']));
     expect(await screen.findByRole('heading', { name: 'Discover outlets' })).toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', { name: '3 outlets you don’t follow · A to Z' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '3 outlets · A to Z' })).toBeInTheDocument();
     expect(cards()).toEqual(['Chicago Tribune', 'Tampa Bay Times', 'The Washington Post']);
     const tribune = card('Chicago Tribune');
     expect(tribune).toHaveTextContent('chicagotribune.com');
@@ -71,15 +69,12 @@ describe('Discover outlets (spec 084)', () => {
     });
     expect(on).toHaveAttribute('aria-pressed', 'true');
     expect(hidden.has('demo-outlet-4')).toBe(false);
-    expect(screen.getByText('Tampa Bay Times is in your feed.')).toHaveAttribute('role', 'status');
+    expect(screen.getByText('Following Tampa Bay Times')).toHaveAttribute('role', 'status');
     expect(cards()).toEqual(['Tampa Bay Times']);
     fireEvent.click(on);
     expect(await screen.findByRole('button', { name: 'Follow Tampa Bay Times' })).toBeEnabled();
     expect(hidden.has('demo-outlet-4')).toBe(true);
-    expect(screen.getByText('Tampa Bay Times is out of your feed.')).toHaveAttribute(
-      'role',
-      'status',
-    );
+    expect(screen.getByText('Stopped following Tampa Bay Times')).toHaveAttribute('role', 'status');
   });
 
   it('rolls the button back with an alert when following fails', async () => {
@@ -96,7 +91,7 @@ describe('Discover outlets (spec 084)', () => {
       catalogue: { setChosen: () => Promise.reject(new Error('')) },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Follow Tampa Bay Times' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The change was not saved.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
   });
 
   it('narrows the cards by name or website and offers a request when nothing matches', async () => {
@@ -108,8 +103,8 @@ describe('Discover outlets (spec 084)', () => {
     expect(where()).toBe('/sources/discover?q=TAMP');
     fireEvent.change(search, { target: { value: ' Houston ' } });
     expect(cards()).toEqual([]);
-    expect(screen.getByText('No outlet matches “Houston”.')).toBeInTheDocument();
-    expect(screen.getByText('Can’t find “Houston”? Ask us to add it.')).toBeInTheDocument();
+    expect(screen.getByText('No outlets match “Houston”')).toBeInTheDocument();
+    expect(screen.getByText('Request “Houston”')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Request an outlet/ }));
     expect(where()).toBe('/sources/request?from=discover&name=Houston');
   });
@@ -125,7 +120,7 @@ describe('Discover outlets (spec 084)', () => {
 
   it('says so when the reader follows every outlet, and still offers a request', async () => {
     setup(new Set());
-    expect(await screen.findByText('You follow every outlet we have.')).toBeInTheDocument();
+    expect(await screen.findByText('You follow every outlet')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Request an outlet/ }));
     expect(where()).toBe('/sources/request?from=discover');
   });
@@ -158,7 +153,7 @@ describe('Discover outlets (spec 084)', () => {
     await waitFor(() => expect(opened).toHaveBeenCalledOnce());
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(stories[1]!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('This link cannot be opened.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t open this link');
   });
 
   it('shows a card note when an outlet has no stories or they fail to load', async () => {
@@ -175,14 +170,14 @@ describe('Discover outlets (spec 084)', () => {
     });
     await screen.findByRole('heading', { name: 'Discover outlets' });
     await waitFor(() =>
-      expect(card('Chicago Tribune')).toHaveTextContent('Recent stories did not load.'),
+      expect(card('Chicago Tribune')).toHaveTextContent('Couldn’t load recent stories'),
     );
     expect(card('Tampa Bay Times')).toHaveTextContent('No recent stories yet');
   });
 
-  it('opens the preview from See recent stories', async () => {
+  it('opens the preview from Recent stories', async () => {
     setup(new Set(['demo-outlet-4']));
-    fireEvent.click(await screen.findByRole('button', { name: /^See recent stories/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Recent stories/ }));
     expect(where()).toBe('/sources/discover/demo-outlet-4');
   });
 
@@ -197,12 +192,12 @@ describe('Discover outlets (spec 084)', () => {
           ),
       },
     });
-    await screen.findByRole('heading', { name: '1 outlet you don’t follow · A to Z' });
+    await screen.findByRole('heading', { name: '1 outlet · A to Z' });
     expect(cards()).toEqual(['Tampa Bay Times']);
   });
 
   it('says when the outlets do not load', async () => {
     setup(new Set(), { catalogue: { chosen: () => Promise.reject(new Error('x')) } });
-    expect(await screen.findByText('Outlets did not load.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load outlets')).toBeInTheDocument();
   });
 });

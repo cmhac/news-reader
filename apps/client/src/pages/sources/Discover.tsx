@@ -83,14 +83,12 @@ export function Discover({ app }: { app: ReadyState }) {
   let body;
   if (outlets === null) body = <FeedSkeleton />;
   else if (outlets === 'error')
-    body = (
-      <ErrorState title="Outlets did not load." body="The server did not answer. Try again soon." />
-    );
+    body = <ErrorState title="Couldn’t load outlets" body="Try again in a few minutes" />;
   else if (outlets.length === 0)
     body = (
       <>
-        <p className="nr-text">You follow every outlet we have.</p>
-        {requestLink('Missing a news site? Ask us to add it.')}
+        <p className="nr-text">You follow every outlet</p>
+        {requestLink('Missing a site? Request it')}
       </>
     );
   else {
@@ -116,12 +114,12 @@ export function Discover({ app }: { app: ReadyState }) {
         <h2 className="nr-label nr-label--news nr-discover__count" id="nr-discover-list">
           {trimmed
             ? `${matching.length} match “${trimmed}”`
-            : `${outlets.length} ${outlets.length === 1 ? 'outlet' : 'outlets'} you don’t follow · A to Z`}
+            : `${outlets.length} ${outlets.length === 1 ? 'outlet' : 'outlets'}  · A to Z`}
         </h2>
         {matching.length === 0 ? (
           <>
-            <p className="nr-text">No outlet matches “{trimmed}”.</p>
-            {requestLink(`Can’t find “${trimmed}”? Ask us to add it.`, trimmed)}
+            <p className="nr-text">No outlets match “{trimmed}”</p>
+            {requestLink(`Request “${trimmed}”`, trimmed)}
           </>
         ) : (
           <>
@@ -141,7 +139,7 @@ export function Discover({ app }: { app: ReadyState }) {
                 />
               ))}
             </ul>
-            {requestLink('Missing a news site? Ask us to add it.')}
+            {requestLink('Missing a site? Request it')}
           </>
         )}
       </>
@@ -170,7 +168,7 @@ export function Discover({ app }: { app: ReadyState }) {
           ) : null}
           {follow.problem || linkFailed ? (
             <p role="alert" className="nr-message">
-              {follow.problem ?? 'This link cannot be opened.'}
+              {follow.problem ?? 'Couldn’t open this link'}
             </p>
           ) : null}
           {body}

@@ -148,7 +148,7 @@ function SupabaseApp({
   );
 }
 
-const DEMO_NOTE = 'This is the sample app; nothing was sent.';
+const DEMO_NOTE = 'This is the sample app, so nothing was sent';
 
 const DEMO_CONNECTION = {
   email: 'reader@example.com',
@@ -197,7 +197,7 @@ export function useDemoReader(variant: DemoVariant = 'admin'): ConnectionState {
       return;
     }
     setConnection(DEMO_CONNECTION);
-    setMessage(`Gmail connected: ${DEMO_CONNECTION.email}.`);
+    setMessage(`Gmail connected: ${DEMO_CONNECTION.email}`);
     let tick = 0;
     setFirstPass(demoPassAt(0));
     timer.current = setInterval(() => {

@@ -30,12 +30,12 @@ export function StepOutlets({
       <h1 className="nr-setup__title">{existing ? 'Your news' : 'Choose your news'}</h1>
       <p className="nr-setup__dek">
         {existing
-          ? 'These are the outlets in your feed now. Change them here or any time in Sources.'
-          : 'Pick the outlets whose stories you want in your feed. Change this any time in Sources.'}
+          ? 'You can change these any time in Sources'
+          : 'You can change these any time in Sources'}
       </p>
       {failed ? (
         <p role="status" className="nr-message">
-          The outlets could not be loaded. You can choose them later in Sources.
+          Couldn’t load outlets. You can choose them later in Sources.
         </p>
       ) : null}
       {choices === null ? (

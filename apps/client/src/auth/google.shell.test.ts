@@ -66,12 +66,18 @@ describe('in a native shell (spec 028)', () => {
   it('reports a missing address or a browser that would not open', async () => {
     const fake = fakeClient();
     fake.auth.signInWithOAuth.mockResolvedValueOnce({ data: { url: null }, error: null });
-    expect(await signInWithGoogle(fake.client, 'x')).toBe('Could not start Google sign-in.');
+    expect(await signInWithGoogle(fake.client, 'x')).toBe(
+      'Couldn’t start Google sign-in. Try again.',
+    );
     fake.auth.signInWithOAuth.mockResolvedValueOnce({ data: null, error: null });
-    expect(await signInWithGoogle(fake.client, 'x')).toBe('Could not start Google sign-in.');
+    expect(await signInWithGoogle(fake.client, 'x')).toBe(
+      'Couldn’t start Google sign-in. Try again.',
+    );
     fake.auth.signInWithOAuth.mockResolvedValueOnce({ data: { url: GOOGLE }, error: null });
     outside.openOutside.mockRejectedValueOnce(new Error('no browser'));
-    expect(await signInWithGoogle(fake.client, 'x')).toBe('Could not start Google sign-in.');
+    expect(await signInWithGoogle(fake.client, 'x')).toBe(
+      'Couldn’t start Google sign-in. Try again.',
+    );
   });
 
   it('uses the code flow and finishes returns itself', () => {

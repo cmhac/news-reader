@@ -104,7 +104,7 @@ export async function signInWithGoogle(
     provider: 'google',
     options: oauthOptions(origin, loginHint),
   });
-  return leaveForGoogle(result, 'Could not start Google sign-in.');
+  return leaveForGoogle(result, 'Couldn’t start Google sign-in. Try again.');
 }
 
 /**
@@ -133,7 +133,7 @@ export async function connectGmail(
     provider: 'google',
     options: oauthOptions(origin, hint),
   });
-  return leaveForGoogle(result, 'Could not start connecting Gmail.');
+  return leaveForGoogle(result, 'Couldn’t connect Gmail. Try again.');
 }
 
 export async function sendMagicLink(
@@ -157,8 +157,7 @@ export const CODE_LENGTH = 6;
 export const normalizeCode = (value: string): string => value.replace(/\s+/g, '');
 export const isCode = (value: string): boolean => new RegExp(`^\\d{${CODE_LENGTH}}$`).test(value);
 
-export const CODE_FAILED =
-  'That code didn’t work. Check it, or send a new email and use the newest code.';
+export const CODE_FAILED = 'That code didn’t work. Check it, or use the code in your newest email.';
 
 /**
  * Signs in with the code from the sign-in email, for an installed iPhone app whose storage is
@@ -177,7 +176,7 @@ export async function verifyCode(
     return 'Too many tries. Wait a few minutes, then try again.';
   }
   if (name === 'AuthRetryableFetchError' && status === 0) {
-    return 'No connection. Check your internet, then try again.';
+    return 'You’re offline. Connect to the internet and try again.';
   }
   return CODE_FAILED;
 }
@@ -191,10 +190,10 @@ interface AuthFailure {
 /** Why a link was not sent, in plain words (spec 026 FR-015; Supabase auth error codes). */
 function linkFailure({ name, status, code }: AuthFailure): string {
   if (status === 429 || code === 'over_email_send_rate_limit') {
-    return 'Too many links were asked for. Wait a few minutes, then try again.';
+    return 'Too many emails requested. Wait a few minutes, then try again.';
   }
   if (name === 'AuthRetryableFetchError' && status === 0) {
-    return 'No connection. Check your internet, then try again.';
+    return 'You’re offline. Connect to the internet and try again.';
   }
   if (code === 'email_address_invalid') {
     return 'That address can’t receive sign-in links. Try another address.';
@@ -204,7 +203,7 @@ function linkFailure({ name, status, code }: AuthFailure): string {
 
 export async function disconnectGmail(client: SupabaseClient): Promise<string | null> {
   const { error } = await client.rpc('disconnect_gmail');
-  return error ? 'Could not disconnect Gmail.' : null;
+  return error ? 'Couldn’t disconnect Gmail. Try again.' : null;
 }
 
 export async function signOut(client: SupabaseClient): Promise<void> {
@@ -268,18 +267,18 @@ export async function saveConnection(
   const refresh = session.provider_refresh_token;
   const access = session.provider_token;
   if (!refresh || !access) {
-    return notConnected('Google did not allow Gmail access. Gmail was not connected.');
+    return notConnected('Gmail wasn’t connected because Google didn’t allow access');
   }
   const { scopes, email: granted } = await grantedGmail(access, fetcher);
   if (scopes.length === 0) {
-    return notConnected('Gmail permission was not granted. Gmail was not connected.');
+    return notConnected('Gmail wasn’t connected because permission wasn’t given');
   }
   const identities = session.user.identities ?? [];
   const googles = identities.filter((i) => i.provider === 'google');
   const identityEmail = (i: (typeof googles)[number]) => (i.identity_data?.email as string) ?? '';
   const email = granted ?? (googles[0] ? identityEmail(googles[0]) : '');
   if (!email) {
-    return notConnected('Google did not share an address. Gmail was not connected.');
+    return notConnected('Gmail wasn’t connected because Google didn’t share an address');
   }
   // Spec 096: only the account's own address. A different Google account just linked for Gmail
   // is unlinked again, and its token goes nowhere.
@@ -300,7 +299,7 @@ export async function saveConnection(
     if ((error as { hint?: string | null }).hint === 'gmail_not_own') {
       return { kind: 'not-own', expected: own.toLowerCase(), picked: email.toLowerCase() };
     }
-    return notConnected('Saving the connection failed. Gmail was not connected.');
+    return notConnected('Couldn’t connect Gmail. Try again.');
   }
   return {
     kind: 'connected',
@@ -323,10 +322,10 @@ export function readReturnError(search: string, hash: string): Outcome {
     return { kind: 'link-invalid' };
   }
   if (error === 'access_denied') {
-    return notConnected('Gmail permission was declined. Gmail was not connected.');
+    return notConnected('Gmail wasn’t connected because permission was declined');
   }
   if (error) {
-    return notConnected('Sign-in did not complete. Try again.');
+    return notConnected('Couldn’t sign you in. Try again.');
   }
   return { kind: 'none' };
 }

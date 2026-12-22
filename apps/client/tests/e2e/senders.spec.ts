@@ -28,7 +28,7 @@ test('approve, reject and Undo save each change, and the badge follows', async (
   await expect.poll(() => rows.patches?.at(-1)?.body).toEqual({ status: 'pending' });
   await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
   await page.getByRole('button', { name: 'Reject PBS' }).click();
-  await expect(page.getByText('PBS rejected.')).toBeVisible();
+  await expect(page.getByText('PBS rejected')).toBeVisible();
   await expect.poll(() => rows.patches?.at(-1)?.body).toEqual({ status: 'rejected' });
 });
 
@@ -39,7 +39,7 @@ test('Reject all waiting asks, rejects only waiting senders and can be undone', 
   await page.goto('/sources/senders');
   await page.getByRole('button', { name: 'Reject all waiting' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Reject 12' }).click();
-  await expect(page.getByText('No senders waiting.')).toBeVisible();
+  await expect(page.getByText('No senders waiting')).toBeVisible();
   await expect.poll(() => rows.patches?.length).toBe(1);
   expect(rows.patches?.[0]?.query).toContain('status=eq.pending');
   expect(rows.patches?.[0]?.body).toEqual({ status: 'rejected' });
@@ -51,7 +51,7 @@ test('a failed change is put back with a message', async ({ page }) => {
   await stubSupabase(page, { session: true, row: CONNECTED, sendersStatus: 500 });
   await page.goto('/sources/senders');
   await page.getByRole('button', { name: 'Approve PBS' }).click();
-  await expect(page.getByRole('alert')).toHaveText('That change was not saved. Try again.');
+  await expect(page.getByRole('alert')).toHaveText('Couldn’t save. Try again.');
   await expect(page.getByRole('tab', { name: 'Waiting 12' })).toBeVisible();
 });
 
@@ -72,7 +72,7 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
     page.getByText(`Rejected Money Stuff and deleted ${deleted} newsletters`),
   ).toBeVisible();
   await page.goto('/feed?sender=demo-sender-2');
-  await expect(page.getByText('Nothing from Money Stuff yet.')).toBeVisible();
+  await expect(page.getByText('Nothing from Money Stuff yet')).toBeVisible();
 });
 
 test('an approved sender has no image switch (spec 081)', async ({ page }) => {

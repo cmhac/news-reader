@@ -53,16 +53,16 @@ export function bareDomain(website: string): string {
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
-export const NOT_A_SITE = 'Type the outlet’s website, such as houstonchronicle.com.';
+export const NOT_A_SITE = 'Enter a website, such as houstonchronicle.com';
 
 /** What is wrong with the form before anything is sent, or null when it can be sent. */
 export function checkRequest(name: string, website: string, note: string): string | null {
-  if (name.trim() === '') return 'Type the outlet’s name.';
-  if (name.trim().length > LIMITS.name) return `Keep the name under ${LIMITS.name} characters.`;
+  if (name.trim() === '') return 'Enter the outlet’s name';
+  if (name.trim().length > LIMITS.name) return `Use ${LIMITS.name} characters or fewer`;
   if (website.trim().length > LIMITS.website || !DOMAIN.test(bareDomain(website))) {
     return NOT_A_SITE;
   }
-  if (note.trim().length > LIMITS.note) return `Keep the note under ${LIMITS.note} characters.`;
+  if (note.trim().length > LIMITS.note) return `Use ${LIMITS.note} characters or fewer`;
   return null;
 }
 

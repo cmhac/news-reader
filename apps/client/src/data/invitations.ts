@@ -39,31 +39,31 @@ export function explainInvitation(code: string, email = ''): string {
   const who = email.trim().toLowerCase() || 'That address';
   switch (code) {
     case 'bad_email':
-      return 'Enter a full email address, like name@example.com.';
+      return 'Enter a full email address, like name@example.com';
     case 'has_account':
-      return `${who} already has an account. Nothing was sent.`;
+      return `${who} already has an account`;
     case 'already_invited':
-      return `${who} already has an invitation. Use Resend on it instead.`;
+      return `${who} is already invited. Use Resend instead.`;
     case 'not_found':
-      return 'That invitation is no longer open. Nothing was sent.';
+      return 'That invitation is no longer open';
     case 'admin':
-      return 'Only an administrator can do that.';
+      return 'Only an admin can do that';
     case 'owner':
-      return 'Only the owner can turn invite-only on or off.';
+      return 'Only the owner can turn invite-only on or off';
     case 'signed-out':
-      return 'You were signed out. Sign in again and retry.';
+      return 'You’re signed out. Sign in again.';
     default:
-      return 'Could not reach the server. Nothing changed. Try again.';
+      return 'Couldn’t connect. Nothing changed. Try again.';
   }
 }
 
 /** What the admin sees after an invitation email went out, or didn't. */
 export function sentLine({ email, sent, reason }: InviteOutcome): string {
-  if (sent) return `Invitation sent to ${email}.`;
+  if (sent) return `Invitation sent to ${email}`;
   if (reason === 'limit') {
-    return `Too many emails were sent in the last hour. The invitation for ${email} is saved; Resend it later.`;
+    return `Invitation saved, but not emailed. Too many emails were sent this hour, so use Resend later.`;
   }
-  return `Couldn’t reach the email service. The invitation for ${email} is saved; Resend it.`;
+  return `Invitation saved, but not emailed. Use Resend to try again.`;
 }
 
 const FUNCTION = 'invitations';

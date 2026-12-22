@@ -101,9 +101,9 @@ test.describe('sign-in states (US2)', () => {
     const status = page.getByRole('status');
     await expect(status).toContainText('Check your email');
     await expect(status).toContainText('reader@example.com');
-    await expect(status).toContainText('Open the link on this device, or type the code here.');
+    await expect(status).toContainText('Open the link on this device or enter the code.');
     await page.getByRole('button', { name: 'Send again' }).click();
-    await expect(status).toContainText('A new email was sent. Use the newest link or code.');
+    await expect(status).toContainText('New email sent. Use its link or code.');
     await page.getByRole('button', { name: 'Use a different email' }).click();
     await expect(page.getByLabel('Email address')).toBeFocused();
     await expect(page.getByLabel('Email address')).toHaveValue('');
@@ -118,9 +118,7 @@ test.describe('sign-in states (US2)', () => {
     await page.goto('/sign-in');
     await page.getByLabel('Email address').fill('reader@example');
     await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-    await expect(
-      page.getByText('Enter a full email address, like name@example.com.'),
-    ).toBeVisible();
+    await expect(page.getByText('Enter a full email address, like name@example.com')).toBeVisible();
     await expect(page.getByLabel('Email address')).toHaveAttribute('aria-invalid', 'true');
     expect(asked).toBe(false);
   });
@@ -130,8 +128,8 @@ test.describe('sign-in states (US2)', () => {
     await page.goto('/sign-in');
     await page.getByLabel('Email address').fill('reader@example.com');
     await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-    await expect(page.getByRole('alert')).toContainText('The link was not sent.');
-    await expect(page.getByRole('alert')).toContainText('Too many links were asked for');
+    await expect(page.getByRole('alert')).toContainText('Couldn’t send the email');
+    await expect(page.getByRole('alert')).toContainText('Too many emails requested');
     await expect(page.getByLabel('Email address')).toHaveValue('reader@example.com');
   });
 
@@ -141,14 +139,14 @@ test.describe('sign-in states (US2)', () => {
     await page.goto('/sign-in');
     await page.getByLabel('Email address').fill('reader@example.com');
     await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-    await expect(page.getByRole('alert')).toContainText('No connection');
+    await expect(page.getByRole('alert')).toContainText('You’re offline');
   });
 
   test('coming back from an old link explains it above the actions', async ({ page }) => {
     await stubSupabase(page);
     await page.goto('/sign-in#error=access_denied&error_code=otp_expired');
     await expect(page.getByRole('status')).toContainText(
-      'That link is no longer valid. Ask for a new one below.',
+      'That link no longer works. Get a new one below.',
     );
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
   });

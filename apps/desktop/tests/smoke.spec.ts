@@ -16,7 +16,7 @@ test('the desktop shell opens the landing page and keeps outside sites out', asy
   try {
     const page = await app.firstWindow();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Your outlets and newsletters, newest first.',
+      'Your news outlets and newsletters in one feed',
       { timeout: 30_000 },
     );
     expect(page.url()).toBe('app://news-reader/');
@@ -74,7 +74,7 @@ test('an app link reaches the sign-in page, on start and from a second launch', 
   const app = await electron.launch({ args: [main, `--user-data-dir=${userData}`, EXPIRED] });
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('That link is no longer valid.')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('That link no longer works.')).toBeVisible({ timeout: 30_000 });
     expect(page.url()).toBe('app://news-reader/sign-in');
 
     await page.getByRole('link', { name: 'Privacy policy' }).first().click();
@@ -92,7 +92,7 @@ test('an app link reaches the sign-in page, on start and from a second launch', 
     const code = await new Promise<number | null>((done) => second.on('exit', done));
     expect(code, errors).toBe(0);
     await expect(page).toHaveURL('app://news-reader/sign-in', { timeout: 15_000 });
-    await expect(page.getByText('That link is no longer valid.')).toBeVisible();
+    await expect(page.getByText('That link no longer works.')).toBeVisible();
     expect(app.windows()).toHaveLength(1);
     await page.screenshot({ path: join(here, '..', 'test-results', 'desktop-app-link.png') });
   } finally {

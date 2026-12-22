@@ -38,16 +38,14 @@ function fakeClient(results: (Result | Error)[]) {
 describe('explainAdmin', () => {
   it('puts refusals and failures in plain words', () => {
     expect(explainAdmin({ message: 'TypeError: Failed to fetch' })).toBe(
-      'Could not reach the server. Nothing changed. Try again.',
+      'Couldn’t connect. Nothing changed. Try again.',
     );
-    expect(explainAdmin({ message: 'x', code: '42501' })).toBe(
-      'Only an administrator can do that.',
-    );
+    expect(explainAdmin({ message: 'x', code: '42501' })).toBe('Only an admin can do that');
     expect(explainAdmin({ message: 'x', code: '42501', hint: 'owner' })).toBe(
-      'Only the owner can change who is an administrator.',
+      'Only the owner can change admins',
     );
     expect(explainAdmin({ message: 'x', code: '42501', hint: 'admin' })).toBe(
-      'Administrators cannot be suspended or deleted.',
+      'Admins can’t be suspended or deleted',
     );
     expect(explainAdmin({ message: 'that outlet is no longer listed', code: 'P0002' })).toBe(
       'That outlet is no longer listed.',
@@ -57,7 +55,7 @@ describe('explainAdmin', () => {
     ).toBe('That Bluesky account already belongs to X.');
     expect(explainAdmin({ message: 'type the name!', code: '22023' })).toBe('Type the name!');
     expect(explainAdmin({ message: 'boom', code: 'XX000' })).toBe(
-      'That did not work. Nothing changed. Try again.',
+      'That didn’t work. Nothing changed. Try again.',
     );
   });
 });
@@ -375,9 +373,9 @@ describe('supabaseAdminApi', () => {
       Object.assign(new Error(''), { message: undefined }) as Error,
     ]);
     await expect(api.setAdmin('u', true)).rejects.toThrow(
-      new AdminError('Only the owner can change who is an administrator.'),
+      new AdminError('Only the owner can change admins'),
     );
-    await expect(api.users()).rejects.toThrow('Could not reach the server');
+    await expect(api.users()).rejects.toThrow('Couldn’t connect. Nothing changed.');
     await expect(api.outlets()).rejects.toBeInstanceOf(AdminError);
   });
 

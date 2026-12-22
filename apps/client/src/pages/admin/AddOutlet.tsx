@@ -22,9 +22,9 @@ import { PROOF } from './format';
 import { Verification } from './Verification';
 
 const message = (error: unknown) =>
-  (error as Error)?.message || 'That did not work. Nothing changed. Try again.';
+  (error as Error)?.message || 'That didn’t work. Nothing changed. Try again.';
 const directoryMessage = (error: unknown) =>
-  error instanceof DirectoryError ? error.message : 'Bluesky could not be reached. Try again.';
+  error instanceof DirectoryError ? error.message : 'Couldn’t reach Bluesky. Try again.';
 
 interface Found {
   identity: Identity;
@@ -222,8 +222,8 @@ export function AddOutlet({
         `/admin/outlets/${target}`,
         saying(
           outlet
-            ? `@${found.identity.handle} is added to ${outlet.name}.`
-            : `${draft.name} is added. The next pass reads it.`,
+            ? `Added @${found.identity.handle} to ${outlet.name}`
+            : `Added ${draft.name}. Its stories arrive within about 10 minutes.`,
         ),
       );
     } catch (error) {
@@ -274,11 +274,7 @@ export function AddOutlet({
     <div className="nr-admin-form">
       {back}
       <h2 className="nr-page__title">{outlet ? 'Add account' : 'Add outlet'}</h2>
-      {outlet ? null : (
-        <p className="nr-page__intro">
-          Search for its Bluesky account by name. Nothing is stored until you add it.
-        </p>
-      )}
+
       <form onSubmit={(e) => void submit(e)}>
         <label className="nr-field" htmlFor="nr-add-handle">
           Find the outlet on Bluesky
@@ -299,7 +295,7 @@ export function AddOutlet({
           </Button>
         </div>
         <p className="nr-field__hint" id="nr-add-handle-hint">
-          A publication’s name, a handle, @handle or bsky.app profile link.
+          Name, handle or bsky.app link
         </p>
       </form>
 
@@ -359,7 +355,7 @@ export function AddOutlet({
 
       {seen && takenBy ? (
         <p role="alert" className="nr-callout nr-admin-callout">
-          That account is already listed under {takenBy}. Nothing was added.
+          Already listed under {takenBy}
         </p>
       ) : null}
 
@@ -369,16 +365,15 @@ export function AddOutlet({
             Recent activity
           </h3>
           {seen.activity === null ? (
-            <p className="nr-text">Bluesky did not show its recent posts. You can still add it.</p>
+            <p className="nr-text">Couldn’t load recent posts. You can still add it.</p>
           ) : quiet ? (
             <p className="nr-callout nr-admin-callout">
-              None of its last {seen.activity.posts} posts link a story, so it would bring in no
-              stories. Add it anyway?
+              None of its last {seen.activity.posts} posts link to a story. Add it anyway?
             </p>
           ) : (
             <>
               <p className="nr-text">
-                {seen.activity.linkCards} of its last {seen.activity.posts} posts link a story.
+                {seen.activity.linkCards} of its last {seen.activity.posts} posts link to a story
               </p>
               <ul className="nr-admin-headlines">
                 {seen.activity.newest.map((card) => (
@@ -397,11 +392,11 @@ export function AddOutlet({
 
       {seen && !outlet && !takenBy ? (
         <div>
-          {field('name', 'Outlet name', 'Filled in from the Bluesky account. Check it.')}
+          {field('name', 'Outlet name', 'From the Bluesky account. Check it.')}
           {field(
             'slug',
             'Short name (can’t change later)',
-            'Used in links. Lower-case letters, numbers and dashes.',
+            'Used in links. Lowercase letters, numbers and dashes.',
           )}
           {field('domain', 'Web domain')}
           {field('homepage', 'Homepage')}
@@ -425,8 +420,8 @@ export function AddOutlet({
       {askUnverified && seen ? (
         <div className="nr-callout nr-admin-callout" role="alert">
           <p className="nr-admin-callout__text">
-            No proof this is the outlet’s own account: the handle is not on {domain || 'its domain'}{' '}
-            and Bluesky shows no verification. Add it as unverified?
+            Can’t confirm this is the outlet’s own account. The handle isn’t on{' '}
+            {domain || 'its domain'} and Bluesky hasn’t verified it. Add it as unverified?
           </p>
           <div className="nr-actions">
             <Button variant="primary" disabled={busy} onClick={() => void save(seen, true)}>
