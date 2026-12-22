@@ -19,6 +19,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import pairwise
 
 __all__ = [
@@ -160,7 +161,9 @@ class Block:
     terms: tuple[str, ...]
     idf: tuple[float, ...]
 
+    @cached_property
     def index(self) -> dict[str, int]:
+        """Term to place, built once: a training run asks for it on every email."""
         return {t: i for i, t in enumerate(self.terms)}
 
 
@@ -199,7 +202,7 @@ class Featurizer:
         tokens = block_tokens(email)
         offset = len(SHAPE_NAMES)
         for block in self.blocks:
-            index = block.index()
+            index = block.index
             counts = Counter(t for t in tokens[block.name] if t in index)
             weights = {
                 index[t]: (1.0 + math.log(c)) * block.idf[index[t]] for t, c in counts.items()

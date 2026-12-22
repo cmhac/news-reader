@@ -29,3 +29,9 @@ supabase/.branches/
 supabase/.env
 supabase/.env.*
 .contracts-results/
+
+# Real mail never goes in the repo (spec 117)
+*.mbox
+*.eml
+test-list*.json
+*.labels.json

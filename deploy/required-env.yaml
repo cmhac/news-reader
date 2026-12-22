@@ -117,8 +117,35 @@ variables:
     environments: [dev, prod]
     phase: 1
     example_in: [services/.env.example]
-    where: 'Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys.'
+    where: 'Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. On dev, set it on the newsletter-training-dev service too, which does not use the group.'
     failure_if_missing: Workers cannot write to the database.
+  - name: ANTHROPIC_API_KEY
+    kind: secret
+    consumers: [workers]
+    store: render-group
+    environments: [dev]
+    phase: 2
+    example_in: [services/.env.example]
+    where: 'Render, on the newsletter-training-dev service itself, never in the shared group. A key from the Claude Console made for this job only.'
+    failure_if_missing: The classifier training job stops before it writes anything. Nothing else uses it.
+  - name: TRAINING_MODE
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev]
+    phase: 2
+    example_in: [services/.env.example]
+    where: 'Render, on the newsletter-training-dev service itself. One of trial, full or retrain.'
+    failure_if_missing: The classifier training job runs the small trial.
+  - name: TRAINING_DATASET
+    kind: config
+    consumers: [workers]
+    store: render-group
+    environments: [dev]
+    phase: 2
+    example_in: [services/.env.example]
+    where: 'Render, on the newsletter-training-dev service itself, only for retrain. The name of the run whose dataset to train on.'
+    failure_if_missing: A retrain stops with a message. Other modes ignore it.
   - name: POLLER_USER_AGENT
     kind: config
     consumers: [workers]

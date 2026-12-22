@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
 from pathlib import Path
 
 import lightgbm as lgb
@@ -116,3 +117,46 @@ def test_gate_and_final_bundle(senders: list[Sender], tmp_path: Path) -> None:
     assert (
         train.read_senders(_write(tmp_path / "x.csv", senders[:3]))[0].address == senders[0].address
     )
+
+
+def _sender(name: str, newsletter: bool, texts: list[str], group: str | None = None) -> Sender:
+    address = f"{name}@{name}.example"
+    emails = tuple(Email(name, address, t, "", t) for t in texts)
+    return Sender(address, name, newsletter, emails, group)
+
+
+def test_equal_senders_share_the_weight() -> None:
+    senders = [_sender("a", True, ["one"] * 3), _sender("b", False, ["two"])]
+    weights = train._row_weights(senders)
+    assert len(weights) == 8 and sum(weights) == pytest.approx(8)
+    assert sum(weights[:6]) == pytest.approx(sum(weights[6:]))
+
+
+def test_equal_senders_count_once_in_the_vocabulary() -> None:
+    senders = [_sender("a", True, ["loud"] * 5), _sender("b", False, ["shared"]), _sender("c", False, ["shared"]), Sender("d@d.example", "d", False)]  # fmt: skip
+    assert "loud" in train.fit_featurizer(senders).blocks[2].terms
+    assert train.fit_featurizer(senders, equal_senders=True).blocks[2].terms == (
+        "shared",
+        "shared shared",
+    )
+
+
+def test_equal_senders_changes_the_model_and_stays_repeatable(senders: list[Sender]) -> None:
+    more = [*senders, _sender("zed", True, ["the weekly essay"] * 8)]
+    plain, equal = train.train_bundle(more, "v")[1], train.train_bundle(more, "v", equal_senders=True)[1]  # fmt: skip
+    assert plain != equal
+    assert equal == train.train_bundle(more, "v", equal_senders=True)[1]
+
+
+def test_a_group_stays_in_one_fold(senders: list[Sender], monkeypatch: pytest.MonkeyPatch) -> None:
+    paired = [replace(s, group=f"pair-{i // 2}") for i, s in enumerate(senders)]
+    seen: list[set[str]] = []
+    original = train.train_bundle
+
+    def spy(part: list[Sender], *args: object, **kwargs: object) -> object:
+        seen.append({s.fold_group for s in part})
+        return original(part, "v")
+
+    monkeypatch.setattr(train, "train_bundle", spy)
+    train.oof_sender_scores(paired, folds=2, seeds=1)
+    assert seen[0].isdisjoint(seen[1])

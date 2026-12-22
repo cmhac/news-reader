@@ -65,6 +65,12 @@ class Sender:
     display_name: str
     newsletter: bool
     emails: tuple[Email, ...] = field(default=())
+    # Senders with the same group stay in one fold; without one, the address is the group.
+    group: str | None = None
+
+    @property
+    def fold_group(self) -> str:
+        return (self.group or self.address).lower()
 
     def name_only(self) -> Email:
         return Email(self.display_name, self.address)
@@ -116,11 +122,29 @@ def training_rows(senders: Iterable[Sender]) -> list[tuple[Email, int, str]]:
     return rows
 
 
-def fit_featurizer(senders: Sequence[Sender]) -> Featurizer:
-    """Name and domain blocks from one document per sender; the text block from every email."""
+def _row_weights(senders: Sequence[Sender]) -> list[float]:
+    """One weight per training row: each sender's rows add up to the same total, mean 1."""
+    counts = [len(training_rows([s])) for s in senders]
+    scale = sum(counts) / len(senders)
+    return [scale / n for n in counts for _ in range(n)]
+
+
+def fit_featurizer(senders: Sequence[Sender], equal_senders: bool = False) -> Featurizer:
+    """Name and domain blocks from one document per sender; the text block from every email.
+
+    With ``equal_senders`` the text block sees one document per sender holding each of its terms
+    once, so a sender with ten emails shapes the vocabulary no more than a sender with one.
+    """
     unique = {(s.address.lower(), s.display_name): s.name_only() for s in senders}
     ids = [block_tokens(e) for e in unique.values()]
-    texts = [block_tokens(e)["text"] for s in senders for e in s.emails]
+    if equal_senders:
+        texts = [
+            list({t for e in s.emails for t in block_tokens(e)["text"]})
+            for s in senders
+            if s.emails
+        ]
+    else:
+        texts = [block_tokens(e)["text"] for s in senders for e in s.emails]
     return Featurizer(
         (
             fit_block("name", (t["name"] for t in ids)),
@@ -171,15 +195,23 @@ def _matrix(featurizer: Featurizer, emails: Sequence[Email]) -> Any:
 
 
 def train_bundle(
-    senders: Sequence[Sender], version: str, cutoff: float = 0.5, report: Mapping[str, Any] = {}
+    senders: Sequence[Sender],
+    version: str,
+    cutoff: float = 0.5,
+    report: Mapping[str, Any] = {},
+    equal_senders: bool = False,
 ) -> tuple[Bundle, dict[str, Any]]:
-    """Fit the featurizer and trees on ``senders``; return the bundle and its JSON."""
+    """Fit the featurizer and trees on ``senders``; return the bundle and its JSON.
+
+    ``equal_senders`` (spec 117) makes every sender count the same, however many emails it has.
+    """
     import lightgbm as lgb
 
-    featurizer = fit_featurizer(senders)
+    featurizer = fit_featurizer(senders, equal_senders)
     rows = training_rows(senders)
     x = _matrix(featurizer, [e for e, _, _ in rows])
-    booster = lgb.train(PARAMS, lgb.Dataset(x, label=[y for _, y, _ in rows]))
+    weight = _row_weights(senders) if equal_senders else None
+    booster = lgb.train(PARAMS, lgb.Dataset(x, label=[y for _, y, _ in rows], weight=weight))
     trees = [flatten_tree(t["tree_structure"]) for t in booster.dump_model()["tree_info"]]
     data = bundle_json(version, cutoff, featurizer, trees, report)
     bundle = parse_bundle(data)
@@ -209,19 +241,23 @@ def cutoff_for_recall(scores: Sequence[float], labels: Sequence[bool], recall: f
     return positives[math.ceil(recall * len(positives)) - 1]
 
 
-def oof_sender_scores(senders: Sequence[Sender], folds: int = 5, seeds: int = 3) -> list[float]:
-    """Out-of-fold sender scores, grouped by address, averaged over ``seeds`` shuffles."""
+def oof_sender_scores(
+    senders: Sequence[Sender], folds: int = 5, seeds: int = 3, equal_senders: bool = False
+) -> list[float]:
+    """Out-of-fold sender scores, grouped by address (or ``Sender.group``), averaged over ``seeds`` shuffles."""
     from sklearn.model_selection import (  # type: ignore[import-untyped]
         StratifiedGroupKFold,
     )
 
     labels = [int(s.newsletter) for s in senders]
-    groups = [s.address.lower() for s in senders]
+    groups = [s.fold_group for s in senders]
     out = [0.0] * len(senders)
     for seed in range(seeds):
         split = StratifiedGroupKFold(folds, shuffle=True, random_state=seed)
         for train, valid in split.split(senders, labels, groups):
-            bundle, _ = train_bundle([senders[i] for i in train], "oof")
+            bundle, _ = train_bundle(
+                [senders[i] for i in train], "oof", equal_senders=equal_senders
+            )
             scores = sender_scores(_scorer(bundle), [senders[i] for i in valid])
             for i, s in zip(valid, scores, strict=True):
                 out[int(i)] += s / seeds

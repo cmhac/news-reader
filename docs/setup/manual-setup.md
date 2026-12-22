@@ -31,7 +31,7 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 | `RESEND_API_KEY_DEV` | secret | github-actions | dev | GitHub repository, Settings, Secrets and variables, Actions. A Resend API key with Sending access, limited to the domain news-reader.chrishacker.io (Resend, API Keys, Create API key). The dev deploy copies it into the invitations Edge Function as RESEND_API_KEY (spec 096). | The dev Edge Functions deploy fails and names it; nothing is deployed. |
 | `DATABASE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment (news-reader-dev-env or news-reader-prod-env). | Workers cannot connect to the database. |
 | `SUPABASE_URL` | config | render-group | dev, prod | Render, the environment group of that environment. Public project URL from Supabase, Project Settings, API. | Workers cannot reach the database. |
-| `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. | Workers cannot write to the database. |
+| `SUPABASE_SECRET_KEY` | secret | render-group | dev, prod | Render, the environment group of that environment. Secret key from Supabase, Project Settings, API Keys. On dev, set it on the newsletter-training-dev service too, which does not use the group. | Workers cannot write to the database. |
 | `POLLER_USER_AGENT` | config | render-group | dev, prod | Render, the environment group of that environment. | The news worker cannot identify itself to Bluesky and the link shorteners it asks. |
 | `POLLER_CONTACT` | config | render-group | dev, prod | Render, the environment group of that environment. A contact address or URL, sent in the user agent. | The news worker cannot identify itself to Bluesky and the link shorteners it asks. |
 | `CLAUDE_ROUTINE_URL` | secret | render-group | dev, prod | Render, the environment group of that environment. Create the routine in Claude Code first. | Worker errors are not reported to the routine. |
@@ -46,6 +46,9 @@ The table below is generated from `deploy/required-env.yaml`. Edit that file, th
 
 | Name | Kind | Stored in | Environments | Where to set it | If it is missing |
 | --- | --- | --- | --- | --- | --- |
+| `ANTHROPIC_API_KEY` | secret | render-group | dev | Render, on the newsletter-training-dev service itself, never in the shared group. A key from the Claude Console made for this job only. | The classifier training job stops before it writes anything. Nothing else uses it. |
+| `TRAINING_MODE` | config | render-group | dev | Render, on the newsletter-training-dev service itself. One of trial, full or retrain. | The classifier training job runs the small trial. |
+| `TRAINING_DATASET` | config | render-group | dev | Render, on the newsletter-training-dev service itself, only for retrain. The name of the run whose dataset to train on. | A retrain stops with a message. Other modes ignore it. |
 | `GOOGLE_PUBSUB_SERVICE_ACCOUNT` | secret | render-group | dev, prod | Render, the environment group of that environment. A Google service account key for Pub/Sub. | The Gmail worker cannot receive push notifications. |
 
 ### Phase 3
@@ -125,6 +128,10 @@ Use this to see real items arrive in `news-reader-dev`. It needs the seed's acco
 `--force` reads the chosen accounts even while they are backing off after failures. `--budget SECONDS` changes the 7-minute stop. Details: `specs/018-bluesky-news-ingest/contracts/cli.md` and `specs/018-bluesky-news-ingest/quickstart.md`.
 
 To add or remove an outlet's account: `uv run source-admin account add <handle> --source <slug>` and `uv run source-admin account remove <handle>` (see `services/source-admin/README.md`), or edit the `source_accounts` table directly.
+
+## Classifier training job (spec 117)
+
+`newsletter-training-dev` on Render makes the newsletter model from made-up mail. It never runs on its own. Once, after the blueprint adds it, open the service, then Environment, and add `ANTHROPIC_API_KEY` and `SUPABASE_SECRET_KEY`. Each paid run needs Chris's approval. The steps, including the private test list, are in `specs/117-synthetic-classifier-training/quickstart.md`.
 
 ## Prod (phase 4)
 

@@ -3,6 +3,8 @@
 # Cron job (spec 018): news-ingest reads the outlets' Bluesky accounts every 10 minutes in each environment.
 # Cron job (spec 016): gmail-newsletters reads approved newsletters from each connected Gmail every 10 minutes.
 # Cron job (spec 102): alerts sends unread newsletter alerts (Web Push, Firebase) to readers who are due, every 10 minutes.
+# Hand-started job (spec 117): newsletter-training makes the newsletter model from synthetic mail. Its schedule is
+# February 31, which never comes, so it runs only when someone presses Trigger Run. Dev only.
 # Secrets are never written here. Environment group values are set by hand in the Render dashboard.
 projects:
   - name: news-reader
@@ -45,6 +47,31 @@ projects:
               - key: PYTHON_VERSION
                 value: 3.12.8
               - fromGroup: news-reader-dev-env
+          - type: cron
+            name: newsletter-training-dev
+            runtime: python
+            plan: 1c-2g
+            schedule: '0 0 31 2 *'
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-newsletter-training
+            startCommand: .venv/bin/newsletter-training job
+            buildFilter:
+              paths:
+                - services/gmail/newsletter-training/**
+                - services/gmail/newsletter-model/src/**
+                - services/gmail/newsletters/src/**
+              ignoredPaths:
+                - services/gmail/newsletter-training/data/**
+                - services/gmail/newsletter-training/releases/**
+            # Not in the environment group: this job must not hold the Google or push secrets.
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.8
+              - key: SUPABASE_URL
+                value: https://qsbqhqliqrcvonscupyd.supabase.co
+              - key: SUPABASE_SECRET_KEY
+                sync: false
+              - key: ANTHROPIC_API_KEY
+                sync: false
           # Spec 113: topic labels and story groups with the distilled model (Chris, Dec 22; issue 214
           # tracks a later move to heavy). About 0.7 GB at peak, so 1 CPU / 2 GB (research R1).
           # Five minutes after the ingest runs so their new items are waiting.
