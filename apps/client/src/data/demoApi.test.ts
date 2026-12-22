@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEMO_FETCH_MS, DEMO_SEARCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
 import { DEMO_SAVED, DEMO_SENDERS } from './demoData';
 import { PAGE_SIZE } from './feedApi';
-import { latestFeedTime } from '../feed/order';
+import {} from '../feed/order';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
 
@@ -77,13 +77,9 @@ describe('demo feed', () => {
     expect(await api.newsletterBody('demo-news-1')).toBeNull();
     const first = (await api.page({ kind: 'all' })).entries;
     const newest = first[0]!;
-    // "N new" counts by real time from the latest item (spec 093), not the top ranked one.
-    const latest = latestFeedTime(first)!;
-    expect(await api.newSince({ kind: 'all' }, latest)).toBe(0);
     // A day later than every sample, so past any credit (at most 12 hours).
     const later = '2026-12-11T19:30:00.000Z';
     api.add({ ...newest, id: 'zz', feed_time: later } as FeedEntry);
-    expect(await api.newSince({ kind: 'all' }, latest)).toBe(1);
     expect((await api.page({ kind: 'all' })).entries[0]!.id).toBe('zz');
     api.add({ ...newest, id: 'zy', feed_time: later } as FeedEntry);
     const top = (await api.page({ kind: 'all' })).entries.map((e) => e.id);
@@ -135,9 +131,6 @@ describe('demo feed', () => {
     // among the 2 newest, so the count stays the same size as the group (spec 103).
     expect((await api.unreadCounts()).find((c) => c.key === key)!.unread).toBe(before);
     expect(await api.pinned({ kind: 'sender', id: one.sender_id! })).toHaveLength(before);
-    expect(
-      await api.newSince({ kind: 'sender', id: one.sender_id! }, '0', { showHidden: true }),
-    ).toBe((await api.newSince({ kind: 'sender', id: one.sender_id! }, '0')) + 1);
     expect((await api.entry(one.id))?.item_hidden).toBe(true);
     await api.setHidden(one.id, false);
     expect((await api.entry(one.id))?.item_hidden).toBe(false);

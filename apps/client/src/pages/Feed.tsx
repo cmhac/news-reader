@@ -38,7 +38,15 @@ import { Letter, SAVE_FAILED } from './Letter';
 import { UndoBar } from './UndoBar';
 import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
-import { pinnedChanges } from './feedPlace';
+import {
+  keepPlace,
+  pinnedChanges,
+  restorePlace,
+  rowsAfter,
+  rowsJoined,
+  visibleRows,
+  type Place,
+} from './feedPlace';
 import { SyncNotice } from '../gmail/SyncNotice';
 import { SendersBanner } from '../senders/SendersBanner';
 import { PageBar } from '../ereader/PageBar';
@@ -69,23 +77,6 @@ export function FeedScreen() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
   return <FeedView />;
-}
-
-/** The first rows still on screen that follow the leaving rows, with where they are now (spec 080). */
-function rowsAfter(scrollEl: HTMLElement, leavingIds: string[]) {
-  const top = scrollEl.getBoundingClientRect().top;
-  const rows = [...scrollEl.querySelectorAll('[data-row]')];
-  const gone = rows.filter((r) => leavingIds.includes(r.getAttribute('data-row') as string));
-  const found: { row: Element; top: number }[] = [];
-  for (const row of rows) {
-    if (!gone.some((g) => g.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING))
-      continue;
-    const rect = row.getBoundingClientRect();
-    if (rect.bottom <= top) continue;
-    found.push({ row, top: rect.top });
-    if (found.length === 3) break;
-  }
-  return found;
 }
 
 function FeedView() {
@@ -125,7 +116,8 @@ function FeedView() {
   const [alert, setAlert] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
-  const savedScroll = useRef(0);
+  /** Where the list was when a newsletter opened over it. */
+  const savedScroll = useRef<{ top: number; rows: Place[] }>({ top: 0, rows: [] });
   const pullStart = useRef<number | null>(null);
   const [pull, setPull] = useState(0);
   // The pull hint hides itself after HINT_MS, even while the pull is held (spec 101).
@@ -140,8 +132,6 @@ function FeedView() {
   const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
   // Spec 087: E-reader turns pages of whole rows instead of scrolling.
   const paged = useReaderPaging(app.display.theme);
-  /** Grows each time new items join the top of the list, which goes back to page 1. */
-  const [joined, setJoined] = useState(0);
   const listed = feed.status === 'ready' && (feed.items.length > 0 || feed.pinned.length > 0);
   const blockKeys = useMemo(
     () =>
@@ -158,33 +148,21 @@ function FeedView() {
     keys: blockKeys,
     enabled: paged,
     container: scroller,
-    resetKey: `${key}|${joined}`,
-    layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking}|${pull > 0}`,
+    resetKey: key,
+    layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking && !wide}|${pull > 0}`,
     hasMore: feed.hasMore,
     loadMore: feed.loadMore,
   });
   const turnedByKey = useRef(false);
   const turn = (to: Turn) => (to === 'next' ? pager.next() : pager.prev());
 
-  // Back to Feed on a phone returns to the same place in the list.
+  // Back to Feed on a phone returns to the same place in the list, items added meanwhile or not.
   useEffect(() => {
-    if (!listHidden && scroller.current) scroller.current.scrollTop = savedScroll.current;
+    const el = scroller.current;
+    if (listHidden || !el) return;
+    el.scrollTop = savedScroll.current.top;
+    if (savedScroll.current.top > 0) restorePlace(el, savedScroll.current.rows);
   }, [listHidden]);
-
-  // New items join at once when the reader is at the top; further down they wait behind the pill,
-  // so the list never moves under the reader.
-  const { newCount, showNew: addNew } = feed;
-  useEffect(() => {
-    if (
-      newCount > 0 &&
-      !listHidden &&
-      pager.page === 1 &&
-      (scroller.current as HTMLDivElement).scrollTop <= 0
-    ) {
-      setJoined((n) => n + 1);
-      void addNew();
-    }
-  }, [newCount, listHidden, addNew, pager.page]);
 
   // After a page turned by a key, the first item of the new page takes focus (spec 087 FR-013).
   const firstShown = pager.visible?.[0];
@@ -216,36 +194,33 @@ function FeedView() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // A newsletter that joins the pinned group while the reader is scrolled down grows the page above
-  // them: keep what they are looking at where it is (spec 076; scroll anchoring alone does not).
-  // A read one that leaves the group (spec 080) shrinks it: the rows that stay on screen after the
-  // leaving row are measured before the change (the page is still the old one while this renders)
-  // and put back where they were after it.
-  // A row the reader hides, or brings back with Undo, needs neither: left alone, the rows above it
-  // stay still and the rows below close or open the gap (spec 098).
-  const pinnedBefore = useRef(0);
-  const heightBefore = useRef(0);
+  // Rows that join while the reader is scrolled down (specs 076, 116) must not move what they are
+  // looking at (scroll anchoring alone does not), and nor must a read pinned newsletter that leaves
+  // the group (spec 080). Rows on screen are measured before the change (the page is still the old
+  // one while this renders) and put back where they were after it. At the very top, new rows just
+  // appear. A row the reader hides, or brings back with Undo, needs neither: left alone, the rows
+  // above it stay still and the rows below close or open the gap (spec 098).
   const pinnedIds = useRef<string[]>([]);
+  const rowIds = useRef<string[]>([]);
   const hiddenIds = useRef(new Set<string>());
-  const anchors = useRef<{ row: Element; top: number }[] | null>(null);
+  const anchors = useRef<Place[] | null>(null);
   if (feed.hiddenUndo) hiddenIds.current.add(feed.hiddenUndo.id);
   const pinnedNow = feed.pinned.map((p) => p.id);
+  const rowsNow = [...pinnedNow, ...feed.items.map((i) => i.id)];
   const changes = pinnedChanges(pinnedIds.current, pinnedNow, hiddenIds.current);
+  const joined = changes.arrived || rowsJoined(rowIds.current, rowsNow, hiddenIds.current);
   const scrollEl = scroller.current;
-  if (anchors.current === null && changes.leaving.length > 0 && scrollEl && scrollEl.scrollTop > 0)
-    anchors.current = rowsAfter(scrollEl, changes.leaving);
+  if (anchors.current === null && scrollEl && scrollEl.scrollTop > 0) {
+    if (joined) anchors.current = visibleRows(scrollEl, changes.leaving);
+    else if (changes.leaving.length > 0) anchors.current = rowsAfter(scrollEl, changes.leaving);
+  }
   useLayoutEffect(() => {
-    const el = scroller.current as HTMLDivElement;
-    if (feed.pinned.length > pinnedBefore.current && changes.arrived && el.scrollTop > 0)
-      el.scrollTop += el.scrollHeight - heightBefore.current;
-    const kept = anchors.current?.find((a) => a.row.isConnected);
-    if (kept) el.scrollTop += kept.row.getBoundingClientRect().top - kept.top;
+    if (anchors.current) keepPlace(scroller.current as HTMLDivElement, anchors.current);
     anchors.current = null;
-    pinnedBefore.current = feed.pinned.length;
-    heightBefore.current = el.scrollHeight;
     pinnedIds.current = pinnedNow;
-    // Back in the group after Undo: from now on it leaves or returns like any other row.
-    for (const id of pinnedNow) hiddenIds.current.delete(id);
+    rowIds.current = rowsNow;
+    // Back in the list after Undo: from now on it leaves or returns like any other row.
+    for (const id of rowsNow) hiddenIds.current.delete(id);
   });
 
   const pulling = pull > 0;
@@ -323,7 +298,8 @@ function FeedView() {
   const open = (item: FeedItemView) => {
     if (item.model.kind === 'newsletter') {
       feed.setRead(item.id, true);
-      savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
+      const list = scroller.current as HTMLDivElement;
+      savedScroll.current = { top: list.scrollTop, rows: visibleRows(list) };
       navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`, { state: carry(origin) });
       return;
     }
@@ -435,12 +411,6 @@ function FeedView() {
         setAlert(NOT_SAVED);
       },
     );
-  };
-
-  const showNew = async () => {
-    setJoined((n) => n + 1);
-    await feed.showNew();
-    (scroller.current as HTMLDivElement).scrollTop = 0;
   };
 
   // E-reader: a tap in an edge zone turns the page instead of opening what is under it.
@@ -613,11 +583,6 @@ function FeedView() {
         <p className="nr-feed__note">
           You don’t follow {name}. Follow it in Sources to add it to your feed.
         </p>
-      ) : null}
-      {feed.newCount > 0 ? (
-        <button type="button" className="nr-pill" onClick={() => void showNew()}>
-          ↑ {feed.newCount} new
-        </button>
       ) : null}
       <div
         className={`nr-feed__scroll${paged ? ' nr-feed__scroll--paged' : ''}`}

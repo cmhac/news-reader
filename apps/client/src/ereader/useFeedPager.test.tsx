@@ -272,3 +272,33 @@ describe('useFeedPager layout changes', () => {
     expect(shownKeys()).toEqual(['r0', 'r1']);
   });
 });
+
+describe('rows that join while paging (spec 116)', () => {
+  const shown = () =>
+    [...screen.getByTestId('list').querySelectorAll(`[${BLOCK_ATTR}]`)].map((e) => e.textContent);
+  const press = (name: string) => act(() => void fireEvent.click(screen.getByText(name)));
+
+  it('takes a new row onto page 1', () => {
+    const { rerender } = render(<Harness rows={rows(9)} />);
+    expect(shown()).toEqual(['r0', 'r1', 'r2']);
+    rerender(<Harness rows={[{ key: 'new', h: 100 }, ...rows(9)]} />);
+    expect(shown()).toEqual(['new', 'r0', 'r1']);
+  });
+
+  it('leaves a later page as it is, and pages back to the newest row', () => {
+    const { rerender } = render(<Harness rows={rows(9)} />);
+    press('next');
+    press('next');
+    expect(shown()).toEqual(['r6', 'r7', 'r8']);
+    rerender(
+      <Harness
+        rows={[{ key: 'new', h: 100 }, ...rows(7), { key: 'mid', h: 100 }, ...rows(2, 100, 7)]}
+      />,
+    );
+    expect(shown()).toEqual(['r6', 'r7', 'r8']);
+    expect(screen.getByTestId('state').textContent).toMatch(/^3\|/);
+    press('prev');
+    press('prev');
+    expect(shown()).toEqual(['new', 'r0', 'r1']);
+  });
+});

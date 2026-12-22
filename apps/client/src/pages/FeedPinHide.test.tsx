@@ -138,25 +138,21 @@ describe('feed: pinned group grows while the reader is scrolled down (spec 076)'
   it('keeps what the reader is looking at in place when a newsletter joins the group', async () => {
     setWide(true);
     const feed = demoFeedApi(NOW);
-    let height = 1000;
-    const real = feed.pinned;
-    start({
-      ...feed,
-      pinned: async (filter) => {
-        const rows = await real(filter);
-        // The page grows by one card when the late newsletter is returned.
-        if (rows.some((r) => r.id === 'late-letter')) height = 1150;
-        return rows;
-      },
-    });
+    start(feed);
     await screen.findAllByRole('article');
     const list = document.querySelector('.nr-feed__scroll') as HTMLElement;
-    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 300 });
-    Object.defineProperty(list, 'scrollHeight', { configurable: true, get: () => height });
-    // A check with nothing new redraws once, so the page height is on record.
-    act(() => void window.dispatchEvent(new Event('focus')));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled());
-    expect(list.scrollTop).toBe(300);
+    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 450 });
+    // At 450 the first dated card is at the top of the screen; the new letter joins above it.
+    // Cards are 150 px tall, stacked in page order, and scroll with the list.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const row = this.closest('[data-row]');
+      const at = row
+        ? [...list.querySelectorAll('[data-row]')].indexOf(row) * 150 - list.scrollTop
+        : 0;
+      return { top: at, bottom: at + (row ? 150 : 800) } as DOMRect;
+    });
     feed.add({
       ...((await feed.entry('demo-letter-1')) as NonNullable<
         Awaited<ReturnType<FeedApi['entry']>>
@@ -168,6 +164,6 @@ describe('feed: pinned group grows while the reader is scrolled down (spec 076)'
     });
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(4));
-    expect(list.scrollTop).toBe(450);
+    expect(list.scrollTop).toBe(600);
   });
 });

@@ -108,10 +108,6 @@ export function demoFeedApi(
       const size = options?.limit ?? PAGE_SIZE;
       return { entries: shown.slice(0, size).map((r) => copy(r)), hasMore: shown.length > size };
     },
-    async newSince(filter, feedTime, options) {
-      return rows.filter((r) => matches(r, filter) && visible(r, options) && r.feed_time > feedTime)
-        .length;
-    },
     async pinned(filter) {
       if (filter.kind === 'source') return [];
       const letters = rows.filter(
