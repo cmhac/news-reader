@@ -43,7 +43,7 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
             ? createPortal(
                 <Confirm
                   title="Disconnect Gmail?"
-                  body="The app stops reading your Gmail and deletes your stored newsletters and your sender list. Your Gmail itself is not touched."
+                  body="News reader stops reading your Gmail and deletes your newsletters, including saved ones, and your sender list. Your Gmail doesn’t change."
                   confirm="Disconnect"
                   onConfirm={() => {
                     setAsking(false);

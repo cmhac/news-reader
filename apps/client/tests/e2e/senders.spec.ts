@@ -60,14 +60,16 @@ test('rejecting an approved sender asks, deletes its newsletters and they leave 
 }) => {
   const { rows } = await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources/senders?group=approved');
-  const stored = rows.feed!.filter((r) => r.sender_id === 'demo-sender-2').length;
-  expect(stored).toBeGreaterThan(0);
+  // Saved newsletters stay, so the number leaves them out (spec 115).
+  const theirs = rows.feed!.filter((r) => r.sender_id === 'demo-sender-2');
+  const deleted = theirs.filter((r) => !rows.saved?.[r.id]).length;
+  expect(deleted).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Reject Money Stuff' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Reject Money Stuff?' });
-  await expect(dialog).toContainText(`Its ${stored} stored newsletters will be deleted`);
-  await dialog.getByRole('button', { name: `Reject and delete ${stored}` }).click();
+  await expect(dialog).toContainText(`This deletes its ${deleted} newsletters`);
+  await dialog.getByRole('button', { name: `Reject and delete ${deleted}` }).click();
   await expect(
-    page.getByText(`Money Stuff rejected. ${stored} newsletters deleted.`),
+    page.getByText(`Rejected Money Stuff and deleted ${deleted} newsletters`),
   ).toBeVisible();
   await page.goto('/feed?sender=demo-sender-2');
   await expect(page.getByText('Nothing from Money Stuff yet.')).toBeVisible();

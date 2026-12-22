@@ -23,10 +23,7 @@ export function StepWelcome() {
             <path d="M4 6h16M4 12h16M4 18h10" />
           </Icon>
           <div>
-            <p className="nr-setup__pointtitle">One feed, newest first</p>
-            <p className="nr-setup__pointtext">
-              News and your newsletters arrive together. Nothing is ranked or hidden from you.
-            </p>
+            <p className="nr-setup__pointtitle">News and newsletters in one feed</p>
           </div>
         </li>
         <li className="nr-setup__point">

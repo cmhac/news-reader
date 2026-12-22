@@ -47,9 +47,6 @@ export function SignIn() {
         ) : (
           <>
             <h1 className="nr-public__title">Sign in</h1>
-            <p className="nr-public__dek">
-              Your outlets and newsletters are waiting, newest first.
-            </p>
           </>
         )}
         {suspended ? (

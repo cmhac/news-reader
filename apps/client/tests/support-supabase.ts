@@ -611,7 +611,8 @@ async function feedRoute(
       .filter(
         (r) =>
           (!eq(url, 'id') || r.id === eq(url, 'id')) &&
-          (!eq(url, 'sender_id') || r.sender_id === eq(url, 'sender_id')),
+          (inList(url, 'sender_id')?.includes(r.sender_id as string) ??
+            (!eq(url, 'sender_id') || r.sender_id === eq(url, 'sender_id'))),
       );
     const cursor = url.searchParams.get('or')?.match(/saved_at\.lt\."([^"]+)".*id\.lt\.([^)]+)\)/);
     if (cursor) {

@@ -312,7 +312,7 @@ describe('Your newsletters (spec 092, US3)', () => {
     );
     expect(decide).toHaveBeenCalledWith([expect.any(String)], 'rejected');
     expect(within(part).queryByRole('button', { name: /^Platformer\s*\d/ })).toBeNull();
-    expect(await screen.findByText(/^Platformer rejected\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Rejected Platformer/)).toBeInTheDocument();
     expect(within(part).getByRole('link', { name: 'Rejected senders · 2' })).toBeTruthy();
   });
 

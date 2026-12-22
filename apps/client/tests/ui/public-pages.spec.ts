@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
 // Spec 026: the landing page, the sign-in page and the privacy policy.
-const HEADLINE = 'Your outlets and newsletters, newest first.';
+const HEADLINE = 'Your news outlets and newsletters in one feed';
 
 async function noOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -51,7 +51,7 @@ test.describe('landing page (US1)', () => {
     await page.goto('/');
     await inView(page, page.getByRole('heading', { level: 1, name: HEADLINE }));
     await inView(page, page.getByRole('button', { name: 'Email me a sign-in link' }));
-    const example = page.getByRole('figure', { name: /Example feed/ });
+    const example = page.getByRole('figure', { name: /Sample items/ });
     await expect(example).toBeVisible();
     const box = await example.boundingBox();
     expect(box?.y ?? 9999).toBeLessThan(800);
@@ -72,8 +72,8 @@ test.describe('landing page (US1)', () => {
       'href',
       '/privacy',
     );
-    const example = page.getByRole('figure', { name: /Example feed/ });
-    await expect(example).toContainText('Example');
+    const example = page.getByRole('figure', { name: /Sample items/ });
+    await expect(example).toContainText('Sample items, not real stories');
     const item = example.locator('button').first();
     expect(await item.evaluate((el) => el.closest('[inert]') !== null)).toBe(true);
     await item.focus();

@@ -126,7 +126,8 @@ describe('Senders', () => {
     const api = demoNewsletterApi(NOW);
     const counted: NewsletterApi = {
       ...api,
-      storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 7 }),
+      storedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 9 }),
+      savedCounts: async () => ({ [DEMO_SENDERS[0].id]: 1, [DEMO_SENDERS[1].id]: 2 }),
     };
     open('/sources/senders?group=approved', counted);
     expect(await screen.findByRole('tab', { name: 'Approved 2' })).toHaveAttribute(
@@ -134,7 +135,7 @@ describe('Senders', () => {
       'true',
     );
     expect(await within(list()).findByText('1 stored newsletter')).toBeInTheDocument();
-    expect(within(list()).getByText('7 stored newsletters')).toBeInTheDocument();
+    expect(within(list()).getByText('9 stored newsletters')).toBeInTheDocument();
     // Spec 081: no image switch and no settings caret on an approved row.
     expect(within(list()).queryByRole('switch')).toBeNull();
     expect(within(list()).queryByText('Always load images')).toBeNull();
@@ -143,14 +144,18 @@ describe('Senders', () => {
     ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[1].name}` }));
     const dialog = screen.getByRole('alertdialog', { name: `Reject ${DEMO_SENDERS[1].name}?` });
-    expect(dialog).toHaveTextContent('Its 7 stored newsletters will be deleted');
+    expect(dialog).toHaveTextContent(
+      'This deletes its 7 newsletters from News reader, except any you saved.',
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reject and delete 7' }));
     expect(
-      await screen.findByText(`${DEMO_SENDERS[1].name} rejected. 7 newsletters deleted.`),
+      await screen.findByText(`Rejected ${DEMO_SENDERS[1].name} and deleted 7 newsletters`),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Reject ${DEMO_SENDERS[0].name}` }));
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Its 1 stored newsletter will be');
+    const none = screen.getByRole('alertdialog');
+    expect(none).toHaveTextContent('This deletes no newsletters, and any you saved stay.');
+    expect(within(none).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
   });
 
   it('shows Counting, never a false zero, before the counts arrive', async () => {
@@ -161,7 +166,9 @@ describe('Senders', () => {
     expect(within(panel).queryByText('0 stored newsletters')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: `Reject ${DEMO_SENDERS[0].name}` }));
     const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Its stored newsletters will be deleted');
+    expect(dialog).toHaveTextContent(
+      'This deletes its newsletters from News reader, except any you saved.',
+    );
     expect(within(dialog).getByRole('button', { name: 'Reject and delete' })).toBeInTheDocument();
   });
 

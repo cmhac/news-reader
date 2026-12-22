@@ -38,6 +38,11 @@ export interface Senders {
   approve: (id: string) => void;
   /** Rejects a waiting or approved sender. An approved sender's stored mail is deleted (no Undo). */
   reject: (id: string) => void;
+  /**
+   * How many newsletters rejecting an approved sender deletes: the stored ones without the saved
+   * ones, which stay. Null while either count is unknown.
+   */
+  deletedByReject: (id: string) => number | null;
   rejectAllWaiting: () => void;
   retry: () => void;
   /** Spec 095: whether the reader already has a sender with this address and name. */
@@ -81,6 +86,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
   const [offline, setOffline] = useState(false);
   const [rows, setRows] = useState<Sender[]>([]);
   const [stored, setStored] = useState<Record<string, number>>({});
+  const [saved, setSaved] = useState<Record<string, number>>({});
   const [message, setMessage] = useState<SendersMessage | null>(null);
   const [attempt, setAttempt] = useState(0);
   const rowsRef = useRef(rows);
@@ -98,8 +104,13 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
         setRows(list);
         setStatus('ready');
         const approved = list.filter((s) => s.status === 'approved').map((s) => s.id);
-        const counts = await api.storedCounts(approved).catch(() => ({}));
-        if (live) setStored(counts);
+        const [counts, kept] = await Promise.all([
+          api.storedCounts(approved).catch(() => ({})),
+          api.savedCounts(approved).catch(() => ({})),
+        ]);
+        if (!live) return;
+        setStored(counts);
+        setSaved(kept);
       },
       (error: unknown) => {
         if (!live) return;
@@ -243,6 +254,15 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     [api, change, fetchAfterApproval],
   );
 
+  const deletedByReject = useCallback(
+    (id: string) => {
+      const all = stored[id];
+      const kept = saved[id];
+      return all === undefined || kept === undefined ? null : Math.max(0, all - kept);
+    },
+    [saved, stored],
+  );
+
   const reject = useCallback(
     (id: string) => {
       const sender = find(id);
@@ -255,21 +275,23 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
       // Stored mail is deleted by the database at once: no Undo.
       fetches.current.get(id)?.abort('rejected');
       const previous = new Map([[id, sender.status]]);
-      const count = stored[id];
+      const count = deletedByReject(id);
       apply(new Map([[id, 'rejected']]));
       api.decide([id], 'rejected').then(() => {
-        setStored((s) => ({ ...s, [id]: 0 }));
+        setStored((s) => ({ ...s, [id]: saved[id] ?? 0 }));
         optionsRef.current.onSenderRejected?.(id);
         show({
           text:
-            count === undefined
-              ? `${name} rejected. Its stored newsletters were deleted.`
-              : `${name} rejected. ${count === 1 ? '1 newsletter' : `${count} newsletters`} deleted.`,
+            count === null
+              ? `Rejected ${name}. Its newsletters were deleted, except any you saved.`
+              : count === 0
+                ? `Rejected ${name}`
+                : `Rejected ${name} and deleted ${count === 1 ? '1 newsletter' : `${count} newsletters`}`,
           error: false,
         });
       }, failed(previous));
     },
-    [api, apply, change, failed, show, stored],
+    [api, apply, change, deletedByReject, failed, saved, show],
   );
 
   const rejectAllWaiting = useCallback(() => {
@@ -357,6 +379,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     message,
     approve,
     reject,
+    deletedByReject,
     rejectAllWaiting,
     retry: () => setAttempt((n) => n + 1),
     has,

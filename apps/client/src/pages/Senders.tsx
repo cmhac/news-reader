@@ -99,7 +99,7 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
     body = (
       <EmptyState
         title="Newsletters come from your Gmail."
-        body="Connect Gmail and the app lists mail that looks like a newsletter here, for you to approve. It only reads; it never sends or deletes mail."
+        body="News reader lists senders that look like newsletters, and you choose which to add. It never sends or deletes your mail."
         actions={
           <Button variant="primary" onClick={connect}>
             Connect Gmail
@@ -258,9 +258,13 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
               }
             : {
                 title: `Reject ${senderName(asking.sender)}?`,
-                body: `${asking.count === null ? 'Its stored newsletters' : `Its ${plural(asking.count, 'stored newsletter', 'stored newsletters')}`} will be deleted from your feed now. This cannot be undone. You can approve it again later; that brings back only the last 30 days.`,
+                body: rejectText(asking.count),
                 confirm:
-                  asking.count === null ? 'Reject and delete' : `Reject and delete ${asking.count}`,
+                  asking.count === null
+                    ? 'Reject and delete'
+                    : asking.count === 0
+                      ? 'Reject'
+                      : `Reject and delete ${asking.count}`,
               })}
           onConfirm={() => {
             if (asking.kind === 'all') senders.rejectAllWaiting();
@@ -278,6 +282,14 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
       ) : null}
     </div>
   );
+}
+
+/** What rejecting an approved sender deletes. Saved newsletters stay (spec 100). */
+function rejectText(count: number | null): string {
+  if (count === 0)
+    return 'This deletes no newsletters, and any you saved stay. If you approve it again, only the last 30 days come back.';
+  const what = count === null ? 'newsletters' : plural(count, 'newsletter', 'newsletters');
+  return `This deletes its ${what} from News reader, except any you saved. It can’t be undone. If you approve it again, only the last 30 days come back.`;
 }
 
 function GroupPanel({
@@ -359,7 +371,9 @@ function GroupPanel({
               text=""
               // Unknown until the counts arrive: never show a false "0 stored newsletters".
               count={senders.stored[s.id] ?? null}
-              reject={(count) => ask({ kind: 'approved', sender: s, count })}
+              reject={() =>
+                ask({ kind: 'approved', sender: s, count: senders.deletedByReject(s.id) })
+              }
             />
           ))}
         </ul>
@@ -490,7 +504,7 @@ function ApprovedRow({
   sender: Sender;
   text: string;
   count: number | null;
-  reject: (count: number | null) => void;
+  reject: () => void;
 }) {
   return (
     <SenderRow
@@ -507,7 +521,7 @@ function ApprovedRow({
       }
     >
       <div className="nr-sender__actions">
-        <Button aria-label={`Reject ${senderName(sender)}`} onClick={() => reject(count)}>
+        <Button aria-label={`Reject ${senderName(sender)}`} onClick={reject}>
           Reject
         </Button>
       </div>

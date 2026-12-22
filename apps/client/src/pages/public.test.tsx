@@ -37,10 +37,10 @@ describe('landing page (US1)', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Your outlets and newsletters, newest first.',
+        name: 'Your news outlets and newsletters in one feed',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/No ranking and no algorithm/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/newest first|ranking|algorithm/i);
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email address')).toBeInTheDocument();
     const points = screen.getByRole('region', { name: 'How it works' });
@@ -50,7 +50,8 @@ describe('landing page (US1)', () => {
         .map((h) => h.textContent),
     ).toEqual(['News from the source', 'Your newsletters, kept private', 'Read at the publisher']);
     expect(points).toHaveTextContent(/official Bluesky accounts/);
-    expect(points).toHaveTextContent(/read-only access/);
+    expect(points).toHaveTextContent('Connect Gmail and approve the senders you want.');
+    expect(points).not.toHaveTextContent(/read-only/);
     for (const link of screen.getAllByRole('link', { name: 'Privacy policy' })) {
       expect(link).toHaveAttribute('href', '/privacy');
     }
@@ -60,10 +61,10 @@ describe('landing page (US1)', () => {
   it('draws an inert example feed from fictional outlets, labelled as an example', async () => {
     start('/');
     await signal(null);
-    const example = screen.getByRole('figure', { name: /Example feed/ });
+    const example = screen.getByRole('figure', { name: /Sample items/ });
     expect(example).toHaveTextContent('not real stories');
     // No unread count: two of the three sample items are news (spec 059).
-    expect(screen.getByText(/^Example feed:/)).not.toHaveTextContent(/\d+ unread/);
+    expect(screen.getByText(/^Sample items/)).not.toHaveTextContent(/\d+ unread/);
     expect(example.querySelector('[inert]')).not.toBeNull();
     const sources = new Set(EXAMPLE_ITEMS.map((i) => i.source));
     expect([...sources]).toEqual(['The Example Gazette', 'The Sample Letter', 'Sampletown Herald']);
@@ -77,12 +78,12 @@ describe('landing page (US1)', () => {
     start('/', { kind: 'error', message: 'Missing configuration: VITE_SUPABASE_URL' });
     expect(screen.getByRole('alert')).toHaveTextContent('The app is not set up.');
     expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('newest first');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('in one feed');
   });
 
   it('stays on the landing page in the sample app, so it can be checked', () => {
     start('/', { kind: 'demo', ...demoServices() });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('newest first');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('in one feed');
   });
 });
 
@@ -151,7 +152,15 @@ describe('privacy policy (US4)', () => {
   it('keeps every section, names Settings for disconnecting and links back', () => {
     start('/privacy', { kind: 'demo', ...demoServices() });
     const text = document.body.textContent ?? '';
-    expect(text).toMatch(/read-only access/);
+    // Spec 115: the permission is broader than reading, and the page says what is done with it.
+    expect(text).not.toMatch(/read-only access/);
+    expect(text).toMatch(/permission to read and\s+change your mail/);
+    expect(text).toMatch(
+      /also covers sending\s+email, but News reader never sends, deletes or archives/,
+    );
+    expect(text).toMatch(/adds a “News reader” label/);
+    expect(text).toMatch(/deleted at once, except any\s+you saved/);
+    expect(text).toMatch(/your newsletters \(including saved ones\)/);
     expect(text).toMatch(/never looks at mail in Gmail’s Spam folder/);
     expect(text).toMatch(/Only\s+newsletters from senders you approve are stored/);
     expect(text).toMatch(/up to five of its newest emails/);
@@ -166,7 +175,7 @@ describe('privacy policy (US4)', () => {
     expect(text).not.toMatch(/stay hidden until you allow them/);
     expect(text).toMatch(/Choose Disconnect Gmail in Settings/);
     expect(text).not.toMatch(/sign-in page/);
-    expect(text).toMatch(/deletes the\s+stored credential/);
+    expect(text).toMatch(/deletes\s+the\s+stored\s+credential/);
     expect(text).toMatch(/unverified app/);
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← News reader' })).toHaveAttribute('href', '/');

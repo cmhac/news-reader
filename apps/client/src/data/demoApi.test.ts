@@ -263,6 +263,10 @@ describe('demo senders', () => {
     const before = await api.storedCounts([DEMO_SENDERS[0].id, 'none']);
     expect(before[DEMO_SENDERS[0].id]).toBeGreaterThan(0);
     expect(before.none).toBe(0);
+    expect(await api.savedCounts([DEMO_SENDERS[0].id, 'none'])).toEqual({
+      [DEMO_SENDERS[0].id]: await feed.savedCount(DEMO_SENDERS[0].id),
+      none: 0,
+    });
 
     await api.decide(['demo-waiting-1'], 'approved');
     expect((await api.sender('demo-waiting-1'))?.status).toBe('approved');

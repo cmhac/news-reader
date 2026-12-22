@@ -203,7 +203,9 @@ describe('settings', () => {
     fake.setRow(null);
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect Gmail' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Disconnect Gmail?' });
-    expect(dialog).toHaveTextContent(/stored newsletters and your sender list/);
+    expect(dialog).toHaveTextContent(
+      'deletes your newsletters, including saved ones, and your sender list',
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(fake.rpc).not.toHaveBeenCalledWith('disconnect_gmail');

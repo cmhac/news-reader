@@ -193,14 +193,18 @@ describe('useSenders', () => {
   it('rejects an approved sender with no Undo, deletes its newsletters and tells the feed', async () => {
     const onSenderRejected = vi.fn();
     const counts = { [PLATFORMER]: 4, [DEMO_SENDERS[1].id]: 1 };
-    const { result } = setup(api({ storedCounts: async () => counts }), { onSenderRejected });
+    const zero = { [PLATFORMER]: 0, [DEMO_SENDERS[1].id]: 0 };
+    const { result } = setup(
+      api({ storedCounts: async () => counts, savedCounts: async () => zero }),
+      { onSenderRejected },
+    );
     await ready(result);
     await waitFor(() => expect(result.current.stored).toEqual(counts));
     act(() => result.current.reject(PLATFORMER));
     expect(result.current.groups.rejected[0]?.id).toBe(PLATFORMER);
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[0].name} rejected. 4 newsletters deleted.`,
+        `Rejected ${DEMO_SENDERS[0].name} and deleted 4 newsletters`,
       ),
     );
     expect(result.current.message?.undo).toBeUndefined();
@@ -209,9 +213,45 @@ describe('useSenders', () => {
     act(() => result.current.reject(DEMO_SENDERS[1].id));
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[1].name} rejected. 1 newsletter deleted.`,
+        `Rejected ${DEMO_SENDERS[1].name} and deleted 1 newsletter`,
       ),
     );
+  });
+
+  it('leaves saved newsletters out of what rejecting deletes (spec 115)', async () => {
+    const other = DEMO_SENDERS[1].id;
+    const { result } = setup(
+      api({
+        storedCounts: async () => ({ [PLATFORMER]: 5, [other]: 2 }),
+        savedCounts: async () => ({ [PLATFORMER]: 2, [other]: 2 }),
+      }),
+    );
+    await ready(result);
+    await waitFor(() => expect(result.current.deletedByReject(PLATFORMER)).toBe(3));
+    expect(result.current.deletedByReject(other)).toBe(0);
+    act(() => result.current.reject(PLATFORMER));
+    await waitFor(() =>
+      expect(result.current.message?.text).toBe(
+        `Rejected ${DEMO_SENDERS[0].name} and deleted 3 newsletters`,
+      ),
+    );
+    expect(result.current.stored[PLATFORMER]).toBe(2);
+    act(() => result.current.reject(other));
+    await waitFor(() =>
+      expect(result.current.message?.text).toBe(`Rejected ${DEMO_SENDERS[1].name}`),
+    );
+  });
+
+  it('gives no number when the saved ones could not be counted (spec 115)', async () => {
+    const { result } = setup(
+      api({
+        storedCounts: async () => ({ [PLATFORMER]: 5 }),
+        savedCounts: () => Promise.reject(offline()),
+      }),
+    );
+    await ready(result);
+    await waitFor(() => expect(result.current.stored[PLATFORMER]).toBe(5));
+    expect(result.current.deletedByReject(PLATFORMER)).toBeNull();
   });
 
   it('says the stored newsletters were deleted when the count is unknown, and puts an approved sender back on failure', async () => {
@@ -224,7 +264,7 @@ describe('useSenders', () => {
     act(() => result.current.reject(PLATFORMER));
     await waitFor(() =>
       expect(result.current.message?.text).toBe(
-        `${DEMO_SENDERS[0].name} rejected. Its stored newsletters were deleted.`,
+        `Rejected ${DEMO_SENDERS[0].name}. Its newsletters were deleted, except any you saved.`,
       ),
     );
     act(() => result.current.reject(DEMO_SENDERS[1].id));
