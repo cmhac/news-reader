@@ -277,8 +277,10 @@ class Writer:
         out = []
         for slot in unit:
             side = data[slot.label] if len(unit) == 2 else data
-            if len(side["emails"]) != slot.emails:
+            if len(side["emails"]) < slot.emails:
                 raise ValueError("wrong number of emails")
+            # Claude sometimes writes a few more than it was asked for. The first ones are fine.
+            side = {**side, "emails": side["emails"][: slot.emails]}
             out.append(
                 _record(slot, brief(self._recipe, slot, attempt), side, organization, domain)
             )

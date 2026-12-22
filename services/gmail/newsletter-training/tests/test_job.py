@@ -183,6 +183,11 @@ def test_replacements_that_keep_failing_name_what_is_short(recipe: Recipe, tmp_p
     job.make_client = lambda ledger: Refuses(few, ledger)
     with pytest.raises(Stopped, match=r"still short: .*edge train/short \(3\)"):
         job.generate("trial")
+    # Starting again gives the same run its full number of rounds again.
+    again = make_job(few, tmp_path)
+    again.generate("trial")
+    assert _state(tmp_path)["status"] == "finished"
+    assert len(list((tmp_path / "runs").iterdir())) == 1
 
 
 def test_a_dataset_that_misses_the_recipe_is_not_trained_on(

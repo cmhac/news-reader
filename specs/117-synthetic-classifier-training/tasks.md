@@ -81,3 +81,9 @@ US1 alone gives a trainer anyone can run. US2 adds the data, US3 the honest test
 ## Phase 8: Convergence
 
 - [X] T030 Compare emails in slices and keep only close pairs in `SRC/check.py`, so a full set of real English fits the job's 2 GB, per FR-016 and SC-005 (partial)
+
+## Phase 9: Convergence
+
+- [X] T031 Give every start of a run its full number of replacement rounds in `SRC/job.py`, so Trigger Run continues a run that stopped because replacements kept failing, per FR-018 and the "Replacements keep failing" edge case (partial)
+- [X] T032 Keep the first emails when Claude writes more than it was asked for in `SRC/write.py`, instead of throwing the sender away, per FR-018 (partial)
+- [X] T033 Print the job's progress at once in `SRC/job.py`, so the log of a long run shows where it is, per plan: Render job (partial)
