@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BookmarkIcon,
   CheckIcon,
+  NoneIcon,
+  SplitIcon,
+  TagIcon,
   ChevronRight,
   CollectionAddIcon,
   DeleteIcon,
@@ -117,6 +120,9 @@ describe('spec 110 collection icons', () => {
       [DeleteIcon, 'delete'],
       [ChevronRight, 'chevron-right'],
       [CheckIcon, 'check'],
+      [TagIcon, 'tag'],
+      [SplitIcon, 'split'],
+      [NoneIcon, 'none'],
     ];
     for (const [Icon, name] of icons) {
       const { container, unmount } = render(<Icon />);

@@ -1,0 +1,9 @@
+{
+  "item_id": "22222222-2222-4222-8222-222222222222",
+  "model": "distilled",
+  "model_version": "distilled-2026-12-22.1",
+  "old_main": ["10000000"],
+  "old_second": null,
+  "picked_code": "20001253",
+  "section_index": null
+}

@@ -1,7 +1,13 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it, vi } from 'vitest';
-import { DEMO_FETCH_MS, DEMO_SEARCH_MS, demoFeedApi, demoNewsletterApi } from './demoApi';
-import { DEMO_SAVED, DEMO_SENDERS } from './demoData';
+import {
+  DEMO_FETCH_MS,
+  DEMO_SEARCH_MS,
+  demoFeedApi,
+  demoNewsletterApi,
+  demoTopicsApi,
+} from './demoApi';
+import { DEMO_SAVED, DEMO_SENDERS, DEMO_STORY } from './demoData';
 import { PAGE_SIZE } from './feedApi';
 import {} from '../feed/order';
 
@@ -21,7 +27,8 @@ describe('demo feed', () => {
     expect(first.entries.every((e) => e.item.title.startsWith('Sample'))).toBe(true);
     const last = first.entries[PAGE_SIZE - 1]!;
     const second = await api.page({ kind: 'all' }, { rankTime: last.rank_time!, id: last.id });
-    expect(second.entries).toHaveLength(10);
+    // Two sample stories fold under their newest card in the whole feed (spec 113).
+    expect(second.entries).toHaveLength(8);
     expect(second.hasMore).toBe(false);
   });
 
@@ -370,5 +377,67 @@ describe('demo Gmail search and Add (spec 095)', () => {
     expect(await api.add!({ address: nameless.address, display_name: null })).toMatchObject({
       id: nameless.id,
     });
+  });
+});
+
+describe('demo topics (spec 113)', () => {
+  it('narrows the feed and pins to a topic and folds the sample story in the whole feed', async () => {
+    const feed = demoFeedApi(NOW);
+    const sport = await feed.page({ kind: 'all', topic: '15000000' }, undefined, { limit: 100 });
+    expect(sport.entries.length).toBeGreaterThan(0);
+    expect(sport.entries.every((e) => e.topics?.includes('15000000'))).toBe(true);
+    const all = await feed.page({ kind: 'all' }, undefined, { limit: 100 });
+    expect(all.entries.filter((e) => e.story_group_id === DEMO_STORY)).toHaveLength(1);
+    const pins = await feed.pinned({ kind: 'all', topic: '04000000' });
+    expect(pins.every((e) => e.topics?.includes('04000000'))).toBe(true);
+  });
+
+  it('counts topics at the top level, under a topic and for facets under Sport', async () => {
+    const feed = demoFeedApi(NOW);
+    const topics = demoTopicsApi(feed);
+    const top = await topics.counts(null);
+    expect(top.map((t) => t.items)).toEqual([...top.map((t) => t.items)].sort((a, b) => b - a));
+    expect(top.every((t) => !t.code.startsWith('20'))).toBe(true);
+    const sport = await topics.counts('15000000');
+    expect(sport.map((t) => t.code)).toEqual(
+      expect.arrayContaining(['20001124', 'facet:sport-level:pro']),
+    );
+    expect(await topics.counts('17000000')).toEqual([
+      expect.objectContaining({ code: '20001130', name: 'Weather statistic' }),
+    ]);
+    const tree = await topics.tree();
+    expect(tree.find((n) => n.code === '20000621')?.level).toBe(3);
+  });
+
+  it('corrects a topic, undoes it, and splits a story', async () => {
+    const feed = demoFeedApi(NOW);
+    const topics = demoTopicsApi(feed);
+    const before = (await feed.entry('demo-news-1'))!.topics;
+    const id = await topics.correct('demo-news-1', '20000011');
+    expect((await feed.entry('demo-news-1'))!.topics).toEqual(['10000000', '20000011']);
+    await topics.undoCorrection(id);
+    await topics.undoCorrection(id);
+    expect((await feed.entry('demo-news-1'))!.topics).toEqual(before);
+    await topics.correct('demo-news-1', null);
+    expect((await feed.entry('demo-news-1'))!.topics).toEqual([]);
+    expect(await topics.storyItems(DEMO_STORY)).toHaveLength(3);
+    await topics.split('demo-news-7', DEMO_STORY);
+    await topics.unsplit('demo-news-7');
+    expect(await topics.storyItems(DEMO_STORY)).toHaveLength(2);
+    feed.patch('missing', () => {
+      throw new Error('not called');
+    });
+  });
+
+  it('names the sample letter on the sample story and opens letters at their topic', async () => {
+    const feed = demoFeedApi(NOW);
+    const topics = demoTopicsApi(feed);
+    const [letter] = await topics.storyLetters(DEMO_STORY);
+    expect(letter).toMatchObject({ itemId: 'demo-letter-1', anchor: 'A link inside the email' });
+    expect(await topics.storyLetters('other')).toEqual([]);
+    const codes = (await feed.entry('demo-letter-1'))!.topics!;
+    expect(await topics.sectionAnchor('demo-letter-1', codes[0]!)).toBe('A link inside the email');
+    expect(await topics.sectionAnchor('demo-letter-1', '99999999')).toBeNull();
+    expect(await topics.sectionAnchor('demo-news-1', '11000000')).toBeNull();
   });
 });

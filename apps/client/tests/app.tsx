@@ -10,12 +10,18 @@ import type { AdminApi } from '../src/data/adminApi';
 import type { CatalogueApi } from '../src/data/catalogueApi';
 import { demoCollectionsApi, type CollectionsApi } from '../src/data/collectionsApi';
 import { demoAdminApi } from '../src/data/demoAdmin';
-import { demoFeedApi, demoNewsletterApi } from '../src/data/demoApi';
+import {
+  demoFeedApi,
+  demoNewsletterApi,
+  demoTopicsApi,
+  type DemoFeedApi,
+} from '../src/data/demoApi';
 import { demoCatalogueApi, demoSettingsApi } from '../src/data/demoCatalogue';
 import type { FeedApi } from '../src/data/feedApi';
 import type { NewsletterApi } from '../src/data/sendersApi';
 import { demoShareApi, type ShareApi } from '../src/data/shareApi';
 import type { SettingsApi } from '../src/data/settingsApi';
+import type { TopicsApi } from '../src/data/topicsApi';
 import type { DisplayState } from '../src/settings/useDisplayMode';
 import { AppStateProvider } from '../src/shell/AppContext';
 
@@ -61,6 +67,7 @@ export interface Setup {
   alertsApi?: AlertsApi;
   /** Named collections (spec 110); by default the sample ones over `feed`. */
   collections?: CollectionsApi;
+  topics?: TopicsApi;
   /** The alerts hook's value, for screens that show alerts (spec 102). */
   alerts?: Alerts | null;
 }
@@ -93,6 +100,7 @@ export function renderAt({
   shares = demoShareApi(feed),
   alertsApi = demoAlertsApi({ answered: true }),
   collections = demoCollectionsApi(feed, () => NOW),
+  topics = demoTopicsApi('shownRows' in feed ? (feed as DemoFeedApi) : demoFeedApi(NOW)),
   alerts = null,
 }: Setup) {
   const value = {
@@ -110,6 +118,7 @@ export function renderAt({
     display: d,
     alerts: alertsApi,
     collections,
+    topics,
   };
   const utils = render(
     <AppStateProvider value={value}>

@@ -258,6 +258,7 @@ const servicesOf = (backend: Services): Services => ({
   adminApi: backend.adminApi,
   alerts: backend.alerts,
   collections: backend.collections,
+  topics: backend.topics,
 });
 
 export function AppProvider({ backend, children }: { backend: Backend; children: ReactNode }) {

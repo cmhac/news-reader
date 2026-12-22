@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/item-section-topic.schema.json",
+  "title": "ItemSectionTopic",
+  "x-version": "1.0.0",
+  "description": "One model's label for one section of a reader's newsletter (spec 113); the anchor opens the newsletter at that section. Owner-only.",
+  "x-db": {
+    "table": "item_section_topics"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "model", "section_index", "owner_id", "anchor", "weight"],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "section_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "anchor": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "main_path": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "second_path": {
+      "type": ["array", "null"],
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

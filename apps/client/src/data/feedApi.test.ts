@@ -6,6 +6,7 @@ import {
   filterFromSearch,
   filterKey,
   filterToSearch,
+  folds,
   PAGE_SIZE,
   PINNED_LIMIT,
   supabaseFeedApi,
@@ -32,6 +33,7 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
       'eq',
       'upsert',
       'delete',
+      'contains',
     ]) {
       b[name] = (...args: unknown[]) => {
         calls.push([name, ...args]);
@@ -75,6 +77,17 @@ describe('filters', () => {
     expect(filterToSearch({ kind: 'sender', id: 'a b' })).toBe('?sender=a%20b');
     expect(filterKey({ kind: 'all' })).toBe('all');
     expect(filterKey({ kind: 'source', id: 's1' })).toBe('source:s1');
+  });
+
+  it('keeps a topic in the URL and folds stories only in the whole, unfiltered feed (spec 113)', () => {
+    expect(filterFromSearch('?topic=15000000')).toEqual({ kind: 'all', topic: '15000000' });
+    expect(filterToSearch({ kind: 'all', topic: 'facet:region:europe' })).toBe(
+      '?topic=facet%3Aregion%3Aeurope',
+    );
+    expect(filterKey({ kind: 'all', topic: '15000000' })).toBe('topic:15000000');
+    expect(folds({ kind: 'all' })).toBe(true);
+    expect(folds({ kind: 'all', topic: '15000000' })).toBe(false);
+    expect(folds({ kind: 'source', id: 's1' })).toBe(false);
   });
 
   it('keys counts by outlet, sender or Bluesky name', () => {
@@ -176,12 +189,28 @@ describe('supabaseFeedApi', () => {
     const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
     const api = supabaseFeedApi(client);
     await api.page({ kind: 'all' });
-    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
+    expect(calls).toContainEqual([
+      'match',
+      { hidden: false, story_folded: false, item_hidden: false },
+    ]);
     await api.page({ kind: 'source', id: 's1' });
     expect(calls.filter((c) => c[0] === 'match')).toEqual([
-      ['match', { hidden: false, item_hidden: false }],
+      ['match', { hidden: false, story_folded: false, item_hidden: false }],
       ['match', { source_id: 's1', item_hidden: false }],
     ]);
+  });
+
+  it('narrows pages and pins to a topic without folding (spec 113)', async () => {
+    const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
+    const api = supabaseFeedApi(client);
+    const sport = { kind: 'all', topic: '15000000' } as const;
+    await api.page(sport);
+    await api.pinned(sport);
+    expect(calls.filter((c) => c[0] === 'contains')).toEqual([
+      ['contains', 'topics', ['15000000']],
+      ['contains', 'topics', ['15000000']],
+    ]);
+    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
   });
 
   it('shows hidden items only when asked (spec 043)', async () => {
@@ -190,7 +219,7 @@ describe('supabaseFeedApi', () => {
     await api.page({ kind: 'all' }, undefined, { showHidden: true });
     await api.page({ kind: 'sender', id: 'n1' }, undefined, { showHidden: true });
     expect(calls.filter((c) => c[0] === 'match')).toEqual([
-      ['match', { hidden: false }],
+      ['match', { hidden: false, story_folded: false }],
       ['match', { sender_id: 'n1' }],
     ]);
   });

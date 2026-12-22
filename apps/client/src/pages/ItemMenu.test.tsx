@@ -137,3 +137,22 @@ describe('ItemMenu Save row (spec 100)', () => {
     expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Unsave', 'Share']);
   });
 });
+
+describe('ItemMenu topic rows (spec 113)', () => {
+  it('offers Wrong topic… and Not the same story only when given, and closes after each', () => {
+    const p = props();
+    const onWrongTopic = vi.fn();
+    const onNotSameStory = vi.fn();
+    const { rerender } = render(<ItemMenu item={item()} {...p} />);
+    expect(screen.queryByRole('button', { name: 'Wrong topic…' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Not the same story' })).toBeNull();
+    rerender(
+      <ItemMenu item={item()} {...p} onWrongTopic={onWrongTopic} onNotSameStory={onNotSameStory} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Wrong topic…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Not the same story' }));
+    expect(onWrongTopic).toHaveBeenCalledTimes(1);
+    expect(onNotSameStory).toHaveBeenCalledTimes(1);
+    expect(p.onClose).toHaveBeenCalledTimes(2);
+  });
+});

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/item-topic.schema.json",
+  "title": "ItemTopic",
+  "x-version": "1.0.0",
+  "description": "One model's topic label for one item (spec 113): main path top level first, optional second path, facets. owner_id is null for news and the reader for newsletters.",
+  "x-db": {
+    "table": "item_topics"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "model", "owner_id", "status", "model_version"],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "owner_id": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["labelled", "no_topic", "failed"]
+    },
+    "main_path": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "second_path": {
+      "type": ["array", "null"],
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "facets": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "pattern": "^facet:(sport-level|region):[a-z-]{2,20}$"
+      }
+    },
+    "codes": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "readOnly": true
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "labelled_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

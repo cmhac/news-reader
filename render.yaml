@@ -45,6 +45,24 @@ projects:
               - key: PYTHON_VERSION
                 value: 3.12.8
               - fromGroup: news-reader-dev-env
+          # Spec 113: topic labels and story groups with the distilled model (Chris, Dec 22; issue 214
+          # tracks a later move to heavy). About 0.7 GB at peak, so 1 CPU / 2 GB (research R1).
+          # Five minutes after the ingest runs so their new items are waiting.
+          - type: cron
+            name: topics-dev
+            runtime: python
+            plan: 1c-2g
+            schedule: '5-59/10 * * * *'
+            buildCommand: >-
+              pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-topics
+              && .venv/bin/python -m news_reader_topics fetch-models
+            startCommand: .venv/bin/python -m news_reader_topics run
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.8
+              - key: TOPIC_MODELS
+                value: distilled
+              - fromGroup: news-reader-dev-env
       - name: prod
         envVarGroups:
           - name: news-reader-prod-env

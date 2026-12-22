@@ -532,7 +532,7 @@ describe('Senders: search your senders and Gmail (spec 035 US2, spec 095)', () =
     const { api } = withGmail({ status: 'ok', senders: [] });
     open('/sources/senders?find=1', api);
     await screen.findByRole('tab', { name: 'Waiting 12' });
-    expect(search()).toHaveFocus();
+    await waitFor(() => expect(search()).toHaveFocus());
     type('pbs');
     expect(where()).toBe('/sources/senders?q=pbs&find=1');
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));

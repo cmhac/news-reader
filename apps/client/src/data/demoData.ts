@@ -38,6 +38,59 @@ const HEADLINES = [
   'Sample headline on a museum reopening',
 ];
 
+/** Topic codes per sample headline (spec 113): main path, then an optional second path. */
+const HEADLINE_TOPICS: readonly (readonly string[])[] = [
+  ['11000000', '20000593'],
+  ['13000000'],
+  ['14000000'],
+  ['11000000', '20000593', '20000621'],
+  ['05000000', '20000400'],
+  ['15000000', '20001124', 'facet:sport-level:pro'],
+  ['17000000', '20001130'],
+  ['01000000', '20000038'],
+];
+const LETTER_TOPICS: readonly (readonly string[])[] = [
+  ['04000000'],
+  ['10000000', 'x:things_to_do'],
+  ['10000000', '20000011', '04000000'],
+];
+
+/** The sample topic tree: the top level and the narrower topics the sample items use. */
+export const DEMO_TOPICS: readonly { code: string; parent: string | null; name: string }[] = [
+  { code: '01000000', parent: null, name: 'Arts and culture' },
+  { code: '04000000', parent: null, name: 'Business' },
+  { code: '05000000', parent: null, name: 'Education' },
+  { code: '10000000', parent: null, name: 'Lifestyle' },
+  { code: '11000000', parent: null, name: 'Politics' },
+  { code: '13000000', parent: null, name: 'Science and tech' },
+  { code: '14000000', parent: null, name: 'Society' },
+  { code: '15000000', parent: null, name: 'Sport' },
+  { code: '17000000', parent: null, name: 'Weather' },
+  { code: '20000038', parent: '01000000', name: 'Culture' },
+  { code: '20000400', parent: '05000000', name: 'School' },
+  { code: '20000011', parent: '10000000', name: 'Fashion' },
+  { code: 'x:things_to_do', parent: '10000000', name: 'Things to do' },
+  { code: '20000593', parent: '11000000', name: 'Government' },
+  { code: '20000621', parent: '20000593', name: 'Government policy' },
+  { code: '20001124', parent: '15000000', name: 'Sport industry' },
+  { code: '20001130', parent: '17000000', name: 'Weather statistic' },
+];
+
+/** The sample story group (spec 113): three outlets on the council vote, the newest leads. */
+export const DEMO_STORY = 'demo-story-1';
+/**
+ * The sample reader's newsletter section on the sample story (FR-028), and the section of each
+ * sample newsletter that carries its topics (FR-019): the second paragraph of the sample letter.
+ */
+export const DEMO_LETTER_ANCHOR = 'A link inside the email';
+export const DEMO_STORY_LETTER = 'demo-letter-1';
+const DEMO_STORY_ITEMS = ['demo-news-4', 'demo-news-7', 'demo-news-11'];
+const STORY_TITLES = [
+  'Sample headline about a council vote on bus lanes',
+  'Council approves bus lanes after a long sample debate',
+  'Sample story: bus lanes pass the council, riders react',
+];
+
 /** A sample picture served by the dev server, so "Load images" has something real to load. */
 const demoLetterHtml = (origin: string) => `<!doctype html><html><head><title>Sample</title>
 <script>alert('never runs')</script></head>
@@ -111,11 +164,16 @@ export function demoEntries(
           owner_id: 'demo-reader',
           sender_id: sender.id,
         },
+        topics: [...(LETTER_TOPICS[letters % LETTER_TOPICS.length] as readonly string[])],
+        story_group_id: null,
+        story_others: 0,
+        story_folded: false,
       });
       continue;
     }
     const outlet = DEMO_OUTLETS[i % DEMO_OUTLETS.length] as (typeof DEMO_OUTLETS)[number];
     const id = `demo-news-${i + 1}`;
+    const story = DEMO_STORY_ITEMS.indexOf(id);
     entries.push({
       id,
       feed_time: time,
@@ -132,7 +190,7 @@ export function demoEntries(
         platform: 'news',
         external_id: id,
         url: `https://www.${outlet.host}/sample/${i + 1}`,
-        title: HEADLINES[i % HEADLINES.length] as string,
+        title: (story >= 0 ? STORY_TITLES[story] : HEADLINES[i % HEADLINES.length]) as string,
         description:
           i % 4 === 0 ? "A one-line subhead from the outlet's link card sits here." : null,
         image_url: i % 4 === 2 ? null : DEMO_IMAGE,
@@ -140,6 +198,12 @@ export function demoEntries(
         feed_time: time,
         source_id: outlet.id,
       },
+      topics: [
+        ...(HEADLINE_TOPICS[story >= 0 ? 3 : i % HEADLINE_TOPICS.length] as readonly string[]),
+      ],
+      story_group_id: story >= 0 ? DEMO_STORY : null,
+      story_others: story >= 0 ? DEMO_STORY_ITEMS.length - 1 : 0,
+      story_folded: story > 0,
     });
   }
   return { entries, bodies };

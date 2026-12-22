@@ -5,13 +5,14 @@ import { demoCollectionsApi, supabaseCollectionsApi, type CollectionsApi } from 
 import { supabaseAdminApi, type AdminApi } from './adminApi';
 import { supabaseCatalogueApi, type CatalogueApi } from './catalogueApi';
 import { demoAdminApi } from './demoAdmin';
-import { demoFeedApi, demoNewsletterApi } from './demoApi';
+import { demoFeedApi, demoNewsletterApi, demoTopicsApi } from './demoApi';
 import { demoCatalogueApi, demoSettingsApi } from './demoCatalogue';
 import { DEMO_OUTLETS } from './demoData';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
 import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
 import { demoShareApi, supabaseShareApi, type ShareApi } from './shareApi';
+import { supabaseTopicsApi, type TopicsApi } from './topicsApi';
 
 type Env = Record<string, string | undefined>;
 
@@ -30,6 +31,8 @@ export interface Services {
   alerts: AlertsApi;
   /** Named collections of saved items (spec 110). */
   collections: CollectionsApi;
+  /** Topic labels, the topic bar and story groups (spec 113). */
+  topics: TopicsApi;
 }
 
 export type Backend =
@@ -87,6 +90,7 @@ export function demoServices(
   return {
     feed,
     collections: demoCollectionsApi(feed),
+    topics: demoTopicsApi(feed),
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader' && variant !== 'discover'),
@@ -109,6 +113,7 @@ export function supabaseServices(client: SupabaseClient): Services {
   return {
     feed: supabaseFeedApi(client),
     collections: supabaseCollectionsApi(client),
+    topics: supabaseTopicsApi(client),
     senders: supabaseNewsletterApi(client),
     shares: supabaseShareApi(client),
     catalogue: supabaseCatalogueApi(client),

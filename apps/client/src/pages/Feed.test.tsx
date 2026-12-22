@@ -506,7 +506,8 @@ describe('feed', () => {
     // can take several seconds in jsdom on a busy CI runner (spec 094), so the wait is long and the
     // test's own limit is longer.
     expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(40);
+    // Two sample cards are folded under their story's lead (spec 113).
+    expect(screen.getAllByRole('article')).toHaveLength(38);
   }, 30000);
 
   it('loads older items as the end comes into view', async () => {
@@ -531,7 +532,8 @@ describe('feed', () => {
     // PR 172 with 30 rows), so the wait is long and the test's own limit must outlast it, or
     // vitest's default 5 s cuts it off first (CI run 48982092236 on PR 94).
     expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(40);
+    // Two sample cards are folded under their story's lead (spec 113).
+    expect(screen.getAllByRole('article')).toHaveLength(38);
     expect(disconnect).toHaveBeenCalled();
   }, 30000);
 

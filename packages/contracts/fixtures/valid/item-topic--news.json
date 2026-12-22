@@ -1,0 +1,10 @@
+{
+  "item_id": "22222222-2222-4222-8222-222222222222",
+  "model": "distilled",
+  "owner_id": null,
+  "status": "labelled",
+  "main_path": ["15000000", "20000822"],
+  "second_path": null,
+  "facets": ["facet:sport-level:pro"],
+  "model_version": "distilled-2026-12-22.1"
+}

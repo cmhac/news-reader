@@ -38,6 +38,7 @@ for (const width of [390, 1280]) {
       await expect(entries(page)).toHaveText([
         'Find',
         'Mark unread',
+        'Wrong topic…',
         'Add to collection…',
         'Stop following',
         'Share',
@@ -88,6 +89,7 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
   await expect(entries(page)).toHaveText([
     'Find',
     'Mark unread',
+    'Wrong topic…',
     'Add to collection…',
     'Stop following',
     'Share public link',
@@ -143,6 +145,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
     'Open',
     'Save',
     'Add to collection…',
+    'Wrong topic…',
     'Share public link',
     'Stop sharing',
     'Hide',
@@ -153,7 +156,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   await expect(page.getByText(COPIED)).toBeVisible();
 });
 
-test('the feed menu on a news item has its four rows, Save and Add to collection (specs 108, 110)', async ({
+test('the feed menu on a news item has its four rows, Save, Add to collection and Wrong topic (specs 108, 110, 113)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -167,6 +170,7 @@ test('the feed menu on a news item has its four rows, Save and Add to collection
     'Open in new tab',
     'Save',
     'Add to collection…',
+    'Wrong topic…',
     'Share',
     'Hide',
   ]);

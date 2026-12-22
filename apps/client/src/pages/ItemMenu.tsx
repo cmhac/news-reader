@@ -8,7 +8,9 @@ import {
   MailUnreadIcon,
   RemoveIcon,
   ShareIcon,
+  SplitIcon,
   StopFollowingIcon,
+  TagIcon,
   UnsaveIcon,
 } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
@@ -35,6 +37,10 @@ export interface ItemMenuProps {
   onAddToCollection?: () => void;
   /** Spec 110: inside a named collection, Remove from <name> (it stays saved). */
   removeFrom?: { name: string; onRemove: () => void };
+  /** Spec 113: Wrong topic…, on items with topic labels. */
+  onWrongTopic?: () => void;
+  /** Spec 113: Not the same story, on an item folded with others. */
+  onNotSameStory?: () => void;
   onClose: () => void;
   /** The label for opening news: a new tab on the web, the browser view or browser in the apps. */
   openLabel?: string;
@@ -54,6 +60,8 @@ export function ItemMenu({
   saved = false,
   onAddToCollection,
   removeFrom,
+  onWrongTopic,
+  onNotSameStory,
   onClose,
   openLabel = 'Open in new tab',
 }: ItemMenuProps) {
@@ -106,6 +114,18 @@ export function ItemMenu({
           <button type="button" className="nr-row nr-row--icon" onClick={act(removeFrom.onRemove)}>
             <RemoveIcon />
             Remove from {removeFrom.name}
+          </button>
+        ) : null}
+        {onWrongTopic ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onWrongTopic)}>
+            <TagIcon />
+            Wrong topic…
+          </button>
+        ) : null}
+        {onNotSameStory ? (
+          <button type="button" className="nr-row nr-row--icon" onClick={act(onNotSameStory)}>
+            <SplitIcon />
+            Not the same story
           </button>
         ) : null}
         <button type="button" className="nr-row nr-row--icon" onClick={act(onShare)}>

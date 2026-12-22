@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/story-group-item.schema.json",
+  "title": "StoryGroupItem",
+  "x-version": "1.0.0",
+  "description": "One news item in a story group (spec 113); an item is in at most one group per model.",
+  "x-db": {
+    "table": "story_group_items"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["group_id", "item_id", "model", "similarity"],
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "similarity": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1.0001
+    }
+  }
+}

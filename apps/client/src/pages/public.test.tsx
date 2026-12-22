@@ -146,6 +146,24 @@ describe('privacy policy: newsletter model and Gmail search (spec 095 FR-021)', 
   });
 });
 
+describe('privacy policy: topics and stories (spec 113)', () => {
+  it('says the model runs on our servers and credits IPTC Media Topics', async () => {
+    start('/privacy', { kind: 'demo', ...demoServices() });
+    expect(await screen.findByRole('heading', { name: 'Topics and stories' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/No outside AI service sees your mail\. The topics/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'IPTC Media Topics' })).toHaveAttribute(
+      'href',
+      'https://iptc.org/standards/media-topics/',
+    );
+    expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+  });
+});
+
 describe('privacy policy (US4)', () => {
   it('keeps every section, names Settings for disconnecting and links back', () => {
     start('/privacy', { kind: 'demo', ...demoServices() });
