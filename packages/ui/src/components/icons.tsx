@@ -228,3 +228,23 @@ export const CheckIcon = () => (
     <path d="M5 12l5 5 9-10" />
   </Svg>
 );
+/** Wrong topic… (spec 113): a label tag. */
+export const TagIcon = () => (
+  <Svg name="tag">
+    <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" />
+    <circle cx="7.5" cy="7.5" r="1.5" />
+  </Svg>
+);
+/** Not the same story (spec 113): two cards pulled apart. */
+export const SplitIcon = () => (
+  <Svg name="split">
+    <path d="M4 5h7v6H4zM13 13h7v6h-7zM14 4l6 6M20 4l-6 6" />
+  </Svg>
+);
+/** None of these fit (spec 113). */
+export const NoneIcon = () => (
+  <Svg name="none">
+    <circle cx="12" cy="12" r="8" />
+    <path d="M6.5 17.5l11-11" />
+  </Svg>
+);

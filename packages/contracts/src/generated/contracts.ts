@@ -20,6 +20,10 @@ export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "igno
  * Any item, discriminated by platform.
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
+/**
+ * Which topic model made a label or story group (spec 113): heavy = four encoders; distilled = one small encoder. Both run during the comparison; one is chosen to ship.
+ */
+export type TopicModel = ("heavy" | "distilled")
 export type SenderDetectedAs = ("substack" | "beehiiv" | "address" | "keyword" | "other")
 export type SenderStatus = ("pending" | "approved" | "rejected")
 /**
@@ -30,7 +34,7 @@ export type SenderFoundBy = ("rules" | "model" | "reader")
  * Where a reader is in the setup steps (spec 062). No value means not started.
  */
 export type OnboardingState = ("not_started" | "in_progress" | "finished" | "skipped")
-export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts")
+export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts" | "topics")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
 /**
@@ -70,6 +74,8 @@ invitation?: Invitation
 "item-newsletter"?: ItemNewsletter
 "item-post"?: ItemPost
 "item-rank"?: ItemRank
+"item-section-topic"?: ItemSectionTopic
+"item-topic"?: ItemTopic
 item?: Item
 "newsletter-body"?: NewsletterBody
 "newsletter-featured-image"?: NewsletterFeaturedImage
@@ -104,8 +110,17 @@ service?: Service
 "source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
+"story-group-fix"?: StoryGroupFix
+"story-group-item"?: StoryGroupItem
+"story-group-section"?: StoryGroupSection
+"story-group"?: StoryGroup
 suspension?: Suspension
 theme?: Theme
+"topic-correction"?: TopicCorrection
+"topic-model"?: TopicModel
+"topic-settings"?: TopicSettings
+"topic-vector"?: TopicVector
+topic?: Topic
 "worker-run-status"?: WorkerRunStatus
 "worker-run"?: WorkerRun
 }
@@ -315,6 +330,22 @@ collection_id?: string
  * When the item was added to the collection being listed (spec 110); that list's order, latest first. Only on a collection's own list.
  */
 added_at?: string
+/**
+ * Topic codes for the shown model (main path, second path, facets), with the reader's own Wrong topic fix applied (spec 113); absent or empty means unlabelled. Filters the feed, never orders it. At most 20 codes (main path 6, second path 6, facets 4).
+ */
+topics?: string[]
+/**
+ * The item's story group for the shown model, unless the reader split it out (spec 113).
+ */
+story_group_id?: (string | null)
+/**
+ * How many other items in the reader's feed share this story (spec 113).
+ */
+story_others?: number
+/**
+ * True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged.
+ */
+story_folded?: boolean
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
@@ -536,6 +567,57 @@ credit_hours: number
  */
 rank_time: string
 computed_at?: string
+}
+/**
+ * One model's label for one section of a reader's newsletter (spec 113); the anchor opens the newsletter at that section. Owner-only.
+ */
+export interface ItemSectionTopic {
+item_id: string
+model: TopicModel
+section_index: number
+owner_id: string
+anchor: string
+/**
+ * @minItems 0
+ * @maxItems 6
+ */
+main_path?: []|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string]
+/**
+ * @minItems 1
+ * @maxItems 6
+ */
+second_path?: ([string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string] | null)
+weight: number
+}
+/**
+ * One model's topic label for one item (spec 113): main path top level first, optional second path, facets. owner_id is null for news and the reader for newsletters.
+ */
+export interface ItemTopic {
+item_id: string
+model: TopicModel
+owner_id: (string | null)
+status: ("labelled" | "no_topic" | "failed")
+/**
+ * @minItems 0
+ * @maxItems 6
+ */
+main_path?: []|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string]
+/**
+ * @minItems 1
+ * @maxItems 6
+ */
+second_path?: ([string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string] | null)
+/**
+ * @maxItems 4
+ */
+facets?: []|[string]|[string, string]|[string, string, string]|[string, string, string, string]
+/**
+ * @maxItems 16
+ */
+codes?: []|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string]|[string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]|[string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+model_version: string
+failures?: number
+labelled_at?: string
 }
 export interface NewsletterBody {
 item_id: string
@@ -910,6 +992,44 @@ created_at?: string
 done_at?: (string | null)
 }
 /**
+ * A reader's Not the same story: takes one item out of its fold for that reader only (spec 113).
+ */
+export interface StoryGroupFix {
+owner_id?: string
+item_id: string
+group_id: string
+created_at?: string
+}
+/**
+ * One news item in a story group (spec 113); an item is in at most one group per model.
+ */
+export interface StoryGroupItem {
+group_id: string
+item_id: string
+model: TopicModel
+similarity: number
+}
+/**
+ * A section of a reader's newsletter that covers a story group (spec 113). Owner-only.
+ */
+export interface StoryGroupSection {
+group_id: string
+item_id: string
+section_index: number
+owner_id: string
+similarity: number
+}
+/**
+ * Several outlets' items on the same story, grouped by one model (spec 113). first_time is the earliest member's feed time.
+ */
+export interface StoryGroup {
+id?: string
+model: TopicModel
+model_version: string
+first_time: string
+created_at?: string
+}
+/**
  * A reader account an administrator has suspended: the reader cannot sign in or use the app, and every row they own is kept until they are unsuspended or deleted. Never an administrator. Written only through the admin functions (spec 078).
  */
 export interface Suspension {
@@ -919,6 +1039,63 @@ suspended_at: string
  * The administrator who suspended the account; null once that account is deleted.
  */
 suspended_by?: (string | null)
+}
+/**
+ * A reader's Wrong topic fix (spec 113): what the model said, which model and version, and what the reader picked (null = none of these fit). Kept for retraining; undo within 10 minutes deletes it.
+ */
+export interface TopicCorrection {
+id?: string
+owner_id?: string
+item_id: string
+section_index?: (number | null)
+model: TopicModel
+model_version: string
+/**
+ * @minItems 0
+ * @maxItems 6
+ */
+old_main?: []|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string]
+/**
+ * @maxItems 6
+ */
+old_second?: ([]|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string] | null)
+picked_code?: (string | null)
+created_at?: string
+}
+/**
+ * The single settings row: which model's topics and story groups every screen shows during the comparison (spec 113). Admins change it.
+ */
+export interface TopicSettings {
+id?: true
+shown_model?: TopicModel
+updated_at?: string
+updated_by?: (string | null)
+}
+/**
+ * A story vector the topics worker keeps for up to 7 days to group stories (spec 113). section_index -1 is the whole item. Service role only.
+ */
+export interface TopicVector {
+item_id: string
+model: TopicModel
+section_index?: number
+owner_id: (string | null)
+/**
+ * @minItems 8
+ * @maxItems 4096
+ */
+vector: [number, number, number, number, number, number, number, number, ...(number)[]]
+created_at?: string
+}
+/**
+ * One node of the topic tree: IPTC Media Topics (CC BY 4.0) plus the project's own groups (spec 113). Seeded from data/topic-tree.json.
+ */
+export interface Topic {
+code: string
+parent_code: (string | null)
+level: number
+iptc_name: string
+reader_name: string
+tree_version: string
 }
 export interface WorkerRun {
 id?: string

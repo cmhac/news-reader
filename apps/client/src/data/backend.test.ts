@@ -111,6 +111,7 @@ describe('services', () => {
       'senders',
       'settings',
       'shares',
+      'topics',
     ]);
   });
 });

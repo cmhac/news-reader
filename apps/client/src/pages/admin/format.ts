@@ -85,6 +85,8 @@ export const SERVICE: Record<string, string> = {
   gmail: 'Newsletters · Gmail',
   bluesky: 'Bluesky follows',
   admin: 'Admin',
+  alerts: 'Alerts',
+  topics: 'Topics',
 };
 
 export const serviceName = (service: string) => SERVICE[service] ?? service;

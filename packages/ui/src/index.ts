@@ -63,6 +63,9 @@ export {
   SavedIcon,
   StopFollowingIcon,
   UnsaveIcon,
+  TagIcon,
+  SplitIcon,
+  NoneIcon,
 } from './components/icons';
 export {
   ActionMenu,

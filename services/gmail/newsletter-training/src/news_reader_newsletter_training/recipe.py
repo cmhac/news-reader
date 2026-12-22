@@ -19,8 +19,8 @@ __all__ = [
     "Price",
     "Recipe",
     "RecipeError",
+    "RecipeTopic",
     "SenderType",
-    "Topic",
     "load_recipe",
     "parse_recipe",
 ]
@@ -36,7 +36,7 @@ class RecipeError(ValueError):
 
 
 @dataclass(frozen=True)
-class Topic:
+class RecipeTopic:
     id: str
     name: str
 
@@ -91,7 +91,7 @@ class Recipe:
     email_counts: tuple[tuple[float, tuple[int, ...]], ...]
     rules: Mapping[int, float]
     pairs: tuple[tuple[str, str], ...]
-    topics: tuple[Topic, ...]
+    topics: tuple[RecipeTopic, ...]
     types: tuple[SenderType, ...]
     edges: tuple[Edge, ...]
     styles: Mapping[str, Any]
@@ -100,7 +100,7 @@ class Recipe:
     def type(self, id: str) -> SenderType:
         return next(t for t in self.types if t.id == id)
 
-    def topic(self, id: str) -> Topic:
+    def topic(self, id: str) -> RecipeTopic:
         return next(t for t in self.topics if t.id == id)
 
     def edge(self, id: str) -> Edge:
@@ -178,7 +178,7 @@ def parse_recipe(data: Mapping[str, Any], prompts: Mapping[str, str]) -> Recipe:
         email_counts=tuple((float(c["share"]), tuple(c["values"])) for c in data["email_counts"]),
         rules={int(k): float(v) for k, v in data["rules"].items()},
         pairs=tuple((a, b) for a, b in data["pairs"]["types"]),
-        topics=tuple(Topic(**t) for t in data["topics"]),
+        topics=tuple(RecipeTopic(**t) for t in data["topics"]),
         types=tuple(SenderType(**t) for t in data["types"]),
         edges=tuple(Edge(**{**e, "types": tuple(e["types"])}) for e in data["edges"]),
         styles=dict(data["styles"]),

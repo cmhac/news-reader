@@ -1,0 +1,9 @@
+{
+  "item_id": "22222222-2222-4222-8222-222222222222",
+  "model": "heavy",
+  "owner_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "status": "failed",
+  "main_path": [],
+  "model_version": "heavy-2026-12-22.1",
+  "failures": 2
+}

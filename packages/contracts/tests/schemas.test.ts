@@ -16,6 +16,8 @@ const TABLES = [
   'invitations',
   'item_posts',
   'item_ranks',
+  'item_section_topics',
+  'item_topics',
   'items',
   'newsletter_bodies',
   'newsletter_featured_images',
@@ -39,14 +41,22 @@ const TABLES = [
   'source_accounts',
   'sources',
   'storage_cleanup',
+  'story_group_fixes',
+  'story_group_items',
+  'story_group_sections',
+  'story_groups',
   'suspensions',
+  'topic_corrections',
+  'topic_settings',
+  'topic_vectors',
+  'topics',
   'worker_runs',
 ];
 
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 37 tables of the contract', () => {
+  it('maps exactly the 47 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });
@@ -69,6 +79,7 @@ describe('schema set', () => {
       'account-run-status',
       'alert-frequency',
       'alert-platform',
+      'topic-model',
     ]) {
       expect(Object.keys(schemas)).toContain(name);
     }

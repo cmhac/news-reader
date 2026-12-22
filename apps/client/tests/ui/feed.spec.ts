@@ -26,7 +26,8 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await page.goto('/feed');
   await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
   await page.getByRole('article').last().scrollIntoViewIfNeeded();
-  await expect(page.getByRole('article')).toHaveCount(40);
+  // 40 sample items, two of them folded under their story's newest card (spec 113).
+  await expect(page.getByRole('article')).toHaveCount(38);
   await expect(page.getByText('No more items')).toBeVisible();
 });
 

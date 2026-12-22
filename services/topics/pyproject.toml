@@ -1,0 +1,27 @@
+[project]
+name = "news-reader-topics"
+version = "0.1.0"
+description = "Topic labels and story groups (spec 113): local text encoders, no LLM or outside API at run time."
+requires-python = ">=3.11"
+dependencies = [
+  "httpx==0.28.1",
+  "lxml>=5.3,<7",
+  "news-reader-contracts",
+  "news-reader-worker-core",
+  "numpy==2.3.5",
+  "safetensors==0.8.0",
+  "torch==2.16.0",
+  "transformers==5.27.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/news_reader_topics"]
+
+[tool.uv.sources]
+news-reader-contracts = { workspace = true }
+news-reader-worker-core = { workspace = true }
+torch = { index = "pytorch-cpu" }

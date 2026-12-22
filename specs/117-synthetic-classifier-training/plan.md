@@ -91,7 +91,7 @@ services/gmail/newsletter-training/
 └── tests/
 services/gmail/newsletter-model/src/news_reader_newsletter_model/{train,featurize}.py   # equal weights, fold groups, cached index
 supabase/migrations/20261222160000_classifier_training_buckets.sql
-supabase/tests/database/41_classifier_training_buckets.test.sql
+supabase/tests/database/42_classifier_training_buckets.test.sql
 render.yaml, deploy/required-env.yaml, services/.env.example, docs/setup/manual-setup.md
 .specify/memory/constitution.md, CLAUDE.md, .gitignore, .prettierignore, pyproject.toml, uv.lock, tooling/coverage-floors.json
 ```

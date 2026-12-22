@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/topic-vector.schema.json",
+  "title": "TopicVector",
+  "x-version": "1.0.0",
+  "description": "A story vector the topics worker keeps for up to 7 days to group stories (spec 113). section_index -1 is the whole item. Service role only.",
+  "x-db": {
+    "table": "topic_vectors"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "model", "owner_id", "vector"],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "section_index": {
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 500
+    },
+    "owner_id": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "vector": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 4096,
+      "items": {
+        "type": "number"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

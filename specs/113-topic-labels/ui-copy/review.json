@@ -1,0 +1,314 @@
+{
+  "notes": [
+    "Sports level and region names (Pro, College, High school, Middle East and the rest) match the facet codes the worker writes; they show as tab names in the topic bar.",
+    "The Wrong topic sheet used to say every fix helps improve the labels. That was untrue for newsletters, whose fixes never leave the reader (store.corrections exports news only), so the sheet now says only “Only changes what you see” for a newsletter and “It may help improve topics later” for news.",
+    "Undo messages (“Moved to … for you”, “Topic removed for you”, “Taken out of the story for you”) were checked against topicsApi.correct and split: each change is per reader and Undo reverses it.",
+    "Privacy lines checked against the migration and the worker: corrections and story fixes cascade on item delete, the export carries no user id, newsletter topics are owner-only by row-level security, and the topics cron calls no outside service. “The app” became “News reader”.",
+    "“Couldn’t load the other outlets” now uses the standard opening and a curly apostrophe; “No topic matches …” lost its final period.",
+    "The header line keeps the count (“Politics · 3 items in your feed · newest first”); Chris asked to drop counts from the topic bar tabs only, and whether the header count stays is still open with him.",
+    "Read in place on a 390 px phone and on desktop in the demo app: the topic bar tab names, the sheet and the fold toggle fit without wrapping into the next control.",
+    "Admin “Alerts” and “Topics” are service names in the runs table, matching the service enum values alerts and topics."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Pro",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "College",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "High school",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Middle East",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Europe",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Asia",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Latin America",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Africa",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Canada",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "Oceania",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/topicsApi.ts",
+      "old": null,
+      "text": "A newsletter",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Moved to […] for you",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Topic removed for you",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Taken out of the story for you",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "[…][…] · newest first",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "· […] […] in your feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": null,
+      "text": "Wrong topic…",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": null,
+      "text": "Not the same story",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": null,
+      "text": "Wrong topic…",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "Topics and stories",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "News reader files news and newsletters under topics, and groups the same story from several outlets, with its own model on its own servers. No outside AI service sees your mail. The topics of your newsletters are kept for you alone.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "When you choose Wrong topic or Not the same story, your choice is kept for you. Choices on news stories may be used, without your name, to improve the model. Choices on newsletters only change what you see and are never used to train it. Each choice is deleted with the item.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "Topic names come from IPTC Media Topics, licensed CC BY 4.0, with a few changes.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Alerts",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/StoryFold.tsx",
+      "old": null,
+      "text": "Same story from […] more […][…]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/StoryFold.tsx",
+      "old": null,
+      "text": "Couldn’t load the other outlets",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/StoryFold.tsx",
+      "old": null,
+      "text": "Loading…",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/StoryFold.tsx",
+      "old": null,
+      "text": "More actions for […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "All […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "All",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "Topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "All topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "Topics in your feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Close",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Wrong topic?",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Now filed under",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Not filed under a topic yet",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Right topic",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Search topics, for example housing",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Matching topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "No topic matches “[…]”",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Back from […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Back",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Maybe",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Browse all topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "None of these fit",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Only changes what you see",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/WrongTopicSheet.tsx",
+      "old": null,
+      "text": "Only changes what you see. It may help improve topics later.",
+      "decision": "new"
+    }
+  ]
+}

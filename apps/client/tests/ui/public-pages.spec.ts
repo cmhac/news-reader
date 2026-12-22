@@ -217,7 +217,8 @@ test.describe('spacing regressions (visual QA)', () => {
         return Math.round(next.getBoundingClientRect().top - h.getBoundingClientRect().bottom);
       }),
     );
-    expect(gaps.length).toBe(6);
+    // Seven sections since spec 113 added Topics and stories.
+    expect(gaps.length).toBe(7);
     for (const gap of gaps) expect(gap).toBeLessThanOrEqual(12);
   });
 

@@ -1,0 +1,10 @@
+{
+  "item_id": "22222222-2222-4222-8222-222222222222",
+  "model": "heavy",
+  "section_index": 3,
+  "owner_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "anchor": "nr-section-3",
+  "main_path": ["10000000", "20001253"],
+  "second_path": null,
+  "weight": 0.25
+}

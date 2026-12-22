@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/topic-correction.schema.json",
+  "title": "TopicCorrection",
+  "x-version": "1.0.0",
+  "description": "A reader's Wrong topic fix (spec 113): what the model said, which model and version, and what the reader picked (null = none of these fit). Kept for retraining; undo within 10 minutes deletes it.",
+  "x-db": {
+    "table": "topic_corrections"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "model", "model_version"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "readOnly": true
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "section_index": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 500
+    },
+    "model": {
+      "$ref": "topic-model.schema.json"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "old_main": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "old_second": {
+      "type": ["array", "null"],
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+      }
+    },
+    "picked_code": {
+      "type": ["string", "null"],
+      "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+    },
+    "created_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+      "readOnly": true
+    }
+  }
+}

@@ -1,0 +1,7434 @@
+{
+  "tree_version": "iptc-2026-09-30+nr.1",
+  "source": "IPTC Media Topics, https://cv.iptc.org/newscodes/mediatopic/, released 2026-09-30",
+  "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), (c) IPTC. Changes by the news reader project: Fashion moved under Lifestyle and leisure; Gifts and shopping and Things to do added under Lifestyle; short reader names added.",
+  "topics": [
+    {
+      "code": "01000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "arts, culture, entertainment and media",
+      "reader_name": "Arts and culture"
+    },
+    {
+      "code": "02000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "crime, law and justice",
+      "reader_name": "Crime and justice"
+    },
+    {
+      "code": "03000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "disaster, accident and emergency incident",
+      "reader_name": "Disasters"
+    },
+    {
+      "code": "04000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "economy, business and finance",
+      "reader_name": "Business"
+    },
+    {
+      "code": "05000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "education",
+      "reader_name": "Education"
+    },
+    {
+      "code": "06000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "environment",
+      "reader_name": "Environment"
+    },
+    {
+      "code": "07000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "health",
+      "reader_name": "Health"
+    },
+    {
+      "code": "08000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "human interest",
+      "reader_name": "Human interest"
+    },
+    {
+      "code": "09000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "labour",
+      "reader_name": "Labor"
+    },
+    {
+      "code": "10000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "lifestyle and leisure",
+      "reader_name": "Lifestyle"
+    },
+    {
+      "code": "11000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "politics and government",
+      "reader_name": "Politics"
+    },
+    {
+      "code": "12000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "religion",
+      "reader_name": "Religion"
+    },
+    {
+      "code": "13000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "science and technology",
+      "reader_name": "Science and tech"
+    },
+    {
+      "code": "14000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "society",
+      "reader_name": "Society"
+    },
+    {
+      "code": "15000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "sport",
+      "reader_name": "Sport"
+    },
+    {
+      "code": "16000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "conflict, war and peace",
+      "reader_name": "Conflict and war"
+    },
+    {
+      "code": "17000000",
+      "parent": null,
+      "level": 1,
+      "iptc_name": "weather",
+      "reader_name": "Weather"
+    },
+    {
+      "code": "20000002",
+      "parent": "01000000",
+      "level": 2,
+      "iptc_name": "arts and entertainment",
+      "reader_name": "Arts and entertainment"
+    },
+    {
+      "code": "20000011",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "fashion",
+      "reader_name": "Fashion"
+    },
+    {
+      "code": "20000038",
+      "parent": "01000000",
+      "level": 2,
+      "iptc_name": "culture",
+      "reader_name": "Culture"
+    },
+    {
+      "code": "20000045",
+      "parent": "01000000",
+      "level": 2,
+      "iptc_name": "mass media",
+      "reader_name": "Mass media"
+    },
+    {
+      "code": "20000053",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "act of terror",
+      "reader_name": "Act of terror"
+    },
+    {
+      "code": "20000056",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "armed conflict",
+      "reader_name": "Armed conflict"
+    },
+    {
+      "code": "20000065",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "civil unrest",
+      "reader_name": "Civil unrest"
+    },
+    {
+      "code": "20000070",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "coup d'etat",
+      "reader_name": "Coup d'etat"
+    },
+    {
+      "code": "20000071",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "massacre",
+      "reader_name": "Massacre"
+    },
+    {
+      "code": "20000073",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "peace process",
+      "reader_name": "Peace process"
+    },
+    {
+      "code": "20000077",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "post-war reconstruction",
+      "reader_name": "Post-war reconstruction"
+    },
+    {
+      "code": "20000082",
+      "parent": "02000000",
+      "level": 2,
+      "iptc_name": "crime",
+      "reader_name": "Crime"
+    },
+    {
+      "code": "20000106",
+      "parent": "02000000",
+      "level": 2,
+      "iptc_name": "judiciary",
+      "reader_name": "Judiciary"
+    },
+    {
+      "code": "20000121",
+      "parent": "02000000",
+      "level": 2,
+      "iptc_name": "law",
+      "reader_name": "Law"
+    },
+    {
+      "code": "20000129",
+      "parent": "02000000",
+      "level": 2,
+      "iptc_name": "law enforcement",
+      "reader_name": "Law enforcement"
+    },
+    {
+      "code": "20000139",
+      "parent": "03000000",
+      "level": 2,
+      "iptc_name": "accident and emergency incident",
+      "reader_name": "Accident and emergency incident"
+    },
+    {
+      "code": "20000148",
+      "parent": "03000000",
+      "level": 2,
+      "iptc_name": "disaster",
+      "reader_name": "Disaster"
+    },
+    {
+      "code": "20000168",
+      "parent": "03000000",
+      "level": 2,
+      "iptc_name": "emergency response",
+      "reader_name": "Emergency response"
+    },
+    {
+      "code": "20000170",
+      "parent": "04000000",
+      "level": 2,
+      "iptc_name": "business information",
+      "reader_name": "Business information"
+    },
+    {
+      "code": "20000209",
+      "parent": "04000000",
+      "level": 2,
+      "iptc_name": "products and services",
+      "reader_name": "Products and services"
+    },
+    {
+      "code": "20000344",
+      "parent": "04000000",
+      "level": 2,
+      "iptc_name": "economy",
+      "reader_name": "Economy"
+    },
+    {
+      "code": "20000349",
+      "parent": "04000000",
+      "level": 2,
+      "iptc_name": "business enterprise",
+      "reader_name": "Business enterprise"
+    },
+    {
+      "code": "20000385",
+      "parent": "04000000",
+      "level": 2,
+      "iptc_name": "market and exchange",
+      "reader_name": "Market and exchange"
+    },
+    {
+      "code": "20000398",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "parents group",
+      "reader_name": "Parents group"
+    },
+    {
+      "code": "20000399",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "religious education",
+      "reader_name": "Religious education"
+    },
+    {
+      "code": "20000400",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "school",
+      "reader_name": "School"
+    },
+    {
+      "code": "20000410",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "social learning",
+      "reader_name": "Social learning"
+    },
+    {
+      "code": "20000412",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "curriculum",
+      "reader_name": "Curriculum"
+    },
+    {
+      "code": "20000413",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "educational testing and examinations",
+      "reader_name": "Educational testing and examinations"
+    },
+    {
+      "code": "20000414",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "entrance examination",
+      "reader_name": "Entrance examination"
+    },
+    {
+      "code": "20000415",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "students",
+      "reader_name": "Students"
+    },
+    {
+      "code": "20000416",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "teachers",
+      "reader_name": "Teachers"
+    },
+    {
+      "code": "20000418",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "climate change",
+      "reader_name": "Climate change"
+    },
+    {
+      "code": "20000420",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "conservation",
+      "reader_name": "Conservation"
+    },
+    {
+      "code": "20000424",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "environmental pollution",
+      "reader_name": "Environmental pollution"
+    },
+    {
+      "code": "20000430",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "natural resource",
+      "reader_name": "Natural resource"
+    },
+    {
+      "code": "20000441",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "nature",
+      "reader_name": "Nature"
+    },
+    {
+      "code": "20000446",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "disease and condition",
+      "reader_name": "Disease and condition"
+    },
+    {
+      "code": "20000461",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "health facility",
+      "reader_name": "Health facility"
+    },
+    {
+      "code": "20000463",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "health organisation",
+      "reader_name": "Health organisation"
+    },
+    {
+      "code": "20000464",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "health treatment and procedure",
+      "reader_name": "Health treatment and procedure"
+    },
+    {
+      "code": "20000480",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "government health care",
+      "reader_name": "Government health care"
+    },
+    {
+      "code": "20000483",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "health insurance",
+      "reader_name": "Health insurance"
+    },
+    {
+      "code": "20000484",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "private health care",
+      "reader_name": "Private health care"
+    },
+    {
+      "code": "20000485",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "medical profession",
+      "reader_name": "Medical profession"
+    },
+    {
+      "code": "20000498",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "award and prize",
+      "reader_name": "Award and prize"
+    },
+    {
+      "code": "20000499",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "record and achievement",
+      "reader_name": "Record and achievement"
+    },
+    {
+      "code": "20000501",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "ceremony",
+      "reader_name": "Ceremony"
+    },
+    {
+      "code": "20000503",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "human mishap",
+      "reader_name": "Human mishap"
+    },
+    {
+      "code": "20000504",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "high society",
+      "reader_name": "High society"
+    },
+    {
+      "code": "20000505",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "celebrity",
+      "reader_name": "Celebrity"
+    },
+    {
+      "code": "20000509",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "employment",
+      "reader_name": "Employment"
+    },
+    {
+      "code": "20000521",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "employment legislation",
+      "reader_name": "Employment legislation"
+    },
+    {
+      "code": "20000523",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "labour market",
+      "reader_name": "Labour market"
+    },
+    {
+      "code": "20000524",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "labour relations",
+      "reader_name": "Labour relations"
+    },
+    {
+      "code": "20000531",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "retirement",
+      "reader_name": "Retirement"
+    },
+    {
+      "code": "20000533",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "unemployment",
+      "reader_name": "Unemployment"
+    },
+    {
+      "code": "20000536",
+      "parent": "09000000",
+      "level": 2,
+      "iptc_name": "unions",
+      "reader_name": "Unions"
+    },
+    {
+      "code": "20000538",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "leisure",
+      "reader_name": "Leisure"
+    },
+    {
+      "code": "20000565",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "lifestyle",
+      "reader_name": "Lifestyle"
+    },
+    {
+      "code": "20000574",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "election",
+      "reader_name": "Election"
+    },
+    {
+      "code": "20000587",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "fundamental rights",
+      "reader_name": "Fundamental rights"
+    },
+    {
+      "code": "20000593",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "government",
+      "reader_name": "Government"
+    },
+    {
+      "code": "20000621",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "government policy",
+      "reader_name": "Government policy"
+    },
+    {
+      "code": "20000638",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "international relations",
+      "reader_name": "International relations"
+    },
+    {
+      "code": "20000646",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "non-governmental organisation (NGO)",
+      "reader_name": "Non-governmental organisation (NGO)"
+    },
+    {
+      "code": "20000648",
+      "parent": "11000000",
+      "level": 2,
+      "iptc_name": "political prisoners and dissenters",
+      "reader_name": "Political prisoners and dissenters"
+    },
+    {
+      "code": "20000657",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "belief systems",
+      "reader_name": "Belief systems"
+    },
+    {
+      "code": "20000688",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious conflict",
+      "reader_name": "Religious conflict"
+    },
+    {
+      "code": "20000690",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious festival and holiday",
+      "reader_name": "Religious festival and holiday"
+    },
+    {
+      "code": "20000696",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious ritual",
+      "reader_name": "Religious ritual"
+    },
+    {
+      "code": "20000697",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious facility",
+      "reader_name": "Religious facility"
+    },
+    {
+      "code": "20000702",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "relations between religion and government",
+      "reader_name": "Relations between religion and government"
+    },
+    {
+      "code": "20000703",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious leader",
+      "reader_name": "Religious leader"
+    },
+    {
+      "code": "20000705",
+      "parent": "12000000",
+      "level": 2,
+      "iptc_name": "religious text",
+      "reader_name": "Religious text"
+    },
+    {
+      "code": "20000710",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "biomedical science",
+      "reader_name": "Biomedical science"
+    },
+    {
+      "code": "20000715",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "mathematics",
+      "reader_name": "Mathematics"
+    },
+    {
+      "code": "20000717",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "natural science",
+      "reader_name": "Natural science"
+    },
+    {
+      "code": "20000735",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "scientific research",
+      "reader_name": "Scientific research"
+    },
+    {
+      "code": "20000741",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "scientific institution",
+      "reader_name": "Scientific institution"
+    },
+    {
+      "code": "20000742",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "social sciences",
+      "reader_name": "Social sciences"
+    },
+    {
+      "code": "20000755",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "scientific standards",
+      "reader_name": "Scientific standards"
+    },
+    {
+      "code": "20000756",
+      "parent": "13000000",
+      "level": 2,
+      "iptc_name": "technology and engineering",
+      "reader_name": "Technology and engineering"
+    },
+    {
+      "code": "20000768",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "communities",
+      "reader_name": "Communities"
+    },
+    {
+      "code": "20000770",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "demographics",
+      "reader_name": "Demographics"
+    },
+    {
+      "code": "20000771",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "immigration",
+      "reader_name": "Immigration"
+    },
+    {
+      "code": "20000772",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "emigration",
+      "reader_name": "Emigration"
+    },
+    {
+      "code": "20000775",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "discrimination",
+      "reader_name": "Discrimination"
+    },
+    {
+      "code": "20000780",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "family",
+      "reader_name": "Family"
+    },
+    {
+      "code": "20000788",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "demographic group",
+      "reader_name": "Demographic group"
+    },
+    {
+      "code": "20000799",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "social condition",
+      "reader_name": "Social condition"
+    },
+    {
+      "code": "20000802",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "social problem",
+      "reader_name": "Social problem"
+    },
+    {
+      "code": "20000808",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "values",
+      "reader_name": "Values"
+    },
+    {
+      "code": "20000817",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "welfare",
+      "reader_name": "Welfare"
+    },
+    {
+      "code": "20000822",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "competitive sport",
+      "reader_name": "Competitive sport"
+    },
+    {
+      "code": "20001103",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "disciplinary action in sport",
+      "reader_name": "Disciplinary action in sport"
+    },
+    {
+      "code": "20001104",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "drug use in sport",
+      "reader_name": "Drug use in sport"
+    },
+    {
+      "code": "20001108",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sport event",
+      "reader_name": "Sport event"
+    },
+    {
+      "code": "20001124",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sport industry",
+      "reader_name": "Sport industry"
+    },
+    {
+      "code": "20001125",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sport organisation",
+      "reader_name": "Sport organisation"
+    },
+    {
+      "code": "20001126",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sport venue",
+      "reader_name": "Sport venue"
+    },
+    {
+      "code": "20001128",
+      "parent": "17000000",
+      "level": 2,
+      "iptc_name": "weather forecast",
+      "reader_name": "Weather forecast"
+    },
+    {
+      "code": "20001129",
+      "parent": "17000000",
+      "level": 2,
+      "iptc_name": "weather phenomena",
+      "reader_name": "Weather phenomena"
+    },
+    {
+      "code": "20001130",
+      "parent": "17000000",
+      "level": 2,
+      "iptc_name": "weather statistic",
+      "reader_name": "Weather statistic"
+    },
+    {
+      "code": "20001131",
+      "parent": "17000000",
+      "level": 2,
+      "iptc_name": "weather warning",
+      "reader_name": "Weather warning"
+    },
+    {
+      "code": "20001148",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sports transaction",
+      "reader_name": "Sports transaction"
+    },
+    {
+      "code": "20001216",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "vocational education",
+      "reader_name": "Vocational education"
+    },
+    {
+      "code": "20001217",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "educational grading",
+      "reader_name": "Educational grading"
+    },
+    {
+      "code": "20001237",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "anniversary",
+      "reader_name": "Anniversary"
+    },
+    {
+      "code": "20001238",
+      "parent": "08000000",
+      "level": 2,
+      "iptc_name": "birthday",
+      "reader_name": "Birthday"
+    },
+    {
+      "code": "20001301",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sport achievement",
+      "reader_name": "Sport achievement"
+    },
+    {
+      "code": "20001323",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sports coaching",
+      "reader_name": "Sports coaching"
+    },
+    {
+      "code": "20001324",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sports management and ownership",
+      "reader_name": "Sports management and ownership"
+    },
+    {
+      "code": "20001325",
+      "parent": "15000000",
+      "level": 2,
+      "iptc_name": "sports officiating",
+      "reader_name": "Sports officiating"
+    },
+    {
+      "code": "20001337",
+      "parent": "05000000",
+      "level": 2,
+      "iptc_name": "online and remote learning",
+      "reader_name": "Online and remote learning"
+    },
+    {
+      "code": "20001339",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "wellness",
+      "reader_name": "Wellness"
+    },
+    {
+      "code": "20001358",
+      "parent": "07000000",
+      "level": 2,
+      "iptc_name": "public health",
+      "reader_name": "Public health"
+    },
+    {
+      "code": "20001361",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "cyber warfare",
+      "reader_name": "Cyber warfare"
+    },
+    {
+      "code": "20001373",
+      "parent": "14000000",
+      "level": 2,
+      "iptc_name": "diversity, equity and inclusion",
+      "reader_name": "Diversity, equity and inclusion"
+    },
+    {
+      "code": "20001374",
+      "parent": "06000000",
+      "level": 2,
+      "iptc_name": "sustainability",
+      "reader_name": "Sustainability"
+    },
+    {
+      "code": "20001377",
+      "parent": "16000000",
+      "level": 2,
+      "iptc_name": "war victims",
+      "reader_name": "War victims"
+    },
+    {
+      "code": "x:gifts_shopping",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "Gifts and shopping",
+      "reader_name": "Gifts and shopping"
+    },
+    {
+      "code": "x:things_to_do",
+      "parent": "10000000",
+      "level": 2,
+      "iptc_name": "Things to do",
+      "reader_name": "Things to do"
+    },
+    {
+      "code": "20000003",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "animation",
+      "reader_name": "Animation"
+    },
+    {
+      "code": "20000004",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "cartoon",
+      "reader_name": "Cartoon"
+    },
+    {
+      "code": "20000005",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "cinema",
+      "reader_name": "Cinema"
+    },
+    {
+      "code": "20000007",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "dance",
+      "reader_name": "Dance"
+    },
+    {
+      "code": "20000012",
+      "parent": "20000011",
+      "level": 3,
+      "iptc_name": "jewellery",
+      "reader_name": "Jewellery"
+    },
+    {
+      "code": "20000013",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "literature",
+      "reader_name": "Literature"
+    },
+    {
+      "code": "20000018",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "music",
+      "reader_name": "Music"
+    },
+    {
+      "code": "20000029",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "theatre",
+      "reader_name": "Theatre"
+    },
+    {
+      "code": "20000031",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "visual arts",
+      "reader_name": "Visual arts"
+    },
+    {
+      "code": "20000039",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "cultural development",
+      "reader_name": "Cultural development"
+    },
+    {
+      "code": "20000040",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "customs and tradition",
+      "reader_name": "Customs and tradition"
+    },
+    {
+      "code": "20000041",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "festive event (culture)",
+      "reader_name": "Festive event (culture)"
+    },
+    {
+      "code": "20000042",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "language",
+      "reader_name": "Language"
+    },
+    {
+      "code": "20000043",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "library and museum",
+      "reader_name": "Library and museum"
+    },
+    {
+      "code": "20000044",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "monument and heritage site",
+      "reader_name": "Monument and heritage site"
+    },
+    {
+      "code": "20000046",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "news media",
+      "reader_name": "News media"
+    },
+    {
+      "code": "20000047",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "newspaper",
+      "reader_name": "Newspaper"
+    },
+    {
+      "code": "20000048",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "online media outlet",
+      "reader_name": "Online media outlet"
+    },
+    {
+      "code": "20000049",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "periodical",
+      "reader_name": "Periodical"
+    },
+    {
+      "code": "20000050",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "radio",
+      "reader_name": "Radio"
+    },
+    {
+      "code": "20000051",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "television",
+      "reader_name": "Television"
+    },
+    {
+      "code": "20000054",
+      "parent": "20000053",
+      "level": 3,
+      "iptc_name": "act of bioterrorism",
+      "reader_name": "Act of bioterrorism"
+    },
+    {
+      "code": "20000055",
+      "parent": "20000053",
+      "level": 3,
+      "iptc_name": "terrorist bombings",
+      "reader_name": "Terrorist bombings"
+    },
+    {
+      "code": "20000057",
+      "parent": "20000056",
+      "level": 3,
+      "iptc_name": "guerrilla activity",
+      "reader_name": "Guerrilla activity"
+    },
+    {
+      "code": "20000058",
+      "parent": "20000056",
+      "level": 3,
+      "iptc_name": "international military intervention",
+      "reader_name": "International military intervention"
+    },
+    {
+      "code": "20000059",
+      "parent": "20000073",
+      "level": 3,
+      "iptc_name": "peacekeeping force",
+      "reader_name": "Peacekeeping force"
+    },
+    {
+      "code": "20000060",
+      "parent": "20000056",
+      "level": 3,
+      "iptc_name": "military occupation",
+      "reader_name": "Military occupation"
+    },
+    {
+      "code": "20000061",
+      "parent": "20001377",
+      "level": 3,
+      "iptc_name": "missing in action",
+      "reader_name": "Missing in action"
+    },
+    {
+      "code": "20000062",
+      "parent": "20000056",
+      "level": 3,
+      "iptc_name": "war",
+      "reader_name": "War"
+    },
+    {
+      "code": "20000066",
+      "parent": "20000065",
+      "level": 3,
+      "iptc_name": "protests and demonstrations",
+      "reader_name": "Protests and demonstrations"
+    },
+    {
+      "code": "20000067",
+      "parent": "20000065",
+      "level": 3,
+      "iptc_name": "rebellion",
+      "reader_name": "Rebellion"
+    },
+    {
+      "code": "20000068",
+      "parent": "20000065",
+      "level": 3,
+      "iptc_name": "revolution",
+      "reader_name": "Revolution"
+    },
+    {
+      "code": "20000069",
+      "parent": "20000065",
+      "level": 3,
+      "iptc_name": "riot",
+      "reader_name": "Riot"
+    },
+    {
+      "code": "20000072",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "genocide",
+      "reader_name": "Genocide"
+    },
+    {
+      "code": "20000074",
+      "parent": "20000073",
+      "level": 3,
+      "iptc_name": "peace envoy",
+      "reader_name": "Peace envoy"
+    },
+    {
+      "code": "20000075",
+      "parent": "20000073",
+      "level": 3,
+      "iptc_name": "peace plan",
+      "reader_name": "Peace plan"
+    },
+    {
+      "code": "20000076",
+      "parent": "20000073",
+      "level": 3,
+      "iptc_name": "peace talks",
+      "reader_name": "Peace talks"
+    },
+    {
+      "code": "20000078",
+      "parent": "20000073",
+      "level": 3,
+      "iptc_name": "disarmament",
+      "reader_name": "Disarmament"
+    },
+    {
+      "code": "20000079",
+      "parent": "20000077",
+      "level": 3,
+      "iptc_name": "ordnance clearance",
+      "reader_name": "Ordnance clearance"
+    },
+    {
+      "code": "20000080",
+      "parent": "20001377",
+      "level": 3,
+      "iptc_name": "prisoners of war",
+      "reader_name": "Prisoners of war"
+    },
+    {
+      "code": "20000083",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "arson",
+      "reader_name": "Arson"
+    },
+    {
+      "code": "20000084",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "assault",
+      "reader_name": "Assault"
+    },
+    {
+      "code": "20000086",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "cyber crime",
+      "reader_name": "Cyber crime"
+    },
+    {
+      "code": "20000087",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "corporate crime",
+      "reader_name": "Corporate crime"
+    },
+    {
+      "code": "20000093",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "corruption",
+      "reader_name": "Corruption"
+    },
+    {
+      "code": "20000095",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "drug related crimes",
+      "reader_name": "Drug related crimes"
+    },
+    {
+      "code": "20000097",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "fraud",
+      "reader_name": "Fraud"
+    },
+    {
+      "code": "20000098",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "hijacking",
+      "reader_name": "Hijacking"
+    },
+    {
+      "code": "20000099",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "homicide",
+      "reader_name": "Homicide"
+    },
+    {
+      "code": "20000100",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "kidnapping",
+      "reader_name": "Kidnapping"
+    },
+    {
+      "code": "20000101",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "organised crime",
+      "reader_name": "Organised crime"
+    },
+    {
+      "code": "20000103",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "terrorism",
+      "reader_name": "Terrorism"
+    },
+    {
+      "code": "20000104",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "robbery and theft",
+      "reader_name": "Robbery and theft"
+    },
+    {
+      "code": "20000105",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "war crime",
+      "reader_name": "War crime"
+    },
+    {
+      "code": "20000107",
+      "parent": "20000106",
+      "level": 3,
+      "iptc_name": "court",
+      "reader_name": "Court"
+    },
+    {
+      "code": "20000116",
+      "parent": "20000106",
+      "level": 3,
+      "iptc_name": "out of court procedures",
+      "reader_name": "Out of court procedures"
+    },
+    {
+      "code": "20000118",
+      "parent": "20000106",
+      "level": 3,
+      "iptc_name": "prosecution and prosecutors",
+      "reader_name": "Prosecution and prosecutors"
+    },
+    {
+      "code": "20000120",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "civil rights",
+      "reader_name": "Civil rights"
+    },
+    {
+      "code": "20000122",
+      "parent": "20000121",
+      "level": 3,
+      "iptc_name": "civil law",
+      "reader_name": "Civil law"
+    },
+    {
+      "code": "20000125",
+      "parent": "20000121",
+      "level": 3,
+      "iptc_name": "criminal law",
+      "reader_name": "Criminal law"
+    },
+    {
+      "code": "20000126",
+      "parent": "20000121",
+      "level": 3,
+      "iptc_name": "international law",
+      "reader_name": "International law"
+    },
+    {
+      "code": "20000130",
+      "parent": "20000129",
+      "level": 3,
+      "iptc_name": "arrest",
+      "reader_name": "Arrest"
+    },
+    {
+      "code": "20000131",
+      "parent": "20000129",
+      "level": 3,
+      "iptc_name": "investigation (criminal)",
+      "reader_name": "Investigation (criminal)"
+    },
+    {
+      "code": "20000133",
+      "parent": "20000129",
+      "level": 3,
+      "iptc_name": "police",
+      "reader_name": "Police"
+    },
+    {
+      "code": "20000140",
+      "parent": "20000139",
+      "level": 3,
+      "iptc_name": "explosion accident and incident",
+      "reader_name": "Explosion accident and incident"
+    },
+    {
+      "code": "20000141",
+      "parent": "20000139",
+      "level": 3,
+      "iptc_name": "industrial accident and incident",
+      "reader_name": "Industrial accident and incident"
+    },
+    {
+      "code": "20000143",
+      "parent": "20000139",
+      "level": 3,
+      "iptc_name": "transportation accident and incident",
+      "reader_name": "Transportation accident and incident"
+    },
+    {
+      "code": "20000149",
+      "parent": "20000148",
+      "level": 3,
+      "iptc_name": "famine",
+      "reader_name": "Famine"
+    },
+    {
+      "code": "20000150",
+      "parent": "20000148",
+      "level": 3,
+      "iptc_name": "fire",
+      "reader_name": "Fire"
+    },
+    {
+      "code": "20000151",
+      "parent": "20000148",
+      "level": 3,
+      "iptc_name": "natural disaster",
+      "reader_name": "Natural disaster"
+    },
+    {
+      "code": "20000161",
+      "parent": "20000139",
+      "level": 3,
+      "iptc_name": "structural failure",
+      "reader_name": "Structural failure"
+    },
+    {
+      "code": "20000183",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "business financing",
+      "reader_name": "Business financing"
+    },
+    {
+      "code": "20000188",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "human resources",
+      "reader_name": "Human resources"
+    },
+    {
+      "code": "20000192",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "business strategy and marketing",
+      "reader_name": "Business strategy and marketing"
+    },
+    {
+      "code": "20000199",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "business governance",
+      "reader_name": "Business governance"
+    },
+    {
+      "code": "20000210",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "agriculture",
+      "reader_name": "Agriculture"
+    },
+    {
+      "code": "20000213",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "commercial fishing",
+      "reader_name": "Commercial fishing"
+    },
+    {
+      "code": "20000214",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "forestry and timber",
+      "reader_name": "Forestry and timber"
+    },
+    {
+      "code": "20000217",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "chemicals",
+      "reader_name": "Chemicals"
+    },
+    {
+      "code": "20000224",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "plastic",
+      "reader_name": "Plastic"
+    },
+    {
+      "code": "20000225",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "computing and information technology",
+      "reader_name": "Computing and information technology"
+    },
+    {
+      "code": "20000235",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "construction and property",
+      "reader_name": "Construction and property"
+    },
+    {
+      "code": "20000243",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "consumer goods",
+      "reader_name": "Consumer goods"
+    },
+    {
+      "code": "20000256",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "energy and resource",
+      "reader_name": "Energy and resource"
+    },
+    {
+      "code": "20000294",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "manufacturing and engineering",
+      "reader_name": "Manufacturing and engineering"
+    },
+    {
+      "code": "20000304",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "media and entertainment industry",
+      "reader_name": "Media and entertainment industry"
+    },
+    {
+      "code": "20000316",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "metal and mineral mining and refining",
+      "reader_name": "Metal and mineral mining and refining"
+    },
+    {
+      "code": "20000331",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "tourism and leisure industry",
+      "reader_name": "Tourism and leisure industry"
+    },
+    {
+      "code": "20000337",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "transport",
+      "reader_name": "Transport"
+    },
+    {
+      "code": "20000339",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "commuting",
+      "reader_name": "Commuting"
+    },
+    {
+      "code": "20000345",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "economic policy",
+      "reader_name": "Economic policy"
+    },
+    {
+      "code": "20000346",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "economic trends and indicators",
+      "reader_name": "Economic trends and indicators"
+    },
+    {
+      "code": "20000350",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "central bank",
+      "reader_name": "Central bank"
+    },
+    {
+      "code": "20000355",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "currency",
+      "reader_name": "Currency"
+    },
+    {
+      "code": "20000363",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "economic organisation",
+      "reader_name": "Economic organisation"
+    },
+    {
+      "code": "20000364",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "emerging market",
+      "reader_name": "Emerging market"
+    },
+    {
+      "code": "20000372",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "international economic institution",
+      "reader_name": "International economic institution"
+    },
+    {
+      "code": "20000373",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "international trade",
+      "reader_name": "International trade"
+    },
+    {
+      "code": "20000379",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "monetary policy",
+      "reader_name": "Monetary policy"
+    },
+    {
+      "code": "20000381",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "mutual funds",
+      "reader_name": "Mutual funds"
+    },
+    {
+      "code": "20000386",
+      "parent": "20000385",
+      "level": 3,
+      "iptc_name": "commodities market",
+      "reader_name": "Commodities market"
+    },
+    {
+      "code": "20000390",
+      "parent": "20000385",
+      "level": 3,
+      "iptc_name": "debt market",
+      "reader_name": "Debt market"
+    },
+    {
+      "code": "20000391",
+      "parent": "20000385",
+      "level": 3,
+      "iptc_name": "foreign exchange market",
+      "reader_name": "Foreign exchange market"
+    },
+    {
+      "code": "20000392",
+      "parent": "20000385",
+      "level": 3,
+      "iptc_name": "loan market",
+      "reader_name": "Loan market"
+    },
+    {
+      "code": "20000401",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "primary education",
+      "reader_name": "Primary education"
+    },
+    {
+      "code": "20000403",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "adult and continuing education",
+      "reader_name": "Adult and continuing education"
+    },
+    {
+      "code": "20000404",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "upper secondary education",
+      "reader_name": "Upper secondary education"
+    },
+    {
+      "code": "20000405",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "college and university",
+      "reader_name": "College and university"
+    },
+    {
+      "code": "20000408",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "lower secondary education",
+      "reader_name": "Lower secondary education"
+    },
+    {
+      "code": "20000409",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "early childhood education",
+      "reader_name": "Early childhood education"
+    },
+    {
+      "code": "20000422",
+      "parent": "20000420",
+      "level": 3,
+      "iptc_name": "nature preserve",
+      "reader_name": "Nature preserve"
+    },
+    {
+      "code": "20000423",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "environmental policy",
+      "reader_name": "Environmental policy"
+    },
+    {
+      "code": "20000425",
+      "parent": "20000424",
+      "level": 3,
+      "iptc_name": "air pollution",
+      "reader_name": "Air pollution"
+    },
+    {
+      "code": "20000426",
+      "parent": "20000424",
+      "level": 3,
+      "iptc_name": "environmental clean-up",
+      "reader_name": "Environmental clean-up"
+    },
+    {
+      "code": "20000427",
+      "parent": "20000424",
+      "level": 3,
+      "iptc_name": "hazardous material",
+      "reader_name": "Hazardous material"
+    },
+    {
+      "code": "20000428",
+      "parent": "20000424",
+      "level": 3,
+      "iptc_name": "waste material",
+      "reader_name": "Waste material"
+    },
+    {
+      "code": "20000429",
+      "parent": "20000424",
+      "level": 3,
+      "iptc_name": "water pollution",
+      "reader_name": "Water pollution"
+    },
+    {
+      "code": "20000433",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "forest",
+      "reader_name": "Forest"
+    },
+    {
+      "code": "20000434",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "mountain",
+      "reader_name": "Mountain"
+    },
+    {
+      "code": "20000438",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "ocean",
+      "reader_name": "Ocean"
+    },
+    {
+      "code": "20000439",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "river",
+      "reader_name": "River"
+    },
+    {
+      "code": "20000440",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "wetland",
+      "reader_name": "Wetland"
+    },
+    {
+      "code": "20000442",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "ecosystem",
+      "reader_name": "Ecosystem"
+    },
+    {
+      "code": "20000443",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "endangered species",
+      "reader_name": "Endangered species"
+    },
+    {
+      "code": "20000444",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "invasive species",
+      "reader_name": "Invasive species"
+    },
+    {
+      "code": "20000447",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "cancer",
+      "reader_name": "Cancer"
+    },
+    {
+      "code": "20000448",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "communicable disease",
+      "reader_name": "Communicable disease"
+    },
+    {
+      "code": "20000454",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "heart disease",
+      "reader_name": "Heart disease"
+    },
+    {
+      "code": "20000456",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "injury",
+      "reader_name": "Injury"
+    },
+    {
+      "code": "20000457",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "medical condition",
+      "reader_name": "Medical condition"
+    },
+    {
+      "code": "20000458",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "mental health and disorder",
+      "reader_name": "Mental health and disorder"
+    },
+    {
+      "code": "20000462",
+      "parent": "20000461",
+      "level": 3,
+      "iptc_name": "hospital",
+      "reader_name": "Hospital"
+    },
+    {
+      "code": "20000465",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "diet",
+      "reader_name": "Diet"
+    },
+    {
+      "code": "20000467",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "non-prescription drug",
+      "reader_name": "Non-prescription drug"
+    },
+    {
+      "code": "20000468",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "prescription drug",
+      "reader_name": "Prescription drug"
+    },
+    {
+      "code": "20000469",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "medical test",
+      "reader_name": "Medical test"
+    },
+    {
+      "code": "20000470",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "health care approach",
+      "reader_name": "Health care approach"
+    },
+    {
+      "code": "20000477",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "vaccine",
+      "reader_name": "Vaccine"
+    },
+    {
+      "code": "20000478",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "therapy",
+      "reader_name": "Therapy"
+    },
+    {
+      "code": "20000479",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "healthcare policy",
+      "reader_name": "Healthcare policy"
+    },
+    {
+      "code": "20000486",
+      "parent": "20000485",
+      "level": 3,
+      "iptc_name": "medical service",
+      "reader_name": "Medical service"
+    },
+    {
+      "code": "20000487",
+      "parent": "20000485",
+      "level": 3,
+      "iptc_name": "medical specialisation",
+      "reader_name": "Medical specialisation"
+    },
+    {
+      "code": "20000492",
+      "parent": "20000485",
+      "level": 3,
+      "iptc_name": "medical staff",
+      "reader_name": "Medical staff"
+    },
+    {
+      "code": "20000500",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "animal",
+      "reader_name": "Animal"
+    },
+    {
+      "code": "20000506",
+      "parent": "20000504",
+      "level": 3,
+      "iptc_name": "royalty",
+      "reader_name": "Royalty"
+    },
+    {
+      "code": "20000507",
+      "parent": "20000441",
+      "level": 3,
+      "iptc_name": "flowers and plants",
+      "reader_name": "Flowers and plants"
+    },
+    {
+      "code": "20000510",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "apprenticeship",
+      "reader_name": "Apprenticeship"
+    },
+    {
+      "code": "20000511",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "child labour",
+      "reader_name": "Child labour"
+    },
+    {
+      "code": "20000512",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "employee",
+      "reader_name": "Employee"
+    },
+    {
+      "code": "20000513",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "employer",
+      "reader_name": "Employer"
+    },
+    {
+      "code": "20000514",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "employment training",
+      "reader_name": "Employment training"
+    },
+    {
+      "code": "20000518",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "wages and benefits",
+      "reader_name": "Wages and benefits"
+    },
+    {
+      "code": "20000522",
+      "parent": "20000521",
+      "level": 3,
+      "iptc_name": "workplace health and safety",
+      "reader_name": "Workplace health and safety"
+    },
+    {
+      "code": "20000525",
+      "parent": "20000524",
+      "level": 3,
+      "iptc_name": "collective agreements",
+      "reader_name": "Collective agreements"
+    },
+    {
+      "code": "20000529",
+      "parent": "20000524",
+      "level": 3,
+      "iptc_name": "labour dispute",
+      "reader_name": "Labour dispute"
+    },
+    {
+      "code": "20000532",
+      "parent": "20000531",
+      "level": 3,
+      "iptc_name": "pension",
+      "reader_name": "Pension"
+    },
+    {
+      "code": "20000535",
+      "parent": "20000533",
+      "level": 3,
+      "iptc_name": "unemployment benefits",
+      "reader_name": "Unemployment benefits"
+    },
+    {
+      "code": "20000539",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "club and association",
+      "reader_name": "Club and association"
+    },
+    {
+      "code": "20000540",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "game",
+      "reader_name": "Game"
+    },
+    {
+      "code": "20000549",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "gaming and lottery",
+      "reader_name": "Gaming and lottery"
+    },
+    {
+      "code": "20000550",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "hobby",
+      "reader_name": "Hobby"
+    },
+    {
+      "code": "20000551",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "holiday",
+      "reader_name": "Holiday"
+    },
+    {
+      "code": "20000553",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "leisure venue",
+      "reader_name": "Leisure venue"
+    },
+    {
+      "code": "20000560",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "outdoor recreational activities",
+      "reader_name": "Outdoor recreational activities"
+    },
+    {
+      "code": "20000563",
+      "parent": "20000538",
+      "level": 3,
+      "iptc_name": "travel and tourism",
+      "reader_name": "Travel and tourism"
+    },
+    {
+      "code": "20000569",
+      "parent": "20000565",
+      "level": 3,
+      "iptc_name": "organic food",
+      "reader_name": "Organic food"
+    },
+    {
+      "code": "20000570",
+      "parent": "20000565",
+      "level": 3,
+      "iptc_name": "house and home",
+      "reader_name": "House and home"
+    },
+    {
+      "code": "20000572",
+      "parent": "20000565",
+      "level": 3,
+      "iptc_name": "trend",
+      "reader_name": "Trend"
+    },
+    {
+      "code": "20000575",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "citizens' initiative and recall",
+      "reader_name": "Citizens' initiative and recall"
+    },
+    {
+      "code": "20000576",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "voting system",
+      "reader_name": "Voting system"
+    },
+    {
+      "code": "20000577",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "intergovernmental elections",
+      "reader_name": "Intergovernmental elections"
+    },
+    {
+      "code": "20000578",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "local elections",
+      "reader_name": "Local elections"
+    },
+    {
+      "code": "20000579",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "national elections",
+      "reader_name": "National elections"
+    },
+    {
+      "code": "20000581",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "campaign finance",
+      "reader_name": "Campaign finance"
+    },
+    {
+      "code": "20000582",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "political candidates",
+      "reader_name": "Political candidates"
+    },
+    {
+      "code": "20000583",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "primary elections",
+      "reader_name": "Primary elections"
+    },
+    {
+      "code": "20000584",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "referendum",
+      "reader_name": "Referendum"
+    },
+    {
+      "code": "20000585",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "regional elections",
+      "reader_name": "Regional elections"
+    },
+    {
+      "code": "20000586",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "voting",
+      "reader_name": "Voting"
+    },
+    {
+      "code": "20000588",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "censorship and freedom of speech",
+      "reader_name": "Censorship and freedom of speech"
+    },
+    {
+      "code": "20000590",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "freedom of religion",
+      "reader_name": "Freedom of religion"
+    },
+    {
+      "code": "20000591",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "freedom of the press",
+      "reader_name": "Freedom of the press"
+    },
+    {
+      "code": "20000592",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "human rights",
+      "reader_name": "Human rights"
+    },
+    {
+      "code": "20000595",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "government employee",
+      "reader_name": "Government employee"
+    },
+    {
+      "code": "20000596",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "public officials",
+      "reader_name": "Public officials"
+    },
+    {
+      "code": "20000597",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "constitution (law)",
+      "reader_name": "Constitution (law)"
+    },
+    {
+      "code": "20000598",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "national security",
+      "reader_name": "National security"
+    },
+    {
+      "code": "20000606",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "executive (government)",
+      "reader_name": "Executive (government)"
+    },
+    {
+      "code": "20000607",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "government budget",
+      "reader_name": "Government budget"
+    },
+    {
+      "code": "20000610",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "head of state",
+      "reader_name": "Head of state"
+    },
+    {
+      "code": "20000611",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "impeachment",
+      "reader_name": "Impeachment"
+    },
+    {
+      "code": "20000612",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "local authority",
+      "reader_name": "Local authority"
+    },
+    {
+      "code": "20000613",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "minister or secretary (government)",
+      "reader_name": "Minister or secretary (government)"
+    },
+    {
+      "code": "20000614",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "national government",
+      "reader_name": "National government"
+    },
+    {
+      "code": "20000615",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "legislative body",
+      "reader_name": "Legislative body"
+    },
+    {
+      "code": "20000618",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "regional authority",
+      "reader_name": "Regional authority"
+    },
+    {
+      "code": "20000620",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "taxation policy",
+      "reader_name": "Taxation policy"
+    },
+    {
+      "code": "20000627",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "data protection policy",
+      "reader_name": "Data protection policy"
+    },
+    {
+      "code": "20000628",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "housing and urban planning policy",
+      "reader_name": "Housing and urban planning policy"
+    },
+    {
+      "code": "20000629",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "policy towards indigenous people",
+      "reader_name": "Policy towards indigenous people"
+    },
+    {
+      "code": "20000630",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "pension and welfare policy",
+      "reader_name": "Pension and welfare policy"
+    },
+    {
+      "code": "20000632",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "personal weapon control policy",
+      "reader_name": "Personal weapon control policy"
+    },
+    {
+      "code": "20000634",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "immigration policy",
+      "reader_name": "Immigration policy"
+    },
+    {
+      "code": "20000635",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "nuclear policy",
+      "reader_name": "Nuclear policy"
+    },
+    {
+      "code": "20000636",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "regulation of industry",
+      "reader_name": "Regulation of industry"
+    },
+    {
+      "code": "20000639",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "diplomacy",
+      "reader_name": "Diplomacy"
+    },
+    {
+      "code": "20000642",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "economic sanction",
+      "reader_name": "Economic sanction"
+    },
+    {
+      "code": "20000643",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "foreign aid",
+      "reader_name": "Foreign aid"
+    },
+    {
+      "code": "20000644",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "international organisation",
+      "reader_name": "International organisation"
+    },
+    {
+      "code": "20000645",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "refugees and internally displaced people",
+      "reader_name": "Refugees and internally displaced people"
+    },
+    {
+      "code": "20000650",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "lobbying",
+      "reader_name": "Lobbying"
+    },
+    {
+      "code": "20000653",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political system",
+      "reader_name": "Political system"
+    },
+    {
+      "code": "20000658",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Buddhism",
+      "reader_name": "Buddhism"
+    },
+    {
+      "code": "20000659",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Christianity",
+      "reader_name": "Christianity"
+    },
+    {
+      "code": "20000673",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Confucianism",
+      "reader_name": "Confucianism"
+    },
+    {
+      "code": "20000674",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "cult",
+      "reader_name": "Cult"
+    },
+    {
+      "code": "20000676",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Hinduism",
+      "reader_name": "Hinduism"
+    },
+    {
+      "code": "20000677",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Islam",
+      "reader_name": "Islam"
+    },
+    {
+      "code": "20000678",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Jainism",
+      "reader_name": "Jainism"
+    },
+    {
+      "code": "20000679",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Judaism",
+      "reader_name": "Judaism"
+    },
+    {
+      "code": "20000680",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "nature religion",
+      "reader_name": "Nature religion"
+    },
+    {
+      "code": "20000681",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Zoroastrianism",
+      "reader_name": "Zoroastrianism"
+    },
+    {
+      "code": "20000682",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Scientology",
+      "reader_name": "Scientology"
+    },
+    {
+      "code": "20000683",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Shintoism",
+      "reader_name": "Shintoism"
+    },
+    {
+      "code": "20000684",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Sikhism",
+      "reader_name": "Sikhism"
+    },
+    {
+      "code": "20000685",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Taoism",
+      "reader_name": "Taoism"
+    },
+    {
+      "code": "20000686",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "Unificationism",
+      "reader_name": "Unificationism"
+    },
+    {
+      "code": "20000691",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Christmas",
+      "reader_name": "Christmas"
+    },
+    {
+      "code": "20000692",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Easter",
+      "reader_name": "Easter"
+    },
+    {
+      "code": "20000693",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Pentecost",
+      "reader_name": "Pentecost"
+    },
+    {
+      "code": "20000694",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Ramadan",
+      "reader_name": "Ramadan"
+    },
+    {
+      "code": "20000695",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Yom Kippur",
+      "reader_name": "Yom Kippur"
+    },
+    {
+      "code": "20000698",
+      "parent": "20000697",
+      "level": 3,
+      "iptc_name": "church",
+      "reader_name": "Church"
+    },
+    {
+      "code": "20000699",
+      "parent": "20000697",
+      "level": 3,
+      "iptc_name": "mosque",
+      "reader_name": "Mosque"
+    },
+    {
+      "code": "20000700",
+      "parent": "20000697",
+      "level": 3,
+      "iptc_name": "synagogue",
+      "reader_name": "Synagogue"
+    },
+    {
+      "code": "20000704",
+      "parent": "20000703",
+      "level": 3,
+      "iptc_name": "pope",
+      "reader_name": "Pope"
+    },
+    {
+      "code": "20000706",
+      "parent": "20000705",
+      "level": 3,
+      "iptc_name": "Bible",
+      "reader_name": "Bible"
+    },
+    {
+      "code": "20000707",
+      "parent": "20000705",
+      "level": 3,
+      "iptc_name": "Qur'an",
+      "reader_name": "Qur'an"
+    },
+    {
+      "code": "20000708",
+      "parent": "20000705",
+      "level": 3,
+      "iptc_name": "Torah",
+      "reader_name": "Torah"
+    },
+    {
+      "code": "20000711",
+      "parent": "20000710",
+      "level": 3,
+      "iptc_name": "biotechnology",
+      "reader_name": "Biotechnology"
+    },
+    {
+      "code": "20000716",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "mechanical engineering",
+      "reader_name": "Mechanical engineering"
+    },
+    {
+      "code": "20000718",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "astronomy",
+      "reader_name": "Astronomy"
+    },
+    {
+      "code": "20000719",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "biology",
+      "reader_name": "Biology"
+    },
+    {
+      "code": "20000725",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "chemistry",
+      "reader_name": "Chemistry"
+    },
+    {
+      "code": "20000726",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "cosmology",
+      "reader_name": "Cosmology"
+    },
+    {
+      "code": "20000727",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "geology",
+      "reader_name": "Geology"
+    },
+    {
+      "code": "20000728",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "horticulture",
+      "reader_name": "Horticulture"
+    },
+    {
+      "code": "20000729",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "marine science",
+      "reader_name": "Marine science"
+    },
+    {
+      "code": "20000730",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "meteorology",
+      "reader_name": "Meteorology"
+    },
+    {
+      "code": "20000731",
+      "parent": "20000717",
+      "level": 3,
+      "iptc_name": "physics",
+      "reader_name": "Physics"
+    },
+    {
+      "code": "20000736",
+      "parent": "20000735",
+      "level": 3,
+      "iptc_name": "scientific innovation",
+      "reader_name": "Scientific innovation"
+    },
+    {
+      "code": "20000737",
+      "parent": "20000735",
+      "level": 3,
+      "iptc_name": "medical research",
+      "reader_name": "Medical research"
+    },
+    {
+      "code": "20000738",
+      "parent": "20000735",
+      "level": 3,
+      "iptc_name": "scientific exploration",
+      "reader_name": "Scientific exploration"
+    },
+    {
+      "code": "20000740",
+      "parent": "20000735",
+      "level": 3,
+      "iptc_name": "scientific publication",
+      "reader_name": "Scientific publication"
+    },
+    {
+      "code": "20000743",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "anthropology",
+      "reader_name": "Anthropology"
+    },
+    {
+      "code": "20000744",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "archaeology",
+      "reader_name": "Archaeology"
+    },
+    {
+      "code": "20000745",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "economics",
+      "reader_name": "Economics"
+    },
+    {
+      "code": "20000746",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "geography",
+      "reader_name": "Geography"
+    },
+    {
+      "code": "20000747",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "history",
+      "reader_name": "History"
+    },
+    {
+      "code": "20000748",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "information science",
+      "reader_name": "Information science"
+    },
+    {
+      "code": "20000749",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "study of law",
+      "reader_name": "Study of law"
+    },
+    {
+      "code": "20000750",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "linguistics",
+      "reader_name": "Linguistics"
+    },
+    {
+      "code": "20000751",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "philosophy",
+      "reader_name": "Philosophy"
+    },
+    {
+      "code": "20000752",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "political science",
+      "reader_name": "Political science"
+    },
+    {
+      "code": "20000753",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "psychology",
+      "reader_name": "Psychology"
+    },
+    {
+      "code": "20000754",
+      "parent": "20000742",
+      "level": 3,
+      "iptc_name": "sociology",
+      "reader_name": "Sociology"
+    },
+    {
+      "code": "20000757",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "aerospace engineering",
+      "reader_name": "Aerospace engineering"
+    },
+    {
+      "code": "20000759",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "agricultural technology",
+      "reader_name": "Agricultural technology"
+    },
+    {
+      "code": "20000760",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "civil engineering",
+      "reader_name": "Civil engineering"
+    },
+    {
+      "code": "20000761",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "electronic engineering",
+      "reader_name": "Electronic engineering"
+    },
+    {
+      "code": "20000762",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "identification technology",
+      "reader_name": "Identification technology"
+    },
+    {
+      "code": "20000763",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "information technology and computer science",
+      "reader_name": "Information technology and computer science"
+    },
+    {
+      "code": "20000764",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "materials science",
+      "reader_name": "Materials science"
+    },
+    {
+      "code": "20000765",
+      "parent": "20000756",
+      "level": 3,
+      "iptc_name": "micro science",
+      "reader_name": "Micro science"
+    },
+    {
+      "code": "20000769",
+      "parent": "20000768",
+      "level": 3,
+      "iptc_name": "social networking",
+      "reader_name": "Social networking"
+    },
+    {
+      "code": "20000773",
+      "parent": "20000771",
+      "level": 3,
+      "iptc_name": "illegal immigration",
+      "reader_name": "Illegal immigration"
+    },
+    {
+      "code": "20000774",
+      "parent": "20000770",
+      "level": 3,
+      "iptc_name": "population and census",
+      "reader_name": "Population and census"
+    },
+    {
+      "code": "20000776",
+      "parent": "20000775",
+      "level": 3,
+      "iptc_name": "ageism",
+      "reader_name": "Ageism"
+    },
+    {
+      "code": "20000777",
+      "parent": "20000775",
+      "level": 3,
+      "iptc_name": "racism",
+      "reader_name": "Racism"
+    },
+    {
+      "code": "20000778",
+      "parent": "20000775",
+      "level": 3,
+      "iptc_name": "religious discrimination",
+      "reader_name": "Religious discrimination"
+    },
+    {
+      "code": "20000779",
+      "parent": "20000775",
+      "level": 3,
+      "iptc_name": "sexism",
+      "reader_name": "Sexism"
+    },
+    {
+      "code": "20000781",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "adoption",
+      "reader_name": "Adoption"
+    },
+    {
+      "code": "20000782",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "Dating and Relationships",
+      "reader_name": "Dating and Relationships"
+    },
+    {
+      "code": "20000783",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "divorce",
+      "reader_name": "Divorce"
+    },
+    {
+      "code": "20000784",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "family planning",
+      "reader_name": "Family planning"
+    },
+    {
+      "code": "20000786",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "marriage",
+      "reader_name": "Marriage"
+    },
+    {
+      "code": "20000787",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "parenting",
+      "reader_name": "Parenting"
+    },
+    {
+      "code": "20000789",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "adults",
+      "reader_name": "Adults"
+    },
+    {
+      "code": "20000790",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "children",
+      "reader_name": "Children"
+    },
+    {
+      "code": "20000791",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "disabilities",
+      "reader_name": "Disabilities"
+    },
+    {
+      "code": "20000792",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "LGBTQ",
+      "reader_name": "LGBTQ"
+    },
+    {
+      "code": "20000793",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "gender",
+      "reader_name": "Gender"
+    },
+    {
+      "code": "20000794",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "infants",
+      "reader_name": "Infants"
+    },
+    {
+      "code": "20000795",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "national or ethnic minority",
+      "reader_name": "National or ethnic minority"
+    },
+    {
+      "code": "20000797",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "senior citizens",
+      "reader_name": "Senior citizens"
+    },
+    {
+      "code": "20000798",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "teenagers",
+      "reader_name": "Teenagers"
+    },
+    {
+      "code": "20000800",
+      "parent": "20000799",
+      "level": 3,
+      "iptc_name": "homelessness",
+      "reader_name": "Homelessness"
+    },
+    {
+      "code": "20000801",
+      "parent": "20000799",
+      "level": 3,
+      "iptc_name": "poverty",
+      "reader_name": "Poverty"
+    },
+    {
+      "code": "20000803",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "abusive behaviour",
+      "reader_name": "Abusive behaviour"
+    },
+    {
+      "code": "20000804",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "addiction",
+      "reader_name": "Addiction"
+    },
+    {
+      "code": "20000805",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "juvenile delinquency",
+      "reader_name": "Juvenile delinquency"
+    },
+    {
+      "code": "20000806",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "prostitution",
+      "reader_name": "Prostitution"
+    },
+    {
+      "code": "20000807",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "slavery",
+      "reader_name": "Slavery"
+    },
+    {
+      "code": "20000810",
+      "parent": "20000808",
+      "level": 3,
+      "iptc_name": "death and dying",
+      "reader_name": "Death and dying"
+    },
+    {
+      "code": "20000814",
+      "parent": "20000808",
+      "level": 3,
+      "iptc_name": "ethics",
+      "reader_name": "Ethics"
+    },
+    {
+      "code": "20000815",
+      "parent": "20000808",
+      "level": 3,
+      "iptc_name": "pornography",
+      "reader_name": "Pornography"
+    },
+    {
+      "code": "20000816",
+      "parent": "20000808",
+      "level": 3,
+      "iptc_name": "sexual behaviour",
+      "reader_name": "Sexual behaviour"
+    },
+    {
+      "code": "20000818",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "charity",
+      "reader_name": "Charity"
+    },
+    {
+      "code": "20000819",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "long-term care",
+      "reader_name": "Long-term care"
+    },
+    {
+      "code": "20000820",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "social services",
+      "reader_name": "Social services"
+    },
+    {
+      "code": "20000823",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "American football",
+      "reader_name": "American football"
+    },
+    {
+      "code": "20000824",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "archery",
+      "reader_name": "Archery"
+    },
+    {
+      "code": "20000827",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "athletics",
+      "reader_name": "Athletics"
+    },
+    {
+      "code": "20000846",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "Australian rules football",
+      "reader_name": "Australian rules football"
+    },
+    {
+      "code": "20000847",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "badminton",
+      "reader_name": "Badminton"
+    },
+    {
+      "code": "20000848",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "bandy",
+      "reader_name": "Bandy"
+    },
+    {
+      "code": "20000849",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "baseball",
+      "reader_name": "Baseball"
+    },
+    {
+      "code": "20000851",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "basketball",
+      "reader_name": "Basketball"
+    },
+    {
+      "code": "20000852",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "biathlon",
+      "reader_name": "Biathlon"
+    },
+    {
+      "code": "20000853",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "billiards",
+      "reader_name": "Billiards"
+    },
+    {
+      "code": "20000854",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "bobsleigh",
+      "reader_name": "Bobsleigh"
+    },
+    {
+      "code": "20000855",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "boules",
+      "reader_name": "Boules"
+    },
+    {
+      "code": "20000856",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "boxing",
+      "reader_name": "Boxing"
+    },
+    {
+      "code": "20000875",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "bullfighting",
+      "reader_name": "Bullfighting"
+    },
+    {
+      "code": "20000876",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "Canadian football",
+      "reader_name": "Canadian football"
+    },
+    {
+      "code": "20000877",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "canoeing",
+      "reader_name": "Canoeing"
+    },
+    {
+      "code": "20000883",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "casting (fishing)",
+      "reader_name": "Casting (fishing)"
+    },
+    {
+      "code": "20000886",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "mountaineering",
+      "reader_name": "Mountaineering"
+    },
+    {
+      "code": "20000887",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "sport climbing",
+      "reader_name": "Sport climbing"
+    },
+    {
+      "code": "20000888",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "cricket",
+      "reader_name": "Cricket"
+    },
+    {
+      "code": "20000889",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "croquet",
+      "reader_name": "Croquet"
+    },
+    {
+      "code": "20000890",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "curling",
+      "reader_name": "Curling"
+    },
+    {
+      "code": "20000892",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "cycling",
+      "reader_name": "Cycling"
+    },
+    {
+      "code": "20000911",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "competitive dancing",
+      "reader_name": "Competitive dancing"
+    },
+    {
+      "code": "20000912",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "darts",
+      "reader_name": "Darts"
+    },
+    {
+      "code": "20000913",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "diving",
+      "reader_name": "Diving"
+    },
+    {
+      "code": "20000919",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "dog racing",
+      "reader_name": "Dog racing"
+    },
+    {
+      "code": "20000922",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "duathlon",
+      "reader_name": "Duathlon"
+    },
+    {
+      "code": "20000923",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "equestrian",
+      "reader_name": "Equestrian"
+    },
+    {
+      "code": "20000929",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "fencing",
+      "reader_name": "Fencing"
+    },
+    {
+      "code": "20000933",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "hockey",
+      "reader_name": "Hockey"
+    },
+    {
+      "code": "20000934",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "figure skating",
+      "reader_name": "Figure skating"
+    },
+    {
+      "code": "20000936",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "fistball",
+      "reader_name": "Fistball"
+    },
+    {
+      "code": "20000937",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "floorball",
+      "reader_name": "Floorball"
+    },
+    {
+      "code": "20000938",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "flying disc sport",
+      "reader_name": "Flying disc sport"
+    },
+    {
+      "code": "20000939",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "Gaelic football",
+      "reader_name": "Gaelic football"
+    },
+    {
+      "code": "20000940",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "golf",
+      "reader_name": "Golf"
+    },
+    {
+      "code": "20000942",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "gymnastics",
+      "reader_name": "Gymnastics"
+    },
+    {
+      "code": "20000958",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "handball",
+      "reader_name": "Handball"
+    },
+    {
+      "code": "20000960",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "horse racing",
+      "reader_name": "Horse racing"
+    },
+    {
+      "code": "20000965",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "ice hockey",
+      "reader_name": "Ice hockey"
+    },
+    {
+      "code": "20000968",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "Jai Alai (Pelota)",
+      "reader_name": "Jai Alai (Pelota)"
+    },
+    {
+      "code": "20000978",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "kabaddi",
+      "reader_name": "Kabaddi"
+    },
+    {
+      "code": "20000979",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "kayaking",
+      "reader_name": "Kayaking"
+    },
+    {
+      "code": "20000986",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "lacrosse",
+      "reader_name": "Lacrosse"
+    },
+    {
+      "code": "20000987",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "luge",
+      "reader_name": "Luge"
+    },
+    {
+      "code": "20000988",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "marathon",
+      "reader_name": "Marathon"
+    },
+    {
+      "code": "20000989",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "modern pentathlon",
+      "reader_name": "Modern pentathlon"
+    },
+    {
+      "code": "20000990",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "motorboat racing",
+      "reader_name": "Motorboat racing"
+    },
+    {
+      "code": "20000991",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "motor racing",
+      "reader_name": "Motor racing"
+    },
+    {
+      "code": "20000998",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "motorcycle racing",
+      "reader_name": "Motorcycle racing"
+    },
+    {
+      "code": "20001010",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "netball",
+      "reader_name": "Netball"
+    },
+    {
+      "code": "20001011",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "orienteering",
+      "reader_name": "Orienteering"
+    },
+    {
+      "code": "20001013",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "parachuting and skydiving",
+      "reader_name": "Parachuting and skydiving"
+    },
+    {
+      "code": "20001014",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "polo",
+      "reader_name": "Polo"
+    },
+    {
+      "code": "20001015",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "pool",
+      "reader_name": "Pool"
+    },
+    {
+      "code": "20001017",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "rodeo",
+      "reader_name": "Rodeo"
+    },
+    {
+      "code": "20001026",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "rowing",
+      "reader_name": "Rowing"
+    },
+    {
+      "code": "20001038",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "sailing",
+      "reader_name": "Sailing"
+    },
+    {
+      "code": "20001047",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "sepak takraw",
+      "reader_name": "Sepak takraw"
+    },
+    {
+      "code": "20001048",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "shinty",
+      "reader_name": "Shinty"
+    },
+    {
+      "code": "20001049",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "sport shooting",
+      "reader_name": "Sport shooting"
+    },
+    {
+      "code": "20001055",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "skeleton",
+      "reader_name": "Skeleton"
+    },
+    {
+      "code": "20001056",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "skiing",
+      "reader_name": "Skiing"
+    },
+    {
+      "code": "20001063",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "snooker",
+      "reader_name": "Snooker"
+    },
+    {
+      "code": "20001064",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "snowboarding",
+      "reader_name": "Snowboarding"
+    },
+    {
+      "code": "20001065",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "football",
+      "reader_name": "Football"
+    },
+    {
+      "code": "20001066",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "softball",
+      "reader_name": "Softball"
+    },
+    {
+      "code": "20001067",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "speed skating",
+      "reader_name": "Speed skating"
+    },
+    {
+      "code": "20001068",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "squash and racquetball",
+      "reader_name": "Squash and racquetball"
+    },
+    {
+      "code": "20001069",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "sumo wrestling",
+      "reader_name": "Sumo wrestling"
+    },
+    {
+      "code": "20001070",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "surfing",
+      "reader_name": "Surfing"
+    },
+    {
+      "code": "20001071",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "swimming",
+      "reader_name": "Swimming"
+    },
+    {
+      "code": "20001083",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "table tennis",
+      "reader_name": "Table tennis"
+    },
+    {
+      "code": "20001085",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "tennis",
+      "reader_name": "Tennis"
+    },
+    {
+      "code": "20001086",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "tenpin bowling",
+      "reader_name": "Tenpin bowling"
+    },
+    {
+      "code": "20001087",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "triathlon",
+      "reader_name": "Triathlon"
+    },
+    {
+      "code": "20001089",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "volleyball",
+      "reader_name": "Volleyball"
+    },
+    {
+      "code": "20001091",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "water polo",
+      "reader_name": "Water polo"
+    },
+    {
+      "code": "20001092",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "water skiing",
+      "reader_name": "Water skiing"
+    },
+    {
+      "code": "20001093",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "weightlifting and powerlifting",
+      "reader_name": "Weightlifting and powerlifting"
+    },
+    {
+      "code": "20001097",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "windsurfing",
+      "reader_name": "Windsurfing"
+    },
+    {
+      "code": "20001098",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "wrestling",
+      "reader_name": "Wrestling"
+    },
+    {
+      "code": "20001132",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "cultural policy",
+      "reader_name": "Cultural policy"
+    },
+    {
+      "code": "20001135",
+      "parent": "20000038",
+      "level": 3,
+      "iptc_name": "art exhibition",
+      "reader_name": "Art exhibition"
+    },
+    {
+      "code": "20001143",
+      "parent": "20000565",
+      "level": 3,
+      "iptc_name": "party",
+      "reader_name": "Party"
+    },
+    {
+      "code": "20001147",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "sports policies",
+      "reader_name": "Sports policies"
+    },
+    {
+      "code": "20001151",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "short track speed skating",
+      "reader_name": "Short track speed skating"
+    },
+    {
+      "code": "20001154",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "chess",
+      "reader_name": "Chess"
+    },
+    {
+      "code": "20001155",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "roller sports",
+      "reader_name": "Roller sports"
+    },
+    {
+      "code": "20001157",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "martial arts",
+      "reader_name": "Martial arts"
+    },
+    {
+      "code": "20001158",
+      "parent": "20000349",
+      "level": 3,
+      "iptc_name": "start-up and entrepreneurial business",
+      "reader_name": "Start-up and entrepreneurial business"
+    },
+    {
+      "code": "20001171",
+      "parent": "20000344",
+      "level": 3,
+      "iptc_name": "sharing economy",
+      "reader_name": "Sharing economy"
+    },
+    {
+      "code": "20001172",
+      "parent": "20000349",
+      "level": 3,
+      "iptc_name": "small and medium enterprise",
+      "reader_name": "Small and medium enterprise"
+    },
+    {
+      "code": "20001174",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "regional development policy",
+      "reader_name": "Regional development policy"
+    },
+    {
+      "code": "20001175",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "artistic swimming",
+      "reader_name": "Artistic swimming"
+    },
+    {
+      "code": "20001176",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "rugby",
+      "reader_name": "Rugby"
+    },
+    {
+      "code": "20001177",
+      "parent": "20001108",
+      "level": 3,
+      "iptc_name": "Olympic Games",
+      "reader_name": "Olympic Games"
+    },
+    {
+      "code": "20001178",
+      "parent": "20001108",
+      "level": 3,
+      "iptc_name": "Paralympic Games",
+      "reader_name": "Paralympic Games"
+    },
+    {
+      "code": "20001179",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "series",
+      "reader_name": "Series"
+    },
+    {
+      "code": "20001181",
+      "parent": "20000002",
+      "level": 3,
+      "iptc_name": "festival",
+      "reader_name": "Festival"
+    },
+    {
+      "code": "20001182",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "social media",
+      "reader_name": "Social media"
+    },
+    {
+      "code": "20001183",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "esports",
+      "reader_name": "Esports"
+    },
+    {
+      "code": "20001193",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "sexual misconduct",
+      "reader_name": "Sexual misconduct"
+    },
+    {
+      "code": "20001196",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "reckless driving",
+      "reader_name": "Reckless driving"
+    },
+    {
+      "code": "20001197",
+      "parent": "20000121",
+      "level": 3,
+      "iptc_name": "administrative law",
+      "reader_name": "Administrative law"
+    },
+    {
+      "code": "20001206",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "self-employment",
+      "reader_name": "Self-employment"
+    },
+    {
+      "code": "20001212",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "religious school",
+      "reader_name": "Religious school"
+    },
+    {
+      "code": "20001213",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "state school",
+      "reader_name": "State school"
+    },
+    {
+      "code": "20001214",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "private school",
+      "reader_name": "Private school"
+    },
+    {
+      "code": "20001215",
+      "parent": "20000400",
+      "level": 3,
+      "iptc_name": "independent school",
+      "reader_name": "Independent school"
+    },
+    {
+      "code": "20001219",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "drug rehabilitation",
+      "reader_name": "Drug rehabilitation"
+    },
+    {
+      "code": "20001221",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "emergency care",
+      "reader_name": "Emergency care"
+    },
+    {
+      "code": "20001228",
+      "parent": "20000464",
+      "level": 3,
+      "iptc_name": "surgery",
+      "reader_name": "Surgery"
+    },
+    {
+      "code": "20001229",
+      "parent": "20000461",
+      "level": 3,
+      "iptc_name": "healthcare clinic",
+      "reader_name": "Healthcare clinic"
+    },
+    {
+      "code": "20001232",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "elderly care",
+      "reader_name": "Elderly care"
+    },
+    {
+      "code": "20001233",
+      "parent": "20000501",
+      "level": 3,
+      "iptc_name": "name ceremony",
+      "reader_name": "Name ceremony"
+    },
+    {
+      "code": "20001234",
+      "parent": "20000501",
+      "level": 3,
+      "iptc_name": "graduation",
+      "reader_name": "Graduation"
+    },
+    {
+      "code": "20001235",
+      "parent": "20000501",
+      "level": 3,
+      "iptc_name": "funeral and memorial service",
+      "reader_name": "Funeral and memorial service"
+    },
+    {
+      "code": "20001236",
+      "parent": "20000501",
+      "level": 3,
+      "iptc_name": "wedding",
+      "reader_name": "Wedding"
+    },
+    {
+      "code": "20001239",
+      "parent": "20001339",
+      "level": 3,
+      "iptc_name": "exercise and fitness",
+      "reader_name": "Exercise and fitness"
+    },
+    {
+      "code": "20001240",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "bodybuilding",
+      "reader_name": "Bodybuilding"
+    },
+    {
+      "code": "20001244",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "utilities",
+      "reader_name": "Utilities"
+    },
+    {
+      "code": "20001248",
+      "parent": "20000011",
+      "level": 3,
+      "iptc_name": "cosmetics",
+      "reader_name": "Cosmetics"
+    },
+    {
+      "code": "20001249",
+      "parent": "20000011",
+      "level": 3,
+      "iptc_name": "hairstyles",
+      "reader_name": "Hairstyles"
+    },
+    {
+      "code": "20001259",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political party convention",
+      "reader_name": "Political party convention"
+    },
+    {
+      "code": "20001260",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political committee",
+      "reader_name": "Political committee"
+    },
+    {
+      "code": "20001261",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "head of government",
+      "reader_name": "Head of government"
+    },
+    {
+      "code": "20001262",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "public inquiry",
+      "reader_name": "Public inquiry"
+    },
+    {
+      "code": "20001264",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "infrastructure policy",
+      "reader_name": "Infrastructure policy"
+    },
+    {
+      "code": "20001265",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "local government policy",
+      "reader_name": "Local government policy"
+    },
+    {
+      "code": "20001266",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "political debates",
+      "reader_name": "Political debates"
+    },
+    {
+      "code": "20001271",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "All Saints Day",
+      "reader_name": "All Saints Day"
+    },
+    {
+      "code": "20001272",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Walpurgis night",
+      "reader_name": "Walpurgis night"
+    },
+    {
+      "code": "20001273",
+      "parent": "20000696",
+      "level": 3,
+      "iptc_name": "baptism",
+      "reader_name": "Baptism"
+    },
+    {
+      "code": "20001275",
+      "parent": "20000523",
+      "level": 3,
+      "iptc_name": "gig economy",
+      "reader_name": "Gig economy"
+    },
+    {
+      "code": "20001276",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "parental leave",
+      "reader_name": "Parental leave"
+    },
+    {
+      "code": "20001277",
+      "parent": "20000509",
+      "level": 3,
+      "iptc_name": "volunteering",
+      "reader_name": "Volunteering"
+    },
+    {
+      "code": "20001278",
+      "parent": "20000349",
+      "level": 3,
+      "iptc_name": "cooperative",
+      "reader_name": "Cooperative"
+    },
+    {
+      "code": "20001282",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "ringette",
+      "reader_name": "Ringette"
+    },
+    {
+      "code": "20001283",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "human smuggling and trafficking",
+      "reader_name": "Human smuggling and trafficking"
+    },
+    {
+      "code": "20001284",
+      "parent": "20000802",
+      "level": 3,
+      "iptc_name": "bullying",
+      "reader_name": "Bullying"
+    },
+    {
+      "code": "20001285",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "vandalism",
+      "reader_name": "Vandalism"
+    },
+    {
+      "code": "20001286",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "arm wrestling",
+      "reader_name": "Arm wrestling"
+    },
+    {
+      "code": "20001288",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "indigenous people",
+      "reader_name": "Indigenous people"
+    },
+    {
+      "code": "20001289",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "sales channel",
+      "reader_name": "Sales channel"
+    },
+    {
+      "code": "20001290",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "public housing",
+      "reader_name": "Public housing"
+    },
+    {
+      "code": "20001299",
+      "parent": "20000129",
+      "level": 3,
+      "iptc_name": "surveillance",
+      "reader_name": "Surveillance"
+    },
+    {
+      "code": "20001300",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "privacy",
+      "reader_name": "Privacy"
+    },
+    {
+      "code": "20001302",
+      "parent": "20001301",
+      "level": 3,
+      "iptc_name": "sports record",
+      "reader_name": "Sports record"
+    },
+    {
+      "code": "20001303",
+      "parent": "20001301",
+      "level": 3,
+      "iptc_name": "sports medal and trophy",
+      "reader_name": "Sports medal and trophy"
+    },
+    {
+      "code": "20001304",
+      "parent": "20001301",
+      "level": 3,
+      "iptc_name": "sports honour",
+      "reader_name": "Sports honour"
+    },
+    {
+      "code": "20001305",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "padel",
+      "reader_name": "Padel"
+    },
+    {
+      "code": "20001306",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "kiting",
+      "reader_name": "Kiting"
+    },
+    {
+      "code": "20001307",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "stand up paddleboarding (SUP)",
+      "reader_name": "Stand up paddleboarding (SUP)"
+    },
+    {
+      "code": "20001309",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "cheerleading",
+      "reader_name": "Cheerleading"
+    },
+    {
+      "code": "20001312",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political leadership",
+      "reader_name": "Political leadership"
+    },
+    {
+      "code": "20001313",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "shootings",
+      "reader_name": "Shootings"
+    },
+    {
+      "code": "20001314",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "animal abuse",
+      "reader_name": "Animal abuse"
+    },
+    {
+      "code": "20001316",
+      "parent": "20000638",
+      "level": 3,
+      "iptc_name": "border dispute",
+      "reader_name": "Border dispute"
+    },
+    {
+      "code": "20001317",
+      "parent": "20000817",
+      "level": 3,
+      "iptc_name": "child care",
+      "reader_name": "Child care"
+    },
+    {
+      "code": "20001319",
+      "parent": "20000045",
+      "level": 3,
+      "iptc_name": "disinformation and misinformation",
+      "reader_name": "Disinformation and misinformation"
+    },
+    {
+      "code": "20001320",
+      "parent": "20000082",
+      "level": 3,
+      "iptc_name": "torture",
+      "reader_name": "Torture"
+    },
+    {
+      "code": "20001321",
+      "parent": "20000139",
+      "level": 3,
+      "iptc_name": "drowning",
+      "reader_name": "Drowning"
+    },
+    {
+      "code": "20001322",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "poisoning",
+      "reader_name": "Poisoning"
+    },
+    {
+      "code": "20001326",
+      "parent": "20000587",
+      "level": 3,
+      "iptc_name": "women's rights",
+      "reader_name": "Women's rights"
+    },
+    {
+      "code": "20001327",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "women",
+      "reader_name": "Women"
+    },
+    {
+      "code": "20001328",
+      "parent": "20000788",
+      "level": 3,
+      "iptc_name": "men",
+      "reader_name": "Men"
+    },
+    {
+      "code": "20001334",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "track cycling",
+      "reader_name": "Track cycling"
+    },
+    {
+      "code": "20001336",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "goalball",
+      "reader_name": "Goalball"
+    },
+    {
+      "code": "20001338",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "education policy",
+      "reader_name": "Education policy"
+    },
+    {
+      "code": "20001340",
+      "parent": "20001339",
+      "level": 3,
+      "iptc_name": "mental wellbeing",
+      "reader_name": "Mental wellbeing"
+    },
+    {
+      "code": "20001341",
+      "parent": "20001108",
+      "level": 3,
+      "iptc_name": "regular competition",
+      "reader_name": "Regular competition"
+    },
+    {
+      "code": "20001342",
+      "parent": "20001108",
+      "level": 3,
+      "iptc_name": "playoff championship",
+      "reader_name": "Playoff championship"
+    },
+    {
+      "code": "20001343",
+      "parent": "20001108",
+      "level": 3,
+      "iptc_name": "final game",
+      "reader_name": "Final game"
+    },
+    {
+      "code": "20001345",
+      "parent": "20000696",
+      "level": 3,
+      "iptc_name": "bar and bat mitzvah",
+      "reader_name": "Bar and bat mitzvah"
+    },
+    {
+      "code": "20001346",
+      "parent": "20000696",
+      "level": 3,
+      "iptc_name": "canonisation",
+      "reader_name": "Canonisation"
+    },
+    {
+      "code": "20001349",
+      "parent": "20000657",
+      "level": 3,
+      "iptc_name": "atheism and agnosticism",
+      "reader_name": "Atheism and agnosticism"
+    },
+    {
+      "code": "20001350",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Eid al-Adha",
+      "reader_name": "Eid al-Adha"
+    },
+    {
+      "code": "20001352",
+      "parent": "20000690",
+      "level": 3,
+      "iptc_name": "Hanukkah",
+      "reader_name": "Hanukkah"
+    },
+    {
+      "code": "20001354",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "healthcare industry",
+      "reader_name": "Healthcare industry"
+    },
+    {
+      "code": "20001355",
+      "parent": "20000446",
+      "level": 3,
+      "iptc_name": "developmental disorder",
+      "reader_name": "Developmental disorder"
+    },
+    {
+      "code": "20001359",
+      "parent": "20000780",
+      "level": 3,
+      "iptc_name": "pregnancy and childbirth",
+      "reader_name": "Pregnancy and childbirth"
+    },
+    {
+      "code": "20001360",
+      "parent": "20000768",
+      "level": 3,
+      "iptc_name": "fraternal and community group",
+      "reader_name": "Fraternal and community group"
+    },
+    {
+      "code": "20001365",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "business reporting and performance",
+      "reader_name": "Business reporting and performance"
+    },
+    {
+      "code": "20001366",
+      "parent": "20000170",
+      "level": 3,
+      "iptc_name": "business restructuring",
+      "reader_name": "Business restructuring"
+    },
+    {
+      "code": "20001370",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "financial service",
+      "reader_name": "Financial service"
+    },
+    {
+      "code": "20001371",
+      "parent": "20000209",
+      "level": 3,
+      "iptc_name": "business service",
+      "reader_name": "Business service"
+    },
+    {
+      "code": "20001380",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "by-election",
+      "reader_name": "By-election"
+    },
+    {
+      "code": "20001381",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "recall election",
+      "reader_name": "Recall election"
+    },
+    {
+      "code": "20001382",
+      "parent": "20000574",
+      "level": 3,
+      "iptc_name": "coalition building",
+      "reader_name": "Coalition building"
+    },
+    {
+      "code": "20001383",
+      "parent": "20000621",
+      "level": 3,
+      "iptc_name": "zoning policy",
+      "reader_name": "Zoning policy"
+    },
+    {
+      "code": "20001384",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political party",
+      "reader_name": "Political party"
+    },
+    {
+      "code": "20001385",
+      "parent": "20000593",
+      "level": 3,
+      "iptc_name": "political movement and association",
+      "reader_name": "Political movement and association"
+    },
+    {
+      "code": "20001391",
+      "parent": "20000565",
+      "level": 3,
+      "iptc_name": "vegetarianism and veganism",
+      "reader_name": "Vegetarianism and veganism"
+    },
+    {
+      "code": "20001397",
+      "parent": "20000822",
+      "level": 3,
+      "iptc_name": "para sport",
+      "reader_name": "Para sport"
+    },
+    {
+      "code": "20000006",
+      "parent": "20001181",
+      "level": 4,
+      "iptc_name": "film festival",
+      "reader_name": "Film festival"
+    },
+    {
+      "code": "20000008",
+      "parent": "20000007",
+      "level": 4,
+      "iptc_name": "ballet",
+      "reader_name": "Ballet"
+    },
+    {
+      "code": "20000009",
+      "parent": "20000007",
+      "level": 4,
+      "iptc_name": "modern dance",
+      "reader_name": "Modern dance"
+    },
+    {
+      "code": "20000010",
+      "parent": "20000007",
+      "level": 4,
+      "iptc_name": "traditional dance",
+      "reader_name": "Traditional dance"
+    },
+    {
+      "code": "20000014",
+      "parent": "20000013",
+      "level": 4,
+      "iptc_name": "drama (literature)",
+      "reader_name": "Drama (literature)"
+    },
+    {
+      "code": "20000015",
+      "parent": "20000013",
+      "level": 4,
+      "iptc_name": "fiction",
+      "reader_name": "Fiction"
+    },
+    {
+      "code": "20000016",
+      "parent": "20000013",
+      "level": 4,
+      "iptc_name": "non-fiction",
+      "reader_name": "Non-fiction"
+    },
+    {
+      "code": "20000017",
+      "parent": "20000013",
+      "level": 4,
+      "iptc_name": "poetry",
+      "reader_name": "Poetry"
+    },
+    {
+      "code": "20000019",
+      "parent": "20000018",
+      "level": 4,
+      "iptc_name": "musical instrument",
+      "reader_name": "Musical instrument"
+    },
+    {
+      "code": "20000020",
+      "parent": "20000018",
+      "level": 4,
+      "iptc_name": "musical performance",
+      "reader_name": "Musical performance"
+    },
+    {
+      "code": "20000021",
+      "parent": "20000018",
+      "level": 4,
+      "iptc_name": "musical genre",
+      "reader_name": "Musical genre"
+    },
+    {
+      "code": "20000028",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "opera",
+      "reader_name": "Opera"
+    },
+    {
+      "code": "20000032",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "architecture",
+      "reader_name": "Architecture"
+    },
+    {
+      "code": "20000033",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "design (visual arts)",
+      "reader_name": "Design (visual arts)"
+    },
+    {
+      "code": "20000034",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "drawing",
+      "reader_name": "Drawing"
+    },
+    {
+      "code": "20000035",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "painting",
+      "reader_name": "Painting"
+    },
+    {
+      "code": "20000036",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "photography",
+      "reader_name": "Photography"
+    },
+    {
+      "code": "20000037",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "sculpture",
+      "reader_name": "Sculpture"
+    },
+    {
+      "code": "20000063",
+      "parent": "20000062",
+      "level": 4,
+      "iptc_name": "civil war",
+      "reader_name": "Civil war"
+    },
+    {
+      "code": "20000085",
+      "parent": "20000084",
+      "level": 4,
+      "iptc_name": "sex crime",
+      "reader_name": "Sex crime"
+    },
+    {
+      "code": "20000088",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "anti-trust crime",
+      "reader_name": "Anti-trust crime"
+    },
+    {
+      "code": "20000089",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "breach of contract",
+      "reader_name": "Breach of contract"
+    },
+    {
+      "code": "20000090",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "embezzlement",
+      "reader_name": "Embezzlement"
+    },
+    {
+      "code": "20000091",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "insider trading",
+      "reader_name": "Insider trading"
+    },
+    {
+      "code": "20000092",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "restraint of trade",
+      "reader_name": "Restraint of trade"
+    },
+    {
+      "code": "20000094",
+      "parent": "20000093",
+      "level": 4,
+      "iptc_name": "bribery",
+      "reader_name": "Bribery"
+    },
+    {
+      "code": "20000096",
+      "parent": "20000095",
+      "level": 4,
+      "iptc_name": "drug trafficking",
+      "reader_name": "Drug trafficking"
+    },
+    {
+      "code": "20000102",
+      "parent": "20000101",
+      "level": 4,
+      "iptc_name": "gang activity",
+      "reader_name": "Gang activity"
+    },
+    {
+      "code": "20000108",
+      "parent": "20000107",
+      "level": 4,
+      "iptc_name": "appeal (court)",
+      "reader_name": "Appeal (court)"
+    },
+    {
+      "code": "20000110",
+      "parent": "20000107",
+      "level": 4,
+      "iptc_name": "judge",
+      "reader_name": "Judge"
+    },
+    {
+      "code": "20000111",
+      "parent": "20000107",
+      "level": 4,
+      "iptc_name": "trial (court)",
+      "reader_name": "Trial (court)"
+    },
+    {
+      "code": "20000117",
+      "parent": "20000116",
+      "level": 4,
+      "iptc_name": "arbitration and mediation",
+      "reader_name": "Arbitration and mediation"
+    },
+    {
+      "code": "20000124",
+      "parent": "20000122",
+      "level": 4,
+      "iptc_name": "regulations",
+      "reader_name": "Regulations"
+    },
+    {
+      "code": "20000127",
+      "parent": "20000126",
+      "level": 4,
+      "iptc_name": "extradition",
+      "reader_name": "Extradition"
+    },
+    {
+      "code": "20000128",
+      "parent": "20000126",
+      "level": 4,
+      "iptc_name": "international court and tribunal",
+      "reader_name": "International court and tribunal"
+    },
+    {
+      "code": "20000132",
+      "parent": "20000131",
+      "level": 4,
+      "iptc_name": "missing person",
+      "reader_name": "Missing person"
+    },
+    {
+      "code": "20000142",
+      "parent": "20000141",
+      "level": 4,
+      "iptc_name": "nuclear accident and incident",
+      "reader_name": "Nuclear accident and incident"
+    },
+    {
+      "code": "20000144",
+      "parent": "20000143",
+      "level": 4,
+      "iptc_name": "air and space accident and incident",
+      "reader_name": "Air and space accident and incident"
+    },
+    {
+      "code": "20000145",
+      "parent": "20000143",
+      "level": 4,
+      "iptc_name": "maritime accident and incident",
+      "reader_name": "Maritime accident and incident"
+    },
+    {
+      "code": "20000146",
+      "parent": "20000143",
+      "level": 4,
+      "iptc_name": "railway accident and incident",
+      "reader_name": "Railway accident and incident"
+    },
+    {
+      "code": "20000147",
+      "parent": "20000143",
+      "level": 4,
+      "iptc_name": "road accident and incident",
+      "reader_name": "Road accident and incident"
+    },
+    {
+      "code": "20000152",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "drought",
+      "reader_name": "Drought"
+    },
+    {
+      "code": "20000153",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "earthquake",
+      "reader_name": "Earthquake"
+    },
+    {
+      "code": "20000154",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "flood",
+      "reader_name": "Flood"
+    },
+    {
+      "code": "20000155",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "landslide",
+      "reader_name": "Landslide"
+    },
+    {
+      "code": "20000157",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "meteorological disaster",
+      "reader_name": "Meteorological disaster"
+    },
+    {
+      "code": "20000159",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "volcanic eruption",
+      "reader_name": "Volcanic eruption"
+    },
+    {
+      "code": "20000174",
+      "parent": "20000183",
+      "level": 4,
+      "iptc_name": "bankruptcy",
+      "reader_name": "Bankruptcy"
+    },
+    {
+      "code": "20000176",
+      "parent": "20001365",
+      "level": 4,
+      "iptc_name": "credit rating",
+      "reader_name": "Credit rating"
+    },
+    {
+      "code": "20000178",
+      "parent": "20001365",
+      "level": 4,
+      "iptc_name": "corporate earnings",
+      "reader_name": "Corporate earnings"
+    },
+    {
+      "code": "20000180",
+      "parent": "20001365",
+      "level": 4,
+      "iptc_name": "financial statement",
+      "reader_name": "Financial statement"
+    },
+    {
+      "code": "20000181",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "proxy filing",
+      "reader_name": "Proxy filing"
+    },
+    {
+      "code": "20000182",
+      "parent": "20000183",
+      "level": 4,
+      "iptc_name": "financially distressed company",
+      "reader_name": "Financially distressed company"
+    },
+    {
+      "code": "20000185",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "shareholder activity",
+      "reader_name": "Shareholder activity"
+    },
+    {
+      "code": "20000189",
+      "parent": "20000188",
+      "level": 4,
+      "iptc_name": "layoffs and downsizing",
+      "reader_name": "Layoffs and downsizing"
+    },
+    {
+      "code": "20000190",
+      "parent": "20000188",
+      "level": 4,
+      "iptc_name": "executive officer",
+      "reader_name": "Executive officer"
+    },
+    {
+      "code": "20000193",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "annual and special corporate meeting",
+      "reader_name": "Annual and special corporate meeting"
+    },
+    {
+      "code": "20000194",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "annual report",
+      "reader_name": "Annual report"
+    },
+    {
+      "code": "20000195",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "board of directors",
+      "reader_name": "Board of directors"
+    },
+    {
+      "code": "20000196",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "commercial contract",
+      "reader_name": "Commercial contract"
+    },
+    {
+      "code": "20000197",
+      "parent": "20001366",
+      "level": 4,
+      "iptc_name": "company spin-off",
+      "reader_name": "Company spin-off"
+    },
+    {
+      "code": "20000198",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "economic globalisation",
+      "reader_name": "Economic globalisation"
+    },
+    {
+      "code": "20000200",
+      "parent": "20001366",
+      "level": 4,
+      "iptc_name": "joint venture",
+      "reader_name": "Joint venture"
+    },
+    {
+      "code": "20000201",
+      "parent": "20001366",
+      "level": 4,
+      "iptc_name": "leveraged buyout",
+      "reader_name": "Leveraged buyout"
+    },
+    {
+      "code": "20000203",
+      "parent": "20001366",
+      "level": 4,
+      "iptc_name": "management buyout",
+      "reader_name": "Management buyout"
+    },
+    {
+      "code": "20000204",
+      "parent": "20001366",
+      "level": 4,
+      "iptc_name": "merger or acquisition",
+      "reader_name": "Merger or acquisition"
+    },
+    {
+      "code": "20000205",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "new product or service",
+      "reader_name": "New product or service"
+    },
+    {
+      "code": "20000206",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "patent, copyright and trademark",
+      "reader_name": "Patent, copyright and trademark"
+    },
+    {
+      "code": "20000207",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "product recall",
+      "reader_name": "Product recall"
+    },
+    {
+      "code": "20000208",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "research and development",
+      "reader_name": "Research and development"
+    },
+    {
+      "code": "20000218",
+      "parent": "20001354",
+      "level": 4,
+      "iptc_name": "biotechnology business",
+      "reader_name": "Biotechnology business"
+    },
+    {
+      "code": "20000223",
+      "parent": "20001354",
+      "level": 4,
+      "iptc_name": "pharmaceutical",
+      "reader_name": "Pharmaceutical"
+    },
+    {
+      "code": "20000226",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "computer and telecommunications hardware",
+      "reader_name": "Computer and telecommunications hardware"
+    },
+    {
+      "code": "20000228",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "satellite technology",
+      "reader_name": "Satellite technology"
+    },
+    {
+      "code": "20000230",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "semiconductor and electronic component",
+      "reader_name": "Semiconductor and electronic component"
+    },
+    {
+      "code": "20000231",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "software and applications",
+      "reader_name": "Software and applications"
+    },
+    {
+      "code": "20000233",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "telecommunication service",
+      "reader_name": "Telecommunication service"
+    },
+    {
+      "code": "20000234",
+      "parent": "20000225",
+      "level": 4,
+      "iptc_name": "wireless technology",
+      "reader_name": "Wireless technology"
+    },
+    {
+      "code": "20000242",
+      "parent": "20000044",
+      "level": 4,
+      "iptc_name": "restoration",
+      "reader_name": "Restoration"
+    },
+    {
+      "code": "20000245",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "clothing",
+      "reader_name": "Clothing"
+    },
+    {
+      "code": "20000249",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "luxury good",
+      "reader_name": "Luxury good"
+    },
+    {
+      "code": "20000252",
+      "parent": "20001289",
+      "level": 4,
+      "iptc_name": "retail",
+      "reader_name": "Retail"
+    },
+    {
+      "code": "20000254",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "toy and game",
+      "reader_name": "Toy and game"
+    },
+    {
+      "code": "20000255",
+      "parent": "20001289",
+      "level": 4,
+      "iptc_name": "wholesale",
+      "reader_name": "Wholesale"
+    },
+    {
+      "code": "20000257",
+      "parent": "20000256",
+      "level": 4,
+      "iptc_name": "renewable energy",
+      "reader_name": "Renewable energy"
+    },
+    {
+      "code": "20000258",
+      "parent": "20000256",
+      "level": 4,
+      "iptc_name": "coal",
+      "reader_name": "Coal"
+    },
+    {
+      "code": "20000260",
+      "parent": "20001244",
+      "level": 4,
+      "iptc_name": "electricity",
+      "reader_name": "Electricity"
+    },
+    {
+      "code": "20000265",
+      "parent": "20000256",
+      "level": 4,
+      "iptc_name": "nuclear power",
+      "reader_name": "Nuclear power"
+    },
+    {
+      "code": "20000269",
+      "parent": "20001244",
+      "level": 4,
+      "iptc_name": "waste management",
+      "reader_name": "Waste management"
+    },
+    {
+      "code": "20000270",
+      "parent": "20001244",
+      "level": 4,
+      "iptc_name": "water supply",
+      "reader_name": "Water supply"
+    },
+    {
+      "code": "20000272",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "accountancy and auditing",
+      "reader_name": "Accountancy and auditing"
+    },
+    {
+      "code": "20000273",
+      "parent": "20001289",
+      "level": 4,
+      "iptc_name": "auction",
+      "reader_name": "Auction"
+    },
+    {
+      "code": "20000274",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "banking",
+      "reader_name": "Banking"
+    },
+    {
+      "code": "20000275",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "consultancy",
+      "reader_name": "Consultancy"
+    },
+    {
+      "code": "20000276",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "employment agency",
+      "reader_name": "Employment agency"
+    },
+    {
+      "code": "20000278",
+      "parent": "20001354",
+      "level": 4,
+      "iptc_name": "health care provider",
+      "reader_name": "Health care provider"
+    },
+    {
+      "code": "20000279",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "insurance",
+      "reader_name": "Insurance"
+    },
+    {
+      "code": "20000280",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "financial advisory service",
+      "reader_name": "Financial advisory service"
+    },
+    {
+      "code": "20000282",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "legal service",
+      "reader_name": "Legal service"
+    },
+    {
+      "code": "20000283",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "market research",
+      "reader_name": "Market research"
+    },
+    {
+      "code": "20000284",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "market trend",
+      "reader_name": "Market trend"
+    },
+    {
+      "code": "20000287",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "personal finance and investment",
+      "reader_name": "Personal finance and investment"
+    },
+    {
+      "code": "20000290",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "rental service",
+      "reader_name": "Rental service"
+    },
+    {
+      "code": "20000291",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "shipping and postal service",
+      "reader_name": "Shipping and postal service"
+    },
+    {
+      "code": "20000292",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "stock broking",
+      "reader_name": "Stock broking"
+    },
+    {
+      "code": "20000295",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "aerospace",
+      "reader_name": "Aerospace"
+    },
+    {
+      "code": "20000296",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "automotive",
+      "reader_name": "Automotive"
+    },
+    {
+      "code": "20000297",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "defence equipment",
+      "reader_name": "Defence equipment"
+    },
+    {
+      "code": "20000298",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "electrical appliance",
+      "reader_name": "Electrical appliance"
+    },
+    {
+      "code": "20000299",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "heavy engineering",
+      "reader_name": "Heavy engineering"
+    },
+    {
+      "code": "20000302",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "machine manufacturing",
+      "reader_name": "Machine manufacturing"
+    },
+    {
+      "code": "20000303",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "shipbuilding",
+      "reader_name": "Shipbuilding"
+    },
+    {
+      "code": "20000305",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "advertising",
+      "reader_name": "Advertising"
+    },
+    {
+      "code": "20000306",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "books and publishing",
+      "reader_name": "Books and publishing"
+    },
+    {
+      "code": "20000307",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "film industry",
+      "reader_name": "Film industry"
+    },
+    {
+      "code": "20000308",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "music industry",
+      "reader_name": "Music industry"
+    },
+    {
+      "code": "20000312",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "public relations",
+      "reader_name": "Public relations"
+    },
+    {
+      "code": "20000313",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "radio industry",
+      "reader_name": "Radio industry"
+    },
+    {
+      "code": "20000314",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "satellite and cable service",
+      "reader_name": "Satellite and cable service"
+    },
+    {
+      "code": "20000315",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "television industry",
+      "reader_name": "Television industry"
+    },
+    {
+      "code": "20000317",
+      "parent": "20000235",
+      "level": 4,
+      "iptc_name": "building material",
+      "reader_name": "Building material"
+    },
+    {
+      "code": "20000318",
+      "parent": "20000316",
+      "level": 4,
+      "iptc_name": "precious material",
+      "reader_name": "Precious material"
+    },
+    {
+      "code": "20000324",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "beverage and grocery",
+      "reader_name": "Beverage and grocery"
+    },
+    {
+      "code": "20000325",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "furnishings and furniture",
+      "reader_name": "Furnishings and furniture"
+    },
+    {
+      "code": "20000330",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "tobacco and nicotine",
+      "reader_name": "Tobacco and nicotine"
+    },
+    {
+      "code": "20000332",
+      "parent": "20000331",
+      "level": 4,
+      "iptc_name": "casinos and gambling",
+      "reader_name": "Casinos and gambling"
+    },
+    {
+      "code": "20000333",
+      "parent": "20000331",
+      "level": 4,
+      "iptc_name": "hotel and accommodation",
+      "reader_name": "Hotel and accommodation"
+    },
+    {
+      "code": "20000334",
+      "parent": "20000331",
+      "level": 4,
+      "iptc_name": "recreational and sporting goods",
+      "reader_name": "Recreational and sporting goods"
+    },
+    {
+      "code": "20000335",
+      "parent": "20000331",
+      "level": 4,
+      "iptc_name": "restaurant and catering",
+      "reader_name": "Restaurant and catering"
+    },
+    {
+      "code": "20000336",
+      "parent": "20000331",
+      "level": 4,
+      "iptc_name": "tour operator",
+      "reader_name": "Tour operator"
+    },
+    {
+      "code": "20000338",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "air transport",
+      "reader_name": "Air transport"
+    },
+    {
+      "code": "20000340",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "railway transport",
+      "reader_name": "Railway transport"
+    },
+    {
+      "code": "20000341",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "road transport",
+      "reader_name": "Road transport"
+    },
+    {
+      "code": "20000343",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "waterway and maritime transport",
+      "reader_name": "Waterway and maritime transport"
+    },
+    {
+      "code": "20000352",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "consumer confidence",
+      "reader_name": "Consumer confidence"
+    },
+    {
+      "code": "20000356",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "deflation",
+      "reader_name": "Deflation"
+    },
+    {
+      "code": "20000357",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "economic growth",
+      "reader_name": "Economic growth"
+    },
+    {
+      "code": "20000359",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "gross domestic product",
+      "reader_name": "Gross domestic product"
+    },
+    {
+      "code": "20000360",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "industrial production",
+      "reader_name": "Industrial production"
+    },
+    {
+      "code": "20000361",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "inventories",
+      "reader_name": "Inventories"
+    },
+    {
+      "code": "20000362",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "productivity",
+      "reader_name": "Productivity"
+    },
+    {
+      "code": "20000365",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "employment statistics",
+      "reader_name": "Employment statistics"
+    },
+    {
+      "code": "20000366",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "exporting",
+      "reader_name": "Exporting"
+    },
+    {
+      "code": "20000368",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "government debt",
+      "reader_name": "Government debt"
+    },
+    {
+      "code": "20000369",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "importing",
+      "reader_name": "Importing"
+    },
+    {
+      "code": "20000370",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "inflation",
+      "reader_name": "Inflation"
+    },
+    {
+      "code": "20000371",
+      "parent": "20000379",
+      "level": 4,
+      "iptc_name": "interest rates",
+      "reader_name": "Interest rates"
+    },
+    {
+      "code": "20000374",
+      "parent": "20000373",
+      "level": 4,
+      "iptc_name": "trade agreements",
+      "reader_name": "Trade agreements"
+    },
+    {
+      "code": "20000375",
+      "parent": "20000373",
+      "level": 4,
+      "iptc_name": "balance of trade",
+      "reader_name": "Balance of trade"
+    },
+    {
+      "code": "20000376",
+      "parent": "20000373",
+      "level": 4,
+      "iptc_name": "trade dispute",
+      "reader_name": "Trade dispute"
+    },
+    {
+      "code": "20000377",
+      "parent": "20000373",
+      "level": 4,
+      "iptc_name": "trade policy",
+      "reader_name": "Trade policy"
+    },
+    {
+      "code": "20000380",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "mortgages",
+      "reader_name": "Mortgages"
+    },
+    {
+      "code": "20000383",
+      "parent": "20000346",
+      "level": 4,
+      "iptc_name": "recession",
+      "reader_name": "Recession"
+    },
+    {
+      "code": "20000384",
+      "parent": "20000373",
+      "level": 4,
+      "iptc_name": "tariff",
+      "reader_name": "Tariff"
+    },
+    {
+      "code": "20000387",
+      "parent": "20000386",
+      "level": 4,
+      "iptc_name": "energy market",
+      "reader_name": "Energy market"
+    },
+    {
+      "code": "20000388",
+      "parent": "20000386",
+      "level": 4,
+      "iptc_name": "metal",
+      "reader_name": "Metal"
+    },
+    {
+      "code": "20000393",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "loans and lending",
+      "reader_name": "Loans and lending"
+    },
+    {
+      "code": "20000396",
+      "parent": "20000183",
+      "level": 4,
+      "iptc_name": "stocks and securities",
+      "reader_name": "Stocks and securities"
+    },
+    {
+      "code": "20000449",
+      "parent": "20000448",
+      "level": 4,
+      "iptc_name": "epidemic and pandemic",
+      "reader_name": "Epidemic and pandemic"
+    },
+    {
+      "code": "20000451",
+      "parent": "20000448",
+      "level": 4,
+      "iptc_name": "viral disease",
+      "reader_name": "Viral disease"
+    },
+    {
+      "code": "20000459",
+      "parent": "20000458",
+      "level": 4,
+      "iptc_name": "eating disorder",
+      "reader_name": "Eating disorder"
+    },
+    {
+      "code": "20000460",
+      "parent": "20000457",
+      "level": 4,
+      "iptc_name": "obesity",
+      "reader_name": "Obesity"
+    },
+    {
+      "code": "20000466",
+      "parent": "20000465",
+      "level": 4,
+      "iptc_name": "dietary supplement",
+      "reader_name": "Dietary supplement"
+    },
+    {
+      "code": "20000471",
+      "parent": "20000470",
+      "level": 4,
+      "iptc_name": "herbal medicine",
+      "reader_name": "Herbal medicine"
+    },
+    {
+      "code": "20000472",
+      "parent": "20000470",
+      "level": 4,
+      "iptc_name": "holistic medicine",
+      "reader_name": "Holistic medicine"
+    },
+    {
+      "code": "20000473",
+      "parent": "20000470",
+      "level": 4,
+      "iptc_name": "traditional Chinese medicine",
+      "reader_name": "Traditional Chinese medicine"
+    },
+    {
+      "code": "20000474",
+      "parent": "20000470",
+      "level": 4,
+      "iptc_name": "conventional medicine",
+      "reader_name": "Conventional medicine"
+    },
+    {
+      "code": "20000490",
+      "parent": "20000487",
+      "level": 4,
+      "iptc_name": "paediatrics",
+      "reader_name": "Paediatrics"
+    },
+    {
+      "code": "20000494",
+      "parent": "20000500",
+      "level": 4,
+      "iptc_name": "animal disease",
+      "reader_name": "Animal disease"
+    },
+    {
+      "code": "20000495",
+      "parent": "20000507",
+      "level": 4,
+      "iptc_name": "plant disease",
+      "reader_name": "Plant disease"
+    },
+    {
+      "code": "20000520",
+      "parent": "20000518",
+      "level": 4,
+      "iptc_name": "social security",
+      "reader_name": "Social security"
+    },
+    {
+      "code": "20000530",
+      "parent": "20000529",
+      "level": 4,
+      "iptc_name": "labour strike",
+      "reader_name": "Labour strike"
+    },
+    {
+      "code": "20000541",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "board game",
+      "reader_name": "Board game"
+    },
+    {
+      "code": "20000542",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "card game",
+      "reader_name": "Card game"
+    },
+    {
+      "code": "20000543",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "children's game",
+      "reader_name": "Children's game"
+    },
+    {
+      "code": "20000544",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "dice game",
+      "reader_name": "Dice game"
+    },
+    {
+      "code": "20000545",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "outdoor game",
+      "reader_name": "Outdoor game"
+    },
+    {
+      "code": "20000546",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "puzzle",
+      "reader_name": "Puzzle"
+    },
+    {
+      "code": "20000547",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "tile game",
+      "reader_name": "Tile game"
+    },
+    {
+      "code": "20000548",
+      "parent": "20000540",
+      "level": 4,
+      "iptc_name": "video game",
+      "reader_name": "Video game"
+    },
+    {
+      "code": "20000552",
+      "parent": "20000551",
+      "level": 4,
+      "iptc_name": "public holiday",
+      "reader_name": "Public holiday"
+    },
+    {
+      "code": "20000554",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "amusement park",
+      "reader_name": "Amusement park"
+    },
+    {
+      "code": "20000555",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "bar",
+      "reader_name": "Bar"
+    },
+    {
+      "code": "20000556",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "cafe",
+      "reader_name": "Cafe"
+    },
+    {
+      "code": "20000557",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "nightclub",
+      "reader_name": "Nightclub"
+    },
+    {
+      "code": "20000558",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "restaurant",
+      "reader_name": "Restaurant"
+    },
+    {
+      "code": "20000561",
+      "parent": "20000560",
+      "level": 4,
+      "iptc_name": "fishing",
+      "reader_name": "Fishing"
+    },
+    {
+      "code": "20000562",
+      "parent": "20000560",
+      "level": 4,
+      "iptc_name": "hunting",
+      "reader_name": "Hunting"
+    },
+    {
+      "code": "20000566",
+      "parent": "20000550",
+      "level": 4,
+      "iptc_name": "automobile enthusiasm",
+      "reader_name": "Automobile enthusiasm"
+    },
+    {
+      "code": "20000567",
+      "parent": "20000550",
+      "level": 4,
+      "iptc_name": "bicycle enthusiasm",
+      "reader_name": "Bicycle enthusiasm"
+    },
+    {
+      "code": "20000568",
+      "parent": "20000550",
+      "level": 4,
+      "iptc_name": "food and drink enthusiasm",
+      "reader_name": "Food and drink enthusiasm"
+    },
+    {
+      "code": "20000571",
+      "parent": "20000550",
+      "level": 4,
+      "iptc_name": "motorcycle enthusiasm",
+      "reader_name": "Motorcycle enthusiasm"
+    },
+    {
+      "code": "20000599",
+      "parent": "20000598",
+      "level": 4,
+      "iptc_name": "armed forces",
+      "reader_name": "Armed forces"
+    },
+    {
+      "code": "20000602",
+      "parent": "20000598",
+      "level": 4,
+      "iptc_name": "military weaponry and equipment",
+      "reader_name": "Military weaponry and equipment"
+    },
+    {
+      "code": "20000605",
+      "parent": "20000598",
+      "level": 4,
+      "iptc_name": "espionage and intelligence",
+      "reader_name": "Espionage and intelligence"
+    },
+    {
+      "code": "20000616",
+      "parent": "20000615",
+      "level": 4,
+      "iptc_name": "lower house (legislature)",
+      "reader_name": "Lower house (legislature)"
+    },
+    {
+      "code": "20000617",
+      "parent": "20000615",
+      "level": 4,
+      "iptc_name": "upper house (legislature)",
+      "reader_name": "Upper house (legislature)"
+    },
+    {
+      "code": "20000623",
+      "parent": "20000345",
+      "level": 4,
+      "iptc_name": "nationalisation",
+      "reader_name": "Nationalisation"
+    },
+    {
+      "code": "20000624",
+      "parent": "20000345",
+      "level": 4,
+      "iptc_name": "privatisation",
+      "reader_name": "Privatisation"
+    },
+    {
+      "code": "20000625",
+      "parent": "20000345",
+      "level": 4,
+      "iptc_name": "state-owned enterprise",
+      "reader_name": "State-owned enterprise"
+    },
+    {
+      "code": "20000637",
+      "parent": "20000636",
+      "level": 4,
+      "iptc_name": "food and drink regulations",
+      "reader_name": "Food and drink regulations"
+    },
+    {
+      "code": "20000640",
+      "parent": "20000639",
+      "level": 4,
+      "iptc_name": "summit meeting",
+      "reader_name": "Summit meeting"
+    },
+    {
+      "code": "20000641",
+      "parent": "20000639",
+      "level": 4,
+      "iptc_name": "treaty",
+      "reader_name": "Treaty"
+    },
+    {
+      "code": "20000654",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "democracy",
+      "reader_name": "Democracy"
+    },
+    {
+      "code": "20000655",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "dictatorship",
+      "reader_name": "Dictatorship"
+    },
+    {
+      "code": "20000661",
+      "parent": "20000659",
+      "level": 4,
+      "iptc_name": "Mormonism",
+      "reader_name": "Mormonism"
+    },
+    {
+      "code": "20000663",
+      "parent": "20000659",
+      "level": 4,
+      "iptc_name": "Christian Orthodoxy",
+      "reader_name": "Christian Orthodoxy"
+    },
+    {
+      "code": "20000664",
+      "parent": "20000659",
+      "level": 4,
+      "iptc_name": "Protestantism",
+      "reader_name": "Protestantism"
+    },
+    {
+      "code": "20000712",
+      "parent": "20000487",
+      "level": 4,
+      "iptc_name": "dentistry",
+      "reader_name": "Dentistry"
+    },
+    {
+      "code": "20000714",
+      "parent": "20000487",
+      "level": 4,
+      "iptc_name": "veterinary medicine",
+      "reader_name": "Veterinary medicine"
+    },
+    {
+      "code": "20000720",
+      "parent": "20000719",
+      "level": 4,
+      "iptc_name": "botany",
+      "reader_name": "Botany"
+    },
+    {
+      "code": "20000721",
+      "parent": "20000719",
+      "level": 4,
+      "iptc_name": "genetics",
+      "reader_name": "Genetics"
+    },
+    {
+      "code": "20000722",
+      "parent": "20000719",
+      "level": 4,
+      "iptc_name": "palaeontology",
+      "reader_name": "Palaeontology"
+    },
+    {
+      "code": "20000723",
+      "parent": "20000719",
+      "level": 4,
+      "iptc_name": "physiology",
+      "reader_name": "Physiology"
+    },
+    {
+      "code": "20000724",
+      "parent": "20000719",
+      "level": 4,
+      "iptc_name": "zoology",
+      "reader_name": "Zoology"
+    },
+    {
+      "code": "20000732",
+      "parent": "20000731",
+      "level": 4,
+      "iptc_name": "electromagnetism",
+      "reader_name": "Electromagnetism"
+    },
+    {
+      "code": "20000733",
+      "parent": "20000731",
+      "level": 4,
+      "iptc_name": "nuclear physics",
+      "reader_name": "Nuclear physics"
+    },
+    {
+      "code": "20000739",
+      "parent": "20000738",
+      "level": 4,
+      "iptc_name": "space exploration",
+      "reader_name": "Space exploration"
+    },
+    {
+      "code": "20000758",
+      "parent": "20000757",
+      "level": 4,
+      "iptc_name": "rocketry",
+      "reader_name": "Rocketry"
+    },
+    {
+      "code": "20000766",
+      "parent": "20000765",
+      "level": 4,
+      "iptc_name": "nanotechnology",
+      "reader_name": "Nanotechnology"
+    },
+    {
+      "code": "20000785",
+      "parent": "20000784",
+      "level": 4,
+      "iptc_name": "abortion",
+      "reader_name": "Abortion"
+    },
+    {
+      "code": "20000811",
+      "parent": "20000810",
+      "level": 4,
+      "iptc_name": "euthanasia",
+      "reader_name": "Euthanasia"
+    },
+    {
+      "code": "20000813",
+      "parent": "20000810",
+      "level": 4,
+      "iptc_name": "suicide",
+      "reader_name": "Suicide"
+    },
+    {
+      "code": "20000828",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "cross-country running",
+      "reader_name": "Cross-country running"
+    },
+    {
+      "code": "20000829",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "decathlon",
+      "reader_name": "Decathlon"
+    },
+    {
+      "code": "20000830",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "discus throw",
+      "reader_name": "Discus throw"
+    },
+    {
+      "code": "20000831",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "hammer throw",
+      "reader_name": "Hammer throw"
+    },
+    {
+      "code": "20000832",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "heptathlon",
+      "reader_name": "Heptathlon"
+    },
+    {
+      "code": "20000833",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "high jump",
+      "reader_name": "High jump"
+    },
+    {
+      "code": "20000834",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "hurdles",
+      "reader_name": "Hurdles"
+    },
+    {
+      "code": "20000835",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "javelin throw",
+      "reader_name": "Javelin throw"
+    },
+    {
+      "code": "20000836",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "long distance running",
+      "reader_name": "Long distance running"
+    },
+    {
+      "code": "20000837",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "long jump",
+      "reader_name": "Long jump"
+    },
+    {
+      "code": "20000838",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "middle distance running",
+      "reader_name": "Middle distance running"
+    },
+    {
+      "code": "20000840",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "pole vault",
+      "reader_name": "Pole vault"
+    },
+    {
+      "code": "20000841",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "race walking",
+      "reader_name": "Race walking"
+    },
+    {
+      "code": "20000842",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "relay running",
+      "reader_name": "Relay running"
+    },
+    {
+      "code": "20000843",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "shot put",
+      "reader_name": "Shot put"
+    },
+    {
+      "code": "20000844",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "sprinting",
+      "reader_name": "Sprinting"
+    },
+    {
+      "code": "20000845",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "triple jump",
+      "reader_name": "Triple jump"
+    },
+    {
+      "code": "20000891",
+      "parent": "20000890",
+      "level": 4,
+      "iptc_name": "icestock sport",
+      "reader_name": "Icestock sport"
+    },
+    {
+      "code": "20000893",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "artistic cycling",
+      "reader_name": "Artistic cycling"
+    },
+    {
+      "code": "20000895",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "bmx racing",
+      "reader_name": "Bmx racing"
+    },
+    {
+      "code": "20000896",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "cycle ball",
+      "reader_name": "Cycle ball"
+    },
+    {
+      "code": "20000903",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "mountain biking",
+      "reader_name": "Mountain biking"
+    },
+    {
+      "code": "20000914",
+      "parent": "20000913",
+      "level": 4,
+      "iptc_name": "platform diving",
+      "reader_name": "Platform diving"
+    },
+    {
+      "code": "20000915",
+      "parent": "20000913",
+      "level": 4,
+      "iptc_name": "springboard diving",
+      "reader_name": "Springboard diving"
+    },
+    {
+      "code": "20000916",
+      "parent": "20000913",
+      "level": 4,
+      "iptc_name": "synchronised diving",
+      "reader_name": "Synchronised diving"
+    },
+    {
+      "code": "20000917",
+      "parent": "20000560",
+      "level": 4,
+      "iptc_name": "scuba diving",
+      "reader_name": "Scuba diving"
+    },
+    {
+      "code": "20000941",
+      "parent": "20000940",
+      "level": 4,
+      "iptc_name": "mini golf",
+      "reader_name": "Mini golf"
+    },
+    {
+      "code": "20000951",
+      "parent": "20000942",
+      "level": 4,
+      "iptc_name": "rhythmic gymnastics",
+      "reader_name": "Rhythmic gymnastics"
+    },
+    {
+      "code": "20000955",
+      "parent": "20000942",
+      "level": 4,
+      "iptc_name": "trampoline",
+      "reader_name": "Trampoline"
+    },
+    {
+      "code": "20000969",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "judo",
+      "reader_name": "Judo"
+    },
+    {
+      "code": "20000977",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "jukendo",
+      "reader_name": "Jukendo"
+    },
+    {
+      "code": "20000983",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "karate",
+      "reader_name": "Karate"
+    },
+    {
+      "code": "20000984",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "kendo",
+      "reader_name": "Kendo"
+    },
+    {
+      "code": "20000985",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "kyudo",
+      "reader_name": "Kyudo"
+    },
+    {
+      "code": "20001009",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "naginata",
+      "reader_name": "Naginata"
+    },
+    {
+      "code": "20001012",
+      "parent": "20001011",
+      "level": 4,
+      "iptc_name": "ski orienteering",
+      "reader_name": "Ski orienteering"
+    },
+    {
+      "code": "20001025",
+      "parent": "20001155",
+      "level": 4,
+      "iptc_name": "roller hockey",
+      "reader_name": "Roller hockey"
+    },
+    {
+      "code": "20001035",
+      "parent": "20001176",
+      "level": 4,
+      "iptc_name": "rugby league",
+      "reader_name": "Rugby league"
+    },
+    {
+      "code": "20001036",
+      "parent": "20001176",
+      "level": 4,
+      "iptc_name": "rugby union",
+      "reader_name": "Rugby union"
+    },
+    {
+      "code": "20001037",
+      "parent": "20001176",
+      "level": 4,
+      "iptc_name": "rugby sevens",
+      "reader_name": "Rugby sevens"
+    },
+    {
+      "code": "20001057",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "alpine skiing",
+      "reader_name": "Alpine skiing"
+    },
+    {
+      "code": "20001058",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "freestyle skiing",
+      "reader_name": "Freestyle skiing"
+    },
+    {
+      "code": "20001061",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "ski jumping",
+      "reader_name": "Ski jumping"
+    },
+    {
+      "code": "20001077",
+      "parent": "20001071",
+      "level": 4,
+      "iptc_name": "marathon swimming",
+      "reader_name": "Marathon swimming"
+    },
+    {
+      "code": "20001084",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "Taekwon-Do",
+      "reader_name": "Taekwon-Do"
+    },
+    {
+      "code": "20001090",
+      "parent": "20001089",
+      "level": 4,
+      "iptc_name": "beach volleyball",
+      "reader_name": "Beach volleyball"
+    },
+    {
+      "code": "20001102",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "wushu",
+      "reader_name": "Wushu"
+    },
+    {
+      "code": "20001133",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "musical",
+      "reader_name": "Musical"
+    },
+    {
+      "code": "20001134",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "operetta",
+      "reader_name": "Operetta"
+    },
+    {
+      "code": "20001136",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "trade show or expo",
+      "reader_name": "Trade show or expo"
+    },
+    {
+      "code": "20001142",
+      "parent": "20000560",
+      "level": 4,
+      "iptc_name": "recreational hiking and climbing",
+      "reader_name": "Recreational hiking and climbing"
+    },
+    {
+      "code": "20001149",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "cross-country skiing",
+      "reader_name": "Cross-country skiing"
+    },
+    {
+      "code": "20001150",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "Nordic combined",
+      "reader_name": "Nordic combined"
+    },
+    {
+      "code": "20001152",
+      "parent": "20000942",
+      "level": 4,
+      "iptc_name": "artistic gymnastics",
+      "reader_name": "Artistic gymnastics"
+    },
+    {
+      "code": "20001153",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "Telemark skiing",
+      "reader_name": "Telemark skiing"
+    },
+    {
+      "code": "20001156",
+      "parent": "20001155",
+      "level": 4,
+      "iptc_name": "skateboarding",
+      "reader_name": "Skateboarding"
+    },
+    {
+      "code": "20001159",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "public contract",
+      "reader_name": "Public contract"
+    },
+    {
+      "code": "20001160",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "handicrafts",
+      "reader_name": "Handicrafts"
+    },
+    {
+      "code": "20001162",
+      "parent": "20001370",
+      "level": 4,
+      "iptc_name": "asset management",
+      "reader_name": "Asset management"
+    },
+    {
+      "code": "20001163",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "client relationship management",
+      "reader_name": "Client relationship management"
+    },
+    {
+      "code": "20001164",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "payment service",
+      "reader_name": "Payment service"
+    },
+    {
+      "code": "20001166",
+      "parent": "20000294",
+      "level": 4,
+      "iptc_name": "railway manufacturing",
+      "reader_name": "Railway manufacturing"
+    },
+    {
+      "code": "20001167",
+      "parent": "20001354",
+      "level": 4,
+      "iptc_name": "medical equipment",
+      "reader_name": "Medical equipment"
+    },
+    {
+      "code": "20001168",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "pet product and service",
+      "reader_name": "Pet product and service"
+    },
+    {
+      "code": "20001170",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "logistics",
+      "reader_name": "Logistics"
+    },
+    {
+      "code": "20001180",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "drama (theatre)",
+      "reader_name": "Drama (theatre)"
+    },
+    {
+      "code": "20001190",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "stand-up comedy",
+      "reader_name": "Stand-up comedy"
+    },
+    {
+      "code": "20001191",
+      "parent": "20000029",
+      "level": 4,
+      "iptc_name": "cabaret",
+      "reader_name": "Cabaret"
+    },
+    {
+      "code": "20001192",
+      "parent": "20001182",
+      "level": 4,
+      "iptc_name": "influencers",
+      "reader_name": "Influencers"
+    },
+    {
+      "code": "20001194",
+      "parent": "20000087",
+      "level": 4,
+      "iptc_name": "accounting crime",
+      "reader_name": "Accounting crime"
+    },
+    {
+      "code": "20001195",
+      "parent": "20000097",
+      "level": 4,
+      "iptc_name": "tax evasion",
+      "reader_name": "Tax evasion"
+    },
+    {
+      "code": "20001200",
+      "parent": "20000131",
+      "level": 4,
+      "iptc_name": "dropped criminal investigation",
+      "reader_name": "Dropped criminal investigation"
+    },
+    {
+      "code": "20001202",
+      "parent": "20000150",
+      "level": 4,
+      "iptc_name": "wildfire",
+      "reader_name": "Wildfire"
+    },
+    {
+      "code": "20001203",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "textile arts",
+      "reader_name": "Textile arts"
+    },
+    {
+      "code": "20001204",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "woodworking",
+      "reader_name": "Woodworking"
+    },
+    {
+      "code": "20001205",
+      "parent": "20000031",
+      "level": 4,
+      "iptc_name": "forging",
+      "reader_name": "Forging"
+    },
+    {
+      "code": "20001207",
+      "parent": "20000256",
+      "level": 4,
+      "iptc_name": "biofuel",
+      "reader_name": "Biofuel"
+    },
+    {
+      "code": "20001225",
+      "parent": "20000487",
+      "level": 4,
+      "iptc_name": "eye care",
+      "reader_name": "Eye care"
+    },
+    {
+      "code": "20001230",
+      "parent": "20000199",
+      "level": 4,
+      "iptc_name": "environmental, social and governance policy (ESG)",
+      "reader_name": "Environmental, social and governance policy (ESG)"
+    },
+    {
+      "code": "20001231",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "mixed martial arts",
+      "reader_name": "Mixed martial arts"
+    },
+    {
+      "code": "20001241",
+      "parent": "20000560",
+      "level": 4,
+      "iptc_name": "horseback riding",
+      "reader_name": "Horseback riding"
+    },
+    {
+      "code": "20001242",
+      "parent": "20000827",
+      "level": 4,
+      "iptc_name": "steeplechase (athletics)",
+      "reader_name": "Steeplechase (athletics)"
+    },
+    {
+      "code": "20001243",
+      "parent": "20000256",
+      "level": 4,
+      "iptc_name": "oil and gas",
+      "reader_name": "Oil and gas"
+    },
+    {
+      "code": "20001245",
+      "parent": "20000235",
+      "level": 4,
+      "iptc_name": "infrastructure projects",
+      "reader_name": "Infrastructure projects"
+    },
+    {
+      "code": "20001247",
+      "parent": "20000550",
+      "level": 4,
+      "iptc_name": "collecting",
+      "reader_name": "Collecting"
+    },
+    {
+      "code": "20001250",
+      "parent": "20000572",
+      "level": 4,
+      "iptc_name": "body modification",
+      "reader_name": "Body modification"
+    },
+    {
+      "code": "20001255",
+      "parent": "20000570",
+      "level": 4,
+      "iptc_name": "home renovation",
+      "reader_name": "Home renovation"
+    },
+    {
+      "code": "20001256",
+      "parent": "20000570",
+      "level": 4,
+      "iptc_name": "interior decoration",
+      "reader_name": "Interior decoration"
+    },
+    {
+      "code": "20001257",
+      "parent": "20000570",
+      "level": 4,
+      "iptc_name": "gardening",
+      "reader_name": "Gardening"
+    },
+    {
+      "code": "20001258",
+      "parent": "20000243",
+      "level": 4,
+      "iptc_name": "consumer electronics",
+      "reader_name": "Consumer electronics"
+    },
+    {
+      "code": "20001270",
+      "parent": "20000551",
+      "level": 4,
+      "iptc_name": "Halloween",
+      "reader_name": "Halloween"
+    },
+    {
+      "code": "20001274",
+      "parent": "20000784",
+      "level": 4,
+      "iptc_name": "contraception",
+      "reader_name": "Contraception"
+    },
+    {
+      "code": "20001279",
+      "parent": "20000355",
+      "level": 4,
+      "iptc_name": "cryptocurrency",
+      "reader_name": "Cryptocurrency"
+    },
+    {
+      "code": "20001287",
+      "parent": "20000107",
+      "level": 4,
+      "iptc_name": "supreme and high court",
+      "reader_name": "Supreme and high court"
+    },
+    {
+      "code": "20001291",
+      "parent": "20001244",
+      "level": 4,
+      "iptc_name": "heating and cooling",
+      "reader_name": "Heating and cooling"
+    },
+    {
+      "code": "20001292",
+      "parent": "20000345",
+      "level": 4,
+      "iptc_name": "economic development incentive",
+      "reader_name": "Economic development incentive"
+    },
+    {
+      "code": "20001293",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "streaming service",
+      "reader_name": "Streaming service"
+    },
+    {
+      "code": "20001294",
+      "parent": "20000183",
+      "level": 4,
+      "iptc_name": "crowdfunding",
+      "reader_name": "Crowdfunding"
+    },
+    {
+      "code": "20001295",
+      "parent": "20000192",
+      "level": 4,
+      "iptc_name": "outsourcing",
+      "reader_name": "Outsourcing"
+    },
+    {
+      "code": "20001298",
+      "parent": "20000763",
+      "level": 4,
+      "iptc_name": "artificial intelligence",
+      "reader_name": "Artificial intelligence"
+    },
+    {
+      "code": "20001308",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "krav maga",
+      "reader_name": "Krav maga"
+    },
+    {
+      "code": "20001310",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "kickboxing",
+      "reader_name": "Kickboxing"
+    },
+    {
+      "code": "20001311",
+      "parent": "20001157",
+      "level": 4,
+      "iptc_name": "sambo (martial art)",
+      "reader_name": "Sambo (martial art)"
+    },
+    {
+      "code": "20001315",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "zoo",
+      "reader_name": "Zoo"
+    },
+    {
+      "code": "20001318",
+      "parent": "20000500",
+      "level": 4,
+      "iptc_name": "pest and pest control",
+      "reader_name": "Pest and pest control"
+    },
+    {
+      "code": "20001329",
+      "parent": "20000851",
+      "level": 4,
+      "iptc_name": "3x3 basketball",
+      "reader_name": "3x3 basketball"
+    },
+    {
+      "code": "20001330",
+      "parent": "20000877",
+      "level": 4,
+      "iptc_name": "canoe slalom",
+      "reader_name": "Canoe slalom"
+    },
+    {
+      "code": "20001331",
+      "parent": "20000877",
+      "level": 4,
+      "iptc_name": "canoe sprint",
+      "reader_name": "Canoe sprint"
+    },
+    {
+      "code": "20001332",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "bmx freestyle",
+      "reader_name": "Bmx freestyle"
+    },
+    {
+      "code": "20001333",
+      "parent": "20000892",
+      "level": 4,
+      "iptc_name": "road cycling",
+      "reader_name": "Road cycling"
+    },
+    {
+      "code": "20001335",
+      "parent": "20001065",
+      "level": 4,
+      "iptc_name": "football 5-a-side",
+      "reader_name": "Football 5-a-side"
+    },
+    {
+      "code": "20001344",
+      "parent": "20000659",
+      "level": 4,
+      "iptc_name": "Catholicism",
+      "reader_name": "Catholicism"
+    },
+    {
+      "code": "20001347",
+      "parent": "20000677",
+      "level": 4,
+      "iptc_name": "Shia Islam",
+      "reader_name": "Shia Islam"
+    },
+    {
+      "code": "20001348",
+      "parent": "20000677",
+      "level": 4,
+      "iptc_name": "Sunni Islam",
+      "reader_name": "Sunni Islam"
+    },
+    {
+      "code": "20001351",
+      "parent": "20000679",
+      "level": 4,
+      "iptc_name": "Hasidism",
+      "reader_name": "Hasidism"
+    },
+    {
+      "code": "20001353",
+      "parent": "20000151",
+      "level": 4,
+      "iptc_name": "tsunami",
+      "reader_name": "Tsunami"
+    },
+    {
+      "code": "20001356",
+      "parent": "20000458",
+      "level": 4,
+      "iptc_name": "depression",
+      "reader_name": "Depression"
+    },
+    {
+      "code": "20001357",
+      "parent": "20000458",
+      "level": 4,
+      "iptc_name": "anxiety and stress",
+      "reader_name": "Anxiety and stress"
+    },
+    {
+      "code": "20001362",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "public transport",
+      "reader_name": "Public transport"
+    },
+    {
+      "code": "20001363",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "taxi and ride-hailing",
+      "reader_name": "Taxi and ride-hailing"
+    },
+    {
+      "code": "20001364",
+      "parent": "20000337",
+      "level": 4,
+      "iptc_name": "shared transport",
+      "reader_name": "Shared transport"
+    },
+    {
+      "code": "20001367",
+      "parent": "20000235",
+      "level": 4,
+      "iptc_name": "commercial real estate",
+      "reader_name": "Commercial real estate"
+    },
+    {
+      "code": "20001368",
+      "parent": "20000235",
+      "level": 4,
+      "iptc_name": "residential real estate",
+      "reader_name": "Residential real estate"
+    },
+    {
+      "code": "20001369",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "podcast",
+      "reader_name": "Podcast"
+    },
+    {
+      "code": "20001372",
+      "parent": "20000304",
+      "level": 4,
+      "iptc_name": "news industry",
+      "reader_name": "News industry"
+    },
+    {
+      "code": "20001375",
+      "parent": "20000518",
+      "level": 4,
+      "iptc_name": "profit sharing",
+      "reader_name": "Profit sharing"
+    },
+    {
+      "code": "20001376",
+      "parent": "20000183",
+      "level": 4,
+      "iptc_name": "corporate bond",
+      "reader_name": "Corporate bond"
+    },
+    {
+      "code": "20001379",
+      "parent": "20000911",
+      "level": 4,
+      "iptc_name": "breaking (breakdance)",
+      "reader_name": "Breaking (breakdance)"
+    },
+    {
+      "code": "20001386",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "communism",
+      "reader_name": "Communism"
+    },
+    {
+      "code": "20001387",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "democratic socialism",
+      "reader_name": "Democratic socialism"
+    },
+    {
+      "code": "20001388",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "theocracy",
+      "reader_name": "Theocracy"
+    },
+    {
+      "code": "20001389",
+      "parent": "20000653",
+      "level": 4,
+      "iptc_name": "absolute monarchy",
+      "reader_name": "Absolute monarchy"
+    },
+    {
+      "code": "20001390",
+      "parent": "20001056",
+      "level": 4,
+      "iptc_name": "ski mountaineering",
+      "reader_name": "Ski mountaineering"
+    },
+    {
+      "code": "20001392",
+      "parent": "20000553",
+      "level": 4,
+      "iptc_name": "park and playground",
+      "reader_name": "Park and playground"
+    },
+    {
+      "code": "20001393",
+      "parent": "20001065",
+      "level": 4,
+      "iptc_name": "futsal",
+      "reader_name": "Futsal"
+    },
+    {
+      "code": "20001394",
+      "parent": "20001065",
+      "level": 4,
+      "iptc_name": "beach soccer",
+      "reader_name": "Beach soccer"
+    },
+    {
+      "code": "20001395",
+      "parent": "20000217",
+      "level": 4,
+      "iptc_name": "pesticide and herbicide",
+      "reader_name": "Pesticide and herbicide"
+    },
+    {
+      "code": "20001396",
+      "parent": "20001371",
+      "level": 4,
+      "iptc_name": "physical security",
+      "reader_name": "Physical security"
+    },
+    {
+      "code": "20000022",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "classical music",
+      "reader_name": "Classical music"
+    },
+    {
+      "code": "20000023",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "country music",
+      "reader_name": "Country music"
+    },
+    {
+      "code": "20000024",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "folk music",
+      "reader_name": "Folk music"
+    },
+    {
+      "code": "20000025",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "jazz music",
+      "reader_name": "Jazz music"
+    },
+    {
+      "code": "20000026",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "popular music",
+      "reader_name": "Popular music"
+    },
+    {
+      "code": "20000027",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "rock and roll music",
+      "reader_name": "Rock and roll music"
+    },
+    {
+      "code": "20000112",
+      "parent": "20000111",
+      "level": 5,
+      "iptc_name": "pre-trial",
+      "reader_name": "Pre-trial"
+    },
+    {
+      "code": "20000114",
+      "parent": "20000111",
+      "level": 5,
+      "iptc_name": "litigation",
+      "reader_name": "Litigation"
+    },
+    {
+      "code": "20000123",
+      "parent": "20000124",
+      "level": 5,
+      "iptc_name": "antitrust regulations",
+      "reader_name": "Antitrust regulations"
+    },
+    {
+      "code": "20000134",
+      "parent": "20000111",
+      "level": 5,
+      "iptc_name": "sentencing (criminal)",
+      "reader_name": "Sentencing (criminal)"
+    },
+    {
+      "code": "20000156",
+      "parent": "20000155",
+      "level": 5,
+      "iptc_name": "avalanche",
+      "reader_name": "Avalanche"
+    },
+    {
+      "code": "20000158",
+      "parent": "20000157",
+      "level": 5,
+      "iptc_name": "windstorms",
+      "reader_name": "Windstorms"
+    },
+    {
+      "code": "20000175",
+      "parent": "20000396",
+      "level": 5,
+      "iptc_name": "stock buyback",
+      "reader_name": "Stock buyback"
+    },
+    {
+      "code": "20000177",
+      "parent": "20000396",
+      "level": 5,
+      "iptc_name": "corporate dividends",
+      "reader_name": "Corporate dividends"
+    },
+    {
+      "code": "20000186",
+      "parent": "20000396",
+      "level": 5,
+      "iptc_name": "stock activity",
+      "reader_name": "Stock activity"
+    },
+    {
+      "code": "20000187",
+      "parent": "20000396",
+      "level": 5,
+      "iptc_name": "stock flotation",
+      "reader_name": "Stock flotation"
+    },
+    {
+      "code": "20000246",
+      "parent": "20000252",
+      "level": 5,
+      "iptc_name": "department store",
+      "reader_name": "Department store"
+    },
+    {
+      "code": "20000247",
+      "parent": "20000252",
+      "level": 5,
+      "iptc_name": "online shopping",
+      "reader_name": "Online shopping"
+    },
+    {
+      "code": "20000253",
+      "parent": "20000252",
+      "level": 5,
+      "iptc_name": "specialty store",
+      "reader_name": "Specialty store"
+    },
+    {
+      "code": "20000259",
+      "parent": "20001243",
+      "level": 5,
+      "iptc_name": "diesel fuel",
+      "reader_name": "Diesel fuel"
+    },
+    {
+      "code": "20000263",
+      "parent": "20001243",
+      "level": 5,
+      "iptc_name": "natural gas",
+      "reader_name": "Natural gas"
+    },
+    {
+      "code": "20000268",
+      "parent": "20001243",
+      "level": 5,
+      "iptc_name": "petrol",
+      "reader_name": "Petrol"
+    },
+    {
+      "code": "20000395",
+      "parent": "20000396",
+      "level": 5,
+      "iptc_name": "derivatives",
+      "reader_name": "Derivatives"
+    },
+    {
+      "code": "20000452",
+      "parent": "20000451",
+      "level": 5,
+      "iptc_name": "HIV and AIDS",
+      "reader_name": "HIV and AIDS"
+    },
+    {
+      "code": "20000600",
+      "parent": "20000599",
+      "level": 5,
+      "iptc_name": "veterans' affairs",
+      "reader_name": "Veterans' affairs"
+    },
+    {
+      "code": "20000734",
+      "parent": "20000733",
+      "level": 5,
+      "iptc_name": "particle physics",
+      "reader_name": "Particle physics"
+    },
+    {
+      "code": "20000812",
+      "parent": "20000811",
+      "level": 5,
+      "iptc_name": "assisted suicide",
+      "reader_name": "Assisted suicide"
+    },
+    {
+      "code": "20001145",
+      "parent": "20000599",
+      "level": 5,
+      "iptc_name": "military service",
+      "reader_name": "Military service"
+    },
+    {
+      "code": "20001184",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "hip hop",
+      "reader_name": "Hip hop"
+    },
+    {
+      "code": "20001185",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "r&b",
+      "reader_name": "R&b"
+    },
+    {
+      "code": "20001186",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "heavy metal",
+      "reader_name": "Heavy metal"
+    },
+    {
+      "code": "20001187",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "dance band music",
+      "reader_name": "Dance band music"
+    },
+    {
+      "code": "20001188",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "electronic dance music",
+      "reader_name": "Electronic dance music"
+    },
+    {
+      "code": "20001189",
+      "parent": "20000021",
+      "level": 5,
+      "iptc_name": "children's music",
+      "reader_name": "Children's music"
+    },
+    {
+      "code": "20001201",
+      "parent": "20000147",
+      "level": 5,
+      "iptc_name": "wildlife traffic accident",
+      "reader_name": "Wildlife traffic accident"
+    },
+    {
+      "code": "20001208",
+      "parent": "20000257",
+      "level": 5,
+      "iptc_name": "geothermal power",
+      "reader_name": "Geothermal power"
+    },
+    {
+      "code": "20001209",
+      "parent": "20000257",
+      "level": 5,
+      "iptc_name": "solar power",
+      "reader_name": "Solar power"
+    },
+    {
+      "code": "20001210",
+      "parent": "20000257",
+      "level": 5,
+      "iptc_name": "hydroelectric power",
+      "reader_name": "Hydroelectric power"
+    },
+    {
+      "code": "20001211",
+      "parent": "20000257",
+      "level": 5,
+      "iptc_name": "wind power",
+      "reader_name": "Wind power"
+    },
+    {
+      "code": "20001251",
+      "parent": "20001250",
+      "level": 5,
+      "iptc_name": "tattooing",
+      "reader_name": "Tattooing"
+    },
+    {
+      "code": "20001252",
+      "parent": "20001250",
+      "level": 5,
+      "iptc_name": "piercing",
+      "reader_name": "Piercing"
+    },
+    {
+      "code": "20001253",
+      "parent": "20000568",
+      "level": 5,
+      "iptc_name": "cooking and baking",
+      "reader_name": "Cooking and baking"
+    },
+    {
+      "code": "20001254",
+      "parent": "20000568",
+      "level": 5,
+      "iptc_name": "beer, wine and spirits",
+      "reader_name": "Beer, wine and spirits"
+    },
+    {
+      "code": "20001267",
+      "parent": "20000552",
+      "level": 5,
+      "iptc_name": "Midsummer",
+      "reader_name": "Midsummer"
+    },
+    {
+      "code": "20001268",
+      "parent": "20000552",
+      "level": 5,
+      "iptc_name": "National day",
+      "reader_name": "National day"
+    },
+    {
+      "code": "20001269",
+      "parent": "20000552",
+      "level": 5,
+      "iptc_name": "New year",
+      "reader_name": "New year"
+    },
+    {
+      "code": "20001280",
+      "parent": "20000157",
+      "level": 5,
+      "iptc_name": "hurricane",
+      "reader_name": "Hurricane"
+    },
+    {
+      "code": "20001296",
+      "parent": "20000252",
+      "level": 5,
+      "iptc_name": "shopping mall",
+      "reader_name": "Shopping mall"
+    },
+    {
+      "code": "20001297",
+      "parent": "20000252",
+      "level": 5,
+      "iptc_name": "shopping district and high street",
+      "reader_name": "Shopping district and high street"
+    },
+    {
+      "code": "20000135",
+      "parent": "20000134",
+      "level": 6,
+      "iptc_name": "capital punishment",
+      "reader_name": "Capital punishment"
+    },
+    {
+      "code": "20000136",
+      "parent": "20000134",
+      "level": 6,
+      "iptc_name": "fine (penalty)",
+      "reader_name": "Fine (penalty)"
+    },
+    {
+      "code": "20000137",
+      "parent": "20000134",
+      "level": 6,
+      "iptc_name": "prison",
+      "reader_name": "Prison"
+    },
+    {
+      "code": "20001198",
+      "parent": "20000134",
+      "level": 6,
+      "iptc_name": "court-ordered psychiatric treatment",
+      "reader_name": "Court-ordered psychiatric treatment"
+    },
+    {
+      "code": "20001199",
+      "parent": "20000134",
+      "level": 6,
+      "iptc_name": "suspended sentence",
+      "reader_name": "Suspended sentence"
+    }
+  ]
+}

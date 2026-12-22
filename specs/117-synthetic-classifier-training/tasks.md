@@ -42,7 +42,7 @@
 - [X] T017 [US2] Write the tests, then local and Supabase storage in `SRC/store.py`, with writes that never replace a finished run (FR-022), in `PKG/tests/test_store.py`
 - [X] T018 [US2] Write the tests, then the trial, full and retrain runs in `SRC/job.py`, with `data-model.md` `Run state.status`, `Run state.mode` and `Attempt.status` (FR-019, FR-021 to FR-023), in `PKG/tests/test_job.py`
 - [X] T019 [US2] Add the `run` and `job` commands to `SRC/cli.py`
-- [X] T020 [P] [US2] Add the private buckets in `supabase/migrations/20261222160000_classifier_training_buckets.sql` with `supabase/tests/database/41_classifier_training_buckets.test.sql` (FR-032)
+- [X] T020 [P] [US2] Add the private buckets in `supabase/migrations/20261222160000_classifier_training_buckets.sql` with `supabase/tests/database/42_classifier_training_buckets.test.sql` (FR-032)
 - [X] T021 [P] [US2] Add `newsletter-training-dev` to `render.yaml`, and its variables to `deploy/required-env.yaml`, `services/.env.example` and `docs/setup/manual-setup.md` (FR-020, FR-024)
 
 ## Phase 5: User Story 3 - Turn a Gmail export into a private test list (P1)
