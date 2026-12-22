@@ -1,0 +1,19 @@
+{
+  "hash": "b6bab658cb2a77612302e45062fa7830fa1d99da0de6f600d5aecd6773a987f8",
+  "commit": "44056ec201258d431bf58489f46b8f5e24d454e4",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed in the sample app (?demo=1) at 390 px and 1280 px in light, dark and E-reader: the feed with the topic bar, a picked topic (Politics, with the back arrow and narrower tabs), an open story fold, the ⋯ menu with Wrong topic…, and the Wrong topic sheet. No console errors on any of the 18 screens.",
+    "Phone: the topic bar sits above the bottom tabs and never covers the last card; names only, no counts (Chris, Dec 22). Long bars scroll inside themselves, with no sideways page scroll (Playwright checks both).",
+    "Computer: the bar sits under the feed header as tabs. E-reader: it sits above Newer/Older, black on white, the picked tab marked by an underline and weight, not color.",
+    "Story fold: the toggle names the count and any newsletter (“Same story from 2 more outlets · 1 newsletter”); opened, each outlet row has its own ⋯ for Not the same story.",
+    "Wrong topic sheet: search focused on open, “Now filed under” path, Maybe suggestions, Browse all topics, None of these fit. For a newsletter the note says only “Only changes what you see”; for news it adds that it may help improve topics later.",
+    "Fixed while reviewing (earlier rounds): fold toggle and topic bar clearance on phones, each with a Playwright regression test in tests/ui/topics.spec.ts. After merging main, live arrivals follow the picked topic and fold an older card under a newer one (two new Playwright tests).",
+    "Snug: no errors. Its warnings are the existing feed link-gap, sign-in duplicate link and sidebar patterns from main, none in the topic bar, fold or sheet.",
+    "Could not verify here: real phone safe areas and the native shells' scroll under the bar; real labels from the distilled model (the sample app has fixed sample topics)."
+  ]
+}

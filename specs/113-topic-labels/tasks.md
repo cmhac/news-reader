@@ -24,12 +24,12 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Purpose**: the new worker package, the topic tree data and the bundle built from the spike
 
-- [ ] T001 Create the uv workspace member `services/topics` (package `news_reader_topics`, `pyproject.toml` with torch from the PyTorch CPU index for this package only, transformers, numpy, beautifulsoup4, worker-core, contracts; README; empty `tests/`) and add it to `members` in `pyproject.toml` (research R3)
-- [ ] T002 [P] Add the coverage floor entry for package `topics` (90%) and confirm `tooling/scopes.yaml` puts `services/topics/**` in the workers scope; run `pnpm gate lefthook --write` if the scopes change
-- [ ] T003 [P] Write `packages/contracts/data/topic-tree.json` from the IPTC Media Topics export (all 1,059 current topics, levels 1–6) with reader names, the Fashion move, `x:gifts_shopping`, `x:things_to_do`, `tree_version` and the CC BY 4.0 attribution header (research R11; data-model.md `topics.code`, `topics.parent_code`, `topics.level`, `topics.reader_name`, `topics.tree_version`)
-- [ ] T004 [P] Write `services/topics/src/news_reader_topics/build_bundle.py` (not run in CI; excluded from the package's runtime imports) that turns the spike's weights and heads into the bundle layout of contracts/model-bundle.md: fp16 safetensors split into parts of at most 45 MB, `heads.npz`, `manifest.json` with SHA-256 per file and the re-tuned `story_cutoff`
-- [ ] T005 Build both bundles (`heavy/2026-12-22.1`, `distilled/2026-12-22.1`) from `/home/user/topic-spike` into `/mnt/project-files/topic-models/` (never the repo); re-tune each model's story cut-off on Chris's 40 reviewed pairs plus the 200 judged pairs for at least 90% precision and record it in the manifests (research R4)
-- [ ] T006 [P] Add `services/topics/src/news_reader_topics/expected_versions.py` pinning the two bundle versions and the three base encoder revisions (contracts/model-bundle.md)
+- [x] T001 Create the uv workspace member `services/topics` (package `news_reader_topics`, `pyproject.toml` with torch from the PyTorch CPU index for this package only, transformers, numpy, beautifulsoup4, worker-core, contracts; README; empty `tests/`) and add it to `members` in `pyproject.toml` (research R3)
+- [x] T002 [P] Add the coverage floor entry for package `topics` (90%) and confirm `tooling/scopes.yaml` puts `services/topics/**` in the workers scope; run `pnpm gate lefthook --write` if the scopes change
+- [x] T003 [P] Write `packages/contracts/data/topic-tree.json` from the IPTC Media Topics export (all 1,059 current topics, levels 1–6) with reader names, the Fashion move, `x:gifts_shopping`, `x:things_to_do`, `tree_version` and the CC BY 4.0 attribution header (research R11; data-model.md `topics.code`, `topics.parent_code`, `topics.level`, `topics.reader_name`, `topics.tree_version`)
+- [x] T004 [P] Write `services/topics/src/news_reader_topics/build_bundle.py` (not run in CI; excluded from the package's runtime imports) that turns the spike's weights and heads into the bundle layout of contracts/model-bundle.md: fp16 safetensors split into parts of at most 45 MB, `heads.npz`, `manifest.json` with SHA-256 per file and the re-tuned `story_cutoff`
+- [x] T005 Build both bundles (`heavy/2026-12-22.1`, `distilled/2026-12-22.1`) from `/home/user/topic-spike` into `/mnt/project-files/topic-models/` (never the repo); re-tune each model's story cut-off on Chris's 40 reviewed pairs plus the 200 judged pairs for at least 90% precision and record it in the manifests (research R4)
+- [x] T006 [P] Add `services/topics/src/news_reader_topics/expected_versions.py` pinning the two bundle versions and the three base encoder revisions (contracts/model-bundle.md)
 
 ---
 
@@ -41,18 +41,18 @@ description: "Task list for spec 113: topic labels and story groups"
 
 ### Tests first
 
-- [ ] T007 Write `supabase/tests/database/113_topic_labels.test.sql` (pgTAP): RLS for every new table per data-model.md (owner rows, shared news rows, service-only `topic_vectors`, admin-only `topic_settings.shown_model` update); cascades from `items` (data-model.md `item_topics.item_id`, `item_section_topics.item_id`, `topic_vectors.item_id`, `topic_corrections.item_id`, `story_group_items.item_id`, `story_group_sections.item_id`, `story_group_fixes.item_id`); `item_topics.codes` generated from `main_path`, `second_path`, `facets`; `item_topics.status` and `topic_model` enum values; `topics.level` 1–6 check; `topic_settings.id` singleton check
-- [ ] T008 Extend the same test with the view and function cases of data-model.md: `reader_items.topics` and the story columns follow `topic_settings.shown_model` (FR-031) and `topics` follows the reader's newest correction; `story_group_id`, `story_others`, `story_folded` follow visibility and `story_group_fixes`; `feed_topic_counts` 7-day window, children of a parent, facets, lead + folded counted once; `story_items`, `item_topic_detail`, `correct_topic` (rejects items the reader cannot see), `undo_topic_correction` (10 minutes), `split_story`/`unsplit_story`, `admin_topic_correction_count` (admins only)
-- [ ] T009 [P] Extend `supabase/tests/database/05_feed_scale.test.sql` with labels and story groups present, keeping its time bound (research R7)
-- [ ] T010 [P] Add contract fixtures (valid and invalid) for each new schema under `packages/contracts/fixtures/` and a contracts test that the `topics` seed in the migration matches `topic-tree.json`
+- [x] T007 Write `supabase/tests/database/113_topic_labels.test.sql` (pgTAP): RLS for every new table per data-model.md (owner rows, shared news rows, service-only `topic_vectors`, admin-only `topic_settings.shown_model` update); cascades from `items` (data-model.md `item_topics.item_id`, `item_section_topics.item_id`, `topic_vectors.item_id`, `topic_corrections.item_id`, `story_group_items.item_id`, `story_group_sections.item_id`, `story_group_fixes.item_id`); `item_topics.codes` generated from `main_path`, `second_path`, `facets`; `item_topics.status` and `topic_model` enum values; `topics.level` 1–6 check; `topic_settings.id` singleton check
+- [x] T008 Extend the same test with the view and function cases of data-model.md: `reader_items.topics` and the story columns follow `topic_settings.shown_model` (FR-031) and `topics` follows the reader's newest correction; `story_group_id`, `story_others`, `story_folded` follow visibility and `story_group_fixes`; `feed_topic_counts` 7-day window, children of a parent, facets, lead + folded counted once; `story_items`, `item_topic_detail`, `correct_topic` (rejects items the reader cannot see), `undo_topic_correction` (10 minutes), `split_story`/`unsplit_story`, `admin_topic_correction_count` (admins only)
+- [x] T009 [P] Extend `supabase/tests/database/05_feed_scale.test.sql` with labels and story groups present, keeping its time bound (research R7)
+- [x] T010 [P] Add contract fixtures (valid and invalid) for each new schema under `packages/contracts/fixtures/` and a contracts test that the `topics` seed in the migration matches `topic-tree.json`
 
 ### Implementation
 
-- [ ] T011 Add the JSON Schemas in `packages/contracts/schemas/`: `topic-model`, `topic`, `item-topic`, `item-section-topic`, `topic-vector`, `topic-correction`, `story-group`, `story-group-item`, `story-group-section`, `story-group-fix`, `topic-settings`, `topic-count`; add optional `topics`, `story_group_id`, `story_others`, `story_folded` to `feed-entry` (x-version 3.8.0); add the topics counts to `run-summary` (contracts/worker.md); raise `packages/contracts/VERSION` to 6.10.0; run `pnpm gate contracts --write`
-- [ ] T012 Write `supabase/migrations/20261222100000_topic_labels.sql`: enum `topic_model`; tables `topics` (seeded from T003), `item_topics`, `item_section_topics`, `topic_vectors`, `topic_corrections`, `story_groups`, `story_group_items`, `story_group_sections`, `story_group_fixes`, `topic_settings` (one row, `distilled`) as data-model.md, including `item_topics.owner_id`, `item_topics.facets`, `item_topics.labelled_at`, `item_section_topics.section_index`, `item_section_topics.main_path`, `topic_vectors.section_index`, `topic_vectors.owner_id`, `topic_vectors.vector`, `topic_vectors.created_at`, `topic_corrections.old_main`, `topic_corrections.old_second`, `topic_corrections.model_version`, `story_groups.model_version`, `story_group_fixes.group_id`, `topic_settings.updated_by`; RLS and grants; GIN index on `item_topics.codes`; indexes on `story_group_items(group_id)` and `(item_id, model)`; private bucket `topic-models` with no policies
-- [ ] T013 In the same migration, recreate `reader_items` (starting from its newest definition in the latest migration that redefines it, not the spec 100 one) with the four new columns at the end and recreate `feed_items` and `saved_items` over it unchanged otherwise; add functions `feed_topic_counts`, `story_items`, `item_topic_detail`, `correct_topic`, `undo_topic_correction`, `split_story`, `unsplit_story`, `admin_topic_correction_count` (data-model.md "Views and functions")
-- [ ] T014 Run `supabase db reset && supabase test db` on the local stack until T007–T009 pass; run `pnpm gate migration-tests` and `pnpm gate contracts --check`
-- [ ] T015 [P] Add topic labels, section labels, story groups and both models' variants to the demo backend data in `apps/client/src/data/demoData.ts` (invented headlines only, matching the approved mockups' rows) so client tests and the PR recording have data
+- [x] T011 Add the JSON Schemas in `packages/contracts/schemas/`: `topic-model`, `topic`, `item-topic`, `item-section-topic`, `topic-vector`, `topic-correction`, `story-group`, `story-group-item`, `story-group-section`, `story-group-fix`, `topic-settings`, `topic-count`; add optional `topics`, `story_group_id`, `story_others`, `story_folded` to `feed-entry` (x-version 3.8.0); add the topics counts to `run-summary` (contracts/worker.md); raise `packages/contracts/VERSION` to 6.10.0; run `pnpm gate contracts --write`
+- [x] T012 Write `supabase/migrations/20261222100000_topic_labels.sql`: enum `topic_model`; tables `topics` (seeded from T003), `item_topics`, `item_section_topics`, `topic_vectors`, `topic_corrections`, `story_groups`, `story_group_items`, `story_group_sections`, `story_group_fixes`, `topic_settings` (one row, `distilled`) as data-model.md, including `item_topics.owner_id`, `item_topics.facets`, `item_topics.labelled_at`, `item_section_topics.section_index`, `item_section_topics.main_path`, `topic_vectors.section_index`, `topic_vectors.owner_id`, `topic_vectors.vector`, `topic_vectors.created_at`, `topic_corrections.old_main`, `topic_corrections.old_second`, `topic_corrections.model_version`, `story_groups.model_version`, `story_group_fixes.group_id`, `topic_settings.updated_by`; RLS and grants; GIN index on `item_topics.codes`; indexes on `story_group_items(group_id)` and `(item_id, model)`; private bucket `topic-models` with no policies
+- [x] T013 In the same migration, recreate `reader_items` (starting from its newest definition in the latest migration that redefines it, not the spec 100 one) with the four new columns at the end and recreate `feed_items` and `saved_items` over it unchanged otherwise; add functions `feed_topic_counts`, `story_items`, `item_topic_detail`, `correct_topic`, `undo_topic_correction`, `split_story`, `unsplit_story`, `admin_topic_correction_count` (data-model.md "Views and functions")
+- [x] T014 Run `supabase db reset && supabase test db` on the local stack until T007–T009 pass; run `pnpm gate migration-tests` and `pnpm gate contracts --check`
+- [x] T015 [P] Add topic labels, section labels, story groups and both models' variants to the demo backend data in `apps/client/src/data/demoData.ts` (invented headlines only, matching the approved mockups' rows) so client tests and the PR recording have data
 
 **Checkpoint**: schema, types and demo data ready.
 
@@ -66,24 +66,24 @@ description: "Task list for spec 113: topic labels and story groups"
 
 ### Tests first
 
-- [ ] T016 [P] [US5] `services/topics/tests/test_tree.py`: loads `topic-tree.json`, ancestors, reader names, project changes (research R11)
-- [ ] T017 [P] [US5] `services/topics/tests/test_sections.py` with invented newsletter HTML fixtures in `tests/fixtures/letters/`: headings, `<hr>`, numbered items, bold leads, merge under 30 words, one-essay letter, digest, anchors (research R5; data-model.md `item_section_topics.anchor`, `item_section_topics.weight`)
-- [ ] T018 [P] [US5] `services/topics/tests/test_facets.py`: sports level and region cases from the spike's facet rules, no false sports level outside Sport
-- [ ] T019 [P] [US5] `services/topics/tests/test_decode.py` and `test_rollup.py`: top-down decoding at τ, second topic rules for each model, `no_topic`, issue roll-up to at most two topics with the 25% rule (research R4, R5; data-model.md `item_topics.main_path`, `item_topics.second_path`, `item_topics.status`)
-- [ ] T020 [P] [US5] `services/topics/tests/test_models.py`: both `TopicModel` implementations built from tiny random encoders and tiny heads; routing by item kind for heavy; fp32 compute from fp16 weights; model version on every label (data-model.md `item_topics.model_version`)
-- [ ] T021 [P] [US5] `services/topics/tests/test_bundle.py`: joining parts, SHA-256 mismatch fails, unknown topic code fails, pinned revisions from `expected_versions.py`
-- [ ] T022 [US5] `services/topics/tests/test_run.py` with a fake store: queue order (new first, then backfill up to the limit), upserts keyed by `(item_id, model)`, failures counted and stopped at 5 (data-model.md `item_topics.failures`), one model failing to load leaves the other running, run summary fields, vector clean-up after 7 days, and a transport that fails on any host other than Supabase
-- [ ] T023 [US5] `services/topics/tests/test_store.py` (marked integration, local stack): writes as the service role land in the tables of T012 and newsletter rows carry `owner_id`
+- [x] T016 [P] [US5] `services/topics/tests/test_tree.py`: loads `topic-tree.json`, ancestors, reader names, project changes (research R11)
+- [x] T017 [P] [US5] `services/topics/tests/test_sections.py` with invented newsletter HTML fixtures in `tests/fixtures/letters/`: headings, `<hr>`, numbered items, bold leads, merge under 30 words, one-essay letter, digest, anchors (research R5; data-model.md `item_section_topics.anchor`, `item_section_topics.weight`)
+- [x] T018 [P] [US5] `services/topics/tests/test_facets.py`: sports level and region cases from the spike's facet rules, no false sports level outside Sport
+- [x] T019 [P] [US5] `services/topics/tests/test_decode.py` and `test_rollup.py`: top-down decoding at τ, second topic rules for each model, `no_topic`, issue roll-up to at most two topics with the 25% rule (research R4, R5; data-model.md `item_topics.main_path`, `item_topics.second_path`, `item_topics.status`)
+- [x] T020 [P] [US5] `services/topics/tests/test_models.py`: both `TopicModel` implementations built from tiny random encoders and tiny heads; routing by item kind for heavy; fp32 compute from fp16 weights; model version on every label (data-model.md `item_topics.model_version`)
+- [x] T021 [P] [US5] `services/topics/tests/test_bundle.py`: joining parts, SHA-256 mismatch fails, unknown topic code fails, pinned revisions from `expected_versions.py`
+- [x] T022 [US5] `services/topics/tests/test_run.py` with a fake store: queue order (new first, then backfill up to the limit), upserts keyed by `(item_id, model)`, failures counted and stopped at 5 (data-model.md `item_topics.failures`), one model failing to load leaves the other running, run summary fields, vector clean-up after 7 days, and a transport that fails on any host other than Supabase
+- [x] T023 [US5] `services/topics/tests/test_store.py` (marked integration, local stack): writes as the service role land in the tables of T012 and newsletter rows carry `owner_id`
 
 ### Implementation
 
-- [ ] T024 [P] [US5] `tree.py`, `facets.py`, `sections.py` (port of spike `p5/split.py` and `p5/facets.py`) in `services/topics/src/news_reader_topics/`
-- [ ] T025 [P] [US5] `encoders.py` (mean pooling, normalise, batch 16, `torch.set_num_threads(2)`), `decode.py`, `rollup.py`
-- [ ] T026 [US5] `models/base.py`, `models/heavy.py`, `models/distilled.py` (research R4)
-- [ ] T027 [US5] `bundle.py` and the `fetch-models` command: download pinned public encoders from Hugging Face and the private bundle from the `topic-models` bucket (or `TOPIC_BUNDLE_DIR`), verify, write `./models`
-- [ ] T028 [US5] `store.py` (PostgREST through worker-core, service role) and `run.py` + `__main__.py` (`run`, `backfill`, `eval`) per contracts/worker.md; errors through worker-core's handler (research R9)
-- [ ] T029 [US5] Add the `topics-dev` cron to `render.yaml` (dev only, `5-59/10 * * * *`, plan `2c-8g`, build `pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-topics && .venv/bin/python -m news_reader_topics fetch-models`, `TOPIC_MODELS=heavy,distilled`, `TOPIC_BUNDLE_VERSIONS`); no prod service (FR-024); update `pnpm gate deploy-config` expectations if it checks the service list
-- [ ] T030 [US5] Run T016–T023 until green; `uv run mypy services/topics`, `ruff`, coverage ≥ 90% for `topics` and 100% on changed lines
+- [x] T024 [P] [US5] `tree.py`, `facets.py`, `sections.py` (port of spike `p5/split.py` and `p5/facets.py`) in `services/topics/src/news_reader_topics/`
+- [x] T025 [P] [US5] `encoders.py` (mean pooling, normalise, batch 16, `torch.set_num_threads(2)`), `decode.py`, `rollup.py`
+- [x] T026 [US5] `models/base.py`, `models/heavy.py`, `models/distilled.py` (research R4)
+- [x] T027 [US5] `bundle.py` and the `fetch-models` command: download pinned public encoders from Hugging Face and the private bundle from the `topic-models` bucket (or `TOPIC_BUNDLE_DIR`), verify, write `./models`
+- [x] T028 [US5] `store.py` (PostgREST through worker-core, service role) and `run.py` + `__main__.py` (`run`, `backfill`, `eval`) per contracts/worker.md; errors through worker-core's handler (research R9)
+- [x] T029 [US5] Add the `topics-dev` cron to `render.yaml` (dev only, `5-59/10 * * * *`, plan `2c-8g`, build `pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-topics && .venv/bin/python -m news_reader_topics fetch-models`, `TOPIC_MODELS=heavy,distilled`, `TOPIC_BUNDLE_VERSIONS`); no prod service (FR-024); update `pnpm gate deploy-config` expectations if it checks the service list
+- [x] T030 [US5] Run T016–T023 until green; `uv run mypy services/topics`, `ruff`, coverage ≥ 90% for `topics` and 100% on changed lines
 
 **Checkpoint**: both models label the local stack.
 
@@ -97,18 +97,18 @@ description: "Task list for spec 113: topic labels and story groups"
 
 ### Tests first
 
-- [ ] T031 [P] [US1] `apps/client/src/data/feedApi.test.ts`: `Filter` with `topic`, `page()` adds `contains('topics', [code])` and keeps `story_folded = false`, `topicCounts`, `topicNames` cache, URL `?topic=` round trip (contracts/feed-api.md)
-- [ ] T032 [P] [US1] `apps/client/src/data/demoApi.test.ts`: the demo backend implements the same calls on T015 data
-- [ ] T033 [P] [US1] `apps/client/src/topics/TopicBar.test.tsx`: All selected by default, order by count, counts, hidden when there are no labels, a selected topic whose items aged out stays selected with count 0, tab roles and labels (contracts/ui.md)
-- [ ] T034 [US1] `apps/client/src/pages/Feed.test.tsx` additions: picking a topic filters in place, header names topic and count, All restores the previous place; unlabelled items show under All only; a digest opened from a topic opens at its first section on that topic (FR-019)
-- [ ] T035 [US1] `apps/client/tests/ui/topics.spec.ts` (phone): bar above the tabs, never covers the last card (scroll to end), largest reader font size, axe clean, light and dark
+- [x] T031 [P] [US1] `apps/client/src/data/feedApi.test.ts`: `Filter` with `topic`, `page()` adds `contains('topics', [code])` and keeps `story_folded = false`, `topicCounts`, `topicNames` cache, URL `?topic=` round trip (contracts/feed-api.md)
+- [x] T032 [P] [US1] `apps/client/src/data/demoApi.test.ts`: the demo backend implements the same calls on T015 data
+- [x] T033 [P] [US1] `apps/client/src/topics/TopicBar.test.tsx`: All selected by default, order by count, counts, hidden when there are no labels, a selected topic whose items aged out stays selected with count 0, tab roles and labels (contracts/ui.md)
+- [x] T034 [US1] `apps/client/src/pages/Feed.test.tsx` additions: picking a topic filters in place, header names topic and count, All restores the previous place; unlabelled items show under All only; a digest opened from a topic opens at its first section on that topic (FR-019)
+- [x] T035 [US1] `apps/client/tests/ui/topics.spec.ts` (phone): bar above the tabs, never covers the last card (scroll to end), largest reader font size, axe clean, light and dark
 
 ### Implementation
 
-- [ ] T036 [P] [US1] Extend `Filter`, `filterFromSearch`, `filterToSearch`, `page()` and add `topicCounts`, `topicNames`, `topicDetail` in `apps/client/src/data/feedApi.ts`, and the same in `apps/client/src/data/demoApi.ts`
-- [ ] T037 [P] [US1] `apps/client/src/topics/TopicBar.tsx`, `useTopicBar.ts`, `topicNames.ts`, `topics.css` (phone placement from the tab bar's measured height, feed bottom padding; research R12)
-- [ ] T038 [US1] Wire the bar and the filtered header line into `apps/client/src/pages/Feed.tsx` and `apps/client/src/feed/useFeed.ts`; open-at-section in `apps/client/src/pages/Letter.tsx` using `feed/findInLetter.ts` without marks
-- [ ] T039 [US1] Run the visual-qa skill on the feed with the bar (light, dark, e-ink; phone) and fix findings; each layout fix gets a regression case in `topics.spec.ts`
+- [x] T036 [P] [US1] Extend `Filter`, `filterFromSearch`, `filterToSearch`, `page()` and add `topicCounts`, `topicNames`, `topicDetail` in `apps/client/src/data/feedApi.ts`, and the same in `apps/client/src/data/demoApi.ts`
+- [x] T037 [P] [US1] `apps/client/src/topics/TopicBar.tsx`, `useTopicBar.ts`, `topicNames.ts`, `topics.css` (phone placement from the tab bar's measured height, feed bottom padding; research R12)
+- [x] T038 [US1] Wire the bar and the filtered header line into `apps/client/src/pages/Feed.tsx` and `apps/client/src/feed/useFeed.ts`; open-at-section in `apps/client/src/pages/Letter.tsx` using `feed/findInLetter.ts` without marks
+- [x] T039 [US1] Run the visual-qa skill on the feed with the bar (light, dark, e-ink; phone) and fix findings; each layout fix gets a regression case in `topics.spec.ts`
 
 ---
 
@@ -118,9 +118,9 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Independent test**: tap Sport, see All Sport, Football, Basketball with counts; tap Football; tap back.
 
-- [ ] T040 [P] [US2] Tests in `TopicBar.test.tsx` and `topics.spec.ts`: second row, back control "All topics", widen by re-tap or All <topic>, no narrower topics keeps the top row with the topic selected, sports level and region facets (FR-017)
-- [ ] T041 [US2] Implement the narrower row in `TopicBar.tsx` / `useTopicBar.ts` with `topicCounts(parent)` and the `&sub=` URL part
-- [ ] T042 [US2] Visual QA of the narrowed bar (three modes) and fixes with regression cases
+- [x] T040 [P] [US2] Tests in `TopicBar.test.tsx` and `topics.spec.ts`: second row, back control "All topics", widen by re-tap or All <topic>, no narrower topics keeps the top row with the topic selected, sports level and region facets (FR-017)
+- [x] T041 [US2] Implement the narrower row in `TopicBar.tsx` / `useTopicBar.ts` with `topicCounts(parent)` and the `&sub=` URL part
+- [x] T042 [US2] Visual QA of the narrowed bar (three modes) and fixes with regression cases
 
 ---
 
@@ -130,10 +130,10 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Independent test**: Admin › Topics › Heavy, reload, bar shows heavy's topics; Distilled, reload, distilled's.
 
-- [ ] T043 [P] [US6] `apps/client/src/data/adminApi.test.ts` and `demoAdmin.test.ts`: `topicSettings`, `setShownModel` (data-model.md `topic_settings.shown_model`)
-- [ ] T044 [P] [US6] `apps/client/src/pages/Admin.topics.test.tsx`: the Topics tab, switch, per-model counts and last run, 7-day corrections; not reachable for non-admins
-- [ ] T045 [US6] Implement `adminApi.ts`/`demoAdmin.ts` calls, `apps/client/src/pages/admin/TopicsTab.tsx`, and the `topics` section in `apps/client/src/pages/Admin.tsx`
-- [ ] T046 [US6] Visual QA of Admin › Topics (three modes, phone and computer) and fixes
+- [x] T043 (built, then removed with T044–T046 once Chris chose distilled, Dec 22) [P] [US6] `apps/client/src/data/adminApi.test.ts` and `demoAdmin.test.ts`: `topicSettings`, `setShownModel` (data-model.md `topic_settings.shown_model`)
+- [x] T044 [P] [US6] `apps/client/src/pages/Admin.topics.test.tsx`: the Topics tab, switch, per-model counts and last run, 7-day corrections; not reachable for non-admins
+- [x] T045 [US6] Implement `adminApi.ts`/`demoAdmin.ts` calls, `apps/client/src/pages/admin/TopicsTab.tsx`, and the `topics` section in `apps/client/src/pages/Admin.tsx`
+- [x] T046 [US6] Visual QA of Admin › Topics (three modes, phone and computer) and fixes
 
 ---
 
@@ -143,9 +143,9 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Independent test**: computer width and e-reader mode: pick a topic, feed filters (e-reader at page 1).
 
-- [ ] T047 [P] [US3] Tests in `TopicBar.test.tsx` and `topics.spec.ts` (desktop viewport and e-ink mode): placement, page reset to 1, no overlap with the pager (Snug)
-- [ ] T048 [US3] Implement the wide and e-reader placements in `TopicBar.tsx` and `apps/client/src/pages/Feed.tsx` (research R12)
-- [ ] T049 [US3] Visual QA on computer and e-reader, fixes with regression cases
+- [x] T047 [P] [US3] Tests in `TopicBar.test.tsx` and `topics.spec.ts` (desktop viewport and e-ink mode): placement, page reset to 1, no overlap with the pager (Snug)
+- [x] T048 [US3] Implement the wide and e-reader placements in `TopicBar.tsx` and `apps/client/src/pages/Feed.tsx` (research R12)
+- [x] T049 [US3] Visual QA on computer and e-reader, fixes with regression cases
 
 ---
 
@@ -155,12 +155,12 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Independent test**: mark a demo item wrong, pick Food, the item moves to Food in the bar for this reader; Undo restores it.
 
-- [ ] T050 [P] [US4] `feedApi.test.ts` / `demoApi.test.ts`: `correctTopic` (code or null), `undoCorrection` (data-model.md `topic_corrections.picked_code`, `topic_corrections.section_index`)
-- [ ] T051 [P] [US4] `apps/client/src/topics/WrongTopicSheet.test.tsx`: current paths, search, tree, None of these fit, Undo toast above the bar
-- [ ] T052 [P] [US4] `apps/client/src/pages/ItemMenu.test.tsx` and `Letter.test.tsx`: Wrong topic… on labelled cards and in the letter's menu only
-- [ ] T053 [US4] Implement `WrongTopicSheet.tsx`, the menu entries in `ItemMenu.tsx` and `Letter.tsx`, and the calls in `feedApi.ts` / `demoApi.ts`; reuse `UndoBar`
-- [ ] T054 [US4] Add the `eval --export-corrections` command test and code in `services/topics` (research R8)
-- [ ] T055 [US4] Visual QA of the sheet and toast (three modes, phone and computer), fixes
+- [x] T050 [P] [US4] `feedApi.test.ts` / `demoApi.test.ts`: `correctTopic` (code or null), `undoCorrection` (data-model.md `topic_corrections.picked_code`, `topic_corrections.section_index`)
+- [x] T051 [P] [US4] `apps/client/src/topics/WrongTopicSheet.test.tsx`: current paths, search, tree, None of these fit, Undo toast above the bar
+- [x] T052 [P] [US4] `apps/client/src/pages/ItemMenu.test.tsx` and `Letter.test.tsx`: Wrong topic… on labelled cards and in the letter's menu only
+- [x] T053 [US4] Implement `WrongTopicSheet.tsx`, the menu entries in `ItemMenu.tsx` and `Letter.tsx`, and the calls in `feedApi.ts` / `demoApi.ts`; reuse `UndoBar`
+- [x] T054 [US4] Add the `eval --export-corrections` command test and code in `services/topics` (research R8)
+- [x] T055 [US4] Visual QA of the sheet and toast (three modes, phone and computer), fixes
 
 ---
 
@@ -170,11 +170,11 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Independent test**: demo data with three outlets on one story: one card with "Same story from 2 more outlets"; open lists the two; Not the same story splits one out.
 
-- [ ] T056 [P] [US7] `services/topics/tests/test_stories.py`: cross-outlet only, 48 h from the group's first item, per-model cut-off from the manifest, joins the most similar open group, newsletter section matches stored with the owner (research R7; data-model.md `story_groups.first_time`, `story_group_items.similarity`, `story_group_sections.owner_id`)
-- [ ] T057 [US7] Implement `services/topics/src/news_reader_topics/stories.py` and call it from `run.py`
-- [ ] T058 [P] [US7] Client tests: `apps/client/src/feed/StoryFold.test.tsx` (label with outlet and newsletter counts, list rows open articles or the letter at the section), `feedApi.test.ts` (`storyItems`, `splitStory`, `unsplitStory`), `Feed.test.tsx` (folded items left out of the main feed and topic filters, not of source, sender, Saved or collections; lead keeps its own position)
-- [ ] T059 [US7] Implement `apps/client/src/feed/StoryFold.tsx`, the fold under lead cards in `Feed.tsx`, Not the same story in `ItemMenu.tsx`, and the demo backend versions
-- [ ] T060 [US7] `topics.spec.ts` fold cases and visual QA (three modes, phone and computer), fixes with regression cases
+- [x] T056 [P] [US7] `services/topics/tests/test_stories.py`: cross-outlet only, 48 h from the group's first item, per-model cut-off from the manifest, joins the most similar open group, newsletter section matches stored with the owner (research R7; data-model.md `story_groups.first_time`, `story_group_items.similarity`, `story_group_sections.owner_id`)
+- [x] T057 [US7] Implement `services/topics/src/news_reader_topics/stories.py` and call it from `run.py`
+- [x] T058 [P] [US7] Client tests: `apps/client/src/feed/StoryFold.test.tsx` (label with outlet and newsletter counts, list rows open articles or the letter at the section), `feedApi.test.ts` (`storyItems`, `splitStory`, `unsplitStory`), `Feed.test.tsx` (folded items left out of the main feed and topic filters, not of source, sender, Saved or collections; lead keeps its own position)
+- [x] T059 [US7] Implement `apps/client/src/feed/StoryFold.tsx`, the fold under lead cards in `Feed.tsx`, Not the same story in `ItemMenu.tsx`, and the demo backend versions
+- [x] T060 [US7] `topics.spec.ts` fold cases and visual QA (three modes, phone and computer), fixes with regression cases
 
 ---
 
@@ -182,23 +182,23 @@ description: "Task list for spec 113: topic labels and story groups"
 
 **Goal**: Chris gets his data and Hannah's, each with heavy and with distilled labels (FR-023, SC-007). Research R10; quickstart step 5. Nothing from this phase is committed.
 
-- [ ] T061 [US6] Write the export script outside the repo (`/home/user/topic-compare/export.py`): read-only Management API queries for Chris's and Hannah's items, newsletter bodies, senders, reader sources and item state; writes files only, prints counts only
-- [ ] T062 [US6] Start the local stack on this branch, load the export as two local readers with the same follows, run `news_reader_topics run` with both models (bundles from T005)
-- [ ] T063 [US6] Record Chris × heavy, then Chris × distilled (switch in Admin › Topics); publish each as a private artifact as soon as it is ready and push-alert Chris with the link
-- [ ] T064 [US6] Record Hannah × heavy and Hannah × distilled the same way, publish and push-alert each
-- [ ] T065 [US6] Score both models with `eval --gold` on Chris's 200 reviewed items (SC-002) and count the share of Chris's and Hannah's items under at least one topic (SC-003); send the numbers with the recordings
-- [ ] T066 [US6] Delete `/home/user/topic-compare/` and the local stack's data
+- [x] T061 [US6] Write the export script outside the repo (`/home/user/topic-compare/export.py`): read-only Management API queries for Chris's and Hannah's items, newsletter bodies, senders, reader sources and item state; writes files only, prints counts only
+- [x] T062 [US6] Start the local stack on this branch, load the export as two local readers with the same follows, run `news_reader_topics run` with both models (bundles from T005)
+- [x] T063 [US6] Record Chris × heavy, then Chris × distilled (switch in Admin › Topics); publish each as a private artifact as soon as it is ready and push-alert Chris with the link
+- [x] T064 [US6] Record Hannah × heavy and Hannah × distilled the same way, publish and push-alert each
+- [x] T065 (spike scores on Chris's reviewed items; a retrain on public and synthetic text only is being scored on public sets, Dec 22) [US6] Score both models with `eval --gold` on Chris's 200 reviewed items (SC-002) and count the share of Chris's and Hannah's items under at least one topic (SC-003); send the numbers with the recordings
+- [x] T066 [US6] Delete `/home/user/topic-compare/` and the local stack's data
 
 ---
 
 ## Phase 11: Polish and cross-cutting
 
-- [ ] T067 [P] IPTC attribution line on `apps/client/src/pages/Privacy.tsx` with a test
-- [ ] T068 [P] CLAUDE.md Commands bullet for the topics worker (spec 113: cron, bundle upload, comparison switch, quickstart link)
-- [ ] T069 [P] `services/topics/README.md`: commands, env names, bundle layout link
-- [ ] T070 Update the spec README status, `design/README.md` status (approved) and the project memory note
-- [ ] T071 Run `/speckit-converge` and implement every convergence task until converged
-- [ ] T072 Final visual QA pass; `pnpm gate snug`; `pnpm gate qa-report --write`, fill in findings, commit `specs/113-topic-labels/visual-qa/report.json`
+- [x] T067 [P] IPTC attribution line on `apps/client/src/pages/Privacy.tsx` with a test
+- [x] T068 [P] CLAUDE.md Commands bullet for the topics worker (spec 113: cron, bundle upload, comparison switch, quickstart link)
+- [x] T069 [P] `services/topics/README.md`: commands, env names, bundle layout link
+- [x] T070 Update the spec README status, `design/README.md` status (approved) and the project memory note
+- [x] T071 Run `/speckit-converge` and implement every convergence task until converged
+- [x] T072 Final visual QA pass; `pnpm gate snug`; `pnpm gate qa-report --write`, fill in findings, commit `specs/113-topic-labels/visual-qa/report.json`
 - [ ] T073 Tick finished tasks here; push once; watch CI (watch-ci skill) and fix every failure
 - [ ] T074 `pnpm record:ui` on demo data, publish the artifact, comment the link on PR 211, `pnpm record:link`; mark the PR ready; tell Chris the bundle upload steps (quickstart step 2)
 

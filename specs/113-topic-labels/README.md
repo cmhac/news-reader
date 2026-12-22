@@ -18,7 +18,7 @@ It adds to the feed, each item's menu, the newsletter reading view and the Admin
 
 ## Status
 
-Spec and mockups approved (Dec 22); plan written, build next
+Built and in review (draft pull request 211). Chris chose the distilled model (Dec 22). A retrain on public and synthetic text only is being scored before any model is uploaded
 
 ## Links
 
