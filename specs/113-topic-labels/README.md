@@ -20,6 +20,8 @@ It adds to the feed, each item's menu, the newsletter reading view and the Admin
 
 Built and in review (draft pull request 211). Chris chose the distilled model (Dec 22), retrained on public and synthetic text only so no reader mail goes into it; the model files wait for Chris to upload them
 
+The narrowing of the topic bar is being changed by `119-top-level-topic-bar`: the bar keeps the main topics only.
+
 ## Links
 
 - [Full specification](spec.md)

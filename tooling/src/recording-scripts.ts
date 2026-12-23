@@ -45,6 +45,16 @@ export interface ScriptPage {
 export const PAUSE_MS = 1400;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 119: picking a topic filters the feed and the bar's tabs stay the same.
+  '/feed?rec=topic-bar': [
+    { wait: 800 },
+    { click: 'Politics', role: 'tab' },
+    { wait: 1200 },
+    { click: 'Sport', role: 'tab' },
+    { wait: 1200 },
+    { click: 'All', role: 'tab', exact: true },
+    { wait: 1200 },
+  ],
   // Spec 114: a newsletter's own text size, from its ⋯ menu; only the email changes.
   '/feed/letter/demo-letter-1?rec=text-size': [
     { wait: 800 },

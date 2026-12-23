@@ -1,0 +1,19 @@
+{
+  "notes": [
+    "Only removals: the \"All <topic>\" tab and the \"All topics\" back arrow label are gone with narrowing. The bar keeps \"All\" and the topic names."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": "All […]",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": "All topics",
+      "text": null,
+      "decision": "delete"
+    }
+  ]
+}

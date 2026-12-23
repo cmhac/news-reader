@@ -62,18 +62,13 @@ describe('topic names and paths', () => {
 });
 
 describe('supabaseTopicsApi', () => {
-  it('reads the bar counts at the top level or under a topic', async () => {
+  it('reads the top-level bar counts', async () => {
     const { client, calls } = fakeClient([
       { data: [{ code: '15000000', reader_name: 'Sport', items: '3' }] },
-      { data: [] },
     ]);
     const api = supabaseTopicsApi(client);
-    expect(await api.counts(null)).toEqual([{ code: '15000000', name: 'Sport', items: 3 }]);
-    expect(await api.counts('15000000')).toEqual([]);
-    expect(calls).toEqual([
-      ['rpc', 'feed_topic_counts', {}],
-      ['rpc', 'feed_topic_counts', { p_parent: '15000000' }],
-    ]);
+    expect(await api.counts()).toEqual([{ code: '15000000', name: 'Sport', items: 3 }]);
+    expect(calls).toEqual([['rpc', 'feed_topic_counts', {}]]);
   });
 
   it('loads the tree once, and again after a failure', async () => {

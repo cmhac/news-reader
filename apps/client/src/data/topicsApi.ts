@@ -19,8 +19,8 @@ export interface TopicNode {
 
 /** Topic labels and story groups: the topic bar, Wrong topic, Not the same story. */
 export interface TopicsApi {
-  /** Narrower topics of `parent` (top level when null) in the reader's feed, most items first. */
-  counts(parent: string | null): Promise<TopicCount[]>;
+  /** The top-level topics in the reader's feed, most items first. */
+  counts(): Promise<TopicCount[]>;
   /** The whole tree, for names and the Wrong topic sheet. Loaded once. */
   tree(): Promise<TopicNode[]>;
   /** Records the reader's pick (null = none of these fit) and returns the correction's id. */
@@ -105,11 +105,9 @@ interface NodeRow {
 export function supabaseTopicsApi(client: SupabaseClient): TopicsApi {
   let tree: Promise<TopicNode[]> | null = null;
   return {
-    counts: (parent) =>
+    counts: () =>
       run(async () => {
-        const rows = check(
-          await client.rpc('feed_topic_counts', parent ? { p_parent: parent } : {}),
-        ) as CountRow[];
+        const rows = check(await client.rpc('feed_topic_counts', {})) as CountRow[];
         return rows.map((r) => ({ code: r.code, name: r.reader_name, items: Number(r.items) }));
       }),
     tree: () => {
