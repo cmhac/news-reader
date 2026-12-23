@@ -45,13 +45,14 @@ describe('feed: topic bar (spec 113 US1)', () => {
       ).toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(within(topicBar()).getByRole('tab', { name: 'All Politics' })).toHaveAttribute(
+      expect(within(topicBar()).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
         'aria-selected',
         'true',
       ),
     );
+    expect(within(topicBar()).queryByRole('button', { name: 'All topics' })).toBeNull();
     expect(screen.queryByText(/Same story from/)).toBeNull();
-    fireEvent.click(within(topicBar()).getByRole('button', { name: 'All topics' }));
+    fireEvent.click(within(topicBar()).getByRole('tab', { name: 'All' }));
     await waitFor(() => expect(where()).toBe('/feed'));
   });
 
@@ -87,13 +88,13 @@ describe('feed: topic bar (spec 113 US1)', () => {
 describe('feed: topic header count (spec 113 US1)', () => {
   it('says one item in the singular, and leaves the count out while it is unknown', async () => {
     const one = [{ code: '11000000', name: 'Politics', items: 1 }];
-    const view = start('/feed?topic=11000000', { counts: async (parent) => (parent ? [] : one) });
+    const view = start('/feed?topic=11000000', { counts: async () => one });
     expect(
       await screen.findByText('Politics · 1 item in your feed · newest first'),
     ).toBeInTheDocument();
     view.unmount();
     start('/feed?topic=11000000', {
-      counts: async (parent) => (parent ? [] : [{ code: '15000000', name: 'Sport', items: 3 }]),
+      counts: async () => [{ code: '15000000', name: 'Sport', items: 3 }],
     });
     expect(await screen.findByText('Politics · newest first')).toBeInTheDocument();
   });

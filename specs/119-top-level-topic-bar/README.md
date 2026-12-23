@@ -18,7 +18,7 @@ This changes the topic bar added with topic labels (`113-topic-labels`). The lab
 
 ## Status
 
-Draft, waiting for approval (Dec 23 2026).
+Approved, in progress (Dec 23 2026).
 
 ## Links
 

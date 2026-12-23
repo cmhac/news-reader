@@ -65,22 +65,7 @@
   border-bottom-color: var(--nr-color-ink);
 }
 
-.nr-topicbar__back {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--nr-target);
-  min-height: var(--nr-target);
-  border: 0;
-  border-inline-end: var(--nr-border-width) solid var(--nr-color-line);
-  background: none;
-  color: var(--nr-color-ink);
-  cursor: pointer;
-}
-
 .nr-topicbar__tab:focus-visible,
-.nr-topicbar__back:focus-visible,
 .nr-fold__toggle:focus-visible,
 .nr-fold__row:focus-visible {
   outline: var(--nr-focus-width) solid var(--nr-color-ink);

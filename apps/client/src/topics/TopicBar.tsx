@@ -1,4 +1,3 @@
-import { ChevronLeft } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
 import type { TopicBarState } from './useTopicBar';
 import './topics.css';
@@ -14,7 +13,7 @@ export interface TopicBarProps {
 /**
  * The topic bar (spec 113 US1): All, then the topics in the reader's feed, most items first (counts are
  * not shown, Chris, Dec 22). Picking one
- * narrows the feed in place; the bar then lists narrower topics with a back arrow.
+ * narrows the feed in place; the tabs stay the same (spec 119).
  */
 export function TopicBar({ bar, selected, onPick, place }: TopicBarProps) {
   const row = useRef<HTMLDivElement>(null);
@@ -26,32 +25,20 @@ export function TopicBar({ bar, selected, onPick, place }: TopicBarProps) {
     const left = tab.offsetLeft - el.offsetLeft;
     if (left < el.scrollLeft || left + tab.offsetWidth > el.scrollLeft + el.clientWidth)
       el.scrollLeft = Math.max(0, left - 16);
-  }, [selected, bar.level, bar.tabs]);
+  }, [selected, bar.active, bar.tabs]);
 
-  if (bar.level === null && bar.tabs.length === 0) return null;
-  const allLabel = bar.level ? `All ${bar.name(bar.level)}` : 'All';
-  const allCode = bar.level;
+  if (bar.tabs.length === 0 && selected === null) return null;
   return (
     <nav className={`nr-topicbar nr-topicbar--${place}`} aria-label="Topics">
-      {bar.level !== null ? (
-        <button
-          type="button"
-          className="nr-topicbar__back"
-          aria-label="All topics"
-          onClick={() => onPick(bar.back)}
-        >
-          <ChevronLeft />
-        </button>
-      ) : null}
       <div className="nr-topicbar__tabs" role="tablist" aria-label="Topics in your feed" ref={row}>
         <button
           type="button"
           role="tab"
           className="nr-topicbar__tab"
-          aria-selected={selected === allCode}
-          onClick={() => onPick(allCode)}
+          aria-selected={selected === null}
+          onClick={() => onPick(null)}
         >
-          {allLabel}
+          All
         </button>
         {bar.tabs.map((tab) => (
           <button
@@ -59,7 +46,7 @@ export function TopicBar({ bar, selected, onPick, place }: TopicBarProps) {
             type="button"
             role="tab"
             className="nr-topicbar__tab"
-            aria-selected={selected === tab.code}
+            aria-selected={bar.active === tab.code}
             onClick={() => onPick(tab.code)}
           >
             {tab.name}

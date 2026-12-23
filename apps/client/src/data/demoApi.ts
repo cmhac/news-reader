@@ -510,18 +510,13 @@ export function demoTopicsApi(feed: DemoFeedApi): TopicsApi {
     return path;
   };
   return {
-    async counts(parent) {
+    async counts() {
       const counts = new Map<string, number>();
       for (const row of feed.shownRows()) {
         if (row.story_folded) continue;
-        const codes = topicsOf(row);
-        if (parent && !codes.includes(parent)) continue;
-        for (const code of new Set(codes)) {
+        for (const code of new Set(topicsOf(row))) {
           const node = names.get(code);
-          const fits = node
-            ? (node.parent ?? null) === parent
-            : isFacet(code) && parent === '15000000';
-          if (fits) counts.set(code, (counts.get(code) ?? 0) + 1);
+          if (node && !node.parent) counts.set(code, (counts.get(code) ?? 0) + 1);
         }
       }
       return [...counts]

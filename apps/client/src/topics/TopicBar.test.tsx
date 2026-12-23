@@ -10,22 +10,15 @@ const TREE: TopicNode[] = [
   { code: 'E', parent: 'P', level: 2, name: 'Election' },
   { code: '15000000', parent: null, level: 1, name: 'Sport' },
 ];
-const COUNTS: Record<string, TopicCount[]> = {
-  '': [
-    { code: 'P', name: 'Politics', items: 5 },
-    { code: '15000000', name: 'Sport', items: 2 },
-  ],
-  P: [
-    { code: 'G', name: 'Government', items: 3 },
-    { code: 'E', name: 'Election', items: 1 },
-  ],
-  '15000000': [{ code: 'facet:sport-level:pro', name: 'Pro', items: 2 }],
-};
+const COUNTS: TopicCount[] = [
+  { code: 'P', name: 'Politics', items: 5 },
+  { code: '15000000', name: 'Sport', items: 2 },
+];
 
 function api(over: Partial<TopicsApi> = {}): TopicsApi {
   return {
     tree: vi.fn(async () => TREE),
-    counts: vi.fn(async (parent: string | null) => COUNTS[parent ?? ''] ?? []),
+    counts: vi.fn(async () => COUNTS),
     ...over,
   } as unknown as TopicsApi;
 }
@@ -33,44 +26,39 @@ function api(over: Partial<TopicsApi> = {}): TopicsApi {
 const hook = (a: TopicsApi, selected: string | null, version = 0) =>
   renderHook(({ s, v }) => useTopicBar(a, s, v), { initialProps: { s: selected, v: version } });
 
-describe('useTopicBar (spec 113)', () => {
+describe('useTopicBar (spec 113, spec 119)', () => {
   it('lists the top-level topics, most items first, with nothing selected', async () => {
     const { result } = hook(api(), null);
     expect(result.current).toBeNull();
     await waitFor(() => expect(result.current).not.toBeNull());
     const bar = result.current!;
-    expect(bar.level).toBeNull();
     expect(bar.tabs.map((t) => t.code)).toEqual(['P', '15000000']);
-    expect(bar.back).toBeNull();
+    expect(bar.active).toBeNull();
     expect(bar.selectedCount).toBeNull();
     expect(bar.name('P')).toBe('Politics');
   });
 
-  it('lists narrower topics under a picked topic, with the back arrow going up', async () => {
-    const { result } = hook(api(), 'P');
-    await waitFor(() => expect(result.current?.level).toBe('P'));
-    expect(result.current!.tabs.map((t) => t.code)).toEqual(['G', 'E']);
-    expect(result.current!.back).toBeNull();
-    expect(result.current!.selectedCount).toBe(5);
-  });
-
-  it('keeps the siblings of a topic without narrower ones, back going to its parent', async () => {
-    const { result } = hook(api(), 'G');
-    await waitFor(() => expect(result.current?.level).toBe('P'));
-    expect(result.current!.back).toBe('P');
-    expect(result.current!.selectedCount).toBe(3);
-  });
-
-  it('puts a sports-level facet under Sport', async () => {
-    const { result } = hook(api(), 'facet:sport-level:pro');
-    await waitFor(() => expect(result.current?.level).toBe('15000000'));
-    expect(result.current!.back).toBe('15000000');
-  });
-
-  it('falls back to the top level for an unknown topic', async () => {
-    const { result } = hook(api(), 'nope');
+  it('keeps the same tabs when a topic with narrower ones is picked', async () => {
+    const a = api();
+    const { result, rerender } = hook(a, null);
     await waitFor(() => expect(result.current).not.toBeNull());
-    expect(result.current!.level).toBeNull();
+    const before = result.current!.tabs;
+    rerender({ s: 'P', v: 0 });
+    expect(result.current!.tabs).toBe(before);
+    expect(result.current!.active).toBe('P');
+    expect(result.current!.selectedCount).toBe(5);
+    expect(a.counts).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['G', 'P'],
+    ['facet:sport-level:pro', '15000000'],
+    ['facet:region:asia', null],
+    ['nope', null],
+  ])('marks the top-level topic holding %s', async (selected, active) => {
+    const { result } = hook(api(), selected);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current!.active).toBe(active);
     expect(result.current!.selectedCount).toBeNull();
   });
 
@@ -100,52 +88,41 @@ describe('useTopicBar (spec 113)', () => {
 });
 
 const bar = (over: Partial<TopicBarState> = {}): TopicBarState => ({
-  level: null,
-  tabs: COUNTS['']!,
+  tabs: COUNTS,
+  active: null,
   names: new Map(TREE.map((n) => [n.code, n])),
   name: (code) => TREE.find((n) => n.code === code)?.name ?? code,
-  back: null,
   selectedCount: null,
   ...over,
 });
 
-describe('TopicBar (spec 113)', () => {
+describe('TopicBar (spec 113, spec 119)', () => {
   it('shows All then topic names only, no counts, and picks a topic', () => {
     const onPick = vi.fn();
     render(<TopicBar bar={bar()} selected={null} onPick={onPick} place="bottom" />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(['All', 'Politics', 'Sport']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('button', { name: 'All topics' })).toBeNull();
     fireEvent.click(tabs[1]!);
     expect(onPick).toHaveBeenCalledWith('P');
     fireEvent.click(tabs[0]!);
     expect(onPick).toHaveBeenLastCalledWith(null);
   });
 
-  it('under a topic, shows All <topic>, narrower topics and a back arrow', () => {
+  it('marks the holding topic, with no back arrow, and widens to it on a tap', () => {
     const onPick = vi.fn();
-    render(
-      <TopicBar
-        bar={bar({ level: 'P', tabs: COUNTS.P!, back: 'P' })}
-        selected="G"
-        onPick={onPick}
-        place="top"
-      />,
-    );
+    render(<TopicBar bar={bar({ active: 'P' })} selected="G" onPick={onPick} place="top" />);
     expect(screen.getByRole('navigation', { name: 'Topics' })).toHaveClass('nr-topicbar--top');
-    expect(screen.getByRole('tab', { name: 'All Politics' })).toHaveAttribute(
-      'aria-selected',
-      'false',
-    );
-    expect(screen.getByRole('tab', { name: 'Government' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'All topics' }));
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'Politics' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Politics' }));
     expect(onPick).toHaveBeenCalledWith('P');
-    fireEvent.click(screen.getByRole('tab', { name: 'All Politics' }));
-    expect(onPick).toHaveBeenLastCalledWith('P');
+  });
+
+  it('keeps All when a topic is picked and no topics load', () => {
+    render(<TopicBar bar={bar({ tabs: [] })} selected="P" onPick={vi.fn()} place="top" />);
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
   });
 
   it('draws nothing with no topics, and scrolls the selected tab into view', () => {
@@ -161,9 +138,23 @@ describe('TopicBar (spec 113)', () => {
       Object.defineProperty(t, 'offsetLeft', { configurable: true, value: i * 80 });
       Object.defineProperty(t, 'offsetWidth', { configurable: true, value: 80 });
     });
-    rerender(<TopicBar bar={bar({ tabs: many })} selected="t9" onPick={vi.fn()} place="pages" />);
+    rerender(
+      <TopicBar
+        bar={bar({ tabs: many, active: 't9' })}
+        selected="t9"
+        onPick={vi.fn()}
+        place="pages"
+      />,
+    );
     expect(row.scrollLeft).toBe(10 * 80 - 16);
-    rerender(<TopicBar bar={bar({ tabs: many })} selected="t9" onPick={vi.fn()} place="pages" />);
+    rerender(
+      <TopicBar
+        bar={bar({ tabs: many, active: 't9' })}
+        selected="t9"
+        onPick={vi.fn()}
+        place="pages"
+      />,
+    );
     rerender(<TopicBar bar={bar({ tabs: many })} selected="nope" onPick={vi.fn()} place="pages" />);
     expect(row.scrollLeft).toBe(10 * 80 - 16);
   });

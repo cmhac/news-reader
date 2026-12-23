@@ -392,19 +392,12 @@ describe('demo topics (spec 113)', () => {
     expect(pins.every((e) => e.topics?.includes('04000000'))).toBe(true);
   });
 
-  it('counts topics at the top level, under a topic and for facets under Sport', async () => {
+  it('counts the top-level topics only, most items first', async () => {
     const feed = demoFeedApi(NOW);
     const topics = demoTopicsApi(feed);
-    const top = await topics.counts(null);
+    const top = await topics.counts();
     expect(top.map((t) => t.items)).toEqual([...top.map((t) => t.items)].sort((a, b) => b - a));
-    expect(top.every((t) => !t.code.startsWith('20'))).toBe(true);
-    const sport = await topics.counts('15000000');
-    expect(sport.map((t) => t.code)).toEqual(
-      expect.arrayContaining(['20001124', 'facet:sport-level:pro']),
-    );
-    expect(await topics.counts('17000000')).toEqual([
-      expect.objectContaining({ code: '20001130', name: 'Weather statistic' }),
-    ]);
+    expect(top.every((t) => !t.code.startsWith('20') && !t.code.startsWith('facet:'))).toBe(true);
     const tree = await topics.tree();
     expect(tree.find((n) => n.code === '20000621')?.level).toBe(3);
   });

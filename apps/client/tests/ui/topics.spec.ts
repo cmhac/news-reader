@@ -39,16 +39,20 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   );
   await noViolations(page);
 
+  const tabNames = await bar(page).getByRole('tab').allTextContents();
   await bar(page).getByRole('tab', { name: 'Politics' }).click();
   await expect(page).toHaveURL(/\/feed\?topic=11000000$/);
   await expect(page.getByText(/^Politics · \d+ items? in your feed · newest first$/)).toBeVisible();
-  await expect(bar(page).getByRole('tab', { name: 'All Politics' })).toHaveAttribute(
+  // The bar never narrows (spec 119): same tabs, the picked one marked, no back arrow.
+  await expect(bar(page).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
+  await expect(bar(page).getByRole('tab')).toHaveText(tabNames);
+  await expect(bar(page).getByRole('button')).toHaveCount(0);
   await expect(page.getByText(/Same story from/)).toHaveCount(0);
   await noViolations(page);
-  await bar(page).getByRole('button', { name: 'All topics' }).click();
+  await bar(page).getByRole('tab', { name: 'All', exact: true }).click();
   await expect(page).toHaveURL(/\/feed$/);
 });
 
@@ -100,6 +104,9 @@ test('in E-reader the topic bar sits above the page bar', async ({ page }) => {
   await page.goto('/feed');
   await expect(bar(page)).toBeVisible();
   await expect(bar(page)).toHaveClass(/nr-topicbar--pages/);
+  const tabNames = await bar(page).getByRole('tab').allTextContents();
+  await bar(page).getByRole('tab', { name: 'Politics' }).click();
+  await expect(bar(page).getByRole('tab')).toHaveText(tabNames);
   const topic = await box(page, '.nr-topicbar');
   const pages = await box(page, '[aria-label="Feed pages"]');
   expect(topic.y + topic.height).toBeLessThanOrEqual(pages.y + 1);
