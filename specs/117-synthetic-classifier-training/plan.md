@@ -18,13 +18,13 @@ A new Python package, `services/gmail/newsletter-training`, holds the whole proc
 
 **Testing**: pytest with 100% line and branch coverage; the full pipeline against a stand-in for Claude; pgTAP for the buckets; no test calls a paid or live service
 
-**Target Platform**: Render cron service (Linux) and a developer's computer (macOS or Linux)
+**Target Platform**: Render Workflow (Linux) and a developer's computer (macOS or Linux)
 
 **Project Type**: command-line tool and hand-started batch job
 
-**Performance Goals**: a full run ends well inside Render's 12-hour limit; training on 2,000 senders takes minutes, not hours
+**Performance Goals**: a full run ends well inside the job's 12-hour limit; training on 2,000 senders takes minutes, not hours
 
-**Constraints**: $20 spending limit per run; resumable, because Trigger Run cancels an active run; deterministic training; no real mail in git, logs or prompts
+**Constraints**: $20 spending limit per run; resumable, because a run can be stopped or fail; deterministic training; no real mail in git, logs or prompts
 
 **Scale/Scope**: 2,200 made-up senders and about 6,600 emails per full run; a real test list of about 300 senders
 

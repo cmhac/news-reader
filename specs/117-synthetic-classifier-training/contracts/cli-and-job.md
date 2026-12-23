@@ -5,14 +5,26 @@ Run with `uv run newsletter-training <command>`.
 | Command | Does | Needs |
 | --- | --- | --- |
 | `plan [--mode trial\|full]` | prints the counts the recipe produces | nothing |
-| `run --out DIR [--mode trial\|full] [--fake]` | a whole run with results in a local folder; `--fake` uses the free stand-in | `ANTHROPIC_API_KEY` unless `--fake` |
+| `run --out DIR [--mode trial\|full] [--again RUN] [--fake]` | a whole run with results in a local folder; `--fake` uses the free stand-in; `--again` pays for a finished run a second time | `ANTHROPIC_API_KEY` unless `--fake` |
 | `train --data DIR --out DIR [--test-list FILE]` | trains and tests on a dataset folder; no Claude | nothing |
 | `check-data DIR` | markers, counts and fingerprint of a dataset folder | nothing |
 | `unpack ARCHIVE --out DIR` | unpacks a run's `dataset.tar.gz` and checks its fingerprint | nothing |
 | `takeout EXPORT --out FILE [--count-only] [--months N]` | counts, labels and writes the private test list; no network | nothing |
-| `job` | what the Render service runs | the settings below |
 
 Exit codes: 0 finished; 1 stopped or failed, with the reason on the last line; 2 wrong usage or missing settings.
+
+## The hosted task
+
+The Render Workflow `classifier-training-dev` has one task, `train`. It has no schedule and no automatic retries. Its input is a JSON list:
+
+| Input | Does |
+| --- | --- |
+| `["trial"]` | a trial of 120 senders |
+| `["full"]` | a full run |
+| `["trial", "<run>"]` or `["full", "<run>"]` | the same, paying again for a dataset that the named run finished |
+| `["retrain", "<run>"]` | trains on the named run's dataset, with no Claude cost |
+
+An empty list fails and costs nothing. The newest start works on an unfinished run, and an older one that is still active stops.
 
 ## Job settings
 
@@ -21,8 +33,6 @@ Exit codes: 0 finished; 1 stopped or failed, with the reason on the last line; 2
 | `SUPABASE_URL` | config | the dev project; the job refuses any other project |
 | `SUPABASE_SECRET_KEY` | secret | set by hand |
 | `ANTHROPIC_API_KEY` | secret | set by hand; not needed for `retrain` |
-| `TRAINING_MODE` | config | `trial` (default when missing), `full` or `retrain` |
-| `TRAINING_DATASET` | config | for `retrain`: the run whose dataset to use |
 
 ## Files in private storage
 

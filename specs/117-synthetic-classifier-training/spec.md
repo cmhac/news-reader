@@ -125,8 +125,8 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 
 ### Edge Cases
 
-- **Chris presses Trigger Run while a run is active**: Render cancels the active run and starts the new one. The new run picks up the saved work, so little is lost and finished work is not paid for twice.
-- **The job starts by itself**: it sees that the last run with this mode and recipe finished, and stops before it asks Claude for anything. To pay for another dataset from the same recipe, the finished run's name has to be given in the settings.
+- **Chris starts a run while another is active**: the new start takes over the saved work of the unfinished run. The older one stops before its next batch, so finished work is not paid for twice.
+- **The same dataset is asked for twice**: the job sees that the last run with this mode and recipe finished, and stops before it asks Claude for anything. To pay for another dataset from the same recipe, the finished run's name has to be given when starting it.
 - **The blind check disagrees with the intended label**: the sender is dropped and replaced. If one edge case loses more than a fifth of its senders this way, the report flags it for Chris, because the definition or the prompt may be unclear and the hardest examples may be the ones disappearing.
 - **Claude refuses, or returns a broken or cut-off email**: the email is written again a limited number of times, then its sender is replaced.
 - **Replacements keep failing**: after a set number of rounds the job stops and names the groups that are short. Starting it again gives the same run another set of rounds, inside the same spending limit. It never lowers a minimum by itself.
@@ -211,8 +211,8 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 
 **The Render job**
 
-- **FR-020**: The job MUST be its own service, defined with the project's other services, that Chris starts from the Render dashboard and that never starts because of a deploy. Render requires a schedule, so the job MUST be scheduled as rarely as possible (once a year), and a start that nobody asked for MUST NOT pay for a dataset that a finished run already made.
-- **FR-021**: The job MUST be able to run as a trial, as a full run, or as retraining on an existing dataset with no Claude cost. A run started without choosing MUST be a trial.
+- **FR-020**: The job MUST be its own service, defined with the project's other services, that Chris starts from the Render dashboard. It MUST NOT have a schedule of any kind, MUST NOT start because of a deploy, and MUST NOT be retried automatically after a failure. A start MUST NOT pay for a dataset that a finished run already made unless it names that run.
+- **FR-021**: The job MUST be able to run as a trial, as a full run, or as retraining on an existing dataset with no Claude cost. A run started without choosing MUST fail without spending anything.
 - **FR-022**: The job MUST save each finished step to private Supabase storage and continue from there after a stop. At the end it MUST save the dataset, model file and full report there, on the dev project only. It MUST NOT overwrite the files of an earlier finished run.
 - **FR-023**: Each run MUST have a spending limit from the recipe, starting at $20, that counts what was spent before any restart. The report MUST give the actual cost.
 - **FR-024**: The job MUST have only the secrets it needs. The Anthropic key MUST be set by hand on this service alone and never be logged, committed or saved with results.
@@ -252,13 +252,13 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 - **SC-002**: Someone with only a copy of the repo can train and test a model by following the README, with no secrets and no cost.
 - **SC-003**: Training twice on the same dataset gives identical model files and scores.
 - **SC-004**: Every released dataset has at least 50 senders in each of the 12 edge cases and exactly 100 in each of the 20 topics.
-- **SC-005**: A full run costs less than $20 in Claude usage and finishes within Render's 12-hour limit.
+- **SC-005**: A full run costs less than $20 in Claude usage and finishes within the job's 12-hour limit.
 - **SC-006**: A search of the repo's full history finds no name, address or text from the real test list.
 - **SC-007**: Retraining on a saved dataset costs nothing in Claude usage.
 
 ## Assumptions
 
-- **Cost**: the plan estimates about $12 of Claude usage for a full run and well under $1 for the trial, at Dec 22 2026 prices and a guess of 800 tokens per email. Render adds at least $1 a month for the service. The trial gives real numbers.
+- **Cost**: the plan estimates about $12 of Claude usage for a full run and well under $1 for the trial, at Dec 22 2026 prices and a guess of 800 tokens per email. Render charges for the computing time a run uses. The trial gives real numbers.
 - **Models**: the plan uses Claude Haiku 5.5 for most writing and the first blind labels, and Claude Sonnet 5.6 for the matched pairs and the second labels on hard senders. The recipe names them, so they can change.
 - **Trial size**: the plan said 100 senders. 120 is the nearest size that divides evenly across the 20 topics, the sender types and the 12 edge cases.
 - **Growing the set**: a full run is built up in stages of 400, 1,000 and 2,000 senders, each with the same proportions, and the report shows how scores change. If they are still climbing at 2,000, Chris decides whether to make more. The plan's first stage was 500; 400 divides evenly.

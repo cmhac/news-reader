@@ -2359,6 +2359,7 @@ dependencies = [
     { name = "news-reader-gmail-newsletters" },
     { name = "news-reader-newsletter-model" },
     { name = "numpy" },
+    { name = "render" },
     { name = "scikit-learn" },
 ]
 
@@ -2370,6 +2371,7 @@ requires-dist = [
     { name = "news-reader-gmail-newsletters", editable = "services/gmail/newsletters" },
     { name = "news-reader-newsletter-model", editable = "services/gmail/newsletter-model" },
     { name = "numpy", specifier = "==2.3.5" },
+    { name = "render", specifier = "==1.16.0" },
     { name = "scikit-learn", specifier = "==1.8.0" },
 ]
 
@@ -2923,6 +2925,18 @@ wheels = [
 ]
 
 [[package]]
+name = "python-dateutil"
+version = "2.9.0.post0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "six" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee498c46e004a0eb49bc148f2fd230864601a86dcf6db/python-dateutil-2.9.0.post0.tar.gz", hash = "sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3", size = 342432, upload-time = "2024-03-01T18:36:20.211Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427", size = 229892, upload-time = "2024-03-01T18:36:18.57Z" },
+]
+
+[[package]]
 name = "pytokens"
 version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3164,6 +3178,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/df/36/bd61bb6900e6e0d4802e1d1f688508086f211b3192d5d294fd5a21e28879/regex-2026.12.19-cp315-cp315t-win32.whl", hash = "sha256:35022e4ba9d69a6e3fbf0b71e96aaf1324e8c1652a649ae6ac60801ecd99aab6", size = 282465, upload-time = "2026-12-19T01:29:04.056Z" },
     { url = "https://files.pythonhosted.org/packages/04/f4/a3463a19a0a6748fe3e2ef074762944ff6275e95b4f84fc56efa3b3aabde/regex-2026.12.19-cp315-cp315t-win_amd64.whl", hash = "sha256:5043b72bcf51a641a27110ab01dc55654a64eb04f0a9891d5baf32490145e933", size = 292052, upload-time = "2026-12-19T01:29:05.137Z" },
     { url = "https://files.pythonhosted.org/packages/1c/67/85bb6b674a9c6e7be800b1aaa300a63a73e5e1e2eecd8d8297eee41a8edd/regex-2026.12.19-cp315-cp315t-win_arm64.whl", hash = "sha256:521917667f6becfb1fb141ea72ebf11568190bfad37b1bf6d2c0f1a054f0ae9f", size = 292591, upload-time = "2026-12-19T01:29:06.372Z" },
+]
+
+[[package]]
+name = "render"
+version = "1.16.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "attrs" },
+    { name = "httpx2" },
+    { name = "python-dateutil" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/33/55/62cd04a6c9352ab47d4b791bc8b50f45914cfb66b9c86fa1d27bb92f3e29/render-1.16.0.tar.gz", hash = "sha256:59a5e914833102578fc7706f37183d94a6302d74e72297fce8fea038f4c9f7a0", size = 662577, upload-time = "2026-12-16T19:34:52.035Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c7/ff/e60402c7b23faff79870b9e559c24ad5bdab608f32e810ac048822f024ce/render-1.16.0-py3-none-any.whl", hash = "sha256:83c39b6c9ad9cd8bbe98efa7931aecb35823f24715a7f0ead5708ecd1821dc3a", size = 1282229, upload-time = "2026-12-16T19:34:50.438Z" },
 ]
 
 [[package]]
@@ -3465,6 +3494,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/58/15/8b3609fd3830ef7b27b655beb4b4e9c62313a4e8da8c676e142cc210d58e/shellingham-1.5.4.tar.gz", hash = "sha256:8dbca0739d487e5bd35ab3ca4b36e11c4078f3a234bfce294b0a0291363404de", size = 10310, upload-time = "2023-10-24T04:13:40.426Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl", hash = "sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686", size = 9755, upload-time = "2023-10-24T04:13:38.866Z" },
+]
+
+[[package]]
+name = "six"
+version = "1.17.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
 ]
 
 [[package]]

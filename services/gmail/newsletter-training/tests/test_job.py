@@ -171,6 +171,25 @@ def test_the_spending_limit_holds_across_restarts(recipe: Recipe, tmp_path: Path
     assert _state(tmp_path)["status"] == "finished"
 
 
+def test_a_second_start_takes_over_and_the_first_stops(recipe: Recipe, tmp_path: Path) -> None:
+    first = make_job(recipe, tmp_path)
+    second = make_job(recipe, tmp_path)
+
+    def make(ledger: Ledger) -> Client:
+        def start_again(sent: int, request: Request) -> None:
+            if sent == 1:
+                second._begin("trial", resume=True)
+
+        return Counting(recipe, ledger, start_again)
+
+    first.make_client = make
+    with pytest.raises(Stopped, match="another start is now working on run trial-"):
+        first.generate("trial")
+    state = _state(tmp_path)
+    assert state["status"] == "running" and state["owner"] == second._state.owner
+    assert not list(tmp_path.rglob("batches/*"))
+
+
 def test_another_recipe_or_mode_starts_a_new_run(recipe: Recipe, tmp_path: Path) -> None:
     tight = replace(recipe, limits=replace(recipe.limits, dollars=0.0))
     with pytest.raises(Stopped):

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 import httpx
@@ -8,6 +7,7 @@ import pytest
 from news_reader_newsletter_training import cli
 from news_reader_newsletter_training.claude import AnthropicClient, Client, Ledger
 from news_reader_newsletter_training.fake import FakeClient
+from news_reader_newsletter_training.job import Stopped
 from news_reader_newsletter_training.recipe import Recipe
 
 from .test_store import FakeStorage
@@ -79,20 +79,22 @@ ENV = {"SUPABASE_URL": cli.DEV_PROJECT, "SUPABASE_SECRET_KEY": "s", "ANTHROPIC_A
 
 
 @pytest.mark.parametrize(
-    ("env", "message"),
+    ("mode", "run", "env", "message"),
     [
-        ({}, "SUPABASE_URL, SUPABASE_SECRET_KEY, ANTHROPIC_API_KEY"),
-        ({**ENV, "TRAINING_MODE": "big"}, "must be one of"),
-        ({**ENV, "TRAINING_MODE": "retrain"}, "TRAINING_DATASET"),
-        ({**ENV, "SUPABASE_URL": "https://prod.supabase.co"}, "must be the dev project"),
+        ("trial", "", {}, "SUPABASE_URL, SUPABASE_SECRET_KEY, ANTHROPIC_API_KEY"),
+        ("big", "", ENV, "must be one of trial, full, retrain"),
+        ("retrain", "", ENV, "needs the name of the run"),
+        ("full", "", {**ENV, "SUPABASE_URL": "https://prod.supabase.co"}, "must be the dev"),
     ],
 )
-def test_the_job_checks_its_settings_first(env: dict[str, str], message: str) -> None:
+def test_the_job_checks_its_settings_first(
+    mode: str, run: str, env: dict[str, str], message: str
+) -> None:
     with pytest.raises(cli.SettingsError, match=message):
-        cli._job(argparse.Namespace(), env)
+        cli.hosted(mode, run, env)
 
 
-def test_the_job_defaults_to_a_trial_and_saves_to_private_storage(
+def test_the_job_saves_to_private_storage_and_retrains_without_claude(
     recipe: Recipe, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     def fake(recipe: Recipe, key: str) -> object:
@@ -103,17 +105,13 @@ def test_the_job_defaults_to_a_trial_and_saves_to_private_storage(
 
     monkeypatch.setattr(cli, "_real_client", fake)
     server = FakeStorage()
-    args = argparse.Namespace(transport=httpx.MockTransport(server))
-    assert cli._job(args, ENV) == 0
-    run = next(p for p in server.files if p.endswith("model.json")).split("/")[-2]
-    assert run.startswith("trial-")
+    transport = httpx.MockTransport(server)
+    first = cli.hosted("trial", "", ENV, transport)
+    assert first.run.startswith("trial-")
     assert {p.split("/")[0] for p in server.files} == {"classifier-datasets"}
-    assert cli._job(args, {**ENV, "TRAINING_MODE": "retrain", "TRAINING_DATASET": run}) == 0
-    out = capsys.readouterr().out
-    assert "run retrain-" in out and "$0.00" in out
-    assert not {"s", "k"} & set(out.split())
-
-
-def test_the_job_command_reads_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("os.environ", {})
-    assert cli.main(["job"]) == 2
+    no_key = {k: v for k, v in ENV.items() if k != "ANTHROPIC_API_KEY"}
+    second = cli.hosted("retrain", first.run, no_key, transport)
+    assert cli.summary(second).startswith("run retrain-") and second.cost == 0.0
+    with pytest.raises(Stopped, match=f"give {first.run} as the run to pay for again"):
+        cli.hosted("trial", "", ENV, transport)
+    assert not {"s", "k"} & set(capsys.readouterr().out.split())

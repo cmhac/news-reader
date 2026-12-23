@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
+from uuid import uuid4
 
 from . import check, report, testlist
 from .claude import ClaudeUnavailable, Client, Ledger, LimitReached
@@ -44,6 +45,8 @@ class State:
     reserved: float = 0.0
     batches: int = 0
     reason: str | None = None
+    # The start that is working on the run. A later start takes over.
+    owner: str = ""
 
 
 @dataclass(frozen=True)
@@ -104,22 +107,33 @@ class Job:
             if old is not None and same and old.status == "finished" and again != old.run:
                 raise Stopped(
                     f"run {old.run} already made this {mode} dataset; change the recipe, "
-                    f"or set TRAINING_AGAIN to {old.run} to pay for another"
+                    f"or give {old.run} as the run to pay for again"
                 )
             if old is not None and same and old.status != "finished":
                 # A batch that was cut off counts as if it cost the most it could.
                 self._state = replace(
-                    old, spent=old.spent + old.reserved, reserved=0.0, status="running"
+                    old,
+                    spent=old.spent + old.reserved,
+                    reserved=0.0,
+                    status="running",
+                    owner=uuid4().hex,
                 )
                 self._save_state()
                 self.log(f"continuing run {old.run}, ${self._state.spent:.2f} spent so far")
                 return
-        self._state = State(f"{mode}-{self.now():%Y-%m-%d.%H%M%S}", mode, self.recipe.hash)
+        name = f"{mode}-{self.now():%Y-%m-%d.%H%M%S}"
+        self._state = State(name, mode, self.recipe.hash, owner=uuid4().hex)
         if not self.runs.create(self._path("state.json"), _json(vars(self._state))):
             raise Stopped(f"run {self._state.run} already exists")
         if resume:
             self.runs.write(CURRENT, _json({"run": self._state.run}))
         self.log(f"starting run {self._state.run}")
+
+    def _check_owner(self) -> None:
+        """Two starts can be active at once. The older one stops, so nothing is paid for twice."""
+        raw = self.runs.read(self._path("state.json"))
+        if raw and json.loads(raw).get("owner", "") != self._state.owner:
+            raise Stopped(f"another start is now working on run {self._state.run}")
 
     def _stop(self, reason: str) -> Stopped:
         self._state.status, self._state.reason = "stopped", reason
@@ -139,6 +153,7 @@ class Job:
         self, writer: Writer, ledger: Ledger, work: Sequence[tuple[tuple[Slot, ...], int]]
     ) -> list[Attempt]:
         """Write one batch and save it. A stop saves whatever was finished first."""
+        self._check_owner()
         most = sum(writer.most(unit, n) for unit, n in work)
         self._state.reserved = min(most, max(0.0, ledger.limit - ledger.spent))
         self._save_state()
@@ -150,6 +165,7 @@ class Job:
                     done += future.result()
                 except (LimitReached, ClaudeUnavailable) as error:
                     stop = error
+        self._check_owner()
         if done:
             self._state.batches += 1
             lines = [json.dumps(a.to_json(), ensure_ascii=False) + "\n" for a in done]

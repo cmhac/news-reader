@@ -24,7 +24,7 @@ It replaces the training data behind the model from 095. How the app uses the mo
 
 ## Status
 
-Built Dec 22 2026. The first full dataset is in the repository. The model trained on it has not been tested on real mail yet, so the current model stays live.
+Built Dec 22 2026. The hosted job has no schedule and runs only when someone starts it. The first full dataset is in the repository. The model trained on it has not been tested on real mail yet, so the current model stays live.
 
 ## Links
 

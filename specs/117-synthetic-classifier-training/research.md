@@ -2,17 +2,19 @@
 
 External facts were read on Dec 22 2026.
 
-## R1. A Render cron service that is started by hand
+## R1. A Render Workflow that is started by hand
 
-**Decision**: service `newsletter-training-dev`, `type: cron`, schedule `0 0 1 12 *` (once a year), started with Trigger Run. A start that finds the same mode and recipe already finished stops before it asks Claude for anything, unless `TRAINING_AGAIN` names that finished run. Plan `1c-2g`. A build filter limits rebuilds to the classifier's own files, so the service always has the merged recipe.
-**Rationale**: Render's one-off jobs need an API call and a base service; a cron service has a dashboard button. A deploy of a cron service builds it and does not run it. Triggering a run cancels one that is active, and a run is stopped after 12 hours ([Render cron jobs](https://render.com/docs/cronjobs)), so the job must resume (R6).
-**Corrected Dec 22 2026**: the first version used February 31 as a date that never comes. Render started a second full run by itself 22 minutes after the first one finished, marked "Scheduled". [Another user reported](https://community.render.com/t/impossible-cron-job-runs-every-30-mins/160) that Render runs such a date every 30 minutes. A real yearly date and the check in the job replace it.
-**Alternatives considered**: Render Workflows (a new product and SDK for one job); GitHub Actions (6-hour limit, and Chris asked for Render).
+**Decision**: workflow `classifier-training-dev`, `type: workflow` in `render.yaml`, with one task, `train`. It has no schedule. Someone starts it with Run Task in the Render dashboard and types what to run as a JSON list. Automatic retries are off, the time limit is 12 hours and it uses Render's default `flex` size (up to 1 CPU and 4 GB). A build filter limits rebuilds to the classifier's own files, so the task always has the merged recipe. A start that finds the same mode and recipe already finished stops before it asks Claude for anything, unless it names that finished run.
+**Rationale**: Chris wants no schedule at all, not even once a year (Dec 22 2026). A cron job cannot do that, because `schedule` is a required field ([blueprint reference](https://render.com/docs/blueprint-spec)). Workflows have no schedules ([Render Workflows](https://render.com/docs/workflows)) and have a button in the dashboard ([running a workflow](https://render.com/docs/workflows-running)). Render retries a failed task three times by default, so the task sets retries to 0 ([defining tasks](https://render.com/docs/workflows-defining)).
+**Two starts at once**: a second start of a cron job cancels the first, but workflow runs can overlap. Each start writes its own mark in the run's `state.json`. The older one sees the change before its next batch and stops.
+**What went wrong before**: the job was first a cron job set to February 31, a date that never comes. Render started a second full run by itself 22 minutes after the first one finished, marked "Scheduled". [Another user reported](https://community.render.com/t/impossible-cron-job-runs-every-30-mins/160) that Render runs such a date every 30 minutes. A yearly date replaced it for a few hours, and then the workflow replaced the cron job.
+**A new name**: Render does not delete a service that leaves the blueprint ([deleting resources](https://render.com/docs/infrastructure-as-code#deleting-resources)), so the workflow does not reuse the name `newsletter-training-dev`. The old cron job is suspended and is deleted by hand.
+**Alternatives considered**: a cron job with a rare date (rejected by Chris); Render's one-off jobs (started only through the API, and they need another service to copy); GitHub Actions (6-hour limit, and Chris asked for Render).
 
 ## R2. Secrets
 
 **Decision**: the service does not join the shared environment group. `SUPABASE_URL` and `PYTHON_VERSION` have values in `render.yaml`; the project address is public. `SUPABASE_SECRET_KEY` and `ANTHROPIC_API_KEY` are `sync: false` and set by hand on this service.
-**Rationale**: the group also holds the Google and push secrets, which this job must not have (FR-024). Render asks for `sync: false` values only when a blueprint is first created and ignores them on updates ([blueprint reference](https://render.com/docs/blueprint-spec)), so Chris adds both in the service's Environment page. The job checks all settings before it does anything else and names what is missing.
+**Rationale**: the group also holds the Google and push secrets, which this job must not have (FR-024). Render asks for `sync: false` values only when a blueprint is first created and ignores them on updates ([blueprint reference](https://render.com/docs/blueprint-spec)), so Chris adds both on the workflow's Environment page. The job checks all settings before it does anything else and names what is missing.
 
 ## R3. Claude models and calls
 

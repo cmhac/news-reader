@@ -21,14 +21,15 @@ Once a dataset is released, use `services/gmail/newsletter-training/data/<versio
 
 ## 2. Chris, once, after the merge
 
-1. In Render, wait for the blueprint to add `newsletter-training-dev`.
+1. In Render, wait for the blueprint to add the workflow `classifier-training-dev`.
 2. Make an Anthropic API key in the [Claude Console](https://platform.claude.com/settings/keys), used for this job only.
-3. Open the service, then Environment, and add `ANTHROPIC_API_KEY` and `SUPABASE_SECRET_KEY` (the dev project's secret key, the same one the other dev jobs use). Save. Never paste either into a chat.
+3. Open the workflow, then Environment, and add `ANTHROPIC_API_KEY` and `SUPABASE_SECRET_KEY` (the dev project's secret key, the same one the other dev jobs use). Save. Never paste either into a chat.
+4. Delete the old cron job `newsletter-training-dev` (its Settings page, at the bottom). Render keeps it otherwise. It is suspended, so it cannot run.
 
 ## 3. The trial
 
 1. Chris says yes to the cost (well under $1 expected).
-2. In Render, open `newsletter-training-dev` and press Trigger Run. With nothing else set, it is a trial of 120 senders.
+2. In Render, open `classifier-training-dev`, select the task `train`, press Run Task and enter `["trial"]`. It writes 120 senders.
 3. A Claude thread shows about 50 of the emails as a page that works on a phone. Chris approves them or asks for changes to the recipe.
 
 ## 4. The real test list
@@ -47,7 +48,7 @@ Once a dataset is released, use `services/gmail/newsletter-training/data/<versio
 ## 5. The full run
 
 1. Chris approves the trial and the cost (about $12 expected, $20 at most).
-2. Set `TRAINING_MODE` to `full` on the service, then Trigger Run. If it is stopped, Trigger Run again continues it. Once it has finished, another start with the same recipe stops without spending anything. To pay for a second dataset from the same recipe, set `TRAINING_AGAIN` to the finished run's name.
+2. Run the task `train` with `["full"]`. If it stops, the same start continues it. Once it has finished, another start with the same recipe stops without spending anything. To pay for a second dataset from the same recipe, add the finished run's name: `["full", "full-2026-12-22.205730"]`.
 3. A Claude thread unpacks the dataset, checks its fingerprint and opens a pull request with it.
 
 ## 6. Release, or go back
@@ -59,4 +60,4 @@ Once a dataset is released, use `services/gmail/newsletter-training/data/<versio
 
 ## Retrain without Claude
 
-Set `TRAINING_MODE` to `retrain` and `TRAINING_DATASET` to the run's name, then Trigger Run.
+Run the task `train` with `["retrain", "full-2026-12-22.205730"]`, using the name of the run whose dataset to train on.

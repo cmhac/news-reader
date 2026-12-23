@@ -92,3 +92,9 @@ US1 alone gives a trainer anyone can run. US2 adds the data, US3 the honest test
 
 - [X] T034 Refuse to pay for a dataset that a finished run already made, unless `TRAINING_AGAIN` names that run, in `SRC/job.py` and `SRC/cli.py`, and give the service a real yearly schedule in `render.yaml`, because Render ran the impossible date by itself, per FR-020 (contradicts)
 - [X] T035 Add the first full dataset under `services/gmail/newsletter-training/data/` and list it in its README, per FR-013 and the "Where do datasets live" clarification (missing)
+
+## Phase 11: Convergence
+
+- [X] T036 Replace the cron job in `render.yaml` with a Render Workflow that has no schedule and no automatic retries, started from `SRC/workflow.py`, with a test that no schedule comes back, per FR-020 (contradicts)
+- [X] T037 Take the mode and the run's name as the start's inputs instead of settings in `SRC/cli.py`, and remove `TRAINING_MODE`, `TRAINING_DATASET` and `TRAINING_AGAIN`, per FR-021 (contradicts)
+- [X] T038 Stop an older start when a newer one takes over the same run in `SRC/job.py`, because workflow runs can overlap, per the "another is active" edge case (missing)

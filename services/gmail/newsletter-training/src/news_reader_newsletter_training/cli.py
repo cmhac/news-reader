@@ -24,7 +24,7 @@ from .recipe import Recipe, load_prompts, load_recipe
 from .records import DatasetError, archive, parse_files, read_dataset, unpack, write_dataset
 from .store import LocalStore, StoreError, SupabaseStore
 
-__all__ = ["main"]
+__all__ = ["SettingsError", "hosted", "main", "summary"]
 
 # The only project a run may save to (FR-022).
 DEV_PROJECT = "https://qsbqhqliqrcvonscupyd.supabase.co"
@@ -49,8 +49,12 @@ def _no_client(ledger: Ledger) -> Client:
     raise SettingsError("retraining never asks Claude")  # pragma: no cover - never called
 
 
+def summary(result: Result) -> str:
+    return f"run {result.run}: ${result.cost:.2f}. {result.why}"
+
+
 def _say(result: Result) -> int:
-    print(f"run {result.run}: ${result.cost:.2f}. {result.why}")
+    print(summary(result))
     return 0
 
 
@@ -75,7 +79,7 @@ def _run(args: argparse.Namespace) -> int:
         make: Callable[[Ledger], Client] = lambda ledger: FakeClient(recipe, ledger)
     else:
         make = _real_client(recipe, _need(os.environ, "ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"])
-    result = _local_job(args.out, make).generate(args.mode, os.environ.get("TRAINING_AGAIN"))
+    result = _local_job(args.out, make).generate(args.mode, args.again)
     raw = (args.out / "runs" / result.run / "dataset.tar.gz").read_bytes()
     folder = args.out / "dataset"
     if not folder.exists():
@@ -154,14 +158,23 @@ def _need(env: Mapping[str, str], *names: str) -> Mapping[str, str]:
     return env
 
 
-def _job(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> int:
-    """What the Render service runs. Settings are checked before anything is spent."""
-    env = os.environ if env is None else env
-    mode = env.get("TRAINING_MODE") or "trial"
+def hosted(
+    mode: str,
+    run: str,
+    env: Mapping[str, str],
+    transport: httpx.BaseTransport | None = None,
+) -> Result:
+    """What the Render workflow runs. Everything is checked before anything is spent.
+
+    ``run`` names an earlier run: the one whose dataset to train on for ``retrain``, or for
+    ``trial`` and ``full`` the finished one to pay for again.
+    """
     if mode not in MODES:
-        raise SettingsError(f"TRAINING_MODE must be one of {', '.join(MODES)}")
-    extra = "TRAINING_DATASET" if mode == "retrain" else "ANTHROPIC_API_KEY"
-    _need(env, "SUPABASE_URL", "SUPABASE_SECRET_KEY", extra)
+        raise SettingsError(f"the first input must be one of {', '.join(MODES)}")
+    if mode == "retrain" and not run:
+        raise SettingsError("retrain needs the name of the run whose dataset to train on")
+    key_needed = [] if mode == "retrain" else ["ANTHROPIC_API_KEY"]
+    _need(env, "SUPABASE_URL", "SUPABASE_SECRET_KEY", *key_needed)
     url = env["SUPABASE_URL"].rstrip("/")
     if url != DEV_PROJECT:
         raise SettingsError("SUPABASE_URL must be the dev project")
@@ -170,7 +183,6 @@ def _job(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> int:
     recipe = load_recipe()
     key = env["SUPABASE_SECRET_KEY"]
     headers = {"apikey": key, "Authorization": f"Bearer {key}"}
-    transport: Any = getattr(args, "transport", None)
     with httpx.Client(headers=headers, timeout=60, transport=transport) as client:
         job = Job(
             recipe,
@@ -182,8 +194,8 @@ def _job(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> int:
             env.get("RENDER_GIT_COMMIT", "unknown"),
         )
         if mode == "retrain":
-            return _say(job.retrain(env["TRAINING_DATASET"]))
-        return _say(job.generate(mode, env.get("TRAINING_AGAIN")))
+            return job.retrain(run)
+        return job.generate(mode, run)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -200,6 +212,7 @@ def _parser() -> argparse.ArgumentParser:
     p = command("run", _run, "make a dataset and a model in a local folder")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--mode", choices=grid.MODES, default="trial")
+    p.add_argument("--again", metavar="RUN", help="a finished run to pay for a second time")
     p.add_argument("--fake", action="store_true", help="use the free stand-in for Claude")
     p = command("train", _train, "train and test on a dataset folder; free")
     p.add_argument("--data", type=Path, required=True)
@@ -215,7 +228,6 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--months", type=int, default=12)
     p.add_argument("--count-only", action="store_true")
-    command("job", _job, "what the Render service runs")
     return parser
 
 
