@@ -436,13 +436,13 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Spec 118: a reader whose Gmail allows changes turns moving newsletters on, then off.
   '/settings?demo=gmail&rec=gmail-move': [
     { wait: 1200 },
-    { click: 'Move newsletters out of my inbox' },
+    { click: 'Move newsletters out of my inbox', role: 'switch' },
     { wait: 2500 },
-    { click: 'Move newsletters out of my inbox' },
+    { click: 'Move newsletters out of my inbox', role: 'switch' },
     { wait: 1200 },
   ],
   // Spec 118: a read-only Gmail connection is offered Allow instead of the switch.
-  '/settings?rec=gmail-move-allow': [{ wait: 2500 }],
+  '/settings?rec=gmail-move-allow': [{ wait: 800 }, { scroll: 900 }, { wait: 2500 }],
   // Spec 059: the header and the Sources panel count newsletters only.
   '/feed?rec=newsletter-counts': [
     { wait: 1000 },
