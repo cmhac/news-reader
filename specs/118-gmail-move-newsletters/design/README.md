@@ -31,4 +31,4 @@ Proposed:
 
 ## Open questions
 
-The row's second line and the mark-read behavior follow the recommended answers to the three questions in the spec. They change if Chris picks differently.
+None. Chris's three answers on Dec 23 match what the mockups show.

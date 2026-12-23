@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for Chris's answers and approval
+**Status**: Clarified, waiting for Chris's approval
 
 **UI impact**: minor
 
@@ -13,6 +13,14 @@
 GitHub issue: [#225](https://github.com/cmhac/news-reader/issues/225).
 
 Today News reader puts a "News reader" label on every newsletter from an approved sender and marks it read in Gmail (specs 040 and 090). The newsletter stays in the inbox. Gmail's folders are labels, so moving a newsletter means it keeps its label and leaves the inbox. This replaces one promise of spec 040, that News reader never archives mail, for readers who turn the setting on.
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Which Gmail folder should newsletters move into? → A: The existing News reader label.
+- Q: Turning it on: move newsletters already in the inbox too? → A: Yes, every stored newsletter still in the inbox moves once. Turning it off doesn't move them back.
+- Q: Should moved newsletters also be marked read in Gmail? → A: Yes, marked read as now. They stay unread in News reader.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -96,9 +104,9 @@ A few readers connected Gmail before News reader asked to make changes there. No
 - **FR-001**: Settings MUST have one switch, in the Gmail section, that turns moving newsletters on or off for the reader. It is shown only while Gmail is connected.
 - **FR-002**: The setting MUST be off for every reader until they turn it on, and MUST belong to the reader, not the device.
 - **FR-003**: While the setting is on, each newsletter News reader stores from an approved sender MUST get the News reader label and leave the inbox.
-- **FR-004**: The folder MUST be the reader's existing News reader label, whatever they have renamed it to. *(Recommended answer, open: Q2.)*
-- **FR-005**: A moved newsletter MUST also be marked read in Gmail, as newsletters are today, and MUST stay unread in News reader until the reader reads it there. *(Recommended answer, open: Q1.)*
-- **FR-006**: Turning the setting on MUST also move, once, the newsletters News reader has already stored that are in the inbox at that time. *(Recommended answer, open: Q3.)*
+- **FR-004**: The folder MUST be the reader's existing News reader label, whatever they have renamed it to.
+- **FR-005**: A moved newsletter MUST also be marked read in Gmail, as newsletters are today, and MUST stay unread in News reader until the reader reads it there.
+- **FR-006**: Turning the setting on MUST also move, once, the newsletters News reader has already stored that are in the inbox at that time.
 - **FR-007**: News reader MUST only move newsletters it has stored from senders the reader approved. It MUST NOT move or change any other mail.
 - **FR-008**: News reader MUST NOT touch mail in Spam or Trash when moving newsletters, and MUST NOT delete any mail.
 - **FR-009**: Each newsletter MUST be moved at most once each time the setting is turned on. If the reader puts it back in the inbox, reading or marking it unread in News reader MUST NOT move it again.

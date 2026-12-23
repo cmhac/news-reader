@@ -31,4 +31,4 @@
 
 ## Notes
 
-- FR-004, FR-005 and FR-006 hold the recommended answers to three questions put to Chris on Dec 23. They are confirmed or changed in `/speckit-clarify`.
+- FR-004, FR-005 and FR-006 were confirmed by Chris on Dec 23 (see Clarifications).
