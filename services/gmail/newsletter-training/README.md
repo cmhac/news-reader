@@ -59,6 +59,6 @@ A model can do well on made-up mail and badly on real mail. Only the real test d
 
 ## How the project makes a model
 
-The Render service `newsletter-training-dev` runs the same code and saves to private storage on the dev project. Someone starts it by hand. Render needs a schedule, so it also starts once a year, but it never pays for the same recipe twice: a finished dataset is only made again when `TRAINING_AGAIN` is set to that run's name. A finished run changes nothing in the app: the app switches when a pull request changes `VERSION` in `../newsletter-model`, and switches back the same way. Copying a model to production is a separate step that the project owner approves.
+The Render Workflow `classifier-training-dev` runs the same code (`workflow.py`) and saves to private storage on the dev project. It has no schedule and runs only when someone presses Run Task. It never pays for the same recipe twice unless the start names the finished run. A finished run changes nothing in the app: the app switches when a pull request changes `VERSION` in `../newsletter-model`, and switches back the same way. Copying a model to production is a separate step that the project owner approves.
 
 The full steps are in [the quickstart](../../../specs/117-synthetic-classifier-training/quickstart.md).

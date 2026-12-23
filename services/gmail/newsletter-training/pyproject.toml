@@ -10,6 +10,7 @@ dependencies = [
   "news-reader-gmail-newsletters",
   "news-reader-newsletter-model",
   "numpy==2.3.5",
+  "render==1.16.0",
   "scikit-learn==1.8.0",
 ]
 
