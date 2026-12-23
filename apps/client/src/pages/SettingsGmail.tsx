@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Confirm } from '../senders/Confirm';
 import type { ConnectionState } from '../auth/useConnection';
 import { AFTER_SIGN_IN } from '../shell/AppContext';
+import { MoveNewsletters } from './settings/MoveNewsletters';
 
 const since = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -30,6 +31,7 @@ export function SettingsGmail({ reader }: { reader: ConnectionState }) {
               Reconnect Gmail to get new newsletters
             </p>
           ) : null}
+          <MoveNewsletters reader={reader} connection={connection} />
           <div className="nr-actions">
             {connection.needsReconnectSince ? (
               <Button variant="primary" onClick={connect}>

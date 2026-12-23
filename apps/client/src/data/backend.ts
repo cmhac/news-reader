@@ -45,9 +45,10 @@ export type Backend =
  * show states the default sample hides: `reader` signs in a reader who is not an administrator,
  * `unsaved` makes saving the display mode fail, and `onboarding` is a new reader who has not
  * set up yet: no outlets chosen, setup not started (spec 062). `discover` is a reader who follows
- * two outlets, so Discover has cards to show (spec 084).
+ * two outlets, so Discover has cards to show (spec 084). `gmail` is a reader whose Gmail
+ * connection lets News reader make changes, so Settings shows the moving switch (spec 118).
  */
-export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover';
+export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover' | 'gmail';
 
 /**
  * Alert states for the sample app, chosen with `&alerts=` (spec 102): `ask` has never answered, so
@@ -65,7 +66,7 @@ export const alertsDemo = (search: string): AlertsDemo => {
 
 /** The outlets the `discover` sample reader follows. */
 const DISCOVER_FOLLOWS = ['demo-outlet-2', 'demo-outlet-5'];
-const VARIANTS: readonly DemoVariant[] = ['reader', 'unsaved', 'onboarding', 'discover'];
+const VARIANTS: readonly DemoVariant[] = ['reader', 'unsaved', 'onboarding', 'discover', 'gmail'];
 
 export const demoVariant = (search: string): DemoVariant => {
   const value = new URLSearchParams(search).get('demo');

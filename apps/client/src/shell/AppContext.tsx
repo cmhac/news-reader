@@ -180,7 +180,7 @@ export function useDemoReader(variant: DemoVariant = 'admin'): ConnectionState {
   const fresh = variant === 'onboarding';
   const [message, setMessage] = useState<string | null>(null);
   const [connection, setConnection] = useState<ConnectionState['connection']>(
-    fresh ? null : DEMO_CONNECTION,
+    fresh ? null : { ...DEMO_CONNECTION, syncEnabled: variant === 'gmail' },
   );
   const [firstPass, setFirstPass] = useState<FirstPassProgress | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -217,6 +217,10 @@ export function useDemoReader(variant: DemoVariant = 'admin'): ConnectionState {
     connect,
     turnOnSync: note,
     syncOutcome: null,
+    setMoveNewsletters: async (movesNewsletters) => {
+      setConnection((now) => now && { ...now, movesNewsletters });
+      return true;
+    },
     disconnect: note,
     sendLink: async () => {
       note();

@@ -8,14 +8,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Start the local Supabase stack and confirm `supabase test db` passes on the untouched `supabase/` folder
+- [X] T001 Start the local Supabase stack and confirm `supabase test db` passes on the untouched `supabase/` folder
 
 ## Phase 2: Foundational (contract and database)
 
-- [ ] T002 [P] Add `GmailAccount.move_newsletters_since` and `GmailAccount.inbox_cleared_at` (constraints: `data-model.md`) to packages/contracts/schemas/gmail-account.schema.json, and `GmailSyncChange.leave_inbox` (constraints: `data-model.md`) to packages/contracts/schemas/gmail-sync-change.schema.json; raise both `x-version`s and packages/contracts/VERSION; regenerate types
-- [ ] T003 [P] Add valid and invalid fixtures for the new fields in packages/contracts/fixtures/
-- [ ] T004 Write failing database tests in supabase/tests/database/43_gmail_move_newsletters.test.sql: default off, own row only, refused without permission, arrival, clear-out matching, stale turn-on, turning off, losing the permission, grants
-- [ ] T005 Write supabase/migrations/20261223170000_gmail_move_newsletters.sql: columns `GmailAccount.move_newsletters_since`, `GmailAccount.inbox_cleared_at` and `GmailSyncChange.leave_inbox` per `data-model.md`, both functions per contracts/move-newsletters.md, the arrival trigger and the permission trigger
+- [X] T002 [P] Add `GmailAccount.move_newsletters_since` and `GmailAccount.inbox_cleared_at` (constraints: `data-model.md`) to packages/contracts/schemas/gmail-account.schema.json, and `GmailSyncChange.leave_inbox` (constraints: `data-model.md`) to packages/contracts/schemas/gmail-sync-change.schema.json; raise both `x-version`s and packages/contracts/VERSION; regenerate types
+- [X] T003 [P] Add valid and invalid fixtures for the new fields in packages/contracts/fixtures/
+- [X] T004 Write failing database tests in supabase/tests/database/43_gmail_move_newsletters.test.sql: default off, own row only, refused without permission, arrival, clear-out matching, stale turn-on, turning off, losing the permission, grants
+- [X] T005 Write supabase/migrations/20261223170000_gmail_move_newsletters.sql: columns `GmailAccount.move_newsletters_since`, `GmailAccount.inbox_cleared_at` and `GmailSyncChange.leave_inbox` per `data-model.md`, both functions per contracts/move-newsletters.md, the arrival trigger and the permission trigger
 
 **Checkpoint**: database tests pass
 
@@ -25,11 +25,11 @@
 
 **Independent Test**: turn it on, store a newsletter, run the worker: label added, INBOX and UNREAD removed
 
-- [ ] T006 [P] [US1] Failing worker tests for the leave-inbox wish in services/gmail/newsletters/tests/test_nl_gmail_sync.py and test_nl_store.py
-- [ ] T007 [US1] Read `leave_inbox` and `move_newsletters_since` in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py and remove INBOX in gmail_sync.py; count moves in the run log in runner.py
-- [ ] T008 [P] [US1] Failing client tests for the switch: apps/client/src/pages/settings/MoveNewsletters.test.tsx, apps/client/src/auth/google.test.ts, apps/client/src/auth/useConnection.test.tsx
-- [ ] T009 [US1] Read and save the choice in apps/client/src/auth/google.ts and useConnection.ts; add the row in apps/client/src/pages/settings/MoveNewsletters.tsx and apps/client/src/pages/SettingsGmail.tsx; make it work in the sample app in apps/client/src/shell/AppContext.tsx
-- [ ] T010 [US1] Update the Privacy page in apps/client/src/pages/Privacy.tsx and its test in public.test.tsx
+- [X] T006 [P] [US1] Failing worker tests for the leave-inbox wish in services/gmail/newsletters/tests/test_nl_gmail_sync.py and test_nl_store.py
+- [X] T007 [US1] Read `leave_inbox` and `move_newsletters_since` in services/gmail/newsletters/src/news_reader_gmail_newsletters/store.py and remove INBOX in gmail_sync.py; count moves in the run log in runner.py
+- [X] T008 [P] [US1] Failing client tests for the switch: apps/client/src/pages/settings/MoveNewsletters.test.tsx, apps/client/src/auth/google.test.ts, apps/client/src/auth/useConnection.test.tsx
+- [X] T009 [US1] Read and save the choice in apps/client/src/auth/google.ts and useConnection.ts; add the row in apps/client/src/pages/settings/MoveNewsletters.tsx and apps/client/src/pages/SettingsGmail.tsx; make it work in the sample app in apps/client/src/shell/AppContext.tsx
+- [X] T010 [US1] Update the Privacy page in apps/client/src/pages/Privacy.tsx and its test in public.test.tsx
 
 ## Phase 4: User Story 2 - Clearing out what is already there (P2)
 
@@ -37,9 +37,9 @@
 
 **Independent Test**: stored newsletters and other mail in the inbox; turn on, run the worker; only the newsletters move
 
-- [ ] T011 [US2] Failing tests for the one-time clear-out in services/gmail/newsletters/tests/test_nl_gmail_sync.py, test_nl_store.py, test_nl_gmail.py and test_nl_runner.py
-- [ ] T012 [US2] Add the clear-out to services/gmail/newsletters/src/news_reader_gmail_newsletters/{gmail_sync,store,gmail,runner}.py
-- [ ] T013 [US2] Extend the local-stack test in services/gmail/newsletters/tests/test_nl_integration.py: turn on, clear out, arrive, turn off
+- [X] T011 [US2] Failing tests for the one-time clear-out in services/gmail/newsletters/tests/test_nl_gmail_sync.py, test_nl_store.py, test_nl_gmail.py and test_nl_runner.py
+- [X] T012 [US2] Add the clear-out to services/gmail/newsletters/src/news_reader_gmail_newsletters/{gmail_sync,store,gmail,runner}.py
+- [X] T013 [US2] Extend the local-stack test in services/gmail/newsletters/tests/test_nl_integration.py: turn on, clear out, arrive, turn off
 
 ## Phase 5: User Story 3 - Turning it off, or moving one back (P2)
 
@@ -47,7 +47,7 @@
 
 **Independent Test**: turn off with a move waiting: it is not moved; read a moved newsletter: no new move
 
-- [ ] T014 [US3] Failing tests, then the check before each group that leaves the inbox, in services/gmail/newsletters/tests/test_nl_gmail_sync.py and src/news_reader_gmail_newsletters/gmail_sync.py
+- [X] T014 [US3] Failing tests, then the check before each group that leaves the inbox, in services/gmail/newsletters/tests/test_nl_gmail_sync.py and src/news_reader_gmail_newsletters/gmail_sync.py
 
 ## Phase 6: User Story 4 - Readers who only gave read access (P3)
 
@@ -55,15 +55,15 @@
 
 **Independent Test**: a read-only connection shows Allow and no switch
 
-- [ ] T015 [US4] Tests and the read-only row in apps/client/src/pages/settings/MoveNewsletters.tsx
+- [X] T015 [US4] Tests and the read-only row in apps/client/src/pages/settings/MoveNewsletters.tsx
 
 ## Phase 7: Polish
 
-- [ ] T016 Playwright and axe tests for every state in three modes at two widths in apps/client/tests/ui/gmail-move.spec.ts, with the stub in apps/client/tests/support-supabase.ts
-- [ ] T017 Visual QA of Settings and Privacy; report in specs/118-gmail-move-newsletters/visual-qa/
-- [ ] T018 Copy review in specs/118-gmail-move-newsletters/ui-copy/
-- [ ] T019 Recording script in tooling/src/recording-scripts.ts and the recording
-- [ ] T020 Update the README status of specs/040-gmail-labels-sync/README.md, which says mail is never archived
+- [X] T016 Playwright and axe tests for every state in three modes at two widths in apps/client/tests/ui/gmail-move.spec.ts, with the stub in apps/client/tests/support-supabase.ts
+- [X] T017 Visual QA of Settings and Privacy; report in specs/118-gmail-move-newsletters/visual-qa/
+- [X] T018 Copy review in specs/118-gmail-move-newsletters/ui-copy/
+- [X] T019 Recording script in tooling/src/recording-scripts.ts and the recording
+- [X] T020 Update the README status of specs/040-gmail-labels-sync/README.md, which says mail is never archived
 
 ## Dependencies
 
@@ -76,3 +76,7 @@ T002 and T003; T006 and T008 (worker and client).
 ## Implementation Strategy
 
 US1 alone is a usable first version. All four stories ship together in one pull request.
+
+## Phase 8: Convergence
+
+- [X] T021 Correct services/gmail/newsletters/README.md, which says the worker never changes anything in the inbox, per FR-003 (contradicts)

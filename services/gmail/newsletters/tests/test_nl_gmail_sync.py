@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from datetime import UTC, datetime
+
 import pytest
-from gmail_fakes import OWNER, OWNER2, FakeMail, FakeStore, refused
+from gmail_fakes import NOW, OWNER, OWNER2, FakeMail, FakeStore, make_raw, refused
+from news_reader_contracts.generated.raw_item_schema import RawItem
 from news_reader_gmail_newsletters.gmail import GmailErrorDetail, GoogleUnavailable
 from news_reader_gmail_newsletters.gmail_sync import (
     LABEL_NAME,
     SyncStats,
+    clear_inbox,
     ensure_label,
     label_changes,
     push_changes,
 )
 from news_reader_gmail_newsletters.store import SyncChange
+from news_reader_worker_core import ItemContext, to_item
 
 
 def world(**account: object) -> tuple[FakeStore, FakeMail]:
@@ -112,6 +118,13 @@ def test_rows_map_to_label_changes(
 
 
 # pushing ---------------------------------------------------------------------------------------
+
+
+def test_leaving_the_inbox_removes_only_inbox() -> None:
+    change = SyncChange("i", "m", True, True, "t", leave_inbox=True)
+    assert label_changes(change, "L") == (["L"], ["UNREAD", "INBOX"])
+    unread = SyncChange("i", "m", True, False, "t", leave_inbox=True)
+    assert label_changes(unread, "L") == (["L", "UNREAD"], ["INBOX"])
 
 
 async def test_nothing_queued_makes_no_gmail_call() -> None:
@@ -260,13 +273,15 @@ async def test_rate_limits_propagate_and_keep_rows() -> None:
 # a clean stop and nothing destructive (US4, FR-009, SC-005) ------------------------------------
 
 
-async def test_no_request_ever_removes_labels_other_than_unread_or_deletes() -> None:
+async def test_no_request_ever_removes_labels_other_than_unread_and_inbox_or_deletes() -> None:
     store, mail = world()
     for n, (add_label, want_read) in enumerate(
         [(True, None), (True, True), (True, False), (False, True), (False, False)]
     ):
         store.queue(f"m{n}", add_label=add_label, want_read=want_read)
     store.queue("solo", want_read=True)
+    store.accounts[OWNER] = replace(store.accounts[OWNER], move_since=SINCE)
+    store.queue("moved", add_label=True, want_read=True, leave_inbox=True)
     mail.modify_fail = {}
     await push(store, mail)
     label = store.label_ids[OWNER]
@@ -275,12 +290,124 @@ async def test_no_request_ever_removes_labels_other_than_unread_or_deletes() -> 
     ]
     assert writes
     assert all(set(add) <= {label, "UNREAD"} for add, _ in writes)
-    assert all(set(remove) <= {"UNREAD"} for _, remove in writes)
+    assert all(set(remove) <= {"UNREAD", "INBOX"} for _, remove in writes)
     assert {r.split(":")[0] for r in mail.requests} <= {"labels", "label_create", "batch_modify"}
 
 
+# leaving the inbox (spec 118) ------------------------------------------------------------------
+
+SINCE = "2026-12-09T11:00:00+00:00"
+
+
+async def test_a_move_adds_the_label_and_leaves_the_inbox() -> None:
+    store, mail = world(move_since=SINCE, label_id="Label_9")
+    mail.labels = [{"id": "Label_9", "name": LABEL_NAME}]
+    store.queue("m1", add_label=True, want_read=True, leave_inbox=True)
+    store.queue("m2", add_label=True, want_read=True)
+    stats = await push(store, mail)
+    assert mail.batches == [
+        (["m1"], ["Label_9"], ["UNREAD", "INBOX"]),
+        (["m2"], ["Label_9"], ["UNREAD"]),
+    ]
+    assert (stats.moved, stats.labelled, stats.read) == (1, 2, 2)
+    assert store.changes == {}
+
+
+async def test_turning_it_off_mid_run_stops_the_move_but_keeps_the_rest() -> None:
+    store, mail = world(label_id="Label_9")  # off now; the row was read while it was on
+    mail.labels = [{"id": "Label_9", "name": LABEL_NAME}]
+    store.queue("m1", add_label=True, want_read=True, leave_inbox=True)
+    stats = await push(store, mail)
+    assert mail.batches == [(["m1"], ["Label_9"], ["UNREAD"])]
+    assert (stats.moved, stats.labelled) == (0, 1)
+
+
+async def test_the_setting_is_checked_before_every_moving_batch_only() -> None:
+    store, mail = world(move_since=SINCE)
+    for n in range(1001):
+        store.queue(f"m{n:04d}", add_label=True, leave_inbox=True, queued_at=f"t{n:04d}")
+    store.queue("read", want_read=True)
+    stats = await push(store, mail)
+    assert store.moving_checks == 2
+    assert stats.moved == 1001
+
+
+async def test_a_refused_move_is_retried_one_by_one() -> None:
+    store, mail = world(move_since=SINCE)
+    store.queue("m1", add_label=True, want_read=True, leave_inbox=True)
+    store.queue("gone", add_label=True, want_read=True, leave_inbox=True)
+    mail.batch_fail = refused(404, "notFound", "batch_modify")
+    mail.modify_fail = {"gone": refused(404, "notFound", "modify")}
+    stats = await push(store, mail)
+    assert mail.modified == [("m1", [store.label_ids[OWNER]], ["UNREAD", "INBOX"])]
+    assert (stats.moved, stats.dropped) == (1, 1)
+
+
+# the one-time clear-out (spec 118, US2) ---------------------------------------------------------
+
+
+async def stored(store: FakeStore, mail: FakeMail, message_id: str, **raw: object) -> None:
+    """A newsletter in Gmail that News reader has already stored."""
+    published = datetime(2026, 12, 1, 8, 30, tzinfo=UTC)
+    message = make_raw(message_id, when_ms=int(published.timestamp() * 1000))
+    mail.add({**message, **raw})
+    item = RawItem.model_validate(
+        {
+            "platform": "newsletter",
+            "external_id": message_id,
+            "url": f"https://mail.google.com/mail/u/0/#all/{message_id}",
+            "title": "Issue",
+            "sender_address": "daily@news.substack.com",
+            "html": "<p>x</p>",
+            "published_at": published.isoformat(),
+        }
+    )
+    context = ItemContext(NOW, owner_id=OWNER, sender_id="00000000-0000-4000-8000-000000000001")
+    await store.insert_newsletter_item(to_item(item, context))
+
+
+async def test_clear_out_queues_only_stored_newsletters_in_the_inbox() -> None:
+    store, mail = world(move_since=SINCE)
+    await stored(store, mail, "letter")
+    await stored(store, mail, "archived", labelIds=["CATEGORY_UPDATES"])
+    mail.add(make_raw("bill", sender="Bank <bank@example.com>"))
+    assert await clear_inbox(store.accounts[OWNER], mail, store) == 1
+    assert [c.message_id for c in store.changes.values()] == ["letter"]
+    assert store.accounts[OWNER].inbox_cleared is True
+    [query] = mail.requests
+    day_before = int(datetime(2026, 11, 30, 8, 30, tzinfo=UTC).timestamp())
+    assert query == f"list:in:inbox -in:spam -in:trash -in:sent -from:me after:{day_before}"
+    await push(store, mail)
+    assert mail.batches == [(["letter"], [store.label_ids[OWNER]], ["UNREAD", "INBOX"])]
+
+
+async def test_clear_out_with_nothing_stored_asks_gmail_nothing() -> None:
+    store, mail = world(move_since=SINCE)
+    assert await clear_inbox(store.accounts[OWNER], mail, store) == 0
+    assert mail.requests == []
+    assert store.accounts[OWNER].inbox_cleared is True
+
+
+@pytest.mark.parametrize("fields", [{}, {"move_since": SINCE, "inbox_cleared": True}])
+async def test_clear_out_runs_once_and_only_while_on(fields: dict[str, object]) -> None:
+    store, mail = world(**fields)
+    await stored(store, mail, "letter")
+    assert await clear_inbox(store.accounts[OWNER], mail, store) == 0
+    assert mail.requests == []
+    assert store.changes == {}
+
+
+async def test_clear_out_does_nothing_when_turned_off_meanwhile() -> None:
+    store, mail = world(move_since=SINCE)
+    await stored(store, mail, "letter")
+    account = store.accounts[OWNER]
+    store.connect(OWNER, sync_enabled=True)
+    assert await clear_inbox(account, mail, store) == 0
+    assert store.changes == {}
+
+
 async def test_a_reader_waiting_to_reconnect_is_not_pushed() -> None:
-    from gmail_fakes import NOW, FakeGoogle, make_settings
+    from gmail_fakes import FakeGoogle, make_settings
     from news_reader_gmail_newsletters.runner import run_pass
 
     store, mail = world()

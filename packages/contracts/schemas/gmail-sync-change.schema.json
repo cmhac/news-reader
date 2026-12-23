@@ -3,7 +3,7 @@
   "$id": "https://news-reader.invalid/schemas/gmail-sync-change.schema.json",
   "title": "GmailSyncChange",
   "description": "One stored newsletter's Gmail change still to make (spec 040): the app label and/or a read state. One row per reader and item; only the latest wish is kept.",
-  "x-version": "1.0.0",
+  "x-version": "1.1.0",
   "x-db": {
     "table": "gmail_sync_changes"
   },
@@ -28,6 +28,11 @@
     "add_label": {
       "type": "boolean",
       "default": false
+    },
+    "leave_inbox": {
+      "type": "boolean",
+      "default": false,
+      "description": "Take the message out of the inbox (spec 118). Only set together with add_label."
     },
     "want_read": {
       "type": ["boolean", "null"],

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Approved by Chris (Dec 23, with the mockups)
+**Status**: Approved (Chris, Dec 23 2026)
 
 **UI impact**: minor
 

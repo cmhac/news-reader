@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -8,6 +9,7 @@ from gmail_fakes import (
     NOW,
     OWNER,
     OWNER2,
+    SECRET,
     FakeGoogle,
     FakeMail,
     FakeStore,
@@ -16,6 +18,7 @@ from gmail_fakes import (
     ms,
     refused,
 )
+from news_reader_gmail_newsletters.pacing import PacingDeadline
 from news_reader_gmail_newsletters.runner import run_pass
 from news_reader_worker_core import RunStatus
 
@@ -301,9 +304,10 @@ async def test_a_sync_reader_gets_its_changes_pushed_and_logged(
     assert outcome.status == "ok"
     assert (outcome.sync.labelled, outcome.sync.read) == (1, 1)
     assert store.changes == {}
-    assert "reader 11111111 gmail: labelled=1 marked_read=1 marked_unread=0 dropped=0 failed=0" in [
-        r.getMessage() for r in caplog.records
-    ]
+    assert (
+        "reader 11111111 gmail: labelled=1 marked_read=1 marked_unread=0 moved=0 dropped=0 failed=0"
+        in [r.getMessage() for r in caplog.records]
+    )
 
 
 async def test_a_reader_without_sync_is_not_pushed(caplog: pytest.LogCaptureFixture) -> None:
@@ -359,3 +363,55 @@ async def test_a_given_measurer_is_used_and_left_open() -> None:
     assert result.exit_code == 0
     assert ["https://cdn.example/a.jpg"] in seen
     assert result.outcomes[0].stats.featured >= 1
+
+
+# --- spec 118: clearing the inbox after a reader turns moving on ------------------------------
+
+SINCE = "2026-12-09T11:00:00+00:00"
+
+
+def raising(error: Exception):  # type: ignore[no-untyped-def]
+    async def fail(owner_id: str) -> None:
+        raise error
+
+    return fail
+
+
+async def test_turning_on_moving_clears_stored_newsletters_in_the_same_run(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = sync_world()
+    store.accounts[OWNER] = replace(store.accounts[OWNER], move_since=SINCE)
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    moved = [ids for ids, _, remove in mails["token-for-1111"].batches if "INBOX" in remove]
+    assert moved == [["m-new"]]
+    assert outcome.sync.moved == 1
+    assert store.accounts[OWNER].inbox_cleared is True
+    assert any("moved=1" in r.getMessage() for r in caplog.records)
+
+
+async def test_a_failed_clear_out_keeps_the_other_changes_and_the_ingest(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    store, mails, google = sync_world()
+    store.accounts[OWNER] = replace(store.accounts[OWNER], move_since=SINCE)
+    store.oldest_newsletter = raising(RuntimeError(f"no {SECRET}"))  # type: ignore[method-assign]
+    result = await go(store, mails, google)
+    [outcome] = result.outcomes
+    assert outcome.status == "ok" and result.exit_code == 0
+    assert outcome.sync.labelled == 1 and store.changes == {}
+    assert store.accounts[OWNER].inbox_cleared is False  # tried again next run
+    lines = [r.getMessage() for r in caplog.records if "inbox clear-out" in r.getMessage()]
+    assert len(lines) == 1 and SECRET not in lines[0]
+
+
+async def test_a_clear_out_out_of_time_waits_for_the_next_run() -> None:
+    store, mails, google = sync_world()
+    store.accounts[OWNER] = replace(store.accounts[OWNER], move_since=SINCE)
+    store.oldest_newsletter = raising(PacingDeadline())  # type: ignore[method-assign]
+    result = await go(store, mails, google)
+    assert result.outcomes[0].sync.stopped == "out of time"
+    assert store.accounts[OWNER].inbox_cleared is False

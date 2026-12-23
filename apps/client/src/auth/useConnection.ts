@@ -13,6 +13,7 @@ import {
   readConnection,
   readReturnError,
   saveConnection,
+  saveMoveNewsletters,
   sendMagicLink,
   verifyCode,
   signInWithGoogle,
@@ -38,6 +39,8 @@ export interface ConnectionState {
   turnOnSync?: () => void;
   /** How the last Gmail sync upgrade ended, for the line above the feed; null when none. */
   syncOutcome?: 'on' | 'off' | null;
+  /** Moves approved newsletters out of the Gmail inbox, or stops (spec 118); false if not saved. */
+  setMoveNewsletters: (on: boolean) => Promise<boolean>;
   disconnect: () => void;
   /** Settles with null when the link was sent, or why it was not. */
   sendLink: (email: string) => Promise<string | null>;
@@ -265,6 +268,14 @@ export function useConnection(client: SupabaseClient): ConnectionState {
       sessionStorage.setItem(AFTER_SIGN_IN, window.location.pathname);
       setSyncOutcome(null);
       void connectGmail(client, origin, connection.email, own).then(started);
+    },
+    setMoveNewsletters: async (on) => {
+      const show = (movesNewsletters: boolean) =>
+        setConnection((now) => now && { ...now, movesNewsletters });
+      show(on);
+      const saved = await saveMoveNewsletters(client, on);
+      if (!saved) show(!on);
+      return saved;
     },
     disconnect: () => {
       clearReadingPlaces();

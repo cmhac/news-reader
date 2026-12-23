@@ -43,6 +43,8 @@ export interface Connection {
   needsReconnectSince: string | null;
   /** The reader granted gmail.modify: labels and read state are kept in sync (spec 040). */
   syncEnabled?: boolean;
+  /** The reader asked to move approved newsletters out of the Gmail inbox (spec 118). */
+  movesNewsletters?: boolean;
 }
 
 /** Why the reader left for Google: a sign-in or connection, or turning on Gmail sync. */
@@ -213,7 +215,7 @@ export async function signOut(client: SupabaseClient): Promise<void> {
 export async function readConnection(client: SupabaseClient): Promise<Connection | null> {
   const { data } = await client
     .from('gmail_accounts')
-    .select('email, connected_at, needs_reconnect_since, sync_enabled_at')
+    .select('email, connected_at, needs_reconnect_since, sync_enabled_at, move_newsletters_since')
     .maybeSingle();
   if (!data) {
     return null;
@@ -223,7 +225,14 @@ export async function readConnection(client: SupabaseClient): Promise<Connection
     connectedAt: data.connected_at as string,
     needsReconnectSince: (data.needs_reconnect_since as string | null) ?? null,
     syncEnabled: Boolean(data.sync_enabled_at),
+    movesNewsletters: Boolean(data.move_newsletters_since),
   };
+}
+
+/** Turns moving approved newsletters out of the inbox on or off (spec 118); false if not saved. */
+export async function saveMoveNewsletters(client: SupabaseClient, on: boolean): Promise<boolean> {
+  const { error } = await client.rpc('set_move_newsletters', { p_on: on });
+  return !error;
 }
 
 const notConnected = (reason: string): Result => ({ kind: 'not-connected', reason });

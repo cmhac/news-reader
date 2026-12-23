@@ -11,6 +11,7 @@ const reader = (over: Partial<ConnectionState> = {}): ConnectionState => ({
   linkSent: false,
   signInWithGoogle: vi.fn(async () => {}),
   connect: vi.fn(),
+  setMoveNewsletters: vi.fn(async () => true),
   disconnect: vi.fn(),
   sendLink: vi.fn(async () => null),
   verifyCode: vi.fn(async () => null),

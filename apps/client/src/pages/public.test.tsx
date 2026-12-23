@@ -172,7 +172,11 @@ describe('privacy policy (US4)', () => {
     expect(text).not.toMatch(/read-only access/);
     expect(text).toMatch(/permission to read and\s+change your mail/);
     expect(text).toMatch(
-      /also covers sending\s+email, but News reader never sends, deletes or archives/,
+      /also covers sending\s+email, but News reader never sends or\s+deletes anything/,
+    );
+    // Spec 118: moving is the reader's choice, named as the Settings row names it.
+    expect(text).toMatch(
+      /If you turn on Move newsletters out of my inbox in Settings, it\s+also takes newsletters from senders you approved out of your inbox/,
     );
     expect(text).toMatch(/adds a “News reader” label/);
     expect(text).toMatch(/deleted at once, except any\s+you saved/);

@@ -433,6 +433,16 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   '/feed?rec=gmail-sync': [{ wait: 1200 }, { click: 'Not now' }, { wait: 1200 }],
   // Spec 069: Settings › Gmail no longer has a sync block; the clip shows the plain Gmail section.
   '/settings?rec=gmail-sync': [{ wait: 800 }, { scroll: 400 }, { wait: 1200 }],
+  // Spec 118: a reader whose Gmail allows changes turns moving newsletters on, then off.
+  '/settings?demo=gmail&rec=gmail-move': [
+    { wait: 1200 },
+    { click: 'Move newsletters out of my inbox' },
+    { wait: 2500 },
+    { click: 'Move newsletters out of my inbox' },
+    { wait: 1200 },
+  ],
+  // Spec 118: a read-only Gmail connection is offered Allow instead of the switch.
+  '/settings?rec=gmail-move-allow': [{ wait: 2500 }],
   // Spec 059: the header and the Sources panel count newsletters only.
   '/feed?rec=newsletter-counts': [
     { wait: 1000 },

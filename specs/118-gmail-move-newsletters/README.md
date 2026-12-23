@@ -26,7 +26,7 @@ This is part of the Gmail connection. It builds on the label and read marks from
 
 ## Status
 
-Approved, being built
+Built, waiting for review
 
 ## Links
 

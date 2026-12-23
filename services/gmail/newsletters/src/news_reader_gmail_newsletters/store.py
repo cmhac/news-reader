@@ -43,6 +43,10 @@ class Account:
     needs_reconnect_since: datetime | None
     sync_enabled: bool = False  # the reader granted gmail.modify (spec 040)
     label_id: str | None = None
+    move_since: str | None = (
+        None  # moving newsletters is on since (spec 118), as the database wrote it
+    )
+    inbox_cleared: bool = False  # the one-time clear-out for this turn-on is done (spec 118)
 
 
 @dataclass(frozen=True)
@@ -55,6 +59,7 @@ class SyncChange:
     want_read: bool | None
     queued_at: str  # as the database returned it, to delete only an unchanged row
     attempts: int = 0
+    leave_inbox: bool = False  # take it out of the inbox (spec 118)
 
 
 _DONE_CHUNK = 50  # rows per delete request, so the filter stays a short URL
@@ -169,6 +174,9 @@ class GmailStore(Storage, Protocol):
     ) -> list[SyncChange]: ...
     async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None: ...
     async def count_attempt(self, owner_id: str, change: SyncChange) -> bool: ...
+    async def still_moving(self, owner_id: str) -> bool: ...
+    async def oldest_newsletter(self, owner_id: str) -> datetime | None: ...
+    async def queue_inbox_moves(self, owner_id: str, since: str, message_ids: list[str]) -> int: ...
 
 
 class GmailStorage(PostgrestStorage):
@@ -186,7 +194,7 @@ class GmailStorage(PostgrestStorage):
             "/gmail_accounts",
             params={
                 "select": "owner_id,email,history_id,last_sync_at,needs_reconnect_since,"
-                "sync_enabled_at,label_id",
+                "sync_enabled_at,label_id,move_newsletters_since,inbox_cleared_at",
                 "order": "connected_at.asc",
             },
         )
@@ -199,6 +207,8 @@ class GmailStorage(PostgrestStorage):
                 _when(row["needs_reconnect_since"]),
                 row.get("sync_enabled_at") is not None,
                 row.get("label_id"),
+                row.get("move_newsletters_since"),
+                row.get("inbox_cleared_at") is not None,
             )
             for row in rows
         ]
@@ -569,7 +579,7 @@ class GmailStorage(PostgrestStorage):
     ) -> list[SyncChange]:
         """Queued changes, oldest first; `after` continues past the last row of a page."""
         params = {
-            "select": "item_id,message_id,add_label,want_read,queued_at,attempts",
+            "select": "item_id,message_id,add_label,want_read,queued_at,attempts,leave_inbox",
             "owner_id": f"eq.{owner_id}",
             "order": "queued_at.asc,item_id.asc",
             "limit": str(limit),
@@ -588,9 +598,50 @@ class GmailStorage(PostgrestStorage):
                 row["want_read"],
                 row["queued_at"],
                 int(row["attempts"]),
+                bool(row["leave_inbox"]),
             )
             for row in rows
         ]
+
+    async def still_moving(self, owner_id: str) -> bool:
+        """Whether the reader still wants newsletters moved, asked right before a move (spec 118)."""
+        rows = await self._send(
+            "GET",
+            "/gmail_accounts",
+            params={
+                "select": "owner_id",
+                "owner_id": f"eq.{owner_id}",
+                "move_newsletters_since": "not.is.null",
+            },
+        )
+        return bool(rows)
+
+    async def oldest_newsletter(self, owner_id: str) -> datetime | None:
+        """When the reader's oldest stored newsletter was sent, or None with none stored."""
+        rows = await self._send(
+            "GET",
+            "/items",
+            params={
+                "select": "published_at",
+                "owner_id": f"eq.{owner_id}",
+                "platform": "eq.newsletter",
+                "published_at": "not.is.null",
+                "order": "published_at.asc",
+                "limit": "1",
+            },
+        )
+        return _when(rows[0]["published_at"]) if rows else None
+
+    async def queue_inbox_moves(self, owner_id: str, since: str, message_ids: list[str]) -> int:
+        """Queue the stored newsletters among these inbox messages and record the clear-out as done.
+        The database matches them, and does nothing if the setting changed since `since`."""
+        return int(
+            await self._send(
+                "POST",
+                "/rpc/gmail_queue_inbox_moves",
+                body={"p_owner": owner_id, "p_since": since, "p_message_ids": message_ids},
+            )
+        )
 
     async def finish_changes(self, owner_id: str, done: list[SyncChange]) -> None:
         """Remove applied rows, unless the app queued a newer wish for them meanwhile."""

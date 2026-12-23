@@ -1,0 +1,16 @@
+{
+  "hash": "dd1f30a8f4288c27c92d953137316028216cbd81ddeac72b4c7c933087a77772",
+  "commit": "93c9f5eec24acd7e8714e0e9b4b80f07ada7b3bd",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Settings (switch on with its message, and the read-only Allow row) and the Privacy page at 390 and 1280 wide in light, dark and E-reader, against the approved mockups: same order, spacing and wording, nothing clipped or overlapping.",
+    "pnpm gate snug: no errors; its warnings are on the component gallery and sample pages, which this change does not touch.",
+    "axe: no violations with the switch on, after a failed save, and on the read-only row, in all three modes at both widths (tests/ui/gmail-move.spec.ts).",
+    "No layout bugs found, so no fixes. The test also checks that Allow stays clear of the text beside it and that nothing scrolls sideways.",
+    "Could not verify: a real Gmail inbox. The worker's Gmail calls are tested against stand-ins; the check on dev is in quickstart.md."
+  ]
+}

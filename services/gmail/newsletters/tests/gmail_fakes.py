@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -160,7 +161,7 @@ class FakeMail:
         self._check("profile")
         return {"email": "me@example.com", "history_id": self.history_id}
 
-    async def list_messages(self, query: str) -> list[str]:
+    async def list_messages(self, query: str, limit: int = 5000) -> list[str]:
         self._check(f"list:{query}")
         after = re.search(r"after:(\d+)", query)
         sender = re.search(r"from:(\S+)", query)
@@ -168,6 +169,10 @@ class FakeMail:
         found = []
         for message_id, raw in self.messages.items():
             when = int(raw["internalDate"]) / 1000
+            if re.search(r"(^|\s)in:inbox", query) and "INBOX" not in raw.get(
+                "labelIds", ["INBOX"]
+            ):
+                continue
             if after and when < int(after.group(1)):
                 continue
             if newer and when < (NOW - timedelta(days=int(newer.group(1)))).timestamp():
@@ -176,7 +181,7 @@ class FakeMail:
             if sender and sender.group(1) not in headers["From"] and sender.group(1) != "me":
                 continue
             found.append((when, message_id))
-        return [message_id for _, message_id in sorted(found, reverse=True)]
+        return [message_id for _, message_id in sorted(found, reverse=True)][:limit]
 
     async def list_history(self, start_history_id: str) -> tuple[list[str], str]:
         self._check("history")
@@ -288,6 +293,7 @@ class FakeStore(FakeStorage):
         self.changes: dict[tuple[str, str], SyncChange] = {}
         self.label_ids: dict[str, str] = {}
         self.pages_read = 0
+        self.moving_checks = 0  # spec 118
         # spec 044: picture sizes, chosen pictures and checked letters
         self.stored: dict[str, list[StoredImage]] = {}
         self.featured: dict[str, list[Picture]] = {}
@@ -313,6 +319,8 @@ class FakeStore(FakeStorage):
             fields.get("needs_reconnect_since"),
             fields.get("sync_enabled", False),
             fields.get("label_id"),
+            fields.get("move_since"),
+            fields.get("inbox_cleared", False),
         )
         self.accounts[owner_id] = account
         return account
@@ -360,26 +368,15 @@ class FakeStore(FakeStorage):
         return owner_id in self.accounts
 
     async def mark_needs_reconnect(self, owner_id: str, at: datetime) -> None:
-        old = self.accounts[owner_id]
-        self.accounts[owner_id] = Account(
-            owner_id,
-            old.email,
-            old.history_id,
-            old.last_sync_at,
-            at,
-            old.sync_enabled,
-            old.label_id,
-        )
+        self.accounts[owner_id] = replace(self.accounts[owner_id], needs_reconnect_since=at)
 
     async def save_position(
         self, owner_id: str, history_id: str | None, synced_at: datetime
     ) -> None:
         self._maybe_fail("save_position")
-        old = self.accounts[owner_id]
-        self.accounts[owner_id] = Account(
-            owner_id, old.email, history_id, synced_at, old.needs_reconnect_since,
-            old.sync_enabled, old.label_id,
-        )  # fmt: skip
+        self.accounts[owner_id] = replace(
+            self.accounts[owner_id], history_id=history_id, last_sync_at=synced_at
+        )
 
     async def note_sender(
         self,
@@ -605,10 +602,12 @@ class FakeStore(FakeStorage):
         owner_id: str = OWNER,
         attempts: int = 0,
         queued_at: str | None = None,
+        leave_inbox: bool = False,
     ) -> SyncChange:
         change = SyncChange(
             f"item-{message_id}", message_id, add_label, want_read,
             queued_at or f"2026-12-11T12:00:{len(self.changes):02d}+00:00", attempts,
+            leave_inbox,
         )  # fmt: skip
         self.changes[(owner_id, change.item_id)] = change
         return change
@@ -640,11 +639,37 @@ class FakeStore(FakeStorage):
         if change.attempts + 1 >= MAX_ATTEMPTS:
             self.changes.pop(key, None)
             return True
-        self.changes[key] = SyncChange(
-            change.item_id, change.message_id, change.add_label, change.want_read,
-            change.queued_at, change.attempts + 1,
-        )  # fmt: skip
+        self.changes[key] = replace(change, attempts=change.attempts + 1)
         return False
+
+    # spec 118 ------------------------------------------------------------------------------------
+
+    async def still_moving(self, owner_id: str) -> bool:
+        self._maybe_fail("still_moving")
+        self.moving_checks += 1
+        return self.accounts[owner_id].move_since is not None
+
+    async def oldest_newsletter(self, owner_id: str) -> datetime | None:
+        self._maybe_fail("oldest_newsletter")
+        times = [
+            datetime.fromisoformat(str(item.root.published_at))
+            for (owner, _), item in self.news_items.items()
+            if owner == owner_id
+        ]
+        return min(times, default=None)
+
+    async def queue_inbox_moves(self, owner_id: str, since: str, message_ids: list[str]) -> int:
+        """Like `gmail_queue_inbox_moves`: this turn-on only, stored newsletters only."""
+        self._maybe_fail("queue_inbox_moves")
+        if self.accounts[owner_id].move_since != since:
+            return 0
+        self.accounts[owner_id] = replace(self.accounts[owner_id], inbox_cleared=True)
+        stored = [i for i in message_ids if (owner_id, i) in self.news_items]
+        for message_id in stored:
+            self.queue(
+                message_id, add_label=True, want_read=True, leave_inbox=True, owner_id=owner_id
+            )
+        return len(stored)
 
 
 class TickClock:

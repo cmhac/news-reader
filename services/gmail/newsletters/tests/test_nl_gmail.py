@@ -55,6 +55,7 @@ async def test_list_messages_empty_and_capped() -> None:
         )
 
     assert len(await client(endless).list_messages("q")) == 5000
+    assert len(await client(endless).list_messages("q", 7500)) == 7500
 
 
 async def test_history_collects_added_ids_and_dedupes() -> None:

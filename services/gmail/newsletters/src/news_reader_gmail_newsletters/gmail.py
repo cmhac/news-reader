@@ -243,11 +243,11 @@ class GmailClient:
         data = await self._get("/profile")
         return {"email": data["emailAddress"], "history_id": str(data["historyId"])}
 
-    async def list_messages(self, query: str) -> list[str]:
+    async def list_messages(self, query: str, limit: int = _MAX_IDS) -> list[str]:
         """Message ids matching the query, newest first as Gmail returns them."""
         ids: list[str] = []
         page: str | None = None
-        while len(ids) < _MAX_IDS:
+        while len(ids) < limit:
             params = {"q": query, "maxResults": str(_PAGE)}
             if page:
                 params["pageToken"] = page

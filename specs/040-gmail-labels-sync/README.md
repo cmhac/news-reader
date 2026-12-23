@@ -13,7 +13,7 @@ Until now the app could only look at your Gmail, never change it. So a newslette
 - Each newsletter from a sender you approved gets the "News reader" label in Gmail, including the ones already in the app when you turn this on.
 - Reading it in the app marks it read in Gmail, "Mark unread" marks it unread there, and reading it in Gmail marks it read in the app. Changes show within about ten minutes, because a background job makes them.
 - The app needs a wider Gmail permission for this. People who connected Gmail before see one small notice with one button that goes straight to Google's permission screen. Ignoring it changes nothing: newsletters keep arriving as before.
-- The app never deletes, archives or moves your email, and never touches mail that is not a newsletter you approved. Behind the scenes, the database keeps a short to-do list of changes for Gmail, and the background job works through it after collecting new mail.
+- The app never deletes your email, moves it out of the inbox only for readers who turn that on in Settings (added later, see [118](../118-gmail-move-newsletters/)), and never touches mail that is not a newsletter you approved. Behind the scenes, the database keeps a short to-do list of changes for Gmail, and the background job works through it after collecting new mail.
 
 ## Where it fits
 
