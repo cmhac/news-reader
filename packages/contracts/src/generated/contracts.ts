@@ -445,6 +445,14 @@ sync_enabled_at?: (string | null)
  */
 label_id?: (string | null)
 /**
+ * When the reader turned on moving approved newsletters out of the inbox (spec 118); null while it is off.
+ */
+move_newsletters_since?: (string | null)
+/**
+ * When the worker finished moving the newsletters already in the inbox for this turn-on (spec 118); null while that is still to do or moving is off.
+ */
+inbox_cleared_at?: (string | null)
+/**
  * When the in-app first pass started (spec 062); once per connection.
  */
 first_pass_started_at?: (string | null)
@@ -476,6 +484,10 @@ item_id: string
  */
 message_id: string
 add_label?: boolean
+/**
+ * Take the message out of the inbox (spec 118). Only set together with add_label.
+ */
+leave_inbox?: boolean
 /**
  * true = mark read, false = mark unread, null = leave as is.
  */

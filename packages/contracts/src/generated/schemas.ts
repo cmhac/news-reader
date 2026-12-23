@@ -787,7 +787,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/gmail-account.schema.json",
     "title": "GmailAccount",
-    "x-version": "1.3.0",
+    "x-version": "1.4.0",
     "x-db": {
       "table": "gmail_accounts"
     },
@@ -862,6 +862,24 @@ export const schemas = {
         "maxLength": 200,
         "description": "Gmail id of the reader's \"News reader\" label (spec 040), kept by the Gmail worker."
       },
+      "move_newsletters_since": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the reader turned on moving approved newsletters out of the inbox (spec 118); null while it is off."
+      },
+      "inbox_cleared_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the worker finished moving the newsletters already in the inbox for this turn-on (spec 118); null while that is still to do or moving is off."
+      },
       "first_pass_started_at": {
         "type": [
           "string",
@@ -912,7 +930,7 @@ export const schemas = {
     "$id": "https://news-reader.invalid/schemas/gmail-sync-change.schema.json",
     "title": "GmailSyncChange",
     "description": "One stored newsletter's Gmail change still to make (spec 040): the app label and/or a read state. One row per reader and item; only the latest wish is kept.",
-    "x-version": "1.0.0",
+    "x-version": "1.1.0",
     "x-db": {
       "table": "gmail_sync_changes"
     },
@@ -941,6 +959,11 @@ export const schemas = {
       "add_label": {
         "type": "boolean",
         "default": false
+      },
+      "leave_inbox": {
+        "type": "boolean",
+        "default": false,
+        "description": "Take the message out of the inbox (spec 118). Only set together with add_label."
       },
       "want_read": {
         "type": [

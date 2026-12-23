@@ -444,6 +444,7 @@ QUEUE_ROW = {
     "message_id": "m1",
     "add_label": True,
     "want_read": None,
+    "leave_inbox": True,
     "queued_at": "2026-12-11T12:00:00.123456+00:00",
     "attempts": 2,
 }
@@ -470,6 +471,7 @@ async def test_accounts_carry_sync_and_label() -> None:
     )
     [account] = await storage(rec).list_accounts()
     assert (account.sync_enabled, account.label_id) == (True, "Label_1")
+    assert (account.move_since, account.inbox_cleared) == (None, False)
     assert "sync_enabled_at,label_id" in rec.requests[0].url.params["select"]
 
 
@@ -484,7 +486,7 @@ async def test_pending_changes_pages_in_queue_order() -> None:
     rec = Recorder({("GET", "/rest/v1/gmail_sync_changes"): httpx.Response(200, json=[QUEUE_ROW])})
     s = storage(rec)
     [change] = await s.pending_changes(OWNER)
-    assert change == SyncChange("i1", "m1", True, None, QUEUE_ROW["queued_at"], 2)
+    assert change == SyncChange("i1", "m1", True, None, QUEUE_ROW["queued_at"], 2, True)
     first = rec.requests[0].url.params
     assert (first["owner_id"], first["order"], first["limit"]) == (
         f"eq.{OWNER}",
@@ -551,3 +553,63 @@ async def test_senders_needing_previews_and_marking_them_filled() -> None:
     patch = rec.requests[-1]
     assert patch.method == "PATCH" and patch.url.params["id"] == "eq.s1"
     assert rec.last_json() == {"previews_filled_at": NOW.isoformat()}
+
+
+# moving out of the inbox (spec 118) ------------------------------------------------------------
+
+SINCE = "2026-12-23T17:00:00.123456+00:00"
+
+
+async def test_accounts_carry_the_move_setting_as_the_database_wrote_it() -> None:
+    row = {
+        "owner_id": OWNER,
+        "email": "me@example.com",
+        "history_id": None,
+        "last_sync_at": None,
+        "needs_reconnect_since": None,
+        "sync_enabled_at": "2026-12-11T12:00:00+00:00",
+        "label_id": None,
+        "move_newsletters_since": SINCE,
+        "inbox_cleared_at": "2026-12-23T17:10:00+00:00",
+    }
+    rec = Recorder({("GET", "/rest/v1/gmail_accounts"): httpx.Response(200, json=[row])})
+    [account] = await storage(rec).list_accounts()
+    assert (account.move_since, account.inbox_cleared) == (SINCE, True)
+    select = rec.requests[0].url.params["select"]
+    assert "move_newsletters_since,inbox_cleared_at" in select
+
+
+@pytest.mark.parametrize(("rows", "moving"), [([{"owner_id": OWNER}], True), ([], False)])
+async def test_still_moving_asks_the_database(rows: list[dict[str, str]], moving: bool) -> None:
+    rec = Recorder({("GET", "/rest/v1/gmail_accounts"): httpx.Response(200, json=rows)})
+    assert await storage(rec).still_moving(OWNER) is moving
+    params = rec.requests[0].url.params
+    assert params["owner_id"] == f"eq.{OWNER}"
+    assert params["move_newsletters_since"] == "not.is.null"
+
+
+@pytest.mark.parametrize(
+    ("rows", "oldest"),
+    [
+        ([{"published_at": "2026-12-01T08:30:00+00:00"}], datetime(2026, 12, 1, 8, 30, tzinfo=UTC)),
+        ([], None),
+    ],
+)
+async def test_oldest_newsletter(rows: list[dict[str, str]], oldest: datetime | None) -> None:
+    rec = Recorder({("GET", "/rest/v1/items"): httpx.Response(200, json=rows)})
+    assert await storage(rec).oldest_newsletter(OWNER) == oldest
+    params = rec.requests[0].url.params
+    assert (params["owner_id"], params["platform"]) == (f"eq.{OWNER}", "eq.newsletter")
+    assert (params["order"], params["limit"]) == ("published_at.asc", "1")
+    assert params["published_at"] == "not.is.null"
+
+
+async def test_inbox_moves_go_through_the_database_function() -> None:
+    path = ("POST", "/rest/v1/rpc/gmail_queue_inbox_moves")
+    rec = Recorder({path: httpx.Response(200, json=2)})
+    assert await storage(rec).queue_inbox_moves(OWNER, SINCE, ["a", "b", "c"]) == 2
+    assert rec.last_json() == {
+        "p_owner": OWNER,
+        "p_since": SINCE,
+        "p_message_ids": ["a", "b", "c"],
+    }

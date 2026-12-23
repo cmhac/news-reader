@@ -56,6 +56,7 @@ describe('services', () => {
   it('picks a sample variant from ?demo= (reader, unsaved; anything else is the administrator)', async () => {
     expect(demoVariant('?demo=reader')).toBe('reader');
     expect(demoVariant('?mode=dark&demo=unsaved')).toBe('unsaved');
+    expect(demoVariant('?demo=gmail')).toBe('gmail');
     expect(demoVariant('?demo=root')).toBe('admin');
     expect(demoVariant('?demo=article')).toBe('admin');
     expect(demoVariant('')).toBe('admin');

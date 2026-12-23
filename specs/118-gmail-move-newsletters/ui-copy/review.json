@@ -1,0 +1,52 @@
+{
+  "notes": [
+    "Checked each line against the database functions and the Gmail worker: only stored newsletters from approved senders move, older ones in the inbox included, and nothing is sent or deleted.",
+    "\"Moving starts within 10 minutes\" matches the worker's schedule (every 10 minutes) and is hidden while Gmail needs a reconnect, when it would not be true.",
+    "\"Couldn’t save. Try again.\" is the standard message. The Privacy page names the setting exactly as Settings does. Wording is what Chris approved with the mockups on Dec 23.",
+    "Read in place at 390 and 1280 px in light, dark and E-reader. The switch's spoken name is its visible title."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": "If you connect Gmail, News reader asks Google for permission to read and change your mail. Google’s permission also covers sending email, but News reader never sends, deletes or archives anything. It makes only two changes: it adds a “News reader” label to your newsletters and updates whether they’re marked read. It checks your incoming mail to find newsletters. Mail that isn’t a newsletter is discarded after the check and never stored.",
+      "text": "If you connect Gmail, News reader asks Google for permission to read and change your mail. Google’s permission also covers sending email, but News reader never sends or deletes anything. It adds a “News reader” label to your newsletters and updates whether they’re marked read. If you turn on Move newsletters out of my inbox in Settings, it also takes newsletters from senders you approved out of your inbox and keeps them under that label. It checks your incoming mail to find newsletters. Mail that isn’t a newsletter is discarded after the check and never stored.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "Move newsletters out of my inbox",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "News reader needs permission to change your Gmail",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "Allow",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "Moves approved newsletters, including older ones, to your News reader label",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "Moving starts within 10 minutes",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/MoveNewsletters.tsx",
+      "old": null,
+      "text": "Couldn’t save. Try again.",
+      "decision": "new"
+    }
+  ]
+}

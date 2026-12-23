@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import subprocess
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -55,6 +56,32 @@ if STATUS is not None and not _has_spec_013(STATUS):
     STATUS = None
 
 
+async def _rpc_as_reader(
+    http: httpx.AsyncClient,
+    api: str,
+    publishable: str,
+    email: str,
+    password: str,
+    function: str,
+    body: Mapping[str, object],
+) -> None:
+    """Sign in as the reader and call a database function, as the app does."""
+    token = (
+        await http.post(
+            f"{api}/auth/v1/token",
+            params={"grant_type": "password"},
+            json={"email": email, "password": password},
+            headers={"apikey": publishable},
+        )
+    ).json()["access_token"]
+    response = await http.post(
+        f"{api}/rest/v1/rpc/{function}",
+        json=body,
+        headers={"apikey": publishable, "Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code in (200, 204), response.text
+
+
 async def _connect(
     auth: httpx.AsyncClient,
     api: str,
@@ -63,21 +90,18 @@ async def _connect(
     password: str,
     scopes: tuple[str, ...] = ("gmail",),
 ) -> None:
-    """Sign in as the reader and run connect_gmail, as the sign-in page does."""
-    token = (
-        await auth.post(
-            f"{api}/auth/v1/token",
-            params={"grant_type": "password"},
-            json={"email": email, "password": password},
-            headers={"apikey": publishable},
-        )
-    ).json()["access_token"]
-    response = await auth.post(
-        f"{api}/rest/v1/rpc/connect_gmail",
-        json={"token": "it-refresh-token", "gmail_email": email, "token_scopes": list(scopes)},
-        headers={"apikey": publishable, "Authorization": f"Bearer {token}"},
+    """Run connect_gmail, as the sign-in page does."""
+    body = {"token": "it-refresh-token", "gmail_email": email, "token_scopes": list(scopes)}
+    await _rpc_as_reader(auth, api, publishable, email, password, "connect_gmail", body)
+
+
+async def _set_moving(
+    http: httpx.AsyncClient, api: str, publishable: str, email: str, password: str, on: bool
+) -> None:
+    """The Settings switch of spec 118."""
+    await _rpc_as_reader(
+        http, api, publishable, email, password, "set_move_newsletters", {"p_on": on}
     )
-    assert response.status_code in (200, 204), response.text
 
 
 @pytest.mark.skipif(STATUS is None, reason=SKIP_REASON)
@@ -209,6 +233,26 @@ async def test_gmail_sync_queue_against_the_local_stack() -> None:
 
             [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
             assert account.label_id == "Label_it"
+            assert account.move_since is None and not account.inbox_cleared
+
+            # Spec 118: turn moving on as the reader, clear the inbox once, then turn it off.
+            await _set_moving(http, api, publishable, email, password, True)
+            [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
+            assert account.move_since is not None and not account.inbox_cleared
+            assert await storage.still_moving(owner)
+            assert await storage.oldest_newsletter(owner) == datetime(2026, 12, 9, tzinfo=UTC)
+            stored, other = f"it-sync-0-{owner}", "not-a-newsletter"
+            assert await storage.queue_inbox_moves(owner, "2020-01-01T00:00:00Z", [stored]) == 0
+            assert await storage.queue_inbox_moves(owner, account.move_since, [stored, other]) == 1
+            [move] = await storage.pending_changes(owner)
+            assert (move.message_id, move.add_label, move.want_read) == (stored, True, True)
+            assert move.leave_inbox
+            [account] = [a for a in await storage.list_accounts() if a.owner_id == owner]
+            assert account.inbox_cleared
+            await _set_moving(http, api, publishable, email, password, False)
+            assert not await storage.still_moving(owner)
+            [kept] = await storage.pending_changes(owner)
+            assert kept.add_label and not kept.leave_inbox
         finally:
             await http.delete(f"{api}/auth/v1/admin/users/{owner}", headers=admin)
 

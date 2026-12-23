@@ -20,7 +20,7 @@ from news_reader_worker_core import (
 from .classifier import Classifier, load_classifier
 from .featuring import Measurer
 from .gmail import GoogleAccess, GoogleUnavailable, GrantRevoked
-from .gmail_sync import SyncStats, push_changes
+from .gmail_sync import SyncStats, clear_inbox, push_changes
 from .measure import RemoteMeasurer, user_agent
 from .pacing import PacingDeadline
 from .settings import GmailSettings
@@ -121,6 +121,17 @@ async def _push(
     """Gmail changes in their own error boundary: a failure here never fails the ingest (FR-015);
     the rows stay queued for the next run."""
     try:
+        await clear_inbox(account, client, storage)
+    except PacingDeadline:
+        outcome.sync.stopped = "out of time"
+        return
+    except Exception as error:  # noqa: BLE001 - tried again next run; the queued changes still go
+        log.info(
+            "reader %s inbox clear-out stopped: %s",
+            outcome.reader,
+            redact(f"{type(error).__name__}: {error}", secrets)[:500],
+        )
+    try:
         await push_changes(account, client, storage, outcome.sync, out_of_time=out_of_time)
     except PacingDeadline:
         outcome.sync.stopped = "out of time"
@@ -212,11 +223,13 @@ async def run_pass(
         )
         if outcome.sync_enabled:
             log.info(
-                "reader %s gmail: labelled=%d marked_read=%d marked_unread=%d dropped=%d failed=%d",
+                "reader %s gmail: labelled=%d marked_read=%d marked_unread=%d moved=%d dropped=%d "
+                "failed=%d",
                 outcome.reader,
                 outcome.sync.labelled,
                 outcome.sync.read,
                 outcome.sync.unread,
+                outcome.sync.moved,
                 outcome.sync.dropped,
                 outcome.sync.failed,
             )

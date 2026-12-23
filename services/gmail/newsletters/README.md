@@ -1,6 +1,6 @@
 # Gmail newsletter ingest
 
-A one-shot worker, run every 10 minutes, that turns a reader's newsletters in their own Gmail into items. It reads Gmail read-only and never changes anything in the inbox.
+A one-shot worker, run every 10 minutes, that turns a reader's newsletters in their own Gmail into items. For readers who allowed changes, it then sends the app's waiting changes to Gmail: the News reader label, read or unread, and, only for readers who turned that on in Settings, taking approved newsletters out of the inbox (specs 040 and 118). It never sends or deletes mail and never touches Spam or Trash.
 
 ```bash
 uv run gmail-newsletters run                       # one pass over every connected reader

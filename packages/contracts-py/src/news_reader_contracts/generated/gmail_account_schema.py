@@ -64,6 +64,22 @@ class GmailAccount(BaseModel):
             min_length=1,
         ),
     ] = None
+    move_newsletters_since: Annotated[
+        str | None,
+        Field(
+            description='When the reader turned on moving approved newsletters out of the inbox (spec 118); null while it is off.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
+    inbox_cleared_at: Annotated[
+        str | None,
+        Field(
+            description='When the worker finished moving the newsletters already in the inbox for this turn-on (spec 118); null while that is still to do or moving is off.',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
     first_pass_started_at: Annotated[
         str | None,
         Field(

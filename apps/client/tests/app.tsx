@@ -36,6 +36,7 @@ export function reader(over: Partial<ConnectionState> = {}): ConnectionState {
     linkSent: false,
     signInWithGoogle: vi.fn(),
     connect: vi.fn(),
+    setMoveNewsletters: vi.fn(async () => true),
     disconnect: vi.fn(),
     sendLink: vi.fn(),
     verifyCode: vi.fn(),

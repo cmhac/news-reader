@@ -9,6 +9,7 @@ import {
   readReturnError,
   returnUrl,
   saveConnection,
+  saveMoveNewsletters,
   sendMagicLink,
   verifyCode,
   CODE_FAILED,
@@ -229,13 +230,26 @@ describe('readConnection', () => {
       connectedAt: 't',
       needsReconnectSince: null,
       syncEnabled: false,
+      movesNewsletters: false,
     });
     fake.setRow({ email: 'a@gmail.com', connected_at: 't', sync_enabled_at: 's' });
     expect((await readConnection(fake.client))?.syncEnabled).toBe(true);
+    fake.setRow({ email: 'a@gmail.com', connected_at: 't', move_newsletters_since: 'm' });
+    expect((await readConnection(fake.client))?.movesNewsletters).toBe(true);
     fake.setRow({ email: 'a@gmail.com', connected_at: 't', needs_reconnect_since: 'x' });
     expect((await readConnection(fake.client))?.needsReconnectSince).toBe('x');
     fake.setRow({ email: 'a@gmail.com', connected_at: 't' });
     expect((await readConnection(fake.client))?.needsReconnectSince).toBeNull();
+  });
+});
+
+describe('saveMoveNewsletters (spec 118)', () => {
+  it('saves the choice and says whether it was saved', async () => {
+    const fake = fakeClient();
+    expect(await saveMoveNewsletters(fake.client, true)).toBe(true);
+    expect(fake.rpc).toHaveBeenCalledWith('set_move_newsletters', { p_on: true });
+    fake.rpc.mockResolvedValueOnce({ error: { message: 'no' } });
+    expect(await saveMoveNewsletters(fake.client, false)).toBe(false);
   });
 });
 

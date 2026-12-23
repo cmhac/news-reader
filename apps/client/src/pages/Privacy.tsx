@@ -14,11 +14,12 @@ export function Privacy() {
           <h2>What we read from Gmail</h2>
           <p>
             If you connect Gmail, News reader asks Google for permission to read and change your
-            mail. Google’s permission also covers sending email, but News reader never sends,
-            deletes or archives anything. It makes only two changes: it adds a “News reader” label
-            to your newsletters and updates whether they’re marked read. It checks your incoming
-            mail to find newsletters. Mail that isn’t a newsletter is discarded after the check and
-            never stored.
+            mail. Google’s permission also covers sending email, but News reader never sends or
+            deletes anything. It adds a “News reader” label to your newsletters and updates whether
+            they’re marked read. If you turn on Move newsletters out of my inbox in Settings, it
+            also takes newsletters from senders you approved out of your inbox and keeps them under
+            that label. It checks your incoming mail to find newsletters. Mail that isn’t a
+            newsletter is discarded after the check and never stored.
           </p>
           <p>
             The app never looks at mail in Gmail’s Spam folder. Whatever Google filters out as spam

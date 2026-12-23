@@ -32,6 +32,7 @@ export interface Stub {
     needs_reconnect_since: string | null;
     /** Spec 040: set once the reader granted gmail.modify. */
     sync_enabled_at?: string | null;
+    move_newsletters_since?: string | null;
   } | null;
   identities?: { provider: string }[];
   /** Feed rows served by the stubbed feed view; defaults to the sample feed. */
@@ -49,6 +50,8 @@ export interface Stub {
   sendersStatus?: number;
   /** Fail every request for a sender's recent email previews with this HTTP status (spec 052). */
   previewsStatus?: number;
+  /** Spec 118: how saving the move-newsletters choice fails. */
+  moveStatus?: number;
   /** Every change sent to newsletter_senders: the query string and the body. */
   patches?: { query: string; body: unknown }[];
   /** The reader is an administrator (spec 024). */
@@ -232,6 +235,13 @@ export async function stubSupabase(page: Page, stub: Stub = {}): Promise<{ rows:
     if (adding) return adding(json);
     const quick = approvalRoute(url, request.postDataJSON.bind(request), state);
     if (quick) return quick(json);
+    if (url.pathname === '/rest/v1/rpc/set_move_newsletters') {
+      if (state.moveStatus) return json(state.moveStatus, { message: 'stub failure' });
+      const { p_on: on } = request.postDataJSON() as { p_on: boolean };
+      if (state.row)
+        state.row = { ...state.row, move_newsletters_since: on ? new Date().toISOString() : null };
+      return route.fulfill({ status: 204, headers: CORS });
+    }
     if (url.pathname === '/rest/v1/rpc/disconnect_gmail') {
       state.row = null;
       return route.fulfill({ status: 204, headers: CORS });

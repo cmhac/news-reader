@@ -29,6 +29,12 @@ class GmailSyncChange(BaseModel):
         ),
     ]
     add_label: bool | None = False
+    leave_inbox: Annotated[
+        bool | None,
+        Field(
+            description='Take the message out of the inbox (spec 118). Only set together with add_label.'
+        ),
+    ] = False
     want_read: Annotated[
         bool | None,
         Field(description='true = mark read, false = mark unread, null = leave as is.'),

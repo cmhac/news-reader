@@ -22,6 +22,14 @@ describe('sample first pass (spec 062)', () => {
     expect(demoPassAt(1).backTo).not.toBeNull();
   });
 
+  it('moves newsletters only for the sample reader whose Gmail allows it (spec 118)', async () => {
+    expect(renderHook(() => useDemoReader()).result.current.connection?.syncEnabled).toBe(false);
+    const { result } = renderHook(() => useDemoReader('gmail'));
+    expect(result.current.connection?.syncEnabled).toBe(true);
+    await act(async () => expect(await result.current.setMoveNewsletters(true)).toBe(true));
+    expect(result.current.connection?.movesNewsletters).toBe(true);
+  });
+
   it('connects the new sample reader and plays the pass', async () => {
     vi.useFakeTimers();
     const { result, unmount } = renderHook(() => useDemoReader('onboarding'));
