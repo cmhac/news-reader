@@ -26,11 +26,12 @@ This is part of the Gmail connection. It builds on the label and read marks from
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Labels and read marks in Gmail](../040-gmail-labels-sync/)
 - [Marking newsletters read when they arrive](../090-gmail-read-on-arrival/)
