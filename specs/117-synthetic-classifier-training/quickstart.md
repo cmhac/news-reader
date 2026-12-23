@@ -47,7 +47,7 @@ Once a dataset is released, use `services/gmail/newsletter-training/data/<versio
 ## 5. The full run
 
 1. Chris approves the trial and the cost (about $12 expected, $20 at most).
-2. Set `TRAINING_MODE` to `full` on the service, then Trigger Run. If it is stopped, Trigger Run again continues it.
+2. Set `TRAINING_MODE` to `full` on the service, then Trigger Run. If it is stopped, Trigger Run again continues it. Once it has finished, another start with the same recipe stops without spending anything. To pay for a second dataset from the same recipe, set `TRAINING_AGAIN` to the finished run's name.
 3. A Claude thread unpacks the dataset, checks its fingerprint and opens a pull request with it.
 
 ## 6. Release, or go back

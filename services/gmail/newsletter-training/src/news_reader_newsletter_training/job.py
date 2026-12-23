@@ -90,13 +90,22 @@ class Job:
     def _save_state(self) -> None:
         self.runs.write(self._path("state.json"), _json(vars(self._state)))
 
-    def _begin(self, mode: str, resume: bool) -> None:
-        """Continue the current run when it is unfinished and asks for the same mail."""
+    def _begin(self, mode: str, resume: bool, again: str | None = None) -> None:
+        """Continue the current run when it is unfinished and asks for the same mail.
+
+        A finished run is only paid for again when ``again`` names it, so a start nobody meant
+        costs nothing.
+        """
         pointer = self.runs.read(CURRENT) if resume else None
         if pointer:
             raw = self.runs.read(f"runs/{json.loads(pointer)['run']}/state.json")
             old = State(**json.loads(raw)) if raw else None
             same = old is not None and (old.mode, old.recipe) == (mode, self.recipe.hash)
+            if old is not None and same and old.status == "finished" and again != old.run:
+                raise Stopped(
+                    f"run {old.run} already made this {mode} dataset; change the recipe, "
+                    f"or set TRAINING_AGAIN to {old.run} to pay for another"
+                )
             if old is not None and same and old.status != "finished":
                 # A batch that was cut off counts as if it cost the most it could.
                 self._state = replace(
@@ -188,9 +197,9 @@ class Job:
 
     # Runs
 
-    def generate(self, mode: str) -> Result:
+    def generate(self, mode: str, again: str | None = None) -> Result:
         """A trial or a full run."""
-        self._begin(mode, resume=True)
+        self._begin(mode, resume=True, again=again)
         slots = build(self.recipe, mode)
         accepted, attempts = self._write(slots)
         records = [accepted[s.id] for s in slots]

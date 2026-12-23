@@ -23,7 +23,7 @@ To write new mail with Claude, set `ANTHROPIC_API_KEY` and leave out `--fake`. T
 | ------------- | ---------------------------------------------------------------------------------------- |
 | `recipe.toml` | How many senders of each topic, kind and difficulty, the tricky cases, models and limits |
 | `prompts/`    | What Claude is told, including the definition of a newsletter                            |
-| `data/`       | Released synthetic datasets, training and test. None is released yet                     |
+| `data/`       | Released synthetic datasets, training and test. One folder per version                   |
 | `releases/`   | One record for each released model                                                       |
 
 After a change, run a trial, read some of the emails, then make a full dataset.
@@ -59,6 +59,6 @@ A model can do well on made-up mail and badly on real mail. Only the real test d
 
 ## How the project makes a model
 
-The Render service `newsletter-training-dev` runs the same code and saves to private storage on the dev project. It never starts by itself. A finished run changes nothing in the app: the app switches when a pull request changes `VERSION` in `../newsletter-model`, and switches back the same way. Copying a model to production is a separate step that the project owner approves.
+The Render service `newsletter-training-dev` runs the same code and saves to private storage on the dev project. Someone starts it by hand. Render needs a schedule, so it also starts once a year, but it never pays for the same recipe twice: a finished dataset is only made again when `TRAINING_AGAIN` is set to that run's name. A finished run changes nothing in the app: the app switches when a pull request changes `VERSION` in `../newsletter-model`, and switches back the same way. Copying a model to production is a separate step that the project owner approves.
 
 The full steps are in [the quickstart](../../../specs/117-synthetic-classifier-training/quickstart.md).

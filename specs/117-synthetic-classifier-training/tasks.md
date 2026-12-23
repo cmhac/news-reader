@@ -87,3 +87,8 @@ US1 alone gives a trainer anyone can run. US2 adds the data, US3 the honest test
 - [X] T031 Give every start of a run its full number of replacement rounds in `SRC/job.py`, so Trigger Run continues a run that stopped because replacements kept failing, per FR-018 and the "Replacements keep failing" edge case (partial)
 - [X] T032 Keep the first emails when Claude writes more than it was asked for in `SRC/write.py`, instead of throwing the sender away, per FR-018 (partial)
 - [X] T033 Print the job's progress at once in `SRC/job.py`, so the log of a long run shows where it is, per plan: Render job (partial)
+
+## Phase 10: Convergence
+
+- [X] T034 Refuse to pay for a dataset that a finished run already made, unless `TRAINING_AGAIN` names that run, in `SRC/job.py` and `SRC/cli.py`, and give the service a real yearly schedule in `render.yaml`, because Render ran the impossible date by itself, per FR-020 (contradicts)
+- [X] T035 Add the first full dataset under `services/gmail/newsletter-training/data/` and list it in its README, per FR-013 and the "Where do datasets live" clarification (missing)

@@ -11,7 +11,7 @@ The app scores new senders with a small machine-learning model before suggesting
 ## What changes
 
 - The repository gets a recipe for about 2,000 made-up senders: 20 topics, a mix of easy and hard cases, and 12 kinds of tricky mail with a guaranteed number of each.
-- A job on Render, started only by hand, has Claude write and double-check the emails, trains the model and saves the results to private Supabase storage.
+- A job on Render, started by hand, has Claude write and double-check the emails, trains the model and saves the results to private Supabase storage.
 - The made-up training and test emails are kept in the repository, so anyone can retrain and test the model for free.
 - A script on Chris's computer turns his own Gmail export into a short, private test list. That list is never put in the repository.
 - A new model goes live only if it keeps at least 95% of real newsletters, screens out at least half of other senders, and Chris approves the switch.
@@ -24,7 +24,7 @@ It replaces the training data behind the model from 095. How the app uses the mo
 
 ## Status
 
-Built Dec 22 2026; pull request in review. No dataset has been made yet: that needs a paid run Chris approves. The current model stays live.
+Built Dec 22 2026. The first full dataset is in the repository. The model trained on it has not been tested on real mail yet, so the current model stays live.
 
 ## Links
 

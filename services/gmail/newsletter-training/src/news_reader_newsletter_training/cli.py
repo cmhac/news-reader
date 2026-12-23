@@ -75,7 +75,7 @@ def _run(args: argparse.Namespace) -> int:
         make: Callable[[Ledger], Client] = lambda ledger: FakeClient(recipe, ledger)
     else:
         make = _real_client(recipe, _need(os.environ, "ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"])
-    result = _local_job(args.out, make).generate(args.mode)
+    result = _local_job(args.out, make).generate(args.mode, os.environ.get("TRAINING_AGAIN"))
     raw = (args.out / "runs" / result.run / "dataset.tar.gz").read_bytes()
     folder = args.out / "dataset"
     if not folder.exists():
@@ -183,7 +183,7 @@ def _job(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> int:
         )
         if mode == "retrain":
             return _say(job.retrain(env["TRAINING_DATASET"]))
-        return _say(job.generate(mode))
+        return _say(job.generate(mode, env.get("TRAINING_AGAIN")))
 
 
 def _parser() -> argparse.ArgumentParser:

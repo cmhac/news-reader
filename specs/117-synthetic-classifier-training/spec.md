@@ -126,6 +126,7 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 ### Edge Cases
 
 - **Chris presses Trigger Run while a run is active**: Render cancels the active run and starts the new one. The new run picks up the saved work, so little is lost and finished work is not paid for twice.
+- **The job starts by itself**: it sees that the last run with this mode and recipe finished, and stops before it asks Claude for anything. To pay for another dataset from the same recipe, the finished run's name has to be given in the settings.
 - **The blind check disagrees with the intended label**: the sender is dropped and replaced. If one edge case loses more than a fifth of its senders this way, the report flags it for Chris, because the definition or the prompt may be unclear and the hardest examples may be the ones disappearing.
 - **Claude refuses, or returns a broken or cut-off email**: the email is written again a limited number of times, then its sender is replaced.
 - **Replacements keep failing**: after a set number of rounds the job stops and names the groups that are short. Starting it again gives the same run another set of rounds, inside the same spending limit. It never lowers a minimum by itself.
@@ -210,7 +211,7 @@ Chris reads a short report: how many real newsletters the new model kept, how ma
 
 **The Render job**
 
-- **FR-020**: The job MUST be its own service, defined with the project's other services, that never starts on a schedule or because of a deploy. Chris starts it from the Render dashboard.
+- **FR-020**: The job MUST be its own service, defined with the project's other services, that Chris starts from the Render dashboard and that never starts because of a deploy. Render requires a schedule, so the job MUST be scheduled as rarely as possible (once a year), and a start that nobody asked for MUST NOT pay for a dataset that a finished run already made.
 - **FR-021**: The job MUST be able to run as a trial, as a full run, or as retraining on an existing dataset with no Claude cost. A run started without choosing MUST be a trial.
 - **FR-022**: The job MUST save each finished step to private Supabase storage and continue from there after a stop. At the end it MUST save the dataset, model file and full report there, on the dev project only. It MUST NOT overwrite the files of an earlier finished run.
 - **FR-023**: Each run MUST have a spending limit from the recipe, starting at $20, that counts what was spent before any restart. The report MUST give the actual cost.
