@@ -2,10 +2,11 @@
 
 External facts were read on Dec 22 2026.
 
-## R1. A Render cron service that is never due
+## R1. A Render cron service that is started by hand
 
-**Decision**: service `newsletter-training-dev`, `type: cron`, schedule `0 0 31 2 *` (February 31, which never comes), started with Trigger Run. Plan `1c-2g`. A build filter limits rebuilds to the classifier's own files, so the service always has the merged recipe.
+**Decision**: service `newsletter-training-dev`, `type: cron`, schedule `0 0 1 12 *` (once a year), started with Trigger Run. A start that finds the same mode and recipe already finished stops before it asks Claude for anything, unless `TRAINING_AGAIN` names that finished run. Plan `1c-2g`. A build filter limits rebuilds to the classifier's own files, so the service always has the merged recipe.
 **Rationale**: Render's one-off jobs need an API call and a base service; a cron service has a dashboard button. A deploy of a cron service builds it and does not run it. Triggering a run cancels one that is active, and a run is stopped after 12 hours ([Render cron jobs](https://render.com/docs/cronjobs)), so the job must resume (R6).
+**Corrected Dec 22 2026**: the first version used February 31 as a date that never comes. Render started a second full run by itself 22 minutes after the first one finished, marked "Scheduled". [Another user reported](https://community.render.com/t/impossible-cron-job-runs-every-30-mins/160) that Render runs such a date every 30 minutes. A real yearly date and the check in the job replace it.
 **Alternatives considered**: Render Workflows (a new product and SDK for one job); GitHub Actions (6-hour limit, and Chris asked for Render).
 
 ## R2. Secrets

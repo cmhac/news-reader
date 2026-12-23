@@ -69,10 +69,23 @@ def test_a_finished_run_is_never_touched_again(recipe: Recipe, tmp_path: Path) -
     first = make_job(recipe, tmp_path).generate("trial")
     before = {p: p.read_bytes() for p in (tmp_path / "runs").rglob("*") if p.is_file()}
     with pytest.raises(Stopped, match="already exists"):
-        make_job(recipe, tmp_path).generate("trial")
-    later = make_job(recipe, tmp_path, now=lambda: NOW + timedelta(hours=1)).generate("trial")
+        make_job(recipe, tmp_path).generate("trial", again=first.run)
+    hour = make_job(recipe, tmp_path, now=lambda: NOW + timedelta(hours=1))
+    later = hour.generate("trial", again=first.run)
     assert later.run != first.run
     assert all(p.read_bytes() == data for p, data in before.items())
+
+
+def test_a_start_nobody_meant_never_pays_for_the_same_dataset(
+    recipe: Recipe, tmp_path: Path
+) -> None:
+    first = make_job(recipe, tmp_path).generate("trial")
+    before = {p for p in (tmp_path / "runs").rglob("*")}
+    for hours, again in ((1, None), (2, "trial-of-another-day")):
+        late = make_job(recipe, tmp_path, now=lambda h=hours: NOW + timedelta(hours=h))
+        with pytest.raises(Stopped, match=f"{first.run} already made this trial dataset"):
+            late.generate("trial", again=again)
+    assert {p for p in (tmp_path / "runs").rglob("*")} == before
 
 
 def _stop_then_go(

@@ -3,8 +3,9 @@
 # Cron job (spec 018): news-ingest reads the outlets' Bluesky accounts every 10 minutes in each environment.
 # Cron job (spec 016): gmail-newsletters reads approved newsletters from each connected Gmail every 10 minutes.
 # Cron job (spec 102): alerts sends unread newsletter alerts (Web Push, Firebase) to readers who are due, every 10 minutes.
-# Hand-started job (spec 117): newsletter-training makes the newsletter model from synthetic mail. Its schedule is
-# February 31, which never comes, so it runs only when someone presses Trigger Run. Dev only.
+# Hand-started job (spec 117): newsletter-training makes the newsletter model from synthetic mail. Someone
+# presses Trigger Run. Render has no hand-only option and runs an impossible date every 30 minutes, so the schedule is
+# once a year (December 1), and the job itself refuses to pay for a dataset it already made. Dev only.
 # Secrets are never written here. Environment group values are set by hand in the Render dashboard.
 projects:
   - name: news-reader
@@ -51,7 +52,7 @@ projects:
             name: newsletter-training-dev
             runtime: python
             plan: 1c-2g
-            schedule: '0 0 31 2 *'
+            schedule: '0 0 1 12 *'
             buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-newsletter-training
             startCommand: .venv/bin/newsletter-training job
             buildFilter:
