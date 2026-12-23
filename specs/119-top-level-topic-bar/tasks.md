@@ -20,7 +20,7 @@
 
 ## Phase 2: Polish
 
-- [ ] T007 Visual QA report in `specs/119-top-level-topic-bar/visual-qa/`, copy review in `ui-copy/`, recording
+- [X] T007 Visual QA report in `specs/119-top-level-topic-bar/visual-qa/`, copy review in `ui-copy/`, recording
 
 ## Dependencies
 

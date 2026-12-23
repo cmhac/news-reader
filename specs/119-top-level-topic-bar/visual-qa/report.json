@@ -1,0 +1,15 @@
+{
+  "hash": "71f54b1945f4ba4735e7e82a72069e89922ff10f89fc053f59e7194da8b9d47a",
+  "commit": "93c9f5eec24acd7e8714e0e9b4b80f07ada7b3bd",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed with a topic picked, phone and computer, light, dark and E-reader: the tabs stay the same, the picked one is marked, no back arrow, nothing clipped or overlapping; no console errors.",
+    "Snug: no errors. The warnings it prints are on the sample and sign-in pages, which this change does not touch.",
+    "axe and topic bar behaviour: tests/ui/topics.spec.ts passes on phone and computer.",
+    "Could not check: real phones, the native apps and e-reader hardware."
+  ]
+}
