@@ -42,7 +42,13 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   const tabNames = await bar(page).getByRole('tab').allTextContents();
   await bar(page).getByRole('tab', { name: 'Politics' }).click();
   await expect(page).toHaveURL(/\/feed\?topic=11000000$/);
-  await expect(page.getByText(/^Politics · \d+ items? in your feed · newest first$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ items? in your feed · newest first$/)).toBeVisible();
+  // Spec 120: the heading names the topic, clear of the Sources button, and the line doesn't repeat it.
+  const title = page.locator('h1.nr-feed__title');
+  await expect(title).toHaveText('Politics');
+  const titleBox = (await title.boundingBox())!;
+  const sourcesBox = (await page.locator('[data-nr-filter-toggle]').boundingBox())!;
+  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(sourcesBox.x + 1);
   // The bar never narrows (spec 119): same tabs, the picked one marked, no back arrow.
   await expect(bar(page).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
     'aria-selected',
@@ -54,6 +60,26 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   await noViolations(page);
   await bar(page).getByRole('tab', { name: 'All', exact: true }).click();
   await expect(page).toHaveURL(/\/feed$/);
+  await expect(title).toHaveText('Feed');
+});
+
+test('the longest topic name wraps in the heading and leaves Sources in place (spec 120)', async ({
+  page,
+}) => {
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed?topic=11000000');
+  const title = page.locator('h1.nr-feed__title');
+  await expect(title).toHaveText('Politics');
+  const sources = page.locator('[data-nr-filter-toggle]');
+  const before = (await sources.boundingBox())!;
+  await title.evaluate((e) => (e.textContent = 'Arts, culture, entertainment and media'));
+  const t = (await title.boundingBox())!;
+  const after = (await sources.boundingBox())!;
+  expect(t.x + t.width).toBeLessThanOrEqual(after.x + 1);
+  expect(after.x).toBeCloseTo(before.x, 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerWidth),
+  );
 });
 
 test('a story fold lists the other outlets, and Not the same story brings a card back', async ({
@@ -129,7 +155,7 @@ test('with a topic picked, only arrivals in that topic join the feed', async ({ 
   const { rows } = await stubSupabase(page, { session: true });
   const feed = rows.feed as FeedEntry[];
   await page.goto('/feed?topic=11000000');
-  await expect(page.getByText(/^Politics · /)).toBeVisible();
+  await expect(page.locator('h1.nr-feed__title')).toHaveText('Politics');
   arrive(feed, 'Sample fresh politics headline', { topics: ['11000000'] });
   arrive(feed, 'Sample fresh weather headline', { topics: ['17000000'] });
   await check(page);

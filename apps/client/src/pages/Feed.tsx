@@ -673,7 +673,7 @@ function FeedView() {
                 <ChevronLeft />
               </button>
             ) : null}
-            <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+            <h1 className="nr-feed__title">{name ?? (topic && bar ? bar.name(topic) : 'Feed')}</h1>
           </div>
           <Button
             aria-expanded={filterOpen}
@@ -686,11 +686,11 @@ function FeedView() {
         <div className="nr-feed__row nr-feed__meta">
           <span>
             {topic && bar
-              ? `${bar.name(topic)}${
+              ? `${
                   bar.selectedCount !== null
-                    ? ` · ${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed`
+                    ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · `
                     : ''
-                } · newest first`
+                }newest first`
               : headerMeta(
                   filter,
                   feed.shownUnread,
