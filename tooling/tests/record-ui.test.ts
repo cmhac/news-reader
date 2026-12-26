@@ -5,6 +5,7 @@ import {
   ENCODE_STEPS,
   buildManifest,
   clipName,
+  clipStorage,
   clipUrl,
   fitBudget,
   planClips,
@@ -21,6 +22,18 @@ describe('planClips', () => {
     for (const mode of ['light', 'dark', 'eink'])
       for (const width of [1280, 390])
         expect(clips.filter((c) => c.mode === mode && c.width === width)).toHaveLength(2);
+  });
+});
+
+describe('clipStorage', () => {
+  it('starts an E-reader clip on a device that already switched', () => {
+    expect(clipStorage({ mode: 'eink' }).origins).toEqual([
+      { origin: 'http://localhost:5173', localStorage: [{ name: 'nr.ereader', value: 'on' }] },
+    ]);
+  });
+
+  it('starts other clips on a device that remembers nothing', () => {
+    expect(clipStorage({ mode: 'light' }).origins).toEqual([]);
   });
 });
 
