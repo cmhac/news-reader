@@ -6,6 +6,8 @@ import { demoFeedApi, demoTopicsApi } from '../data/demoApi';
 import type { TopicsApi } from '../data/topicsApi';
 import { setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
+import { FOLLOW_FULL } from '../topics/EditTopicsSheet';
+import { SHORT_TOPICS } from '../topics/shortTopics';
 import { NOT_SAVED } from './StopFollowing';
 
 vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn() } }));
@@ -40,10 +42,11 @@ describe('feed: topic bar (spec 113 US1)', () => {
     fireEvent.click(within(bar).getByRole('tab', { name: 'Politics' }));
     await waitFor(() => expect(where()).toBe('/feed?topic=11000000'));
     await waitFor(() =>
-      expect(
-        screen.getByText(/^Politics · \d+ items? in your feed · newest first$/),
-      ).toBeInTheDocument(),
+      expect(screen.getByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument(),
     );
+    // Spec 120: the heading names the topic and the small line no longer repeats it.
+    expect(screen.getByRole('heading', { level: 1, name: 'Politics' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Politics · /)).toBeNull();
     await waitFor(() =>
       expect(within(topicBar()).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
         'aria-selected',
@@ -54,6 +57,34 @@ describe('feed: topic bar (spec 113 US1)', () => {
     expect(screen.queryByText(/Same story from/)).toBeNull();
     fireEvent.click(within(topicBar()).getByRole('tab', { name: 'All' }));
     await waitFor(() => expect(where()).toBe('/feed'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+  });
+
+  it('puts the picked topic’s name in the heading and takes it back off (spec 120)', async () => {
+    start();
+    await screen.findAllByRole('article');
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+    fireEvent.click(
+      within(await screen.findByRole('navigation', { name: 'Topics' })).getByRole('tab', {
+        name: 'Politics',
+      }),
+    );
+    await screen.findByRole('heading', { level: 1, name: 'Politics' });
+    const other = within(topicBar())
+      .getAllByRole('tab')
+      .find((t) => !/^(All|Politics)$/.test(t.textContent ?? ''))!;
+    const name = other.textContent!;
+    fireEvent.click(other);
+    await screen.findByRole('heading', { level: 1, name });
+    // The list keeps its spoken name.
+    expect(screen.getByRole('region', { name: 'Feed' })).toBeInTheDocument();
+  });
+
+  it('names the topic from a link in the heading (spec 120)', async () => {
+    start('/feed?topic=11000000');
+    await screen.findAllByRole('article');
+    await screen.findByRole('heading', { level: 1, name: 'Politics' });
+    expect(screen.getByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument();
   });
 
   it('sits under the header on computers', async () => {
@@ -97,14 +128,12 @@ describe('feed: topic header count (spec 113 US1)', () => {
   it('says one item in the singular, and leaves the count out while it is unknown', async () => {
     const one = [{ topic: '11000000', items: 1, recent: 1 }];
     const view = start('/feed?topic=11000000', { topicItems: async () => one });
-    expect(
-      await screen.findByText('Politics · 1 item in your feed · newest first'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('1 item in your feed · newest first')).toBeInTheDocument();
     view.unmount();
     start('/feed?topic=11000000', {
       topicItems: async () => [{ topic: '15000000', items: 3, recent: 3 }],
     });
-    expect(await screen.findByText('Politics · newest first')).toBeInTheDocument();
+    expect(await screen.findByText('newest first')).toBeInTheDocument();
   });
 
   it('says a busy topic is busier than usual, with its items from the last 2 days (spec 121)', async () => {
@@ -114,6 +143,38 @@ describe('feed: topic header count (spec 113 US1)', () => {
     view.unmount();
     start('/feed?topic=local-government', { topicItems: async () => [] });
     expect(await screen.findByText('Busier than usual')).toBeInTheDocument();
+  });
+});
+
+describe('feed: Follow beside the heading (spec 121)', () => {
+  it('follows and unfollows the open topic, and the bar shows it at once', async () => {
+    start('/feed?topic=ai');
+    fireEvent.click(await screen.findByRole('button', { name: 'Follow AI' }));
+    expect(await screen.findByRole('button', { name: 'Following AI' })).toBeInTheDocument();
+    expect(within(topicBar()).getAllByRole('tab')[1]).toHaveTextContent('AI');
+    fireEvent.click(screen.getByRole('button', { name: 'Following AI' }));
+    expect(await screen.findByRole('button', { name: 'Follow AI' })).toBeInTheDocument();
+  });
+
+  it('is left out of All, and of a topic nobody can follow', async () => {
+    const view = start('/feed');
+    await screen.findByRole('navigation', { name: 'Topics' });
+    expect(screen.queryByRole('button', { name: /^Follow/ })).toBeNull();
+    view.unmount();
+    start('/feed?topic=nope');
+    await screen.findByRole('navigation', { name: 'Topics' });
+    expect(screen.queryByRole('button', { name: /^Follow/ })).toBeNull();
+  });
+
+  it('says when it was not saved, and when the reader follows 10 already', async () => {
+    const view = start('/feed?topic=ai', { follow: () => Promise.reject(new Error('down')) });
+    fireEvent.click(await screen.findByRole('button', { name: 'Follow AI' }));
+    expect(await screen.findByText(NOT_SAVED)).toBeInTheDocument();
+    view.unmount();
+    const ten = SHORT_TOPICS.filter((t) => t.id !== 'ai').slice(0, 10);
+    start('/feed?topic=ai', { followed: async () => ten.map((t) => t.id) });
+    fireEvent.click(await screen.findByRole('button', { name: 'Follow AI' }));
+    expect(await screen.findByText(FOLLOW_FULL)).toBeInTheDocument();
   });
 });
 

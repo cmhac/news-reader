@@ -1,0 +1,15 @@
+{
+  "hash": "56bd200a125a8cd4292caa34e0f748abd105094add7ad7139b0874bc61f20c84",
+  "commit": "55f8877510720f3c7e294ce14b79c49c4ff4486a",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed with Politics picked on phone (390) and computer (1280) in light, dark and E-reader, from real renders of the built app: heading reads Politics, the small line reads \"8 items in your feed \u00b7 newest first\", Sources button unmoved, topic bar unchanged. E-reader page 1 checked; nothing cut off at the page edge.",
+    "Snug: exit 0, no errors. The warnings printed are existing ones (image aspect ratios, sample-screen spacing, repeated sign-in headings) and none are on the heading or the small line.",
+    "Axe is clean in the topics Playwright suite. New regression cases: heading follows the pick on both layouts, and the longest topic name (\"Arts, culture, entertainment and media\") wraps without moving Sources or causing sideways scroll.",
+    "No layout bug found, so no layout fix. Could not verify on a real device or on a real e-reader screen."
+  ]
+}

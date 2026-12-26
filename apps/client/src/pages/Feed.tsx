@@ -22,6 +22,7 @@ import {
 import { StoryFold } from '../topics/StoryFold';
 import { TopicBar } from '../topics/TopicBar';
 import { EditTopicsSheet, recentItems } from '../topics/EditTopicsSheet';
+import { FollowTopic } from '../topics/FollowTopic';
 import { useTopicBar } from '../topics/useTopicBar';
 import { WrongTopicSheet } from '../topics/WrongTopicSheet';
 import type { FeedItemView } from '../feed/model';
@@ -675,7 +676,7 @@ function FeedView() {
       {feed.offline ? <OfflineNotice /> : null}
       <header className="nr-feed__header">
         <div className="nr-feed__row">
-          <div className="nr-feed__titlegroup">
+          <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
             {name ? (
               <button
                 type="button"
@@ -686,7 +687,10 @@ function FeedView() {
                 <ChevronLeft />
               </button>
             ) : null}
-            <h1 className="nr-feed__title">{name ?? 'Feed'}</h1>
+            <h1 className="nr-feed__title">{name ?? (topic && bar ? bar.name(topic) : 'Feed')}</h1>
+            {topic && bar ? (
+              <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
+            ) : null}
           </div>
           <Button
             aria-expanded={filterOpen}
@@ -701,11 +705,11 @@ function FeedView() {
             {topic && bar?.busy.includes(topic)
               ? busyLine(topic)
               : topic && bar
-                ? `${bar.name(topic)}${
+                ? `${
                     bar.selectedCount !== null
-                      ? ` · ${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed`
+                      ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · `
                       : ''
-                  } · newest first`
+                  }newest first`
                 : headerMeta(
                     filter,
                     feed.shownUnread,

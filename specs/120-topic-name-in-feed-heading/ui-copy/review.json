@@ -1,0 +1,19 @@
+{
+  "notes": [
+    "The small line under the heading drops the topic name, which the heading now shows (Chris approved Dec 26). Read in place on a phone with a topic picked: it reads \"8 items in your feed · newest first\" and \"1 item in your feed · newest first\" for one. The heading itself is the topic's existing name from the bar, so no new wording."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "[…][…] · newest first",
+      "text": "[…]newest first",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "· […] […] in your feed",
+      "text": "[…] […] in your feed ·",
+      "decision": "shorten"
+    }
+  ]
+}

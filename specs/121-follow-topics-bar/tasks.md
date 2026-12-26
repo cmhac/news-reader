@@ -39,7 +39,7 @@
 
 - [x] T013 [US2] Add follow, unfollow and reorder to `apps/client/src/topics/topicBarStore.ts`: at once on screen, put back on failure, limit of 10 (FR-013, FR-014)
 - [x] T014 [US2] Test and write `apps/client/src/topics/EditTopicsSheet.tsx`: search, following with drag and arrow keys, busy, in the feed this week, main topics, tap a name to open (FR-015)
-- [ ] T015 [US2] Merge `120-topic-name-in-feed-heading` once its code is pushed, then add `apps/client/src/topics/FollowTopic.tsx` beside the heading in `apps/client/src/pages/Feed.tsx`
+- [x] T015 [US2] Merge `120-topic-name-in-feed-heading` once its code is pushed, then add `apps/client/src/topics/FollowTopic.tsx` beside the heading in `apps/client/src/pages/Feed.tsx`
 
 ## Phase 5: User Story 3 - Choose topics during setup (P2)
 

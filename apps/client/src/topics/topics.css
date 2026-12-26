@@ -294,3 +294,15 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* Follow beside the feed heading (spec 121). It goes under a name too long to share the line. */
+.nr-feed__titlegroup--topic {
+  flex-wrap: wrap;
+  gap: var(--nr-space-2) var(--nr-space-3);
+}
+
+/* As wide as "Following", so nothing moves when Follow is tapped. */
+.nr-followtopic {
+  display: flex;
+  min-width: 6.25rem;
+}
