@@ -3,7 +3,7 @@
 ## R1. Where the groups are worked out
 
 - **Decision**: One database function, `open_topic_bar()`, called by the app when the feed is opened.
-- **Rationale**: The rules need 16 days of the reader's feed, which the app does not hold. The main read was timed on dev for one reader on Dec 26 (read only): 178 ms for 16 days. That is quick enough to run on opening.
+- **Rationale**: The rules need 16 days of the reader's feed, which the app does not hold. The main read was timed on dev for one reader on Dec 26 (read only): 178 ms for 16 days. That is quick enough to run on opening. The finished function took 340 ms the first time and 240 ms the second on a local database, for a made-up reader with 4,000 items in 16 days, about three times that reader's feed.
 - **Alternatives considered**: A scheduled job every 10 minutes for every reader does the work whether or not anyone opens the app, and adds cost. Counting in the app would download 16 days of labels each time.
 
 ## R2. Remembering picks
@@ -30,12 +30,12 @@
 
 ## R6. The final list and the threshold
 
-Replaying the threshold with the final 48 topics (Crime and Weather forecasts dropped because a main topic covers them, Science added, Holidays, Food and Travel widened):
+Replaying the threshold with the final 48 topics (Crime and Weather forecasts dropped because a main topic covers them, Science added, Holidays and Food widened):
 
 | Feed | Busy topics in 8 days | Same, shuffled |
 | --- | --- | --- |
 | All nine outlets | 4 (Congress, Immigration, Holidays, Natural disasters) | 0.7 |
-| Ten made-up readers, five outlets each | 2.5 per reader | 0.5 |
+| Ten made-up readers, five outlets each | 2.5 per reader | 0.4 |
 
 The nine-outlet picks are the same as in the spec. Never more than two at once.
 
@@ -58,3 +58,5 @@ The nine-outlet picks are the same as in the spec. Never more than two at once.
 
 - **Decision**: Topics is step 3, so Gmail becomes 4, the newsletter review 5 and alerts 6. The migration moves readers who are part way through (step 3 or later) up by one.
 - **Rationale**: Google returns the reader to the review step by number, so the numbers in the app and the database must match.
+
+The database function was also run on the same headlines at 12 moments across the 8 days, with no earlier picks. It chose the same common and busy topics as the replay each time.

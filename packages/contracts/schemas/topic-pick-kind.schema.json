@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/topic-pick-kind.schema.json",
+  "title": "TopicPickKind",
+  "x-version": "1.0.0",
+  "description": "Why the topic bar picked a topic by itself (spec 121): busy = far more items than usual in 2 days; common = among the most common specific topics of the week.",
+  "type": "string",
+  "enum": ["busy", "common"]
+}

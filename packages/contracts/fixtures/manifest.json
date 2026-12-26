@@ -100,6 +100,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/bar-topic--no-codes.json",
+    "schema": "bar-topic",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/bluesky-account--bad-did.json",
     "schema": "bluesky-account",
     "expect": "invalid"
@@ -237,6 +242,11 @@
   {
     "file": "invalid/feed-entry--unknown-source-kind.json",
     "schema": "feed-entry",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/followed-topic--bad-position.json",
+    "schema": "followed-topic",
     "expect": "invalid"
   },
   {
@@ -950,6 +960,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/topic-pick--unknown-kind.json",
+    "schema": "topic-pick",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/topic-pick-kind--unknown.json",
+    "schema": "topic-pick-kind",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/topic-settings--bad-model.json",
     "schema": "topic-settings",
     "expect": "invalid"
@@ -1055,6 +1075,16 @@
     "expect": "valid"
   },
   {
+    "file": "valid/bar-topic--main.json",
+    "schema": "bar-topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/bar-topic.json",
+    "schema": "bar-topic",
+    "expect": "valid"
+  },
+  {
     "file": "valid/bluesky-account--full.json",
     "schema": "bluesky-account",
     "expect": "valid"
@@ -1147,6 +1177,11 @@
   {
     "file": "valid/feed-entry.json",
     "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/followed-topic.json",
+    "schema": "followed-topic",
     "expect": "valid"
   },
   {
@@ -1460,6 +1495,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/reader-settings--last-step.json",
+    "schema": "reader-settings",
+    "expect": "valid"
+  },
+  {
     "file": "valid/reader-settings--onboarding.json",
     "schema": "reader-settings",
     "expect": "valid"
@@ -1622,6 +1662,16 @@
   {
     "file": "valid/topic-model.json",
     "schema": "topic-model",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-pick-kind.json",
+    "schema": "topic-pick-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/topic-pick.json",
+    "schema": "topic-pick",
     "expect": "valid"
   },
   {

@@ -1,0 +1,386 @@
+[
+  {
+    "id": "movies",
+    "name": "Movies",
+    "codes": ["20000005"],
+    "main": "01000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "tv",
+    "name": "TV",
+    "codes": ["20000051"],
+    "main": "01000000",
+    "inside": "media",
+    "setup": false
+  },
+  {
+    "id": "music",
+    "name": "Music",
+    "codes": ["20000018"],
+    "main": "01000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "books",
+    "name": "Books",
+    "codes": ["20000013"],
+    "main": "01000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "theater",
+    "name": "Theater",
+    "codes": ["20000029"],
+    "main": "01000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "media",
+    "name": "Media",
+    "codes": ["20000045"],
+    "main": "01000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "economy",
+    "name": "The economy",
+    "codes": ["20000344"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "markets",
+    "name": "Markets",
+    "codes": ["20000385"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "personal-finance",
+    "name": "Personal finance",
+    "codes": ["20000287"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "housing",
+    "name": "Housing",
+    "codes": ["20000235"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "trade",
+    "name": "Trade",
+    "codes": ["20000373"],
+    "main": "04000000",
+    "inside": "economy",
+    "setup": false
+  },
+  {
+    "id": "tech-industry",
+    "name": "Tech industry",
+    "codes": ["20000225"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "transport",
+    "name": "Transport",
+    "codes": ["20000337"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "energy",
+    "name": "Energy",
+    "codes": ["20000256"],
+    "main": "04000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "elections",
+    "name": "Elections",
+    "codes": ["20000574"],
+    "main": "11000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "congress",
+    "name": "Congress",
+    "codes": ["20000615"],
+    "main": "11000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "immigration",
+    "name": "Immigration",
+    "codes": ["20000634", "20000771"],
+    "main": "11000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "foreign-policy",
+    "name": "Foreign policy",
+    "codes": ["20000638"],
+    "main": "11000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "national-security",
+    "name": "National security",
+    "codes": ["20000598"],
+    "main": "11000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "local-government",
+    "name": "Local government",
+    "codes": ["20000612"],
+    "main": "11000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "taxes",
+    "name": "Taxes",
+    "codes": ["20000620"],
+    "main": "11000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "courts",
+    "name": "Courts",
+    "codes": ["20000107"],
+    "main": "02000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "police",
+    "name": "Police",
+    "codes": ["20000133"],
+    "main": "02000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "ai",
+    "name": "AI",
+    "codes": ["20001298"],
+    "main": "13000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "science",
+    "name": "Science",
+    "codes": ["20000717"],
+    "main": "13000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "space",
+    "name": "Space",
+    "codes": ["20000718"],
+    "main": "13000000",
+    "inside": "science",
+    "setup": true
+  },
+  {
+    "id": "diseases",
+    "name": "Diseases",
+    "codes": ["20000446"],
+    "main": "07000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "medicine",
+    "name": "Medicine",
+    "codes": ["20000464"],
+    "main": "07000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "climate",
+    "name": "Climate",
+    "codes": ["20000418"],
+    "main": "06000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "pollution",
+    "name": "Pollution",
+    "codes": ["20000424"],
+    "main": "06000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "wildlife-and-nature",
+    "name": "Wildlife and nature",
+    "codes": ["20000441"],
+    "main": "06000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "food",
+    "name": "Food",
+    "codes": ["20000568", "20000335", "20000558"],
+    "main": "10000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "travel",
+    "name": "Travel",
+    "codes": ["20000563"],
+    "main": "10000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "wellness",
+    "name": "Wellness",
+    "codes": ["20001339"],
+    "main": "10000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "video-games",
+    "name": "Video games",
+    "codes": ["20000548"],
+    "main": "10000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "football",
+    "name": "Football",
+    "codes": ["20000823"],
+    "main": "15000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "basketball",
+    "name": "Basketball",
+    "codes": ["20000851"],
+    "main": "15000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "baseball",
+    "name": "Baseball",
+    "codes": ["20000849"],
+    "main": "15000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "hockey",
+    "name": "Hockey",
+    "codes": ["20000965"],
+    "main": "15000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "soccer",
+    "name": "Soccer",
+    "codes": ["20001065"],
+    "main": "15000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "family",
+    "name": "Family",
+    "codes": ["20000780"],
+    "main": "14000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "charity",
+    "name": "Charity",
+    "codes": ["20000818"],
+    "main": "14000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "schools",
+    "name": "Schools",
+    "codes": ["20000400"],
+    "main": "05000000",
+    "inside": null,
+    "setup": true
+  },
+  {
+    "id": "jobs",
+    "name": "Jobs",
+    "codes": ["20000509"],
+    "main": "09000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "war",
+    "name": "War",
+    "codes": ["20000056"],
+    "main": "16000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "holidays",
+    "name": "Holidays",
+    "codes": ["20000690", "20000551"],
+    "main": "12000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "celebrities",
+    "name": "Celebrities",
+    "codes": ["20000505"],
+    "main": "08000000",
+    "inside": null,
+    "setup": false
+  },
+  {
+    "id": "natural-disasters",
+    "name": "Natural disasters",
+    "codes": ["20000151"],
+    "main": "03000000",
+    "inside": null,
+    "setup": false
+  }
+]

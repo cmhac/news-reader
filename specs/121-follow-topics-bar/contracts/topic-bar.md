@@ -12,7 +12,7 @@ Works out the automatic groups, updates `topic_picks` and returns them.
 | kind | `busy`, `common` or `main` |
 | place | order within its kind, from 1 |
 
-- busy: at most 3, topics already shown first by score, then new ones by score
+- busy: at most 3, topics already shown keep their place among the three, the furthest above usual first
 - common: at most 4 minus the number followed, most items first
 - main: every main topic with items in the last 7 days, most items first
 - followed topics are left out of busy and common, and stay in main so an unfollowed one can return

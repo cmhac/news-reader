@@ -26,9 +26,9 @@ class ReaderSettings(BaseModel):
     onboarding_step: Annotated[
         int | None,
         Field(
-            description='1 welcome, 2 outlets, 3 Gmail, 4 newsletters, 5 alerts (spec 102); set while in_progress.',
+            description='1 welcome, 2 outlets, 3 topics (spec 121), 4 Gmail, 5 newsletters, 6 alerts; set while in_progress.',
             ge=1,
-            le=5,
+            le=6,
         ),
     ] = None
     onboarding_updated_at: Annotated[

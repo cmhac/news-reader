@@ -13,10 +13,10 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Write the short list in `packages/contracts/data/short-topics.json`, and a test in `packages/contracts/tests/short-topics.test.ts` that every code exists in `topic-tree.json`, ids and names are unique, and `inside` matches the tree
-- [ ] T004 Add `packages/contracts/schemas/bar-topic.schema.json` (data-model.md `bar_topics.id`, `bar_topics.name`, `bar_topics.codes`, `bar_topics.main_code`, `bar_topics.inside`, `bar_topics.is_main`), `followed-topic.schema.json` (data-model.md `followed_topics.owner_id`, `followed_topics.topic_id`, `followed_topics.position`), `topic-pick.schema.json` and `topic-pick-kind.schema.json` (data-model.md `topic_picks.kind`, `topic_picks.started_at`), raise the maximum in `reader-settings.schema.json` (data-model.md `reader_settings.onboarding_step`), add fixtures, raise versions and regenerate types
-- [ ] T005 Write `supabase/tests/database/44_follow_topics_bar.test.sql`: structure, row-level security for each policy, the limit of 10, order, the busy and common rules of data-model.md with made-up items, a topic and one inside it both ways, overlap, 24-hour stay, lower leave limits, small and new feeds, counts, setup steps, followed topics private to the reader and gone with the account (FR-007 to FR-010, FR-012 to FR-014)
-- [ ] T006 Write `supabase/migrations/20261226160000_follow_topics_bar.sql`: tables, policies, seed, limit trigger, `open_topic_bar()`, `bar_topic_counts()`, `order_followed_topics()`, `set_onboarding()` with 6 steps. The feed view, its order and `feed_topic_counts()` stay as they are (FR-018, FR-019)
+- [x] T003 Write the short list in `packages/contracts/data/short-topics.json`, and a test in `packages/contracts/tests/short-topics.test.ts` that every code exists in `topic-tree.json`, ids and names are unique, and `inside` matches the tree
+- [x] T004 Add `packages/contracts/schemas/bar-topic.schema.json` (data-model.md `bar_topics.id`, `bar_topics.name`, `bar_topics.codes`, `bar_topics.main_code`, `bar_topics.inside`, `bar_topics.is_main`), `followed-topic.schema.json` (data-model.md `followed_topics.owner_id`, `followed_topics.topic_id`, `followed_topics.position`), `topic-pick.schema.json` and `topic-pick-kind.schema.json` (data-model.md `topic_picks.kind`, `topic_picks.started_at`), raise the maximum in `reader-settings.schema.json` (data-model.md `reader_settings.onboarding_step`), add fixtures, raise versions and regenerate types
+- [x] T005 Write `supabase/tests/database/44_follow_topics_bar.test.sql`: structure, row-level security for each policy, the limit of 10, order, the busy and common rules of data-model.md with made-up items, a topic and one inside it both ways, overlap, 24-hour stay, lower leave limits, small and new feeds, counts, setup steps, followed topics private to the reader and gone with the account (FR-007 to FR-010, FR-012 to FR-014)
+- [x] T006 Write `supabase/migrations/20261226160000_follow_topics_bar.sql`: tables, policies, seed, limit trigger, `open_topic_bar()`, `bar_topic_counts()`, `order_followed_topics()`, `set_onboarding()` with 6 steps. The feed view, its order and `feed_topic_counts()` stay as they are (FR-018, FR-019)
 - [ ] T007 [P] Let a topic cover several codes in `apps/client/src/topics/shortTopics.ts`, `apps/client/src/topics/entryTopics.ts` and `apps/client/src/data/feedApi.ts`, with tests beside them
 - [ ] T008 Add the new calls to `apps/client/src/data/topicsApi.ts` and sample data to `apps/client/src/data/demoApi.ts` and `apps/client/tests/support-supabase.ts`, with tests
 
@@ -54,7 +54,7 @@
 - [ ] T017 Playwright and axe in `apps/client/tests/ui/topics.spec.ts` and `onboarding.spec.ts`: phone, computer, e-reader; the first busy topic in view (SC-006) and Edit topics within two screens of scrolling (SC-005); tabs fixed on a tap (SC-001)
 - [ ] T018 Copy review with the `ui-copy` skill in `specs/121-follow-topics-bar/ui-copy/`
 - [ ] T019 Visual review with the `visual-qa` skill in `specs/121-follow-topics-bar/visual-qa/report.json`
-- [ ] T020 Time `open_topic_bar()` on a feed the size of dev's and record it in `specs/121-follow-topics-bar/research.md`
+- [x] T020 Time `open_topic_bar()` on a feed the size of dev's and record it in `specs/121-follow-topics-bar/research.md`
 - [ ] T021 Update the status of `specs/113-topic-labels/README.md`, `specs/119-top-level-topic-bar/README.md`, `specs/062-new-user-onboarding/README.md`, and the topic lines in `CLAUDE.md`
 - [ ] T022 Record the screens, publish them and link them on PR 230
 
