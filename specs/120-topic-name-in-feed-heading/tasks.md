@@ -8,17 +8,17 @@
 
 ### Tests first
 
-- [ ] T001 [US1] Add cases to `apps/client/src/pages/FeedTopics.test.tsx`: heading is "Feed" with All, the topic's name after a pick, changes on another pick, back to "Feed" on All, a narrower code from a link shows its name; the small line has no topic name, only "N items in your feed · newest first"; the single-outlet heading is unchanged; the list keeps its "Feed" accessible name
-- [ ] T002 [P] [US1] Update `apps/client/tests/ui/topics.spec.ts`: heading follows the pick on phone, computer and E-reader, the longest topic name stays clear of the Sources button, axe clean
+- [X] T001 [US1] Add cases to `apps/client/src/pages/FeedTopics.test.tsx`: heading is "Feed" with All, the topic's name after a pick, changes on another pick, back to "Feed" on All, a narrower code from a link shows its name; the small line has no topic name, only "N items in your feed · newest first"; the single-outlet heading is unchanged; the list keeps its "Feed" accessible name
+- [X] T002 [P] [US1] Update `apps/client/tests/ui/topics.spec.ts`: heading follows the pick on phone, computer and E-reader, the longest topic name stays clear of the Sources button, axe clean
 
 ### Code
 
-- [ ] T003 [US1] `apps/client/src/pages/Feed.tsx`: the `h1` shows `bar.name(topic)` when a topic is picked, else the existing title; the small line drops the leading topic name
-- [ ] T004 [US1] Feed header styles (found with Snug): let a long heading wrap or shorten beside Sources, only if T002 or Snug shows a problem
+- [X] T003 [US1] `apps/client/src/pages/Feed.tsx`: the `h1` shows `bar.name(topic)` when a topic is picked, else the existing title; the small line drops the leading topic name
+- [X] T004 [US1] Feed header styles (found with Snug): let a long heading wrap or shorten beside Sources, not needed: the heading already wraps (checked by T002's long-name case)
 
 ## Phase 2: Polish
 
-- [ ] T005 `ui-copy` skill and copy review in `specs/120-topic-name-in-feed-heading/ui-copy/`; visual QA report in `visual-qa/`; recording
+- [X] T005 `ui-copy` skill and copy review in `specs/120-topic-name-in-feed-heading/ui-copy/`; visual QA report in `visual-qa/`; recording
 
 ## Dependencies
 

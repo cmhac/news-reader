@@ -40,10 +40,11 @@ describe('feed: topic bar (spec 113 US1)', () => {
     fireEvent.click(within(bar).getByRole('tab', { name: 'Politics' }));
     await waitFor(() => expect(where()).toBe('/feed?topic=11000000'));
     await waitFor(() =>
-      expect(
-        screen.getByText(/^Politics · \d+ items? in your feed · newest first$/),
-      ).toBeInTheDocument(),
+      expect(screen.getByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument(),
     );
+    // Spec 120: the heading names the topic and the small line no longer repeats it.
+    expect(screen.getByRole('heading', { level: 1, name: 'Politics' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Politics · /)).toBeNull();
     await waitFor(() =>
       expect(within(topicBar()).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
         'aria-selected',
@@ -54,6 +55,34 @@ describe('feed: topic bar (spec 113 US1)', () => {
     expect(screen.queryByText(/Same story from/)).toBeNull();
     fireEvent.click(within(topicBar()).getByRole('tab', { name: 'All' }));
     await waitFor(() => expect(where()).toBe('/feed'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+  });
+
+  it('puts the picked topic’s name in the heading and takes it back off (spec 120)', async () => {
+    start();
+    await screen.findAllByRole('article');
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+    fireEvent.click(
+      within(await screen.findByRole('navigation', { name: 'Topics' })).getByRole('tab', {
+        name: 'Politics',
+      }),
+    );
+    await screen.findByRole('heading', { level: 1, name: 'Politics' });
+    const other = within(topicBar())
+      .getAllByRole('tab')
+      .find((t) => !/^(All|Politics)$/.test(t.textContent ?? ''))!;
+    const name = other.textContent!;
+    fireEvent.click(other);
+    await screen.findByRole('heading', { level: 1, name });
+    // The list keeps its spoken name.
+    expect(screen.getByRole('region', { name: 'Feed' })).toBeInTheDocument();
+  });
+
+  it('names the topic from a link in the heading (spec 120)', async () => {
+    start('/feed?topic=11000000');
+    await screen.findAllByRole('article');
+    await screen.findByRole('heading', { level: 1, name: 'Politics' });
+    expect(screen.getByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument();
   });
 
   it('sits under the header on computers', async () => {
@@ -89,14 +118,12 @@ describe('feed: topic header count (spec 113 US1)', () => {
   it('says one item in the singular, and leaves the count out while it is unknown', async () => {
     const one = [{ code: '11000000', name: 'Politics', items: 1 }];
     const view = start('/feed?topic=11000000', { counts: async () => one });
-    expect(
-      await screen.findByText('Politics · 1 item in your feed · newest first'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('1 item in your feed · newest first')).toBeInTheDocument();
     view.unmount();
     start('/feed?topic=11000000', {
       counts: async () => [{ code: '15000000', name: 'Sport', items: 3 }],
     });
-    expect(await screen.findByText('Politics · newest first')).toBeInTheDocument();
+    expect(await screen.findByText('newest first')).toBeInTheDocument();
   });
 });
 

@@ -18,11 +18,12 @@ This is a small touch on the feed screen and the topic row added with topic labe
 
 ## Status
 
-Approved Dec 26 2026, in progress.
+Built, waiting for review and merge (Dec 26 2026).
 
 ## Links
 
 - [Full specification](spec.md)
 - [Plan](plan.md)
+- [Mockups](design/)
 - [Topic labels](../113-topic-labels/)
 - [Topic bar stays on main topics](../119-top-level-topic-bar/)
