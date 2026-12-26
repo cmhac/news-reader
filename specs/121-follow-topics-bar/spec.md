@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Approved (Chris, Dec 26)
 
 **UI impact**: significant
 
@@ -15,6 +15,7 @@
 ### Session 2026-12-26
 
 - Q: Where does Edit go, since a fixed button takes too much of the bar? → A: Last in the bar, scrolling with the tabs, with a limit on how many topics the bar holds so it is never buried (Chris).
+- Q: Should a topic also include items whose headline names it but that were filed elsewhere? → A: Not in this feature. Chris approved the spec as written, with labels only.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -199,7 +200,7 @@ The rule was replayed hour by hour over 8 days (Dec 18 to 26) on public headline
 - Followed topics come before busy ones because the reader chose them. On a phone, a reader who follows three or more will often need to scroll to reach busy topics.
 - Busy topics do not take places from common ones, so a tab the reader uses daily does not vanish on a big news day.
 - The heading that names the open topic comes from `120-topic-name-in-feed-heading`, which should merge first. Follow sits beside it.
-- Labels miss items: of 100 public headlines containing "AI" in the dev data, 50 were filed under AI, and most of the rest are about AI too. As drafted, following a topic shows only what is filed under it. Whether to also match words in the headline is an open question for Chris.
+- Labels miss items: of 100 public headlines containing "AI" in the dev data, 50 were filed under AI, and most of the rest are about AI too. Following a topic shows only what is filed under it. Matching words in headlines is not part of this feature.
 - Not included: a Follow row in the item menu, alerts for followed topics, and learning from what a reader opens.
 - The counts and the threshold need no AI model beyond the existing topic labels.
 
