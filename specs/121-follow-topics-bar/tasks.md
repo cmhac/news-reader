@@ -56,7 +56,7 @@
 - [x] T019 Visual review with the `visual-qa` skill in `specs/121-follow-topics-bar/visual-qa/report.json`
 - [x] T020 Time `open_topic_bar()` on a feed the size of dev's and record it in `specs/121-follow-topics-bar/research.md`
 - [x] T021 Update the status of `specs/113-topic-labels/README.md`, `specs/119-top-level-topic-bar/README.md`, `specs/062-new-user-onboarding/README.md`, and the topic lines in `CLAUDE.md`
-- [ ] T022 Record the screens, publish them and link them on PR 230
+- [X] T022 Record the screens, publish them and link them on PR 230
 
 ## Dependencies
 
