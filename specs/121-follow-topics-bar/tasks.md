@@ -9,7 +9,7 @@
 ## Phase 1: Setup
 
 - [x] T001 Replay the parent and child rule and the final list on the saved headlines, and record the result in `specs/121-follow-topics-bar/research.md` (R5, R6; SC-002)
-- [ ] T002 Get Chris's approval of the 48 topics in `packages/contracts/data/short-topics.json` (FR-017)
+- [x] T002 Get Chris's approval of the 48 topics in `packages/contracts/data/short-topics.json` (FR-017)
 
 ## Phase 2: Foundational
 
@@ -17,8 +17,8 @@
 - [x] T004 Add `packages/contracts/schemas/bar-topic.schema.json` (data-model.md `bar_topics.id`, `bar_topics.name`, `bar_topics.codes`, `bar_topics.main_code`, `bar_topics.inside`, `bar_topics.is_main`), `followed-topic.schema.json` (data-model.md `followed_topics.owner_id`, `followed_topics.topic_id`, `followed_topics.position`), `topic-pick.schema.json` and `topic-pick-kind.schema.json` (data-model.md `topic_picks.kind`, `topic_picks.started_at`), raise the maximum in `reader-settings.schema.json` (data-model.md `reader_settings.onboarding_step`), add fixtures, raise versions and regenerate types
 - [x] T005 Write `supabase/tests/database/44_follow_topics_bar.test.sql`: structure, row-level security for each policy, the limit of 10, order, the busy and common rules of data-model.md with made-up items, a topic and one inside it both ways, overlap, 24-hour stay, lower leave limits, small and new feeds, counts, setup steps, followed topics private to the reader and gone with the account (FR-007 to FR-010, FR-012 to FR-014)
 - [x] T006 Write `supabase/migrations/20261226160000_follow_topics_bar.sql`: tables, policies, seed, limit trigger, `open_topic_bar()`, `bar_topic_counts()`, `order_followed_topics()`, `set_onboarding()` with 6 steps. The feed view, its order and `feed_topic_counts()` stay as they are (FR-018, FR-019)
-- [ ] T007 [P] Let a topic cover several codes in `apps/client/src/topics/shortTopics.ts`, `apps/client/src/topics/entryTopics.ts` and `apps/client/src/data/feedApi.ts`, with tests beside them
-- [ ] T008 Add the new calls to `apps/client/src/data/topicsApi.ts` and sample data to `apps/client/src/data/demoApi.ts` and `apps/client/tests/support-supabase.ts`, with tests
+- [x] T007 [P] Let a topic cover several codes in `apps/client/src/topics/shortTopics.ts`, `apps/client/src/topics/entryTopics.ts` and `apps/client/src/data/feedApi.ts`, with tests beside them
+- [x] T008 Add the new calls to `apps/client/src/data/topicsApi.ts` and sample data to `apps/client/src/data/demoApi.ts` and `apps/client/tests/support-supabase.ts`, with tests
 
 ## Phase 3: User Story 1 - A useful bar without choosing anything (P1)
 
@@ -26,10 +26,10 @@
 
 **Independent Test**: Open the sample feed following nothing and compare the tabs with the spec's table.
 
-- [ ] T009 [P] [US1] Test and write `apps/client/src/topics/composeBar.ts`: every row of the spec's example table, no duplicates, at most 10 (FR-001, FR-004, FR-007)
-- [ ] T010 [US1] Test and write `apps/client/src/topics/topicBarStore.ts`: opens once, again after 30 minutes hidden, not on new items or on returning from another screen; failures leave the other groups (FR-003)
-- [ ] T011 [US1] Change `apps/client/src/topics/useTopicBar.ts` and `TopicBar.tsx` (with `TopicBar.test.tsx`): arrow and spoken "busier than usual", Edit topics last, tabs fixed on a tap, main topic marked for a topic outside the bar (FR-002, FR-005, FR-006, FR-011)
-- [ ] T012 [US1] Show the busy line under the heading in `apps/client/src/pages/Feed.tsx`, with `FeedTopics.test.tsx`
+- [x] T009 [P] [US1] Test and write `apps/client/src/topics/composeBar.ts`: every row of the spec's example table, no duplicates, at most 10 (FR-001, FR-004, FR-007)
+- [x] T010 [US1] Test and write `apps/client/src/topics/topicBarStore.ts`: opens once, again after 30 minutes hidden, not on new items or on returning from another screen; failures leave the other groups (FR-003)
+- [x] T011 [US1] Change `apps/client/src/topics/useTopicBar.ts` and `TopicBar.tsx` (with `TopicBar.test.tsx`): arrow and spoken "busier than usual", Edit topics last, tabs fixed on a tap, main topic marked for a topic outside the bar (FR-002, FR-005, FR-006, FR-011)
+- [x] T012 [US1] Show the busy line under the heading in `apps/client/src/pages/Feed.tsx`, with `FeedTopics.test.tsx`
 
 ## Phase 4: User Story 2 - Follow a topic (P1)
 
@@ -37,8 +37,8 @@
 
 **Independent Test**: Follow one topic from the heading and one from the sheet, swap them, reload and see the order.
 
-- [ ] T013 [US2] Add follow, unfollow and reorder to `apps/client/src/topics/topicBarStore.ts`: at once on screen, put back on failure, limit of 10 (FR-013, FR-014)
-- [ ] T014 [US2] Test and write `apps/client/src/topics/EditTopicsSheet.tsx`: search, following with drag and arrow keys, busy, in the feed this week, main topics, tap a name to open (FR-015)
+- [x] T013 [US2] Add follow, unfollow and reorder to `apps/client/src/topics/topicBarStore.ts`: at once on screen, put back on failure, limit of 10 (FR-013, FR-014)
+- [x] T014 [US2] Test and write `apps/client/src/topics/EditTopicsSheet.tsx`: search, following with drag and arrow keys, busy, in the feed this week, main topics, tap a name to open (FR-015)
 - [ ] T015 [US2] Merge `120-topic-name-in-feed-heading` once its code is pushed, then add `apps/client/src/topics/FollowTopic.tsx` beside the heading in `apps/client/src/pages/Feed.tsx`
 
 ## Phase 5: User Story 3 - Choose topics during setup (P2)
@@ -47,11 +47,11 @@
 
 **Independent Test**: Run setup, tick two topics, finish and see them after All. Rerun and see them ticked.
 
-- [ ] T016 [US3] Test and write `apps/client/src/pages/setup/StepTopics.tsx`, renumber the steps in `apps/client/src/pages/Setup.tsx`, `setup/SetupFrame.tsx` and `apps/client/src/data/settingsApi.ts` (FR-016)
+- [x] T016 [US3] Test and write `apps/client/src/pages/setup/StepTopics.tsx`, renumber the steps in `apps/client/src/pages/Setup.tsx`, `setup/SetupFrame.tsx` and `apps/client/src/data/settingsApi.ts` (FR-016)
 
 ## Phase 6: Polish
 
-- [ ] T017 Playwright and axe in `apps/client/tests/ui/topics.spec.ts` and `onboarding.spec.ts`: phone, computer, e-reader; the first busy topic in view (SC-006) and Edit topics within two screens of scrolling (SC-005); tabs fixed on a tap (SC-001)
+- [x] T017 Playwright and axe in `apps/client/tests/ui/topics.spec.ts` and `onboarding.spec.ts`: phone, computer, e-reader; the first busy topic in view (SC-006) and Edit topics within two screens of scrolling (SC-005); tabs fixed on a tap (SC-001)
 - [ ] T018 Copy review with the `ui-copy` skill in `specs/121-follow-topics-bar/ui-copy/`
 - [ ] T019 Visual review with the `visual-qa` skill in `specs/121-follow-topics-bar/visual-qa/report.json`
 - [x] T020 Time `open_topic_bar()` on a feed the size of dev's and record it in `specs/121-follow-topics-bar/research.md`

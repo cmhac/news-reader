@@ -33,7 +33,7 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
       'eq',
       'upsert',
       'delete',
-      'contains',
+      'overlaps',
     ]) {
       b[name] = (...args: unknown[]) => {
         calls.push([name, ...args]);
@@ -201,14 +201,17 @@ describe('supabaseFeedApi', () => {
   });
 
   it('narrows pages and pins to a topic without folding (spec 113)', async () => {
-    const { client, calls } = fakeClient([{ data: [] }, { data: [] }]);
+    const { client, calls } = fakeClient([{ data: [] }, { data: [] }, { data: [] }]);
     const api = supabaseFeedApi(client);
     const sport = { kind: 'all', topic: '15000000' } as const;
     await api.page(sport);
     await api.pinned(sport);
-    expect(calls.filter((c) => c[0] === 'contains')).toEqual([
-      ['contains', 'topics', ['15000000']],
-      ['contains', 'topics', ['15000000']],
+    await api.page({ kind: 'all', topic: 'immigration' });
+    expect(calls.filter((c) => c[0] === 'overlaps')).toEqual([
+      ['overlaps', 'topics', ['15000000']],
+      ['overlaps', 'topics', ['15000000']],
+      // Spec 121: a short topic covers several codes.
+      ['overlaps', 'topics', ['20000634', '20000771']],
     ]);
     expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
   });

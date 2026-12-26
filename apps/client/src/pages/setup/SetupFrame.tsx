@@ -2,8 +2,8 @@ import { ChevronLeft } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { OnboardingStep } from '../../data/settingsApi';
 
-/** Setup's steps: welcome, outlets, Gmail, review (spec 062) and alerts (spec 102). */
-export const STEPS = [1, 2, 3, 4, 5] as const;
+/** Setup's steps: welcome, outlets, topics (spec 121), Gmail, review (spec 062), alerts (spec 102). */
+export const STEPS = [1, 2, 3, 4, 5, 6] as const;
 
 /** One setup screen: Back, the step marker and Skip on top, the step, then its main button. */
 export function SetupFrame({

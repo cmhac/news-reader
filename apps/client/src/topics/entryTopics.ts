@@ -1,4 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
+import { codesOf } from './shortTopics';
 
 type Labelled = Pick<FeedEntry, 'topics' | 'story_others'>;
 
@@ -7,9 +8,12 @@ export function topicsOf(entry: Pick<Labelled, 'topics'>): string[] {
   return entry.topics ?? [];
 }
 
-/** Whether the entry carries `code`; every entry matches when no topic is picked. */
-export function inTopic(entry: Pick<Labelled, 'topics'>, code: string | null | undefined): boolean {
-  return !code || topicsOf(entry).includes(code);
+/** Whether the entry is in `topic`; every entry matches when no topic is picked. */
+export function inTopic(
+  entry: Pick<Labelled, 'topics'>,
+  topic: string | null | undefined,
+): boolean {
+  return !topic || codesOf(topic).some((code) => topicsOf(entry).includes(code));
 }
 
 /** How many other outlets' cards the reader can see in the entry's story group. */

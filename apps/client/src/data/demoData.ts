@@ -40,13 +40,13 @@ const HEADLINES = [
 
 /** Topic codes per sample headline (spec 113): main path, then an optional second path. */
 const HEADLINE_TOPICS: readonly (readonly string[])[] = [
-  ['11000000', '20000593'],
-  ['13000000'],
-  ['14000000'],
+  ['11000000', '20000593', '20000612'],
+  ['13000000', '20001298'],
+  ['14000000', '20000780'],
   ['11000000', '20000593', '20000621'],
   ['05000000', '20000400'],
   ['15000000', '20001124', 'facet:sport-level:pro'],
-  ['17000000', '20001130'],
+  ['17000000', '20001130', '06000000', '20000418'],
   ['01000000', '20000038'],
 ];
 const LETTER_TOPICS: readonly (readonly string[])[] = [
@@ -60,6 +60,7 @@ export const DEMO_TOPICS: readonly { code: string; parent: string | null; name: 
   { code: '01000000', parent: null, name: 'Arts and culture' },
   { code: '04000000', parent: null, name: 'Business' },
   { code: '05000000', parent: null, name: 'Education' },
+  { code: '06000000', parent: null, name: 'Environment' },
   { code: '10000000', parent: null, name: 'Lifestyle' },
   { code: '11000000', parent: null, name: 'Politics' },
   { code: '13000000', parent: null, name: 'Science and tech' },
@@ -67,6 +68,10 @@ export const DEMO_TOPICS: readonly { code: string; parent: string | null; name: 
   { code: '15000000', parent: null, name: 'Sport' },
   { code: '17000000', parent: null, name: 'Weather' },
   { code: '20000038', parent: '01000000', name: 'Culture' },
+  { code: '20000418', parent: '06000000', name: 'Climate change' },
+  { code: '20000780', parent: '14000000', name: 'Family' },
+  { code: '20001298', parent: '13000000', name: 'Artificial intelligence' },
+  { code: '20000612', parent: '20000593', name: 'Local authority' },
   { code: '20000400', parent: '05000000', name: 'School' },
   { code: '20000011', parent: '10000000', name: 'Fashion' },
   { code: 'x:things_to_do', parent: '10000000', name: 'Things to do' },

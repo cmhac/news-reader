@@ -1,161 +1,186 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { TopicCount, TopicNode, TopicsApi } from '../data/topicsApi';
+import type { TopicNode, TopicPick, TopicsApi } from '../data/topicsApi';
 import { TopicBar } from './TopicBar';
 import { useTopicBar, type TopicBarState } from './useTopicBar';
 
 const TREE: TopicNode[] = [
-  { code: 'P', parent: null, level: 1, name: 'Politics' },
-  { code: 'G', parent: 'P', level: 2, name: 'Government' },
-  { code: 'E', parent: 'P', level: 2, name: 'Election' },
+  { code: '11000000', parent: null, level: 1, name: 'Politics' },
+  { code: 'G', parent: '11000000', level: 2, name: 'Government' },
   { code: '15000000', parent: null, level: 1, name: 'Sport' },
 ];
-const COUNTS: TopicCount[] = [
-  { code: 'P', name: 'Politics', items: 5 },
-  { code: '15000000', name: 'Sport', items: 2 },
+const PICKS: TopicPick[] = [
+  { topic: 'congress', kind: 'busy' },
+  { topic: 'schools', kind: 'common' },
+  { topic: '11000000', kind: 'main' },
+  { topic: '15000000', kind: 'main' },
 ];
+const TABS = ['ai', 'congress', 'schools', '11000000', '15000000'];
 
 function api(over: Partial<TopicsApi> = {}): TopicsApi {
   return {
     tree: vi.fn(async () => TREE),
-    counts: vi.fn(async () => COUNTS),
+    openBar: vi.fn(async () => PICKS),
+    followed: vi.fn(async () => ['ai']),
+    topicItems: vi.fn(async () => [{ topic: '11000000', items: 5, recent: 2 }]),
     ...over,
   } as unknown as TopicsApi;
 }
 
 const hook = (a: TopicsApi, selected: string | null, version = 0) =>
-  renderHook(({ s, v }) => useTopicBar(a, s, v), { initialProps: { s: selected, v: version } });
+  renderHook(({ s, v }) => useTopicBar(a, 'me', s, v), {
+    initialProps: { s: selected, v: version },
+  });
+const topics = (bar: TopicBarState | null) => bar?.tabs.map((t) => t.topic);
 
-describe('useTopicBar (spec 113, spec 119)', () => {
-  it('lists the top-level topics, most items first, with nothing selected', async () => {
+describe('useTopicBar (spec 113, spec 119, spec 121)', () => {
+  it('lists followed, busy, common and main topics, with nothing selected', async () => {
     const { result } = hook(api(), null);
     expect(result.current).toBeNull();
-    await waitFor(() => expect(result.current).not.toBeNull());
+    await waitFor(() => expect(topics(result.current)).toEqual(TABS));
     const bar = result.current!;
-    expect(bar.tabs.map((t) => t.code)).toEqual(['P', '15000000']);
-    expect(bar.active).toBeNull();
-    expect(bar.selectedCount).toBeNull();
-    expect(bar.name('P')).toBe('Politics');
+    expect(bar.tabs.filter((t) => t.busy).map((t) => t.topic)).toEqual(['congress']);
+    expect(bar).toMatchObject({ active: null, selectedCount: null, busy: ['congress'] });
+    expect([bar.name('ai'), bar.name('11000000'), bar.name('G')]).toEqual([
+      'AI',
+      'Politics',
+      'Government',
+    ]);
+    expect(['ai', '11000000', 'G', 'nope'].map(bar.followable)).toEqual([true, true, false, false]);
   });
 
-  it('keeps the same tabs when a topic with narrower ones is picked', async () => {
+  it('never changes the tabs on a tap or when items arrive, but counts again (FR-002, FR-003)', async () => {
     const a = api();
     const { result, rerender } = hook(a, null);
     await waitFor(() => expect(result.current).not.toBeNull());
     const before = result.current!.tabs;
-    rerender({ s: 'P', v: 0 });
+    rerender({ s: '11000000', v: 0 });
     expect(result.current!.tabs).toBe(before);
-    expect(result.current!.active).toBe('P');
-    expect(result.current!.selectedCount).toBe(5);
-    expect(a.counts).toHaveBeenCalledTimes(1);
+    expect(result.current).toMatchObject({ active: '11000000', selectedCount: 5 });
+    rerender({ s: '11000000', v: 1 });
+    await waitFor(() => expect(a.topicItems).toHaveBeenCalledTimes(2));
+    expect(result.current!.tabs).toBe(before);
+    expect(a.openBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays the same on another screen and back', async () => {
+    const a = api();
+    const first = hook(a, null);
+    await waitFor(() => expect(first.result.current).not.toBeNull());
+    first.unmount();
+    const second = hook(a, null);
+    await waitFor(() => expect(topics(second.result.current)).toEqual(TABS));
+    expect(a.openBar).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    ['G', 'P'],
+    ['congress', 'congress'],
+    ['elections', '11000000'],
+    ['G', '11000000'],
     ['facet:sport-level:pro', '15000000'],
+    ['books', null],
     ['facet:region:asia', null],
     ['nope', null],
-  ])('marks the top-level topic holding %s', async (selected, active) => {
+  ])('marks %s, or the main topic holding it when that is in the bar', async (selected, active) => {
     const { result } = hook(api(), selected);
     await waitFor(() => expect(result.current).not.toBeNull());
     expect(result.current!.active).toBe(active);
     expect(result.current!.selectedCount).toBeNull();
   });
 
-  it('shows no tabs when the tree or counts fail, and reloads on a new version', async () => {
-    const failing = api({ tree: vi.fn(async () => Promise.reject(new Error('x'))) });
-    const { result } = hook(failing, null);
-    await waitFor(() => expect(result.current).not.toBeNull());
+  it('still shows the topics when the tree or the counts fail', async () => {
+    const down = () => Promise.reject(new Error('down'));
+    const { result } = hook(api({ tree: down, topicItems: down }), null);
+    await waitFor(() => expect(topics(result.current)).toEqual(TABS));
     expect(result.current!.names.size).toBe(0);
-
-    const counts = vi.fn(async () => Promise.reject(new Error('x')));
-    const a = api({ counts } as Partial<TopicsApi>);
-    const r2 = hook(a, null);
-    await waitFor(() => expect(r2.result.current?.tabs).toEqual([]));
-    const calls = counts.mock.calls.length;
-    r2.rerender({ s: null, v: 1 });
-    await waitFor(() => expect(counts.mock.calls.length).toBeGreaterThan(calls));
+    expect(result.current!.counts.size).toBe(0);
   });
 
   it('ignores answers that arrive after unmounting', async () => {
     let answer: (n: TopicNode[]) => void = () => undefined;
     const a = api({ tree: vi.fn(() => new Promise<TopicNode[]>((r) => (answer = r))) });
-    const { unmount } = hook(a, null);
+    const { unmount, result } = hook(a, null);
     unmount();
     await act(async () => answer(TREE));
-    expect(a.counts).not.toHaveBeenCalled();
+    expect(result.current).toBeNull();
   });
 });
 
 const bar = (over: Partial<TopicBarState> = {}): TopicBarState => ({
-  tabs: COUNTS,
+  tabs: [
+    { topic: 'congress', busy: true },
+    { topic: '11000000', busy: false },
+  ],
   active: null,
-  names: new Map(TREE.map((n) => [n.code, n])),
-  name: (code) => TREE.find((n) => n.code === code)?.name ?? code,
+  names: new Map(),
+  name: (topic) => ({ congress: 'Congress', '11000000': 'Politics' })[topic] ?? topic,
   selectedCount: null,
+  counts: new Map(),
+  busy: ['congress'],
+  followed: [],
+  followable: () => true,
+  store: {} as TopicBarState['store'],
   ...over,
 });
+const none = () => undefined;
 
-describe('TopicBar (spec 113, spec 119)', () => {
-  it('shows All then topic names only, no counts, and picks a topic', () => {
+describe('TopicBar (spec 113, spec 119, spec 121)', () => {
+  it('shows All, topic names without counts, then Edit topics, and picks a topic', () => {
     const onPick = vi.fn();
-    render(<TopicBar bar={bar()} selected={null} onPick={onPick} place="bottom" />);
+    const onEdit = vi.fn();
+    render(<TopicBar bar={bar()} selected={null} onPick={onPick} onEdit={onEdit} place="bottom" />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['All', 'Politics', 'Sport']);
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]).toHaveTextContent(/^All$/);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(tabs[1]!);
-    expect(onPick).toHaveBeenCalledWith('P');
+    // The arrow is drawn, and spoken as words (FR-011).
+    const busy = screen.getByRole('tab', { name: 'Congress, busier than usual' });
+    expect(busy.querySelector('[data-icon="rising"]')).not.toBeNull();
+    expect(tabs[2]!.querySelector('svg')).toBeNull();
+    fireEvent.click(tabs[2]!);
+    expect(onPick).toHaveBeenCalledWith('11000000');
     fireEvent.click(tabs[0]!);
     expect(onPick).toHaveBeenLastCalledWith(null);
+    const edit = screen.getByRole('button', { name: 'Edit topics' });
+    expect(tabs[2]!.compareDocumentPosition(edit)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.click(edit);
+    expect(onEdit).toHaveBeenCalled();
   });
 
-  it('marks the holding topic, with no back arrow, and widens to it on a tap', () => {
+  it('marks the holding topic and widens to it on a tap', () => {
     const onPick = vi.fn();
-    render(<TopicBar bar={bar({ active: 'P' })} selected="G" onPick={onPick} place="top" />);
+    const held = bar({ active: '11000000' });
+    render(<TopicBar bar={held} selected="G" onPick={onPick} onEdit={none} place="top" />);
     expect(screen.getByRole('navigation', { name: 'Topics' })).toHaveClass('nr-topicbar--top');
-    expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByRole('tab', { name: 'Politics' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Politics' }));
-    expect(onPick).toHaveBeenCalledWith('P');
+    const politics = screen.getByRole('tab', { name: 'Politics' });
+    expect(politics).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(politics);
+    expect(onPick).toHaveBeenCalledWith('11000000');
   });
 
-  it('keeps All when a topic is picked and no topics load', () => {
-    render(<TopicBar bar={bar({ tabs: [] })} selected="P" onPick={vi.fn()} place="top" />);
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
-  });
-
-  it('draws nothing with no topics, and scrolls the selected tab into view', () => {
-    const { container, rerender } = render(
-      <TopicBar bar={bar({ tabs: [] })} selected={null} onPick={vi.fn()} place="pages" />,
+  it('scrolls the selected tab into view', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ topic: `t${i}`, busy: false }));
+    const show = (active: string | null, selected: string | null) => (
+      <TopicBar
+        bar={bar({ tabs: many, active })}
+        selected={selected}
+        onPick={none}
+        onEdit={none}
+        place="pages"
+      />
     );
-    expect(container).toBeEmptyDOMElement();
-    const many = Array.from({ length: 12 }, (_, i) => ({ code: `t${i}`, name: `T${i}`, items: 1 }));
-    rerender(<TopicBar bar={bar({ tabs: many })} selected={null} onPick={vi.fn()} place="pages" />);
-    const row = screen.getByRole('tablist');
+    const { rerender } = render(show(null, null));
+    const row = screen.getByRole('tablist').parentElement as HTMLElement;
     Object.defineProperty(row, 'clientWidth', { configurable: true, value: 100 });
     screen.getAllByRole('tab').forEach((t, i) => {
       Object.defineProperty(t, 'offsetLeft', { configurable: true, value: i * 80 });
       Object.defineProperty(t, 'offsetWidth', { configurable: true, value: 80 });
     });
-    rerender(
-      <TopicBar
-        bar={bar({ tabs: many, active: 't9' })}
-        selected="t9"
-        onPick={vi.fn()}
-        place="pages"
-      />,
-    );
-    expect(row.scrollLeft).toBe(10 * 80 - 16);
-    rerender(
-      <TopicBar
-        bar={bar({ tabs: many, active: 't9' })}
-        selected="t9"
-        onPick={vi.fn()}
-        place="pages"
-      />,
-    );
-    rerender(<TopicBar bar={bar({ tabs: many })} selected="nope" onPick={vi.fn()} place="pages" />);
-    expect(row.scrollLeft).toBe(10 * 80 - 16);
+    rerender(show('t8', 't8'));
+    expect(row.scrollLeft).toBe(9 * 80 - 16);
+    rerender(show('t8', 't8'));
+    rerender(show(null, 'nope'));
+    expect(row.scrollLeft).toBe(9 * 80 - 16);
   });
 });

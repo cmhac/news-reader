@@ -1,13 +1,25 @@
-import type { FeedEntry } from '@news-reader/contracts';
+import type { FeedEntry, TopicPickKind } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { codesOf } from '../topics/shortTopics';
 import { check, run } from './feedApi';
 
-/** One tab of the topic bar: a topic or facet with how many items in the last 7 days (spec 113). */
-export interface TopicCount {
-  code: string;
-  name: string;
-  items: number;
+/** A topic the bar shows by itself, and why (spec 121). In the order the bar shows them. */
+export interface TopicPick {
+  topic: string;
+  kind: TopicPickKind | 'main';
 }
+
+/** How many items a topic has in the reader's feed. */
+export interface TopicItems {
+  topic: string;
+  /** In the last 7 days. */
+  items: number;
+  /** In the last 2 days. */
+  recent: number;
+}
+
+/** The reader already follows as many topics as they can. */
+export class TooManyTopics extends Error {}
 
 /** One node of the topic tree, with the name readers see. */
 export interface TopicNode {
@@ -19,8 +31,16 @@ export interface TopicNode {
 
 /** Topic labels and story groups: the topic bar, Wrong topic, Not the same story. */
 export interface TopicsApi {
-  /** The top-level topics in the reader's feed, most items first. */
-  counts(): Promise<TopicCount[]>;
+  /** Works out the bar's automatic topics, as the feed is opened (spec 121). */
+  openBar(): Promise<TopicPick[]>;
+  /** Items in each topic readers can follow. Changes nothing. */
+  topicItems(): Promise<TopicItems[]>;
+  /** The topics the reader follows, in their order. */
+  followed(): Promise<string[]>;
+  /** Adds a topic at the end. Fails with TooManyTopics at the limit. */
+  follow(topic: string): Promise<void>;
+  unfollow(topic: string): Promise<void>;
+  orderFollowed(topics: readonly string[]): Promise<void>;
   /** The whole tree, for names and the Wrong topic sheet. Loaded once. */
   tree(): Promise<TopicNode[]>;
   /** Records the reader's pick (null = none of these fit) and returns the correction's id. */
@@ -84,10 +104,18 @@ export function topicPaths(codes: readonly string[], names: ReadonlyMap<string, 
   return paths;
 }
 
-interface CountRow {
-  code: string;
-  reader_name: string;
+/** Postgres codes: a limit passed (the 10-topic trigger), and a row that is already there. */
+const LIMIT_PASSED = '54000';
+const ALREADY_THERE = '23505';
+
+interface PickRow {
+  topic_id: string;
+  kind: TopicPick['kind'];
+}
+interface ItemsRow {
+  topic_id: string;
   items: number;
+  recent_items: number;
 }
 interface SectionRow {
   item_id: string;
@@ -105,10 +133,40 @@ interface NodeRow {
 export function supabaseTopicsApi(client: SupabaseClient): TopicsApi {
   let tree: Promise<TopicNode[]> | null = null;
   return {
-    counts: () =>
+    openBar: () =>
       run(async () => {
-        const rows = check(await client.rpc('feed_topic_counts', {})) as CountRow[];
-        return rows.map((r) => ({ code: r.code, name: r.reader_name, items: Number(r.items) }));
+        const rows = check(await client.rpc('open_topic_bar')) as PickRow[];
+        return rows.map((r) => ({ topic: r.topic_id, kind: r.kind }));
+      }),
+    topicItems: () =>
+      run(async () => {
+        const rows = check(await client.rpc('bar_topic_counts')) as ItemsRow[];
+        return rows.map((r) => ({
+          topic: r.topic_id,
+          items: Number(r.items),
+          recent: Number(r.recent_items),
+        }));
+      }),
+    followed: () =>
+      run(async () => {
+        const rows = check(
+          await client.from('followed_topics').select('topic_id').order('position'),
+        ) as { topic_id: string }[];
+        return rows.map((r) => r.topic_id);
+      }),
+    follow: async (topic) => {
+      const result = await client.from('followed_topics').insert({ topic_id: topic });
+      if (result.error?.code === LIMIT_PASSED) throw new TooManyTopics();
+      // Already followed on another device is what the reader asked for.
+      if (result.error?.code !== ALREADY_THERE) check(result);
+    },
+    unfollow: (topic) =>
+      run(async () => {
+        check(await client.from('followed_topics').delete().eq('topic_id', topic));
+      }),
+    orderFollowed: (topics) =>
+      run(async () => {
+        check(await client.rpc('order_followed_topics', { p_topics: topics }));
       }),
     tree: () => {
       tree ??= run(async () => {
@@ -218,8 +276,9 @@ export function supabaseTopicsApi(client: SupabaseClient): TopicsApi {
             .order('section_index')
             .limit(500),
         ) as SectionRow[];
-        const hit = rows.find(
-          (r) => (r.main_path ?? []).includes(topic) || (r.second_path ?? []).includes(topic),
+        const codes = codesOf(topic);
+        const hit = rows.find((r) =>
+          [...(r.main_path ?? []), ...(r.second_path ?? [])].some((c) => codes.includes(c)),
         );
         return hit?.anchor ?? null;
       }),

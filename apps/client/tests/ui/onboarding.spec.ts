@@ -45,7 +45,7 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.goto(`/feed?mode=${mode}`);
       await expect(page).toHaveURL(/\/setup$/);
       await expect(page.getByRole('heading', { name: 'Welcome to News reader' })).toBeVisible();
-      await expect(page.getByText('Step 1 of 5')).toBeAttached();
+      await expect(page.getByText('Step 1 of 6')).toBeAttached();
       await noSidewaysScroll(page);
       await axe(page);
 
@@ -54,6 +54,15 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.getByLabel('Los Angeles Times in your feed').check();
       await page.getByLabel('The Washington Post in your feed').check();
       await expect(page.getByRole('button', { name: 'Continue with 2 outlets' })).toBeVisible();
+      await noSidewaysScroll(page);
+      await axe(page);
+
+      // Spec 121: topics come after outlets, none ticked.
+      await next(page);
+      await expect(page.getByRole('heading', { name: 'Choose your topics' })).toBeVisible();
+      await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+      await page.getByRole('checkbox', { name: 'Books' }).check();
+      await page.getByRole('checkbox', { name: 'AI' }).check();
       await noSidewaysScroll(page);
       await axe(page);
 
@@ -77,6 +86,9 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.getByRole('button', { name: 'Finish' }).click();
 
       await expect(page).toHaveURL(/\/feed$/);
+      const topics = page.getByRole('navigation', { name: 'Topics' }).getByRole('tab');
+      await expect(topics.nth(1)).toHaveText('Books');
+      await expect(topics.nth(2)).toHaveText('AI');
       expect(rows.onboarding).toEqual({ state: 'finished', step: null });
       expect(rows.alertCalls?.map((c) => c.name)).toContain('answer_alerts');
       await page.reload();
@@ -92,7 +104,7 @@ for (const mode of ['light', 'dark', 'eink']) {
         connected_at: '2026-12-09T12:00:00Z',
         needs_reconnect_since: null,
       },
-      onboarding: { state: 'in_progress', step: 4 },
+      onboarding: { state: 'in_progress', step: 5 },
     });
     await page.goto(`/feed?mode=${mode}`);
     await expect(page.getByRole('heading', { name: 'Review your newsletters' })).toBeVisible();

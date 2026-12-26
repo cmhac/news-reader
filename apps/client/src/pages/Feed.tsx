@@ -21,6 +21,7 @@ import {
 } from '../data/feedApi';
 import { StoryFold } from '../topics/StoryFold';
 import { TopicBar } from '../topics/TopicBar';
+import { EditTopicsSheet, recentItems } from '../topics/EditTopicsSheet';
 import { useTopicBar } from '../topics/useTopicBar';
 import { WrongTopicSheet } from '../topics/WrongTopicSheet';
 import type { FeedItemView } from '../feed/model';
@@ -162,8 +163,20 @@ function FeedView() {
       live = false;
     };
   }, [app.topics, letterId, topic, stateStart]);
-  const bar = useTopicBar(app.topics, topic, topicChanges + (feed.updatedAt?.getTime() ?? 0));
-  const showBar = filter.kind === 'all' && bar !== null && (bar.tabs.length > 0 || topic !== null);
+  const bar = useTopicBar(
+    app.topics,
+    app.reader.signedInAs,
+    topic,
+    topicChanges + (feed.updatedAt?.getTime() ?? 0),
+  );
+  const showBar = filter.kind === 'all' && bar !== null;
+  /** Spec 121: the Edit topics sheet. */
+  const [editTopics, setEditTopics] = useState(false);
+  /** The line under the heading for a topic that is busier than usual (spec 121 US1). */
+  const busyLine = (open: string) => {
+    const recent = bar?.counts.get(open)?.recent;
+    return `Busier than usual${recent ? ` · ${recentItems(recent)}` : ''}`;
+  };
   const pickTopic = (code: string | null) =>
     navigate(`/feed${filterToSearch(code ? { kind: 'all', topic: code } : { kind: 'all' })}`);
   const key = filterKey(filter);
@@ -685,17 +698,19 @@ function FeedView() {
         </div>
         <div className="nr-feed__row nr-feed__meta">
           <span>
-            {topic && bar
-              ? `${bar.name(topic)}${
-                  bar.selectedCount !== null
-                    ? ` · ${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed`
-                    : ''
-                } · newest first`
-              : headerMeta(
-                  filter,
-                  feed.shownUnread,
-                  feed.updatedAt ? updated(feed.updatedAt) : null,
-                )}
+            {topic && bar?.busy.includes(topic)
+              ? busyLine(topic)
+              : topic && bar
+                ? `${bar.name(topic)}${
+                    bar.selectedCount !== null
+                      ? ` · ${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed`
+                      : ''
+                  } · newest first`
+                : headerMeta(
+                    filter,
+                    feed.shownUnread,
+                    feed.updatedAt ? updated(feed.updatedAt) : null,
+                  )}
           </span>
           {wide ? (
             <button
@@ -710,7 +725,13 @@ function FeedView() {
         </div>
       </header>
       {showBar && wide && !paged ? (
-        <TopicBar bar={bar} selected={topic} onPick={pickTopic} place="top" />
+        <TopicBar
+          bar={bar}
+          selected={topic}
+          onPick={pickTopic}
+          onEdit={() => setEditTopics(true)}
+          place="top"
+        />
       ) : null}
       {hiddenHere ? (
         <p className="nr-feed__note">
@@ -758,6 +779,7 @@ function FeedView() {
           bar={bar}
           selected={topic}
           onPick={pickTopic}
+          onEdit={() => setEditTopics(true)}
           place={paged ? 'pages' : 'bottom'}
         />
       ) : null}
@@ -830,6 +852,17 @@ function FeedView() {
           savedCount={stopAsk.saved}
           onConfirm={() => stopFollowing(stopAsk)}
           onCancel={() => setStopAsk(null)}
+        />
+      ) : null}
+      {editTopics && bar ? (
+        <EditTopicsSheet
+          bar={bar}
+          notSaved={NOT_SAVED}
+          onOpen={(picked) => {
+            setEditTopics(false);
+            pickTopic(picked);
+          }}
+          onClose={() => setEditTopics(false)}
         />
       ) : null}
       {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}

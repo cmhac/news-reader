@@ -1,9 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { FeedError } from './feedApi';
-import { isFacet, supabaseTopicsApi, topicName, topicPaths, type TopicNode } from './topicsApi';
+import {
+  isFacet,
+  supabaseTopicsApi,
+  TooManyTopics,
+  topicName,
+  topicPaths,
+  type TopicNode,
+} from './topicsApi';
 
-type Result = { data?: unknown; error?: { message: string } | null };
+type Result = { data?: unknown; error?: { message: string; code?: string } | null };
 
 /** A chainable stand-in for supabase-js that records each call and resolves to the next result. */
 function fakeClient(results: Result[]) {
@@ -62,13 +69,50 @@ describe('topic names and paths', () => {
 });
 
 describe('supabaseTopicsApi', () => {
-  it('reads the top-level bar counts', async () => {
+  it('works out the bar and counts topics (spec 121)', async () => {
     const { client, calls } = fakeClient([
-      { data: [{ code: '15000000', reader_name: 'Sport', items: '3' }] },
+      { data: [{ topic_id: 'congress', kind: 'busy', place: 1 }] },
+      { data: [{ topic_id: 'congress', items: '20', recent_items: '12' }] },
     ]);
     const api = supabaseTopicsApi(client);
-    expect(await api.counts()).toEqual([{ code: '15000000', name: 'Sport', items: 3 }]);
-    expect(calls).toEqual([['rpc', 'feed_topic_counts', {}]]);
+    expect(await api.openBar()).toEqual([{ topic: 'congress', kind: 'busy' }]);
+    expect(await api.topicItems()).toEqual([{ topic: 'congress', items: 20, recent: 12 }]);
+    expect(calls.map((c) => c.slice(0, 2))).toEqual([
+      ['rpc', 'open_topic_bar'],
+      ['rpc', 'bar_topic_counts'],
+    ]);
+  });
+
+  it('reads, follows, unfollows and orders topics (spec 121)', async () => {
+    const { client, calls } = fakeClient([{ data: [{ topic_id: 'ai' }, { topic_id: 'books' }] }]);
+    const api = supabaseTopicsApi(client);
+    expect(await api.followed()).toEqual(['ai', 'books']);
+    await api.follow('courts');
+    await api.unfollow('ai');
+    await api.orderFollowed(['courts', 'books']);
+    expect(calls).toEqual([
+      ['from', 'followed_topics'],
+      ['select', 'topic_id'],
+      ['order', 'position'],
+      ['from', 'followed_topics'],
+      ['insert', { topic_id: 'courts' }],
+      ['from', 'followed_topics'],
+      ['delete'],
+      ['eq', 'topic_id', 'ai'],
+      ['rpc', 'order_followed_topics', { p_topics: ['courts', 'books'] }],
+    ]);
+  });
+
+  it('tells the limit of 10 from other failures, and accepts a topic already followed', async () => {
+    const { client } = fakeClient([
+      { error: { message: 'full', code: '54000' } },
+      { error: { message: 'there', code: '23505' } },
+      { error: { message: 'down' } },
+    ]);
+    const api = supabaseTopicsApi(client);
+    await expect(api.follow('ai')).rejects.toBeInstanceOf(TooManyTopics);
+    await expect(api.follow('ai')).resolves.toBeUndefined();
+    await expect(api.follow('ai')).rejects.toBeInstanceOf(FeedError);
   });
 
   it('loads the tree once, and again after a failure', async () => {

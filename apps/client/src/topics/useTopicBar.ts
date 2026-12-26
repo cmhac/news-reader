@@ -1,41 +1,66 @@
 import { useEffect, useMemo, useState } from 'react';
-import { topicName, type TopicCount, type TopicNode, type TopicsApi } from '../data/topicsApi';
+import {
+  topicName,
+  type TopicItems,
+  type TopicNode,
+  type TopicPick,
+  type TopicsApi,
+} from '../data/topicsApi';
+import { composeBar, type BarTab } from './composeBar';
+import { canFollow, shortTopic } from './shortTopics';
+import { topicBarStore, useTopicBarData, type TopicBarStore } from './topicBarStore';
 
 export interface TopicBarState {
-  /** The top-level topics, most items first. */
-  tabs: TopicCount[];
-  /** The tab to mark: the top-level topic holding the picked one (null for All or unknown). */
+  /** The topics between All and Edit topics. */
+  tabs: readonly BarTab[];
+  /** The tab to mark: the open topic, or the main topic holding it (null for All or not in the bar). */
   active: string | null;
   /** Name lookup for every topic in the tree. */
   names: ReadonlyMap<string, TopicNode>;
   /** The reader name of a topic or facet. */
-  name: (code: string) => string;
-  /** Items in the selected topic, for the header line (null while unknown). */
+  name: (topic: string) => string;
+  /** Items in the open topic this week, for the header line (null while unknown). */
   selectedCount: number | null;
+  /** Items in each topic this week and in the last 2 days. */
+  counts: ReadonlyMap<string, TopicItems>;
+  /** The topics now shown as busier than usual, the furthest above usual first. */
+  busy: readonly string[];
+  followed: readonly string[];
+  /** Whether the reader could follow this topic: the short list and the main topics. */
+  followable: (topic: string) => boolean;
+  /** Saves follows, unfollows and the order. */
+  store: TopicBarStore;
 }
 
-const EMPTY: TopicCount[] = [];
 const SPORT = '15000000';
+const NO_COUNTS: ReadonlyMap<string, TopicItems> = new Map();
+const NONE: readonly string[] = [];
+const NO_PICKS: readonly TopicPick[] = [];
 
-/** The top-level topic holding `code`; a sports level belongs to Sport. */
-function topOf(code: string, names: ReadonlyMap<string, TopicNode>): string | null {
-  if (code.startsWith('facet:sport-level:')) return SPORT;
-  let node = names.get(code);
+/** The main topic holding `topic`; a sports level belongs to Sport. */
+function mainOf(topic: string, names: ReadonlyMap<string, TopicNode>): string | null {
+  const short = shortTopic(topic);
+  if (short) return short.main;
+  if (topic.startsWith('facet:sport-level:')) return SPORT;
+  let node = names.get(topic);
   while (node?.parent) node = names.get(node.parent);
   return node?.code ?? null;
 }
 
 /**
- * The topic bar's tabs (spec 113 US1). Always the top-level topics (spec 119): picking one never
- * lists narrower ones. Reloads when `version` changes (new items, a Wrong topic fix).
+ * The topic bar (spec 113, spec 121). Its topics are worked out when the feed is opened and a tap
+ * never changes them; the counts load again when `version` changes (new items, a Wrong topic fix).
  */
 export function useTopicBar(
   api: TopicsApi,
+  who: string | null,
   selected: string | null,
   version: number,
 ): TopicBarState | null {
+  const store = topicBarStore(api, who);
+  const { picks, followed, opened } = useTopicBarData(store);
   const [tree, setTree] = useState<TopicNode[] | null>(null);
-  const [tabs, setTabs] = useState<TopicCount[] | null>(null);
+  const [counts, setCounts] = useState(NO_COUNTS);
 
   useEffect(() => {
     let live = true;
@@ -48,23 +73,43 @@ export function useTopicBar(
     };
   }, [api]);
 
-  const names = useMemo(() => new Map((tree ?? []).map((n) => [n.code, n])), [tree]);
+  // A new version asks again only while there is nothing to show (a feed still filling).
+  useEffect(() => {
+    void store.open(selected);
+    // Not when another topic is picked: a tap never changes the bar.
+  }, [store, opened, version]);
 
   useEffect(() => {
-    if (!tree) return;
     let live = true;
-    api.counts().then(
-      (next) => live && setTabs(next),
-      () => live && setTabs(EMPTY),
+    api.topicItems().then(
+      (rows) => live && setCounts(new Map(rows.map((r) => [r.topic, r]))),
+      () => undefined,
     );
     return () => {
       live = false;
     };
-  }, [api, tree, version]);
+  }, [api, version]);
 
-  if (!tree || !tabs) return null;
-  const name = (code: string) => topicName(code, names);
-  const active = selected ? topOf(selected, names) : null;
-  const selectedCount = selected ? (tabs.find((t) => t.code === selected)?.items ?? null) : null;
-  return { tabs, active, names, name, selectedCount };
+  const names = useMemo(() => new Map((tree ?? []).map((n) => [n.code, n])), [tree]);
+  const tabs = useMemo(() => composeBar(followed ?? NONE, picks ?? NO_PICKS), [followed, picks]);
+  const busy = useMemo(
+    () => (picks ?? NO_PICKS).filter((p) => p.kind === 'busy').map((p) => p.topic),
+    [picks],
+  );
+
+  if (!tree || !picks || !followed) return null;
+  const inBar = (topic: string | null) => tabs.some((t) => t.topic === topic);
+  const main = selected ? mainOf(selected, names) : null;
+  return {
+    tabs,
+    active: inBar(selected) ? selected : inBar(main) ? main : null,
+    names,
+    name: (topic) => shortTopic(topic)?.name ?? topicName(topic, names),
+    selectedCount: selected ? (counts.get(selected)?.items ?? null) : null,
+    counts,
+    busy,
+    followed,
+    followable: (topic) => canFollow(topic, names.get(topic)?.level === 1),
+    store,
+  };
 }

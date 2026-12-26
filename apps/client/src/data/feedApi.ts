@@ -1,6 +1,7 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { byRank, newestPerSender } from '../feed/order';
+import { codesOf } from '../topics/shortTopics';
 
 export const PAGE_SIZE = 30;
 /** At most this many unread newsletters are pinned above the feed (spec 043 research R2). */
@@ -218,13 +219,13 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
   };
   const match = (filter: Filter, options: Pick<ViewOptions, 'showHidden'> = {}) =>
     options.showHidden ? where(filter) : { ...where(filter), item_hidden: false };
-  /** Narrows a query to the filter's topic (spec 113): items whose topic codes include it. */
-  const narrow = <Q extends { contains: (column: string, value: string[]) => Q }>(
+  /** Narrows a query to the filter's topic (spec 113): items with any of its codes. */
+  const narrow = <Q extends { overlaps: (column: string, value: string[]) => Q }>(
     query: Q,
     filter: Filter,
   ): Q => {
     const topic = topicOf(filter);
-    return topic ? query.contains('topics', [topic]) : query;
+    return topic ? query.overlaps('topics', [...codesOf(topic)]) : query;
   };
   const owner = async () => {
     const { data } = await client.auth.getSession();

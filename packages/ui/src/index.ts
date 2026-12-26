@@ -66,6 +66,8 @@ export {
   TagIcon,
   SplitIcon,
   NoneIcon,
+  RisingIcon,
+  MoveIcon,
 } from './components/icons';
 export {
   ActionMenu,

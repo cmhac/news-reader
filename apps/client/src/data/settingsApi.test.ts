@@ -105,9 +105,9 @@ describe('onboarding (spec 062)', () => {
       state: 'not_started',
       step: null,
     });
-    expect(readOnboarding({ onboarding_state: 'in_progress', onboarding_step: 3 })).toEqual({
+    expect(readOnboarding({ onboarding_state: 'in_progress', onboarding_step: 6 })).toEqual({
       state: 'in_progress',
-      step: 3,
+      step: 6,
     });
   });
 

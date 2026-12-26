@@ -61,6 +61,8 @@ describe('feed: topic bar (spec 113 US1)', () => {
     start('/feed?topic=11000000');
     const bar = await screen.findByRole('navigation', { name: 'Topics' });
     expect(bar).toHaveClass('nr-topicbar--top');
+    fireEvent.click(within(bar).getByRole('button', { name: 'Edit topics' }));
+    expect(await screen.findByRole('dialog', { name: 'Topics' })).toBeInTheDocument();
   });
 
   it('sits above the page bar in E-reader', async () => {
@@ -69,9 +71,15 @@ describe('feed: topic bar (spec 113 US1)', () => {
     expect(bar).toHaveClass('nr-topicbar--pages');
   });
 
-  it('is hidden in a single-source feed and when the reader has no topics', async () => {
-    start('/feed', { counts: async () => [] });
-    await screen.findAllByRole('article');
+  it('is hidden in a single-source feed, and keeps Edit topics when nothing loads', async () => {
+    const down = async () => Promise.reject(new Error('down'));
+    const view = start('/feed', { openBar: down, followed: down, topicItems: down, tree: down });
+    const bar = await screen.findByRole('navigation', { name: 'Topics' });
+    expect(within(bar).getAllByRole('tab')).toHaveLength(1);
+    expect(within(bar).getByRole('button', { name: 'Edit topics' })).toBeInTheDocument();
+    view.unmount();
+    start('/feed?source=chicago-tribune');
+    await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
   });
 
@@ -87,16 +95,41 @@ describe('feed: topic bar (spec 113 US1)', () => {
 
 describe('feed: topic header count (spec 113 US1)', () => {
   it('says one item in the singular, and leaves the count out while it is unknown', async () => {
-    const one = [{ code: '11000000', name: 'Politics', items: 1 }];
-    const view = start('/feed?topic=11000000', { counts: async () => one });
+    const one = [{ topic: '11000000', items: 1, recent: 1 }];
+    const view = start('/feed?topic=11000000', { topicItems: async () => one });
     expect(
       await screen.findByText('Politics · 1 item in your feed · newest first'),
     ).toBeInTheDocument();
     view.unmount();
     start('/feed?topic=11000000', {
-      counts: async () => [{ code: '15000000', name: 'Sport', items: 3 }],
+      topicItems: async () => [{ topic: '15000000', items: 3, recent: 3 }],
     });
     expect(await screen.findByText('Politics · newest first')).toBeInTheDocument();
+  });
+
+  it('says a busy topic is busier than usual, with its items from the last 2 days (spec 121)', async () => {
+    const items = [{ topic: 'local-government', items: 20, recent: 12 }];
+    const view = start('/feed?topic=local-government', { topicItems: async () => items });
+    expect(await screen.findByText('Busier than usual · 12 items in 2 days')).toBeInTheDocument();
+    view.unmount();
+    start('/feed?topic=local-government', { topicItems: async () => [] });
+    expect(await screen.findByText('Busier than usual')).toBeInTheDocument();
+  });
+});
+
+describe('feed: Edit topics (spec 121)', () => {
+  it('opens the sheet from the end of the bar, and a name opens that topic', async () => {
+    start();
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit topics' }));
+    const sheet = screen.getByRole('dialog', { name: 'Topics' });
+    fireEvent.click(await within(sheet).findByRole('button', { name: 'Sport' }));
+    await waitFor(() => expect(where()).toBe('/feed?topic=15000000'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    screen.getByRole('button', { name: 'Edit topics' }).focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit topics' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit topics' })).toHaveFocus();
   });
 });
 

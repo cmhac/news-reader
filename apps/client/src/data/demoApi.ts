@@ -9,7 +9,8 @@ import {
   DEMO_TOPICS,
   demoEntries,
 } from './demoData';
-import { isFacet, topicName, type TopicNode, type TopicsApi } from './topicsApi';
+import { demoPicks, demoTopicItems } from './demoTopics';
+import { isFacet, TooManyTopics, type TopicNode, type TopicsApi } from './topicsApi';
 import {
   PAGE_SIZE,
   PINNED_LIMIT,
@@ -493,7 +494,8 @@ export function demoGmailSenders(now: Date): GmailSenderMatch[] {
 export const DEMO_FETCH_MS = 3_000;
 
 /** Topic labels and story groups over the sample feed (spec 113). */
-export function demoTopicsApi(feed: DemoFeedApi): TopicsApi {
+export function demoTopicsApi(feed: DemoFeedApi, following: readonly string[] = []): TopicsApi {
+  let followed = [...following];
   const tree: TopicNode[] = DEMO_TOPICS.map((t) => ({
     code: t.code,
     parent: t.parent,
@@ -510,18 +512,24 @@ export function demoTopicsApi(feed: DemoFeedApi): TopicsApi {
     return path;
   };
   return {
-    async counts() {
-      const counts = new Map<string, number>();
-      for (const row of feed.shownRows()) {
-        if (row.story_folded) continue;
-        for (const code of new Set(topicsOf(row))) {
-          const node = names.get(code);
-          if (node && !node.parent) counts.set(code, (counts.get(code) ?? 0) + 1);
-        }
-      }
-      return [...counts]
-        .map(([code, items]) => ({ code, items, name: topicName(code, names) }))
-        .sort((a, b) => b.items - a.items || a.name.localeCompare(b.name));
+    async openBar() {
+      return demoPicks(feed.shownRows(), followed);
+    },
+    async topicItems() {
+      return demoTopicItems(feed.shownRows());
+    },
+    async followed() {
+      return [...followed];
+    },
+    async follow(topic) {
+      if (followed.length >= 10) throw new TooManyTopics();
+      followed.push(topic);
+    },
+    async unfollow(topic) {
+      followed = followed.filter((t) => t !== topic);
+    },
+    async orderFollowed(topics) {
+      followed = [...topics];
     },
     async tree() {
       return tree;

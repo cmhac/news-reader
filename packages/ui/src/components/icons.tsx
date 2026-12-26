@@ -248,3 +248,15 @@ export const NoneIcon = () => (
     <path d="M6.5 17.5l11-11" />
   </Svg>
 );
+/** Busier than usual (spec 121): a line rising to the right. */
+export const RisingIcon = () => (
+  <Svg name="rising">
+    <path d="M4 18l6-6 4 4 6-9M14 7h6v6" />
+  </Svg>
+);
+/** The handle that moves a row up or down (spec 121). */
+export const MoveIcon = () => (
+  <Svg name="move">
+    <path d="M5 9h14M5 15h14" />
+  </Svg>
+);
