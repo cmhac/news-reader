@@ -1,0 +1,33 @@
+# Topics you follow, busy topics and common topics in the topic bar
+
+## In short
+
+The row of topics on the feed starts with the topics a reader follows, then up to three that are much busier than usual, then the most common specific topics, and last the main topics.
+
+## What problem this solves
+
+The row lists only broad topics such as Politics and Business. Someone who cares about AI or Movies has no way to keep it close, and a big story gets no special place.
+
+## What changes
+
+Readers can follow a topic from the feed heading, from a new Edit sheet at the end of the row, or during setup. Followed topics stay at the front in the reader's own order, on every device.
+
+Nobody has to follow anything. The row also picks common specific topics from the reader's feed. When a topic has far more items than usual over two days, it appears with a rising arrow. The bar for that is high, so on most days there is none, and there are never more than three. The limit was chosen by replaying about a week of public headlines and comparing the result with chance.
+
+Tapping a topic never changes the row. New automatic picks appear the next time the feed is opened. The order of items in the feed stays the same.
+
+## Where it fits
+
+This changes the topic row from `113-topic-labels` and `119-top-level-topic-bar`, and adds a step to the setup from `062-new-user-onboarding`. The Follow button sits beside the topic name that `120-topic-name-in-feed-heading` puts in the feed heading.
+
+## Status
+
+Draft, waiting for approval
+
+## Links
+
+- [Full specification](spec.md)
+- [Mockups](design/)
+- [Topic labels](../113-topic-labels/)
+- [Main topics in the row](../119-top-level-topic-bar/)
+- [Setup for new readers](../062-new-user-onboarding/)
