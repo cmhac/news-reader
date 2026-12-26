@@ -10,7 +10,7 @@ The feed heading always said "Feed", even after the reader filtered the list to 
 
 ## What changes
 
-The heading follows the pick. Tap a topic and the heading shows its name, tap another and it changes again, tap All and it says "Feed". The same happens on phones, computers and e-readers, and after a reload or an opened link that names a topic. Long names must fit without pushing the Sources button out of place. Nothing else changes: the row lists the same topics, the feed is filtered the same way, and the heading for a single outlet or newsletter stays as it is.
+The heading follows the pick. Tap a topic and the heading shows its name, tap another and it changes again, tap All and it says "Feed". The same happens on phones, computers and e-readers, and after a reload or an opened link that names a topic. Long names must fit without pushing the Sources button out of place. The small line under the heading no longer repeats the name and starts with the item count. Nothing else changes: the row lists the same topics, the feed is filtered the same way, and the heading for a single outlet or newsletter stays as it is.
 
 ## Where it fits
 
@@ -18,7 +18,7 @@ This is a small touch on the feed screen and the topic row added with topic labe
 
 ## Status
 
-Draft, waiting for approval.
+Approved Dec 26 2026, in progress.
 
 ## Links
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft
+**Status**: Approved (Chris, Dec 26)
 
 **UI impact**: minor
 
@@ -25,7 +25,8 @@ A reader taps a topic in the topic bar. The feed shows only that topic, and the 
 1. **Given** the feed shows all items with the heading "Feed", **When** the reader taps a topic in the bar, **Then** the heading shows that topic's name, spelled as on the bar's tab.
 2. **Given** a topic is selected, **When** the reader taps another topic, **Then** the heading changes to the new topic's name.
 3. **Given** a topic is selected, **When** the reader taps All, **Then** the heading goes back to "Feed".
-4. **Given** a phone, a computer or an e-reader, **When** the reader picks a topic, **Then** the heading changes the same way on each.
+4. **Given** a topic is selected, **When** the reader looks at the small line under the heading, **Then** it no longer repeats the topic's name: it reads "8 items in your feed · newest first" (with the real count).
+5. **Given** a phone, a computer or an e-reader, **When** the reader picks a topic, **Then** the heading changes the same way on each.
 
 ### Edge Cases
 
@@ -42,7 +43,8 @@ A reader taps a topic in the topic bar. The feed shows only that topic, and the 
 - **FR-002**: When no topic is selected (All), the heading MUST show "Feed", as today.
 - **FR-003**: The heading MUST update at once when the reader picks a topic, picks another, or picks All, and MUST match after a page reload or an opened link that names a topic.
 - **FR-004**: The heading MUST fit on phone, computer and e-reader layouts for the longest topic name without hiding or overlapping the Sources button.
-- **FR-005**: Which topics the bar lists, how the feed is filtered, topic labelling and the single-outlet heading MUST NOT change.
+- **FR-005**: While a topic is selected, the small line under the heading MUST drop the topic's name and start with the item count ("8 items in your feed · newest first"), since the heading now carries it. With All selected the line is unchanged.
+- **FR-006**: Which topics the bar lists, how the feed is filtered, topic labelling and the single-outlet heading MUST NOT change.
 
 ## Success Criteria *(mandatory)*
 
@@ -54,5 +56,5 @@ A reader taps a topic in the topic bar. The feed shows only that topic, and the 
 ## Assumptions
 
 - The topic's name is the same name the bar already shows for it; no new wording is written.
-- The line under the heading (topic name, item count, "newest first") stays as it is.
+- The small line under the heading keeps its item count and "newest first"; only the repeated topic name goes (Chris approved this, Dec 26).
 - Nothing about the data, the filter or the bar's tabs changes.
