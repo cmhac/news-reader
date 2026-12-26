@@ -14,7 +14,7 @@ The heading follows the pick. Tap a topic and the heading shows its name, tap an
 
 ## Where it fits
 
-This is a small touch on the feed screen and the topic row added with topic labels (`113-topic-labels`) and kept to main topics in `119-top-level-topic-bar`. Which topics the row lists is a separate piece of work.
+This is a small touch on the feed screen and the topic row added with topic labels (`113-topic-labels`) and kept to main topics in `119-top-level-topic-bar`. Which topics the row lists is a separate piece of work (spec 121), built at the same time on the same screen.
 
 ## Status
 
@@ -23,5 +23,6 @@ Approved Dec 26 2026, in progress.
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Topic labels](../113-topic-labels/)
 - [Topic bar stays on main topics](../119-top-level-topic-bar/)
