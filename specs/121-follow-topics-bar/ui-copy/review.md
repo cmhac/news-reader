@@ -2,7 +2,7 @@
 
 Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
-26 lines, 22 words before and 97 after. `[…]` is a value filled in by the app.
+26 lines, 21 words before and 97 after. `[…]` is a value filled in by the app.
 
 ## What was checked
 
@@ -20,8 +20,8 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 | Before | After | Decision |
 | --- | --- | --- |
 |  | Busier than usual[…] | new |
-| · […] […] in your feed | […] […] in your feed · newest first | reword |
-| […][…] · newest first | Newest first | reword |
+| […] […] in your feed · | […] […] in your feed · newest first | reword |
+| […]newest first | Newest first | reword |
 
 ## apps/client/src/pages/FeedStates.tsx
 

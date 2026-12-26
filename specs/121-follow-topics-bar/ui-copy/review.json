@@ -18,13 +18,13 @@
     },
     {
       "file": "apps/client/src/pages/Feed.tsx",
-      "old": "· […] […] in your feed",
+      "old": "[…] […] in your feed ·",
       "text": "[…] […] in your feed · newest first",
       "decision": "reword"
     },
     {
       "file": "apps/client/src/pages/Feed.tsx",
-      "old": "[…][…] · newest first",
+      "old": "[…]newest first",
       "text": "Newest first",
       "decision": "reword"
     },
