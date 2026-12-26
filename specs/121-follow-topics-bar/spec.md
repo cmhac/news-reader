@@ -96,7 +96,8 @@ A new reader sees a short list of topics after choosing outlets. They tick a few
 
 - **A followed topic is also busy or common.** It stays in the followed group, without an arrow, and does not use up a busy place.
 - **A busy topic becomes common.** It moves to the common group and loses the arrow the next time the feed is opened.
-- **Two busy topics are mostly the same items.** If more than half of the lower one's items are also in the higher one, only the higher one is shown.
+- **A topic and a narrower topic inside it both pass the threshold.** Only one is shown. If the broader topic still passes without the narrower one's items, the broader one is shown. Otherwise the narrower one is, because it is the reason for the rise.
+- **Two other busy topics are mostly the same items.** If more than half of the lower-scoring one's items are also in the higher-scoring one, only the higher-scoring one is shown.
 - **The open topic drops out of the bar.** It stays until the reader picks another tab and opens the feed again.
 - **The reader follows many topics.** Their own topics win. With four or more followed there are no common topics, with eight or more there is room for fewer than three busy topics, and with 10 there is room for none.
 - **There are fewer than 10 topics to show.** The bar is shorter. It never adds topics with no items, except followed ones.
