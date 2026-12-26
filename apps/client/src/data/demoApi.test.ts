@@ -1,3 +1,4 @@
+import { TooManyTopics } from './topicsApi';
 import type { FeedEntry } from '@news-reader/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -392,12 +393,24 @@ describe('demo topics (spec 113)', () => {
     expect(pins.every((e) => e.topics?.includes('04000000'))).toBe(true);
   });
 
-  it('counts the top-level topics only, most items first', async () => {
-    const feed = demoFeedApi(NOW);
-    const topics = demoTopicsApi(feed);
-    const top = await topics.counts();
-    expect(top.map((t) => t.items)).toEqual([...top.map((t) => t.items)].sort((a, b) => b - a));
-    expect(top.every((t) => !t.code.startsWith('20') && !t.code.startsWith('facet:'))).toBe(true);
+  it('picks and counts topics, and keeps what the reader follows (spec 121)', async () => {
+    const topics = demoTopicsApi(demoFeedApi(NOW));
+    const kinds = (await topics.openBar()).map((p) => p.kind);
+    expect(kinds.filter((k) => k === 'busy')).toHaveLength(1);
+    expect(kinds.filter((k) => k === 'common')).toHaveLength(4);
+    const items = (await topics.topicItems()).map((t) => t.items);
+    expect(items).toEqual([...items].sort((a, b) => b - a));
+    await topics.follow('ai');
+    await topics.follow('local-government');
+    await topics.orderFollowed(['local-government', 'ai']);
+    expect(await topics.followed()).toEqual(['local-government', 'ai']);
+    const picks = await topics.openBar();
+    expect(picks.filter((p) => p.kind === 'busy')).toEqual([]);
+    expect(picks.filter((p) => p.kind === 'common')).toHaveLength(2);
+    await topics.unfollow('ai');
+    expect(await topics.followed()).toEqual(['local-government']);
+    for (let n = 0; n < 9; n += 1) await topics.follow(`t${n}`);
+    await expect(topics.follow('t9')).rejects.toBeInstanceOf(TooManyTopics);
     const tree = await topics.tree();
     expect(tree.find((n) => n.code === '20000621')?.level).toBe(3);
   });

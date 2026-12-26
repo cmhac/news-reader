@@ -10,6 +10,7 @@ import {
   DEMO_TOPICS,
   demoEntries,
 } from '../src/data/demoData';
+import { demoPicks, demoTopicItems } from '../src/data/demoTopics';
 import type { Sender } from '../src/data/sendersApi';
 import { newestPerSender } from '../src/feed/order';
 import { rankTimeOf } from '../src/feed/rarity';
@@ -61,6 +62,8 @@ export interface Stub {
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
   /** Spec 113: Wrong topic fixes by id, for Undo. */
+  /** Spec 121: the topics the reader follows, in order. */
+  followedTopics?: string[];
   topicFixes?: Map<string, { item: string; before: string[] }>;
   /** Saved newsletters and when they were saved (spec 100); defaults to the sample reader's. */
   saved?: Record<string, string>;
@@ -469,7 +472,10 @@ const FEED_PATHS = [
   '/rest/v1/reader_saved_items',
   '/rest/v1/saved_items',
   '/rest/v1/topics',
-  '/rest/v1/rpc/feed_topic_counts',
+  '/rest/v1/rpc/open_topic_bar',
+  '/rest/v1/rpc/bar_topic_counts',
+  '/rest/v1/rpc/order_followed_topics',
+  '/rest/v1/followed_topics',
   '/rest/v1/rpc/correct_topic',
   '/rest/v1/topic_corrections',
   '/rest/v1/story_group_fixes',
@@ -680,14 +686,17 @@ async function feedRoute(
       const kind = eq(url, 'source_kind');
       const read = eq(url, 'is_read');
       const hidden = eq(url, 'item_hidden');
-      // Spec 113: folded cards, one story's cards, and a topic (topics=cs.{code}).
+      // Spec 113: folded cards, one story's cards, and a topic's codes (topics=ov.{code,code}).
       const folded = eq(url, 'story_folded');
       const group = eq(url, 'story_group_id');
-      const topic = url.searchParams.get('topics')?.match(/^cs\.\{"?([^"}]+)"?\}$/)?.[1];
+      const topic = url.searchParams
+        .get('topics')
+        ?.match(/^ov\.\{([^}]+)\}$/)?.[1]
+        ?.split(',');
       return (
         (!folded || String(r.story_folded === true) === folded) &&
         (!group || r.story_group_id === group) &&
-        (!topic || (r.topics ?? []).includes(topic)) &&
+        (!topic || topic.some((code) => (r.topics ?? []).includes(code))) &&
         (!source || r.source_id === source) &&
         (!sender || r.sender_id === sender) &&
         (!id || r.id === id) &&
@@ -1059,28 +1068,34 @@ function topicsRoute(
   // No newsletter sections are matched to stories or labelled in the stub.
   if (path === '/rest/v1/story_group_sections' || path === '/rest/v1/item_section_topics')
     return [200, []];
-  if (path === '/rest/v1/rpc/feed_topic_counts') {
-    const parent = (body() as { p_parent?: string } | null)?.p_parent ?? null;
-    const counts = new Map<string, number>();
-    for (const r of rows) {
-      if (r.story_folded || r.item_hidden) continue;
-      const codes = r.topics ?? [];
-      if (parent && !codes.includes(parent)) continue;
-      for (const code of new Set(codes)) {
-        const node = TOPIC_TREE.find((t) => t.code === code);
-        const fits = node
-          ? node.parent_code === parent
-          : code.startsWith('facet:') && parent === '15000000';
-        if (fits) counts.set(code, (counts.get(code) ?? 0) + 1);
-      }
-    }
-    const name = (code: string) => TOPIC_TREE.find((t) => t.code === code)?.reader_name ?? code;
+  const followed = (state.followedTopics ??= []);
+  if (path === '/rest/v1/rpc/open_topic_bar')
+    return [200, demoPicks(rows, followed).map((p) => ({ topic_id: p.topic, kind: p.kind }))];
+  if (path === '/rest/v1/rpc/bar_topic_counts')
     return [
       200,
-      [...counts]
-        .map(([code, items]) => ({ code, items, reader_name: name(code) }))
-        .sort((a, b) => b.items - a.items || a.reader_name.localeCompare(b.reader_name)),
+      demoTopicItems(rows).map((t) => ({
+        topic_id: t.topic,
+        items: t.items,
+        recent_items: t.recent,
+      })),
     ];
+  if (path === '/rest/v1/rpc/order_followed_topics') {
+    state.followedTopics = (body() as { p_topics: string[] }).p_topics;
+    return [200, null];
+  }
+  if (path === '/rest/v1/followed_topics') {
+    if (method === 'POST') {
+      if (followed.length >= 10)
+        return [400, { code: '54000', message: 'You already follow 10 topics' }];
+      followed.push((body() as { topic_id: string }).topic_id);
+      return [201, null];
+    }
+    if (method === 'DELETE') {
+      state.followedTopics = followed.filter((t) => t !== eq(url, 'topic_id'));
+      return [200, []];
+    }
+    return [200, followed.map((topic_id) => ({ topic_id }))];
   }
   if (path === '/rest/v1/rpc/correct_topic') {
     const { p_item, p_code } = body() as { p_item: string; p_code: string | null };

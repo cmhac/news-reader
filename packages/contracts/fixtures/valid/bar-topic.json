@@ -1,0 +1,8 @@
+{
+  "id": "space",
+  "name": "Space",
+  "codes": ["20000718"],
+  "main_code": "13000000",
+  "inside": "science",
+  "is_main": false
+}

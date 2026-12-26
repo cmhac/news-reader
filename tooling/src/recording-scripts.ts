@@ -45,6 +45,33 @@ export interface ScriptPage {
 export const PAUSE_MS = 1400;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
+  // it, move it up with the keyboard, and open it from the sheet.
+  '/feed?rec=follow-topics': [
+    { wait: 1200 },
+    { click: 'Local government, busier than usual', role: 'tab' },
+    { wait: 1200 },
+    { click: 'Follow Local government', exact: true },
+    { wait: 1200 },
+    // E-reader turns a page inside the topic; Light and Dark scroll.
+    { key: 'PageDown' },
+    { wait: 800 },
+    { key: 'PageUp' },
+    { wait: 800 },
+    { click: 'Edit topics', exact: true },
+    { wait: 1200 },
+    { type: 'mov', into: 'Search topics', role: 'searchbox' },
+    { click: 'Follow Movies', exact: true },
+    { type: '', into: 'Search topics', role: 'searchbox' },
+    { key: 'Delete' },
+    { click: 'Move Movies up or down' },
+    { key: 'ArrowUp' },
+    { wait: 800 },
+    { click: 'Movies', exact: true },
+    { wait: 1500 },
+    { click: 'All', role: 'tab', exact: true },
+    { wait: 1500 },
+  ],
   // Spec 119: picking a topic filters the feed and the bar's tabs stay the same.
   '/feed?rec=topic-bar': [
     { wait: 800 },
@@ -180,11 +207,15 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'The Washington Post in your feed', role: 'checkbox' },
     { click: 'Miami Herald in your feed', role: 'checkbox' },
     { click: 'Continue with 2 outlets' },
+    // Spec 121: topics come after outlets.
+    { click: 'Books', role: 'checkbox' },
+    { click: 'AI', role: 'checkbox', exact: true },
+    { click: 'Continue', exact: true },
     { click: 'Connect Gmail' },
     { wait: 3000 },
     { scroll: 300 },
     { wait: 3000 },
-    // Spec 102: step 5 asks about alerts and the icon count before Finish.
+    // Spec 102: the last step asks about alerts and the icon count before Finish.
     { click: 'Continue', exact: true },
     { wait: 800 },
     { click: 'Finish' },

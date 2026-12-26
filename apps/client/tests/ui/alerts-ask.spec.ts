@@ -67,12 +67,12 @@ for (const mode of ['light', 'dark', 'eink']) {
     await fakePush(page);
     const { rows } = await stubSupabase(page, {
       session: true,
-      onboarding: { state: 'in_progress', step: 5 },
+      onboarding: { state: 'in_progress', step: 6 },
       alerts: ALERTS,
     });
     await page.goto(`/feed?mode=${mode}`);
     await expect(page.getByRole('heading', { name: 'Get newsletter alerts' })).toBeVisible();
-    await expect(page.getByText('Step 5 of 5')).toBeAttached();
+    await expect(page.getByText('Step 6 of 6')).toBeAttached();
     await expect(page.getByRole('switch', { name: 'Alerts' })).toBeVisible();
     await noSidewaysScroll(page);
     await axe(page);

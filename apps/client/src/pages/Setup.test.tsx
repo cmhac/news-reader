@@ -2,14 +2,17 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
-import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
+import { demoFeedApi, demoNewsletterApi, demoTopicsApi } from '../data/demoApi';
 import { demoCatalogueApi, demoSettingsApi } from '../data/demoCatalogue';
 import { DEMO_OUTLETS } from '../data/demoData';
 import type { Onboarding } from '../data/settingsApi';
 import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
 import { fakeAlerts } from '../../tests/alerts';
 import { AFTER_SIGN_IN, AppStateProvider } from '../shell/AppContext';
+import { FOLLOW_FULL } from '../topics/EditTopicsSheet';
+import { SHORT_TOPICS } from '../topics/shortTopics';
 import { Setup } from './Setup';
+import { NOT_SAVED } from './StopFollowing';
 
 const CONNECTED = {
   email: 'reader@example.com',
@@ -53,32 +56,35 @@ afterEach(() => {
 });
 
 describe('Setup (spec 062)', () => {
-  it('walks the five steps with Back and saves each step', async () => {
+  it('walks the six steps with Back and saves each step', async () => {
     const { save } = at({ reader: reader({ connection: CONNECTED }), alerts: fakeAlerts() });
     expect(
       await screen.findByRole('heading', { name: 'Welcome to News reader' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 6')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     await waitFor(() => expect(save).toHaveBeenCalledWith('in_progress', 1));
 
     next();
     expect(await screen.findByRole('heading', { name: 'Choose your news' })).toBeInTheDocument();
-    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 6')).toBeInTheDocument();
     expect(save).toHaveBeenLastCalledWith('in_progress', 2);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { name: 'Welcome to News reader' })).toBeInTheDocument();
     next();
     next();
+    expect(screen.getByRole('heading', { name: 'Choose your topics' })).toBeInTheDocument();
+    expect(screen.getByText('Step 3 of 6')).toBeInTheDocument();
+    next();
     expect(screen.getByRole('heading', { name: 'Add your newsletters' })).toBeInTheDocument();
     expect(screen.getByText(/is connected\. Next, review your newsletters\./)).toBeInTheDocument();
     next();
     expect(screen.getByRole('heading', { name: 'Review your newsletters' })).toBeInTheDocument();
-    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Step 5 of 6')).toBeInTheDocument();
     next();
     expect(screen.getByRole('heading', { name: 'Get newsletter alerts' })).toBeInTheDocument();
-    expect(screen.getByText('Step 5 of 5')).toBeInTheDocument();
-    expect(save).toHaveBeenLastCalledWith('in_progress', 5);
+    expect(screen.getByText('Step 6 of 6')).toBeInTheDocument();
+    expect(save).toHaveBeenLastCalledWith('in_progress', 6);
   });
 
   it('starts a new reader with no outlets ticked and saves each choice', async () => {
@@ -135,7 +141,7 @@ describe('Setup (spec 062)', () => {
     const settings = demoSettingsApi();
     settings.onboarding = () => Promise.reject(new Error('down'));
     at({ settings });
-    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
+    expect(await screen.findByText('Step 1 of 6')).toBeInTheDocument();
   });
 
   it('reruns from step 1 for a reader who finished, keeping choices', async () => {
@@ -143,19 +149,19 @@ describe('Setup (spec 062)', () => {
       chosen: ['demo-outlet-5'],
       onboarding: { state: 'finished', step: null },
     });
-    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
+    expect(await screen.findByText('Step 1 of 6')).toBeInTheDocument();
     await waitFor(() => expect(save).toHaveBeenCalledWith('in_progress', 1));
   });
 
   it('connects Gmail and comes back to the review step', async () => {
     const r = reader();
-    const { save } = at({ reader: r, onboarding: { state: 'in_progress', step: 3 } });
+    const { save } = at({ reader: r, onboarding: { state: 'in_progress', step: 4 } });
     expect(await screen.findByText('Find the newsletters you already get')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(r.connect).toHaveBeenCalled());
-    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Step 5 of 6')).toBeInTheDocument();
     expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/setup');
-    expect(save).toHaveBeenCalledWith('in_progress', 4);
+    expect(save).toHaveBeenCalledWith('in_progress', 5);
   });
 
   it('brings a reader back to the Gmail step when they picked another account (spec 096)', async () => {
@@ -164,9 +170,9 @@ describe('Setup (spec 062)', () => {
         message: 'Gmail has to be maya@example.com. You picked other@gmail.com. …',
         gmailNotOwn: { expected: 'maya@example.com', picked: 'other@gmail.com' },
       }),
-      onboarding: { state: 'in_progress', step: 4 },
+      onboarding: { state: 'in_progress', step: 5 },
     });
-    expect(await screen.findByText('Step 3 of 5')).toBeInTheDocument();
+    expect(await screen.findByText('Step 4 of 6')).toBeInTheDocument();
     const notice = screen.getByRole('alert');
     expect(notice).toHaveTextContent(
       'You chose other@gmail.com. Connect maya@example.com, or skip this step.',
@@ -178,7 +184,7 @@ describe('Setup (spec 062)', () => {
   it('lets a reader go on without Gmail and says there is nothing to review', async () => {
     at({
       reader: reader({ message: 'Gmail permission was declined.' }),
-      onboarding: { state: 'in_progress', step: 3 },
+      onboarding: { state: 'in_progress', step: 4 },
     });
     expect(await screen.findByText('Gmail permission was declined.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
@@ -196,7 +202,7 @@ describe('Setup (spec 062)', () => {
 
     const second = at({
       reader: reader({ connection: CONNECTED }),
-      onboarding: { state: 'in_progress', step: 5 },
+      onboarding: { state: 'in_progress', step: 6 },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
     await waitFor(() => expect(where()).toBe('/feed'));
@@ -224,7 +230,7 @@ describe('Setup (spec 062)', () => {
     at({
       senders,
       reader: reader({ connection: CONNECTED, firstPass: progress }),
-      onboarding: { state: 'in_progress', step: 4 },
+      onboarding: { state: 'in_progress', step: 5 },
     });
     expect(await screen.findByText('Checking your newest mail…')).toBeInTheDocument();
     expect(
@@ -272,10 +278,63 @@ describe('Setup (spec 062)', () => {
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
-  describe('step 5, alerts (spec 102)', () => {
+  describe('step 3, topics (spec 121)', () => {
+    const topicsStep = { state: 'in_progress', step: 3 } as const;
+    const sample = (following: string[] = []) => demoTopicsApi(demoFeedApi(NOW), following);
+
+    it('lists the starter topics, none ticked, and follows and unfollows with a tick', async () => {
+      const topics = sample();
+      at({ topics, onboarding: topicsStep });
+      const boxes = await screen.findAllByRole('checkbox');
+      expect(boxes).toHaveLength(11);
+      for (const box of boxes) expect(box).not.toBeChecked();
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Books' }));
+      fireEvent.click(screen.getByRole('checkbox', { name: 'AI' }));
+      expect(screen.getByRole('checkbox', { name: 'Books' })).toBeChecked();
+      await waitFor(async () => expect(await topics.followed()).toEqual(['books', 'ai']));
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Books' }));
+      await waitFor(async () => expect(await topics.followed()).toEqual(['ai']));
+      next();
+      expect(screen.getByRole('heading', { name: 'Add your newsletters' })).toBeInTheDocument();
+    });
+
+    it('waits for the topics the reader follows', async () => {
+      const topics = sample();
+      topics.followed = () => new Promise(() => undefined);
+      at({ topics, onboarding: topicsStep });
+      expect(await screen.findByLabelText('Loading topics')).toBeInTheDocument();
+      expect(screen.queryByRole('checkbox')).toBeNull();
+    });
+
+    it('ticks what the reader already follows, topics outside the starters too', async () => {
+      at({ topics: sample(['ai', 'hockey', '15000000', 'gone']), onboarding: topicsStep });
+      for (const name of ['AI', 'Hockey', 'Sport', 'gone'])
+        expect(await screen.findByRole('checkbox', { name })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Books' })).not.toBeChecked();
+    });
+
+    it('says when a tick was not saved, and when the reader follows 10 already', async () => {
+      const topics = sample();
+      topics.follow = () => Promise.reject(new Error('down'));
+      topics.tree = () => Promise.reject(new Error('down'));
+      const first = at({ topics, onboarding: topicsStep });
+      fireEvent.click(await screen.findByRole('checkbox', { name: 'Books' }));
+      expect(await screen.findByText(NOT_SAVED)).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Books' })).not.toBeChecked();
+      first.unmount();
+      const ten = SHORT_TOPICS.filter((t) => !t.setup)
+        .slice(0, 10)
+        .map((t) => t.id);
+      at({ topics: sample(ten), onboarding: topicsStep });
+      fireEvent.click(await screen.findByRole('checkbox', { name: 'Books' }));
+      expect(await screen.findByText(FOLLOW_FULL)).toBeInTheDocument();
+    });
+  });
+
+  describe('step 6, alerts (spec 102)', () => {
     it('starts with alerts and the badge on, and Finish answers and asks this device', async () => {
       const alerts = fakeAlerts();
-      const { save } = at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      const { save } = at({ alerts, onboarding: { state: 'in_progress', step: 6 } });
       expect(await screen.findByRole('switch', { name: 'Alerts' })).toHaveAttribute(
         'aria-checked',
         'true',
@@ -296,7 +355,7 @@ describe('Setup (spec 062)', () => {
 
     it('skipping does not answer', async () => {
       const alerts = fakeAlerts();
-      at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      at({ alerts, onboarding: { state: 'in_progress', step: 6 } });
       fireEvent.click(await screen.findByRole('button', { name: 'Skip' }));
       await waitFor(() => expect(where()).toBe('/feed'));
       expect(alerts.answer).not.toHaveBeenCalled();
@@ -304,13 +363,13 @@ describe('Setup (spec 062)', () => {
 
     it('finishes even when the answer cannot be saved', async () => {
       const alerts = fakeAlerts({ answer: vi.fn(() => Promise.reject(new Error('down'))) });
-      at({ alerts, onboarding: { state: 'in_progress', step: 5 } });
+      at({ alerts, onboarding: { state: 'in_progress', step: 6 } });
       fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
       await waitFor(() => expect(where()).toBe('/feed'));
     });
 
     it('waits for the device before showing the choices', async () => {
-      at({ alerts: fakeAlerts({ support: null }), onboarding: { state: 'in_progress', step: 5 } });
+      at({ alerts: fakeAlerts({ support: null }), onboarding: { state: 'in_progress', step: 6 } });
       expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument();
       expect(screen.queryByRole('switch', { name: 'Alerts' })).toBeNull();
     });

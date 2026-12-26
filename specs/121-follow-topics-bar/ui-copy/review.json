@@ -1,0 +1,170 @@
+{
+  "notes": [
+    "Feed heading and its small line: spec 120's wording, merged in from its branch. This feature adds the busy line, and its count is the open topic's items from the last 2 days (checked in topic_items).",
+    "\"Busier than usual\" is the same phrase on the feed line, in the sheet and in the tab's spoken name, and matches the approved mockups.",
+    "\"They come first in your topic bar\" is true: followed topics sit right after All. It is the only description added, since the title doesn't say what choosing does.",
+    "\"You already follow 10 topics. Unfollow one first.\" shows the limit the database enforces. Any other failure uses the standard \"Couldn’t save. Try again.\"",
+    "The Follow button's spoken name adds the topic (\"Follow AI\"), and the drag handle says \"Move AI up or down\". After a move, screen readers hear \"AI, 2 of 3\".",
+    "\"Close\" is the spoken name of the backdrop, as in the other sheets. \"Continue\" is setup's usual button.",
+    "Read in place on a phone and a computer, in light, dark and E-reader, with one item and several.",
+    "Setup's welcome no longer counts its steps: there were three when it was written, and there are more now."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Busier than usual[…]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "[…] […] in your feed ·",
+      "text": "[…] […] in your feed · newest first",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "[…]newest first",
+      "text": "Newest first",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": null,
+      "text": "No items in […] right now",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Setup.tsx",
+      "old": null,
+      "text": "Continue",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepTopics.tsx",
+      "old": null,
+      "text": "Choose your topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepTopics.tsx",
+      "old": null,
+      "text": "They come first in your topic bar",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepTopics.tsx",
+      "old": null,
+      "text": "Loading topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepWelcome.tsx",
+      "old": "Set up your feed in three steps. You can skip any of them.",
+      "text": "Set up your feed in a few steps. You can skip any of them.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "You already follow 10 topics. Unfollow one first.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "[…] […] in 2 days",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "[…], […] of […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Close",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Search topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Matching topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "No topic matches “[…]”",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Move […] up or down",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Busier than usual",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "In your feed this week",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Main topics",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/FollowButton.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/FollowButton.tsx",
+      "old": null,
+      "text": "Follow",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "Topics",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "[…], busier than usual",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": null,
+      "text": "Edit topics",
+      "decision": "new"
+    }
+  ]
+}

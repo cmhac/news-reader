@@ -46,7 +46,7 @@ select results_eq($$select onboarding_state, onboarding_step from public.reader_
   $$values ('finished'::text, null::smallint)$$, 'finished has no step');
 select throws_ok($$select public.set_onboarding('done')$$, '22023', null, 'an unknown state is refused');
 select throws_ok($$select public.set_onboarding('in_progress')$$, '22023', null, 'in_progress needs a step');
-select throws_ok($$select public.set_onboarding('in_progress', 6::smallint)$$, '22023', null, 'step 6 is refused (spec 102 added step 5)');
+select throws_ok($$select public.set_onboarding('in_progress', 7::smallint)$$, '22023', null, 'step 7 is refused (spec 121 added step 6)');
 select throws_ok($$select public.set_onboarding('skipped', 1::smallint)$$, '22023', null, 'a step goes with in_progress only');
 select throws_ok($$update public.reader_settings set owner_id = '00000000-0000-4000-8000-0000000000a2'$$, '42501', null, 'the owner cannot be changed');
 

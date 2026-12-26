@@ -2,7 +2,7 @@ import { Button } from '@news-reader/ui';
 import type { Connection } from '../../auth/google';
 import { notOwnGmailInSetup } from '../../auth/inviteOnly';
 
-/** Step 3: connect Gmail, or see the address already connected (spec 062 FR-009). */
+/** Step 4: connect Gmail, or see the address already connected (spec 062 FR-009). */
 export function StepGmail({
   connection,
   onConnect,

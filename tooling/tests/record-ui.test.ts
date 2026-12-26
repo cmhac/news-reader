@@ -5,6 +5,7 @@ import {
   ENCODE_STEPS,
   buildManifest,
   clipName,
+  clipStorage,
   clipUrl,
   fitBudget,
   planClips,
@@ -24,6 +25,18 @@ describe('planClips', () => {
   });
 });
 
+describe('clipStorage', () => {
+  it('starts an E-reader clip on a device that already switched', () => {
+    expect(clipStorage({ mode: 'eink' }).origins).toEqual([
+      { origin: 'http://localhost:5173', localStorage: [{ name: 'nr.ereader', value: 'on' }] },
+    ]);
+  });
+
+  it('starts other clips on a device that remembers nothing', () => {
+    expect(clipStorage({ mode: 'light' }).origins).toEqual([]);
+  });
+});
+
 describe('clipUrl', () => {
   it('always names the mode, so the device setting never decides', () => {
     expect(clipUrl({ route: '/feed', width: 390, height: 844, mode: 'dark' })).toBe(
@@ -31,6 +44,9 @@ describe('clipUrl', () => {
     );
     expect(clipUrl({ route: '/feed?source=a', width: 390, height: 844, mode: 'light' })).toBe(
       'http://localhost:5173/feed?source=a&mode=light',
+    );
+    expect(clipUrl({ route: '/feed', width: 390, height: 844, mode: 'eink' })).toBe(
+      'http://localhost:5173/feed?ereader=1',
     );
   });
 });

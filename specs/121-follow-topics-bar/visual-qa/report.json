@@ -1,0 +1,10 @@
+{
+  "hash": "e9da352c53899848dc78b4350dc9cb6b156c204f83ac2588e0bb5aed8a213ffc",
+  "commit": "be65d57de88bd212f30ce467057ff8022ee5fc44",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": []
+}

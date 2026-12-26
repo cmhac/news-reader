@@ -18,7 +18,7 @@ This changes the topic bar added with topic labels (`113-topic-labels`). The lab
 
 ## Status
 
-Built, waiting for review and merge (Dec 23 2026).
+Built and merged (Dec 23 2026). The row still never changes on a tap, but `121-follow-topics-bar` changes what is in it: topics the reader follows, busy ones and common ones come before the main topics.
 
 ## Links
 

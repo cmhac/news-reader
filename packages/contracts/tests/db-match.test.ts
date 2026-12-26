@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import shortTopics from '../data/short-topics.json' with { type: 'json' };
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +48,22 @@ afterAll(async () => {
 describe('contract schemas match Supabase tables', () => {
   it('finds the table-backed schemas', () => {
     expect(schemas.length).toBeGreaterThanOrEqual(21);
+  });
+
+  // The app and the database each hold the short topic list (spec 121); they must agree.
+  it('bar_topics holds data/short-topics.json and the main topics', async () => {
+    const { rows } = await client.query(
+      `select id, name, codes, main_code as main, inside from public.bar_topics where not is_main`,
+    );
+    const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
+    const list = shortTopics.map(({ id, name, codes, main, inside }) => ({
+      id,
+      name,
+      codes,
+      main,
+      inside,
+    }));
+    expect(rows.sort(byId)).toEqual(list.sort(byId));
   });
 
   // A migration must not add a table the contract does not describe (spec 021, FR-012).

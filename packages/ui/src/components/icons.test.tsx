@@ -5,6 +5,8 @@ import {
   BookmarkIcon,
   CheckIcon,
   NoneIcon,
+  RisingIcon,
+  MoveIcon,
   SplitIcon,
   TagIcon,
   ChevronRight,
@@ -123,6 +125,8 @@ describe('spec 110 collection icons', () => {
       [TagIcon, 'tag'],
       [SplitIcon, 'split'],
       [NoneIcon, 'none'],
+      [RisingIcon, 'rising'],
+      [MoveIcon, 'move'],
     ];
     for (const [Icon, name] of icons) {
       const { container, unmount } = render(<Icon />);

@@ -18,7 +18,7 @@ It changes the feed (023-client-feed) and the Sources page (024-sources-settings
 
 ## Status
 
-Approved by Chris on Dec 14, 2026; built and in review (pull request 129). The real first Gmail pass is timed on dev after merge. Spec 102 (push alerts) adds a fifth and last step that asks about alerts and the unread count on the app icon ([../102-push-alerts-badge/](../102-push-alerts-badge/)).
+Approved by Chris on Dec 14, 2026; built and in review (pull request 129). The real first Gmail pass is timed on dev after merge. Spec 102 (push alerts) adds a fifth and last step that asks about alerts and the unread count on the app icon ([../102-push-alerts-badge/](../102-push-alerts-badge/)). Spec 121 adds a step for choosing topics after outlets, which makes six ([../121-follow-topics-bar/](../121-follow-topics-bar/)).
 
 ## Links
 

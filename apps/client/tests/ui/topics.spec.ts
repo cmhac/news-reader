@@ -55,7 +55,8 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
     'true',
   );
   await expect(bar(page).getByRole('tab')).toHaveText(tabNames);
-  await expect(bar(page).getByRole('button')).toHaveCount(0);
+  // Edit topics is the only button: there is no back arrow.
+  await expect(bar(page).getByRole('button')).toHaveText(['Edit topics']);
   await expect(page.getByText(/Same story from/)).toHaveCount(0);
   await noViolations(page);
   await bar(page).getByRole('tab', { name: 'All', exact: true }).click();
@@ -81,6 +82,142 @@ test('the longest topic name wraps in the heading and leaves Sources in place (s
     await page.evaluate(() => window.innerWidth),
   );
 });
+
+for (const topic of ['11000000', 'local-government'])
+  test(`Follow sits by the heading and moves nothing when tapped (${topic}, spec 121)`, async ({
+    page,
+  }) => {
+    await stubSupabase(page, { session: true });
+    await page.goto(`/feed?topic=${topic}`);
+    const title = page.locator('h1.nr-feed__title');
+    const sources = page.locator('[data-nr-filter-toggle]');
+    await page.getByRole('button', { name: /^Follow / }).click();
+    const button = page.getByRole('button', { name: /^Following / });
+    const on = (await button.boundingBox())!;
+    const place = (await title.boundingBox())!;
+    const right = (await sources.boundingBox())!;
+    expect(on.x + on.width).toBeLessThanOrEqual(right.x);
+    // Beside the name, or under it when the name is long.
+    expect(on.x >= place.x + place.width || on.y >= place.y + place.height).toBe(true);
+    await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+    await noViolations(page);
+    await button.click();
+    await expect(page.getByRole('button', { name: /^Follow / })).toBeVisible();
+    expect(await title.boundingBox()).toEqual(place);
+  });
+
+test('a long topic name keeps the heading at the same height as a short one (spec 121)', async ({
+  page,
+}) => {
+  await stubSupabase(page, { session: true });
+  const line = async (path: string, name: string) => {
+    await page.goto(path);
+    const title = page.locator('h1.nr-feed__title');
+    await expect(title).toHaveText(name);
+    if (name !== 'Feed') await expect(page.getByRole('button', { name: /^Follow / })).toBeVisible();
+    // The top of the words themselves: the heading's own box may be taller than its text.
+    const text = await title.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects()[0]!.top;
+    });
+    return { text, sources: (await page.locator('[data-nr-filter-toggle]').boundingBox())!.y };
+  };
+  const feed = await line('/feed', 'Feed');
+  for (const [topic, name] of [
+    ['movies', 'Movies'],
+    ['local-government', 'Local government'],
+  ] as const) {
+    const at = await line(`/feed?topic=${topic}`, name);
+    expect(at.text).toBeCloseTo(feed.text, 0);
+    expect(at.sources).toBeCloseTo(feed.sources, 0);
+  }
+});
+
+for (const mode of ['light', 'dark', 'eink'])
+  test(`a followed topic with no items says so (${mode}, spec 121)`, async ({ page }) => {
+    await stubSupabase(page, { session: true, followedTopics: ['movies'] });
+    await page.goto(`/feed?topic=movies&mode=${mode}`);
+    await expect(page.getByRole('heading', { name: 'No items in Movies right now' })).toBeVisible();
+    await expect(page.getByText(/^Nothing new since/)).toHaveCount(0);
+    await noViolations(page);
+  });
+
+/** Spec 121: followed topics, busier than usual, common and main topics, then Edit topics. */
+const tabs = (page: Page) => bar(page).getByRole('tab');
+const row = (page: Page) => page.locator('.nr-topicbar__row');
+
+test('the bar puts a busy topic first and Edit topics last, within reach', async ({ page }) => {
+  await stubSupabase(page, { session: true });
+  await page.goto('/feed');
+  await expect(tabs(page).nth(1)).toHaveAccessibleName('Local government, busier than usual');
+  const view = (await row(page).boundingBox())!;
+  const busy = (await tabs(page).nth(1).boundingBox())!;
+  // In view without scrolling (SC-006).
+  expect(busy.x + busy.width).toBeLessThanOrEqual(view.x + view.width);
+  // Within two screens of scrolling, and not over anything on the way (SC-005).
+  const scroll = await row(page).evaluate(
+    (el) => (el.scrollWidth - el.clientWidth) / el.clientWidth,
+  );
+  expect(scroll).toBeLessThanOrEqual(2);
+  const edit = bar(page).getByRole('button', { name: 'Edit topics' });
+  await edit.scrollIntoViewIfNeeded();
+  const last = (await edit.boundingBox())!;
+  expect(last.x + last.width).toBeLessThanOrEqual(view.x + view.width + 1);
+  // Tapping the busy topic says why it is there and moves no tab (SC-001).
+  const names = await tabs(page).allTextContents();
+  await tabs(page).nth(1).click();
+  await expect(page).toHaveURL(/topic=local-government$/);
+  await expect(page.getByText(/^Busier than usual · \d+ items? in 2 days$/)).toBeVisible();
+  await expect(tabs(page)).toHaveText(names);
+  await noViolations(page);
+});
+
+for (const mode of ['light', 'dark', 'eink'])
+  test(`Edit topics follows, reorders and opens topics (${mode})`, async ({ page }) => {
+    const { rows } = await stubSupabase(page, { session: true, followedTopics: ['ai', 'schools'] });
+    await page.goto(`/feed?mode=${mode}`);
+    await expect(tabs(page).nth(1)).toHaveText('AI');
+    await bar(page).getByRole('button', { name: 'Edit topics' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Topics' });
+    await expect(sheet).toBeVisible();
+    await noViolations(page);
+    // Search finds a topic with nothing in the feed this week.
+    await sheet.getByRole('searchbox', { name: 'Search topics' }).fill('hock');
+    await sheet.getByRole('button', { name: 'Follow Hockey' }).click();
+    await expect(sheet.getByRole('button', { name: 'Following Hockey' })).toBeFocused();
+    await sheet.getByRole('searchbox', { name: 'Search topics' }).fill('');
+    const own = sheet.getByRole('region', { name: 'Following' }).getByRole('listitem');
+    await expect(own).toHaveText([/^AI/, /^Schools/, /^Hockey/]);
+    // Drag Hockey to the top, then move AI down with the keyboard.
+    const from = (await sheet
+      .getByRole('button', { name: 'Move Hockey up or down' })
+      .boundingBox())!;
+    const to = (await own.first().boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
+    await page.mouse.up();
+    await expect(own).toHaveText([/^Hockey/, /^AI/, /^Schools/]);
+    await sheet.getByRole('button', { name: 'Move AI up or down' }).press('ArrowDown');
+    await expect(own).toHaveText([/^Hockey/, /^Schools/, /^AI/]);
+    await noViolations(page);
+    // A row's name and button never overlap or leave the sheet.
+    for (const line of await sheet.locator('.nr-topicrow').all()) {
+      const name = (await line.locator('.nr-topicrow__name').boundingBox())!;
+      const button = (await line.locator('.nr-topicfollow').boundingBox())!;
+      const whole = (await line.boundingBox())!;
+      expect(name.x + name.width).toBeLessThanOrEqual(button.x);
+      expect(button.x + button.width).toBeLessThanOrEqual(whole.x + whole.width + 1);
+    }
+    await sheet.getByRole('button', { name: 'Sport', exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(page).toHaveURL(/topic=15000000$/);
+    await expect.poll(() => rows.followedTopics).toEqual(['hockey', 'schools', 'ai']);
+    await page.reload();
+    await expect(tabs(page).nth(1)).toHaveText('Hockey');
+    await expect(tabs(page).nth(2)).toHaveText('Schools');
+  });
 
 test('a story fold lists the other outlets, and Not the same story brings a card back', async ({
   page,
@@ -156,6 +293,8 @@ test('with a topic picked, only arrivals in that topic join the feed', async ({ 
   const feed = rows.feed as FeedEntry[];
   await page.goto('/feed?topic=11000000');
   await expect(page.locator('h1.nr-feed__title')).toHaveText('Politics');
+  // The heading can show before the items; a check while they load is skipped.
+  await expect(page.locator('.nr-feed__list article').first()).toBeVisible();
   arrive(feed, 'Sample fresh politics headline', { topics: ['11000000'] });
   arrive(feed, 'Sample fresh weather headline', { topics: ['17000000'] });
   await check(page);

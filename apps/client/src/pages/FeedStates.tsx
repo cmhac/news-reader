@@ -13,10 +13,19 @@ export function FeedSkeleton() {
   );
 }
 
-export function FeedEmpty({ since, onCheck }: { since: Date; onCheck: () => void }) {
+export function FeedEmpty({
+  since,
+  topic,
+  onCheck,
+}: {
+  since: Date;
+  /** The open topic's name: a topic with no items may never have had any (spec 121). */
+  topic: string | null;
+  onCheck: () => void;
+}) {
   return (
     <EmptyState
-      title={`Nothing new since ${clockTime(since)}`}
+      title={topic ? `No items in ${topic} right now` : `Nothing new since ${clockTime(since)}`}
       actions={
         <Button variant="primary" onClick={onCheck}>
           Check now

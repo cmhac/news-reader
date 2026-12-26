@@ -402,6 +402,66 @@ export const schemas = {
       }
     }
   },
+  "bar-topic": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/bar-topic.schema.json",
+    "title": "BarTopic",
+    "x-version": "1.0.0",
+    "description": "A topic the topic bar can show and a reader can follow (spec 121): the short list in data/short-topics.json, plus the main topics.",
+    "x-db": {
+      "table": "bar_topics"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "name",
+      "codes",
+      "main_code",
+      "inside",
+      "is_main"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|[a-z]+(-[a-z]+)*)$",
+        "maxLength": 40,
+        "description": "A short word such as ai, or the main topic's code."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "codes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$"
+        },
+        "description": "An item belongs when it has any of these topic codes."
+      },
+      "main_code": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|x:[a-z_]{1,40})$",
+        "description": "The main topic it belongs to; its own code for a main topic."
+      },
+      "inside": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^([0-9]{8}|[a-z]+(-[a-z]+)*)$",
+        "description": "The broader short topic it is part of, such as science for space."
+      },
+      "is_main": {
+        "type": "boolean"
+      }
+    }
+  },
   "bluesky-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/bluesky-account.schema.json",
@@ -780,6 +840,46 @@ export const schemas = {
       "story_folded": {
         "type": "boolean",
         "description": "True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged."
+      }
+    }
+  },
+  "followed-topic": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/followed-topic.schema.json",
+    "title": "FollowedTopic",
+    "x-version": "1.0.0",
+    "description": "A topic a reader follows and its place in their order (spec 121). At most 10 a reader, held by the database.",
+    "x-db": {
+      "table": "followed_topics"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "topic_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "topic_id": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|[a-z]+(-[a-z]+)*)$",
+        "maxLength": 40
+      },
+      "position": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32767,
+        "readOnly": true,
+        "description": "Set to the end when followed; changed by order_followed_topics."
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
       }
     }
   },
@@ -2985,7 +3085,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/reader-settings.schema.json",
     "title": "ReaderSettings",
-    "x-version": "1.2.0",
+    "x-version": "1.3.0",
     "x-db": {
       "table": "reader_settings"
     },
@@ -3020,8 +3120,8 @@ export const schemas = {
           "null"
         ],
         "minimum": 1,
-        "maximum": 5,
-        "description": "1 welcome, 2 outlets, 3 Gmail, 4 newsletters, 5 alerts (spec 102); set while in_progress."
+        "maximum": 6,
+        "description": "1 welcome, 2 outlets, 3 topics (spec 121), 4 Gmail, 5 newsletters, 6 alerts; set while in_progress."
       },
       "onboarding_updated_at": {
         "type": [
@@ -3754,6 +3854,55 @@ export const schemas = {
       "heavy",
       "distilled"
     ]
+  },
+  "topic-pick-kind": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-pick-kind.schema.json",
+    "title": "TopicPickKind",
+    "x-version": "1.0.0",
+    "description": "Why the topic bar picked a topic by itself (spec 121): busy = far more items than usual in 2 days; common = among the most common specific topics of the week.",
+    "type": "string",
+    "enum": [
+      "busy",
+      "common"
+    ]
+  },
+  "topic-pick": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/topic-pick.schema.json",
+    "title": "TopicPick",
+    "x-version": "1.0.0",
+    "description": "A topic the bar now shows a reader by itself, kept so that it stays long enough (spec 121). Counts of the reader's feed only, never what they opened.",
+    "x-db": {
+      "table": "topic_picks"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "topic_id",
+      "kind"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "topic_id": {
+        "type": "string",
+        "pattern": "^([0-9]{8}|[a-z]+(-[a-z]+)*)$",
+        "maxLength": 40
+      },
+      "kind": {
+        "$ref": "topic-pick-kind.schema.json"
+      },
+      "started_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": false
+      }
+    }
   },
   "topic-settings": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

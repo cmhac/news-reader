@@ -14,7 +14,7 @@ export function StepWelcome() {
   return (
     <>
       <h1 className="nr-setup__title">Welcome to News reader</h1>
-      <p className="nr-setup__dek">Set up your feed in three steps. You can skip any of them.</p>
+      <p className="nr-setup__dek">Set up your feed in a few steps. You can skip any of them.</p>
       <ul className="nr-setup__points">
         <li className="nr-setup__point">
           <Icon>

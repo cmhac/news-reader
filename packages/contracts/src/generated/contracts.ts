@@ -46,6 +46,10 @@ export type Theme = ("system" | "light" | "dark" | "eink")
  * How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.
  */
 export type SenderFoundBy1 = ("rules" | "model" | "reader")
+/**
+ * Why the topic bar picked a topic by itself (spec 121): busy = far more items than usual in 2 days; common = among the most common specific topics of the week.
+ */
+export type TopicPickKind = ("busy" | "common")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
 export interface ContractBundle {
@@ -58,12 +62,14 @@ admin?: Admin
 "alert-platform"?: AlertPlatform
 "alert-push"?: AlertPush
 "approval-fetch"?: ApprovalFetch
+"bar-topic"?: BarTopic
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
 "embed-kind"?: EmbedKind
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
+"followed-topic"?: FollowedTopic
 "gmail-account"?: GmailAccount
 "gmail-sync-change"?: GmailSyncChange
 "google-token"?: GoogleToken
@@ -118,6 +124,8 @@ suspension?: Suspension
 theme?: Theme
 "topic-correction"?: TopicCorrection
 "topic-model"?: TopicModel
+"topic-pick-kind"?: TopicPickKind
+"topic-pick"?: TopicPick
 "topic-settings"?: TopicSettings
 "topic-vector"?: TopicVector
 topic?: Topic
@@ -210,6 +218,32 @@ stored: number
  * Why the fetch stopped or failed.
  */
 stop_reason?: ("undone" | "rejected" | "signed-out" | "replaced" | "time" | "gmail-refused" | "token-refused" | "error" | null)
+}
+/**
+ * A topic the topic bar can show and a reader can follow (spec 121): the short list in data/short-topics.json, plus the main topics.
+ */
+export interface BarTopic {
+/**
+ * A short word such as ai, or the main topic's code.
+ */
+id: string
+name: string
+/**
+ * An item belongs when it has any of these topic codes.
+ * 
+ * @minItems 1
+ * @maxItems 5
+ */
+codes: [string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]
+/**
+ * The main topic it belongs to; its own code for a main topic.
+ */
+main_code: string
+/**
+ * The broader short topic it is part of, such as science for space.
+ */
+inside: (string | null)
+is_main: boolean
 }
 export interface BlueskyAccount {
 owner_id: string
@@ -427,6 +461,18 @@ via_did?: string
 post_kind: "repost"
 reposter_did: string
 reposter_handle: string
+}
+/**
+ * A topic a reader follows and its place in their order (spec 121). At most 10 a reader, held by the database.
+ */
+export interface FollowedTopic {
+owner_id: string
+topic_id: string
+/**
+ * Set to the end when followed; changed by order_followed_topics.
+ */
+position?: number
+created_at?: string
 }
 export interface GmailAccount {
 owner_id: string
@@ -916,7 +962,7 @@ theme: Theme
  */
 onboarding_state?: (OnboardingState | null)
 /**
- * 1 welcome, 2 outlets, 3 Gmail, 4 newsletters, 5 alerts (spec 102); set while in_progress.
+ * 1 welcome, 2 outlets, 3 topics (spec 121), 4 Gmail, 5 newsletters, 6 alerts; set while in_progress.
  */
 onboarding_step?: (number | null)
 onboarding_updated_at?: (string | null)
@@ -1073,6 +1119,15 @@ old_main?: []|[string]|[string, string]|[string, string, string]|[string, string
 old_second?: ([]|[string]|[string, string]|[string, string, string]|[string, string, string, string]|[string, string, string, string, string]|[string, string, string, string, string, string] | null)
 picked_code?: (string | null)
 created_at?: string
+}
+/**
+ * A topic the bar now shows a reader by itself, kept so that it stays long enough (spec 121). Counts of the reader's feed only, never what they opened.
+ */
+export interface TopicPick {
+owner_id: string
+topic_id: string
+kind: TopicPickKind
+started_at?: string
 }
 /**
  * The single settings row: which model's topics and story groups every screen shows during the comparison (spec 113). Admins change it.
