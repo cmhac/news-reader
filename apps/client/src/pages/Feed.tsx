@@ -705,11 +705,9 @@ function FeedView() {
             {topic && bar?.busy.includes(topic)
               ? busyLine(topic)
               : topic && bar
-                ? `${
-                    bar.selectedCount !== null
-                      ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · `
-                      : ''
-                  }newest first`
+                ? bar.selectedCount !== null
+                  ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · newest first`
+                  : 'Newest first'
                 : headerMeta(
                     filter,
                     feed.shownUnread,

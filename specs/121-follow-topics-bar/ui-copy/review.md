@@ -2,7 +2,7 @@
 
 Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
-24 lines, 9 words before and 76 after. `[…]` is a value filled in by the app.
+25 lines, 22 words before and 91 after. `[…]` is a value filled in by the app.
 
 ## What was checked
 
@@ -13,14 +13,15 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 - The Follow button's spoken name adds the topic ("Follow AI"), and the drag handle says "Move AI up or down". After a move, screen readers hear "AI, 2 of 3".
 - "Close" is the spoken name of the backdrop, as in the other sheets. "Continue" is setup's usual button.
 - Read in place on a phone and a computer, in light, dark and E-reader, with one item and several.
+- Setup's welcome no longer counts its steps: there were three when it was written, and there are more now.
 
 ## apps/client/src/pages/Feed.tsx
 
 | Before | After | Decision |
 | --- | --- | --- |
 |  | Busier than usual[…] | new |
-| […][…] · newest first | […]newest first | shorten |
-| · […] […] in your feed | […] […] in your feed · | reword |
+| · […] […] in your feed | […] […] in your feed · newest first | reword |
+| […][…] · newest first | Newest first | reword |
 
 ## apps/client/src/pages/Setup.tsx
 
@@ -35,6 +36,12 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 |  | Choose your topics | new |
 |  | They come first in your topic bar | new |
 |  | Loading topics | new |
+
+## apps/client/src/pages/setup/StepWelcome.tsx
+
+| Before | After | Decision |
+| --- | --- | --- |
+| Set up your feed in three steps. You can skip any of them. | Set up your feed in a few steps. You can skip any of them. | reword |
 
 ## apps/client/src/topics/EditTopicsSheet.tsx
 

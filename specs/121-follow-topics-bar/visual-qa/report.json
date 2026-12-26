@@ -1,19 +1,10 @@
 {
-  "hash": "c5bcede3116dc9753de502785bc3a751ae1b5e6dae53e0c76d907f4012c5b7b0",
+  "hash": "6dcc62ff98349d3d2c1ab908cfc00fa0b6e9da8e3ee22cdb97857f8f007bd2f7",
   "commit": "55f8877510720f3c7e294ce14b79c49c4ff4486a",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
-  "findings": [
-    "Reviewed on phone (390 wide) and computer (1280), in light, dark and E-reader, against the approved mockups: the bar with a busy topic first, the end of the bar with Edit topics, the Edit topics sheet top and bottom, a busy topic open with Follow and Following, and setup's topics step. No console errors.",
-    "Fixed: all Follow buttons on the Sources page's class turned solid black. The topic button has its own class.",
-    "Fixed: Escape stopped closing the sheet after a follow, because the tapped button left the page. The focus now goes with the row (EditTopicsSheet.test.tsx and tests/ui/topics.spec.ts).",
-    "Fixed: a long topic name and Follow don't fit one line beside Sources. Follow goes under the name, and nothing moves when it changes to Following (tests/ui/topics.spec.ts).",
-    "E-reader: Newer and Older stay on the page bar with a topic picked, on phone and computer, and the topic bar sits above them.",
-    "Snug: no errors. Its warnings are on sample and sign-in pages this change does not touch.",
-    "axe: no violations on the bar, the sheet in each mode, the open topic and the setup step.",
-    "Could not check: real phones, the native apps, e-reader hardware and dragging by touch on a real screen."
-  ]
+  "findings": []
 }

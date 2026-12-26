@@ -53,6 +53,11 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1200 },
     { click: 'Follow Local government', exact: true },
     { wait: 1200 },
+    // E-reader turns a page inside the topic; Light and Dark scroll.
+    { key: 'PageDown' },
+    { wait: 800 },
+    { key: 'PageUp' },
+    { wait: 800 },
     { click: 'Edit topics', exact: true },
     { wait: 1200 },
     { type: 'mov', into: 'Search topics', role: 'searchbox' },

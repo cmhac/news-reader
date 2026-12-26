@@ -133,7 +133,7 @@ describe('feed: topic header count (spec 113 US1)', () => {
     start('/feed?topic=11000000', {
       topicItems: async () => [{ topic: '15000000', items: 3, recent: 3 }],
     });
-    expect(await screen.findByText('newest first')).toBeInTheDocument();
+    expect(await screen.findByText('Newest first')).toBeInTheDocument();
   });
 
   it('says a busy topic is busier than usual, with its items from the last 2 days (spec 121)', async () => {
