@@ -24,7 +24,7 @@ This changes the topic row from `113-topic-labels` and `119-top-level-topic-bar`
 
 ## Status
 
-Approved Dec 26 2026, being built
+Built, in review (pull request 230, Dec 26 2026)
 
 ## Links
 

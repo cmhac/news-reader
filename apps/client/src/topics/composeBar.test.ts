@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { TopicPick } from '../data/topicsApi';
+import type { BarPick } from '../data/topicsApi';
 import { composeBar } from './composeBar';
 
-const some = (kind: TopicPick['kind'], n: number): TopicPick[] =>
+const some = (kind: BarPick['kind'], n: number): BarPick[] =>
   Array.from({ length: n }, (_, i) => ({ topic: `${kind}-${i + 1}`, kind }));
 const follows = (n: number) => Array.from({ length: n }, (_, i) => `own-${i + 1}`);
 /** How many tabs of each group are shown, in the order followed, busy, common, main. */
@@ -33,8 +33,22 @@ describe('composeBar (spec 121 FR-001, FR-004)', () => {
     expect(groups(follows(own), busy)).toEqual(shown);
   });
 
+  it('gives the open topic the last place when there is no room for it', () => {
+    const picks = [...some('busy', 3), ...some('common', 4), ...some('main', 6)];
+    const names = (own: number, kept: string | null) =>
+      composeBar(follows(own), picks, kept).map((t) => t.topic);
+    expect(names(0, null).slice(-2)).toEqual(['main-2', 'main-3']);
+    expect(names(0, 'main-5').slice(-2)).toEqual(['main-2', 'main-5']);
+    expect(names(0, 'main-5')).toHaveLength(10);
+    // Already in the bar, or not among the topics at all: nothing moves.
+    expect(names(0, 'main-1')).toEqual(names(0, null));
+    expect(names(0, 'gone')).toEqual(names(0, null));
+    // The reader's own topics never make room.
+    expect(names(10, 'main-5')).toEqual(follows(10));
+  });
+
   it('shows a topic once, in the first group that has it, and never more than 3 busy', () => {
-    const picks: TopicPick[] = [
+    const picks: BarPick[] = [
       { topic: 'ai', kind: 'busy' },
       ...some('busy', 4),
       { topic: 'main-1', kind: 'common' },

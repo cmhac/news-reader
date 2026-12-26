@@ -52,10 +52,10 @@
 ## Phase 6: Polish
 
 - [x] T017 Playwright and axe in `apps/client/tests/ui/topics.spec.ts` and `onboarding.spec.ts`: phone, computer, e-reader; the first busy topic in view (SC-006) and Edit topics within two screens of scrolling (SC-005); tabs fixed on a tap (SC-001)
-- [ ] T018 Copy review with the `ui-copy` skill in `specs/121-follow-topics-bar/ui-copy/`
-- [ ] T019 Visual review with the `visual-qa` skill in `specs/121-follow-topics-bar/visual-qa/report.json`
+- [x] T018 Copy review with the `ui-copy` skill in `specs/121-follow-topics-bar/ui-copy/`
+- [x] T019 Visual review with the `visual-qa` skill in `specs/121-follow-topics-bar/visual-qa/report.json`
 - [x] T020 Time `open_topic_bar()` on a feed the size of dev's and record it in `specs/121-follow-topics-bar/research.md`
-- [ ] T021 Update the status of `specs/113-topic-labels/README.md`, `specs/119-top-level-topic-bar/README.md`, `specs/062-new-user-onboarding/README.md`, and the topic lines in `CLAUDE.md`
+- [x] T021 Update the status of `specs/113-topic-labels/README.md`, `specs/119-top-level-topic-bar/README.md`, `specs/062-new-user-onboarding/README.md`, and the topic lines in `CLAUDE.md`
 - [ ] T022 Record the screens, publish them and link them on PR 230
 
 ## Dependencies
@@ -73,3 +73,7 @@
 ## Strategy
 
 US1 alone is a complete improvement for every reader. Build it first, then US2 and US3, and push once when all are converged.
+
+## Phase 7: Convergence
+
+- [x] T023 Keep the tab of the open topic when a newly opened bar has no room for it, in `apps/client/src/topics/topicBarStore.ts` and `apps/client/src/topics/composeBar.ts`, per Edge Case "The open topic drops out of the bar" (partial)

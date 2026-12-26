@@ -4,7 +4,7 @@ import { codesOf } from '../topics/shortTopics';
 import { check, run } from './feedApi';
 
 /** A topic the bar shows by itself, and why (spec 121). In the order the bar shows them. */
-export interface TopicPick {
+export interface BarPick {
   topic: string;
   kind: TopicPickKind | 'main';
 }
@@ -32,7 +32,7 @@ export interface TopicNode {
 /** Topic labels and story groups: the topic bar, Wrong topic, Not the same story. */
 export interface TopicsApi {
   /** Works out the bar's automatic topics, as the feed is opened (spec 121). */
-  openBar(): Promise<TopicPick[]>;
+  openBar(): Promise<BarPick[]>;
   /** Items in each topic readers can follow. Changes nothing. */
   topicItems(): Promise<TopicItems[]>;
   /** The topics the reader follows, in their order. */
@@ -110,7 +110,7 @@ const ALREADY_THERE = '23505';
 
 interface PickRow {
   topic_id: string;
-  kind: TopicPick['kind'];
+  kind: BarPick['kind'];
 }
 interface ItemsRow {
   topic_id: string;

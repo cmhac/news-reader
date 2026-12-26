@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { TooManyTopics, type TopicPick, type TopicsApi } from '../data/topicsApi';
+import { composeBar } from './composeBar';
+import { TooManyTopics, type BarPick, type TopicsApi } from '../data/topicsApi';
 
 /** The most topics a reader can follow (spec 121 FR-013). The database holds the same limit. */
 export const FOLLOW_LIMIT = 10;
@@ -11,9 +12,11 @@ export type FollowResult = 'ok' | 'full' | 'failed';
 
 export interface TopicBarData {
   /** The automatic groups, as worked out when the feed was last opened. Null until then. */
-  picks: readonly TopicPick[] | null;
+  picks: readonly BarPick[] | null;
   /** The topics the reader follows, in their order. Null until loaded. */
   followed: readonly string[] | null;
+  /** The topic open when the groups were last worked out, if it had a tab: it keeps one. */
+  kept: string | null;
   /** False once the reader has been away long enough: the next look at the feed asks again. */
   opened: boolean;
 }
@@ -23,7 +26,12 @@ export interface TopicBarData {
  * another screen and back changes nothing.
  */
 export class TopicBarStore {
-  private data: TopicBarData = { picks: null, followed: null, opened: false };
+  private data: TopicBarData = {
+    picks: null,
+    followed: null,
+    kept: null,
+    opened: false,
+  };
   private readonly listeners = new Set<() => void>();
   /** Follows are saved one after another, so the order on the server is the order of the taps. */
   private saving: Promise<unknown> = Promise.resolve();
@@ -69,18 +77,22 @@ export class TopicBarStore {
 
   /**
    * The feed is on screen: works out the automatic groups, unless that was done since it was
-   * opened. An automatic topic the reader has open keeps its tab.
+   * opened. A topic the reader has open keeps its tab.
    */
   async open(selected: string | null) {
     if (this.data.opened && this.data.picks?.length !== 0) return;
     const before = this.data.picks ?? [];
+    const tabs = composeBar(this.data.followed ?? [], before, this.data.kept);
+    const had = before.filter((b) => b.topic === selected);
     this.set({ opened: true });
     const [picks] = await Promise.all([
       this.api.openBar().catch(() => before),
       this.loadFollowed(),
     ]);
-    const kept = before.filter((b) => b.topic === selected);
-    this.set({ picks: [...kept.filter((k) => !picks.some((p) => p.topic === k.topic)), ...picks] });
+    this.set({
+      picks: [...had.filter((h) => !picks.some((p) => p.topic === h.topic)), ...picks],
+      kept: tabs.some((t) => t.topic === selected) ? selected : null,
+    });
   }
 
   /** Reads what the reader follows. A failure keeps what was on screen. */

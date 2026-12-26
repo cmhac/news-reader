@@ -3,7 +3,7 @@ import { COMMON_PLACES } from '../topics/composeBar';
 import { inTopic } from '../topics/entryTopics';
 import { SHORT_TOPICS } from '../topics/shortTopics';
 import { DEMO_TOPICS } from './demoData';
-import type { TopicItems, TopicPick } from './topicsApi';
+import type { TopicItems, BarPick } from './topicsApi';
 
 /** The sample's one topic that is busier than usual. */
 export const DEMO_BUSY = 'local-government';
@@ -23,7 +23,7 @@ export function demoTopicItems(rows: readonly FeedEntry[]): TopicItems[] {
 }
 
 /** The sample's automatic topics, as `open_topic_bar()` answers: one common topic per main topic. */
-export function demoPicks(rows: readonly FeedEntry[], followed: readonly string[]): TopicPick[] {
+export function demoPicks(rows: readonly FeedEntry[], followed: readonly string[]): BarPick[] {
   const counted = demoTopicItems(rows).map((t) => t.topic);
   const free = SHORT_TOPICS.filter((t) => counted.includes(t.id) && !followed.includes(t.id));
   const common = free

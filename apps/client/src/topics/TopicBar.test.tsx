@@ -1,6 +1,6 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { TopicNode, TopicPick, TopicsApi } from '../data/topicsApi';
+import type { TopicNode, BarPick, TopicsApi } from '../data/topicsApi';
 import { TopicBar } from './TopicBar';
 import { useTopicBar, type TopicBarState } from './useTopicBar';
 
@@ -9,7 +9,7 @@ const TREE: TopicNode[] = [
   { code: 'G', parent: '11000000', level: 2, name: 'Government' },
   { code: '15000000', parent: null, level: 1, name: 'Sport' },
 ];
-const PICKS: TopicPick[] = [
+const PICKS: BarPick[] = [
   { topic: 'congress', kind: 'busy' },
   { topic: 'schools', kind: 'common' },
   { topic: '11000000', kind: 'main' },

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TooManyTopics, type TopicPick, type TopicsApi } from '../data/topicsApi';
+import { TooManyTopics, type BarPick, type TopicsApi } from '../data/topicsApi';
 import { AWAY_MS, topicBarStore, type TopicBarStore } from './topicBarStore';
 
-const PICKS: TopicPick[] = [
+const PICKS: BarPick[] = [
   { topic: 'congress', kind: 'busy' },
   { topic: 'ai', kind: 'common' },
 ];
@@ -50,6 +50,7 @@ describe('opening the topic bar (spec 121 FR-003)', () => {
     expect(store.snapshot()).toEqual({
       picks: PICKS,
       followed: ['books', 'courts', 'food'],
+      kept: null,
       opened: true,
     });
     await store.open(null);
@@ -66,7 +67,7 @@ describe('opening the topic bar (spec 121 FR-003)', () => {
   });
 
   it('keeps the automatic topic the reader has open, in its own group', async () => {
-    const next: TopicPick[] = [{ topic: 'schools', kind: 'common' }];
+    const next: BarPick[] = [{ topic: 'schools', kind: 'common' }];
     const api = fake({ openBar: vi.fn().mockResolvedValueOnce(PICKS).mockResolvedValue(next) });
     const store = await opened(api);
     store.expire();
@@ -75,6 +76,18 @@ describe('opening the topic bar (spec 121 FR-003)', () => {
     store.expire();
     await store.open(null);
     expect(store.snapshot().picks).toEqual(next);
+  });
+
+  it('remembers the open topic only when it had a tab', async () => {
+    const store = await opened(fake(), 'ai');
+    expect(store.snapshot().kept).toBeNull();
+    store.expire();
+    // Three topics are followed, so the one common place is taken by AI.
+    await store.open('ai');
+    expect(store.snapshot().kept).toBe('ai');
+    store.expire();
+    await store.open('hockey');
+    expect(store.snapshot().kept).toBeNull();
   });
 
   it('asks again while there is nothing to show, and keeps the other groups on a failure', async () => {

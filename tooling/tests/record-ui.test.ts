@@ -32,6 +32,9 @@ describe('clipUrl', () => {
     expect(clipUrl({ route: '/feed?source=a', width: 390, height: 844, mode: 'light' })).toBe(
       'http://localhost:5173/feed?source=a&mode=light',
     );
+    expect(clipUrl({ route: '/feed', width: 390, height: 844, mode: 'eink' })).toBe(
+      'http://localhost:5173/feed?ereader=1',
+    );
   });
 });
 

@@ -3,7 +3,7 @@ import {
   topicName,
   type TopicItems,
   type TopicNode,
-  type TopicPick,
+  type BarPick,
   type TopicsApi,
 } from '../data/topicsApi';
 import { composeBar, type BarTab } from './composeBar';
@@ -35,7 +35,7 @@ export interface TopicBarState {
 const SPORT = '15000000';
 const NO_COUNTS: ReadonlyMap<string, TopicItems> = new Map();
 const NONE: readonly string[] = [];
-const NO_PICKS: readonly TopicPick[] = [];
+const NO_PICKS: readonly BarPick[] = [];
 
 /** The main topic holding `topic`; a sports level belongs to Sport. */
 function mainOf(topic: string, names: ReadonlyMap<string, TopicNode>): string | null {
@@ -58,7 +58,7 @@ export function useTopicBar(
   version: number,
 ): TopicBarState | null {
   const store = topicBarStore(api, who);
-  const { picks, followed, opened } = useTopicBarData(store);
+  const { picks, followed, kept, opened } = useTopicBarData(store);
   const [tree, setTree] = useState<TopicNode[] | null>(null);
   const [counts, setCounts] = useState(NO_COUNTS);
 
@@ -91,7 +91,10 @@ export function useTopicBar(
   }, [api, version]);
 
   const names = useMemo(() => new Map((tree ?? []).map((n) => [n.code, n])), [tree]);
-  const tabs = useMemo(() => composeBar(followed ?? NONE, picks ?? NO_PICKS), [followed, picks]);
+  const tabs = useMemo(
+    () => composeBar(followed ?? NONE, picks ?? NO_PICKS, kept),
+    [followed, picks, kept],
+  );
   const busy = useMemo(
     () => (picks ?? NO_PICKS).filter((p) => p.kind === 'busy').map((p) => p.topic),
     [picks],

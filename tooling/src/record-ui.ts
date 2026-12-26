@@ -42,9 +42,13 @@ export function planClips(routes: readonly string[] = KEY_ROUTES): ClipPlan[] {
   );
 }
 
-/** The address a clip records: the mode is always explicit, so the device setting never decides. */
+/**
+ * The address a clip records: the mode is always explicit, so the device setting never decides.
+ * E-reader is asked for as a device (`ereader=1`), because `mode=eink` stops applying, and with it the
+ * page bar, as soon as a clip opens another address.
+ */
 export const clipUrl = (c: ClipPlan): string =>
-  `http://localhost:5173${c.route}${c.route.includes('?') ? '&' : '?'}mode=${c.mode}`;
+  `http://localhost:5173${c.route}${c.route.includes('?') ? '&' : '?'}${c.mode === 'eink' ? 'ereader=1' : `mode=${c.mode}`}`;
 
 export const clipName = (c: ClipPlan): string =>
   `${c.route.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}-${c.width}-${c.mode}`;
@@ -197,6 +201,7 @@ export async function main(args: string[]): Promise<number> {
     const name = clipName(plan);
     const ctx = await browser.newContext({
       viewport: { width: plan.width, height: plan.height },
+      colorScheme: plan.mode === 'dark' ? 'dark' : 'light',
       recordVideo: { dir: join(out, 'raw'), size: { width: plan.width, height: plan.height } },
     });
     const page = await ctx.newPage();
