@@ -69,7 +69,7 @@ A reader keeps the topics they care about at the front of the bar. They follow o
 **Acceptance Scenarios**:
 
 1. **Given** a topic is open and not followed, **When** the reader taps Follow beside the heading, **Then** the button changes to Following and the topic moves to the end of the followed group at once.
-2. **Given** a followed topic has no items this week, **When** the reader opens the feed, **Then** its tab is still in its place, and opening it shows the normal empty screen.
+2. **Given** a followed topic has no items this week, **When** the reader opens the feed, **Then** its tab is still in its place, and opening it says that the topic has no items right now.
 3. **Given** the Edit topics sheet is open, **When** the reader searches, **Then** matching topics are listed with a Follow button, whether or not they have items this week.
 4. **Given** the reader follows two topics, **When** they reorder them in the sheet by dragging or with the keyboard, **Then** the bar shows the new order.
 5. **Given** the reader unfollows a topic in the sheet or from its heading, **When** they return to the bar, **Then** the topic leaves the followed group. It may still appear in a later group if it qualifies.

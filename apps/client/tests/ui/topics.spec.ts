@@ -106,6 +106,43 @@ for (const topic of ['11000000', 'local-government'])
     expect(await title.boundingBox()).toEqual(place);
   });
 
+test('a long topic name keeps the heading at the same height as a short one (spec 121)', async ({
+  page,
+}) => {
+  await stubSupabase(page, { session: true });
+  const line = async (path: string, name: string) => {
+    await page.goto(path);
+    const title = page.locator('h1.nr-feed__title');
+    await expect(title).toHaveText(name);
+    if (name !== 'Feed') await expect(page.getByRole('button', { name: /^Follow / })).toBeVisible();
+    // The top of the words themselves: the heading's own box may be taller than its text.
+    const text = await title.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects()[0]!.top;
+    });
+    return { text, sources: (await page.locator('[data-nr-filter-toggle]').boundingBox())!.y };
+  };
+  const feed = await line('/feed', 'Feed');
+  for (const [topic, name] of [
+    ['movies', 'Movies'],
+    ['local-government', 'Local government'],
+  ] as const) {
+    const at = await line(`/feed?topic=${topic}`, name);
+    expect(at.text).toBeCloseTo(feed.text, 0);
+    expect(at.sources).toBeCloseTo(feed.sources, 0);
+  }
+});
+
+for (const mode of ['light', 'dark', 'eink'])
+  test(`a followed topic with no items says so (${mode}, spec 121)`, async ({ page }) => {
+    await stubSupabase(page, { session: true, followedTopics: ['movies'] });
+    await page.goto(`/feed?topic=movies&mode=${mode}`);
+    await expect(page.getByRole('heading', { name: 'No items in Movies right now' })).toBeVisible();
+    await expect(page.getByText(/^Nothing new since/)).toHaveCount(0);
+    await noViolations(page);
+  });
+
 /** Spec 121: followed topics, busier than usual, common and main topics, then Edit topics. */
 const tabs = (page: Page) => bar(page).getByRole('tab');
 const row = (page: Page) => page.locator('.nr-topicbar__row');

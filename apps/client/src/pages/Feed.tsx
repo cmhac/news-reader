@@ -545,7 +545,11 @@ function FeedView() {
     ) : allHidden ? (
       <NothingChosen onSources={() => navigate('/sources')} onSetup={() => navigate('/setup')} />
     ) : (
-      <FeedEmpty since={feed.updatedAt as Date} onCheck={feed.retry} />
+      <FeedEmpty
+        since={feed.updatedAt as Date}
+        topic={topic ? (bar?.name(topic) ?? 'this topic') : null}
+        onCheck={feed.retry}
+      />
     );
   else {
     const row = (item: FeedItemView) => {
@@ -675,7 +679,7 @@ function FeedView() {
     <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
       {feed.offline ? <OfflineNotice /> : null}
       <header className="nr-feed__header">
-        <div className="nr-feed__row">
+        <div className={`nr-feed__row${topic ? ' nr-feed__row--topic' : ''}`}>
           <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
             {name ? (
               <button

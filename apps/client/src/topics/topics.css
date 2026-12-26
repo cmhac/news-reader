@@ -295,10 +295,23 @@
   white-space: nowrap;
 }
 
-/* Follow beside the feed heading (spec 121). It goes under a name too long to share the line. */
+/*
+ * Follow beside the feed heading (spec 121). It goes under a name too long to share the line. The
+ * heading's first line is as tall as the Sources button, so it stays where it is on other feeds.
+ */
+.nr-feed__row.nr-feed__row--topic {
+  align-items: flex-start;
+}
+
 .nr-feed__titlegroup--topic {
   flex-wrap: wrap;
-  gap: var(--nr-space-2) var(--nr-space-3);
+  gap: 0 var(--nr-space-3);
+}
+
+.nr-feed__titlegroup--topic .nr-feed__title {
+  display: flex;
+  align-items: center;
+  min-height: var(--nr-target);
 }
 
 /* As wide as "Following", so nothing moves when Follow is tapped. */

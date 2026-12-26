@@ -146,6 +146,29 @@ describe('feed: topic header count (spec 113 US1)', () => {
   });
 });
 
+describe('feed: a topic with no items (spec 121)', () => {
+  const none = { ...demoFeedApi(NOW), page: async () => ({ entries: [], hasMore: false }) };
+  const open = (topics: TopicsApi) =>
+    renderAt({ path: '/feed?topic=movies', routes, feed: none, topics });
+
+  it('says the topic has no items, not that the reader has seen everything', async () => {
+    open(demoTopicsApi(none));
+    expect(
+      await screen.findByRole('heading', { name: 'No items in Movies right now' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing new since/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
+  });
+
+  it('says so without the name while the topic list loads', async () => {
+    const never = () => new Promise<never>(() => undefined);
+    open({ ...demoTopicsApi(none), tree: never, openBar: never, followed: never });
+    expect(
+      await screen.findByRole('heading', { name: 'No items in this topic right now' }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('feed: Follow beside the heading (spec 121)', () => {
   it('follows and unfollows the open topic, and the bar shows it at once', async () => {
     start('/feed?topic=ai');

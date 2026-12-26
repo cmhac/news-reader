@@ -29,6 +29,12 @@
       "decision": "reword"
     },
     {
+      "file": "apps/client/src/pages/FeedStates.tsx",
+      "old": null,
+      "text": "No items in […] right now",
+      "decision": "new"
+    },
+    {
       "file": "apps/client/src/pages/Setup.tsx",
       "old": null,
       "text": "Continue",
