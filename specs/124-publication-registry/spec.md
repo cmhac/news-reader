@@ -33,10 +33,7 @@ The proposal, with every measurement, is at <https://claude.ai/artifact/1a44W7yh
 ### Session 2026-12-27
 
 - Q: Is the publisher feed reader built in this feature or in a follow-up? → A: In a follow-up (Chris). This feature leaves room for it (FR-034) and shows nothing about feeds in Admin.
-
-One question is open with Chris. The spec is written on the recommended answer.
-
-- Q: May a story that only strangers have shared show the picture from their posts? → Recommended: no. It has no picture until the outlet's own account posts it (FR-021).
+- Q: May a story that only other people have shared show a picture? → A: Yes. Use the article preview picture from their posts, as official posts do today, unless there isn't one (Chris). FR-021
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -130,6 +127,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 ### Edge Cases
 
 - **Fake headlines.** Whoever writes a Bluesky post supplies the text of the link preview. A headline is used only when at least two people's previews agree on it, and the most common one wins. With no agreement the story waits.
+- **Different pictures.** Each person's app attaches its own copy of the article preview picture, so they can differ. In a check of 446 previews for 68 stories, 94% matched the most common one for their story. The most common one is used.
 - **Labels added to headlines.** Endings such as "(Gift Article)" and " - The Boston Globe" are removed before headlines are compared or shown.
 - **No date.** Some outlets put no date in story addresses (the Miami Herald is one). A story shared only by strangers, with no date in the address, is not added.
 - **Pages that aren't stories.** Home pages, section fronts, games, sign-in, subscription and donation pages are not added. The dated-address rule covers most of these, and domain rules cover the rest.
@@ -173,7 +171,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 - **FR-018**: Each account MUST count once per story. Reposts, likes and replies MUST NOT count. The outlet's own accounts MUST NOT count. An account over the limit of 30 different stories per outlet per day MUST NOT count.
 - **FR-019**: A story MUST exist once per outlet however many routes find it, identified by its canonical address as today.
 - **FR-020**: A story added from shared links MUST take the time of its first share as its feed time, so that how fast a story spreads does not affect its place. That time MUST NOT change afterwards.
-- **FR-021**: A story added from shared links MUST use the agreed headline and the summary that goes with it, and no picture. When the outlet's own account posts the story, its headline, summary and picture MUST replace them.
+- **FR-021**: A story added from shared links MUST use the agreed headline, the summary that goes with it, and the article preview picture from the sharers' posts. When their pictures differ, the most common one is used, and the earliest if there is a tie. A story has no picture only when no preview has one. Photos attached to posts MUST NOT be used, and pictures are shown from Bluesky's address and not copied, as today. When the outlet's own account posts the story, its headline, summary and picture MUST replace them.
 - **FR-022**: Share counts MUST NOT affect the order of any feed and MUST NOT be shown to readers.
 - **FR-023**: This feature MUST NOT make any request to a publisher's site.
 
@@ -200,14 +198,14 @@ The administrator can tell from Admin whether shared links are being read, how m
 **Rules and documents**
 
 - **FR-035**: The constitution (principle VIII) MUST be amended in this feature's pull request to say: a story shared by enough different people may be added to its outlet; the count decides only whether it is added and never its order; and sharers' identifiers are kept only in scrambled form and for at most 7 days.
-- **FR-036**: Tests MUST use saved posts, never the live service, and MUST include an official post, an address owned by two rules, repeat sharers, an automated account, disagreeing headlines, an undated address, an old story, and a gap in reading.
+- **FR-036**: Tests MUST use saved posts, never the live service, and MUST include an official post, an address owned by two rules, repeat sharers, an automated account, disagreeing headlines, differing and missing pictures, an undated address, an old story, and a gap in reading.
 
 ### Key Entities
 
 - **Outlet**: as today, plus the settings for links to other sites, shared links and share minimum.
 - **Domain rule**: host, optional section, belongs or left out, and who added it (administrator or accepted suggestion). Belongs to one outlet.
 - **Domain suggestion**: an address, how many official posts used it, and whether it is waiting or ignored. Belongs to one outlet.
-- **Shared story**: a story address with its outlet, first share time, number of people, agreed headline, and whether it was added, not added (and why) or removed.
+- **Shared story**: a story address with its outlet, first share time, number of people, agreed headline, preview picture, and whether it was added, not added (and why) or removed.
 - **Sharer mark**: a scrambled account identifier for one shared story, deleted after 7 days.
 - **Story (existing)**: gains the route that added it.
 

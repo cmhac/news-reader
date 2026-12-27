@@ -32,4 +32,4 @@
 ## Notes
 
 - FR-014 names the existing 10-minute news job on purpose: Chris asked for running cost to be part of the design.
-- One question about pictures is open with Chris. The spec is written on the recommended answer.
+- Both clarification questions (feeds, pictures) are answered.

@@ -32,7 +32,7 @@ Loading uses the app's existing placeholder, so it isn't drawn. The feed is not 
 
 ## Open questions
 
-- May a story that only strangers have shared show the picture from their posts? The spec says no picture for now.
+None.
 
 ## Status
 
