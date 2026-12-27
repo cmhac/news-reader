@@ -180,8 +180,8 @@ input:disabled + .nr-check {
   font-size: var(--nr-text-label);
 }
 
-.nr-panel--scroll {
-  max-height: 85%;
+.nr-panel.nr-panel--scroll {
+  max-height: max(85%, min(100% - var(--nr-space-6) - var(--nr-border-width), 30rem));
   overflow-y: auto;
 }
 
