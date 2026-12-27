@@ -1,0 +1,19 @@
+{
+  "notes": [
+    "Checked that the box opens the request form at /sources/request, which saves through requestOutlet to the list Admin reads, and that both lines match the pattern of the newsletter box above it."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Missing an outlet?",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Request a new outlet",
+      "decision": "new"
+    }
+  ]
+}
