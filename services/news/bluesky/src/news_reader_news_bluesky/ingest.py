@@ -1,14 +1,15 @@
 """One ingest pass: read each account's new posts, store one item per story, refresh counts
-(research R6, R8, R10). Contacts only Bluesky's public API, the listed shorteners and the
-database."""
+(research R6, R8, R10). Contacts only Bluesky's public API, known short-link services, the
+database, and at most ten unknown addresses that an outlet's own account linked to (spec 123)."""
 
 from __future__ import annotations
 
 import asyncio
 import random
 import time
-from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from collections import Counter
+from collections.abc import Awaitable, Callable, Collection, Sequence
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, TypeVar
 
@@ -25,9 +26,22 @@ from news_reader_worker_core import (
 )
 
 from .api import BlueskyError, RateLimited
-from .links import canonical, host_of, is_shortener, on_domain
+from .links import (
+    GENERAL_HOSTS,
+    SHORTENER_HOSTS,
+    canonical,
+    host_of,
+    is_shortener,
+    looks_short,
+    on_domain,
+    service_of,
+    site_of,
+    storable,
+)
 from .posts import Candidate, Skip, entry_time, parse_entry, parse_post
 from .report import AccountReport, IngestReport
+from .services import Services
+from .shortlinks import Answer
 from .store import UNSEEN, Account, DryRunStore, NewsStore, Pending
 
 __all__ = ["HandleMismatch", "Options", "RepeatedFailure", "SelectionError", "run_ingest", "select"]
@@ -43,6 +57,9 @@ REPORT_AT_FAILURES = 6
 REFRESH_LIMIT = 1000
 REFRESH_CHUNK = 25
 STORE_CHUNK = 50
+WEEK = timedelta(days=7)
+UNKNOWN_LIMIT = 10  # unknown addresses asked in one pass (spec 123 FR-008)
+RECOVERY_LINKS = 60  # short links followed in one read of the past week (spec 123 R5)
 
 
 class SelectionError(Exception):
@@ -74,7 +91,32 @@ class Bluesky(Protocol):
 
 
 class LinkResolver(Protocol):
-    async def resolve(self, url: str) -> str | None: ...
+    async def resolve(self, url: str, learned: Collection[str] = ()) -> str | None: ...
+    async def ask(self, url: str, learned: Collection[str] = ()) -> Answer: ...
+
+
+class _Learned(Exception):
+    """A service was confirmed for the outlet, so its past week is read again at once."""
+
+
+class _Later(Exception):
+    """This link is left for the next pass: a limit was reached."""
+
+
+@dataclass
+class _Batch:
+    """What one reading of an account's posts found, before anything about them is stored."""
+
+    rows: list[dict[str, Any]] = field(default_factory=list)
+    recovered: list[str] = field(default_factory=list)  # stories that may have a skip record
+    skips: list[dict[str, Any]] = field(default_factory=list)
+    waiting: list[tuple[str, str]] = field(default_factory=list)
+    seen: int = 0
+    skipped: Counter[str] = field(default_factory=Counter)
+    hosts: Counter[str] = field(default_factory=Counter)
+    newest: datetime | None = None
+    followed: int = 0
+    unfinished: bool = False
 
 
 def select(
@@ -119,6 +161,9 @@ class _Pass:
         self.handler = DbErrorHandler(store, settings, now=now)
         self.report = IngestReport(dry_run=options.dry_run)
         self.links: dict[str, str | None] = {}
+        self.services = Services()
+        self.domains: list[str] = []
+        self.asked = 0
         self.run_id: str | None = None
 
     def left(self) -> float:
@@ -134,33 +179,117 @@ class _Pass:
             await self.sleep(limit.retry_after)
             return await call()
 
+    async def prepare(self) -> None:
+        """What is known about short links, and no skip record older than a week."""
+        self.services = Services(
+            await self.store.short_link_services(), await self.store.outlet_short_links()
+        )
+        self.domains = await self.store.source_domains()
+        await self.store.purge_skipped(self.now() - WEEK)
+
     # links ----------------------------------------------------------------------------------
 
+    def _known(self, url: str) -> bool:
+        return is_shortener(url, self.services.learned)
+
     async def _known_links(self, urls: Sequence[str]) -> None:
-        unknown = sorted({url for url in urls if is_shortener(url) and url not in self.links})
+        unknown = sorted({url for url in urls if self._known(url) and url not in self.links})
         if unknown:
             self.links.update(await self.store.short_links(unknown))
 
     async def _destination(self, url: str) -> str | None:
-        """Where a short link leads: from this pass, the saved answers, or the shortener."""
+        """Where a short link leads: from this pass, the saved answers, or the service."""
         if self.links.get(url) is None:
-            target = await self.resolver.resolve(url)
-            self.links[url] = target
-            if target is not None:
-                await self.store.save_short_link(url, target)
+            await self._save_link(url, await self.resolver.resolve(url, self.services.learned))
         return self.links[url]
 
-    def _story(
-        self, account: Account, address: str, report: AccountReport, count: bool
-    ) -> str | None:
-        """The canonical story link when the address is on the source's domain; else counted."""
-        if on_domain(address, account.domain):
-            return canonical(address)
-        if count:
-            report.posts_seen += 1
-            report.skipped[Skip.off_domain] += 1
-            self.report.off_domain_hosts[host_of(address) or "unknown"] += 1
-        return None
+    async def _save_link(self, url: str, target: str | None) -> None:
+        self.links[url] = target
+        if target is not None:
+            await self.store.save_short_link(url, target)
+
+    async def _confirm(self, account: Account, link: str) -> bool:
+        """Remember that the link's service leads to the outlet's site. True when posts may have
+        been missed before, so the past week needs another read."""
+        host = service_of(link)
+        if host is None or self.services.confirmed(account.source_id, host):
+            return False
+        missed = host not in SHORTENER_HOSTS
+        await self.store.learn_service(account.source_id, host, link, host in GENERAL_HOSTS, missed)
+        self.services.confirm(account.source_id, host, link, self.now())
+        if missed:
+            self.report.services_learned.append(host)
+        return missed
+
+    def _may_ask(self, account: Account, link: str) -> bool:
+        """Only a short-looking link to a site no outlet owns, within the limits (FR-001)."""
+        host = service_of(link)
+        return (
+            host is not None
+            and looks_short(link)
+            and not any(on_domain(link, domain) for domain in self.domains)
+            and self.services.may_ask(account.source_id, host, link, self.now())
+        )
+
+    async def _ask(self, account: Account, link: str) -> bool:
+        """Ask an unknown address where it leads. True when it is the outlet's own service."""
+        if self.asked >= UNKNOWN_LIMIT or self.left() <= 0:
+            raise _Later
+        self.asked += 1
+        answer = await self.resolver.ask(link, self.services.learned)
+        target = answer.url
+        if target is not None and _own(account, target):
+            await self._save_link(link, target)
+            await self._confirm(account, link)
+            return True
+        if target is not None and not looks_short(target):
+            await self._save_link(link, target)  # never asked twice, also once it is known
+        host = service_of(link) or ""
+        row = self.services.unconfirmed(account.source_id, host, link, answer.outcome, self.now())
+        await self.store.save_outlet_link(row)
+        if row.state == "set_aside":
+            self.report.services_set_aside.append(host)
+        return False
+
+    async def _try_again(self, account: Account) -> bool:
+        """Ask addresses still being checked about links skipped in the past week, also after an
+        administrator's Check again. True when one is now confirmed."""
+        for row in self.services.checking(account.source_id):
+            for link in await self.store.skipped_links(account.id, row.host):
+                if not self._may_ask(account, link):
+                    continue
+                try:
+                    if await self._ask(account, link):
+                        return True
+                except _Later:
+                    return False
+        return False
+
+    async def clear_requests(self, accounts: Sequence[Account]) -> None:
+        """A requested check that found no link to ask about waits for the outlet's next post."""
+        if self.asked >= UNKNOWN_LIMIT:
+            return
+        read = {account.source_id for account in accounts}
+        for row in self.services.requested():
+            if row.source_id in read:
+                await self.store.save_outlet_link(self.services.answered(row))
+
+    def _skip(
+        self, account: Account, uri: str, link: str, site: str | None, reason: Skip, at: datetime
+    ) -> list[dict[str, Any]]:
+        """The week's record of a skipped link post: never its text, headline or image."""
+        if site is None or not storable(link) or self.now() - at >= WEEK:
+            return []
+        return [
+            {
+                "uri": uri,
+                "account_id": account.id,
+                "url": link,
+                "site": site[:253],
+                "reason": str(reason),
+                "posted_at": at.astimezone(UTC).isoformat(),
+            }
+        ]
 
     # storing --------------------------------------------------------------------------------
 
@@ -204,7 +333,6 @@ class _Pass:
                 report.items_updated += result.item_updated
                 report.posts_recorded += result.post_created
                 created = created or result.item_created
-        report.posts_seen += len(rows)
         return created
 
     # one account ----------------------------------------------------------------------------
@@ -237,12 +365,22 @@ class _Pass:
         at = self.now()
         done: list[str] = []
         ready: dict[str, str] = {}
-        await self._known_links([p.short_url for p in waiting])
+        skips: list[dict[str, Any]] = []
+        links = {pending.uri: pending.short_url for pending in waiting}
+        await self._known_links(list(links.values()))
         for pending in waiting:
             if at - pending.first_seen_at > PENDING_LIFE:
                 done.append(pending.uri)
                 report.skipped[Skip.unresolved_link] += 1
                 self.report.pending_expired += 1
+                skips += self._skip(
+                    account,
+                    pending.uri,
+                    pending.short_url,
+                    service_of(pending.short_url),
+                    Skip.unresolved_link,
+                    pending.first_seen_at,
+                )
                 continue
             self.report.pending_retried += 1
             target = await self._destination(pending.short_url)
@@ -258,62 +396,150 @@ class _Pass:
                 done.append(uri)
                 found = posts.get(uri)
                 parsed = parse_post(found, account.did, at) if found else None
-                if isinstance(parsed, Candidate):
-                    url = self._story(account, target, report, True)
-                    if url is not None:
-                        rows.append(self._row(account, parsed, url))
+                if not isinstance(parsed, Candidate):
+                    continue
+                url = canonical(target) if _own(account, target) else None
+                report.posts_seen += 1
+                if url is not None:
+                    await self._confirm(account, links[uri])
+                    rows.append(self._row(account, parsed, url))
+                    continue
+                report.skipped[Skip.off_domain] += 1
+                self.report.off_domain_hosts[host_of(target) or "unknown"] += 1
+                skips += self._skip(
+                    account, uri, links[uri], site_of(target), Skip.off_domain, parsed.posted_at
+                )
         created = await self._store(rows, report)
+        if rows:
+            await self.store.delete_skipped([row["uri"] for row in rows])
+        if skips:
+            await self.store.record_skipped(skips)
         if done:
             await self.store.delete_pending(done)
         return created
 
-    async def _read(
-        self, account: Account, waiting: Sequence[Pending], report: AccountReport
-    ) -> None:
+    async def _address(self, account: Account, post: Candidate, batch: _Batch, week: bool) -> str:
+        """Where the post's link leads, or the link itself when it is not followed. An empty
+        text means a known service did not answer."""
+        link = post.link
+        if _own(account, link):
+            return link
+        if self._known(link):
+            if week and self.links.get(link) is None:
+                if batch.followed >= RECOVERY_LINKS or self.left() <= 0:
+                    raise _Later
+                batch.followed += 1
+            target = await self._destination(link)
+            own = target is not None and _own(account, target)
+            if own and await self._confirm(account, link):
+                raise _Learned
+            return target or ""
+        if self._may_ask(account, link) and await self._ask(account, link):
+            raise _Learned
+        return link
+
+    async def _gather(
+        self,
+        account: Account,
+        entries: Sequence[dict[str, Any]],
+        since: datetime,
+        held: set[str],
+        week: bool,
+    ) -> _Batch:
+        """Decide every post since a time. Raises `_Learned` when it taught a new service."""
         at = self.now()
-        created = await self._retry_pending(account, waiting, report) if waiting else False
-        rows: list[dict[str, Any]] = []
-        held = {pending.uri for pending in waiting}
-        since = at - timedelta(hours=self.options.backfill_hours)
-        if account.read_through is not None:
-            since = max(since, account.read_through - OVERLAP)
-        entries = await self._patient(lambda: self.bluesky.author_feed(account.did, since))
-        newest: datetime | None = None
+        batch = _Batch()
         fresh: dict[str, bool] = {}
         candidates: list[Candidate] = []
         for entry in entries:
             when = entry_time(entry, at)
             if when is None or when < since:
                 continue
-            newest = when if newest is None else max(newest, when)
+            batch.newest = when if batch.newest is None else max(batch.newest, when)
             is_new = account.read_through is None or when > account.read_through
             parsed = parse_entry(entry, account.did, at)
             if isinstance(parsed, Candidate):
                 candidates.append(parsed)
                 fresh[parsed.uri] = is_new
             elif is_new:
-                report.posts_seen += 1
-                report.skipped[parsed] += 1
+                batch.seen += 1
+                batch.skipped[parsed] += 1
         stored = await self.store.stored_uris([c.uri for c in candidates]) if candidates else set()
         todo = [c for c in candidates if c.uri not in stored and c.uri not in held]
         await self._known_links([c.link for c in todo])
         for post in todo:
-            address = post.link
-            if not on_domain(post.link, account.domain) and is_shortener(post.link):
-                target = await self._destination(post.link)
-                if target is None:
-                    await self.store.add_pending(post.uri, account.id, post.link)
-                    report.posts_seen += 1
-                    self.report.pending_new += 1
-                    continue
-                address = target
-            url = self._story(account, address, report, fresh[post.uri])
-            if url is not None:
-                rows.append(self._row(account, post, url))
-        created = await self._store(rows, report) or created
+            # A post from before the last read was counted then.
+            count = fresh[post.uri]
+            try:
+                address = await self._address(account, post, batch, week)
+            except _Later:
+                batch.unfinished = True
+                continue
+            if not address:
+                batch.waiting.append((post.uri, post.link))
+                batch.seen += count or not week
+            elif _own(account, address):
+                batch.rows.append(self._row(account, post, canonical(address) or address))
+                batch.seen += count or not week
+                if not count:
+                    batch.recovered.append(post.uri)
+            else:
+                site = site_of(address)
+                batch.skips += self._skip(
+                    account, post.uri, post.link, site, Skip.off_domain, post.posted_at
+                )
+                if count:
+                    batch.seen += 1
+                    batch.skipped[Skip.off_domain] += 1
+                    batch.hosts[host_of(address) or "unknown"] += 1
+        return batch
+
+    async def _read(
+        self, account: Account, waiting: Sequence[Pending], report: AccountReport
+    ) -> None:
+        at = self.now()
+        created = await self._retry_pending(account, waiting, report) if waiting else False
+        held = {pending.uri for pending in waiting}
+        last_week = at - WEEK
+        if account.created_at is not None:
+            last_week = max(last_week, account.created_at - timedelta(hours=24))
+        since = at - timedelta(hours=self.options.backfill_hours)
+        if account.read_through is not None:
+            since = max(since, account.read_through - OVERLAP)
+        week = account.reread_requested_at is not None
+        week = await self._try_again(account) or week
+        while True:
+            started, start = self.now(), min(since, last_week) if week else since
+            entries = await self._patient(
+                lambda start=start: self.bluesky.author_feed(account.did, start)  # type: ignore[misc]
+            )
+            try:
+                batch = await self._gather(account, entries, start, held, week)
+                break
+            except _Learned:  # each time one more service is known, so this ends
+                week = True
+        report.posts_seen += batch.seen
+        report.skipped.update(batch.skipped)
+        self.report.off_domain_hosts.update(batch.hosts)
+        for uri, link in batch.waiting:
+            await self.store.add_pending(uri, account.id, link)
+            self.report.pending_new += 1
+        created = await self._store(batch.rows, report) or created
+        if batch.skips:
+            await self.store.record_skipped(batch.skips)
+        if batch.recovered:
+            await self.store.delete_skipped(batch.recovered)
         await self.store.account_read(
-            account.id, at, newest, at if created else None, avatar=own_avatar(entries, account.did)
+            account.id,
+            at,
+            batch.newest,
+            at if created else None,
+            avatar=own_avatar(entries, account.did),
         )
+        if batch.unfinished:
+            await self.store.request_reread(account.id, self.now())
+        elif week:
+            await self.store.reread_done(account.id, started)
 
     async def _failed(
         self, account: Account, report: AccountReport, retry_after: float | None
@@ -460,12 +686,15 @@ async def run_ingest(
         waiting: dict[str, list[Pending]] = {}
         for pending in await store.list_pending():
             waiting.setdefault(pending.account_id, []).append(pending)
+        await work.prepare()
         for account in accounts:
             if work.left() <= 0:
                 report.stopped_by_budget = True
                 break
             if not await work.account(account, waiting.get(account.id, [])):
                 break
+        else:
+            await work.clear_requests(accounts)
         if options.refresh_hours > 0 and not report.stopped_by_rate_limit:
             await work.refresh()
     except SelectionError:
@@ -488,3 +717,8 @@ async def run_ingest(
             report.aborted = report.aborted or type(error).__name__
             await work.handler.handle(Service.news, error)
     return report
+
+
+def _own(account: Account, url: str) -> bool:
+    """The one place that decides whether an address is the outlet's own."""
+    return on_domain(url, account.domain)

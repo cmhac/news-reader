@@ -26,7 +26,7 @@ const fits = async (page: Page) => {
 for (const mode of ['light', 'dark', 'eink']) {
   test(`outlets list and detail (${mode})`, async ({ page }) => {
     await open(page, `/admin/outlets?mode=${mode}`);
-    const needs = page.getByRole('region', { name: 'Needs attention · 3' });
+    const needs = page.getByRole('region', { name: 'Needs attention · 5' });
     await expect(needs.getByRole('link', { name: /^Miami Herald/ })).toContainText(
       '4 reads failed in a row',
     );
@@ -59,6 +59,58 @@ for (const mode of ['light', 'dark', 'eink']) {
     await expect(page.getByRole('region', { name: '2 waiting' })).toBeVisible();
     await fits(page);
     await axe(page);
+  });
+}
+
+// Spec 123: an outlet whose stories are mostly skipped says so, and why.
+for (const mode of ['light', 'dark', 'eink']) {
+  test(`skipped stories: the list, a short-link service and other sites (${mode})`, async ({
+    page,
+  }) => {
+    await open(page, `/admin/outlets?mode=${mode}`);
+    const needs = page.getByRole('region', { name: /^Needs attention/ });
+    await expect(needs.getByRole('link', { name: /^Grist/ })).toContainText('Most stories skipped');
+    await needs.getByRole('link', { name: /^Longreads/ }).click();
+    await expect(page.getByRole('group', { name: '@longreads.com' })).toContainText(
+      '6 of 6 story links skipped this week. Most go to other sites, such as newyorker.com.',
+    );
+    await fits(page);
+    await axe(page);
+    await page.goto(`/admin/outlets/demo-outlet-8?mode=${mode}`);
+    const grist = page.getByRole('group', { name: '@grist.org' });
+    await expect(grist).toContainText('Couldn’t confirm that dlvr.it leads to grist.org.');
+    await fits(page);
+    await axe(page);
+    await grist.getByRole('button', { name: 'Check again' }).click();
+    await expect(grist.getByRole('status')).toHaveText('Checking dlvr.it within 10 minutes');
+    await expect(grist.getByRole('button', { name: 'Check again' })).toHaveCount(0);
+    await fits(page);
+    await axe(page);
+    await page.goto(`/admin/outlets/demo-outlet-5?mode=${mode}`);
+    await expect(page.locator('dt', { hasText: 'Short links' })).toBeVisible();
+    await fits(page);
+    await axe(page);
+  });
+
+  test(`skipped stories: the note before adding an outlet (${mode})`, async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).hostname));
+    await open(page, `/admin/outlets/new?mode=${mode}`);
+    const recent = page.getByRole('region', { name: 'Recent activity' });
+    const find = async (handle: string) => {
+      await page.getByLabel('Find the outlet on Bluesky').fill(handle);
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+    };
+    await find('grist.org');
+    await expect(recent).toContainText('38 of 40 story links use dlvr.it, which is new');
+    await fits(page);
+    await axe(page);
+    await find('longreads.com');
+    await expect(recent).toContainText('Most of its story links go to other sites');
+    await fits(page);
+    await axe(page);
+    // The note comes from the posts alone: no link is opened (FR-018).
+    expect(asked.filter((h) => /dlvr\.it|newyorker\.com|grist\.org/.test(h))).toEqual([]);
   });
 }
 
@@ -247,6 +299,21 @@ test('five bottom tabs fit a 390px phone, and a long outlet page stays inside it
   const bottom = await page.getByRole('button', { name: 'Remove outlet…' }).boundingBox();
   // The pane grows with its content, so its last button is inside it.
   expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(pane!.y + pane!.height);
+});
+
+test('the skipped-stories warning leaves no hole above the account’s buttons', async ({ page }) => {
+  // The empty status line and the box's own margin once doubled the space there (spec 123).
+  const gap = async (outlet: string, above: string) => {
+    await page.goto(`/admin/outlets/${outlet}`);
+    const card = page.locator('.nr-admin-account');
+    const top = await card.locator(above).last().boundingBox();
+    const buttons = await card.locator('> .nr-actions').boundingBox();
+    return buttons!.y - (top!.y + top!.height);
+  };
+  await open(page, '/admin/outlets');
+  const usual = await gap('demo-outlet-3', '> .nr-callout');
+  expect(await gap('demo-outlet-8', '.nr-admin-skipped > .nr-callout')).toBeCloseTo(usual, 0);
+  expect(await gap('demo-outlet-9', '.nr-admin-skipped > .nr-callout')).toBeCloseTo(usual, 0);
 });
 
 test('an account card keeps its lines together', async ({ page }) => {

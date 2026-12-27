@@ -16,6 +16,8 @@ from news_reader_worker_core import (
     Service,
 )
 
+from .services import OutletLink
+
 __all__ = [
     "Account",
     "DryRunStore",
@@ -44,6 +46,8 @@ class Account:
     handle_checked_at: datetime | None = None
     consecutive_failures: int = 0
     failure_reported: bool = False
+    created_at: datetime | None = None
+    reread_requested_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -94,6 +98,19 @@ class NewsStore(Protocol):
     async def add_pending(self, uri: str, account_id: str, short_url: str) -> None: ...
     async def bump_pending(self, uri: str, attempts: int) -> None: ...
     async def delete_pending(self, uris: Sequence[str]) -> None: ...
+    async def source_domains(self) -> list[str]: ...
+    async def short_link_services(self) -> list[str]: ...
+    async def outlet_short_links(self) -> list[OutletLink]: ...
+    async def learn_service(
+        self, source_id: str, host: str, link: str, general: bool, reread: bool
+    ) -> None: ...
+    async def save_outlet_link(self, row: OutletLink) -> None: ...
+    async def skipped_links(self, account_id: str, site: str) -> list[str]: ...
+    async def record_skipped(self, rows: Sequence[dict[str, Any]]) -> None: ...
+    async def delete_skipped(self, uris: Sequence[str]) -> None: ...
+    async def purge_skipped(self, before: datetime) -> None: ...
+    async def request_reread(self, account_id: str, at: datetime) -> None: ...
+    async def reread_done(self, account_id: str, started: datetime) -> None: ...
     async def ingest_posts(self, rows: Sequence[dict[str, Any]]) -> list[StoredPost]: ...
     async def account_read(
         self,
@@ -162,7 +179,8 @@ class PostgrestNewsStore(PostgrestStorage):
             "/source_accounts",
             params={
                 "select": "id,source_id,did,handle,read_through,next_read_at,handle_checked_at,"
-                "consecutive_failures,failure_reported,sources!inner(slug,domain,active)",
+                "consecutive_failures,failure_reported,created_at,reread_requested_at,"
+                "sources!inner(slug,domain,active)",
                 "active": "is.true",
                 "handle_mismatch_since": "is.null",
                 "sources.active": "is.true",
@@ -182,6 +200,8 @@ class PostgrestNewsStore(PostgrestStorage):
                 handle_checked_at=_when(row.get("handle_checked_at")),
                 consecutive_failures=row.get("consecutive_failures") or 0,
                 failure_reported=bool(row.get("failure_reported")),
+                created_at=_when(row.get("created_at")),
+                reread_requested_at=_when(row.get("reread_requested_at")),
             )
             for row in rows
         ]
@@ -371,6 +391,107 @@ class PostgrestNewsStore(PostgrestStorage):
         for chunk in _chunks(uris):
             await self._send("DELETE", "/pending_posts", params={"uri": quoted_list(chunk)})
 
+    # short-link services (spec 123) --------------------------------------------------------------
+
+    async def source_domains(self) -> list[str]:
+        rows = await self._send("GET", "/sources", params={"select": "domain"})
+        return [row["domain"] for row in rows]
+
+    async def short_link_services(self) -> list[str]:
+        rows = await self._send("GET", "/short_link_services", params={"select": "host"})
+        return [row["host"] for row in rows]
+
+    async def outlet_short_links(self) -> list[OutletLink]:
+        rows = await self._send(
+            "GET",
+            "/outlet_short_links",
+            params={"select": "source_id,host,state,links,asked_at,check_requested_at"},
+        )
+        return [
+            OutletLink(
+                row["source_id"],
+                row["host"],
+                row["state"],
+                tuple(row["links"]),
+                _when(row["asked_at"]),
+                _when(row["check_requested_at"]),
+            )
+            for row in rows
+        ]
+
+    async def learn_service(
+        self, source_id: str, host: str, link: str, general: bool, reread: bool
+    ) -> None:
+        await self._send(
+            "POST",
+            "/rpc/learn_short_link_service",
+            body={
+                "p_source_id": source_id,
+                "p_host": host,
+                "p_link": link,
+                "p_general": general,
+                "p_reread": reread,
+            },
+        )
+
+    async def save_outlet_link(self, row: OutletLink) -> None:
+        await self._send(
+            "POST",
+            "/outlet_short_links",
+            params={"on_conflict": "source_id,host"},
+            body={
+                "source_id": row.source_id,
+                "host": row.host,
+                "state": row.state,
+                "links": list(row.links),
+                "asked_at": _iso(row.asked_at) if row.asked_at else None,
+                "check_requested_at": None,
+            },
+            prefer="resolution=merge-duplicates,return=minimal",
+        )
+
+    async def skipped_links(self, account_id: str, site: str) -> list[str]:
+        rows = await self._send(
+            "GET",
+            "/skipped_links",
+            params={
+                "select": "url",
+                "account_id": f"eq.{account_id}",
+                "site": f"eq.{site}",
+                "order": "posted_at.desc",
+                "limit": "20",
+            },
+        )
+        return [row["url"] for row in rows]
+
+    async def record_skipped(self, rows: Sequence[dict[str, Any]]) -> None:
+        for start in range(0, len(rows), CHUNK):
+            await self._send(
+                "POST",
+                "/skipped_links",
+                params={"on_conflict": "uri"},
+                body=list(rows[start : start + CHUNK]),
+                prefer="resolution=merge-duplicates,return=minimal",
+            )
+
+    async def delete_skipped(self, uris: Sequence[str]) -> None:
+        for chunk in _chunks(uris):
+            await self._send("DELETE", "/skipped_links", params={"uri": quoted_list(chunk)})
+
+    async def purge_skipped(self, before: datetime) -> None:
+        await self._send("DELETE", "/skipped_links", params={"posted_at": f"lt.{_iso(before)}"})
+
+    async def request_reread(self, account_id: str, at: datetime) -> None:
+        await self._patch_account(account_id, {"reread_requested_at": _iso(at)})
+
+    async def reread_done(self, account_id: str, started: datetime) -> None:
+        """Clear the mark, unless it was set again after the read started."""
+        await self._patch_account(
+            account_id,
+            {"reread_requested_at": None},
+            reread_requested_at=f"lte.{_iso(started)}",
+        )
+
 
 class DryRunStore:
     """Reads go to the real store; nothing is written (spec US6). `ingest_posts` answers with an
@@ -414,6 +535,41 @@ class DryRunStore:
 
     async def refresh_counts(self, rows: Sequence[dict[str, Any]]) -> int:
         return len(rows)
+
+    async def source_domains(self) -> list[str]:
+        return await self._inner.source_domains()
+
+    async def short_link_services(self) -> list[str]:
+        return await self._inner.short_link_services()
+
+    async def outlet_short_links(self) -> list[OutletLink]:
+        return await self._inner.outlet_short_links()
+
+    async def skipped_links(self, account_id: str, site: str) -> list[str]:
+        return await self._inner.skipped_links(account_id, site)
+
+    async def learn_service(
+        self, source_id: str, host: str, link: str, general: bool, reread: bool
+    ) -> None:
+        return None
+
+    async def save_outlet_link(self, row: OutletLink) -> None:
+        return None
+
+    async def record_skipped(self, rows: Sequence[dict[str, Any]]) -> None:
+        return None
+
+    async def delete_skipped(self, uris: Sequence[str]) -> None:
+        return None
+
+    async def purge_skipped(self, before: datetime) -> None:
+        return None
+
+    async def request_reread(self, account_id: str, at: datetime) -> None:
+        return None
+
+    async def reread_done(self, account_id: str, started: datetime) -> None:
+        return None
 
     async def save_short_link(self, url: str, resolved_url: str) -> None:
         return None

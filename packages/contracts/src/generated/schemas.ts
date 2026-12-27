@@ -2482,6 +2482,75 @@ export const schemas = {
       }
     }
   },
+  "outlet-short-link-state": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/outlet-short-link-state.schema.json",
+    "title": "OutletShortLinkState",
+    "x-version": "1.0.0",
+    "description": "What is known about one address for one outlet (spec 123): checking = asked, not confirmed yet; confirmed = it led to the outlet's own site; set_aside = not asked again unless an administrator asks.",
+    "type": "string",
+    "enum": [
+      "checking",
+      "confirmed",
+      "set_aside"
+    ]
+  },
+  "outlet-short-link": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/outlet-short-link.schema.json",
+    "title": "OutletShortLink",
+    "x-version": "1.0.0",
+    "description": "What is known about one address as a short-link service for one outlet (spec 123).",
+    "x-db": {
+      "table": "outlet_short_links"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id",
+      "host",
+      "state"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "state": {
+        "$ref": "outlet-short-link-state.schema.json"
+      },
+      "links": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^https?://\\S+$"
+        }
+      },
+      "asked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "check_requested_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
   "pending-post": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/pending-post.schema.json",
@@ -3289,6 +3358,49 @@ export const schemas = {
       "topics"
     ]
   },
+  "short-link-service-kind": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/short-link-service-kind.schema.json",
+    "title": "ShortLinkServiceKind",
+    "x-version": "1.0.0",
+    "description": "Whether a short-link service belongs to one outlet (own, such as nyti.ms) or serves many (general, such as bit.ly) (spec 123).",
+    "type": "string",
+    "enum": [
+      "own",
+      "general"
+    ]
+  },
+  "short-link-service": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/short-link-service.schema.json",
+    "title": "ShortLinkService",
+    "x-version": "1.0.0",
+    "description": "A known short-link service: one of the starting set, or learned from an outlet's own account (spec 123).",
+    "x-db": {
+      "table": "short_link_services"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "host",
+      "kind"
+    ],
+    "properties": {
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "kind": {
+        "$ref": "short-link-service-kind.schema.json"
+      },
+      "learned_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
   "short-link": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/short-link.schema.json",
@@ -3361,11 +3473,64 @@ export const schemas = {
       }
     }
   },
+  "skipped-link": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/skipped-link.schema.json",
+    "title": "SkippedLink",
+    "x-version": "1.0.0",
+    "description": "A post skipped because of its link, kept for 7 days (spec 123). Never the post's text, headline or image.",
+    "x-db": {
+      "table": "skipped_links"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "uri",
+      "account_id",
+      "url",
+      "site",
+      "reason",
+      "posted_at"
+    ],
+    "properties": {
+      "uri": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^at://did:[a-z0-9]+:[^/\\s]+/app\\.bsky\\.feed\\.post/[^/\\s]+$"
+      },
+      "account_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$"
+      },
+      "site": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "off_domain",
+          "unresolved_link"
+        ]
+      },
+      "posted_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
   "source-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/source-account.schema.json",
     "title": "SourceAccount",
-    "x-version": "1.1.0",
+    "x-version": "1.2.0",
     "description": "A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.",
     "x-db": {
       "table": "source_accounts"
@@ -3451,6 +3616,15 @@ export const schemas = {
         ],
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "reread_requested_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When set, the next read goes back 7 days, then clears it (spec 123)."
       },
       "last_success_at": {
         "type": [

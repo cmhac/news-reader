@@ -32,40 +32,51 @@ for (const [width, nav] of [
     await expect(main.getByRole('button').filter({ hasNotText: 'Sign out' })).toHaveText([
       'Feed',
       'Sources',
-      'Saved',
+      'Collections',
       'Settings',
     ]);
-    await main.getByRole('button', { name: 'Saved' }).click();
+    await main.getByRole('button', { name: 'Collections' }).click();
     await expect(page).toHaveURL(/\/saved(\?|$)/);
-    await expect(main.getByRole('button', { name: 'Saved' })).toHaveAttribute(
+    await expect(main.getByRole('button', { name: 'Collections' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await expect(page.getByRole('heading', { level: 1, name: 'Saved' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Collections' })).toBeVisible();
   });
 }
 
-test('five bottom tabs, Admin last, fit a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  // No waiting outlet requests, so the Admin tab's badge can't race the text check.
-  await stubSupabase(page, {
-    session: true,
-    admin: true,
-    senders: [],
-    requests: { mine: [], others: [] },
+// Spec 126: "Collections" is the longest label, so the tabs are checked at the largest text too.
+for (const [size, step] of [
+  ['default', null],
+  ['largest', '3'],
+] as const) {
+  test(`five bottom tabs, Admin last, fit a 320 px phone at the ${size} text size`, async ({
+    page,
+  }) => {
+    if (step) await page.addInitScript((s) => localStorage.setItem('nr.textSize', s), step);
+    await page.setViewportSize({ width: 320, height: 640 });
+    // No waiting outlet requests, so the Admin tab's badge can't race the text check.
+    await stubSupabase(page, {
+      session: true,
+      admin: true,
+      senders: [],
+      requests: { mine: [], others: [] },
+    });
+    await stubAdmin(page, { owner: true });
+    await page.goto('/saved');
+    const tabs = page.locator('.nr-tabs__tab');
+    await expect(tabs).toHaveText(['Feed', 'Sources', 'Collections', 'Settings', 'Admin']);
+    for (const label of await page.locator('.nr-tabs__tab span').all())
+      expect(await label.evaluate((el) => el.getClientRects().length)).toBe(1);
+    for (const tab of await tabs.all()) {
+      const box = (await tab.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(await tab.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
   });
-  await stubAdmin(page, { owner: true });
-  await page.goto('/saved');
-  const tabs = page.locator('.nr-tabs__tab');
-  await expect(tabs).toHaveText(['Feed', 'Sources', 'Saved', 'Settings', 'Admin']);
-  for (const tab of await tabs.all()) {
-    const box = (await tab.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(await tab.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  }
-});
+}
 
 for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`the Saved page lists saved newsletters, latest saved first, in ${mode}`, async ({
@@ -180,7 +191,7 @@ test('Save and Unsave in card menus, on the feed and on Saved', async ({ page })
   menu = await cardMenu(page, /Sample newsletter issue 2/);
   await expect(menu.getByRole('button', { name: /Hide|Stop following/ })).toHaveCount(0);
   await menu.getByRole('button', { name: 'Unsave' }).click();
-  await expect(page.getByText('Removed from Saved')).toBeVisible();
+  await expect(page.getByText('Removed from All')).toBeVisible();
   await expect.poll(() => savedRows(page)).not.toContain('demo-letter-2');
 });
 
@@ -193,7 +204,7 @@ test('stopping following keeps saved newsletters on Saved; unsaving one then del
   await letter(page).getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Stop following' }).click();
   const ask = page.getByRole('alertdialog', { name: /^Stop following/ });
-  await expect(ask.getByText(/you saved stays? in Saved/)).toBeVisible();
+  await expect(ask.getByText(/you saved stays? in Collections/)).toBeVisible();
   await noViolations(page);
   await ask.getByRole('button', { name: 'Stop following' }).click();
   await page.goto('/saved/all');
@@ -279,7 +290,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     ).toHaveLength(1);
     const menu = await cardMenu(page, headline);
     await menu.getByRole('button', { name: 'Unsave' }).click();
-    await expect(page.getByText('Removed from Saved')).toBeVisible();
+    await expect(page.getByText('Removed from All')).toBeVisible();
     await expect(page.getByRole('button', { name: headline })).toHaveCount(0);
   });
 }

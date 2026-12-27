@@ -610,6 +610,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/outlet-short-link--four-links.json",
+    "schema": "outlet-short-link",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/outlet-short-link-state--unknown-value.json",
+    "schema": "outlet-short-link-state",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/pending-post--missing-short-url.json",
     "schema": "pending-post",
     "expect": "invalid"
@@ -835,8 +845,33 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/short-link-service--bad-host.json",
+    "schema": "short-link-service",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/short-link-service--unknown-kind.json",
+    "schema": "short-link-service",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/short-link-service-kind--unknown-value.json",
+    "schema": "short-link-service-kind",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/signup-settings--second-row.json",
     "schema": "signup-settings",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/skipped-link--other-reason.json",
+    "schema": "skipped-link",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/skipped-link--with-text.json",
+    "schema": "skipped-link",
     "expect": "invalid"
   },
   {
@@ -1400,6 +1435,21 @@
     "expect": "valid"
   },
   {
+    "file": "valid/outlet-short-link--full.json",
+    "schema": "outlet-short-link",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/outlet-short-link--minimal.json",
+    "schema": "outlet-short-link",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/outlet-short-link-state.json",
+    "schema": "outlet-short-link-state",
+    "expect": "valid"
+  },
+  {
     "file": "valid/pending-post--full.json",
     "schema": "pending-post",
     "expect": "valid"
@@ -1575,6 +1625,21 @@
     "expect": "valid"
   },
   {
+    "file": "valid/short-link-service--full.json",
+    "schema": "short-link-service",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/short-link-service--minimal.json",
+    "schema": "short-link-service",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/short-link-service-kind.json",
+    "schema": "short-link-service-kind",
+    "expect": "valid"
+  },
+  {
     "file": "valid/signup-settings--changed.json",
     "schema": "signup-settings",
     "expect": "valid"
@@ -1582,6 +1647,11 @@
   {
     "file": "valid/signup-settings.json",
     "schema": "signup-settings",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/skipped-link--full.json",
+    "schema": "skipped-link",
     "expect": "valid"
   },
   {
@@ -1606,6 +1676,11 @@
   },
   {
     "file": "valid/source-account--minimal.json",
+    "schema": "source-account",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source-account--reread.json",
     "schema": "source-account",
     "expect": "valid"
   },

@@ -34,6 +34,10 @@ export type SenderFoundBy = ("rules" | "model" | "reader")
  * Where a reader is in the setup steps (spec 062). No value means not started.
  */
 export type OnboardingState = ("not_started" | "in_progress" | "finished" | "skipped")
+/**
+ * What is known about one address for one outlet (spec 123): checking = asked, not confirmed yet; confirmed = it led to the outlet's own site; set_aside = not asked again unless an administrator asks.
+ */
+export type OutletShortLinkState = ("checking" | "confirmed" | "set_aside")
 export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts" | "topics")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
@@ -46,6 +50,10 @@ export type Theme = ("system" | "light" | "dark" | "eink")
  * How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.
  */
 export type SenderFoundBy1 = ("rules" | "model" | "reader")
+/**
+ * Whether a short-link service belongs to one outlet (own, such as nyti.ms) or serves many (general, such as bit.ly) (spec 123).
+ */
+export type ShortLinkServiceKind = ("own" | "general")
 /**
  * Why the topic bar picked a topic by itself (spec 121): busy = far more items than usual in 2 days; common = among the most common specific topics of the week.
  */
@@ -91,6 +99,8 @@ item?: Item
 "newsletter-share"?: NewsletterShare
 "onboarding-state"?: OnboardingState
 "outlet-request"?: OutletRequest
+"outlet-short-link-state"?: OutletShortLinkState
+"outlet-short-link"?: OutletShortLink
 "pending-post"?: PendingPost
 "pipeline-error"?: PipelineError
 platform?: Platform
@@ -112,8 +122,11 @@ platform?: Platform
 "sender-found-by"?: SenderFoundBy1
 "sender-status"?: SenderStatus
 service?: Service
+"short-link-service-kind"?: ShortLinkServiceKind
+"short-link-service"?: ShortLinkService
 "short-link"?: ShortLink
 "signup-settings"?: SignupSettings
+"skipped-link"?: SkippedLink
 "source-account"?: SourceAccount
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
@@ -826,6 +839,20 @@ created_at?: string
 answered_at?: (string | null)
 }
 /**
+ * What is known about one address as a short-link service for one outlet (spec 123).
+ */
+export interface OutletShortLink {
+source_id: string
+host: string
+state: OutletShortLinkState
+/**
+ * @maxItems 3
+ */
+links?: []|[string]|[string, string]|[string, string, string]
+asked_at?: (string | null)
+check_requested_at?: (string | null)
+}
+/**
  * A post whose short link could not be resolved yet; retried for up to 24 hours.
  */
 export interface PendingPost {
@@ -994,6 +1021,14 @@ items_written: number
 error_summary: (string | null)
 }
 /**
+ * A known short-link service: one of the starting set, or learned from an outlet's own account (spec 123).
+ */
+export interface ShortLinkService {
+host: string
+kind: ShortLinkServiceKind
+learned_at?: string
+}
+/**
  * A link-shortener address and the first non-shortener address it leads to.
  */
 export interface ShortLink {
@@ -1017,6 +1052,17 @@ changed_by?: (string | null)
 changed_at: string
 }
 /**
+ * A post skipped because of its link, kept for 7 days (spec 123). Never the post's text, headline or image.
+ */
+export interface SkippedLink {
+uri: string
+account_id: string
+url: string
+site: string
+reason: ("off_domain" | "unresolved_link")
+posted_at: string
+}
+/**
  * A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.
  */
 export interface SourceAccount {
@@ -1035,6 +1081,10 @@ handle_checked_at?: (string | null)
 handle_mismatch_since?: (string | null)
 read_through?: (string | null)
 next_read_at?: (string | null)
+/**
+ * When set, the next read goes back 7 days, then clears it (spec 123).
+ */
+reread_requested_at?: (string | null)
 last_success_at?: (string | null)
 last_item_at?: (string | null)
 consecutive_failures?: number

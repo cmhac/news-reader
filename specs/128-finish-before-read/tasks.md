@@ -13,8 +13,8 @@
 ## Phase 2: Foundational
 
 - [x] T002 Add `packages/contracts/schemas/reader-started-item.schema.json` (data-model.md `reader_started_items.owner_id`, `.item_id`, `.started_at`), fixtures, the table name in `packages/contracts/tests/schemas.test.ts`, raise `packages/contracts/VERSION`, regenerate types
-- [x] T003 Write database tests in `supabase/tests/database/45_started_newsletters.test.sql`: access rules, the pinned rule, and that the feed count, the alert count and the pinned ids agree
-- [x] T004 Write `supabase/migrations/20261227160000_started_newsletters.sql`: table, policies, `pinned_newsletter_ids()`, and the new rule in `feed_unread_counts()` and `alert_unread_count()`
+- [x] T003 Write database tests in `supabase/tests/database/46_started_newsletters.test.sql`: access rules, the pinned rule, and that the feed count, the alert count and the pinned ids agree
+- [x] T004 Write `supabase/migrations/20261227170000_started_newsletters.sql`: table, policies, `pinned_newsletter_ids()`, and the new rule in `feed_unread_counts()` and `alert_unread_count()`
 
 ## Phase 3: User Story 1 - A newsletter I haven't finished stays unread (P1)
 

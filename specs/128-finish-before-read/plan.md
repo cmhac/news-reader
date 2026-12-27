@@ -57,8 +57,8 @@ specs/128-finish-before-read/
 
 ```text
 packages/contracts/schemas/reader-started-item.schema.json   # new
-supabase/migrations/20261227160000_started_newsletters.sql   # new
-supabase/tests/database/45_started_newsletters.test.sql      # new
+supabase/migrations/20261227170000_started_newsletters.sql   # new
+supabase/tests/database/46_started_newsletters.test.sql      # new
 apps/client/src/
 ├── feed/readThrough.ts        # new: the 80%, 5 s and one-screen rules, pure
 ├── feed/leaving.ts            # new: finished newsletters and viewing time, on the device
