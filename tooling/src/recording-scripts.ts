@@ -128,7 +128,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { click: 'Runs', role: 'link' },
     { click: 'Users', role: 'link' },
-    { click: 'Requests', role: 'link' },
+    { click: 'Requests 2 waiting', role: 'link' },
     { click: 'Outlets', role: 'link' },
     { click: 'Sources' },
     { click: 'Settings' },
