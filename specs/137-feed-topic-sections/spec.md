@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, waiting for Chris's approval
+**Status**: Approved (Chris, Dec 27)
 
 **UI impact**: significant
 
@@ -122,6 +122,8 @@ New stories arrive while the reader is in the feed. The sections stay where they
 
 - **A story fits several topics.** It goes in one section: a followed topic first, then a busy one, then a common one, then its main topic.
 - **A newsletter covers several topics.** It has one card, in the topic that covers most of it. A tie goes to a followed topic. If that topic isn't one of the 10, the card goes to its main topic, and if that isn't either, the newsletter is only in the list.
+- **A newsletter that isn't pinned.** Read newsletters, and unread ones beyond those pinned today, count as stories everywhere in this spec.
+- **The reader follows or unfollows an outlet.** The feed is worked out again, so a new outlet's day of stories doesn't land in Latest.
 - **A story has no topic yet.** Labelling runs every 10 minutes. Until then the story is in Latest or More stories.
 - **A story is filed under the wrong topic.** Wrong topic moves it to the right section at once, or to More stories if that topic has no section. In the last test the main topic was right for about 78% of 200 headlines, so readers will see some misfiled stories.
 - **The same story from several outlets.** It stays folded under one card, in that card's section, and counts as one story.

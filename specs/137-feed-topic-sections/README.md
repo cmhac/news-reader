@@ -24,11 +24,12 @@ This changes the feed screen in the web, phone and desktop apps, which share one
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Topic labels](../113-topic-labels/)
 - [Following topics](../121-follow-topics-bar/)

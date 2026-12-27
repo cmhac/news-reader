@@ -19,6 +19,6 @@ Chris picked these from [the first options](https://claude.ai/artifact/15B9GKbew
 
 New pieces are the section heading, the one-line newsletter row and the "2 more in Politics" row. Everything else is in the app today. Loading, error and empty screens don't change. If topics can't load, the feed looks as it does today, with the one-line newsletter list.
 
-## Open questions
+## Decided
 
-- Should a followed topic with nothing new show up to 3 stories from the past week? The mockups say yes.
+- A followed topic with nothing new shows up to 3 stories from the past week (Chris, Dec 27).
