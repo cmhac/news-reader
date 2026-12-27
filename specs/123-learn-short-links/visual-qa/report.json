@@ -1,0 +1,17 @@
+{
+  "hash": "72386789af9e121381a1468c88ba3535938b40e13c8b3df6f45475b439d49d97",
+  "commit": "5e84d68499e2de12ccc492be648109e85eab1244",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed in light, dark and e-ink at 390 and 1280 px: the Outlets list with Most stories skipped, the Grist account with Check again, the same after tapping it, Longreads with links to other sites, The Washington Post with its Short links line, and Add outlet with both notes. They match the approved mockups.",
+    "Fixed: the empty status line and the warning box's own margin left a double gap above the account's buttons. The new Playwright test 'the skipped-stories warning leaves no hole above the account's buttons' compares it with the existing failed-reads warning.",
+    "Snug: no errors. The warnings on Admin pages are the spacing and icon-badge ones the section already had, plus the same kind for the two added sample outlets.",
+    "axe: no violations on any of the changed screens, including after Check again. A status line is always in the page so a screen reader hears the change.",
+    "Left as it was: the outlet's title sits close to its details on every outlet page, before this change too.",
+    "Could not verify here: real accounts. Whether Grist's warning clears after the release is a check on dev (quickstart)."
+  ]
+}

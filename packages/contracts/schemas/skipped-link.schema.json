@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/skipped-link.schema.json",
+  "title": "SkippedLink",
+  "x-version": "1.0.0",
+  "description": "A post skipped because of its link, kept for 7 days (spec 123). Never the post's text, headline or image.",
+  "x-db": {
+    "table": "skipped_links"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uri", "account_id", "url", "site", "reason", "posted_at"],
+  "properties": {
+    "uri": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^at://did:[a-z0-9]+:[^/\\s]+/app\\.bsky\\.feed\\.post/[^/\\s]+$"
+    },
+    "account_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^https?://\\S+$"
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["off_domain", "unresolved_link"]
+    },
+    "posted_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    }
+  }
+}

@@ -135,11 +135,11 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
 
   return (
     <main className="nr-feed nr-saved">
-      <section className="nr-feed__list" aria-label="Saved">
+      <section className="nr-feed__list" aria-label="Collections">
         {offline ? <OfflineNotice /> : null}
         <header className="nr-feed__header">
           <div className="nr-feed__row">
-            <h1 className="nr-feed__title">Saved</h1>
+            <h1 className="nr-feed__title">Collections</h1>
           </div>
           {status === 'ready' ? (
             <div className="nr-feed__row nr-feed__meta">

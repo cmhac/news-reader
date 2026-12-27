@@ -123,4 +123,14 @@ describe('demoAdminApi', () => {
     });
     expect(demoBlueskyAnswer(`${api}app.bsky.nope`, NOW)?.status).toBe(400);
   });
+
+  it('checks only a short-link service that is waiting (spec 123)', async () => {
+    const api = demoAdminApi(NOW);
+    await api.checkShortLink('demo-outlet-8', 'dlvr.it');
+    const grist = (await api.accounts()).find((a) => a.id === 'acc-8');
+    expect(grist?.siteCheck).toBe('requested');
+    await expect(api.checkShortLink('demo-outlet-9', 'newyorker.com')).rejects.toThrow(
+      'There is nothing to check for that address.',
+    );
+  });
 });
