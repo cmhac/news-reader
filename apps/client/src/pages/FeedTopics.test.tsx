@@ -160,12 +160,25 @@ describe('feed: a topic with no items (spec 121)', () => {
     expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
   });
 
-  it('says so without the name while the topic list loads', async () => {
+  it('names a built-in topic at once, while the topic list loads (spec 130)', async () => {
     const never = () => new Promise<never>(() => undefined);
     open({ ...demoTopicsApi(none), tree: never, openBar: never, followed: never });
     expect(
-      await screen.findByRole('heading', { name: 'No items in this topic right now' }),
+      await screen.findByRole('heading', { name: 'No items in Movies right now' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps its skeleton until a main topic’s name arrives (spec 130)', async () => {
+    const never = () => new Promise<never>(() => undefined);
+    renderAt({
+      path: '/feed?topic=99999999',
+      routes,
+      feed: none,
+      topics: { ...demoTopicsApi(none), tree: never },
+    });
+    await act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+    expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
+    expect(screen.queryByText(/this topic/)).toBeNull();
   });
 });
 
@@ -369,5 +382,12 @@ describe('feed: newsletters and topics (spec 113 FR-018, FR-019, FR-028)', () =>
     await waitFor(() => expect(sectionAnchor).toHaveBeenCalled());
     expect(await screen.findByTitle(/^Newsletter:/)).toBeInTheDocument();
     unmount();
+  });
+});
+
+describe('feed: topic heading while loading (spec 130)', () => {
+  it('draws a skeleton, not "Feed", until the topic names arrive', () => {
+    start('/feed?topic=11000000', { tree: () => new Promise<never>(() => undefined) });
+    expect(screen.getByRole('heading', { level: 1, name: 'Loading' })).toBeInTheDocument();
   });
 });

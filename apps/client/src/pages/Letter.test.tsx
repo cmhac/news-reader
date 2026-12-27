@@ -188,25 +188,33 @@ describe('Letter layout (spec 039)', () => {
     noImagesControls();
   });
 
-  it('desktop: no date line until an entry opened by its address has loaded', async () => {
+  it('desktop: keeps its skeleton until an entry opened by its address has loaded', async () => {
     const feed = { ...demoFeedApi(NOW), entry: () => new Promise<never>(() => undefined) };
     const { container } = await show('demo-letter-1', { feed, listed: false, wide: true });
-    await screen.findByTitle('Newsletter: Newsletter');
+    await act(async () => void (await feed.newsletterBody('demo-letter-1')));
+    expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
+    expect(screen.queryByTitle(/^Newsletter:/)).toBeNull();
     expect(container.querySelector('.nr-letter__date')).toBeNull();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Newsletter');
   });
 
-  it('says "Newsletter" in the bar until an entry opened by its address has loaded', async () => {
+  it('shows a skeleton in the bar, not "Newsletter", until the entry has loaded (spec 130)', async () => {
     let done: (e: Awaited<ReturnType<FeedApi['entry']>>) => void = () => undefined;
     const feed = demoFeedApi(NOW);
     const entry = await feed.entry('demo-letter-1');
     const slow: FeedApi = { ...feed, entry: () => new Promise((r) => (done = r)) };
-    await show('demo-letter-1', { feed: slow, listed: false });
-    expect(screen.getByText('Newsletter', { selector: '.nr-frame__sender' })).toBeInTheDocument();
+    const { container } = await show('demo-letter-1', { feed: slow, listed: false });
+    const bar = container.querySelector('.nr-frame__sender')!;
+    expect(bar).toHaveTextContent('Loading');
     await act(async () => done(entry));
-    expect(
-      screen.getByText(entry!.source_name, { selector: '.nr-frame__sender' }),
-    ).toBeInTheDocument();
+    expect(bar).toHaveTextContent(entry!.source_name);
+  });
+
+  it('desktop: stand-in words, with no date, only once no entry was found (spec 130)', async () => {
+    const feed = { ...demoFeedApi(NOW), entry: async () => null };
+    const { container } = await show('demo-letter-1', { feed, listed: false, wide: true });
+    await screen.findByTitle('Newsletter: Newsletter');
+    expect(container.querySelector('.nr-letter__date')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Newsletter');
   });
 
   it('keeps the bar with the sender for a newsletter that is no longer stored', async () => {

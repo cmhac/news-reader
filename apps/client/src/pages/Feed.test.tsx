@@ -791,6 +791,24 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
   });
 });
 
+describe('Feed headers while loading (spec 130)', () => {
+  const never = () => new Promise<never>(() => undefined);
+
+  it('draws a skeleton for one source’s name, never "This source"', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed?source=unknown', { ...feed, page: never });
+    expect(screen.getByRole('heading', { level: 1, name: 'Loading' })).toBeInTheDocument();
+    expect(screen.queryByText('This source')).toBeNull();
+  });
+
+  it('falls back to words once loading has finished without the name', async () => {
+    start('/feed?source=unknown');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This source' }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('Feed saving (spec 100)', () => {
   const menuFor = async (name: RegExp) => {
     fireEvent.contextMenu(screen.getAllByRole('button', { name })[0]!);

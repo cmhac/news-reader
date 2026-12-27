@@ -7,8 +7,8 @@ import './LetterFrame.css';
 export interface LetterFrameProps {
   /** "stacked" (phone): one slim bar with the sender (spec 039). "toolbar" (desktop): Feed bar. */
   layout?: 'stacked' | 'toolbar';
-  /** The sender's name, shown in the phone bar. */
-  sender?: string;
+  /** The sender's name, shown in the phone bar (a skeleton while it is on the way). */
+  sender?: ReactNode;
   onBackToFeed: () => void;
   /** Where the back control returns: "Feed" (default) or "Saved" when opened from Saved (spec 100). */
   backLabel?: string;
