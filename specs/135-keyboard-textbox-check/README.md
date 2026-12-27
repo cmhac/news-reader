@@ -20,9 +20,11 @@ It builds on the keyboard fix in [spec 132](../132-keyboard-safe-popups/spec.md)
 
 ## Status
 
-Draft, waiting for approval.
+In progress. The check runs on GitHub; running it before a push waits for approval of the rulebook exception.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
+- [Tasks](tasks.md)
 - [The keyboard fix it protects](../132-keyboard-safe-popups/README.md)
