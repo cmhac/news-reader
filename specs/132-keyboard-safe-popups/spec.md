@@ -53,7 +53,7 @@ Wrong topic, naming a collection, inviting someone, admin confirmations, find in
 - **FR-001**: While an on-screen keyboard is open, every sheet, dialog and bottom bar MUST lie within the part of the screen above it.
 - **FR-002**: The focused text box MUST be visible, and the rest of its sheet or screen (results and actions) MUST be reachable by scrolling.
 - **FR-003**: This MUST hold in the installed web app and mobile browsers on Android and iPhone, and in the Android and iPhone apps.
-- **FR-004**: With no keyboard open, no screen may change.
+- **FR-004**: With no keyboard open, no screen may change, except that on a short screen a tall bottom sheet may use more of the height.
 - **FR-005**: One shared mechanism MUST provide this, so that a new sheet gets it without extra work.
 - **FR-006**: An automated test MUST fail if the fix is removed.
 
