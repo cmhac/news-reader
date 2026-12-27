@@ -6,7 +6,7 @@ import { filterToSearch, type SourceCount } from '../data/feedApi';
 import { useWaiting } from '../senders/useWaitingCount';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
-import { UndoBar } from './UndoBar';
+import { PopupBar } from './PopupBar';
 import { Discover } from './sources/Discover';
 import { NewsletterSources } from './sources/NewsletterSources';
 import { OutletPreview } from './sources/OutletPreview';
@@ -227,7 +227,11 @@ function SourcesScreen({ app }: { app: ReadyState }) {
         </div>
       </main>
       {undo ? (
-        <UndoBar text={`Stopped following ${undo.name}`} onUndo={() => void undoStop(undo)} />
+        <PopupBar
+          text={`Stopped following ${undo.name}`}
+          action={{ label: 'Undo', onClick: () => void undoStop(undo) }}
+          onDismiss={() => showUndo(null)}
+        />
       ) : null}
     </div>
   );

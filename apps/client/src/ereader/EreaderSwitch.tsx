@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DisplayState } from '../settings/useDisplayMode';
-import { UndoBar } from '../pages/UndoBar';
+import { PopupBar } from '../pages/PopupBar';
 import { detectEreader } from './detect';
 
 export const SWITCH_TEXT = 'E-reader mode is on for this e-ink screen';
@@ -42,12 +42,16 @@ export function EreaderSwitch({
 
   if (!shown) return null;
   return (
-    <UndoBar
+    <PopupBar
       text={SWITCH_TEXT}
-      onUndo={() => {
-        display.undoEreader();
-        setShown(false);
+      action={{
+        label: 'Undo',
+        onClick: () => {
+          display.undoEreader();
+          setShown(false);
+        },
       }}
+      onDismiss={() => setShown(false)}
     />
   );
 }
