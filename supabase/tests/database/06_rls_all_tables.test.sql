@@ -17,6 +17,7 @@ select is(
   (select array_agg(table_name::text order by table_name)::text from information_schema.role_table_grants g
    where table_schema = 'public' and grantee = 'authenticated' and privilege_type in ('INSERT', 'UPDATE', 'DELETE')
      and table_name in ('sources', 'source_accounts', 'items', 'item_posts', 'account_runs', 'short_links',
+       'short_link_services', 'outlet_short_links', 'skipped_links',
        'pending_posts', 'newsletter_bodies', 'newsletter_images', 'storage_cleanup', 'worker_runs',
        'pipeline_errors', 'gmail_accounts', 'google_tokens')),
   null, 'readers never write catalogue, items, queues, runs or service-owned tables');

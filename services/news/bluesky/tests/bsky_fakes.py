@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -12,6 +12,8 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from news_reader_news_bluesky.api import BlueskyError
+from news_reader_news_bluesky.services import OutletLink
+from news_reader_news_bluesky.shortlinks import Answer, Outcome
 from news_reader_news_bluesky.store import UNSEEN, Account, Pending, StoredPost, clean_avatar
 from news_reader_worker_core import (
     PipelineErrorRecord,
@@ -160,12 +162,18 @@ class FakeResolver:
         self.answers: dict[str, str | None] = {}
         for url, chain in REDIRECTS.items():
             self.answers[url] = chain[-1][2]
+        self.unknown: dict[str, Answer] = {}
         self.calls: list[str] = []
+        self.asked: list[str] = []
         self.closed = False
 
-    async def resolve(self, url: str) -> str | None:
+    async def resolve(self, url: str, learned: Collection[str] = ()) -> str | None:
         self.calls.append(url)
-        return self.answers.get(url)
+        return self.answers.get(url) or self.unknown.get(url, Answer(Outcome.failed)).url
+
+    async def ask(self, url: str, learned: Collection[str] = ()) -> Answer:
+        self.asked.append(url)
+        return self.unknown.get(url, Answer(Outcome.failed))
 
     async def aclose(self) -> None:
         self.closed = True
@@ -190,6 +198,10 @@ class FakeNewsStore:
         self.posts: dict[str, dict[str, Any]] = {}
         self.short: dict[str, str] = {}
         self.pending: dict[str, Pending] = {}
+        self.services: dict[str, str] = {}
+        self.outlet_links: dict[tuple[str, str], OutletLink] = {}
+        self.skipped: dict[str, dict[str, Any]] = {}
+        self.other_domains: list[str] = []
         self.account_runs: list[dict[str, Any]] = []
         self.runs: dict[UUID, Run] = {}
         self.errors: list[PipelineErrorRecord] = []
@@ -206,7 +218,13 @@ class FakeNewsStore:
 
     async def list_accounts(self) -> list[Account]:
         self._enter("list_accounts")
-        fields = ("read_through", "next_read_at", "handle_checked_at", "consecutive_failures")
+        fields = (
+            "read_through",
+            "next_read_at",
+            "handle_checked_at",
+            "consecutive_failures",
+            "reread_requested_at",
+        )
         return [
             replace(
                 a,
@@ -248,6 +266,70 @@ class FakeNewsStore:
         self._enter("delete_pending", True)
         for uri in uris:
             self.pending.pop(uri, None)
+
+    async def source_domains(self) -> list[str]:
+        self._enter("source_domains")
+        return [a.domain for a in self.accounts.values()] + self.other_domains
+
+    async def short_link_services(self) -> list[str]:
+        self._enter("short_link_services")
+        return list(self.services)
+
+    async def outlet_short_links(self) -> list[OutletLink]:
+        self._enter("outlet_short_links")
+        return list(self.outlet_links.values())
+
+    async def learn_service(
+        self, source_id: str, host: str, link: str, general: bool, reread: bool
+    ) -> None:
+        self._enter("learn_service", True)
+        self.services.setdefault(host, "general" if general else "own")
+        self.outlet_links[(source_id, host)] = OutletLink(
+            source_id, host, "confirmed", (link,), self.clock.now()
+        )
+        users = [r for r in self.outlet_links.values() if (r.host, r.state) == (host, "confirmed")]
+        if len(users) >= 2:
+            self.services[host] = "general"
+        if reread:
+            for one in self.accounts.values():
+                if one.source_id == source_id:
+                    self.state[one.id]["reread_requested_at"] = self.clock.now()
+
+    async def save_outlet_link(self, row: OutletLink) -> None:
+        self._enter("save_outlet_link", True)
+        self.outlet_links[(row.source_id, row.host)] = row
+
+    async def skipped_links(self, account_id: str, site: str) -> list[str]:
+        self._enter("skipped_links")
+        rows = [
+            r for r in self.skipped.values() if (r["account_id"], r["site"]) == (account_id, site)
+        ]
+        return [r["url"] for r in sorted(rows, key=lambda r: r["posted_at"], reverse=True)]
+
+    async def record_skipped(self, rows: Sequence[dict[str, Any]]) -> None:
+        self._enter("record_skipped", True)
+        self.skipped.update({row["uri"]: row for row in rows})
+
+    async def delete_skipped(self, uris: Sequence[str]) -> None:
+        self._enter("delete_skipped", True)
+        for uri in uris:
+            self.skipped.pop(uri, None)
+
+    async def purge_skipped(self, before: datetime) -> None:
+        self._enter("purge_skipped", True)
+        for uri, row in list(self.skipped.items()):
+            if datetime.fromisoformat(row["posted_at"]) < before:
+                del self.skipped[uri]
+
+    async def request_reread(self, account_id: str, at: datetime) -> None:
+        self._enter("request_reread", True)
+        self.state[account_id]["reread_requested_at"] = at
+
+    async def reread_done(self, account_id: str, started: datetime) -> None:
+        self._enter("reread_done", True)
+        asked = self.state[account_id].get("reread_requested_at")
+        if asked is None or asked <= started:
+            self.state[account_id]["reread_requested_at"] = None
 
     async def ingest_posts(self, rows: Sequence[dict[str, Any]]) -> list[StoredPost]:
         self._enter("ingest_posts", True)

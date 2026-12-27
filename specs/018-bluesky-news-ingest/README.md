@@ -18,7 +18,7 @@ Replaces 010, 012 and 014. Built on the worker library (009) and the outlet tool
 
 ## Status
 
-Shipped Dec 9, 2026.
+Shipped Dec 9, 2026. Changed by 123: the list of short-link services now grows from outlets' own posts.
 
 ## Links
 
@@ -32,3 +32,4 @@ Shipped Dec 9, 2026.
 - Related: [014-news-scheduler-cron](../014-news-scheduler-cron/)
 - Related: [023-client-feed](../023-client-feed/)
 - Related: [024-sources-settings](../024-sources-settings/)
+- Changed by: [123-learn-short-links](../123-learn-short-links/)
