@@ -69,6 +69,14 @@ class SourceAccount(BaseModel):
             pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
         ),
     ] = None
+    reread_requested_at: Annotated[
+        str | None,
+        Field(
+            description='When set, the next read goes back 7 days, then clears it (spec 123).',
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None
     last_success_at: Annotated[
         str | None,
         Field(

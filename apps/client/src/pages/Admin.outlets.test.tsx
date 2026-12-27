@@ -49,15 +49,15 @@ describe('Admin: who sees it', () => {
 describe('Admin: outlets list', () => {
   it('lists outlets that need a look first, with why', async () => {
     openAdmin('/admin/outlets');
-    const needs = await screen.findByRole('region', { name: 'Needs attention · 3' });
+    const needs = await screen.findByRole('region', { name: 'Needs attention · 5' });
     const names = within(needs)
       .getAllByRole('link')
       .map((l) => l.querySelector('.nr-admin-row__name')?.textContent);
-    expect(names).toEqual(['Miami Herald', 'Tampa Bay Times', 'Newsday']);
+    expect(names).toEqual(['Miami Herald', 'Tampa Bay Times', 'Newsday', 'Grist', 'Longreads']);
     expect(needs).toHaveTextContent('4 reads failed in a row');
     expect(needs).toHaveTextContent('Handle moved');
     expect(needs).toHaveTextContent('Not read: no active account');
-    const all = screen.getByRole('region', { name: 'All outlets · 7' });
+    const all = screen.getByRole('region', { name: 'All outlets · 9' });
     expect(within(all).getByRole('link', { name: /^Houston Chronicle/ })).toHaveTextContent(
       'Paused',
     );
@@ -609,6 +609,7 @@ describe('Admin: less common outlet cases', () => {
           linkCards: 1,
           newest: [{ title: 'Undated story', url: 'https://x.test/a', at: '' }],
           topHost: 'x.test',
+          links: ['https://x.test/a'],
         }),
       },
     });

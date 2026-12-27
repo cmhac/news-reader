@@ -1,6 +1,6 @@
 """A whole pass with the real HTTP clients over one recording transport: every request goes to
-Bluesky's public API, a listed shortener or the database, and nothing else (FR-012, FR-018,
-FR-047). Stored fields hold only what the card and the post said (FR-022)."""
+Bluesky's public API, a short-link service, a short-looking address in an outlet's own post, or
+the database, and nothing else (018 FR-012, FR-018, FR-047; 123 FR-003, FR-023). Stored fields hold only what the card and the post said (FR-022)."""
 
 import json
 from typing import Any
@@ -22,6 +22,7 @@ class Internet:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
         self.rows: list[dict[str, Any]] = []
+        self.leads_to = "https://www.washingtonpost.com/learned"
         self.accounts = [account("plain_card", "wapo"), account("short_bit_ly", "miami-herald")]
         self.feeds = {
             self.accounts[0].did: [recent("plain_card", 20), recent("photo_link_in_text", 10)],
@@ -37,6 +38,8 @@ class Internet:
                 did = next(a.did for a in self.accounts if a.handle == handle)
                 return httpx.Response(200, json={"did": did})
             return httpx.Response(200, json={"feed": self.feeds[request.url.params["actor"]]})
+        if host == "sho.test":  # an unknown service in an outlet's own post
+            return httpx.Response(301, headers={"location": self.leads_to})
         if is_shortener(str(request.url)):
             chain = {str(httpx.URL(hop[0])): hop for c in REDIRECTS.values() for hop in c}
             _, status, location = chain[str(request.url)]
@@ -157,3 +160,46 @@ async def test_a_dry_run_sends_only_reads_to_the_database() -> None:
     assert database
     assert {r.method for r in database} == {"GET"}
     assert internet.rows == []
+
+
+async def test_an_unknown_short_link_is_the_only_new_address_contacted() -> None:
+    """Of an outlet's posts, only the short-looking address is asked. The other sites, the page
+    it leads to and the address in someone else's post are not, and it gets no key or cookie."""
+    internet = Internet()
+    own = internet.accounts[0].did
+    posts = []
+    for n, link in enumerate(
+        (
+            "https://sho.test/a",
+            "https://partner.test/2026/12/a-long-story",
+            "https://tracker.test/a?id=1",
+            "https://10.0.0.1/a",
+        )
+    ):
+        post = recent("plain_card", 20 + n)
+        post["post"]["uri"] = f"at://{own}/app.bsky.feed.post/n{n}"
+        post["post"]["embed"]["external"]["uri"] = link
+        posts.append(post)
+    other = recent("plain_card", 5)  # a repost of a stranger's post
+    other["post"]["author"]["did"] = "did:plc:stranger"
+    other["post"]["uri"] = "at://did:plc:stranger/app.bsky.feed.post/x"
+    other["post"]["embed"]["external"]["uri"] = "https://stranger.test/a"
+    other["reason"] = {"$type": "app.bsky.feed.defs#reasonRepost"}
+    internet.feeds[own] = [*posts, other]
+    transport = httpx.MockTransport(internet)
+    config = settings()
+    store = PostgrestNewsStore(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
+    resolver = Resolver(user_agent(config), transport, spacing=0)
+    await run_ingest(
+        config, Options(), store=store, bluesky=bluesky, resolver=resolver, now=lambda: NOW
+    )
+    await resolver.aclose()
+    await bluesky.aclose()
+    await store.close()
+    assert {r.url.host for r in internet.requests} == {*ALLOWED, "bit.ly", "sho.test"}
+    asked = [r for r in internet.requests if r.url.host == "sho.test"]
+    assert [str(r.url) for r in asked] == ["https://sho.test/a"]
+    assert SECRET not in str(asked[0].headers)
+    assert not {"cookie", "authorization", "apikey", "referer"} & set(asked[0].headers)
+    assert "https://washingtonpost.com/learned" in {row["url"] for row in internet.rows}

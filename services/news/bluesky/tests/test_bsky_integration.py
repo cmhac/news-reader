@@ -15,14 +15,16 @@ import random
 import shutil
 import subprocess
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 import pytest
-from bsky_fakes import POSTS, Clock, FakeBluesky, FakeResolver, entry, moved
+from bsky_fakes import NOW, POSTS, Clock, FakeBluesky, FakeResolver, entry, moved
 from news_reader_news_bluesky.ingest import Options, run_ingest
 from news_reader_news_bluesky.links import canonical
 from news_reader_news_bluesky.report import IngestReport
+from news_reader_news_bluesky.shortlinks import Answer, Outcome
 from news_reader_news_bluesky.store import PostgrestNewsStore
 from news_reader_worker_core import WorkerSettings
 
@@ -236,3 +238,119 @@ async def test_a_whole_pass_against_the_local_database() -> None:
                 await http.delete("/sources", params={"id": f"eq.{source['id']}"})
             await http.delete("/worker_runs", params={"instance": f"eq.{TAG}"})
             await http.delete("/short_links", params={"url": "like.*bit.ly*"})
+
+
+@needs_stack
+async def test_a_learned_service_brings_back_the_week_in_the_local_database() -> None:
+    """Spec 123: one pass learns an unknown service, reads the week again and stores the older
+    story at its own time. Links that lead elsewhere are recorded and set aside."""
+    assert STATUS is not None
+    settings = WorkerSettings.from_env(
+        {
+            "SUPABASE_URL": STATUS["API_URL"],
+            "SUPABASE_SECRET_KEY": STATUS["SECRET_KEY"],
+            "POLLER_CONTACT": "https://example.org",
+            "WORKER_INSTANCE": f"{TAG}-learn",
+        }
+    )
+    service = {"apikey": settings.service_key, "Authorization": f"Bearer {settings.service_key}"}
+    # The database sets the read-again mark with its own clock, so this pass runs at the real time.
+    clock = Clock(datetime.now(UTC).replace(second=0, microsecond=0) + timedelta(minutes=1))
+    offset = (clock.start - NOW).total_seconds() / 60
+    bluesky, resolver = FakeBluesky(clock), FakeResolver()
+    did, domain = f"did:plc:{TAG}", f"{TAG}.test"
+    sho, page = f"sho-{TAG}.test", f"page-{TAG}.test"
+
+    async def pass_once() -> IngestReport:
+        return await run_ingest(
+            settings,
+            Options(sources=(f"{TAG}-learn",)),
+            store=PostgrestNewsStore(settings),
+            bluesky=bluesky,
+            resolver=resolver,
+            now=clock.now,
+            monotonic=clock.monotonic,
+            sleep=clock.sleep,
+            rng=random.Random(1),
+        )
+
+    async with httpx.AsyncClient(
+        base_url=f"{settings.supabase_url}/rest/v1", headers=service
+    ) as http:
+        source = await one(
+            http,
+            "sources",
+            {
+                "slug": f"{TAG}-learn",
+                "name": "Learn",
+                "homepage_url": f"https://{domain}/",
+                "domain": domain,
+                "paywalled": False,
+            },
+        )
+        try:
+            made = await one(
+                http,
+                "source_accounts",
+                {
+                    "source_id": source["id"],
+                    "did": did,
+                    "handle": domain,
+                    "evidence": "domain_handle",
+                    "checked_at": clock.now().isoformat(),
+                    "handle_checked_at": clock.now().isoformat(),
+                    "created_at": (clock.now() - timedelta(days=30)).isoformat(),
+                    "read_through": (clock.now() - timedelta(hours=1)).isoformat(),
+                },
+            )
+            bluesky.handles[domain] = did
+            bluesky.feeds[did] = []
+            for key, link, minutes in (
+                ("old", f"https://{sho}/old", 3 * 24 * 60),
+                ("page", f"https://{page}/about", 30),
+                ("new", f"https://{sho}/new", 10),
+            ):
+                item = moved(entry("plain_card"), minutes_ago=minutes - offset)
+                item["post"]["author"]["did"] = did
+                item["post"]["uri"] = f"at://{did}/app.bsky.feed.post/{key}"
+                item["post"]["embed"]["external"]["uri"] = link
+                bluesky.feeds[did].insert(0, item)
+                resolver.unknown[link] = Answer(Outcome.led, f"https://{domain}/{key}")
+            resolver.unknown[f"https://{page}/about"] = Answer(Outcome.page)
+
+            report = await pass_once()
+            assert report.aborted is None
+            assert [(a.status, a.items_created) for a in report.accounts] == [("ok", 2)]
+            stored = await rows(
+                http, "items", source_id=f"eq.{source['id']}", select="url,feed_time"
+            )
+            times = {i["url"]: datetime.fromisoformat(i["feed_time"]) for i in stored}
+            assert times == {
+                f"https://{domain}/new": clock.start - timedelta(minutes=10),
+                f"https://{domain}/old": clock.start - timedelta(days=3),
+            }
+            (kept,) = await rows(http, "short_link_services", host=f"eq.{sho}", select="*")
+            assert kept["kind"] == "own"
+            links = await rows(
+                http, "outlet_short_links", source_id=f"eq.{source['id']}", select="host,state"
+            )
+            assert {row["host"]: row["state"] for row in links} == {
+                sho: "confirmed",
+                page: "set_aside",
+            }
+            (skipped,) = await rows(
+                http, "skipped_links", account_id=f"eq.{made['id']}", select="url,site"
+            )
+            assert skipped == {"url": f"https://{page}/about", "site": page}
+            (state,) = await rows(http, "source_accounts", id=f"eq.{made['id']}", select="*")
+            assert state["reread_requested_at"] is None
+
+            clock.elapsed += 600
+            again = await pass_once()
+            assert [(a.items_created, a.posts_recorded) for a in again.accounts] == [(0, 0)]
+            assert len(resolver.asked) == 2
+        finally:
+            await http.delete("/sources", params={"id": f"eq.{source['id']}"})
+            await http.delete("/short_link_services", params={"host": f"eq.{sho}"})
+            await http.delete("/short_links", params={"url": f"like.*{sho}*"})
+            await http.delete("/worker_runs", params={"instance": f"eq.{TAG}-learn"})
