@@ -57,3 +57,31 @@ for (const width of [390, 1280]) {
     });
   }
 }
+
+// The keyboard is already open and the reader moves to the next box. Automated browsers have no
+// keyboard, so the two stand-ins of spec 132: a shorter page, and a shorter visual viewport.
+for (const shrinks of [true, false]) {
+  test(`the next box is wholly visible, ${shrinks ? 'shrunk page' : 'covered page'}`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'computers have no on-screen keyboard');
+    await stubSupabase(page, { session: true, row: CONNECTED });
+    await page.goto('/sources/request');
+    const note = page.getByLabel('Note (optional)');
+    await page.getByLabel('Outlet name').click();
+    const { width, height } = page.viewportSize()!;
+    // Leaves the Note box partly under the tab bar.
+    const left = 440;
+    if (shrinks) await page.setViewportSize({ width, height: left });
+    else
+      await page.evaluate((visible) => {
+        Object.defineProperty(window.visualViewport!, 'height', { get: () => visible });
+        window.visualViewport!.dispatchEvent(new Event('resize'));
+      }, left);
+    await page.getByLabel('Website').focus();
+    await note.focus();
+    expect(height).toBeGreaterThan(left);
+    await expect(note).toBeInViewport({ ratio: 1 });
+  });
+}

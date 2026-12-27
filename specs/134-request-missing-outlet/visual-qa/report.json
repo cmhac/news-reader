@@ -1,6 +1,6 @@
 {
-  "hash": "d5f8517782d818b5035eab4c0160132734b2b5d67c5a7233ec958a2585430cd2",
-  "commit": "86b8f8b37beb1815ef989e223a9760e5925aea69",
+  "hash": "03da83733b4f4a72ab0a714e72bfbd62159ecc5ffe07d8b3b9fad4afb230af02",
+  "commit": "49e78756fc9895f0bc1db1adcede2054a7d5d669",
   "modes": [
     "light",
     "dark",
@@ -8,6 +8,7 @@
   ],
   "findings": [
     "Reviewed /sources in the sample app at 390 and 1280 px, light, dark and e-ink: each of the four filters and a search with no results. No console errors. Outlets has no review banner, newsletter box or rejected senders row; Unread lists only unread newsletters. No layout problems found. Snug has no errors (its /sources warnings are on the sidebar and icons, which this change does not touch) and the Playwright suites with axe pass.",
-    "Could not verify: real devices and their safe areas."
+    "Could not verify: real devices and their safe areas.",
+    "Fixed: on the request form, moving to the Note box with the keyboard already open left it partly behind the tab bar. The shared keyboard code now scrolls the focused box into view. Checked with both keyboard stand-ins at phone width (tests in request-outlet-box.spec.ts); no screen looks different without a keyboard. Not checked on a real phone."
   ]
 }

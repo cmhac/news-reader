@@ -18,3 +18,8 @@ description: "Tasks for 134-request-missing-outlet"
 
 - [X] T005 Add `apps/client/tests/ui/request-outlet-box.spec.ts` (phone and desktop, three modes, axe, no sideways scroll)
 - [X] T006 Copy review and visual QA report; recording once the pull request is open
+
+## Phase 4: Keyboard
+
+- [X] T007 Write failing tests in `apps/client/src/native/keyboardSpace.test.ts` and `apps/client/tests/ui/request-outlet-box.spec.ts` for moving between boxes with the keyboard open
+- [X] T008 Scroll the focused box into view in `apps/client/src/native/keyboardSpace.ts`

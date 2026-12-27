@@ -30,6 +30,8 @@ Spec first (I), Chris merges (II), no contract change (V), tests before code (VI
 - `apps/client/src/pages/sources/NewsletterSources.test.tsx`, `SourcesFollowed.test.tsx`: unit tests
 - `apps/client/tests/ui/request-outlet-box.spec.ts`: browser test
 
+- `apps/client/src/native/keyboardSpace.ts`: scroll the focused box into view with the keyboard open (FR-008)
+
 No styles change: the box reuses the newsletter box's classes. The form already takes `?name=`.
 
 ## Complexity Tracking

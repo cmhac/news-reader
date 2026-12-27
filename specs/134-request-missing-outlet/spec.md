@@ -60,6 +60,7 @@ A reader searches Sources for an outlet by name and nothing matches. They can re
 - **FR-005**: The box MUST open the request form that exists today. No second request flow is built.
 - **FR-006**: A search with no results MUST show the box and pass the searched text to the form as the outlet name. While searching, the filters are hidden and results cover every kind.
 - **FR-007**: The box MUST show whether or not the reader has Gmail connected.
+- **FR-008**: With the keyboard open, the text box that has focus MUST be wholly visible, also after moving from another box. This is fixed in the shared keyboard handling (spec 132), so it holds for every form.
 
 | On the page | All | Newsletters | Outlets | Unread |
 |---|---|---|---|---|
