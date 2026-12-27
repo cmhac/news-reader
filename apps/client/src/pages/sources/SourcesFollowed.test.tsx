@@ -25,6 +25,22 @@ const names = (el: HTMLElement) =>
 
 afterEach(() => vi.useRealTimers());
 
+describe('Outlets that fail to load (spec 134)', () => {
+  it('says so on All and Outlets only', async () => {
+    setup(new Set(), { outlets: () => Promise.reject(new CatalogueError('x')) });
+    const failed = () => screen.queryByText('Couldn’t load your sources');
+    await screen.findByText('Couldn’t load your sources');
+    for (const [filter, shown] of [
+      ['Outlets', true],
+      ['Newsletters', false],
+      ['Unread', false],
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: filter }));
+      expect(failed() !== null).toBe(shown);
+    }
+  });
+});
+
 describe('Sources lists only followed outlets (spec 084)', () => {
   it('lists the followed outlets A to Z with an Add button', async () => {
     setup(new Set(['demo-outlet-1', 'demo-outlet-3']));

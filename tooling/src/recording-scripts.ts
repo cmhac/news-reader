@@ -59,6 +59,18 @@ export const PAUSE_MS = 1400;
 export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 134: each filter on Sources shows its own things; Outlets ends with the outlet request.
+  '/sources?demo=reader&rec=request-outlet': [
+    { wait: 1200 },
+    { click: 'Newsletters', exact: true },
+    { click: 'Unread', exact: true },
+    { click: 'Outlets', exact: true },
+    { click: 'Missing an outlet?', role: 'link', exact: false },
+    { back: true },
+    { type: 'Houston Chronicle', into: 'Search sources', role: 'searchbox' },
+    { click: 'Missing an outlet?', role: 'link', exact: false },
+    { wait: 1200 },
+  ],
   // Spec 131: save a newsletter and close the popup with its button, then save another and swipe the
   // popup away (E-reader has no swipe, so it stays there). Record with --real-time.
   '/feed?rec=popup-dismiss': [

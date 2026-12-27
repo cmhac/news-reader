@@ -141,6 +141,105 @@ describe('Missing a newsletter? (spec 095)', () => {
   });
 });
 
+describe('Missing an outlet? (spec 134)', () => {
+  const outletBox = () => screen.queryByRole('link', { name: /Missing an outlet\?/ });
+  const show = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const newsletterBox = () => screen.queryByRole('link', { name: /Missing a newsletter\?/ });
+  const rejected = () =>
+    screen.queryByRole('link', { name: /Rejected senders|Review newsletters/ });
+
+  it('replaces the newsletter rows with Outlets on', async () => {
+    open();
+    await yours();
+    show('Outlets');
+    expect(outletBox()).toHaveTextContent('Request a new outlet');
+    expect(newsletterBox()).toBeNull();
+    expect(rejected()).toBeNull();
+    fireEvent.click(outletBox()!);
+    expect(where()).toBe('/sources/request');
+  });
+
+  const reviewBanner = () => screen.queryByRole('link', { name: /to review/ });
+
+  it('shows everything with All on, the newsletter box first', async () => {
+    open();
+    await yours();
+    fireEvent.click(screen.getByRole('button', { name: /^All/ }));
+    expect(reviewBanner()).not.toBeNull();
+    expect(rejected()).not.toBeNull();
+    expect(
+      newsletterBox()!.compareDocumentPosition(outletBox()!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('keeps to newsletters with Newsletters on', async () => {
+    open();
+    await yours();
+    show('Newsletters');
+    expect(reviewBanner()).not.toBeNull();
+    expect(newsletterBox()).not.toBeNull();
+    expect(rejected()).not.toBeNull();
+    expect(outletBox()).toBeNull();
+  });
+
+  it('keeps to outlets with Outlets on', async () => {
+    open();
+    await yours();
+    show('Outlets');
+    expect(reviewBanner()).toBeNull();
+    expect(outletBox()).not.toBeNull();
+    expect(newsletterBox()).toBeNull();
+    expect(rejected()).toBeNull();
+  });
+
+  it('lists only unread newsletters with Unread on', async () => {
+    open();
+    await yours();
+    show('Unread');
+    for (const other of [reviewBanner(), newsletterBox(), rejected(), outletBox()])
+      expect(other).toBeNull();
+  });
+
+  it('keeps each kind’s errors on its own filters', async () => {
+    const senders = { ...demoNewsletterApi(NOW), list: () => Promise.reject(new Error('x')) };
+    open({ senders });
+    const failed = () => screen.queryByText('Couldn’t load your newsletters');
+    await screen.findByText('Couldn’t load your newsletters');
+    show('Outlets');
+    expect(failed()).toBeNull();
+    show('Unread');
+    expect(failed()).not.toBeNull();
+  });
+
+  it('leaves the Gmail notice off the Outlets filter', async () => {
+    const r = reader({ connection: { ...connection, needsReconnectSince: NOW.toISOString() } });
+    renderAt({ path: '/sources', routes, reader: r });
+    await screen.findByRole('alert');
+    show('Outlets');
+    expect(screen.queryByText('Reconnect Gmail to get new newsletters')).toBeNull();
+    show('Newsletters');
+    expect(screen.getByText('Reconnect Gmail to get new newsletters')).toBeInTheDocument();
+  });
+
+  it('shows without Gmail', async () => {
+    open({ connected: false });
+    await yours();
+    show('Outlets');
+    expect(outletBox()).not.toBeNull();
+  });
+
+  it('is offered with the searched name when a search finds nothing', async () => {
+    open();
+    await yours();
+    const search = screen.getByRole('searchbox', { name: 'Search sources' });
+    fireEvent.change(search, { target: { value: 'Platformer' } });
+    expect(outletBox()).toBeNull();
+    fireEvent.change(search, { target: { value: ' Houston & Co ' } });
+    fireEvent.click(outletBox()!);
+    expect(where()).toBe('/sources/request?name=Houston%20%26%20Co');
+  });
+});
+
 describe('When things go wrong (spec 092)', () => {
   it('says so when offline', async () => {
     open({
