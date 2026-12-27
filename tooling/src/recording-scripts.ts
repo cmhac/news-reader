@@ -56,10 +56,10 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Newsletters', exact: true },
     { click: 'Unread', exact: true },
     { click: 'Outlets', exact: true },
-    { click: 'Missing an outlet?', role: 'link' },
+    { click: 'Missing an outlet?', role: 'link', exact: false },
     { back: true },
     { type: 'Houston Chronicle', into: 'Search sources', role: 'searchbox' },
-    { click: 'Missing an outlet?', role: 'link' },
+    { click: 'Missing an outlet?', role: 'link', exact: false },
     { wait: 1200 },
   ],
   // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
