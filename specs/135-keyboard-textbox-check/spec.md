@@ -52,7 +52,7 @@ Someone adds a text box and does not add it to the check's list. The check fails
 ### Functional Requirements
 
 - **FR-001**: The check MUST open every text box in the app and fail if any part of the focused box is under the stand-in keyboard.
-- **FR-002**: It MUST cover both ways a phone makes room: the page shrinking, and only the visible area shrinking.
+- **FR-002**: It MUST cover both ways a phone makes room: the page shrinking, and only the visible area shrinking. It MUST also move between boxes with the keyboard already open, and fail if anything else, such as the tab bar, lies over the focused box.
 - **FR-003**: It MUST fail when the code holds a text box that is not on its list, and when a listed box no longer exists.
 - **FR-004**: It MUST run in CI for changes to frontend files. It does not run in git hooks (constitution principle X).
 - **FR-005**: It MUST NOT run for changes that leave the frontend unchanged.

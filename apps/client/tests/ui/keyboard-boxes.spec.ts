@@ -287,6 +287,19 @@ async function above(box: Locator, limit: number, message: string) {
       { message },
     )
     .toBeLessThanOrEqual(limit + 1);
+  // Nothing lies over it either, such as the tab bar.
+  await expect
+    .poll(
+      () =>
+        box.evaluate((el) => {
+          const { left, width, top, bottom } = el.getBoundingClientRect();
+          return [top + 2, bottom - 2].every(
+            (y) => document.elementFromPoint(left + width / 2, y) === el,
+          );
+        }),
+      { message: `${message}: something lies over it` },
+    )
+    .toBe(true);
 }
 
 test('every text box in the code has a screen here', () => {
@@ -331,5 +344,19 @@ for (const [file, source] of Object.entries(SOURCES))
         await above(box, size.height - KEYBOARD, `${where}: page shrunk`);
         await box.blur();
         await page.setViewportSize(size);
+      }
+
+      // Moving from box to box with the keyboard already open, down the form and back up.
+      if (screen.boxes.length < 2) return;
+      const order = [...screen.boxes.keys()];
+      await boxes.first().focus();
+      const visible = await coverWithKeyboard(page);
+      for (const at of [...order, ...order.reverse()]) {
+        await boxes.nth(at).focus();
+        await above(
+          boxes.nth(at),
+          visible,
+          `"${screen.boxes[at]}" on "${screen.name}" (${file}) is hidden when moved to with the keyboard open`,
+        );
       }
     });
