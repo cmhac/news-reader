@@ -12,6 +12,7 @@ import {
   evidenceFor,
   normalize,
   onDomain,
+  looksShort,
 } from './bluesky';
 
 const WAPO = 'did:plc:k5nskatzhyxersjilvtnz4lh';
@@ -232,23 +233,65 @@ describe('recent activity (spec 078)', () => {
 
   it('counts cards, keeps the newest three and finds the main host', () => {
     const feed = [
-      card('https://www.miamiherald.com/1', 'One'),
+      card('https://www.miamiherald.com/news/1', 'One'),
       { post: { embed: null } },
-      card('https://miamiherald.com/2', 'Two'),
-      card('https://other.test/3', 'Three'),
-      card('https://www.miamiherald.com/4', 'Four'),
+      card('https://miamiherald.com/news/2', 'Two'),
+      card('https://other.test/news/3', 'Three'),
+      { ...card('https://www.miamiherald.com/news/4', 'Four'), reason: { $type: 'repost' } },
     ];
     expect(activityOf(feed)).toEqual({
       posts: 5,
       linkCards: 4,
       newest: [
-        { title: 'One', url: 'https://www.miamiherald.com/1', at: '2026-12-14T19:00:00Z' },
-        { title: 'Two', url: 'https://miamiherald.com/2', at: '2026-12-14T19:00:00Z' },
-        { title: 'Three', url: 'https://other.test/3', at: '2026-12-14T19:00:00Z' },
+        { title: 'One', url: 'https://www.miamiherald.com/news/1', at: '2026-12-14T19:00:00Z' },
+        { title: 'Two', url: 'https://miamiherald.com/news/2', at: '2026-12-14T19:00:00Z' },
+        { title: 'Three', url: 'https://other.test/news/3', at: '2026-12-14T19:00:00Z' },
       ],
       topHost: 'miamiherald.com',
+      // A repost says nothing about where the account's own links go (spec 123).
+      links: [
+        'https://www.miamiherald.com/news/1',
+        'https://miamiherald.com/news/2',
+        'https://other.test/news/3',
+      ],
     });
-    expect(activityOf([])).toEqual({ posts: 0, linkCards: 0, newest: [], topHost: null });
+    expect(activityOf([])).toEqual({
+      posts: 0,
+      linkCards: 0,
+      newest: [],
+      topHost: null,
+      links: [],
+    });
+  });
+
+  it('never takes a short-link service for the outlet’s own site (spec 123)', () => {
+    const feed = [
+      card('https://dlvr.it/TPx1'),
+      card('https://dlvr.it/TPx2'),
+      card('https://grist.org/climate/a-story'),
+    ];
+    expect(activityOf(feed).topHost).toBe('grist.org');
+    expect(activityOf(feed.slice(0, 2)).topHost).toBeNull();
+  });
+
+  it('knows a short link by its shape, as the news job does (spec 123)', () => {
+    for (const url of ['https://dlvr.it/TPx1', 'http://reut.rs/3ABCdef', 'https://a.b.test/x']) {
+      expect(looksShort(url)).toBe(true);
+    }
+    for (const url of [
+      'https://x.test/',
+      'https://x.test/a/b',
+      'https://x.test/a/',
+      'https://x.test/sixteen-letters-',
+      'https://x.test/a?b=1',
+      'https://x.test/a#b',
+      'https://x.test:8080/a',
+      'https://me@x.test/a',
+      'https://localhost/a',
+      'https://127.0.0.1/a',
+    ]) {
+      expect(looksShort(url)).toBe(false);
+    }
   });
 
   it('reads the author feed of the account from the public API', async () => {
@@ -289,7 +332,13 @@ describe('recent activity (spec 078)', () => {
     });
     const offsite = { ...identity, handle: 'herald.bsky.social', displayName: null };
     expect(
-      prefill(offsite, { posts: 2, linkCards: 2, newest: [], topHost: 'heraldsports.test' }),
+      prefill(offsite, {
+        posts: 2,
+        linkCards: 2,
+        newest: [],
+        topHost: 'heraldsports.test',
+        links: [],
+      }),
     ).toEqual({
       name: 'heraldsports.test',
       slug: 'heraldsports-test',

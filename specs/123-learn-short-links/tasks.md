@@ -52,8 +52,8 @@
 **Independent test**: an account with 12 of 12 link posts skipped
 
 - [X] T016 [US3] Add tests, then record and delete skipped link posts in `ingest.py` and `store.py`, and answer Check again (FR-014, FR-016)
-- [ ] T017 [P] [US3] Add tests, then the new fields and calls in `apps/client/src/data/adminApi.ts` and sample data in `apps/client/src/data/demoAdmin.ts`
-- [ ] T018 [US3] Add tests, then `apps/client/src/pages/admin/skipped.ts`, `SkippedLinks.tsx`, `format.ts` and `OutletDetail.tsx`, with wording from design/README.md through the `ui-copy` skill (FR-015 to FR-017, FR-019, FR-020)
+- [X] T017 [P] [US3] Add tests, then the new fields and calls in `apps/client/src/data/adminApi.ts` and sample data in `apps/client/src/data/demoAdmin.ts`
+- [X] T018 [US3] Add tests, then `apps/client/src/pages/admin/skipped.ts`, `SkippedLinks.tsx`, `format.ts` and `OutletDetail.tsx`, with wording from design/README.md through the `ui-copy` skill (FR-015 to FR-017, FR-019, FR-020)
 
 ## Phase 6: User Story 4 - The same check when adding an outlet (P3)
 
@@ -61,15 +61,15 @@
 
 **Independent test**: look up an account that uses an unknown service in the sample Admin
 
-- [ ] T019 [US4] Add tests, then the note in `apps/client/src/data/bluesky.ts`, `apps/client/src/pages/admin/skipped.ts` and `AddOutlet.tsx` (FR-018)
+- [X] T019 [US4] Add tests, then the note in `apps/client/src/data/bluesky.ts`, `apps/client/src/pages/admin/skipped.ts` and `AddOutlet.tsx` (FR-018)
 
 ## Phase 7: Polish
 
-- [ ] T020 Add Playwright cases for the seven mockup screens to `apps/client/tests/ui/admin.spec.ts`, then run Snug, axe and the `visual-qa` skill in light, dark and e-ink
+- [X] T020 Add Playwright cases for the seven mockup screens to `apps/client/tests/ui/admin.spec.ts`, then run Snug, axe and the `visual-qa` skill in light, dark and e-ink
 - [X] T021 [P] Update `services/news/bluesky/README.md` and `specs/018-bluesky-news-ingest/README.md` (FR-021, FR-022)
 - [X] T022 Run the database integration test in `services/news/bluesky/tests/test_bsky_integration.py` against the local stack with a learned service
-- [ ] T023 Run `pnpm gate ui-copy --write` and complete `specs/123-learn-short-links/ui-copy/review.json`
-- [ ] T024 Write the visual QA report, converge, refresh the README status and project memory, push, then record the screens (`pnpm record:ui`), publish them and link them on the pull request (constitution VII)
+- [X] T023 Run `pnpm gate ui-copy --write` and complete `specs/123-learn-short-links/ui-copy/review.json`
+- [X] T024 Write the visual QA report, converge, refresh the README status and project memory, push, then record the screens (`pnpm record:ui`), publish them and link them on the pull request (constitution VII)
 
 ## Dependencies
 
@@ -79,3 +79,7 @@
 ## Implementation strategy
 
 US1 and US2 are the smallest useful release: they repair Grist. US3 and US4 follow in the same pull request.
+
+## Phase 8: Convergence
+
+- [X] T025 Say in `specs/018-bluesky-news-ingest/README.md` which of its rules changed: known services, unknown addresses, the allowed-address test and the 7-day skip record per FR-021, FR-022 (partial)

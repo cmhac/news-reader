@@ -10,6 +10,8 @@ import { Failed } from './Failed';
 import { when } from '../sources/when';
 import { ConfirmSheet } from './ConfirmSheet';
 import { accountLine, outletState, PROOF } from './format';
+import { mostlySkipped } from './skipped';
+import { SkippedLinks } from './SkippedLinks';
 
 const message = (error: unknown) =>
   (error as Error)?.message || 'That didn’t work. Nothing changed. Try again.';
@@ -106,6 +108,8 @@ function AccountCard({
           The last {account.failures === 1 ? 'read' : `${account.failures} reads`} failed. Next try
           within 10 minutes. <Link to="/admin/runs">See runs</Link>
         </p>
+      ) : outlet.active && mostlySkipped(account) ? (
+        <SkippedLinks api={api} store={store} outlet={outlet} account={account} />
       ) : null}
       {checked?.kind === 'same' ? (
         <p role="status" className="nr-message">
@@ -243,6 +247,12 @@ export function OutletDetail({
         <dd>{outlet.paywalled ? 'Yes' : 'No'}</dd>
         <dt>State</dt>
         <dd>{outletState(outlet, accounts)}</dd>
+        {outlet.shortLinks.length > 0 ? (
+          <>
+            <dt>Short links</dt>
+            <dd>{outlet.shortLinks.join(', ')}</dd>
+          </>
+        ) : null}
       </dl>
       {problem ? (
         <p role="alert" className="nr-message">

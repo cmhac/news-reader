@@ -22,7 +22,7 @@ It changes the job that reads Bluesky every 10 minutes, built in `018-bluesky-ne
 
 ## Status
 
-Approved, being built
+Built, waiting for Chris's review.
 
 ## Links
 

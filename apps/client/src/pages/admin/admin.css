@@ -179,6 +179,15 @@
   margin: 0;
 }
 
+/* The skipped-stories warning and its messages, spaced like the card's other lines. */
+.nr-admin-skipped .nr-callout {
+  margin: 0;
+}
+
+.nr-admin-skipped .nr-message {
+  margin: var(--nr-space-2) 0 0;
+}
+
 .nr-admin-account__head {
   display: flex;
   flex-wrap: wrap;
