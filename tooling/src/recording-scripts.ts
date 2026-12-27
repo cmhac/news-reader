@@ -168,6 +168,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'Escape' },
     { wait: 800 },
   ],
+  // Spec 133: Admin opens from the button on Settings, and its back arrow returns there.
+  '/settings?rec=admin': [
+    { wait: 1200 },
+    { click: 'Admin', exact: false },
+    { wait: 1200 },
+    { click: 'Back to Settings' },
+    { wait: 1200 },
+  ],
   // Spec 125: titles and tab bars hold still while switching Admin tabs, then main pages.
   '/admin/outlets?rec=tabs': [
     { wait: 800 },
