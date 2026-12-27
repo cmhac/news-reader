@@ -9,22 +9,28 @@ import { FeedScreen } from './Feed';
 
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const bar = () => document.querySelector('.nr-frame__sender, .nr-letter__sender')?.textContent;
-/** Past the 30 seconds a read newsletter stays pinned (spec 080). */
-const leave = () => act(async () => vi.advanceTimersByTimeAsync(31_000));
+/** The next check finds the list without the newsletter, as when it was folded under another. */
+let dropped = false;
+const leave = () =>
+  act(async () => {
+    dropped = true;
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(100);
+  });
 
-/** An unread pinned newsletter older than everything on the first page, so it leaves for nowhere. */
-async function openOldPinned() {
+/** A read newsletter in the dated list, which the list then drops. */
+async function openListed() {
   const demo = demoFeedApi(NOW);
   const found = (await demo.entry('demo-letter-1'))!;
   const old = new Date(NOW.getTime() - 9 * 86_400_000).toISOString();
-  const letter = { ...found, is_read: false, feed_time: old, rank_time: old };
+  const letter = { ...found, is_read: true, feed_time: old, rank_time: old };
   const newer = (await demo.page({ kind: 'all' })).entries
     .filter((e) => e.source_kind !== 'newsletter')
     .map((e) => ({ ...e, feed_time: NOW.toISOString(), rank_time: NOW.toISOString() }));
   const feed: FeedApi = {
     ...demo,
-    page: async () => ({ entries: newer, hasMore: true }),
-    pinned: async () => [letter],
+    page: async () => ({ entries: dropped ? newer : [...newer, letter], hasMore: false }),
+    pinned: async () => [],
   };
   const setRead = vi.spyOn(feed, 'setRead');
   const setSaved = vi.spyOn(feed, 'setSaved');
@@ -41,6 +47,7 @@ const menu = async (item: string) => {
 };
 
 beforeEach(() => {
+  dropped = false;
   localStorage.clear();
   vi.useFakeTimers({ shouldAdvanceTime: true });
 });
@@ -51,7 +58,7 @@ afterEach(() => {
 
 describe('an open newsletter the list has dropped (spec 127)', () => {
   it('phone: keeps the name, subject, date and the same frame', async () => {
-    const { letter } = await openOldPinned();
+    const { letter } = await openListed();
     expect(bar()).toBe(letter.source_name);
     const title = `Newsletter: ${letter.item.title}`;
     // The frame is replaced once, when the picture check ends (spec 081); jsdom loads no
@@ -67,7 +74,7 @@ describe('an open newsletter the list has dropped (spec 127)', () => {
 
   it('desktop: keeps the name, subject and date', async () => {
     setWide(true);
-    const { letter } = await openOldPinned();
+    const { letter } = await openListed();
     const date = document.querySelector('.nr-letter__date')!.textContent;
     await leave();
     expect(bar()).toBe(letter.source_name);
@@ -76,7 +83,7 @@ describe('an open newsletter the list has dropped (spec 127)', () => {
   });
 
   it('marks it unread and read again, and saves it', async () => {
-    const { letter, setRead, setSaved } = await openOldPinned();
+    const { letter, setRead, setSaved } = await openListed();
     await leave();
     fireEvent.click(await menu('Mark unread'));
     expect(setRead).toHaveBeenLastCalledWith(letter.id, false);
@@ -89,7 +96,7 @@ describe('an open newsletter the list has dropped (spec 127)', () => {
   });
 
   it('keeps Wrong topic… in the menu', async () => {
-    await openOldPinned();
+    await openListed();
     fireEvent.click(document.querySelector('.nr-frame .nr-action-menu__button')!);
     const before = screen.queryByRole('menuitem', { name: 'Wrong topic…' });
     expect(before).not.toBeNull();

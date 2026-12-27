@@ -1,13 +1,13 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { byRank, newestPerSender } from '../feed/order';
+import { byRank } from '../feed/order';
 import { codesOf } from '../topics/shortTopics';
 
 export const PAGE_SIZE = 30;
 /** At most this many unread newsletters are pinned above the feed (spec 043 research R2). */
 export const PINNED_LIMIT = 200;
-/** How many newsletters are ranked to find each sender's newest 2 (spec 061). */
-export const RANK_LIMIT = 5000;
+/** How many ids go in one request, so its address stays short. */
+const ID_CHUNK = 100;
 
 /**
  * Which part of the feed is shown, kept in the URL as ?source=, ?sender= or ?topic=. A topic
@@ -69,6 +69,8 @@ export interface FeedApi {
   setHidden(id: string, hidden: boolean): Promise<void>;
   unreadCounts(): Promise<SourceCount[]>;
   setRead(id: string, read: boolean): Promise<void>;
+  /** The reader got into this newsletter (spec 128): while unread it stays pinned and counted. */
+  setStarted(id: string): Promise<void>;
   /** Marks every unread entry up to the time read and returns the ids it marked. */
   entry(id: string): Promise<FeedEntry | null>;
   /** The stored newsletter HTML (not yet sanitised), or null when it is gone. */
@@ -273,32 +275,23 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     pinned: (filter) =>
       run(async () => {
         if (filter.kind === 'source') return [];
-        const letters: Record<string, string | boolean> = {
-          source_kind: 'newsletter',
-          item_hidden: false,
-        };
+        // The database decides which are pinned (spec 128), by the rule the unread counts use too.
+        const ids = check(await client.rpc('pinned_newsletter_ids')) as string[];
+        const letters: Record<string, string | boolean> = { is_read: false, item_hidden: false };
         if (filter.kind === 'sender') letters.sender_id = filter.id;
-        const rows = check(
-          await narrow(client.from('feed_items').select('*'), filter)
-            .match({ ...letters, is_read: false })
-            .order('feed_time', { ascending: false })
-            .order('id', { ascending: false })
-            .limit(PINNED_LIMIT),
-        ) as FeedEntry[];
-        // Only a sender's 2 newest newsletters, read or not, are pinned (spec 061).
-        const ranked = check(
-          await client
-            .from('feed_items')
-            .select('id, sender_id, feed_time')
-            .match(letters)
-            .order('feed_time', { ascending: false })
-            .order('id', { ascending: false })
-            .limit(RANK_LIMIT),
-        ) as Pick<FeedEntry, 'id' | 'sender_id' | 'feed_time'>[];
-        const top = newestPerSender(ranked);
+        const rows: FeedEntry[] = [];
+        for (let i = 0; i < ids.length; i += ID_CHUNK) {
+          rows.push(
+            ...(check(
+              await narrow(client.from('feed_items').select('*'), filter)
+                .match(letters)
+                .in('id', ids.slice(i, i + ID_CHUNK)),
+            ) as FeedEntry[]),
+          );
+        }
         // Shown in ranked order (spec 093). Sorted here, not by the server: ordering newsletters
         // by rank_time made the database walk every news item's ranking (seconds on 100,000).
-        const shown = rows.filter((row) => top.has(row.id)).sort(byRank);
+        const shown = rows.sort(byRank);
         // Pinned letters show their featured pictures too (spec 044), stored ones signed.
         return signPictures(client, shown);
       }),
@@ -332,10 +325,21 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
           check(await client.from('reader_item_state').delete().eq('item_id', id));
         }
       }),
+    setStarted: (id) =>
+      run(async () => {
+        check(
+          await client
+            .from('reader_started_items')
+            .upsert(
+              { owner_id: await owner(), item_id: id },
+              { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+            ),
+        );
+      }),
     entry: (id) =>
       run(async () => {
         const rows = check(await client.from('feed_items').select('*').eq('id', id)) as FeedEntry[];
-        return rows[0] ?? null;
+        return (await signPictures(client, rows))[0] ?? null;
       }),
     setSaved: (id, saved) =>
       run(async () => {

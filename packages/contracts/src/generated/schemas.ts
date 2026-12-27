@@ -3240,6 +3240,38 @@ export const schemas = {
       }
     }
   },
+  "reader-started-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-started-item.schema.json",
+    "title": "ReaderStartedItem",
+    "x-version": "1.0.0",
+    "description": "One newsletter a reader got into: scrolled by a screen or turned a page (spec 128). Written once and never removed; an unread, started newsletter stays in the feed's pinned group. How far the reader got stays on the device.",
+    "x-db": {
+      "table": "reader_started_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "item_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "started_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "readOnly": true
+      }
+    }
+  },
   "run-summary": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/run-summary.schema.json",

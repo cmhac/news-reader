@@ -95,6 +95,36 @@ describe('Letter pages in E-reader (spec 087)', () => {
     expect(showPage).toHaveBeenCalledWith(frame.contentDocument, 0);
   });
 
+  it('lays the pages out again on a new size when its entry arrived after its body', async () => {
+    const feed = demoFeedApi(NOW);
+    const entry = await feed.entry('demo-letter-1');
+    let answer: (found: typeof entry) => void = () => undefined;
+    render(
+      <Letter
+        id="demo-letter-1"
+        api={{ ...feed, entry: () => new Promise((done) => (answer = done)) }}
+        senders={demoNewsletterApi(NOW)}
+        shares={demoShareApi(feed)}
+        entry={undefined}
+        wide
+        onBack={() => undefined}
+        onMarkRead={() => undefined}
+        onStopped={() => undefined}
+        kind="browser"
+        paged
+      />,
+    );
+    await act(async () => void (await feed.newsletterBody('demo-letter-1')));
+    await act(async () => undefined);
+    expect(screen.queryByTitle(/^Newsletter:/)).toBeNull();
+    await act(async () => answer(entry));
+    await loaded();
+    expect(label()).toBe('Page 1 of 3');
+    pages.total = 5;
+    act(() => resized.forEach((cb) => cb()));
+    expect(label()).toBe('Page 1 of 5');
+  });
+
   it('opened from Collections, Next on the last page says Back to collections (spec 100)', async () => {
     const { onBack } = await show(true, vi.fn(), 'Collections');
     await loaded();

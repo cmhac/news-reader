@@ -32,7 +32,18 @@ import { elementWithText, pageOfMark } from '../feed/findInLetter';
 import { useFindInLetter } from '../feed/useFindInLetter';
 import { useHeldEntry } from '../feed/useHeldEntry';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
+import { enqueueStarted } from '../feed/readQueue';
+import {
+  DWELL_MS,
+  mostlyFits,
+  trackScroll,
+  turnedTo,
+  type Extent,
+  type Progress,
+  type ScrollTracker,
+} from '../feed/readThrough';
 import { useFrameMode } from '../feed/useFrameMode';
+import { inFront } from '../native/inFront';
 import { TEXT_SIZES } from '../settings/textSize';
 import { useLetterTextSize } from '../settings/useLetterTextSize';
 import { useTextSize } from '../settings/useTextSize';
@@ -52,6 +63,14 @@ export /** How long after the reader stops scrolling their place is written (spe
 const SAVE_MS = 250;
 /** How long a put-back place is held while pictures change the letter's height (spec 112). */
 const SETTLE_MS = 2000;
+/** How often a newsletter that fits on the screen is checked (spec 128). */
+const TICK_MS = 1000;
+
+const extentOf = (el: Element): Extent => ({
+  top: el.scrollTop,
+  view: el.clientHeight,
+  height: el.scrollHeight,
+});
 
 interface LetterProps {
   id: string;
@@ -128,7 +147,8 @@ export function Letter({
   const phone = kind === 'phone';
   const [fetched, setFetched] = useState<FeedEntry | null | undefined>(undefined);
   const [html, setHtml] = useState<string | null | undefined>(undefined);
-  const [localRead, setLocalRead] = useState(true);
+  /** Whether it is read: from the list, or once fetched; unread until known. */
+  const [read, setRead] = useState(entry?.is_read ?? false);
   const [notice, setNotice] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
   const [senderRow, setSenderRow] = useState<Sender | null>(null);
@@ -194,19 +214,71 @@ export function Letter({
   const shown = held ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
-  const byAddress = useRef(!inList);
   // Spec 114: this newsletter's own text size, by sender so every issue shares it.
   const newsletter = useRef<string | null>(null);
   newsletter.current = senderId ?? newsletter.current;
   const size = useLetterTextSize(newsletter.current ?? id);
 
-  // Opened by its address (not from the list): load the entry and mark it read.
+  // Spec 128: a newsletter is read once the reader has got through it, not when it opens.
+  const readRef = useRef(read);
+  readRef.current = read;
+  const markRef = useRef(onMarkRead);
+  markRef.current = onMarkRead;
+  /** Marking it by itself is off after the reader marks it unread, until it is next opened. */
+  const auto = useRef(true);
+  /** The reader or the app settled the read state here, so the fetched copy is older. */
+  const decided = useRef(false);
+  const setReadState = useCallback((next: boolean) => {
+    decided.current = true;
+    readRef.current = next;
+    setRead(next);
+    markRef.current(next);
+  }, []);
+  /** The reader got into it: kept on the server, so it stays pinned while unread. */
+  const gotInto = useRef(false);
+  const startedSent = useRef(false);
+  const sendStarted = useCallback(() => {
+    if (!gotInto.current || startedSent.current || readRef.current) return;
+    startedSent.current = true;
+    api.setStarted(id).catch(() => enqueueStarted(id));
+  }, [api, id]);
+  /** What the reader's own scrolling or page turn amounts to. */
+  const progress = (made: Progress) => {
+    if (made.started || made.finished) gotInto.current = true;
+    sendStarted();
+    if (made.finished && auto.current && !readRef.current) setReadState(true);
+  };
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  // The list's copy changes when the reader marks it from the feed's menu. Opened by its address,
+  // the first copy to arrive may be older than what happened here.
+  const listed = entry?.is_read;
+  const lastListed = useRef(listed);
+  useEffect(() => {
+    const first = lastListed.current === undefined;
+    if (listed === undefined || listed === lastListed.current) return;
+    lastListed.current = listed;
+    if (!(first && decided.current)) setRead(listed);
+  }, [listed]);
+  const wasRead = useRef(read);
+  useEffect(() => {
+    if (wasRead.current && !read) {
+      auto.current = false;
+      sendStarted();
+    }
+    wasRead.current = read;
+  }, [read, sendStarted]);
+
+  // Opened by its address (not from the list): load the entry.
   useEffect(() => {
     if (inList) return;
     let live = true;
-    onMarkRead(true);
     api.entry(id).then(
-      (found) => live && setFetched(found),
+      (found) => {
+        if (!live) return;
+        setFetched(found);
+        if (found && !decided.current && lastListed.current === undefined) setRead(found.is_read);
+      },
       () => live && setFetched(null),
     );
     return () => {
@@ -219,7 +291,12 @@ export function Letter({
     let live = true;
     setHtml(undefined);
     api.newsletterBody(id).then(
-      (body) => live && setHtml(body),
+      (body) => {
+        if (!live) return;
+        setHtml(body);
+        // It is gone, so there is nothing to finish: opening it is reading it.
+        if (body === null && !readRef.current) setReadState(true);
+      },
       () => live && setHtml(null),
     );
     return () => {
@@ -284,11 +361,6 @@ export function Letter({
   }, [urls]);
 
   const clean = prepared?.html ?? null;
-  // Opened by its address (not from the list), it was marked read on opening; its read state is
-  // kept here, even after the list loads with an older copy.
-  // The list's read state is copied while it has the newsletter, so it holds after (spec 127).
-  if (entry && !byAddress.current && localRead !== entry.is_read) setLocalRead(entry.is_read);
-  const read = byAddress.current || !entry ? localRead : entry.is_read;
   /** Spec 130: opened by its address and not answered yet, so there are no words to show. */
   const pending = !shown && fetched === undefined;
   const sender = shown?.source_name ?? 'Newsletter';
@@ -332,10 +404,6 @@ export function Letter({
     api.savedCount(senderId).then(setKeptCount, () => undefined);
   };
 
-  const setReadState = (next: boolean) => {
-    setLocalRead(next);
-    onMarkRead(next);
-  };
   const share = () => {
     setActionError(null);
     void sharePublicLink(shares, { id, sender, subject }, kind).then((result) => {
@@ -365,15 +433,28 @@ export function Letter({
       },
     );
   };
+  /** Whether the reader's movement counts now (spec 128). */
+  const judging = useRef(false);
+  /** The scrolled letter's own record of what the reader, not the app, moved (spec 128). */
+  const tracker = useRef<ScrollTracker | null>(null);
+  /** The app moved the scrolled letter: movement is measured from there. */
+  const appMoved = () => {
+    const el = frameEl.current?.contentDocument?.scrollingElement;
+    if (el) tracker.current?.placed(extentOf(el));
+  };
   // E-reader pages (spec 087): page k of total, kept while the letter is open.
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(1);
   const frameEl = useRef<HTMLIFrameElement | null>(null);
   const stopListening = useRef<(() => void) | null>(null);
   const turn = (to: Turn) => {
-    if (to === 'prev') setPage((p) => Math.max(0, p - 1));
-    else if (page + 1 >= total) onBack();
-    else setPage(page + 1);
+    if (to === 'next' && page + 1 >= total) {
+      onBack();
+      return;
+    }
+    const next = to === 'prev' ? Math.max(0, page - 1) : page + 1;
+    if (next !== page && judging.current) progress(turnedTo(next, total));
+    setPage(next);
   };
   const turnRef = useRef(turn);
   turnRef.current = turn;
@@ -400,6 +481,8 @@ export function Letter({
       if (paged) relayout();
     },
   });
+  // Spec 128: nothing counts before the pictures are checked, or while the reader is searching.
+  judging.current = clean !== null && (failed !== null || !urls) && !find.open;
   const findBox = useRef<HTMLInputElement | null>(null);
   const section = useRef<HTMLElement | null>(null);
   const focusFindBox = () => {
@@ -491,7 +574,10 @@ export function Letter({
     settling.current = keepAt.current !== null;
     window.clearTimeout(settleTimer.current);
     if (settling.current) {
-      settleTimer.current = window.setTimeout(() => (settling.current = false), SETTLE_MS);
+      settleTimer.current = window.setTimeout(() => {
+        settling.current = false;
+        appMoved();
+      }, SETTLE_MS);
     }
   };
   /** Spec 113: a letter opened from a topic or a story fold starts at that section, once. */
@@ -503,7 +589,10 @@ export function Letter({
     started.current = startAt;
     settling.current = false;
     if (paged) setPage(pageOfMark(doc, el));
-    else el.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+    else {
+      el.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+      appMoved();
+    }
   };
   const goToStartRef = useRef(goToStart);
   goToStartRef.current = goToStart;
@@ -518,7 +607,10 @@ export function Letter({
     stopWatching.current?.();
     const el = doc.scrollingElement;
     if (!el) return;
+    const track = trackScroll(extentOf(el));
+    tracker.current = track;
     const reader = () => {
+      if (settling.current) track.placed(extentOf(el));
       settling.current = false;
     };
     const onScroll = () => {
@@ -526,6 +618,8 @@ export function Letter({
       const room = el.scrollHeight - el.clientHeight;
       if (room <= 0) return;
       place.current = el.scrollTop / room;
+      if (judging.current) progressRef.current(track.scrolled(extentOf(el)));
+      else track.placed(extentOf(el));
       window.clearTimeout(writeTimer.current);
       writeTimer.current = window.setTimeout(savePlace, SAVE_MS);
     };
@@ -536,7 +630,10 @@ export function Letter({
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(() => {
-            if (!settling.current || place.current === null) return;
+            if (!settling.current || place.current === null) {
+              track.relaid(extentOf(el));
+              return;
+            }
             el.scrollTop = place.current * Math.max(0, el.scrollHeight - el.clientHeight);
           });
     observer?.observe(doc.documentElement);
@@ -563,8 +660,31 @@ export function Letter({
     const observer = new ResizeObserver(() => relayout());
     observer.observe(el);
     return () => observer.disconnect();
-  }, [paged, relayout, clean]);
+  }, [paged, relayout, clean, pending]);
   useEffect(() => () => stopListening.current?.(), []);
+  // A newsletter that mostly fits on the screen (or on one page) is read after a few seconds there.
+  const fits = () => {
+    if (paged) return placed.current && total === 1;
+    const el = frameEl.current?.contentDocument?.scrollingElement;
+    return el ? mostlyFits(extentOf(el)) : false;
+  };
+  const fitsRef = useRef(fits);
+  fitsRef.current = fits;
+  const hasBody = clean !== null;
+  useEffect(() => {
+    if (read || !hasBody) return;
+    let shownFor = 0;
+    let last = Date.now();
+    const timer = window.setInterval(() => {
+      const at = Date.now();
+      const elapsed = Math.min(Math.max(0, at - last), 2 * TICK_MS);
+      last = at;
+      if (!auto.current || !inFront() || !judging.current) return;
+      shownFor = fitsRef.current() ? shownFor + elapsed : 0;
+      if (shownFor >= DWELL_MS) setReadState(true);
+    }, TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [read, hasBody, setReadState]);
   const setUpPages = (doc: Document) => {
     stopListening.current?.();
     const off = listenForTurns(doc, (to) => turnRef.current(to));

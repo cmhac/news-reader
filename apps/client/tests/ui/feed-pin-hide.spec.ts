@@ -9,6 +9,16 @@ const dated = (page: Page) =>
 const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
+/** Short enough to fit on the screen, so an open newsletter is read after 5 seconds (spec 128). */
+const SHORT = Object.fromEntries(
+  Array.from({ length: 12 }, (_, i) => [`demo-letter-${i + 1}`, '<p>One short paragraph.</p>']),
+);
+const markedRead = (page: Page) =>
+  page.waitForRequest(
+    (r) => r.url().includes('/rest/v1/reader_item_state') && r.method() !== 'GET',
+    { timeout: 15_000 },
+  );
+
 const gmail = {
   email: 'reader@example.com',
   connected_at: '2026-12-08T15:00:00Z',
@@ -19,7 +29,7 @@ const gmail = {
 test('unread newsletters sit on top under their heading and stay put for the visit', async ({
   page,
 }) => {
-  await stubSupabase(page, { session: true });
+  await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
   await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toContainText('3');
   await expect(pinned(page)).toHaveCount(3);
@@ -34,29 +44,32 @@ test('unread newsletters sit on top under their heading and stay put for the vis
     'false',
   );
   await noViolations(page);
-  // Open the second pinned newsletter and come back: drawn read, same place.
+  // Read the second pinned newsletter and come back: drawn read, same place.
   const second = pinned(page).nth(1);
   const title = (await second.locator('.nr-feed-item__headline').textContent()) as string;
+  const read = markedRead(page);
   await second.locator('.nr-feed-item__open').click();
   await expect(page).toHaveURL(/\/feed\/letter\//);
+  await read;
   await page.goto('/feed', { waitUntil: 'commit' }).catch(() => undefined);
   await page.goBack().catch(() => undefined);
   await page.goto('/sources');
   await page.goto('/feed');
-  // A fresh visit regroups: the read newsletter moved to its date.
-  await expect(pinned(page)).toHaveCount(2);
-  await expect(pinned(page).filter({ hasText: title })).toHaveCount(0);
+  // It keeps its place on a fresh visit too, until the feed has been on screen for 2 minutes (spec 128).
+  await expect(pinned(page)).toHaveCount(3);
+  await expect(pinned(page).nth(1)).toContainText(title);
+  await expect(pinned(page).nth(1)).toHaveAttribute('data-read', 'true');
 });
 
 test('a read pinned newsletter keeps its place while the reader stays', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'On phones the letter covers the list.');
-  await stubSupabase(page, { session: true });
+  await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
   await expect(pinned(page)).toHaveCount(3);
   const second = pinned(page).nth(1);
   const box = await second.boundingBox();
   await second.locator('.nr-feed-item__open').click();
-  await expect(second).toHaveAttribute('data-read', 'true');
+  await expect(second).toHaveAttribute('data-read', 'true', { timeout: 15_000 });
   expect(await second.boundingBox()).toEqual(box);
   await expect(pinned(page)).toHaveCount(3);
 });

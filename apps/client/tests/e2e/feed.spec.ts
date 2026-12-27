@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { stubSupabase } from '../support-supabase';
+
+/** Too long for one screen, so nothing is marked read by itself while a test looks (spec 128). */
+const LONG = readFileSync(new URL('../fixtures/long-letter.html', import.meta.url), 'utf8');
+const bodies = { 'demo-letter-1': LONG };
 
 test('news opens at the publisher in a new tab and is marked read', async ({ page, context }) => {
   await context.route('https://www.chicagotribune.com/**', (r) => r.fulfill({ body: 'publisher' }));
@@ -14,10 +19,10 @@ test('news opens at the publisher in a new tab and is marked read', async ({ pag
   await expect(first).toHaveAttribute('data-read', 'true');
 });
 
-test('a newsletter opens in the frame; Mark unread from ⋯; Back to Feed keeps the place', async ({
+test('a newsletter opens in the frame, still unread; Mark read and Mark unread from ⋯; Back to Feed keeps the place', async ({
   page,
 }) => {
-  await stubSupabase(page, { session: true });
+  await stubSupabase(page, { session: true, bodies });
   await page.goto('/feed?sender=demo-sender-1');
   // Spec 043: the wide layout adds a "More actions for …" button with the same subject.
   await page
@@ -29,6 +34,8 @@ test('a newsletter opens in the frame; Mark unread from ⋯; Back to Feed keeps 
   const more = page
     .getByRole('region', { name: /^Newsletter from / })
     .getByRole('button', { name: 'More actions' });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Mark read' }).click();
   await more.click();
   await page.getByRole('menuitem', { name: 'Mark unread' }).click();
   await more.click();

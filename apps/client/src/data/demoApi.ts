@@ -60,6 +60,8 @@ export function demoFeedApi(
   const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
   // Items the reader hid one by one (spec 043).
   const hiddenItems = new Set<string>();
+  // Newsletters the reader got into (spec 128).
+  const started = new Set<string>();
   // Saved newsletters and when (spec 100), with the sample reader's.
   const saved = new Map<string, string>(
     DEMO_SAVED.map((s) => [s.id, new Date(now.getTime() - s.minutesAgo * 60_000).toISOString()]),
@@ -144,7 +146,7 @@ export function demoFeedApi(
       );
       const top = newestPerSender(letters);
       return letters
-        .filter((r) => !r.is_read && top.has(r.id))
+        .filter((r) => !r.is_read && (top.has(r.id) || started.has(r.id)))
         .slice(0, PINNED_LIMIT)
         .map((r) => copy(r));
     },
@@ -153,13 +155,16 @@ export function demoFeedApi(
       else hiddenItems.delete(id);
     },
     async unreadCounts() {
-      // A newsletter counts only when it is in its sender's 2 newest, the letters the pinned
-      // group can hold (spec 103).
+      // A newsletter counts only when the pinned group can hold it: in its sender's 2 newest
+      // (spec 103) or started (spec 128).
       const top = newestPerSender(rows.filter((r) => r.source_kind === 'newsletter' && visible(r)));
       const unread = (key: (r: FeedEntry) => boolean) =>
         rows.filter(
           (r) =>
-            key(r) && !r.is_read && visible(r) && (r.source_kind !== 'newsletter' || top.has(r.id)),
+            key(r) &&
+            !r.is_read &&
+            visible(r) &&
+            (r.source_kind !== 'newsletter' || top.has(r.id) || started.has(r.id)),
         ).length;
       const total = (key: (r: FeedEntry) => boolean) => rows.filter(key).length;
       const outlets: SourceCount[] = DEMO_OUTLETS.map((o) => ({
@@ -187,6 +192,9 @@ export function demoFeedApi(
     async setRead(id, read) {
       const entry = find(id);
       if (entry) setRead(entry, read);
+    },
+    async setStarted(id) {
+      started.add(id);
     },
     async entry(id) {
       const entry = find(id);

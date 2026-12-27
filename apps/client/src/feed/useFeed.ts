@@ -12,14 +12,16 @@ import {
 } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
+import { inFront } from '../native/inFront';
+import { LEAVE_AFTER_MS, loadLeaving, saveLeaving, type Leaving } from './leaving';
 import { before, insertSorted, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
 import { inTopic } from '../topics/entryTopics';
 
 export const POLL_MS = 120_000;
 export const UNDO_MS = 6_000;
-/** A read newsletter stays in the pinned group this long, then joins the dated list (spec 080). */
-export const PINNED_LINGER_MS = 30_000;
+/** How often the time the feed has been on screen is added up (spec 128). */
+const TICK_MS = 1000;
 
 export interface PendingHide {
   id: string;
@@ -72,8 +74,10 @@ export interface Feed {
 export interface FeedOptions {
   pollMs?: number;
   undoMs?: number;
-  /** How long a read newsletter stays pinned (spec 080). */
-  lingerMs?: number;
+  /** Whether the feed is on screen; a read newsletter's 2 minutes count only then (spec 128). */
+  viewing?: () => boolean;
+  /** The newsletter being read, which never leaves the pinned group while open (spec 128). */
+  openId?: string;
   now?: () => Date;
   /** Show hidden items, marked as hidden, in their places ("Show hidden items"). */
   showHidden?: boolean;
@@ -86,7 +90,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const {
     pollMs = POLL_MS,
     undoMs = UNDO_MS,
-    lingerMs = PINNED_LINGER_MS,
+    viewing = inFront,
+    openId,
     now = () => new Date(),
     showHidden = false,
   } = options;
@@ -122,6 +127,13 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   nowRef.current = now;
   const viewRef = useRef({ showHidden });
   viewRef.current = { showHidden };
+  const viewingRef = useRef(viewing);
+  viewingRef.current = viewing;
+  const openRef = useRef(openId);
+  openRef.current = openId;
+  /** Read newsletters waiting to leave the pinned group, as kept on this device (spec 128). */
+  const leavingRef = useRef<Leaving | null>(null);
+  leavingRef.current ??= loadLeaving(Date.now());
 
   const failed = useCallback((error: unknown) => {
     setOffline(error instanceof FeedError && error.offline);
@@ -137,6 +149,33 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     return rows.filter((e) => !ids.has(e.id));
   }, []);
 
+  /**
+   * Read newsletters that were still in the group when the feed was last on screen (spec 128),
+   * minus the ones that no longer belong there. One that could not be fetched waits for next time.
+   */
+  const stillWaiting = useCallback(async (): Promise<FeedEntry[]> => {
+    const current = filterRef.current;
+    if (current.kind === 'source') return [];
+    const leaving = leavingRef.current as Leaving;
+    const found = await Promise.all(
+      Object.keys(leaving).map(async (id) => {
+        const entry = await api.entry(id).catch(() => undefined);
+        if (entry === undefined) return [];
+        if (!entry?.is_read || entry.item_hidden) {
+          delete leaving[id];
+          saveLeaving(leaving);
+          return [];
+        }
+        const here =
+          current.kind === 'sender'
+            ? entry.sender_id === current.id
+            : inTopic(entry, topicOf(current));
+        return here ? [entry] : [];
+      }),
+    );
+    return found.flat();
+  }, [api]);
+
   // First page and the pinned group whenever the filter changes (or Try again).
   useEffect(() => {
     let live = true;
@@ -149,9 +188,11 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       api.page(filterRef.current, undefined, viewRef.current),
       api.unreadCounts(),
       api.pinned(filterRef.current),
+      stillWaiting(),
     ])
-      .then(([page, nextCounts, pinned]) => {
+      .then(([page, nextCounts, unreadPins, waiting]) => {
         if (!live) return;
+        const pinned = mergePinned(unreadPins, waiting);
         cursorRef.current = page.entries[page.entries.length - 1];
         pinnedRef.current = pinned;
         setPinnedEntries(pinned);
@@ -170,7 +211,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     return () => {
       live = false;
     };
-  }, [api, key, showHidden, attempt, failed, dated]);
+  }, [api, key, showHidden, attempt, failed, dated, stillWaiting]);
 
   /**
    * The feed from the top down to the last row loaded (all of it once the whole feed is loaded).
@@ -414,34 +455,45 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       if (!cursor || !before(cursor, entry)) setEntries((current) => insertSorted(current, entry));
   }, []);
 
-  // Each read pinned newsletter leaves after its own wait; unread, hidden or a new load cancels it.
-  const lingerTimers = useRef(new Map<string, number>());
+  // Each read pinned newsletter leaves after its own 2 minutes of the feed on screen (spec 128).
+  // The record starts when it is read, and marking it unread drops it.
   useEffect(() => {
-    const timers = lingerTimers.current;
-    const waiting = new Set(pinnedEntries.filter((e) => e.is_read).map((e) => e.id));
-    for (const [id, timer] of timers) {
-      if (waiting.has(id)) continue;
-      window.clearTimeout(timer);
-      timers.delete(id);
+    const leaving = leavingRef.current as Leaving;
+    let changed = false;
+    for (const entry of pinnedEntries) {
+      if (entry.is_read === entry.id in leaving) continue;
+      if (entry.is_read) leaving[entry.id] = [Date.now(), 0];
+      else delete leaving[entry.id];
+      changed = true;
     }
-    for (const id of waiting) {
-      if (timers.has(id)) continue;
-      timers.set(
-        id,
-        window.setTimeout(() => {
-          timers.delete(id);
-          leavePinned(id);
-        }, lingerMs),
-      );
-    }
-  }, [pinnedEntries, lingerMs, leavePinned]);
+    if (changed) saveLeaving(leaving);
+  }, [pinnedEntries]);
+  const anyWaiting = pinnedEntries.some((e) => e.is_read);
   useEffect(() => {
-    const timers = lingerTimers.current;
-    return () => {
-      for (const timer of timers.values()) window.clearTimeout(timer);
-      timers.clear();
+    if (!anyWaiting) return;
+    let last = Date.now();
+    const tick = () => {
+      const at = Date.now();
+      // A device that slept, or a clock that was changed, adds no more than two ticks.
+      const elapsed = Math.min(Math.max(0, at - last), 2 * TICK_MS);
+      last = at;
+      if (!viewingRef.current()) return;
+      const leaving = leavingRef.current as Leaving;
+      const done: string[] = [];
+      for (const { id, is_read } of pinnedRef.current) {
+        const wait = leaving[id];
+        if (!is_read || !wait) continue;
+        wait[1] += elapsed;
+        if (wait[1] < LEAVE_AFTER_MS || id === openRef.current) continue;
+        delete leaving[id];
+        done.push(id);
+      }
+      saveLeaving(leaving);
+      done.forEach(leavePinned);
     };
-  }, []);
+    const timer = window.setInterval(tick, TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [anyWaiting, leavePinned]);
 
   const undoHide = useCallback(async () => {
     if (!hiddenUndo) return;

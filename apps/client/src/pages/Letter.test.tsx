@@ -11,7 +11,7 @@ import { startTextSize } from '../settings/useTextSize';
 import { LINK_NOT_OPENED, Letter, SAVE_FAILED } from './Letter';
 import { NOT_SAVED } from './StopFollowing';
 
-const browser = vi.hoisted(() => ({ open: vi.fn(() => Promise.resolve()) }));
+const browser = vi.hoisted(() => ({ open: vi.fn(() => Promise.resolve()), addListener: vi.fn() }));
 vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const NOW = new Date('2026-12-10T19:00:00Z');
@@ -380,12 +380,11 @@ describe('Letter ⋯ menu (spec 057)', () => {
   it('offers Mark read for an unread newsletter and changes the read state both ways', async () => {
     const onMarkRead = vi.fn();
     await show('demo-letter-2', { onMarkRead, listed: false });
-    // Opened by address: marked read on open, so Mark unread first.
-    expect(onMarkRead).toHaveBeenLastCalledWith(true);
+    // Opening it, by its address too, changes nothing (spec 128).
+    await pick('Mark read');
+    expect(onMarkRead.mock.calls).toEqual([[true]]);
     await pick('Mark unread');
     expect(onMarkRead).toHaveBeenLastCalledWith(false);
-    await pick('Mark read');
-    expect(onMarkRead).toHaveBeenLastCalledWith(true);
   });
 
   it('shows Share public link and Stop sharing only while a link is live', async () => {
@@ -494,6 +493,7 @@ describe('Letter ⋯ menu (spec 057)', () => {
     const feed = demoFeedApi(NOW);
     const entry = (await feed.entry('demo-letter-2'))!;
     const view = await show('demo-letter-2', { feed, listed: false });
+    await pick('Mark read');
     view.rerender(
       <Letter
         id="demo-letter-2"

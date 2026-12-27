@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
+const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined), addListener: vi.fn() }));
 vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 import { openLink, openTarget, toolbarColor } from './openLink';
+import { inFront } from './inFront';
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -69,6 +70,14 @@ describe('openLink (contracts/open-link.md)', () => {
   it('leaves the color out when there is none', async () => {
     await openLink('https://www.tampabay.com/a', 'phone');
     expect(browser.open).toHaveBeenCalledWith({ url: 'https://www.tampabay.com/a' });
+  });
+
+  it('covers the app while the article is open on a phone, not when it could not open (spec 128)', async () => {
+    await openLink('https://www.tampabay.com/a', 'phone');
+    expect(inFront()).toBe(false);
+    browser.open.mockRejectedValueOnce(new Error('No Activity found'));
+    await openLink('https://www.tampabay.com/a', 'phone');
+    expect(inFront()).toBe(true);
   });
 
   it('reports a phone with no browser that can open it', async () => {

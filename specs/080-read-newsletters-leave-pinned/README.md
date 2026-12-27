@@ -18,7 +18,7 @@ This is a small change to the feed screen with no new screens and no database ch
 
 ## Status
 
-Built, in review
+Built, then changed by [spec 128](../128-finish-before-read/): a newsletter now leaves after 2 minutes with the feed on screen instead of 30 seconds after it was read.
 
 ## Links
 
