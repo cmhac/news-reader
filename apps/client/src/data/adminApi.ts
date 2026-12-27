@@ -68,7 +68,7 @@ export interface SharedCount {
   perDay: number;
 }
 
-export interface SharedStory {
+export interface AdminSharedStory {
   id: string;
   title: string;
   url: string;
@@ -107,7 +107,7 @@ export interface RegistryApi {
   setSharedLinks(sourceId: string, mode: SharedMode, minimum: number): Promise<void>;
   sharedCounts(sourceId: string): Promise<SharedCount[]>;
   /** In a trial, the stories that would be added at this minimum; otherwise the added ones. */
-  sharedStories(sourceId: string, minimum: number): Promise<SharedStory[]>;
+  sharedStories(sourceId: string, minimum: number): Promise<AdminSharedStory[]>;
   removeSharedStory(id: string): Promise<void>;
   sharedReading(): Promise<SharedReading>;
   runShares(runId: string): Promise<RunShares | null>;
@@ -439,7 +439,7 @@ export function supabaseAdminApi(
         url: r.url as string,
         people: num(r.people),
         firstSharedAt: r.first_shared_at as string,
-        state: r.state as SharedStory['state'],
+        state: r.state as AdminSharedStory['state'],
       })),
     removeSharedStory: (id) => call<void>('admin_remove_shared_story', { p_story_id: id }),
     sharedReading: async () => {

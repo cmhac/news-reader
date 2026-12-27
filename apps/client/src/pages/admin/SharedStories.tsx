@@ -6,7 +6,7 @@ import {
   type AdminOutlet,
   type SharedCount,
   type SharedMode,
-  type SharedStory,
+  type AdminSharedStory,
 } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
 import type { AdminStore, Loaded } from '../Admin';
@@ -32,7 +32,7 @@ const FIRST_COUNT = 20 * 60_000;
 
 interface Shares {
   counts: SharedCount[];
-  stories: SharedStory[];
+  stories: AdminSharedStory[];
 }
 
 function emptyText(outlet: AdminOutlet, now: Date): string {
@@ -61,7 +61,7 @@ function Screen({
   const [showing, setShowing] = useState(PAGE);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<SharedStory | null>(null);
+  const [removing, setRemoving] = useState<AdminSharedStory | null>(null);
   const [sheetProblem, setSheetProblem] = useState<string | null>(null);
   const latest = useRef(0);
   const now = new Date();
@@ -101,7 +101,7 @@ function Screen({
       setBusy(false);
     }
   };
-  const remove = async (story: SharedStory) => {
+  const remove = async (story: AdminSharedStory) => {
     setBusy(true);
     setSheetProblem(null);
     try {

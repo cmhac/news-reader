@@ -5,7 +5,7 @@ import {
   type OutletDomain,
   type RegistryApi,
   type RunShares,
-  type SharedStory,
+  type AdminSharedStory,
 } from './adminApi';
 
 type Refuse = (message: string, code: string) => never;
@@ -51,14 +51,14 @@ export function demoRegistry(
   const suggested: (DomainSuggestion & { sourceId: string })[] = [
     { sourceId: 'demo-outlet-10', host: 'hcn.org', section: '', posts: 31, links: 40 },
   ];
-  const stories = new Map<string, SharedStory[]>(
+  const stories = new Map<string, AdminSharedStory[]>(
     [
       { id: 'demo-outlet-2', state: 'counting' as const },
       { id: 'demo-outlet-5', state: 'added' as const },
     ].map(({ id, state }) => [
       id,
       HEADLINES.flatMap((headline, h) =>
-        PLACES.map((area, p): SharedStory => {
+        PLACES.map((area, p): AdminSharedStory => {
           const n = p * HEADLINES.length + h;
           const people = [3, 17, 5, 42, 2, 8, 4][n % 7]!;
           return {

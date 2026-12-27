@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { openAdmin, settle } from '../../tests/admin';
 import { where } from '../../tests/app';
-import { AdminError, type AdminApi, type SharedStory } from '../data/adminApi';
+import { AdminError, type AdminApi, type AdminSharedStory } from '../data/adminApi';
 import { demoAdminApi } from '../data/demoAdmin';
 
 const LAT = '/admin/outlets/demo-outlet-2';
@@ -270,7 +270,7 @@ describe('Admin: shared links (spec 124 US3 to US5)', () => {
   });
 
   it('says the list holds the newest 200', async () => {
-    const story: SharedStory = {
+    const story: AdminSharedStory = {
       id: 's',
       title: 'Budget passes',
       url: 'https://x.test/a',
@@ -305,11 +305,11 @@ describe('Admin: shared links (spec 124 US3 to US5)', () => {
   });
 
   it('ignores an answer that arrives after leaving', async () => {
-    let answer: (v: SharedStory[]) => void = () => undefined;
+    let answer: (v: AdminSharedStory[]) => void = () => undefined;
     let refuse: (e: Error) => void = () => undefined;
     const waits = [
-      new Promise<SharedStory[]>((r) => (answer = r)),
-      new Promise<SharedStory[]>((_, r) => (refuse = r)),
+      new Promise<AdminSharedStory[]>((r) => (answer = r)),
+      new Promise<AdminSharedStory[]>((_, r) => (refuse = r)),
     ];
     openAdmin(`${LAT}/shared`, {
       api: { sharedStories: () => waits.shift() ?? Promise.resolve([]) },
