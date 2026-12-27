@@ -87,19 +87,15 @@ test('outlets show their picture, a failed picture falls back to initials, newsl
   await expect(letter.locator('.nr-logo__initials')).toHaveText(/^[A-Z]{1,2}$/);
 });
 
-test('Sources lists newsletters first; the filter list matches, with logos', async ({ page }) => {
+test('Sources lists every source A to Z, with logos', async ({ page }) => {
   await stubSupabase(page, { session: true, theme: 'light' });
   await page.goto('/sources');
-  const headings = page.getByRole('heading', { level: 2 });
-  await expect(headings.first()).toHaveText(/^(Review|Your) newsletters$/);
-  await expect(page.getByRole('heading', { name: 'Outlets' })).toBeVisible();
+  const letters = page.getByRole('heading', { level: 2 });
+  await expect(letters.first()).toHaveText(/^[A-Z#]$/);
+  const all = await letters.allTextContents();
+  expect(all).toEqual([...all].sort());
   await expect(
     page.getByRole('button', { name: /^Chicago Tribune/ }).locator('.nr-logo img'),
   ).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.goto('/feed');
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
-  const options = page.getByRole('option');
-  await expect(options.nth(1).locator(".nr-logo[data-kind='newsletter']")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

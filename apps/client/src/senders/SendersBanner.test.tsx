@@ -25,13 +25,13 @@ const banner = () => screen.queryByRole('complementary', { name: 'Newsletters to
 beforeEach(() => localStorage.clear());
 
 describe('SendersBanner (spec 043)', () => {
-  it('names one or more waiting newsletters and opens the review part of Sources (spec 092)', () => {
+  it('names one or more waiting newsletters and opens Review newsletters (spec 122)', () => {
     const { rerender } = render(show(1));
     expect(screen.getByText('1 newsletter to review')).toBeInTheDocument();
     rerender(show(3));
     expect(screen.getByText('3 newsletters to review')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(screen.getByTestId('at')).toHaveTextContent('/sources#review');
+    expect(screen.getByTestId('at')).toHaveTextContent('/sources/senders');
   });
 
   it('stays away without Gmail or without waiting senders', () => {

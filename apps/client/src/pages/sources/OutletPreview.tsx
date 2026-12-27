@@ -1,13 +1,15 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { ChevronLeft, ErrorState, FeedItem, SourceLogo } from '@news-reader/ui';
+import { ErrorState, FeedItem, SourceLogo } from '@news-reader/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { SmallFollow } from '../../follow/SmallFollow';
+import { BackButton } from '../../nav/BackButton';
 import type { Outlet } from '../../data/catalogueApi';
 import { toView } from '../../feed/model';
 import { openLink } from '../../native/openLink';
 import type { ReadyState } from '../../shell/AppContext';
 import { FeedSkeleton } from '../FeedStates';
-import { FollowButton } from './OutletCard';
+import { followLabel } from './OutletCard';
 import { useFollow } from './useFollow';
 
 /** Stories shown in an outlet's preview. */
@@ -54,14 +56,7 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
   }, [catalogue, feed, id, reset]);
 
   const back = (
-    <button
-      type="button"
-      className="nr-feed__back"
-      aria-label="Back to Discover"
-      onClick={() => navigate('/sources/discover')}
-    >
-      <ChevronLeft />
-    </button>
+    <BackButton label="Back to Discover" onClick={() => navigate('/sources/discover')} />
   );
 
   let body;
@@ -116,7 +111,18 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
     <div className="nr-sources">
       <main className="nr-app__body">
         <div className="nr-page nr-outlet-preview">
-          <div className="nr-outlet-preview__top">{back}</div>
+          <div className="nr-outlet-preview__top">
+            {back}
+            {loaded && loaded !== 'error' ? (
+              <SmallFollow
+                following={follow.following(loaded.outlet.id)}
+                label={followLabel(loaded.outlet.name, follow.following(loaded.outlet.id))}
+                pressed={follow.following(loaded.outlet.id)}
+                disabled={follow.busy(loaded.outlet.id)}
+                onClick={() => void follow.toggle(loaded.outlet)}
+              />
+            ) : null}
+          </div>
           {follow.status ? (
             <p role="status" className="nr-message">
               {follow.status}
@@ -130,17 +136,6 @@ export function OutletPreview({ app, id }: { app: ReadyState; id: string }) {
           {body}
         </div>
       </main>
-      {loaded && loaded !== 'error' ? (
-        <div className="nr-outlet-preview__bar">
-          <FollowButton
-            name={loaded.outlet.name}
-            following={follow.following(loaded.outlet.id)}
-            busy={follow.busy(loaded.outlet.id)}
-            wide
-            onToggle={() => void follow.toggle(loaded.outlet)}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

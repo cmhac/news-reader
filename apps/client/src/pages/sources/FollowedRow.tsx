@@ -15,6 +15,8 @@ export interface FollowedRowProps {
   kind?: 'news' | 'newsletter';
   /** A line under the name, such as "3 unread" or "No newsletters yet"; wins over `inactive`. */
   meta?: ReactNode;
+  /** Unread items, at the end of the row; nothing when zero or missing (spec 122 FR-003). */
+  count?: number;
   /** Touch screens slide the row to reveal Stop following; others get the ⋯ menu (research R3). */
   coarse: boolean;
   onOpen: () => void;
@@ -32,6 +34,7 @@ export function FollowedRow({
   inactive,
   kind = 'news',
   meta,
+  count,
   coarse,
   onOpen,
   onStop,
@@ -82,6 +85,11 @@ export function FollowedRow({
         <span className="nr-outlet__name">{name}</span>
         {note ? <span className="nr-outlet__meta">{note}</span> : null}
       </span>
+      {count ? (
+        <span className="nr-outlet__count nr-count nr-count--some nr-count--newsletter">
+          {count} unread
+        </span>
+      ) : null}
       {coarse ? (
         <span className="nr-outlet__chevron" aria-hidden="true">
           ›

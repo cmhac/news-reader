@@ -131,3 +131,9 @@
   margin-right: var(--nr-space-1);
   vertical-align: -3px;
 }
+
+/* The back arrow sits inside the page edge here (the feed header pulls it out). */
+.nr-page > .nr-feed__back,
+.nr-request > .nr-feed__back {
+  margin-inline-start: 0;
+}

@@ -278,56 +278,11 @@ describe('feed', () => {
     expect(screen.queryByRole('button', { name: /Sample newsletter subject line/ })).toBeNull();
   });
 
-  it('filters by source from the list, listing only sources with items', async () => {
-    start();
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    const list = screen.getByRole('listbox');
-    expect(within(list).getByRole('option', { name: /All sources/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    // Miami Herald has no items yet: it is on Sources but not in the filter (FR-019).
-    expect(within(list).queryByRole('option', { name: /Miami Herald/ })).toBeNull();
-    fireEvent.keyDown(within(list).getByRole('option', { name: /Los Angeles Times/ }), {
-      key: 'Enter',
-    });
-    expect(where()).toBe('/feed?source=demo-outlet-2');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Los Angeles Times' }),
-    ).toBeInTheDocument();
-  });
-
-  it('shows the filtered empty state for a source with no items, and keeps it in the list', async () => {
+  it('shows the filtered empty state for a source with no items', async () => {
     start('/feed?source=demo-outlet-3');
     expect(await screen.findByText('Nothing from Miami Herald yet')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Miami Herald' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    expect(screen.getByRole('option', { name: /Miami Herald/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    fireEvent.keyDown(screen.getByRole('option', { name: /Miami Herald/ }), { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'All sources' }));
-    expect(where()).toBe('/feed');
-  });
-
-  it('closes the source list with Escape, the backdrop, or a choice by Space or click', async () => {
-    start();
-    await loaded();
-    const toggle = screen.getByRole('button', { name: 'Sources ▾' });
-    fireEvent.click(toggle);
-    fireEvent.keyDown(screen.getAllByRole('option')[0]!, { key: 'a' });
-    fireEvent.keyDown(screen.getAllByRole('option')[0]!, { key: 'Escape' });
-    expect(screen.queryByRole('listbox')).toBeNull();
-    fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole('button', { name: 'Close sources' }));
-    expect(screen.queryByRole('listbox')).toBeNull();
-    fireEvent.click(toggle);
-    fireEvent.keyDown(screen.getByRole('option', { name: /Platformer/ }), { key: ' ' });
-    expect(where()).toBe('/feed?sender=demo-sender-1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Sources ▾' }));
-    fireEvent.click(screen.getByRole('option', { name: /All sources/ }));
     expect(where()).toBe('/feed');
   });
 

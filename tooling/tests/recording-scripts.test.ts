@@ -126,9 +126,14 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/feed?demo=reader&rec=pages');
     expect(routes).toContain('/sources/senders?rec=previews');
     expect(routes).toContain('/sources/senders?rec=search');
-    expect(routes).toContain('/feed?rec=source-search');
-    expect(routes).toContain('/feed?rec=sources-outside');
-    expect(routes).toContain('/feed?rec=sources-toggle');
+    // Spec 122: the one Sources list, Follow on a topic, and Show hidden items. The clips of the
+    // feed's removed Sources panel are gone with it.
+    expect(routes).toContain('/sources?demo=reader&rec=sources-list');
+    expect(routes).toContain('/feed?demo=1&topic=local-government&rec=topic-follow');
+    expect(routes).toContain('/settings?rec=show-hidden');
+    expect(routes.some((r) => /rec=(source-search|sources-outside|sources-toggle)/.test(r))).toBe(
+      false,
+    );
     expect(routes).toContain('/sources/senders?group=approved&rec=settings');
     // Spec 100: the bookmark, the Saved page, and stopping following keeping saved ones.
     expect(routes).toContain('/feed/letter/demo-letter-1?rec=save');
