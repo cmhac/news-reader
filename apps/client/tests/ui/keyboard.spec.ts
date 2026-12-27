@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { coverWithKeyboard, KEYBOARD } from '../support-keyboard';
 import { stubSupabase } from '../support-supabase';
 
 /**
@@ -7,18 +8,6 @@ import { stubSupabase } from '../support-supabase';
  * a shorter visual viewport on a full page (iPhone before Safari 27.3 and the iPhone app).
  */
 test.skip(({ isMobile }) => !isMobile, 'computers have no on-screen keyboard');
-
-const KEYBOARD = 380;
-
-async function coverWithKeyboard(page: Page): Promise<number> {
-  return page.evaluate((keyboard) => {
-    const visible = document.documentElement.clientHeight - keyboard;
-    const viewport = window.visualViewport!;
-    Object.defineProperty(viewport, 'height', { get: () => visible, configurable: true });
-    viewport.dispatchEvent(new Event('resize'));
-    return visible;
-  }, KEYBOARD);
-}
 
 async function above(target: Locator, limit: number) {
   await expect(target).toBeInViewport({ ratio: 1 });
