@@ -112,8 +112,10 @@
   justify-content: flex-start;
 }
 
-.nr-collection__more {
+/* Two classes, so the back button's margins (app.css) can't pull ⋯ back beside the name. */
+.nr-feed__back.nr-collection__more {
   margin-inline-start: auto;
+  margin-inline-end: calc(var(--nr-space-2) * -1);
 }
 
 /* Checkboxes in the picker and in Add saved items: a square, filled with a tick when on. */

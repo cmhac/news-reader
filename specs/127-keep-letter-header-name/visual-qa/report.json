@@ -1,0 +1,15 @@
+{
+  "hash": "6454d02013a20562b94ea476a67dd16859bb4daba28f818beddefaf7cd21b97a",
+  "commit": "5e84d68499e2de12ccc492be648109e85eab1244",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the open newsletter at 390 and 1280 px in light, dark and e-ink (page 1 of 1): name, date, subject and buttons are in place and nothing is clipped. No layout or style change.",
+    "Long name at 320 and 390 px is cut off with an ellipsis and moves no button (tests/ui/letter-header-name.spec.ts).",
+    "Snug: no errors; the warnings are on pages this change does not touch. Playwright with axe: 1210 passed, 124 skipped.",
+    "Not verified on a real phone or native app."
+  ]
+}

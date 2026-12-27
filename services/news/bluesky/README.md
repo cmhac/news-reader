@@ -9,9 +9,21 @@ For every active account in `source_accounts` that is due:
 1. Once a day, checks that the handle still points at the stored account (DID). If the handle now belongs to a different account, the account is not read until someone looks (`source-admin account check`).
 2. Reads the account's posts since the saved read point (the last 24 hours on a first read).
 3. Keeps posts that carry a link card. Reposts of other accounts, posts with no link and posts whose link is only in the text or a photo are skipped and counted.
-4. Resolves short links (bit.ly and the outlets' own shorteners) by asking only the shortener and stopping at the first address that is not a shortener. A link that will not resolve is retried on later passes for 24 hours.
+4. Resolves short links (bit.ly, the outlets' own shorteners and services learned since) by asking only the shortener and stopping at the first address that is not a shortener. A link that will not resolve is retried on later passes for 24 hours.
 5. Keeps links on the outlet's own domain, canonicalises them, and stores the item and the post. A story shared again updates the item's headline, subhead and image to the newest card and adds a post record; it never makes a second item.
 6. Records the read in `account_runs` and moves the account's read point.
+
+Posts it skips because their link is not on the outlet's site are noted in `skipped_links` for 7 days (the post's address and link, never its words). Admin warns when most of an account's links are skipped.
+
+### Learning a short-link service (spec 123)
+
+An outlet's own post can carry a short link to a service nobody listed. When the link looks short (`looks_short` in `links.py`: one path part of at most 15 characters, no query) and is on no outlet's site, the pass asks that address once where it redirects:
+
+- It leads to the outlet's own site: the service is saved in `short_link_services`, the story is stored, and the account's past 7 days are read again so earlier stories come back at their original times.
+- It is a page: the address is set aside for that outlet and never asked again.
+- It leads elsewhere or fails: another skipped link is tried on a later pass, three at most, with at least 6 hours before the last.
+
+The limits on that request: only links in an outlet's own posts, at most 10 unknown addresses a pass, public internet addresses only (`safe_http.py` checks the address and connects to the one it checked), ports 80 and 443, 10 seconds for the whole request, the page is never read, and no key or cookie is sent.
 
 Then it refreshes the like, repost, reply and quote counts of posts from the last 48 hours, and records the pass in `worker_runs`. Counts are stored only; nothing ranks by them.
 
@@ -49,9 +61,10 @@ Only these, checked by `tests/test_bsky_allowed_hosts.py`:
 
 - the database (`SUPABASE_URL`);
 - `public.api.bsky.app` (Bluesky's public API);
-- the link shorteners listed in `src/news_reader_news_bluesky/links.py`.
+- the short-link services in `short_link_services`, which start as the list in `src/news_reader_news_bluesky/links.py`;
+- an unknown address that looks like a short link in an outlet's own post, within the limits above.
 
-It never contacts a publisher's site.
+It never asks for a story's page. An unknown address that turns out to be a page is asked once, and the page is not read.
 
 ## Accounts
 

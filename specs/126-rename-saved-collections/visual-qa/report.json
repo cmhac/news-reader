@@ -1,0 +1,16 @@
+{
+  "hash": "69c3e30b7834570bd19ff0c1a3842ec0706800a2f7ab08b7aa25a3cfc34db41e",
+  "commit": "d133e897d2a24a050e2edb07a33d8b2ec98b39ca",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the collections list, a named collection and All at 390 and 1280 wide in light, dark and E-reader, and the list at 320 wide with the administrator's five tabs, on the demo reader.",
+    "Fixed: the ⋯ button sat beside the collection name; it is now at the top right (Playwright test in saved-collections.spec.ts).",
+    "Fixed: bold 'Collections' was 2 px wider than a 320 px five-tab slot; tab labels are now slightly tighter and have no side padding (test in saved-newsletters.spec.ts).",
+    "Snug: no errors. Its warnings are on the sample and sign-in snapshot pages and are not from this change.",
+    "Not verified: native shells and a real Android phone."
+  ]
+}

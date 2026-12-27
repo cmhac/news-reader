@@ -32,6 +32,8 @@ export interface Activity {
   newest: LinkCard[];
   /** The most common web host the cards link to, without www. */
   topHost: string | null;
+  /** Every card's address in the account's own posts, without reposts (spec 123). */
+  links: string[];
 }
 
 export type DirectoryErrorKind = 'empty' | 'not_found' | 'no_name_back' | 'unreachable';
@@ -128,6 +130,9 @@ const bare = (host: string) =>
     .replace(/\.$/, '')
     .replace(/^www\./, '');
 
+/** The site an address is on, without www. */
+export const siteOf = (url: string) => bare(new URL(url).hostname);
+
 /** True when the handle is the domain or a subdomain of it. */
 export const onDomain = (handle: string, domain: string): boolean => {
   const host = bare(handle);
@@ -183,12 +188,24 @@ export function cardOf(item: unknown): LinkCard | null {
   };
 }
 
-/** Counts link cards in an author feed answer and finds the host they mostly point at. */
+/** Whether an address looks like a short link: one path part of at most 15 characters and nothing
+ * after it (spec 123). The same rule as the news job's `looks_short` in links.py. */
+export function looksShort(url: string): boolean {
+  if (/[?#\s]/.test(url)) return false;
+  const { hostname, pathname, port, username } = new URL(url);
+  return (
+    !port && !username && /\.[^.]*[a-z][^.]*$/.test(hostname) && /^\/[^/]{1,15}$/.test(pathname)
+  );
+}
+
+/** Counts link cards in an author feed answer and finds the host they mostly point at. Short links
+ * say nothing about the outlet's own site, so they don't count toward the host. */
 export function activityOf(feed: unknown[]): Activity {
   const cards = feed.map(cardOf).filter((c): c is LinkCard => c !== null);
   const hosts = new Map<string, number>();
   for (const card of cards) {
-    const host = bare(new URL(card.url).hostname);
+    if (looksShort(card.url)) continue;
+    const host = siteOf(card.url);
     hosts.set(host, (hosts.get(host) ?? 0) + 1);
   }
   let topHost: string | null = null;
@@ -199,7 +216,18 @@ export function activityOf(feed: unknown[]): Activity {
       most = count;
     }
   }
-  return { posts: feed.length, linkCards: cards.length, newest: cards.slice(0, 3), topHost };
+  const links = feed
+    .filter((item) => record(item).reason === undefined)
+    .map(cardOf)
+    .filter((c): c is LinkCard => c !== null)
+    .map((c) => c.url);
+  return {
+    posts: feed.length,
+    linkCards: cards.length,
+    newest: cards.slice(0, 3),
+    topHost,
+    links,
+  };
 }
 
 /** The verification Bluesky reports on a profile or search result (spec 106). */

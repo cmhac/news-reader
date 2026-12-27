@@ -1,6 +1,11 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminApi } from '../src/data/adminApi';
-import { DEMO_HANDLES, demoAdminApi, demoBlueskyAnswer } from '../src/data/demoAdmin';
+import {
+  DEMO_HANDLES,
+  demoActivityFeed,
+  demoAdminApi,
+  demoBlueskyAnswer,
+} from '../src/data/demoAdmin';
 import { ACTIVITY_POSTS } from '../src/data/bluesky';
 import { explainInvitation, type InviteOutcome } from '../src/data/invitations';
 import { SUPABASE } from './support-supabase';
@@ -30,6 +35,7 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
           active: o.active,
           created_at: o.createdAt,
           item_count: o.itemCount,
+          short_links: o.shortLinks,
         })),
       );
     case 'admin_accounts':
@@ -45,6 +51,10 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
           last_item_at: x.lastItemAt,
           consecutive_failures: x.failures,
           handle_mismatch_since: x.handleMovedSince,
+          link_posts: x.linkPosts,
+          links_skipped: x.linksSkipped,
+          skipped_site: x.skippedSite,
+          site_check: x.siteCheck,
         })),
       );
     case 'admin_save_source':
@@ -67,6 +77,10 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.removeAccount(s('p_id'));
     case 'admin_update_account_handle':
       return api.updateHandle(s('p_id'), s('p_handle'), a.p_evidence as never);
+    case 'admin_check_short_link':
+      return api.checkShortLink(s('p_source_id'), s('p_host'));
+    case 'admin_short_link_services':
+      return api.shortLinkServices().then((list) => list.map((host) => ({ host })));
     case 'admin_runs':
       return api.runs((a.p_before as string | null) ?? undefined).then((list) =>
         list.map((r) => ({
@@ -243,26 +257,7 @@ async function bluesky(route: Route, api: AdminApi): Promise<void> {
     return json(sample!.status, sample!.body);
   }
   if (method === 'app.bsky.feed.getAuthorFeed') {
-    const did = url.searchParams.get('actor') ?? '';
-    const found = known.find((h) => h.did === did);
-    const cards = found?.cards ?? 0;
-    const host = found && !found.handle.endsWith('.bsky.social') ? found.handle : 'example.com';
-    const now = Date.now();
-    const titles = ['City council approves flood plan', 'What the new toll lanes will cost you'];
-    return json(200, {
-      feed: Array.from({ length: 50 }, (_, i) => ({
-        post: {
-          record: { createdAt: new Date(now - (80 + i * 75) * 60_000).toISOString() },
-          embed:
-            i < cards
-              ? {
-                  $type: 'app.bsky.embed.external#view',
-                  external: { uri: `https://www.${host}/story-${i}`, title: titles[i % 2] },
-                }
-              : null,
-        },
-      })),
-    });
+    return json(200, { feed: demoActivityFeed(url.searchParams.get('actor'), new Date()) });
   }
   return json(400, { error: 'InvalidRequest' });
 }

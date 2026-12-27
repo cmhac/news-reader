@@ -156,7 +156,7 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
           <LetterFrame
             {...frame({
               layout: 'toolbar',
-              backLabel: 'Saved',
+              backLabel: 'Collections',
               save: { saved: true, onToggle: noop },
               more: dots({ open: true }),
               children: <NewsletterPage headline="What the transit map leaves out" />,
