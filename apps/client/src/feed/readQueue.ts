@@ -4,6 +4,9 @@ export const QUEUE_KEY = 'nr.readQueue.v1';
 /** Hides and unhides that could not be sent yet (spec 043), kept apart from read changes. */
 export const HIDE_QUEUE_KEY = 'nr.hideQueue.v1';
 
+/** Started newsletters that could not be sent yet (spec 128). */
+export const STARTED_QUEUE_KEY = 'nr.startedQueue.v1';
+
 export type QueuedState = 'read' | 'unread';
 export type QueuedHide = 'hidden' | 'shown';
 
@@ -38,6 +41,10 @@ export function enqueueHide(id: string, hidden: boolean, storage: Storage = loca
   save(HIDE_QUEUE_KEY, { ...loadHideQueue(storage), [id]: hidden ? 'hidden' : 'shown' }, storage);
 }
 
+export function enqueueStarted(id: string, storage: Storage = localStorage): void {
+  save(STARTED_QUEUE_KEY, { ...load(STARTED_QUEUE_KEY, storage), [id]: 'started' }, storage);
+}
+
 /** Sends one queue in order; stops at the first failure and keeps the rest. */
 async function flush<T extends string>(
   key: string,
@@ -60,8 +67,9 @@ async function flush<T extends string>(
   return true;
 }
 
-/** Sends queued read changes, then queued hides. Returns true when both are empty. */
+/** Sends queued started marks, read changes, then hides. Returns true when all are empty. */
 export async function flushQueue(api: FeedApi, storage: Storage = localStorage): Promise<boolean> {
+  if (!(await flush(STARTED_QUEUE_KEY, (id) => api.setStarted(id), storage))) return false;
   const read = await flush<QueuedState>(
     QUEUE_KEY,
     (id, state) => api.setRead(id, state === 'read'),

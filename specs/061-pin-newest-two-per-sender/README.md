@@ -18,7 +18,7 @@ It adjusts the pinned group added in [043](../043-feed-pin-hide-banner/). It cha
 
 ## Status
 
-Built, in review
+Built. [spec 128](../128-finish-before-read/) added an exception: a newsletter you've started reading stays pinned even when its sender has two newer ones.
 
 ## Links
 

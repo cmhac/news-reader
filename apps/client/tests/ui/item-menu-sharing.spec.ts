@@ -1,8 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 057: the ⋯ menu in the reading view, public newsletter links, stop following, the feed menu. */
+/** Too long for one screen, so nothing is marked read by itself while a test looks (spec 128). */
+const LONG = readFileSync(new URL('../fixtures/long-letter.html', import.meta.url), 'utf8');
+const bodies = { 'demo-letter-1': LONG };
 const TOKEN = 'ab'.repeat(32);
 const COPIED = 'Link copied. Anyone with it can read this newsletter.';
 const noViolations = async (page: Page) =>
@@ -30,14 +34,14 @@ for (const width of [390, 1280]) {
   for (const mode of ['light', 'dark', 'eink'] as const) {
     test(`the ⋯ menu opens under its button at ${width} px in ${mode}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
-      await stubSupabase(page, { session: true });
+      await stubSupabase(page, { session: true, bodies });
       await page.goto(`/feed/letter/demo-letter-1?mode=${mode}`);
       await expect(more(page)).toHaveAttribute('aria-haspopup', 'menu');
       await more(page).click();
       await expect(more(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(entries(page)).toHaveText([
         'Find',
-        'Mark unread',
+        'Mark read',
         'Wrong topic…',
         'Add to collection…',
         'Stop following',
@@ -63,19 +67,19 @@ for (const width of [390, 1280]) {
 }
 
 test('Mark unread and Mark read swap in the menu', async ({ page }) => {
-  await stubSupabase(page, { session: true });
+  await stubSupabase(page, { session: true, bodies });
   await page.goto('/feed/letter/demo-letter-1');
-  await more(page).click();
-  await page.getByRole('menuitem', { name: 'Mark unread' }).click();
   await more(page).click();
   await page.getByRole('menuitem', { name: 'Mark read' }).click();
   await more(page).click();
-  await expect(entries(page).nth(1)).toHaveText('Mark unread');
+  await page.getByRole('menuitem', { name: 'Mark unread' }).click();
+  await more(page).click();
+  await expect(entries(page).nth(1)).toHaveText('Mark read');
 });
 
 test('Share makes a public link, copies it, then offers Stop sharing', async ({ page }) => {
   await grantClipboard(page);
-  const { rows } = await stubSupabase(page, { session: true });
+  const { rows } = await stubSupabase(page, { session: true, bodies });
   await page.goto('/feed/letter/demo-letter-1');
   await more(page).click();
   await page.getByRole('menuitem', { name: 'Share', exact: true }).click();
@@ -88,7 +92,7 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
   await more(page).click();
   await expect(entries(page)).toHaveText([
     'Find',
-    'Mark unread',
+    'Mark read',
     'Wrong topic…',
     'Add to collection…',
     'Stop following',

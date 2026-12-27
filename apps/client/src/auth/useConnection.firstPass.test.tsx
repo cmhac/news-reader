@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCESS, fakeClient, googleSession } from '../../tests/fakes';
+import { LEAVING_KEY, saveLeaving } from '../feed/leaving';
 import { PLACES_KEY, readPlace, rememberPlace } from '../feed/readingPlaces';
 import type { FirstPassProgress } from '../gmail/firstPass/runFirstPass';
 
@@ -126,5 +127,16 @@ describe('reading places on this device (spec 112)', () => {
     rememberPlace('letter-2', 0.4, Date.now());
     act(() => hook.result.current.disconnect());
     expect(readPlace('letter-2', Date.now())).toBeNull();
+  });
+
+  it('and so are the read newsletters waiting to leave the feed’s group (spec 128)', async () => {
+    const { hook } = setup();
+    saveLeaving({ 'letter-1': [Date.now(), 0] });
+    await act(async () => hook.result.current.signOut());
+    await waitFor(() => expect(window.localStorage.getItem(LEAVING_KEY)).toBeNull());
+
+    saveLeaving({ 'letter-2': [Date.now(), 0] });
+    act(() => hook.result.current.disconnect());
+    expect(window.localStorage.getItem(LEAVING_KEY)).toBeNull();
   });
 });

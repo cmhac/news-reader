@@ -140,12 +140,22 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await stubSupabase(page, { session: true });
+    // Short enough to fit on the screen, so an open one is read after 5 seconds (spec 128).
+    const ids = Array.from({ length: 12 }, (_, n) => `demo-letter-${n + 1}`);
+    await stubSupabase(page, {
+      session: true,
+      bodies: Object.fromEntries(ids.map((id) => [id, '<p>One short paragraph.</p>'])),
+    });
     await page.goto(`/saved/all?mode=${mode}`);
     await expect(page.getByText(META)).toBeVisible();
     // Open one so it is read, then come back to the list.
+    const read = page.waitForRequest(
+      (r) => r.url().includes('/rest/v1/reader_item_state') && r.method() !== 'GET',
+      { timeout: 15_000 },
+    );
     await savedList(page).locator('[data-row] button').first().click();
     await expect(page).toHaveURL(/\/saved\/all\/letter\//);
+    await read;
     await page.goBack();
     await expect(page.getByText(META)).toBeVisible();
     const cards = savedList(page).locator('.nr-feed-item');

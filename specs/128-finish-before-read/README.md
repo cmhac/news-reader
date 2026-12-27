@@ -23,7 +23,7 @@ This is part of the feed and the newsletter reading view. It changes the rules f
 
 ## Status
 
-Approved, being built
+Built, in review
 
 ## Links
 

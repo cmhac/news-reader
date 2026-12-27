@@ -18,7 +18,7 @@ This is a follow-up to the feed's pinned group (the pinned-newsletters spec, `..
 
 ## Status
 
-Built, in review
+Built. [spec 128](../128-finish-before-read/) changed what is pinned, so the counts also include newsletters you've started, even beyond a sender's two newest.
 
 ## Links
 

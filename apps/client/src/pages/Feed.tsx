@@ -40,6 +40,7 @@ import { ItemMenu } from './ItemMenu';
 import { NOT_SAVED, StopFollowing, stoppedText } from './StopFollowing';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
+import { inFront } from '../native/inFront';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter, SAVE_FAILED } from './Letter';
 import { UndoBar } from './UndoBar';
@@ -100,7 +101,12 @@ function FeedView() {
   const kind = useMemo(() => shellKind(), []);
   // "Show hidden items" is set in Settings and not remembered (specs 043, 122).
   const [showHidden] = useShowHidden(app.feed);
-  const feed = useFeed(app.feed, filter, { showHidden });
+  const feed = useFeed(app.feed, filter, {
+    showHidden,
+    // On a phone an open newsletter covers the list (spec 128).
+    viewing: () => inFront() && (wide || !letterId),
+    openId: letterId,
+  });
   // Spec 110: Add to collection, and the bars after saving and filing.
   const filing = useFiling(app.collections, {
     onSaved: (id) => feed.noteSaved(id, new Date().toISOString()),
@@ -348,8 +354,8 @@ function FeedView() {
     });
 
   const open = (item: FeedItemView) => {
+    // A newsletter is read once it is finished, not when it opens (spec 128); the letter says when.
     if (item.model.kind === 'newsletter') {
-      feed.setRead(item.id, true);
       const list = scroller.current as HTMLDivElement;
       savedScroll.current = { top: list.scrollTop, rows: visibleRows(list) };
       navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`, { state: carry(origin) });
@@ -559,12 +565,11 @@ function FeedView() {
             leadId={entry.id}
             others={othersOf(entry)}
             onOpen={open}
-            onOpenLetter={(letter, anchor) => {
-              feed.setRead(letter, true);
+            onOpenLetter={(letter, anchor) =>
               navigate(`/feed/letter/${encodeURIComponent(letter)}${search}`, {
                 state: { ...carry(origin), startAt: anchor },
-              });
-            }}
+              })
+            }
             onMenu={(view, row) => {
               setFoldEntry(row);
               setMenu(view);

@@ -113,6 +113,24 @@ describe('demo feed', () => {
     expect(after.every((e) => newestTwo.includes(e.id))).toBe(true);
   });
 
+  it('pins and counts a started newsletter beyond its sender’s 2 newest (spec 128)', async () => {
+    const api = demoFeedApi(NOW);
+    const older = (await api.page({ kind: 'sender', id: 'demo-sender-1' })).entries
+      .slice(2)
+      .find((e) => !e.is_read)!;
+    const mine = async () => {
+      const ids = (await api.pinned({ kind: 'all' })).map((e) => e.id);
+      const count = (await api.unreadCounts()).find((c) => c.key === 'sender:demo-sender-1')!;
+      return { pinned: ids.includes(older.id), unread: count.unread };
+    };
+    const before = await mine();
+    expect(before.pinned).toBe(false);
+    await api.setStarted(older.id);
+    expect(await mine()).toEqual({ pinned: true, unread: before.unread + 1 });
+    await api.setRead(older.id, true);
+    expect(await mine()).toEqual(before);
+  });
+
   it('pins unread newsletters, hides items and shows them on request (spec 043)', async () => {
     const api = demoFeedApi(NOW);
     const pinned = await api.pinned({ kind: 'all' });

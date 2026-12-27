@@ -225,7 +225,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       });
       return;
     }
-    saved.setRead(item.id, true);
+    // Read once it is finished, not when it opens (spec 128).
     savedScroll.current = (scroller.current as HTMLDivElement).scrollTop;
     navigate(`${base}/letter/${encodeURIComponent(item.id)}`);
   };

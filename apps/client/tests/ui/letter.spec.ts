@@ -154,7 +154,7 @@ for (const width of [390, 1280]) {
         // In the bar: E-reader's page bar has its own "Back to feed" on a one-page letter (spec 087).
         await expect(letter.locator('.nr-frame__bar').getByRole('button', { name })).toBeVisible();
       }
-      for (const name of ['Mark unread', 'Share']) {
+      for (const name of ['Mark read', 'Mark unread', 'Share']) {
         await expect(letter.getByRole('button', { name, exact: true })).toHaveCount(0);
       }
       // Spec 081: no images banner or button.

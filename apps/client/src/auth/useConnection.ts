@@ -23,6 +23,7 @@ import {
   type Intent,
   type Result,
 } from './google';
+import { clearLeaving } from '../feed/leaving';
 import { clearReadingPlaces } from '../feed/readingPlaces';
 import { invitedAddress, inviteOnlyNotice, notOwnGmail, takeGmailFor } from './inviteOnly';
 
@@ -279,6 +280,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     },
     disconnect: () => {
       clearReadingPlaces();
+      clearLeaving();
       stopFirstPass();
       setFirstPass(null);
       void disconnectGmail(client).then(async (error) => {
@@ -295,6 +297,7 @@ export function useConnection(client: SupabaseClient): ConnectionState {
     signOut: () =>
       void signOut(client).then(() => {
         clearReadingPlaces();
+        clearLeaving();
         takeGmailFor();
         setGmailNotOwn(null);
         setMessage(null);
