@@ -100,7 +100,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Text size', role: 'slider' },
     { key: 'End' },
     { wait: 2000 },
-    { click: 'Feed' },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
     { wait: 800 },
     { click: 'Sample newsletter subject line', exact: false },
     { wait: 1500 },
@@ -130,9 +130,9 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Users', role: 'link' },
     { click: 'Requests 2 waiting', role: 'link' },
     { click: 'Outlets', role: 'link' },
-    { click: 'Sources' },
-    { click: 'Settings' },
-    { click: 'Feed' },
+    { click: 'Sources', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Settings', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
   ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
