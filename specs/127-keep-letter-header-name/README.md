@@ -18,7 +18,7 @@ This is the newsletter reading view. It fixes a gap between that view and the pi
 
 ## Status
 
-Approved, being built.
+Built, waiting for review and merge.
 
 ## Links
 

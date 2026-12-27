@@ -11,7 +11,7 @@
 
 ## Phase 2: Polish
 
-- [ ] T005 Visual QA report in specs/127-keep-letter-header-name/visual-qa/report.json and the recording
+- [X] T005 Visual QA report in specs/127-keep-letter-header-name/visual-qa/report.json and the recording
 
 ## Dependencies
 
