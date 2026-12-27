@@ -1,0 +1,17 @@
+{
+  "hash": "7869cfdb6d3438ec6bd10843fce218b410e464287c73efca0e3d13bcab4dfa2e",
+  "commit": "48a319f521a192175775727f6f59b85dbb928d0e",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the Saved popup on the feed at phone and computer width in light, dark and E-reader, and the Review newsletters popup at both widths in light. Close is at least 44 by 44, and the popup clears the bottom tabs, topic bar and page bar.",
+    "Fixed: in E-reader the popup covered the topic bar above Newer and Older. Also fixed: the Saved popup is drawn beside the list column, so it missed the rules that lift popups above the page bar. popup-dismiss.spec.ts covers both.",
+    "Fixed: popups and the card menu shared a stacking level, so a popup could paint over an open menu.",
+    "Fixed: at 320 px wide with large text the message broke one letter to a line. The buttons now wrap under it, with a regression test.",
+    "Snug: no errors. Its warnings are on screens this change does not touch.",
+    "Could not verify: swiping on a real iPhone or Android device, screen reader announcements, and the Stopped following, E-reader switch and setup popups by eye (same component, covered by unit tests)."
+  ]
+}

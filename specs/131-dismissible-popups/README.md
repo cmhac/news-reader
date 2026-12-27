@@ -18,7 +18,7 @@ It covers the popups from hiding items, saved collections, following outlets, th
 
 ## Status
 
-Draft, in progress
+Built, waiting for review
 
 ## Links
 

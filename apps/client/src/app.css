@@ -437,7 +437,9 @@ body,
   /* Under backdrops and open menus, over the list (spec 131). */
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--nr-space-3);
   /* The finger drags the popup, not the page under it. */
   touch-action: none;
@@ -447,10 +449,10 @@ body,
   font: 400 var(--nr-text-small) / 1.3 var(--nr-font-sans);
 }
 
+/* Where the message would be squeezed, the buttons take the next line (spec 131). */
 .nr-undo > span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  flex: 1 1 8em;
+  overflow-wrap: break-word;
 }
 
 .nr-undo__close {

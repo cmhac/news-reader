@@ -149,3 +149,18 @@ test('the newsletter review popup closes and keeps the decision', async ({ page 
   await expect(bar).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Rejected 2' })).toBeVisible();
 });
+
+test('Close and the action stay on screen on a narrow phone with large text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const bar = await save(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  for (const name of ['Close', 'Add to collection']) {
+    const at = await box(bar.getByRole('button', { name }));
+    expect(at.x).toBeGreaterThanOrEqual(0);
+    expect(at.x + at.width).toBeLessThanOrEqual(320);
+  }
+  // Regression: the message broke one letter to a line beside the buttons.
+  const words = await box(bar.locator('span'));
+  expect(words.width).toBeGreaterThan(words.height);
+  await page.screenshot({ path: `test-results/popup-narrow.png` });
+});
