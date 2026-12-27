@@ -21,6 +21,8 @@ export interface AdminOutlet {
   active: boolean;
   createdAt: string;
   itemCount: number;
+  /** The short-link services known to lead to the outlet's own site (spec 123). */
+  shortLinks: string[];
 }
 
 /** One Bluesky account the news feed reads for an outlet, with its reading health. */
@@ -35,6 +37,13 @@ export interface AdminAccount {
   lastItemAt: string | null;
   failures: number;
   handleMovedSince: string | null;
+  /** Posts with a story link in the past 7 days, and how many of those were skipped (spec 123). */
+  linkPosts: number;
+  linksSkipped: number;
+  /** The site most skipped links went to. */
+  skippedSite: string | null;
+  /** Set when that site may be a short-link service: not confirmed, or a new check is waiting. */
+  siteCheck: 'unconfirmed' | 'requested' | null;
 }
 
 export interface OutletDraft {
@@ -119,6 +128,10 @@ export interface AdminApi extends InvitationsApi {
   setAccountActive(id: string, active: boolean): Promise<void>;
   removeAccount(id: string): Promise<void>;
   updateHandle(id: string, handle: string, evidence: Evidence): Promise<void>;
+  /** Asks the news job to check a possible short-link service again (spec 123). */
+  checkShortLink(sourceId: string, host: string): Promise<void>;
+  /** The short-link services News reader follows (spec 123). */
+  shortLinkServices(): Promise<string[]>;
   /** Passes newest first; `before` loads older ones. */
   runs(before?: string): Promise<Run[]>;
   runAccounts(runId: string): Promise<RunAccount[]>;
@@ -225,6 +238,7 @@ export function supabaseAdminApi(
         active: r.active === true,
         createdAt: r.created_at as string,
         itemCount: num(r.item_count),
+        shortLinks: (r.short_links as string[] | null) ?? [],
       })),
     accounts: async () =>
       (await rows<Record<string, unknown>>('admin_accounts')).map((r) => ({
@@ -238,6 +252,10 @@ export function supabaseAdminApi(
         lastItemAt: (r.last_item_at as string | null) ?? null,
         failures: num(r.consecutive_failures),
         handleMovedSince: (r.handle_mismatch_since as string | null) ?? null,
+        linkPosts: num(r.link_posts),
+        linksSkipped: num(r.links_skipped),
+        skippedSite: (r.skipped_site as string | null) ?? null,
+        siteCheck: (r.site_check as AdminAccount['siteCheck'] | undefined) ?? null,
       })),
     saveOutlet: (id, d) =>
       call<string>('admin_save_source', {
@@ -268,6 +286,10 @@ export function supabaseAdminApi(
         p_handle: handle,
         p_evidence: evidence,
       }),
+    checkShortLink: (sourceId, host) =>
+      call<void>('admin_check_short_link', { p_source_id: sourceId, p_host: host }),
+    shortLinkServices: async () =>
+      (await rows<{ host: string }>('admin_short_link_services')).map((r) => r.host),
     runs: async (before) =>
       (await rows<Record<string, unknown>>('admin_runs', { p_before: before ?? null })).map(
         (r) => ({

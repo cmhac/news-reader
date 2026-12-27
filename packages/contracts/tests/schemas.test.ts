@@ -28,6 +28,7 @@ const TABLES = [
   'newsletter_senders',
   'newsletter_shares',
   'outlet_requests',
+  'outlet_short_links',
   'pending_posts',
   'pipeline_errors',
   'reader_alerts',
@@ -38,8 +39,10 @@ const TABLES = [
   'reader_saved_items',
   'reader_settings',
   'reader_sources',
+  'short_link_services',
   'short_links',
   'signup_settings',
+  'skipped_links',
   'source_accounts',
   'sources',
   'storage_cleanup',
@@ -59,7 +62,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 50 tables of the contract', () => {
+  it('maps exactly the 53 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

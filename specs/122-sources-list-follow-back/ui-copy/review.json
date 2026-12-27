@@ -1,0 +1,255 @@
+{
+  "notes": [
+    "Read in Feed.tsx, Sources.tsx, SourceList.tsx, NewsletterSources.tsx and the Settings section what each line stands beside.",
+    "\"Back to Feed\": the arrow goes to the full feed when there is no earlier page, and \"all sources\" no longer names anything.",
+    "Lines deleted with the feed's Sources panel and with the inline senders on Sources have nothing left to label. Discover keeps its own \"Try again in a few minutes\"; only the copy on Sources and the old newsletter list went, because a Try again button now sits beside those errors.",
+    "\"[…] newsletters to review\" matches the feed banner and the navigation badge; the count of 1 reads \"1 newsletter\".",
+    "\"All\", \"Newsletters\", \"Outlets\", \"Unread\" are the filter chips, \"Show\" is their spoken group name. \"Unread\" lists newsletters with unread items, the only rows that show a count.",
+    "\"Add\" is the visible button; screen readers hear \"Add new sources\", as before.",
+    "\"No newsletters yet\" and \"No unread newsletters\" are empty results of a filter.",
+    "\"Turns off when you reopen News reader\" is true: the setting is held in memory only. It is a limit the reader needs.",
+    "\"Follow\", \"Following\", \"Review\", \"No new stories\" and \"Try again\" are unchanged wording in new places."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/nav/origin.ts",
+      "old": "Back to all sources",
+      "text": "Back to Feed",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "Sources ▾",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "‹ Sources",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Outlet",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Newsletter",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Bluesky",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "All sources",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Not in your feed",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Close sources",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Show in feed",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "[…] outlets",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsFeed.tsx",
+      "old": null,
+      "text": "Feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "Try again in a few minutes",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/FollowedRow.tsx",
+      "old": null,
+      "text": "No new stories",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "No unread",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "[…] unread",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "[…] waiting",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Waiting senders",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "See all […] waiting",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Your newsletters",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Try again in a few minutes",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Review newsletters",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Undo",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": "Follow […]",
+      "text": "Follow",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "All",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Newsletters",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Outlets",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Unread",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "No newsletters yet",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "No unread newsletters",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "1 newsletter to review",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "[…] newsletters to review",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Add",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Add new sources",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Show",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Try again",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/senders/SendersBanner.tsx",
+      "old": null,
+      "text": "Review",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/topics/FollowTopic.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/topics/FollowTopic.tsx",
+      "old": null,
+      "text": "Follow",
+      "decision": "keep"
+    }
+  ]
+}

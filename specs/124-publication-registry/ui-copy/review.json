@@ -1,0 +1,311 @@
+{
+  "notes": [],
+  "entries": [
+    {
+      "file": "apps/client/src/nav/origin.ts",
+      "old": "Back to all sources",
+      "text": "Back to Feed",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": "Sources ▾",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": "‹ Sources",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Outlet",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Newsletter",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Bluesky",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "All sources",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Not in your feed",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Close sources",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/SourceFilter.tsx",
+      "old": "Show in feed",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": "[…] outlets",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": null,
+      "text": "[…] of […] story links use […], which is new to News reader. It’s checked after you add the outlet.",
+      "decision": "new",
+      "exceptions": {
+        "length": "gives the count, the service and when it gets checked, so an admin can decide whether to add the outlet"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": null,
+      "text": "Most of its story links go to other sites, so they’ll be skipped",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "Short links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "old": null,
+      "text": "[…] of […] story links skipped this week. Couldn’t confirm that […] leads to […].",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "old": null,
+      "text": "[…] of […] story links skipped this week. Most go to other sites, such as […].",
+      "decision": "new",
+      "exceptions": {
+        "length": "gives how many were skipped and the site they went to, which is the whole reason for the warning"
+      }
+    },
+    {
+      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "old": null,
+      "text": "Check again",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "old": null,
+      "text": "Checking […] within 10 minutes",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "old": null,
+      "text": "Couldn’t save. Try again.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Most stories skipped",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/SettingsFeed.tsx",
+      "old": null,
+      "text": "Feed",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/Discover.tsx",
+      "old": "Try again in a few minutes",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/FollowedRow.tsx",
+      "old": null,
+      "text": "No new stories",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "No unread",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "[…] unread",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "[…] waiting",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Waiting senders",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "See all […] waiting",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Your newsletters",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Try again in a few minutes",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Review newsletters",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/NewsletterReview.tsx",
+      "old": "Undo",
+      "text": null,
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/OutletCard.tsx",
+      "old": "Follow […]",
+      "text": "Follow",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "All",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Newsletters",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Outlets",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Unread",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "No newsletters yet",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "No unread newsletters",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "1 newsletter to review",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "[…] newsletters to review",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Add",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Add new sources",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Show",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/pages/sources/SourceList.tsx",
+      "old": null,
+      "text": "Try again",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/senders/SendersBanner.tsx",
+      "old": null,
+      "text": "Review",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/topics/FollowTopic.tsx",
+      "old": null,
+      "text": "Following",
+      "decision": ""
+    },
+    {
+      "file": "apps/client/src/topics/FollowTopic.tsx",
+      "old": null,
+      "text": "Follow",
+      "decision": ""
+    },
+    {
+      "file": "supabase/migrations/20261227160000_learn_short_links.sql",
+      "old": null,
+      "text": "there is nothing to check for that address",
+      "decision": "new"
+    }
+  ]
+}

@@ -15,29 +15,26 @@ function setup(hidden: Set<string>, over: Partial<CatalogueApi> = {}) {
   return renderAt({ path: '/sources', routes, feed: demoFeedApi(NOW, hidden), catalogue });
 }
 
-const section = async () =>
-  (await screen.findByRole('heading', { name: 'News outlets' })).closest('section') as HTMLElement;
+/** The page narrowed to outlets, once they have loaded. */
+const section = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: 'Outlets' }));
+  return document.querySelector('.nr-sources') as HTMLElement;
+};
 const names = (el: HTMLElement) =>
   Array.from(el.querySelectorAll('.nr-outlet__name')).map((n) => n.textContent);
 
 afterEach(() => vi.useRealTimers());
 
 describe('Sources lists only followed outlets (spec 084)', () => {
-  it('lists the followed outlets A to Z with a count and Add new sources', async () => {
+  it('lists the followed outlets A to Z with an Add button', async () => {
     setup(new Set(['demo-outlet-1', 'demo-outlet-3']));
     const list = await section();
     expect(names(list)).toEqual(['Los Angeles Times', 'Tampa Bay Times', 'The Washington Post']);
-    expect(within(list).getByText('3 outlets')).toBeInTheDocument();
 
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Request an outlet/ })).toBeNull();
     fireEvent.click(within(list).getByRole('button', { name: 'Add new sources' }));
     expect(where()).toBe('/sources/discover');
-  });
-
-  it('says "1 outlet" for one', async () => {
-    setup(new Set(['demo-outlet-1', 'demo-outlet-2', 'demo-outlet-3', 'demo-outlet-4']));
-    expect(within(await section()).getByText('1 outlet')).toBeInTheDocument();
   });
 
   it('shows the empty state when the reader follows none', async () => {
@@ -53,7 +50,8 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     const list = await section();
     expect(list).toHaveTextContent('You don’t follow any outlets yet');
     expect(names(list)).toEqual([]);
-    fireEvent.click(within(list).getByRole('button', { name: 'Add new sources' }));
+    const empty = list.querySelector('.nr-outlets-empty') as HTMLElement;
+    fireEvent.click(within(empty).getByRole('button', { name: 'Add new sources' }));
     expect(where()).toBe('/sources/discover');
   });
 

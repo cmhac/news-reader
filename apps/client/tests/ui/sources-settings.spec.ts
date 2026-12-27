@@ -100,7 +100,7 @@ test('the request screen keeps the reading width on desktop and fields have a vi
   await page.goto('/sources/request?mode=eink');
   // Its own screen, not a sheet over the list (as the withdrawn add screen was).
   await expect(page.getByRole('heading', { level: 1, name: 'Request an outlet' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'News outlets' })).toHaveCount(0);
+  await expect(page.getByRole('searchbox', { name: 'Search sources' })).toHaveCount(0);
   const field = page.getByRole('textbox', { name: 'Website' });
   expect((await field.boundingBox())!.width).toBeLessThanOrEqual(640);
   const style = await field.evaluate((el) => {

@@ -37,7 +37,6 @@ describe('Sources for readers', () => {
   it('shows followed outlets with no account controls and no requests section', async () => {
     setup({ admin: false });
     expect(await outlet('Miami Herald')).toBeInTheDocument();
-    expect(screen.getByText('5 outlets')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Accounts for/ })).toBeNull();
     expect(screen.queryByRole('heading', { name: /^Requests/ })).toBeNull();
@@ -46,7 +45,7 @@ describe('Sources for readers', () => {
 
   it('has no way to add an outlet or account, for anyone', async () => {
     setup({ path: '/sources/add' });
-    await screen.findByRole('heading', { name: 'News outlets' });
+    await outlet('Miami Herald');
     expect(screen.queryByRole('region', { name: 'Add account' })).toBeNull();
     expect(screen.queryByRole('button', { name: /add account/i })).toBeNull();
   });
@@ -134,7 +133,10 @@ describe('Requesting an outlet', () => {
     const row = (await within(mine).findByText('Houston Chronicle')).closest('li') as HTMLElement;
     expect(row).toHaveTextContent('houstonchronicle.com · sent today');
     expect(row).toHaveTextContent('Waiting');
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Discover' }));
+    // The arrow at the top and the button under the sent request both go back.
+    const backs = screen.getAllByRole('button', { name: 'Back to Discover' });
+    expect(backs).toHaveLength(2);
+    fireEvent.click(backs[0] as HTMLElement);
     expect(where()).toBe('/sources/discover');
   });
 
@@ -211,7 +213,7 @@ describe('Requests moved to the admin section (spec 078)', () => {
         },
       },
     });
-    expect(await screen.findByRole('heading', { name: 'News outlets' })).toBeInTheDocument();
+    expect(await outlet('Miami Herald')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /waiting/ })).toBeNull();
     expect(asked).toBe(false);
   });

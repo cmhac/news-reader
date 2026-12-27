@@ -7,12 +7,11 @@ const axe = async (page: Page) => {
   expect(result.violations).toEqual([]);
 };
 
-/** The followed outlets' names (newsletter rows above them use the same row since spec 092). */
-const followedNames = (page: Page) =>
-  page
-    .locator('section', { has: page.getByRole('heading', { name: 'News outlets' }) })
-    .locator('.nr-outlet__name')
-    .evaluateAll((names) => names.map((n) => n.textContent));
+/** The names listed once the page is narrowed to outlets. */
+const followedNames = async (page: Page) => {
+  await page.getByRole('button', { name: 'Outlets', exact: true }).click();
+  return page.locator('.nr-outlet__name').evaluateAll((names) => names.map((n) => n.textContent));
+};
 
 /** No horizontal scrolling anywhere on the page. */
 const noOverflow = async (page: Page) =>
@@ -26,11 +25,9 @@ for (const mode of ['light', 'dark', 'eink']) {
   }) => {
     await stubSupabase(page, { session: true, hidden: ['demo-outlet-1', 'demo-outlet-3'] });
     await page.goto(`/sources?mode=${mode}`);
-    await expect(page.getByRole('heading', { name: 'News outlets' })).toBeVisible();
     await expect
       .poll(() => followedNames(page))
       .toEqual(['Los Angeles Times', 'Tampa Bay Times', 'The Washington Post']);
-    await expect(page.getByText('3 outlets')).toBeVisible();
     await expect(page.getByRole('checkbox')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add new sources' })).toBeVisible();
     await noOverflow(page);
@@ -45,7 +42,7 @@ test('the empty state offers Add new sources', async ({ page }) => {
   });
   await page.goto('/sources');
   await expect(page.getByText('You don’t follow any outlets yet')).toBeVisible();
-  await page.getByRole('button', { name: 'Add new sources' }).click();
+  await page.locator('.nr-outlets-empty').getByRole('button', { name: 'Add new sources' }).click();
   await expect(page).toHaveURL(/\/sources\/discover$/);
   await axe(page);
 });

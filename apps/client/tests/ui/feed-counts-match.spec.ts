@@ -2,35 +2,23 @@ import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase } from '../support-supabase';
 
 /**
- * Spec 103 (#192): the unread newsletter numbers (header line, Sources filter) equal what the
+ * Spec 103 (#192): the unread newsletter numbers (header line, Sources page) equal what the
  * "Unread newsletters" group shows: only each sender's 2 newest letters count.
  */
 const pinned = (page: Page) => page.locator('[aria-labelledby="nr-pinned-heading"] article');
 const meta = (page: Page) => page.locator('.nr-feed__meta > span').first();
 const number = async (text: Promise<string | null>) => Number(/\d+/.exec((await text) ?? '')?.[0]);
 
-/** Reads the header, the group heading and the Sources filter, and checks they are equal. */
+/** Reads the header and the group heading, and checks they are equal. */
 async function expectAgreement(page: Page): Promise<number> {
   const group = await number(page.locator('.nr-feed__pinned-count').first().textContent());
   await expect(page.locator('.nr-feed__pinned-count').first()).toHaveText(String(group));
   await expect(pinned(page)).toHaveCount(group);
   await expect(meta(page)).toHaveText(new RegExp(`^${group} unread newsletters? · updated `));
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
-  const list = page.getByRole('listbox');
-  await expect(list.getByRole('option', { name: /All sources/ })).toContainText(
-    `${group} unread newsletter`,
-  );
-  let sum = 0;
-  for (const option of await list.getByRole('option', { name: /Newsletter/ }).all()) {
-    sum += (await number(option.locator('.nr-count').textContent())) || 0;
-  }
-  expect(sum).toBe(group);
-  await page.keyboard.press('Escape');
-  await expect(list).toBeHidden();
   return group;
 }
 
-test('the header, the Sources filter and the group agree, and stay in step', async ({ page }) => {
+test('the header and the group agree, and stay in step', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   await page.getByRole('article').first().waitFor();

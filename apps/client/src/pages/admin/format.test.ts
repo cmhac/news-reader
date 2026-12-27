@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminAccount, AdminOutlet, AdminUser } from '../../data/adminApi';
 import type { AdminInvitation } from '../../data/invitations';
-import { dayLabel, invitationLine, outletLine, serviceName, triageLabel, userLine } from './format';
+import {
+  attention,
+  dayLabel,
+  invitationLine,
+  outletLine,
+  serviceName,
+  triageLabel,
+  userLine,
+} from './format';
 
 const NOW = new Date('2026-12-15T15:00:00Z');
 const outlet: AdminOutlet = {
@@ -14,6 +22,7 @@ const outlet: AdminOutlet = {
   active: true,
   createdAt: NOW.toISOString(),
   itemCount: 0,
+  shortLinks: [],
 };
 const account: AdminAccount = {
   id: 'a',
@@ -26,6 +35,10 @@ const account: AdminAccount = {
   lastItemAt: null,
   failures: 0,
   handleMovedSince: null,
+  linkPosts: 0,
+  linksSkipped: 0,
+  skippedSite: null,
+  siteCheck: null,
 };
 
 describe('outletLine', () => {
@@ -34,6 +47,26 @@ describe('outletLine', () => {
     expect(outletLine(outlet, [{ ...account, failures: 3, lastSuccessAt: null }], NOW)).toBe(
       '1 account',
     );
+  });
+});
+
+describe('attention (spec 123)', () => {
+  const skipping = { ...account, lastSuccessAt: '2026-12-15T14:50:00Z', linkPosts: 12 };
+  const most = { ...skipping, linksSkipped: 12, skippedSite: 'sho.test' };
+
+  it('marks an outlet whose links are mostly skipped, and keeps its normal line', () => {
+    expect(attention(outlet, [skipping])).toBeNull();
+    expect(attention(outlet, [skipping, most])).toBe('Most stories skipped');
+    expect(outletLine(outlet, [most], NOW)).toMatch(/^1 account · read /);
+  });
+
+  it('shows a more urgent problem first, and nothing for a paused outlet or account', () => {
+    expect(attention(outlet, [most, { ...account, handleMovedSince: NOW.toISOString() }])).toBe(
+      'Handle moved',
+    );
+    expect(attention(outlet, [{ ...most, failures: 3 }])).toBe('3 reads failed in a row');
+    expect(attention(outlet, [{ ...most, active: false }])).toBe('Not read: no active account');
+    expect(attention({ ...outlet, active: false }, [most])).toBeNull();
   });
 });
 

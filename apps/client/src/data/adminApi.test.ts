@@ -15,7 +15,7 @@ const directory = {
   })),
   resolve: vi.fn(async () => null),
   handleOf: vi.fn(async () => 'x.test'),
-  activity: vi.fn(async () => ({ posts: 0, linkCards: 0, newest: [], topHost: null })),
+  activity: vi.fn(async () => ({ posts: 0, linkCards: 0, newest: [], topHost: null, links: [] })),
   search: vi.fn(async () => ({ accounts: [], cursor: null })),
   profile: vi.fn(async () => {
     throw new Error('not_found');
@@ -87,6 +87,7 @@ describe('supabaseAdminApi', () => {
             active: false,
             created_at: '2026-12-01T00:00:00Z',
             item_count: '12',
+            short_links: ['bit.ly'],
           },
         ],
       },
@@ -103,6 +104,10 @@ describe('supabaseAdminApi', () => {
             last_item_at: '2026-12-02T00:00:00Z',
             consecutive_failures: 2,
             handle_mismatch_since: null,
+            link_posts: '12',
+            links_skipped: '7',
+            skipped_site: 'dlvr.it',
+            site_check: 'unconfirmed',
           },
         ],
       },
@@ -118,6 +123,7 @@ describe('supabaseAdminApi', () => {
         active: false,
         createdAt: '2026-12-01T00:00:00Z',
         itemCount: 12,
+        shortLinks: ['bit.ly'],
       },
     ]);
     expect(await api.accounts()).toEqual([
@@ -132,7 +138,32 @@ describe('supabaseAdminApi', () => {
         lastItemAt: '2026-12-02T00:00:00Z',
         failures: 2,
         handleMovedSince: null,
+        linkPosts: 12,
+        linksSkipped: 7,
+        skippedSite: 'dlvr.it',
+        siteCheck: 'unconfirmed',
       },
+    ]);
+  });
+
+  it('reads a server without the skip details as nothing skipped (spec 123)', async () => {
+    const { api } = fakeClient([{ data: [{ id: 's1' }] }, { data: [{ id: 'a1' }] }]);
+    expect((await api.outlets())[0]).toMatchObject({ shortLinks: [] });
+    expect((await api.accounts())[0]).toMatchObject({
+      linkPosts: 0,
+      linksSkipped: 0,
+      skippedSite: null,
+      siteCheck: null,
+    });
+  });
+
+  it('asks for a short-link check and lists the services (spec 123)', async () => {
+    const { api, calls } = fakeClient([{}, { data: [{ host: 'bit.ly' }, { host: 'dlvr.it' }] }]);
+    await api.checkShortLink('s1', 'dlvr.it');
+    expect(await api.shortLinkServices()).toEqual(['bit.ly', 'dlvr.it']);
+    expect(calls).toEqual([
+      ['admin_check_short_link', { p_source_id: 's1', p_host: 'dlvr.it' }],
+      ['admin_short_link_services', undefined],
     ]);
   });
 
