@@ -18,7 +18,7 @@ This is a small change to the pages built in [spec 100](../100-saved-newsletters
 
 ## Status
 
-Approved, being built
+Built, waiting for review
 
 ## Links
 

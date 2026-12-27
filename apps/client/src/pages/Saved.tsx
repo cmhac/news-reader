@@ -173,7 +173,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     [app.feed],
   );
 
-  // Back to Saved on a phone returns to the same place in the list.
+  // Back to Collections on a phone returns to the same place in the list.
   useEffect(() => {
     if (!listHidden && scroller.current) scroller.current.scrollTop = savedScroll.current;
   }, [listHidden]);

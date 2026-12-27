@@ -34,7 +34,7 @@ No setup or foundational work.
 
 - [X] T008 Add a Playwright check that "Collections" fits its tab at the narrowest width and largest text in `apps/client/tests/ui/saved-newsletters.spec.ts`
 - [X] T009 Update the click targets in `tooling/src/recording-scripts.ts`
-- [ ] T010 Copy review, visual QA report and recording for `specs/126-rename-saved-collections/`
+- [X] T010 Copy review, visual QA report and recording for `specs/126-rename-saved-collections/`
 
 ## Dependencies
 
