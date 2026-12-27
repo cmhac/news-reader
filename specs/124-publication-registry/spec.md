@@ -39,6 +39,7 @@ The proposal, with every measurement, is at <https://claude.ai/artifact/1a44W7yh
 - Q: May an administrator turn shared links off, or try them out first, for one outlet? → A: No. They are not optional. Every active outlet, new and existing, uses them from the first pass after this feature ships (Chris). FR-012, FR-013
 - Q: What happens to existing outlets and recent stories when this feature ships? → A: Right after the merge, with no manual step, the existing outlets' domain lists are built and their articles from the past 7 days are fetched (Chris). FR-037
 - Q: Does an administrator approve each domain News reader finds? → A: No. Domains are added automatically, with a rule that filters out common third-party platforms (Chris). What the rule holds back stays a suggestion. FR-009, FR-010
+- Q: How far back do a newly added outlet's own posts go? → A: 7 days, like the existing outlets at release, instead of 24 hours (Chris). Shared links for it still count from its first pass. FR-039
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -59,6 +60,7 @@ An administrator opens an outlet in Admin and sees its domains. They add another
 5. **Given** the outlet's main domain, **When** the administrator looks for a way to remove it, **Then** there is none. It can only be changed in Edit outlet, as today.
 6. **Given** Longreads has "Keep links to other sites" turned on, **When** its own account posts a story on another site, **Then** the story is kept under Longreads and opens at that site.
 7. **Given** this feature has just shipped, **When** the news job next reads an existing outlet's account, **Then** stories from its posts of the past 7 days that were skipped before are added at the time they were posted, and running it again adds nothing twice.
+8. **Given** an outlet that was just added, **When** the news job first reads its account, **Then** stories from its posts of the past 7 days are added at the times they were posted, and nothing older is.
 
 ---
 
@@ -171,6 +173,7 @@ The administrator can tell from Admin whether shared links are being read, how m
   - It is another outlet's site, or two outlets link to it often.
   - The outlet has "Keep links to other sites" on.
 - **FR-038**: After an address is added by itself, the outlet's posts of the past 7 days MUST be read again. Admin MUST say which addresses were added this way and let administrators remove them. An address an administrator removed or ignored MUST NOT return for that outlet. An address added by itself MUST make way for a new outlet whose main domain it is.
+- **FR-039**: The first reading of a newly added account MUST cover its posts of the past 7 days, and each story keeps the time of its post. Links other people share MUST be counted for a new outlet from its first pass on, not before.
 - **FR-011**: Add outlet MUST show the domains found in the chosen account's recent posts, with counts. The outlet's main domain is filled in as today. The others are offered, and those FR-010 would add start selected. One the administrator deselects counts as ignored.
 
 **Shared links**

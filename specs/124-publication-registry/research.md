@@ -134,7 +134,7 @@ A normal pass adds an estimated 5 to 15 seconds. Render bills cron jobs by runni
 
 **Result**: The rule in FR-010, run on these links with the finished code, adds nothing. The main domain is the whole list for all ten, and no left-out address reached the limits in FR-008. The migration turns on "Keep links to other sites" for Longreads.
 
-**The past 7 days**: an account is read a week back until its past month has been counted for suggestions, which happens once, in the first pass that reads it well. A mark set by the migration would not do: the old job could still run between the migration and the new release, and clear it. About 6 stories should arrive this way, all from Longreads, because spec 123 read the week again when it shipped.
+**The past 7 days**: an account is read a week back until its past month has been counted for suggestions, which happens once, in the first pass that reads it well. A mark set by the migration would not do: the old job could still run between the migration and the new release, and clear it. About 6 stories should arrive this way, all from Longreads, because spec 123 read the week again when it shipped. A newly added account follows the same path, so its first reading also covers 7 days (FR-039). Until now a new account went back only 24 hours.
 
 **Shared links**: between 12:37 PM ET on Dec 26 and the same time on Dec 27, 94 stories of these outlets were shared by three people with an agreed headline and a fresh date. Dev already had 46. The other 48 were from The New York Times (45), The Washington Post (2) and the Los Angeles Times (1). At five people there were about 35. This was one holiday weekend day, and official accounts were not taken out of the count.
 

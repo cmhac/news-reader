@@ -133,4 +133,5 @@ test('the domain field sits as close to its label as to its hint', async ({ page
   const above = field.y - (label.y + label.height);
   const below = hint.y - (field.y + field.height);
   expect(Math.abs(above - below)).toBeLessThan(1);
+  expect(above).toBeLessThan(5); // the form's 4 px gap, not that plus the label's own margin
 });

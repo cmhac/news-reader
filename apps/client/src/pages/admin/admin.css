@@ -272,6 +272,15 @@ p.nr-admin-callout {
   margin-bottom: var(--nr-space-4);
 }
 
+/* The form's gap already spaces a label, its field and its hint; their own margins would double it. */
+.nr-admin-form > .nr-field {
+  margin-bottom: 0;
+}
+
+.nr-admin-form > .nr-field__hint {
+  margin-top: 0;
+}
+
 .nr-admin-form .nr-actions {
   margin-top: var(--nr-space-3);
 }

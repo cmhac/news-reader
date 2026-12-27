@@ -29,7 +29,6 @@ def outlet(slug: str = "grist", domain: str = "grist.org", **changes: Any) -> Ac
         did=f"did:plc:{slug}",
         handle=domain,
         handle_checked_at=NOW,
-        created_at=NOW - timedelta(days=30),
     )
     return replace(made, **changes)
 
@@ -290,11 +289,20 @@ async def test_the_release_reads_every_account_once() -> None:
     assert starts[1] > NOW - timedelta(days=2)
 
 
-async def test_a_new_account_goes_back_a_day_before_it_was_added() -> None:
-    world = World(outlet(created_at=NOW - timedelta(minutes=5), reread_requested_at=NOW))
-    world.post(post("https://grist.org/old", 2 * DAY, "o"), post("https://grist.org/a", 60, "a"))
+async def test_a_new_account_starts_with_its_past_week() -> None:
+    world = World(outlet(read_through=None, links_counted_at=None))
+    world.post(
+        post("https://grist.org/older", 8 * DAY, "x"),
+        post("https://grist.org/old", 6 * DAY, "o"),
+        post("https://grist.org/a", 60, "a"),
+    )
     await run(world)
-    assert urls(world) == {"https://grist.org/a"}
+    assert urls(world) == {"https://grist.org/old", "https://grist.org/a"}
+    old = world.store.items[("src-grist", "https://grist.org/old")]
+    assert old["feed_time"] == NOW - timedelta(minutes=6 * DAY)  # its own time, not now
+    await later(world)
+    starts = [since for name, (_, since) in world.bluesky.calls if name == "author_feed"]
+    assert starts[-1] > NOW - timedelta(days=2)  # only the first read goes back that far
 
 
 async def test_a_failed_read_keeps_the_mark() -> None:

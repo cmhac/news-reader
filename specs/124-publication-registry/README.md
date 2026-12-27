@@ -20,7 +20,7 @@ It extends the Admin outlet screens from [078-admin-section](../078-admin-sectio
 
 ## Status
 
-Approved and built Dec 27 2026, in review in pull request 234. It starts for every outlet at the first pass after the merge, which also reads the past seven days of their own posts again
+Approved and built Dec 27 2026, in review in pull request 234. It starts for every outlet at the first pass after the merge, which also reads the past seven days of their own posts again. An outlet added later also starts with its past seven days
 
 ## Links
 

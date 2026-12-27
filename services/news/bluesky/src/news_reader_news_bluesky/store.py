@@ -49,7 +49,6 @@ class Account:
     handle_checked_at: datetime | None = None
     consecutive_failures: int = 0
     failure_reported: bool = False
-    created_at: datetime | None = None
     reread_requested_at: datetime | None = None
     links_counted_at: datetime | None = None
 
@@ -216,7 +215,7 @@ class PostgrestNewsStore(PostgrestStorage):
             "/source_accounts",
             params={
                 "select": "id,source_id,did,handle,read_through,next_read_at,handle_checked_at,"
-                "consecutive_failures,failure_reported,created_at,reread_requested_at,"
+                "consecutive_failures,failure_reported,reread_requested_at,"
                 "links_counted_at,"
                 "sources!inner(slug,domain,active)",
                 "active": "is.true",
@@ -238,7 +237,6 @@ class PostgrestNewsStore(PostgrestStorage):
                 handle_checked_at=_when(row.get("handle_checked_at")),
                 consecutive_failures=row.get("consecutive_failures") or 0,
                 failure_reported=bool(row.get("failure_reported")),
-                created_at=_when(row.get("created_at")),
                 reread_requested_at=_when(row.get("reread_requested_at")),
                 links_counted_at=_when(row.get("links_counted_at")),
             )

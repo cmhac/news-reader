@@ -110,7 +110,8 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 - [X] T048 Add clear domains by themselves: `add_clear_domains` in the migration, platforms by kind in `packages/contracts/data/general-sites.json`, `news/suggest.py`, `news/ingest.py`, `news/store.py`, `news/report.py`, tests first (FR-008 to FR-010, FR-038, `data-model.md` `source_domains.added_by`)
 - [X] T049 Say "Added automatically" in `admin/Domains.tsx`, start clear domains selected in `admin/AddOutlet.tsx` and ignore deselected ones, with tests (FR-011, FR-038)
 - [X] T050 Run the rule on real posts of the 10 existing outlets and 78 others, and note the results in `specs/124-publication-registry/research.md` (SC-002)
-- [ ] T051 Update the mockups, Playwright checks, visual review, copy review and recording for the changed screens
+- [X] T051 Update the mockups, Playwright checks, visual review, copy review and recording for the changed screens
+- [X] T052 Start a newly added account with its past 7 days in `news/ingest.py` and `news/store.py`, tests first (FR-039)
 
 ## Dependencies
 

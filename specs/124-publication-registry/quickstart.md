@@ -15,7 +15,7 @@ A dry run reads the live stream and writes nothing: `python -m news_reader_news_
 
 1. Render's Blueprint sync adds `SHARER_KEY` to `news-ingest-dev`. If the next pass says "no key", add a random value by hand.
 2. Every outlet shows its main domain, and Longreads has "Keep links to other sites" on. Within about 30 minutes, the stories skipped in the past 7 days are added at the times they were posted (about 6, all Longreads). Nothing appears twice.
-3. Add `thebaltimorebanner.com`. `thebanner.com` starts ticked. Add `theathletic.com`. `nytimes.com/athletic` is offered unticked, because it is another outlet's site. Tick it. Its stories arrive within 10 minutes.
+3. Add `thebaltimorebanner.com`. `thebanner.com` starts ticked. Its own stories of the past 7 days arrive at the times they were posted. Add `theathletic.com`. `nytimes.com/athletic` is offered unticked, because it is another outlet's site. Tick it. Its stories arrive within 10 minutes.
 4. After 10 minutes, Runs shows posts read, links matched and stories added. Shared links are on for every active outlet, so nothing has to be turned on. The first reading starts 24 hours back and takes two or three passes to catch up.
 5. After a day, open Shared links for The New York Times and The Washington Post. Compare the stories a day at each number of people with the list.
 6. Raise an outlet's number where three people bring too many stories.

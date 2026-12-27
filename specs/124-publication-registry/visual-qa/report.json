@@ -1,19 +1,20 @@
 {
-  "hash": "508df8bd15f9c4ff4e6fd0dc14f99ce161e4574ebe26e0056af9a8827b48b457",
-  "commit": "e32cfde5abaa4516f4076db9e476ff5dc2f05d7d",
+  "hash": "d231c41a28b037d68ba50a920b7e2a01d301bee09e2799d2e07ff5ceb76a99d5",
+  "commit": "38a8b833cf9c96b135f491166c07e842742885e4",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
   "findings": [
-    "Compared the outlets list, an outlet, a suggested domain, Add domain and its refusal, Add outlet, shared links (off, trial, on, removing a story), a pass and the Privacy page with the approved mockups, at 390 and 1280 to 1440 wide, in light, dark and e-ink, on the sample app.",
+    "Reviewed again after shared links became always on, domains began to be added automatically, and Admin moved into Settings: the outlets list, an outlet with an automatic domain and a suggestion, Add outlet with a clear domain ticked, shared links with and without stories, and removing a story, at 390 and 1440 wide, in light, dark and e-ink, on the sample app. No new problems.",
+    "Earlier review: Add domain and its refusal, a pass and the Privacy page, compared with the approved mockups in the same sizes and modes.",
     "Fixed: tapping a share minimum looked ignored until it was saved; the choice now shows at once (Playwright test in admin-registry.spec.ts).",
     "Fixed: the outlet's name touched the facts under it; there is now a gap (test in admin-registry.spec.ts).",
-    "Fixed: the domain field sat 7 px under its label instead of 4 (found by Snug; test in admin-registry.spec.ts). The other Admin fields use the same rule.",
+    "Fixed: in Admin forms a label and its hint sat 8 px from the field, twice the form's 4 px gap (found by Snug on Add domain; test in admin-registry.spec.ts). Add outlet, Edit outlet and Invite follow the same rule now.",
     "Fixed: a pass's time could split from its unit at the end of a line on phones.",
-    "Differs from the mockups on purpose: the suggestion line is shorter and gives the count (31 of its 40 recent links), and the list of added stories says Added with its total instead of Added this week.",
-    "axe: no violations in any mode. Snug now also covers the four new screens; its remaining warnings are gaps between groups and icon badges that exist on every Admin screen.",
+    "Differs from the mockups on purpose: the suggestion line is shorter and gives the count, and the list of added stories says Added with its total instead of Added this week.",
+    "axe: no violations in any mode. Snug covers the new screens; its remaining warnings are gaps between groups and icon badges that exist on every Admin screen.",
     "Not verified: native shells, a real phone, and real shared links, which need the job to run on dev."
   ]
 }

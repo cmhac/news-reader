@@ -590,18 +590,15 @@ class _Pass:
         at = self.now()
         created = await self._retry_pending(account, waiting, report) if waiting else False
         held = {pending.uri for pending in waiting}
-        last_week = at - WEEK
-        if account.created_at is not None:
-            last_week = max(last_week, account.created_at - timedelta(hours=24))
         since = at - timedelta(hours=self.options.backfill_hours)
         if account.read_through is not None:
             since = max(since, account.read_through - OVERLAP)
         # Before the first count no pass has used the domain rules yet, so the past week is read
-        # again with them (spec 124 FR-037).
+        # with them, also for an account that was just added (spec 124 FR-037, FR-039).
         week = account.reread_requested_at is not None or account.links_counted_at is None
         week = await self._try_again(account) or week
         while True:
-            started, start = self.now(), min(since, last_week) if week else since
+            started, start = self.now(), min(since, at - WEEK) if week else since
             entries = await self._patient(
                 lambda start=start: self.bluesky.author_feed(account.did, start)  # type: ignore[misc]
             )

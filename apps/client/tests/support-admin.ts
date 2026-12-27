@@ -86,11 +86,12 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.shortLinkServices().then((list) => list.map((host) => ({ host })));
     // Spec 124: domains and shared links.
     case 'admin_source_domains':
-      return api
-        .domains(s('p_source_id'))
-        .then((list) =>
-          list.map(({ main, ...d }) => ({ ...d, added_by: main ? 'main' : 'admin' })),
-        );
+      return api.domains(s('p_source_id')).then((list) =>
+        list.map(({ main, automatic, ...d }) => ({
+          ...d,
+          added_by: main ? 'main' : automatic ? 'automatic' : 'admin',
+        })),
+      );
     case 'admin_add_domain':
       return api.addDomain(
         s('p_source_id'),
