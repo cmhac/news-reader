@@ -17,4 +17,4 @@ description: "Tasks for 134-request-missing-outlet"
 ## Phase 3: Checks
 
 - [X] T005 Add `apps/client/tests/ui/request-outlet-box.spec.ts` (phone and desktop, three modes, axe, no sideways scroll)
-- [ ] T006 Copy review and visual QA report; recording once the pull request is open
+- [X] T006 Copy review and visual QA report; recording once the pull request is open
