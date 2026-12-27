@@ -1,0 +1,33 @@
+{
+  "notes": [
+    "Loading is the spoken name of the skeleton, never seen.",
+    "Collection and Topic show only when loading has finished or failed without a name.",
+    "Newsletter is the existing default sender in the reading bar, unchanged wording."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": null,
+      "text": "Collection",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/shell/TitleSkeleton.tsx",
+      "old": null,
+      "text": "Loading",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/topicHeading.ts",
+      "old": null,
+      "text": "Topic",
+      "decision": "new"
+    },
+    {
+      "file": "packages/ui/src/components/LetterFrame/LetterFrame.tsx",
+      "old": null,
+      "text": "Newsletter",
+      "decision": "keep"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { AdminIcon, FeedIcon, SavedIcon, SettingsIcon, SourcesIcon } from '../icons';
+import { FeedIcon, SavedIcon, SettingsIcon, SourcesIcon } from '../icons';
 import '../shared.css';
 import { CountBadge, badgeText } from '../CountBadge/CountBadge';
-import { placesFor, type Place } from '../navItems';
+import { PLACES, type Place } from '../navItems';
 import './NavSidebar.css';
 
 const ICONS = {
@@ -10,7 +10,6 @@ const ICONS = {
   sources: SourcesIcon,
   saved: SavedIcon,
   settings: SettingsIcon,
-  admin: AdminIcon,
 };
 
 const defaultBadgeLabel = (_place: Place, count: number) => `${badgeText(count)} new`;
@@ -24,8 +23,6 @@ export interface NavSidebarProps {
   badges?: Partial<Record<Place, number>>;
   /** The words the count adds to the place's accessible name. */
   badgeLabel?: (place: Place, count: number) => string;
-  /** Adds the Admin place, for administrators only (spec 078). */
-  admin?: boolean;
   /** Below the places, usually the source filter. */
   children?: ReactNode;
 }
@@ -37,13 +34,12 @@ export function NavSidebar({
   label = 'Main',
   badges = {},
   badgeLabel = defaultBadgeLabel,
-  admin = false,
   children,
 }: NavSidebarProps) {
   return (
     <nav aria-label={label} className="nr-sidebar">
       <div className="nr-sidebar__name">News reader</div>
-      {placesFor(admin).map(({ id, label }) => {
+      {PLACES.map(({ id, label }) => {
         const Icon = ICONS[id];
         const count = badges[id] ?? 0;
         const named = badgeText(count) === null ? null : badgeLabel(id, count);

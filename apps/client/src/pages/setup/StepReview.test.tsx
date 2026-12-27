@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { NOW } from '../../../tests/app';
@@ -113,5 +113,8 @@ describe('StepReview', () => {
     approve.click();
     expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    // Spec 131: an error popup stays until it is closed.
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 });

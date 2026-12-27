@@ -38,6 +38,7 @@ export {
   type SignInPhase,
 } from './components/SignInPanel/SignInPanel';
 export {
+  AdminIcon,
   BookmarkIcon,
   ChevronDown,
   ChevronUp,

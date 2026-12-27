@@ -50,12 +50,11 @@ for (const [size, step] of [
   ['default', null],
   ['largest', '3'],
 ] as const) {
-  test(`five bottom tabs, Admin last, fit a 320 px phone at the ${size} text size`, async ({
+  test(`four bottom tabs, also for administrators, fit a 320 px phone at the ${size} text size`, async ({
     page,
   }) => {
     if (step) await page.addInitScript((s) => localStorage.setItem('nr.textSize', s), step);
     await page.setViewportSize({ width: 320, height: 640 });
-    // No waiting outlet requests, so the Admin tab's badge can't race the text check.
     await stubSupabase(page, {
       session: true,
       admin: true,
@@ -65,7 +64,7 @@ for (const [size, step] of [
     await stubAdmin(page, { owner: true });
     await page.goto('/saved');
     const tabs = page.locator('.nr-tabs__tab');
-    await expect(tabs).toHaveText(['Feed', 'Sources', 'Collections', 'Settings', 'Admin']);
+    await expect(tabs).toHaveText(['Feed', 'Sources', 'Collections', 'Settings']);
     for (const label of await page.locator('.nr-tabs__tab span').all())
       expect(await label.evaluate((el) => el.getClientRects().length)).toBe(1);
     for (const tab of await tabs.all()) {

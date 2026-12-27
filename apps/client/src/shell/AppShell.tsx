@@ -11,19 +11,16 @@ const placeOf = (path: string): Place =>
     ? 'sources'
     : path.startsWith('/saved')
       ? 'saved'
-      : path.startsWith('/settings')
+      : // Admin opens from Settings, so it counts as part of it (spec 133).
+        path.startsWith('/settings') || path.startsWith('/admin')
         ? 'settings'
-        : path.startsWith('/admin')
-          ? 'admin'
-          : 'feed';
+        : 'feed';
 
-const badgeLabel = (place: Place, count: number) =>
-  place === 'admin'
-    ? `${badgeText(count)} ${count === 1 ? 'outlet request' : 'outlet requests'} waiting`
-    : `${badgeText(count)} ${count === 1 ? 'newsletter' : 'newsletters'} to review`;
+const badgeLabel = (_place: Place, count: number) =>
+  `${badgeText(count)} ${count === 1 ? 'newsletter' : 'newsletters'} to review`;
 
-/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Saved, Settings, and Admin for
- * administrators, spec 078 and spec 100). */
+/** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Saved, Settings;
+ * spec 100). Administrators open Admin from Settings (spec 133). */
 export function AppShell({ children }: { children: ReactNode }) {
   const wide = useWide();
   const navigate = useNavigate();
@@ -44,19 +41,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     () => ({ count: requests, set: setRequests }),
     [requests, setRequests],
   );
-  const badges = { sources: count, admin: requests };
+  const badges = { sources: count };
   return (
     <WaitingContext.Provider value={waiting}>
       <RequestCountContext.Provider value={requestCount}>
         <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>
           {wide ? (
-            <NavSidebar
-              active={active}
-              onChange={go}
-              badges={badges}
-              badgeLabel={badgeLabel}
-              admin={admin}
-            >
+            <NavSidebar active={active} onChange={go} badges={badges} badgeLabel={badgeLabel}>
               {app.kind === 'ready' ? (
                 <button
                   type="button"
@@ -71,13 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="nr-app__main">
             {children}
             {wide || frameOpen ? null : (
-              <NavTabs
-                active={active}
-                onChange={go}
-                badges={badges}
-                badgeLabel={badgeLabel}
-                admin={admin}
-              />
+              <NavTabs active={active} onChange={go} badges={badges} badgeLabel={badgeLabel} />
             )}
           </div>
         </div>

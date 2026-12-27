@@ -1,5 +1,5 @@
-import { Button } from '@news-reader/ui';
 import { useEffect, useRef } from 'react';
+import { PopupBar } from './PopupBar';
 
 /** How long the bar stays (spec 110 contracts/ui.md, bars). */
 export const BAR_MS = 6_000;
@@ -13,10 +13,19 @@ export interface SavedBarProps {
   /** The bar went away by itself. */
   onTimeout: () => void;
   ms?: number;
+  /** The reader closed it (spec 131). */
+  onDismiss: () => void;
 }
 
 /** A short bar after saving or filing, with one action (spec 110 FR-005). Looks like the undo bar. */
-export function SavedBar({ text, action, onAction, onTimeout, ms = BAR_MS }: SavedBarProps) {
+export function SavedBar({
+  text,
+  action,
+  onAction,
+  onTimeout,
+  onDismiss,
+  ms = BAR_MS,
+}: SavedBarProps) {
   const gone = useRef(onTimeout);
   gone.current = onTimeout;
   useEffect(() => {
@@ -24,9 +33,6 @@ export function SavedBar({ text, action, onAction, onTimeout, ms = BAR_MS }: Sav
     return () => window.clearTimeout(timer);
   }, [text, ms]);
   return (
-    <div role="status" className="nr-undo">
-      <span>{text}</span>
-      <Button onClick={onAction}>{action}</Button>
-    </div>
+    <PopupBar text={text} action={{ label: action, onClick: onAction }} onDismiss={onDismiss} />
   );
 }

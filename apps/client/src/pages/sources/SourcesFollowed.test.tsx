@@ -25,6 +25,22 @@ const names = (el: HTMLElement) =>
 
 afterEach(() => vi.useRealTimers());
 
+describe('Outlets that fail to load (spec 134)', () => {
+  it('says so on All and Outlets only', async () => {
+    setup(new Set(), { outlets: () => Promise.reject(new CatalogueError('x')) });
+    const failed = () => screen.queryByText('Couldn’t load your sources');
+    await screen.findByText('Couldn’t load your sources');
+    for (const [filter, shown] of [
+      ['Outlets', true],
+      ['Newsletters', false],
+      ['Unread', false],
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: filter }));
+      expect(failed() !== null).toBe(shown);
+    }
+  });
+});
+
 describe('Sources lists only followed outlets (spec 084)', () => {
   it('lists the followed outlets A to Z with an Add button', async () => {
     setup(new Set(['demo-outlet-1', 'demo-outlet-3']));
@@ -63,6 +79,18 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     });
     const row = (await screen.findByRole('button', { name: /^Miami Herald/ })) as HTMLElement;
     expect(row).toHaveTextContent('No new stories');
+  });
+
+  it('closes the Stopped following popup and stays stopped (spec 131)', async () => {
+    const hidden = new Set<string>();
+    setup(hidden);
+    const list = await section();
+    fireEvent.click(within(list).getByRole('button', { name: 'More for Miami Herald' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    const bar = (await screen.findByText('Stopped following Miami Herald')).closest('.nr-undo')!;
+    fireEvent.click(within(bar as HTMLElement).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Stopped following Miami Herald')).toBeNull();
+    expect(hidden.has('demo-outlet-3')).toBe(true);
   });
 
   it('stops following from the ⋯ menu, with Undo', async () => {
