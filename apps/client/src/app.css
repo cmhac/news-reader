@@ -28,6 +28,16 @@ body,
   font-family: var(--nr-font-sans);
 }
 
+/* Spec 132: end the app where the keyboard starts (0 where the browser shrinks the page itself). */
+/* The root selector outweighs Ionic's own ion-app rule, which is added after this file. */
+:root[data-keyboard='open'] ion-app {
+  bottom: var(--nr-keyboard);
+}
+
+:root[data-keyboard='open'] .nr-app {
+  padding-bottom: 0;
+}
+
 .nr-app {
   display: flex;
   height: 100%;
@@ -314,6 +324,33 @@ body,
   background: var(--nr-image-fill);
 }
 
+/* A header title on its way (spec 130): one line high, so nothing moves when the words come. */
+.nr-titleskel {
+  display: inline-block;
+  position: relative;
+  width: 9em;
+  max-width: 100%;
+}
+
+.nr-titleskel::before {
+  content: '';
+  position: absolute;
+  inset: 0.15em 0;
+  background: var(--nr-image-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-mode='eink']) .nr-titleskel::before {
+    animation: nr-titleskel 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes nr-titleskel {
+  to {
+    opacity: 0.5;
+  }
+}
+
 /* Panels: source filter, item menu, confirm */
 .nr-panel {
   position: absolute;
@@ -334,6 +371,8 @@ body,
 .nr-panel--bottom {
   bottom: 0;
   border-bottom: 0;
+  /* Spec 132: on a short screen, such as above a keyboard, a sheet takes more of it. */
+  max-height: max(70%, min(100% - var(--nr-space-6) - var(--nr-border-width), 30rem));
 }
 
 .nr-backdrop {

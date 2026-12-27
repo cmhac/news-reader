@@ -866,7 +866,10 @@ describe('less common paths (spec 110)', () => {
     vi.spyOn(collections, 'list').mockRejectedValue(failing());
     start(`/saved/c/${made.id}`, feed, collections);
     expect(await screen.findByRole('region', { name: 'Collections' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(''));
+    // Spec 130: the list could not be read, so words stand where the name would be.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Collection' }),
+    ).toBeInTheDocument();
     await act(async () => undefined);
     expect(screen.queryByText(/Nothing in/)).toBeNull();
     expect(screen.queryByRole('article')).toBeNull();
@@ -894,5 +897,26 @@ describe('less common paths (spec 110)', () => {
     fireEvent.click(long);
     expect(await screen.findByRole('alert')).toHaveTextContent(PICKER_FAILED);
     expect(long).toBeChecked();
+  });
+});
+
+describe('collection title while loading (spec 130)', () => {
+  const named = async (list: CollectionsApi['list']) => {
+    const feed = demoFeedApi(NOW);
+    const base = demoCollectionsApi(feed, () => NOW);
+    const [first] = await base.list();
+    start(`/saved/c/${first!.id}`, feed, { ...base, list });
+  };
+
+  it('draws a skeleton, not an empty title, until the name arrives', async () => {
+    await named(() => new Promise<never>(() => undefined));
+    expect(screen.getByRole('heading', { level: 1, name: 'Loading' })).toBeInTheDocument();
+  });
+
+  it('falls back to words when the list cannot be read', async () => {
+    await named(() => Promise.reject(failing()));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Collection' }),
+    ).toBeInTheDocument();
   });
 });

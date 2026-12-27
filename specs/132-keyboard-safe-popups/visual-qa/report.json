@@ -1,0 +1,14 @@
+{
+  "hash": "12d1d61f7456efaa23053af0ee24c994fbf3c594978450dbc46d7dfa5081f5bf",
+  "commit": "2cc5512b5dfc78eaf5654d43c382e4b0802087df",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the Edit topics sheet with a stand-in keyboard at phone size in light, dark and e-ink: box and results sit above it, nothing clipped beyond normal scrolling.",
+    "Fixed: Ionic's own ion-app rule overrode the first version; a sheet with the taller cap overflowed by its border.",
+    "Could not verify: a real on-screen keyboard (Android installed web app, iPhone, native apps). Steps in quickstart.md."
+  ]
+}
