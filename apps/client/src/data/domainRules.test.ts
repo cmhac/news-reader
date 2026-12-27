@@ -25,24 +25,35 @@ describe('linkedDomains', () => {
         ...links(2, (i) => `https://hcn.org/articles/story/${i}`),
         ...links(5, (i) => `https://www.highcountrynews.org/a/${i}`),
       ]),
-    ).toEqual([{ host: 'hcn.org', section: '', count: 11 }]);
+    ).toEqual([{ host: 'hcn.org', section: '', count: 11, clear: true }]);
   });
 
   it('names the section when every link shares it, and never a date', () => {
     expect(linked(links(3, (i) => `https://mag.test/Reports/${i}`))).toEqual([
-      { host: 'mag.test', section: '/reports', count: 3 },
+      { host: 'mag.test', section: '/reports', count: 3, clear: false },
     ]);
     expect(linked(links(3, (i) => `https://mag.test/2026/${i}`))).toEqual([
-      { host: 'mag.test', section: '', count: 3 },
+      { host: 'mag.test', section: '', count: 3, clear: false },
     ]);
   });
 
   it('offers a section of a listed outlet’s site only when most links go there', () => {
     const athletic = links(9, (i) => `https://www.nytimes.com/athletic/${i}/2026/game`);
     expect(linked([...athletic, ...links(4, (i) => `https://nytimes.com/2026/${i}`)])).toEqual([
-      { host: 'nytimes.com', section: '/athletic', count: 9 },
+      { host: 'nytimes.com', section: '/athletic', count: 9, clear: false },
     ]);
     expect(linked([...athletic, ...links(9, (i) => `https://nytimes.com/2026/${i}`)])).toEqual([]);
+  });
+
+  it('is clear about a site in 5 posts and a fifth of the links', () => {
+    const clear = (at: number, elsewhere: number) =>
+      linked([
+        ...links(at, (i) => `https://mag.test/2026/${i}`),
+        ...links(elsewhere, (i) => `https://highcountrynews.org/a/${i}`),
+      ])[0]?.clear;
+    expect(clear(5, 20)).toBe(true);
+    expect(clear(5, 21)).toBe(false);
+    expect(clear(4, 0)).toBe(false);
   });
 
   it('leaves out short links, general sites, rare ones and words', () => {

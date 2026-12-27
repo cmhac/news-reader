@@ -13,7 +13,7 @@ import {
   type Evidence,
   type Identity,
 } from '../../data/bluesky';
-import { linkedDomains, ownerOf } from '../../data/domainRules';
+import { linkedDomains, ownerOf, type LinkedDomain } from '../../data/domainRules';
 import type { ReadyState } from '../../shell/AppContext';
 import { saying, type AdminStore } from '../Admin';
 import { when } from '../sources/when';
@@ -90,8 +90,8 @@ export function AddOutlet({
     homepage: '',
     paywalled: false,
   });
-  /** The other domains ticked as the new outlet's own (spec 124). */
-  const [chosen, setChosen] = useState<string[]>([]);
+  /** The other domains whose tick was changed. The clear ones start ticked (spec 124). */
+  const [changed, setChanged] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [askUnverified, setAskUnverified] = useState(false);
@@ -114,7 +114,7 @@ export function AddOutlet({
     ]);
     if (turn !== latest.current) return;
     setFound({ identity, activity, services, chosen });
-    setChosen([]);
+    setChanged([]);
     if (!outlet) setDraft((d) => ({ ...d, ...prefill(identity, activity) }));
   };
 
@@ -220,10 +220,15 @@ export function AddOutlet({
           outlets.map((o) => o.domain),
         )
       : [];
-  const picked = linked.map(addressOf).filter((address) => chosen.includes(address));
-  const pickedRules = linked
-    .filter((d) => chosen.includes(addressOf(d)))
-    .map(({ host, section }) => ({ source: 'new', host, section, belongs: true }));
+  const ticked = (d: LinkedDomain) => d.clear !== changed.includes(addressOf(d));
+  const picked = linked.filter(ticked);
+  const refused = linked.filter((d) => d.clear && !ticked(d));
+  const pickedRules = picked.map(({ host, section }) => ({
+    source: 'new',
+    host,
+    section,
+    belongs: true,
+  }));
 
   const save = async (found: Seen, confirmed: boolean) => {
     const { evidence } = found;
@@ -237,7 +242,9 @@ export function AddOutlet({
     try {
       const target = outlet ? outlet.id : (created = await api.saveOutlet(null, draft));
       await api.addAccount(target, found.identity.did, found.identity.handle, evidence);
-      for (const address of picked) await api.addDomain(target, address, true, true);
+      for (const d of picked) await api.addDomain(target, addressOf(d), true, true);
+      // The news job would add these by itself.
+      for (const d of refused) await api.ignoreDomain(target, addressOf(d));
       await store.loadCatalogue();
       navigate(
         `/admin/outlets/${target}`,
@@ -446,13 +453,14 @@ export function AddOutlet({
                   <label key={address} className="nr-admin-radio nr-admin-radio--line">
                     <input
                       type="checkbox"
-                      checked={chosen.includes(address)}
-                      onChange={(e) => {
-                        const { checked } = e.target;
-                        setChosen((list) =>
-                          checked ? [...list, address] : list.filter((a) => a !== address),
-                        );
-                      }}
+                      checked={ticked(d)}
+                      onChange={() =>
+                        setChanged((list) =>
+                          list.includes(address)
+                            ? list.filter((a) => a !== address)
+                            : [...list, address],
+                        )
+                      }
                     />
                     <span className="nr-admin-radio__address">{address}</span>
                     <span className="nr-admin-radio__side">

@@ -128,9 +128,7 @@ describe('supabaseAdminApi', () => {
         itemCount: 12,
         shortLinks: ['bit.ly'],
         keepOtherSites: false,
-        sharedLinks: 'off',
         shareMinimum: 0,
-        sharedSince: null,
         suggestions: 0,
       },
     ]);
@@ -438,13 +436,15 @@ describe('the publication registry (spec 124)', () => {
         data: [
           { id: 'd1', host: 'x.test', section: '', belongs: true, added_by: 'main' },
           { id: 'd2', host: 'x.test', section: '/ads', belongs: false, added_by: 'admin' },
+          { id: 'd3', host: 'z.test', section: '', belongs: true, added_by: 'automatic' },
         ],
       },
       { data: [{ host: 'y.test', section: '/a', posts: '4', links: 9 }] },
     ]);
     expect(await api.domains('s1')).toEqual([
-      { id: 'd1', host: 'x.test', section: '', belongs: true, main: true },
-      { id: 'd2', host: 'x.test', section: '/ads', belongs: false, main: false },
+      { id: 'd1', host: 'x.test', section: '', belongs: true, main: true, automatic: false },
+      { id: 'd2', host: 'x.test', section: '/ads', belongs: false, main: false, automatic: false },
+      { id: 'd3', host: 'z.test', section: '', belongs: true, main: false, automatic: true },
     ]);
     expect(await api.suggestions('s1')).toEqual([
       { host: 'y.test', section: '/a', posts: 4, links: 9 },
@@ -461,7 +461,7 @@ describe('the publication registry (spec 124)', () => {
     await api.removeDomain('d1');
     await api.setKeepOtherSites('s1', true);
     await api.ignoreDomain('s1', 'y.test');
-    await api.setSharedLinks('s1', 'trial', 3);
+    await api.setShareMinimum('s1', 5);
     await api.removeSharedStory('t1');
     expect(calls).toEqual([
       [
@@ -471,7 +471,7 @@ describe('the publication registry (spec 124)', () => {
       ['admin_remove_domain', { p_id: 'd1' }],
       ['admin_set_keep_other_sites', { p_source_id: 's1', p_on: true }],
       ['admin_ignore_domain', { p_source_id: 's1', p_address: 'y.test' }],
-      ['admin_set_shared_links', { p_source_id: 's1', p_mode: 'trial', p_minimum: 3 }],
+      ['admin_set_share_minimum', { p_source_id: 's1', p_minimum: 5 }],
       ['admin_remove_shared_story', { p_story_id: 't1' }],
     ]);
   });
@@ -497,7 +497,6 @@ describe('the publication registry (spec 124)', () => {
             url: 'https://x.test/a',
             people: 3,
             first_shared_at: '2026-12-27T10:00:00Z',
-            state: 'added',
           },
         ],
       },
@@ -508,14 +507,13 @@ describe('the publication registry (spec 124)', () => {
       { data: [] },
     ]);
     expect(await api.sharedCounts('s1')).toEqual([{ minimum: 3, stories: 7, perDay: 1 }]);
-    expect(await api.sharedStories('s1', 3)).toEqual([
+    expect(await api.sharedStories('s1')).toEqual([
       {
         id: 't1',
         title: 'A',
         url: 'https://x.test/a',
         people: 3,
         firstSharedAt: '2026-12-27T10:00:00Z',
-        state: 'added',
       },
     ]);
     expect(await api.sharedReading()).toEqual({

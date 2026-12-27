@@ -6,10 +6,9 @@ Every new table has row-level security on, no policy, and no grants to `anon` or
 
 | Name | Values |
 | --- | --- |
-| `shared_links_mode` | `off`, `trial`, `on` |
 | `shared_story_state` | `counting`, `added`, `removed` |
 | `item_route` | `account`, `shares` |
-| `domain_added_by` | `main`, `admin`, `suggestion` |
+| `domain_added_by` | `main`, `admin`, `suggestion`, `automatic` |
 
 ## Tables
 
@@ -19,9 +18,9 @@ Every new table has row-level security on, no policy, and no grants to `anon` or
 - Unique (`host`, `section`) where `belongs`. Unique (`source_id`, `host`, `section`).
 - One `main` row per outlet, always `belongs` with no section. A trigger on `sources` writes it.
 
-**`source_settings`**: `source_id` (key, cascade), `keep_other_sites` (false), `shared_links` (`off`), `share_minimum` (3; one of 2, 3, 4, 5, 10), `shared_since` (when trial or on began; empty exactly when off), `updated_at`. A trigger adds the row with the outlet.
+**`source_settings`**: `source_id` (key, cascade), `keep_other_sites` (false), `share_minimum` (3; one of 2, 3, 4, 5, 10), `updated_at`. A trigger adds the row with the outlet.
 
-**`source_link_counts`**: `source_id`, `day`, `host`, `section`, `posts`. Key: all but `posts`. An empty host holds covered, short and general links. Deleted after 30 days.
+**`source_link_counts`**: `source_id`, `day`, `host`, `section`, `posts`. Key: all but `posts`. An empty host holds covered and short links. Deleted after 30 days.
 
 **`ignored_domains`**: `source_id`, `host`, `section`, `created_at`. Key: the first three.
 
@@ -52,4 +51,4 @@ A `removed` story never returns to `counting`. An official post creates the item
 
 ## Deletion
 
-One function, `prune_shares()`, runs at the end of every pass, also when no outlet uses shared links and when reading failed. This keeps the 7-day promise after an outlet is turned off.
+One function, `prune_shares()`, runs at the end of every pass, also when no outlet is active and when reading failed. This keeps the 7-day promise after an outlet is paused.

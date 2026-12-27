@@ -46,16 +46,14 @@ export function demoRegistry(
   refuse: Refuse,
 ): RegistryApi {
   const rules: (OutletDomain & { sourceId: string })[] = [
-    { host: 'latimes.com', section: '/games', belongs: false, main: false },
-  ].map((r) => ({ ...r, id: 'rule-1', sourceId: 'demo-outlet-2' }));
+    { sourceId: 'demo-outlet-2', host: 'latimes.com', section: '/games', belongs: false },
+    { sourceId: 'demo-outlet-10', host: 'hcn.org', section: '', belongs: true, automatic: true },
+  ].map((r, i) => ({ automatic: false, ...r, id: `rule-${i + 1}`, main: false }));
   const suggested: (DomainSuggestion & { sourceId: string })[] = [
-    { sourceId: 'demo-outlet-10', host: 'hcn.org', section: '', posts: 31, links: 40 },
+    { sourceId: 'demo-outlet-10', host: 'youtube.com', section: '', posts: 5, links: 40 },
   ];
   const stories = new Map<string, AdminSharedStory[]>(
-    [
-      { id: 'demo-outlet-2', state: 'counting' as const },
-      { id: 'demo-outlet-5', state: 'added' as const },
-    ].map(({ id, state }) => [
+    ['demo-outlet-2', 'demo-outlet-5'].map((id) => [
       id,
       HEADLINES.flatMap((headline, h) =>
         PLACES.map((area, p): AdminSharedStory => {
@@ -67,16 +65,22 @@ export function demoRegistry(
             url: `https://www.${outlet(id).domain}/2026/story-${n}`,
             people,
             firstSharedAt: new Date(now.getTime() - (25 + n * 170) * 60_000).toISOString(),
-            state: people < 3 ? 'counting' : state,
           };
         }),
       ).sort((a, b) => b.firstSharedAt.localeCompare(a.firstSharedAt)),
     ]),
   );
-  let nextId = 1;
+  let nextId = 2;
 
   const domainsOf = (o: AdminOutlet): OutletDomain[] => [
-    { id: `main-${o.id}`, host: o.domain, section: '', belongs: true, main: true },
+    {
+      id: `main-${o.id}`,
+      host: o.domain,
+      section: '',
+      belongs: true,
+      main: true,
+      automatic: false,
+    },
     ...rules
       .filter((r) => r.sourceId === o.id)
       .map(({ sourceId: _s, ...r }) => r)
@@ -102,7 +106,15 @@ export function demoRegistry(
       const owner = outlets.find((o) => domainsOf(o).some((r) => r.belongs && same(r)));
       if (belongs && owner) refuse(`${host}${section} already belongs to ${owner.name}`, '23505');
       nextId += 1;
-      rules.push({ id: `rule-${nextId}`, sourceId, host, section, belongs, main: false });
+      rules.push({
+        id: `rule-${nextId}`,
+        sourceId,
+        host,
+        section,
+        belongs,
+        main: false,
+        automatic: false,
+      });
       withdraw(sourceId, host, section);
     },
     async removeDomain(id) {
@@ -119,11 +131,8 @@ export function demoRegistry(
       const { host, section } = place(address, refuse);
       withdraw(sourceId, host, section);
     },
-    async setSharedLinks(sourceId, mode, minimum) {
-      const o = outlet(sourceId);
-      o.sharedSince = mode === 'off' ? null : (o.sharedSince ?? now.toISOString());
-      o.sharedLinks = mode;
-      o.shareMinimum = minimum;
+    async setShareMinimum(sourceId, minimum) {
+      outlet(sourceId).shareMinimum = minimum;
     },
     async sharedCounts(sourceId) {
       const found = storiesOf(outlet(sourceId));
@@ -132,12 +141,11 @@ export function demoRegistry(
         return { minimum, stories: count, perDay: Math.round((count / 7) * 10) / 10 };
       });
     },
-    async sharedStories(sourceId, minimum) {
-      const o = outlet(sourceId);
-      return storiesOf(o)
-        .filter((s) => s.state === 'added' || (o.sharedLinks === 'trial' && s.people >= minimum))
-        .map((s) => ({ ...s }));
-    },
+    // Added while the minimum was 3.
+    sharedStories: async (sourceId) =>
+      storiesOf(outlet(sourceId))
+        .filter((s) => s.people >= 3)
+        .map((s) => ({ ...s })),
     async removeSharedStory(id) {
       for (const list of stories.values()) {
         const at = list.findIndex((s) => s.id === id);

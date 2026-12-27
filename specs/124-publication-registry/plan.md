@@ -57,7 +57,7 @@ specs/124-publication-registry/
 ```text
 packages/contracts/
 ├── schemas/                             new table and enum schemas (data-model.md)
-└── data/general-sites.json              reviewed list of general sites, used by job and app
+└── data/general-sites.json              reviewed list of common platforms by kind, used by job and app
 supabase/
 ├── migrations/<time>_publication_registry.sql
 └── tests/database/<n>_publication_registry.test.sql
@@ -67,7 +67,7 @@ services/news/bluesky/src/news_reader_news_bluesky/
 ├── dated.py                             the date in a story address (pure)
 ├── stream.py                            the public stream: connect, resume, stop
 ├── shares.py                            the shared-links stage of a pass
-├── suggest.py                           counts official links by site and section
+├── suggest.py                           counts official links by site and section, for domains added or suggested
 ├── ingest.py, store.py, report.py, cli.py   use the above
 └── links.py                             on_domain stays, for account proof only
 services/source-admin/                   unchanged commands; main domain kept in step by the database

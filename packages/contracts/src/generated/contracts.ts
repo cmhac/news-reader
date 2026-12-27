@@ -16,9 +16,9 @@ export type AlertPlatform = ("web" | "android" | "desktop")
 export type AlertFrequency = ("arrival" | "few" | "daily")
 export type EmbedKind = ("external" | "images" | "record" | "video")
 /**
- * Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted.
+ * Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted; automatic = added by the news job because it is clearly the outlet's own.
  */
-export type DomainAddedBy = ("main" | "admin" | "suggestion")
+export type DomainAddedBy = ("main" | "admin" | "suggestion" | "automatic")
 export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
 /**
  * Any item, discriminated by platform.
@@ -58,10 +58,6 @@ export type Theme = ("system" | "light" | "dark" | "eink")
  * How a newsletter sender was found (spec 095): today's rules, the newsletter sender model, or the reader adding it from a Gmail search.
  */
 export type SenderFoundBy1 = ("rules" | "model" | "reader")
-/**
- * How an outlet uses stories people share on Bluesky (spec 124): off = not counted; trial = counted and shown in Admin only; on = added to the feed.
- */
-export type SharedLinksMode = ("off" | "trial" | "on")
 /**
  * Where a shared story stands (spec 124): counting = people are counted; added = in the feed; removed = an administrator removed it, and shares never bring it back.
  */
@@ -141,7 +137,6 @@ platform?: Platform
 "sender-found-by"?: SenderFoundBy1
 "sender-status"?: SenderStatus
 service?: Service
-"shared-links-mode"?: SharedLinksMode
 "shared-read"?: SharedRead
 "shared-story-state"?: SharedStoryState
 "shared-story"?: SharedStory
@@ -1194,9 +1189,7 @@ posts: number
 export interface SourceSettings {
 source_id: string
 keep_other_sites?: boolean
-shared_links?: SharedLinksMode
 share_minimum?: (2 | 3 | 4 | 5 | 10)
-shared_since?: (string | null)
 updated_at?: string
 }
 export interface Source {

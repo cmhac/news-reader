@@ -33,8 +33,6 @@ export function attention(outlet: AdminOutlet, accounts: AdminAccount[]): string
   if (moved) return 'Handle moved';
   const failing = live.reduce((most, a) => Math.max(most, a.failures), 0);
   if (failing >= FAILING_AFTER) return `${failing} reads failed in a row`;
-  // Shared links can be an outlet's only route (spec 124).
-  if (live.length === 0 && outlet.sharedLinks !== 'on') return 'Not read: no active account';
   if (live.some(mostlySkipped)) return SKIPPED;
   if (outlet.suggestions > 0) return suggested(outlet.suggestions);
   return null;
@@ -66,8 +64,6 @@ export function outletLine(
     if (read) parts.push(`read ${when(read, now)}`);
     if (story) parts.push(`last story ${when(story, now)}`);
   }
-  if (outlet.sharedLinks === 'trial') parts.push('shared links on trial');
-  if (outlet.sharedLinks === 'on') parts.push('shared links on');
   return parts.join(' · ');
 }
 
@@ -84,9 +80,7 @@ export function accountLine(account: AdminAccount, now: Date = new Date()): stri
 /** What an outlet's State row says. */
 export function outletState(outlet: AdminOutlet, accounts: AdminAccount[]): string {
   if (!outlet.active) return 'Paused: not read';
-  if (!accounts.some((a) => a.active)) {
-    return outlet.sharedLinks === 'on' ? 'Shared links only' : 'Not read: no active account';
-  }
+  if (!accounts.some((a) => a.active)) return 'Shared links only';
   if (accounts.some((a) => a.active && a.handleMovedSince)) return 'Not read: handle moved';
   return 'Read every 10 minutes';
 }
@@ -97,14 +91,11 @@ export function storiesADay(perDay: number): string {
   return n === 1 ? '1 story a day' : `${n.toLocaleString('en-US')} stories a day`;
 }
 
-/** Where an outlet's shared links stand (spec 124). */
+/** How many people it takes to add a story, and how many stories that brings (spec 124). */
 export function sharedLine(outlet: AdminOutlet, counts: SharedCount[]): string {
-  const people = `${outlet.shareMinimum} people`;
-  if (outlet.sharedLinks === 'off') return 'Off';
-  if (outlet.sharedLinks === 'on') return `On · added at ${people}`;
-  const since = outlet.sharedSince ? `Trial since ${shortDate(outlet.sharedSince)}` : 'Trial';
+  const line = `Added at ${outlet.shareMinimum} people`;
   const count = counts.find((c) => c.minimum === outlet.shareMinimum);
-  return count ? `${since} · ${storiesADay(count.perDay)} at ${people}` : since;
+  return count ? `${line} · ${storiesADay(count.perDay)}` : line;
 }
 
 /** Said once above the outlets when shared links haven't been read for an hour (spec 124). */

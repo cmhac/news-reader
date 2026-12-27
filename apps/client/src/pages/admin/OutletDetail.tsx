@@ -269,11 +269,7 @@ export function OutletDetail({
       <SharedLinks api={api} outlet={outlet} />
       <h3 className="nr-label nr-admin__rule">Bluesky accounts · {accounts.length}</h3>
       {accounts.length === 0 ? (
-        <p className="nr-text">
-          {outlet.sharedLinks === 'on'
-            ? 'No accounts. Stories come from shared links only.'
-            : 'No accounts, so no stories arrive. Add its Bluesky account.'}
-        </p>
+        <p className="nr-text">No accounts. Stories come from shared links only.</p>
       ) : null}
       {accounts.map((account) => (
         <AccountCard

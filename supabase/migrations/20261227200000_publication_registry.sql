@@ -2,10 +2,9 @@
 -- stories that enough different people share on Bluesky may be added to it. Every new table is
 -- closed to readers: the news job uses the service role, administrators use the admin functions.
 
-create domain public.shared_links_mode as text check (value in ('off', 'trial', 'on'));
 create domain public.shared_story_state as text check (value in ('counting', 'added', 'removed'));
 create domain public.item_route as text check (value in ('account', 'shares'));
-create domain public.domain_added_by as text check (value in ('main', 'admin', 'suggestion'));
+create domain public.domain_added_by as text check (value in ('main', 'admin', 'suggestion', 'automatic'));
 -- Empty, or whole path parts in lower case with no slash at the end: '/athletic'.
 create domain public.site_section as text
   check (length(value) <= 300 and value ~ '^(/[^/\s?#]+)*$' and value = lower(value));
@@ -29,15 +28,12 @@ create unique index source_domains_main_idx on public.source_domains (source_id)
 create table public.source_settings (
   source_id uuid primary key references public.sources (id) on delete cascade,
   keep_other_sites boolean not null default false,
-  shared_links public.shared_links_mode not null default 'off',
   share_minimum smallint not null default 3 check (share_minimum in (2, 3, 4, 5, 10)),
-  shared_since timestamptz,
-  updated_at timestamptz not null default now(),
-  check ((shared_links = 'off') = (shared_since is null))
+  updated_at timestamptz not null default now()
 );
 
 -- Official link posts a day, by site and first section. An empty host counts the links that can't
--- be suggested: covered by a rule, a short link or a general site.
+-- be suggested: covered by a rule, or a short link.
 create table public.source_link_counts (
   source_id uuid not null references public.sources (id) on delete cascade,
   day date not null,
@@ -139,6 +135,10 @@ revoke all on table public.source_domains, public.source_settings, public.source
 insert into public.source_domains (source_id, host, added_by)
 select s.id, public.bare_domain(s.domain), 'main' from public.sources s;
 insert into public.source_settings (source_id) select s.id from public.sources s;
+-- The outlets' own posts of the past 30 days were checked on Dec 27, 2026 (research R13). No
+-- outlet needs another domain. Half of what Longreads posts is on other publishers' sites.
+update public.source_settings set keep_other_sites = true
+where source_id = (select s.id from public.sources s where s.slug = 'longreads');
 insert into public.item_routes (item_id, route, added_at)
 select i.id, 'account', i.created_at from public.items i where i.platform = 'news';
 
@@ -152,6 +152,9 @@ declare
   v_host text := public.bare_domain(new.domain);
   v_owner text;
 begin
+  -- A site News reader gave to another outlet by itself makes way for the outlet it is home to.
+  delete from public.source_domains d
+  where d.host = v_host and d.added_by = 'automatic' and d.source_id <> new.id;
   select s.name into v_owner
   from public.source_domains d join public.sources s on s.id = d.source_id
   where d.host = v_host and d.section = '' and d.belongs and d.source_id <> new.id;
@@ -278,7 +281,6 @@ begin
     select x.* from jsonb_to_recordset(coalesce(rows, '[]'::jsonb)) as x(
       source_id uuid, url text, story_date date, sharer text, shared_at timestamptz, title text,
       title_key text, description text, cid text)
-    join public.source_settings st on st.source_id = x.source_id and st.shared_links <> 'off'
     join public.sources s on s.id = x.source_id and s.active
     order by x.source_id, x.url, x.shared_at
   loop
@@ -383,7 +385,7 @@ begin
     array(select p.cid from public.story_pictures p where p.story_id = t.id
           order by p.people desc, p.first_at, p.cid)
   from public.shared_stories t
-  join public.source_settings st on st.source_id = t.source_id and st.shared_links = 'on'
+  join public.source_settings st on st.source_id = t.source_id
   join public.sources s on s.id = t.source_id and s.active
   left join public.items i on i.id = t.item_id
   where (t.state = 'counting' and t.people >= st.share_minimum and t.title is not null
@@ -414,7 +416,7 @@ begin
     select x.* from jsonb_to_recordset(coalesce(rows, '[]'::jsonb)) as x(story_id uuid, image_url text)
   loop
     select s.* into t from public.shared_stories s
-    join public.source_settings st on st.source_id = s.source_id and st.shared_links = 'on'
+    join public.sources o on o.id = s.source_id and o.active
     where s.id = r.story_id
     for update of s;
     continue when not found or t.state = 'removed' or t.title is null;
@@ -446,7 +448,7 @@ end;
 $$;
 
 -- Runs at the end of every pass, whatever happened in it: nothing about a person is kept over
--- 7 days, also after shared links are turned off.
+-- 7 days, also after an outlet is paused.
 create function public.prune_shares()
 returns void
 language sql
@@ -575,6 +577,10 @@ begin
   if exists (select 1 from public.source_domains d where d.id = p_id and d.added_by = 'main') then
     raise exception 'change the main domain in Edit outlet' using errcode = '22023';
   end if;
+  -- An address an administrator took out is not suggested or added by itself again.
+  insert into public.ignored_domains (source_id, host, section)
+  select d.source_id, d.host, d.section from public.source_domains d where d.id = p_id and d.belongs
+  on conflict do nothing;
   delete from public.source_domains where id = p_id;
   if not found then
     raise exception 'that domain is no longer in the list' using errcode = 'P0002';
@@ -647,6 +653,59 @@ as $$
 $$;
 revoke all on function public.domain_suggestions(uuid) from public, anon, authenticated;
 
+-- Adds the suggested sites that are clearly an outlet's own: in at least 5 posts and a fifth of its
+-- link posts. The rest wait for an administrator: another outlet's site, a site two outlets link
+-- to, a common platform, and anything for an outlet that keeps links to other sites. On a
+-- publishing platform an outlet's own name counts as its own site, like propublica.substack.com.
+create function public.add_clear_domains(p_platforms text[], p_publishing text[])
+returns table (outlet text, address text)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  r record;
+begin
+  for r in
+    with found as (
+      select s.id, s.slug, s.name, s.domain, g.host, g.section, g.posts, g.links,
+        count(*) over (partition by g.host) as outlets
+      from public.sources s
+      join public.source_settings o on o.source_id = s.id and not o.keep_other_sites
+      cross join lateral public.domain_suggestions(s.id) g
+      where s.active
+        and not exists (select 1 from public.source_accounts a
+                        where a.source_id = s.id and a.active and a.links_counted_at is null)
+    )
+    select f.id, f.slug, f.host, f.section
+    from found f
+    where f.posts >= 5 and f.posts * 5 >= f.links and f.outlets = 1
+      and not exists (select 1 from public.source_domains d
+                      where (f.host = d.host or f.host like '%.' || d.host) and d.section = '')
+      and (not exists (select 1 from unnest(p_platforms) p where f.host = p or f.host like '%.' || p)
+        or exists (
+          select 1 from unnest(p_publishing) p
+          where f.host like '%.' || p
+            and replace(left(f.host, -length(p) - 1), '-', '') in (
+              replace(f.slug, '-', ''), split_part(public.bare_domain(f.domain), '.', 1),
+              regexp_replace(lower(f.name), '[^a-z0-9]', '', 'g'),
+              regexp_replace(regexp_replace(lower(f.name), '^the ', ''), '[^a-z0-9]', '', 'g'))))
+  loop
+    insert into public.source_domains (source_id, host, section, added_by)
+    values (r.id, r.host, r.section, 'automatic') on conflict do nothing;
+    if found then  -- the past week's skipped posts are stories now
+      update public.source_accounts set reread_requested_at = now() where source_id = r.id;
+      outlet := r.slug;
+      address := r.host || r.section;
+      return next;
+    end if;
+  end loop;
+end;
+$$;
+revoke all on function public.add_clear_domains(text[], text[]) from public, anon, authenticated;
+grant execute on function public.add_clear_domains(text[], text[]) to service_role;
+
 create function public.admin_domain_suggestions(p_source_id uuid)
 returns table (host text, section text, posts bigint, links bigint)
 language plpgsql
@@ -677,7 +736,7 @@ begin
 end;
 $$;
 
-create function public.admin_set_shared_links(p_source_id uuid, p_mode text, p_minimum integer default null)
+create function public.admin_set_share_minimum(p_source_id uuid, p_minimum integer)
 returns void
 language plpgsql
 volatile
@@ -686,20 +745,15 @@ set search_path = ''
 as $$
 begin
   perform public.require_admin_source(p_source_id);
-  if p_mode is null or p_mode not in ('off', 'trial', 'on')
-    or (p_minimum is not null and p_minimum not in (2, 3, 4, 5, 10)) then
-    raise exception 'choose off, trial or on, and 2, 3, 4, 5 or 10 people' using errcode = '22023';
+  if p_minimum is null or p_minimum not in (2, 3, 4, 5, 10) then
+    raise exception 'choose 2, 3, 4, 5 or 10 people' using errcode = '22023';
   end if;
-  update public.source_settings set
-    shared_links = p_mode,
-    share_minimum = coalesce(p_minimum, share_minimum),
-    shared_since = case when p_mode = 'off' then null else coalesce(shared_since, now()) end,
-    updated_at = now()
+  update public.source_settings set share_minimum = p_minimum, updated_at = now()
   where source_id = p_source_id;
 end;
 $$;
 
--- Stories a day at each share minimum over the past 7 days, or since counting began. Only
+-- Stories a day at each share minimum over the past 7 days, or since the outlet's first reading. Only
 -- stories with an agreed headline that the outlet didn't post itself.
 create function public.admin_shared_counts(p_source_id uuid)
 returns table (minimum integer, stories bigint, per_day numeric)
@@ -712,8 +766,9 @@ declare
   v_days numeric;
 begin
   perform public.require_admin_source(p_source_id);
-  select least(7, greatest(1, extract(epoch from now() - coalesce(st.shared_since, now() - interval '7 days')) / 86400))
-  into v_days from public.source_settings st where st.source_id = p_source_id;
+  select least(7, greatest(1, extract(epoch from now() - greatest(s.created_at,
+    (select min(r.started_at) from public.shared_reads r where r.ok))) / 86400))
+  into v_days from public.sources s where s.id = p_source_id;
   return query
   with found as (
     select t.people from public.shared_stories t
@@ -729,11 +784,9 @@ begin
 end;
 $$;
 
--- In a trial, what would have been added at this minimum. Otherwise, what was added.
-create function public.admin_shared_stories(p_source_id uuid, p_minimum integer)
-returns table (
-  id uuid, title text, url text, people integer, first_shared_at timestamptz, state text
-)
+-- The stories people's shares added, newest first.
+create function public.admin_shared_stories(p_source_id uuid)
+returns table (id uuid, title text, url text, people integer, first_shared_at timestamptz)
 language plpgsql
 stable
 security definer
@@ -742,15 +795,10 @@ as $$
 begin
   perform public.require_admin_source(p_source_id);
   return query
-  select t.id, coalesce(i.title, t.title), t.url::text, t.people, t.first_shared_at, t.state::text
+  select t.id, i.title, t.url::text, t.people, t.first_shared_at
   from public.shared_stories t
-  join public.source_settings st on st.source_id = t.source_id
-  left join public.items i on i.id = t.item_id
-  where t.source_id = p_source_id
-    and ((t.state = 'added' and i.id is not null)
-      or (st.shared_links = 'trial' and t.state = 'counting' and t.title is not null
-        and t.people >= p_minimum and t.first_shared_at > now() - interval '7 days'
-        and not public.posted_by_outlet(t.source_id, t.url)))
+  join public.items i on i.id = t.item_id
+  where t.source_id = p_source_id and t.state = 'added'
   order by t.first_shared_at desc, t.url
   limit 200;
 end;
@@ -781,7 +829,7 @@ begin
 end;
 $$;
 
--- Whether any outlet needs shared links read, since when, and when that last worked.
+-- Since when shared links have been read for any outlet, and when that last worked.
 create function public.admin_shared_reading()
 returns table (needed_since timestamptz, last_ok_at timestamptz)
 language plpgsql
@@ -793,8 +841,8 @@ begin
   perform public.require_admin();
   return query
   select
-    (select min(st.shared_since) from public.source_settings st
-     join public.sources s on s.id = st.source_id and s.active),
+    (select min(r.started_at) from public.shared_reads r
+     where exists (select 1 from public.sources s where s.active)),
     (select max(r.finished_at) from public.shared_reads r where r.ok);
 end;
 $$;
@@ -824,8 +872,7 @@ create function public.admin_sources()
 returns table (
   id uuid, slug text, name text, homepage_url text, domain text, paywalled boolean, active boolean,
   created_at timestamptz, item_count bigint, account_count bigint, active_account_count bigint,
-  short_links text[], keep_other_sites boolean, shared_links text, share_minimum integer,
-  suggestion_count bigint, shared_since timestamptz
+  short_links text[], keep_other_sites boolean, share_minimum integer, suggestion_count bigint
 )
 language plpgsql
 stable
@@ -841,8 +888,8 @@ begin
     (select count(*) from public.source_accounts a where a.source_id = s.id and a.active),
     array(select o.host::text from public.outlet_short_links o
       where o.source_id = s.id and o.state = 'confirmed' order by o.host),
-    st.keep_other_sites, st.shared_links::text, st.share_minimum::integer,
-    (select count(*) from public.domain_suggestions(s.id)), st.shared_since
+    st.keep_other_sites, st.share_minimum::integer,
+    (select count(*) from public.domain_suggestions(s.id))
   from public.sources s
   join public.source_settings st on st.source_id = s.id
   order by s.name;
@@ -853,14 +900,14 @@ revoke all on function public.require_admin_source(uuid), public.parse_address(t
 revoke all on function public.admin_source_domains(uuid),
   public.admin_add_domain(uuid, text, boolean, boolean), public.admin_remove_domain(uuid),
   public.admin_set_keep_other_sites(uuid, boolean), public.admin_domain_suggestions(uuid),
-  public.admin_ignore_domain(uuid, text), public.admin_set_shared_links(uuid, text, integer),
-  public.admin_shared_counts(uuid), public.admin_shared_stories(uuid, integer),
+  public.admin_ignore_domain(uuid, text), public.admin_set_share_minimum(uuid, integer),
+  public.admin_shared_counts(uuid), public.admin_shared_stories(uuid),
   public.admin_remove_shared_story(uuid), public.admin_shared_reading(),
   public.admin_run_shares(uuid), public.admin_sources() from public, anon;
 grant execute on function public.admin_source_domains(uuid),
   public.admin_add_domain(uuid, text, boolean, boolean), public.admin_remove_domain(uuid),
   public.admin_set_keep_other_sites(uuid, boolean), public.admin_domain_suggestions(uuid),
-  public.admin_ignore_domain(uuid, text), public.admin_set_shared_links(uuid, text, integer),
-  public.admin_shared_counts(uuid), public.admin_shared_stories(uuid, integer),
+  public.admin_ignore_domain(uuid, text), public.admin_set_share_minimum(uuid, integer),
+  public.admin_shared_counts(uuid), public.admin_shared_stories(uuid),
   public.admin_remove_shared_story(uuid), public.admin_shared_reading(),
   public.admin_run_shares(uuid), public.admin_sources() to authenticated;

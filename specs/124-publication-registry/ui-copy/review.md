@@ -2,7 +2,7 @@
 
 Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
-87 lines, 1 words before and 494 after. `[…]` is a value filled in by the app.
+75 lines, 21 words before and 427 after. `[…]` is a value filled in by the app.
 
 ## What was checked
 
@@ -11,13 +11,16 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 - The Domain row left the facts because the Domains list shows it.
 - The messages in the migration are shown in Admin with a capital first letter, or as they are when they start with a web address.
 - Limits, times and what is deleted were kept.
+- Chris took out the off, trial and on setting, so its labels, the trial list and its empty text are gone. The shared-links screen says only how many people it takes and what was added.
+- "Added automatically" shows only on domains the news job added (source_domains.added_by = automatic). An administrator can remove one, and the database then keeps it from coming back.
+- "It keeps nothing from posts that do not link to an outlet in News reader" was checked against shares.py: a post with no outlet's link is dropped in memory.
 
 ## apps/client/src/pages/Privacy.tsx
 
 | Before | After | Decision |
 | --- | --- | --- |
 |  | Stories people share on Bluesky | new |
-|  | To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet it follows this way. | new |
+|  | To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet in News reader. | new |
 |  | To count each person once, it keeps a scrambled form of their Bluesky account ID for up to 7 days, with the time and the headline and summary from the link’s preview. Nobody can match it to an account without a secret key that only our server has. After that, only the number of people stays. Names, handles and what people wrote are never stored or shown. | new |
 |  | There is one exception. The picture on a story added this way loads from Bluesky, and its web address contains the public account ID of one person who shared the story. | new |
 
@@ -49,6 +52,7 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 | --- | --- | --- |
 |  | Domains[…] | new |
 |  | Main domain | new |
+|  | Added automatically | new |
 |  | Left out | new |
 |  | Remove […] | new |
 |  | Removed […]. Stories already added stay. | new |
@@ -75,7 +79,7 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 | Before | After | Decision |
 | --- | --- | --- |
 | Domain |  | delete |
-|  | No accounts. Stories come from shared links only. | new |
+| No accounts, so no stories arrive. Add its Bluesky account. | No accounts. Stories come from shared links only. | new |
 |  | Remove | new |
 
 ## apps/client/src/pages/admin/OutletsTab.tsx
@@ -103,22 +107,14 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
 | Before | After | Decision |
 | --- | --- | --- |
-|  | Off | new |
-|  | Only its own accounts add stories | new |
-|  | Trial | new |
-|  | Counts shares, but adds nothing to the feed | new |
-|  | On | new |
-|  | Adds stories to the feed of everyone who follows it | new |
-|  | No stories added yet | new |
-|  | No stories yet. The first count takes about 10 minutes. | new |
-|  | No story reached […] people in the past 7 days | new |
 |  | Story removed | new |
-|  | Would be added | new |
-|  | Added | new |
 |  | Shared links | new |
 |  | People who must share a story | new |
 |  | […] people […] | new |
+|  | Added · […] | new |
+|  | Added | new |
 |  | shared links | new |
+|  | No stories added yet | new |
 |  | […] people · […] | new |
 |  | Remove | new |
 |  | Remove […] | new |
@@ -131,18 +127,13 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
 | Before | After | Decision |
 | --- | --- | --- |
-|  | shared links on trial | new |
+| Not read: no active account |  | delete |
 |  | Shared links only | new |
 |  | 1 story a day | new |
 |  | […] stories a day | new |
-|  | […] people | new |
-|  | Off | new |
-|  | On · added at […] | new |
-|  | Trial since […] | new |
-|  | Trial | new |
-|  | […] · […] at […] | new |
+|  | Added at […] people | new |
 |  | Shared links haven’t been read since […]. Next try within 10 minutes. | new |
-|  | […] […] read | new |
+| Not read: no active account | […] […] read | new |
 |  | […] […] matched | new |
 |  | […] […] added | new |
 
@@ -156,5 +147,5 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 |  | […] is already in this list | new |
 |  | change the main domain in Edit outlet | new |
 |  | that domain is no longer in the list | new |
-|  | choose off, trial or on, and 2, 3, 4, 5 or 10 people | new |
+|  | choose 2, 3, 4, 5 or 10 people | new |
 |  | that story is no longer in the list | new |

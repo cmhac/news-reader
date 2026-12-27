@@ -27,6 +27,7 @@ The proposal, with every measurement, is at <https://claude.ai/artifact/1a44W7yh
 2. The registry supports publisher feeds, but feeds are added later and only for sites that allow it.
 3. Share counts decide only what gets in, not the order, for now.
 4. Handling of short links in official accounts' posts is a separate feature (spec 123), which lands first.
+5. Shared links are always on, for every outlet. There is no setting to turn them off and no trial.
 
 ## Clarifications
 
@@ -35,6 +36,9 @@ The proposal, with every measurement, is at <https://claude.ai/artifact/1a44W7yh
 - Q: Is the publisher feed reader built in this feature or in a follow-up? → A: In a follow-up (Chris). This feature leaves room for it (FR-034) and shows nothing about feeds in Admin.
 - Q: May a story that only other people have shared show a picture? → A: Yes. Use the article preview picture from their posts, as official posts do today, unless there isn't one (Chris). FR-021
 - Q: Bluesky's address for a preview picture contains the account ID of the person who posted it. Link to it, copy the picture, or show none? → A: Link to Bluesky's copy, and say so in the spec and on the Privacy page (Chris). FR-021, FR-024, FR-026
+- Q: May an administrator turn shared links off, or try them out first, for one outlet? → A: No. They are not optional. Every active outlet, new and existing, uses them from the first pass after this feature ships (Chris). FR-012, FR-013
+- Q: What happens to existing outlets and recent stories when this feature ships? → A: Right after the merge, with no manual step, the existing outlets' domain lists are built and their articles from the past 7 days are fetched (Chris). FR-037
+- Q: Does an administrator approve each domain News reader finds? → A: No. Domains are added automatically, with a rule that filters out common third-party platforms (Chris). What the rule holds back stays a suggestion. FR-009, FR-010
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,12 +58,13 @@ An administrator opens an outlet in Admin and sees its domains. They add another
 4. **Given** a domain that another outlet already owns, **When** the administrator tries to add exactly the same address, **Then** it is refused and the message names the other outlet.
 5. **Given** the outlet's main domain, **When** the administrator looks for a way to remove it, **Then** there is none. It can only be changed in Edit outlet, as today.
 6. **Given** Longreads has "Keep links to other sites" turned on, **When** its own account posts a story on another site, **Then** the story is kept under Longreads and opens at that site.
+7. **Given** this feature has just shipped, **When** the news job next reads an existing outlet's account, **Then** stories from its posts of the past 7 days that were skipped before are added at the time they were posted, and running it again adds nothing twice.
 
 ---
 
-### User Story 2 - Get domains suggested from official posts (Priority: P1)
+### User Story 2 - Have domains found from official posts (Priority: P1)
 
-News reader looks at what an outlet's official accounts link to and suggests domains that appear often and aren't in its list. The administrator sees how many posts used each one and adds or ignores it. When adding a new outlet, the domains found in its recent posts are offered on the same screen.
+News reader looks at what an outlet's official accounts link to. A site that is clearly the outlet's own is added to its list by itself, and Admin says so. A doubtful one, such as YouTube or another outlet's site, is suggested, and the administrator adds or ignores it. When adding a new outlet, the domains found in its recent posts are offered on the same screen.
 
 **Why this priority**: Without it, the administrator has to notice dropped stories and work out the address by hand.
 
@@ -67,28 +72,29 @@ News reader looks at what an outlet's official accounts link to and suggests dom
 
 **Acceptance Scenarios**:
 
-1. **Given** at least 3 posts in the past 30 days, and at least 5% of the outlet's link posts, use an address outside its rules, **When** the administrator opens the outlet, **Then** that address is listed under Suggested domains with the count.
-2. **Given** a suggestion, **When** the administrator adds it, **Then** it joins the domain list and applies from the next pass.
-3. **Given** a suggestion, **When** the administrator ignores it, **Then** it is not suggested again for that outlet.
-4. **Given** an address another outlet owns, or a general site such as YouTube, a social network, a podcast host or a link shortener, **When** an official account links to it often, **Then** it is never suggested.
-5. **Given** all of an account's links to a site are inside one section, **When** a suggestion is made, **Then** it names that section and not the whole site.
+1. **Given** 57 of High Country News' 58 link posts go to `hcn.org`, **When** the news job has counted them, **Then** `hcn.org` joins its domains marked "Added automatically", and the past 7 days of stories there arrive with the next pass.
+2. **Given** an address in at least 3 posts and 5% of the link posts that is not clearly the outlet's own, **When** the administrator opens the outlet, **Then** it is suggested with the count.
+3. **Given** a suggestion, **When** the administrator adds it, **Then** it joins the domain list and applies from the next pass.
+4. **Given** a suggestion the administrator ignored, or an automatic domain they removed, **When** the accounts link there again, **Then** it is neither added nor suggested for that outlet.
+5. **Given** a common platform such as YouTube, **When** an official account links to it often, **Then** it is suggested and never added by itself. An address another outlet owns, or a link shortener, is not even suggested.
+6. **Given** all of an account's links to a site are inside one section, **When** a suggestion is made, **Then** it names that section and not the whole site.
 
 ---
 
-### User Story 3 - Try shared links without changing anyone's feed (Priority: P2)
+### User Story 3 - Choose how many people it takes (Priority: P2)
 
-The administrator turns on a trial for an outlet. News reader counts how many people share each of its stories and lists what it would have added, without adding anything. The administrator reads the list, sees how many stories each share minimum would bring, picks one and turns shared links on.
+Every outlet starts at three people. The administrator opens an outlet's shared links, sees how many stories a day each number of people would bring, and picks a higher or lower one when three brings too many stories or too few.
 
-**Why this priority**: The right minimum differs by outlet, and one bad setting would flood every follower's feed.
+**Why this priority**: The right number differs by outlet, and a national outlet's stories are shared far more than a local one's.
 
-**Independent Test**: Start a trial for The New York Times. After a day Admin lists real stories with share counts, and no reader's feed has changed.
+**Independent Test**: Open The New York Times after a day. Admin lists stories a day at each number of people. Raise the minimum to 5, and from the next pass only stories shared by five people are added.
 
 **Acceptance Scenarios**:
 
-1. **Given** shared links are off, **When** the administrator chooses Trial, **Then** counting starts with the next pass and no story is added.
-2. **Given** a trial has run, **When** the administrator opens it, **Then** they see stories per day at 2, 3, 4, 5 and 10 people, and the stories that reach the chosen minimum, newest first, each with its headline and number of people.
-3. **Given** the trial list, **When** the share minimum is changed, **Then** the list changes to match straight away.
-4. **Given** a trial, **When** the administrator turns shared links on, **Then** stories are added from the next pass. Stories from the trial that are more than two days old are not.
+1. **Given** any active outlet, new or existing, **When** the next pass runs, **Then** its shared links are read and counted with no setting to turn on.
+2. **Given** shared links have been read for a while, **When** the administrator opens an outlet's shared links, **Then** they see stories per day at 2, 3, 4, 5 and 10 people.
+3. **Given** a minimum of 3, **When** the administrator picks 5, **Then** it applies from the next pass, and stories already added stay.
+4. **Given** a minimum of 5, **When** the administrator picks 3, **Then** stories that already have 3 people are added at the next pass. Stories more than two days old are not.
 
 ---
 
@@ -98,7 +104,7 @@ A reader who follows an outlet sees stories that its own account didn't post, on
 
 **Why this priority**: It is the point of the feature, but it needs the three stories above first.
 
-**Independent Test**: With shared links on and a minimum of 3, replay saved posts in which 3 people share a story the outlet hasn't posted. One story appears for its followers, at the time of the first share.
+**Independent Test**: With a minimum of 3, replay saved posts in which 3 people share a story the outlet hasn't posted. One story appears for its followers, at the time of the first share.
 
 **Acceptance Scenarios**:
 
@@ -113,7 +119,7 @@ A reader who follows an outlet sees stories that its own account didn't post, on
 
 ### User Story 5 - See that every route is working, and undo mistakes (Priority: P3)
 
-The administrator can tell from Admin whether shared links are being read, how many stories they brought, and which came that way. They can take a wrong story out, and pause shared links without touching the accounts.
+The administrator can tell from Admin whether shared links are being read, how many stories they brought, and which came that way. They can take a wrong story out.
 
 **Why this priority**: It keeps the feature safe to run, but readers get value before it exists.
 
@@ -123,7 +129,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 
 1. **Given** shared links haven't been read for an hour, **When** the administrator opens Outlets, **Then** a notice says so, once and not per outlet.
 2. **Given** a story added from shared links, **When** the administrator removes it and confirms, **Then** it is deleted for every reader, and shared links never add it again. If the outlet's own account posts it, it comes back.
-3. **Given** an outlet with no active Bluesky account and shared links on, **When** the administrator opens it, **Then** it is not listed as "not read".
+3. **Given** an active outlet with no active Bluesky account, **When** the administrator opens it, **Then** it says that its stories come from shared links only.
 
 ### Edge Cases
 
@@ -151,23 +157,29 @@ The administrator can tell from Admin whether shared links are being read, how m
 - **FR-003**: When several rules match an address, across all outlets, the most specific one MUST win: the longer host first, then the longer section.
 - **FR-004**: Two outlets MUST NOT own the same rule. The refusal MUST name the outlet that has it.
 - **FR-005**: Existing outlets MUST keep working with no manual step: each one's current domain becomes its main domain. The main domain MUST remain the one used to prove a Bluesky account is official.
-- **FR-006**: An outlet MUST have a "Keep links to other sites" setting, off by default, that keeps its own accounts' posts wherever they link. It MUST NOT affect shared links.
+- **FR-006**: An outlet MUST have a "Keep links to other sites" setting, off by default except as FR-037 says, that keeps its own accounts' posts wherever they link. It MUST NOT affect shared links.
 - **FR-007**: Official posts MUST be matched with these rules in place of the single domain. Every other rule for official posts (spec 018, as changed by 123) stays.
 
-**Suggestions**
+- **FR-037**: When this feature ships, existing outlets MUST be set up once with no manual step. Each one's domain list comes from what its own accounts linked to in the 30 days before, by the same rule as later (FR-010). Longreads starts with "Keep links to other sites" on, because about half of what it posts is on other publishers' sites. The official posts of the past 7 days MUST then be read again with these lists, and each added story keeps the time of its post. The first reading of shared links MUST start 24 hours back. The setup MUST be safe to run twice, and an account whose reading fails MUST be tried again.
 
-- **FR-008**: News reader MUST suggest addresses that an outlet's own accounts linked to in at least 3 posts, and at least 5% of their link posts, over the past 30 days and that no rule covers.
-- **FR-009**: It MUST NOT suggest an address that belongs to another outlet, a known shortener, or a site on a reviewed list of general services. A section of another outlet's site is the one exception: it is suggested when no outlet has that section and more than half of the outlet's link posts go there, as with The Athletic and `nytimes.com/athletic`.
-- **FR-010**: Suggestions MUST take effect only when an administrator adds them. Ignored ones MUST NOT return for that outlet.
-- **FR-011**: Add outlet MUST show the domains found in the chosen account's recent posts, with counts. The outlet's main domain is filled in as today, and the others are offered unselected.
+**Domains found in posts**
+
+- **FR-008**: News reader MUST find the addresses that an outlet's own accounts linked to in at least 3 posts, and at least 5% of their link posts, over the past 30 days and that no rule covers. Each MUST be added by itself (FR-010) or suggested to administrators.
+- **FR-009**: It MUST NOT add or suggest an address that belongs to another outlet, a known shortener, or an address that looks like a short link. A section of another outlet's site is the one exception: it is suggested, and never added by itself, when no outlet has that section and more than half of the outlet's link posts go there, as with The Athletic and `nytimes.com/athletic`.
+- **FR-010**: An address MUST be added by itself when it is in at least 5 posts and at least a fifth of the outlet's link posts, unless one of these holds. Then it stays a suggestion.
+  - It is on a common third-party platform: video, social, podcasts, shops, donations, petitions, apps, jobs, events, documents, publishing and hosting. The platforms are kept in one reviewed list. On a publishing platform, an address that starts with the outlet's own name is the outlet's, such as `propublica.substack.com`.
+  - It is another outlet's site, or two outlets link to it often.
+  - The outlet has "Keep links to other sites" on.
+- **FR-038**: After an address is added by itself, the outlet's posts of the past 7 days MUST be read again. Admin MUST say which addresses were added this way and let administrators remove them. An address an administrator removed or ignored MUST NOT return for that outlet. An address added by itself MUST make way for a new outlet whose main domain it is.
+- **FR-011**: Add outlet MUST show the domains found in the chosen account's recent posts, with counts. The outlet's main domain is filled in as today. The others are offered, and those FR-010 would add start selected. One the administrator deselects counts as ignored.
 
 **Shared links**
 
-- **FR-012**: Each outlet MUST have a shared-links setting: off (the default for every outlet, new and existing), trial, or on.
-- **FR-013**: News reader MUST read all new public Bluesky posts, keep only links that belong to an outlet whose setting is trial or on, and discard everything else at once without storing it.
+- **FR-012**: Shared links MUST be used for every active outlet, new and existing, from the first pass after this feature ships. There MUST NOT be a setting to turn them off or a trial.
+- **FR-013**: News reader MUST read all new public Bluesky posts, keep only links that belong to an active outlet, and discard everything else at once without storing it.
 - **FR-014**: Reading MUST happen inside the existing 10-minute news job, within its time limit, and MUST NOT delay or fail the reading of official accounts. It MUST NOT add an always-running service.
 - **FR-015**: Reading MUST resume where it stopped, up to 24 hours back, and MUST record any gap.
-- **FR-016**: A story MUST be added only when its outlet is on, at least the share minimum of different accounts have shared it within 7 days, its address carries a date no more than 2 days old at the time of the first share, and at least two sharers' previews agree on a headline.
+- **FR-016**: A story MUST be added only when its outlet is active, at least the share minimum of different accounts have shared it within 7 days, its address carries a date no more than 2 days old at the time of the first share, and at least two sharers' previews agree on a headline.
 - **FR-017**: The share minimum MUST be 3 for every outlet until changed, and adjustable per outlet to 2, 3, 4, 5 or 10.
 - **FR-018**: Each account MUST count once per story. Reposts, likes and replies MUST NOT count. The outlet's own accounts MUST NOT count. An account over the limit of 30 different stories per outlet per day MUST NOT count.
 - **FR-019**: A story MUST exist once per outlet however many routes find it, identified by its canonical address as today.
@@ -180,15 +192,15 @@ The administrator can tell from Admin whether shared links are being read, how m
 
 - **FR-024**: To count people, News reader MUST keep only a scrambled form of each sharer's account identifier, using a secret key so it can't be matched to a known account without it, for at most 7 days. After that only the total stays. The one exception is the picture address in FR-021.
 - **FR-025**: Apart from that picture address, it MUST NOT store a stranger's name, handle, post text or post address, and MUST NOT show them anywhere, Admin included.
-- **FR-026**: The Privacy page MUST say this, and that a picture's address contains the public account ID of one person who shared the story, in plain words before any outlet is turned on.
+- **FR-026**: The Privacy page MUST say this, and that a picture's address contains the public account ID of one person who shared the story, in plain words, in the same release.
 
 **Admin**
 
 - **FR-027**: The outlet screen MUST show, and let administrators change, its domains, suggestions and shared links, beside the Bluesky accounts already there.
-- **FR-028**: The shared-links screen MUST show stories per day at 2, 3, 4, 5 and 10 people over the past 7 days, counting only stories the outlet's own accounts hadn't posted, and the list of stories at the chosen minimum.
-- **FR-029**: When an outlet is on, the list MUST show the stories that were added, and each MUST have a way to remove it for every reader. A removed story MUST NOT be added again from shared links.
-- **FR-030**: Turning shared links off MUST keep the stories already added.
-- **FR-031**: The outlets list MUST show which outlets have a suggestion waiting and which have shared links on or in trial. A failure of shared-link reading MUST be shown once at the top, not on each outlet.
+- **FR-028**: The shared-links screen MUST show stories per day at 2, 3, 4, 5 and 10 people over the past 7 days, counting only stories the outlet's own accounts hadn't posted, and the list of stories that were added.
+- **FR-029**: Each story in that list MUST have a way to remove it for every reader. A removed story MUST NOT be added again from shared links.
+- **FR-030**: Changing the share minimum or pausing the outlet MUST keep the stories already added.
+- **FR-031**: The outlets list MUST show which outlets have a suggestion waiting. A failure of shared-link reading MUST be shown once at the top, not on each outlet.
 - **FR-032**: A pass in Runs MUST show what shared-link reading did: posts read, links matched, stories added, and any gap.
 - **FR-033**: Only administrators MUST be able to see or change any of this.
 
@@ -203,8 +215,8 @@ The administrator can tell from Admin whether shared links are being read, how m
 
 ### Key Entities
 
-- **Outlet**: as today, plus the settings for links to other sites, shared links and share minimum.
-- **Domain rule**: host, optional section, belongs or left out, and who added it (administrator or accepted suggestion). Belongs to one outlet.
+- **Outlet**: as today, plus the settings for links to other sites and share minimum.
+- **Domain rule**: host, optional section, belongs or left out, and who added it (administrator, accepted suggestion or News reader itself). Belongs to one outlet.
 - **Domain suggestion**: an address, how many official posts used it, and whether it is waiting or ignored. Belongs to one outlet.
 - **Shared story**: a story address with its outlet, first share time, number of people, agreed headline, preview picture, and whether it was added, not added (and why) or removed.
 - **Sharer mark**: a scrambled account identifier for one shared story, deleted after 7 days.
@@ -215,8 +227,8 @@ The administrator can tell from Admin whether shared links are being read, how m
 ### Measurable Outcomes
 
 - **SC-001**: After domains are set, at least 95% of story links posted by the official accounts of The Athletic, High Country News and Longreads in a week are kept.
-- **SC-002**: For at least 9 of 10 outlets, setting up domains takes accepting suggestions only, with nothing typed.
-- **SC-003**: In the first week with shared links on for The New York Times, at least 80% of its stories shared by three or more people within two days of publication are in News reader within 20 minutes of the third share.
+- **SC-002**: For at least 9 of 10 outlets, the domain list is right with nothing typed, and no site that isn't the outlet's is added by itself.
+- **SC-003**: In the first week after this feature ships, at least 80% of The New York Times' stories shared by three or more people within two days of publication are in News reader within 20 minutes of the third share.
 - **SC-004**: In a check of 100 stories added from shared links, none is filed under the wrong outlet, none has a false headline and none is more than two days old when added.
 - **SC-005**: No story appears twice in a feed because two routes found it.
 - **SC-006**: Reading shared links adds no new paid service, and the news job's monthly cost rises by no more than $3.
@@ -225,10 +237,9 @@ The administrator can tell from Admin whether shared links are being read, how m
 
 ## Rollout
 
-1. Domains and suggestions, for every outlet.
-2. Trial for The New York Times and The Washington Post, for one week.
-3. Chris sets each minimum and turns outlets on one at a time.
-4. Publisher feeds, as a separate feature.
+1. Domains, suggestions and shared links ship together, for every outlet, with a minimum of 3 people. Existing outlets are set up, and the past 7 days of their posts read again, in the first passes after the merge (FR-037).
+2. Chris watches the first week and raises or lowers an outlet's minimum where three brings too many stories or too few.
+3. Publisher feeds, as a separate feature.
 
 ## Assumptions
 

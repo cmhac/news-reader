@@ -82,9 +82,13 @@ export function Domains({
           <div key={domain.id} className="nr-admin-line">
             <span className="nr-admin-line__text">
               <span className="nr-admin-account__handle">{address}</span>
-              {domain.main || !domain.belongs ? (
+              {domain.main || domain.automatic || !domain.belongs ? (
                 <span className="nr-admin-row__meta">
-                  {domain.main ? 'Main domain' : 'Left out'}
+                  {domain.main
+                    ? 'Main domain'
+                    : domain.automatic
+                      ? 'Added automatically'
+                      : 'Left out'}
                 </span>
               ) : null}
             </span>

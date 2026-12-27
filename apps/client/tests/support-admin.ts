@@ -37,9 +37,7 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
           item_count: o.itemCount,
           short_links: o.shortLinks,
           keep_other_sites: o.keepOtherSites,
-          shared_links: o.sharedLinks,
           share_minimum: o.shareMinimum,
-          shared_since: o.sharedSince,
           suggestion_count: o.suggestions,
         })),
       );
@@ -108,15 +106,15 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.suggestions(s('p_source_id'));
     case 'admin_ignore_domain':
       return api.ignoreDomain(s('p_source_id'), s('p_address'));
-    case 'admin_set_shared_links':
-      return api.setSharedLinks(s('p_source_id'), a.p_mode as never, a.p_minimum as number);
+    case 'admin_set_share_minimum':
+      return api.setShareMinimum(s('p_source_id'), a.p_minimum as number);
     case 'admin_shared_counts':
       return api
         .sharedCounts(s('p_source_id'))
         .then((list) => list.map(({ perDay, ...c }) => ({ ...c, per_day: perDay })));
     case 'admin_shared_stories':
       return api
-        .sharedStories(s('p_source_id'), a.p_minimum as number)
+        .sharedStories(s('p_source_id'))
         .then((list) =>
           list.map(({ firstSharedAt, ...t }) => ({ ...t, first_shared_at: firstSharedAt })),
         );

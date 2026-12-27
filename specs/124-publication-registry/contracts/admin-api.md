@@ -4,14 +4,14 @@ All start with `require_admin()`. Refusals use the codes `adminApi.ts` already e
 
 | Function | Does |
 | --- | --- |
-| `admin_sources()` | adds mode, minimum, keep other sites and suggestion count |
+| `admin_sources()` | adds minimum, keep other sites and suggestion count |
 | `admin_source_domains(source)` | rules, main first |
 | `admin_add_domain(source, address, belongs, suggested)` | accepts a pasted address; refuses a duplicate and names the outlet that owns it |
 | `admin_remove_domain(id)` | refuses the main domain |
 | `admin_set_keep_other_sites(source, on)` | |
-| `admin_domain_suggestions(source)` | address, posts, and all link posts in the same 30 days |
+| `admin_domain_suggestions(source)` | address, posts, and all link posts in the same 30 days, for what is not added by itself |
 | `admin_ignore_domain(source, address)` | |
-| `admin_set_shared_links(source, mode, minimum)` | |
+| `admin_set_share_minimum(source, minimum)` | |
 | `admin_shared_counts(source)` | stories and stories a day at 2, 3, 4, 5 and 10 over 7 days, without ones the outlet posted |
 | `admin_shared_stories(source, minimum)` | at most 200, newest first: headline, address, people, first share, state |
 | `admin_remove_shared_story(story)` | deletes the item, marks the story removed |

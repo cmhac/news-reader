@@ -112,16 +112,21 @@ describe('Admin: domains (spec 124 US1)', () => {
 describe('Admin: suggested domains (spec 124 US2)', () => {
   it('flags the outlet, and adds the domain', async () => {
     openAdmin(HCN);
-    const card = await screen.findByRole('group', { name: 'Suggested domain hcn.org' });
+    const card = await screen.findByRole('group', { name: 'Suggested domain youtube.com' });
     expect(card).toHaveTextContent(
-      'hcn.org is in 31 of its 40 recent links, all skipped. Is it this outlet’s?',
+      'youtube.com is in 5 of its 40 recent links, all skipped. Is it this outlet’s?',
     );
     fireEvent.click(within(card).getByRole('button', { name: 'Add domain' }));
-    expect(await region('Domains · 2')).toHaveTextContent('hcn.org');
+    expect(await region('Domains · 3')).toHaveTextContent('youtube.com');
     expect(screen.queryByRole('group', { name: /^Suggested/ })).not.toBeInTheDocument();
     expect(
-      screen.getByText('Added hcn.org. Its stories arrive within about 10 minutes.'),
+      screen.getByText('Added youtube.com. Its stories arrive within about 10 minutes.'),
     ).toBeInTheDocument();
+  });
+
+  it('says which domains were added automatically', async () => {
+    openAdmin(HCN);
+    expect(await region('Domains · 2')).toHaveTextContent('hcn.orgAdded automatically');
   });
 
   it('is under Needs attention until it is ignored', async () => {
@@ -134,8 +139,8 @@ describe('Admin: suggested domains (spec 124 US2)', () => {
 
   it('ignores one', async () => {
     openAdmin(HCN);
-    fireEvent.click(await screen.findByRole('button', { name: 'Ignore hcn.org' }));
-    expect(await screen.findByText('Ignored hcn.org')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ignore youtube.com' }));
+    expect(await screen.findByText('Ignored youtube.com')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: /^Suggested/ })).not.toBeInTheDocument(),
     );
@@ -143,11 +148,11 @@ describe('Admin: suggested domains (spec 124 US2)', () => {
 
   it('does not say stories are skipped when links to other sites are kept', async () => {
     openAdmin(HCN, { api: withOutlet('demo-outlet-10', { keepOtherSites: true }) });
-    const card = await screen.findByRole('group', { name: 'Suggested domain hcn.org' });
+    const card = await screen.findByRole('group', { name: 'Suggested domain youtube.com' });
     expect(card).toHaveTextContent('40 recent links. Is it this');
   });
 
-  it('offers a new outlet’s other domains unticked, and adds the ticked ones', async () => {
+  it('offers a new outlet’s doubtful domains unticked, and adds the ticked ones', async () => {
     const addDomain = vi.fn(async () => undefined);
     openAdmin('/admin/outlets/new', { api: { addDomain } });
     fireEvent.change(await screen.findByLabelText('Find the outlet on Bluesky'), {
@@ -156,10 +161,9 @@ describe('Admin: suggested domains (spec 124 US2)', () => {
     click('Search');
     const box = await screen.findByRole('checkbox', { name: /^newyorker.com/ });
     expect(box).not.toBeChecked();
-    expect(box.closest('label')).toHaveTextContent('newyorker.com/magazine40 of 40 links');
+    expect(box.closest('label')).toHaveTextContent('newyorker.com/magazine6 of 40 links');
     expect(screen.getByText(/Most of its story links go to other sites/)).toBeInTheDocument();
     fireEvent.click(box);
-    expect(screen.queryByText(/Most of its story links go to other sites/)).toBeNull();
     fireEvent.click(box);
     expect(box).not.toBeChecked();
     fireEvent.click(box);
@@ -175,15 +179,35 @@ describe('Admin: suggested domains (spec 124 US2)', () => {
       true,
     );
   });
+
+  it('ticks a clear domain, and an unticked one is not added later', async () => {
+    const addDomain = vi.fn(async () => undefined);
+    const ignoreDomain = vi.fn(async () => undefined);
+    openAdmin('/admin/outlets/new', { api: { addDomain, ignoreDomain } });
+    fireEvent.change(await screen.findByLabelText('Find the outlet on Bluesky'), {
+      target: { value: 'thebaltimorebanner.com' },
+    });
+    click('Search');
+    const box = await screen.findByRole('checkbox', { name: /^thebanner.com/ });
+    expect(box).toBeChecked();
+    expect(screen.queryByText(/Most of its story links go to other sites/)).toBeNull();
+    fireEvent.click(box);
+    expect(screen.getByText(/Most of its story links go to other sites/)).toBeInTheDocument();
+    click('Add outlet');
+    await waitFor(() => expect(where()).toMatch(/^\/admin\/outlets\/demo-outlet-\d+$/));
+    expect(addDomain).not.toHaveBeenCalled();
+    expect(ignoreDomain).toHaveBeenCalledWith(
+      expect.stringMatching(/^demo-outlet-/),
+      'thebanner.com',
+    );
+  });
 });
 
 describe('Admin: shared links (spec 124 US3 to US5)', () => {
-  it('opens from the outlet with where it stands', async () => {
+  it('opens from the outlet with how many stories it brings', async () => {
     openAdmin(LAT);
     const link = await screen.findByRole('link', { name: /^Stories people share/ });
-    await waitFor(() =>
-      expect(link).toHaveTextContent(/Trial since \w+ \d+ · 4.4 stories a day at 3 people/),
-    );
+    await waitFor(() => expect(link).toHaveTextContent('Added at 3 people · 4.4 stories a day'));
     fireEvent.click(link);
     expect(await screen.findByRole('heading', { name: 'Shared links' })).toBeInTheDocument();
     expect(where()).toBe(`${LAT}/shared`);
@@ -193,50 +217,29 @@ describe('Admin: shared links (spec 124 US3 to US5)', () => {
     openAdmin(LAT, { api: { sharedCounts: down } });
     const link = await screen.findByRole('link', { name: /^Stories people share/ });
     await settle();
-    expect(link).toHaveTextContent(/Trial since \w+ \d+›$/);
+    expect(link).toHaveTextContent(/Added at 3 people›$/);
   });
 
-  it('shows what a trial would add, and follows the minimum at once', async () => {
+  it('lists what was added, and offers no way to turn it off', async () => {
     openAdmin(`${LAT}/shared`);
-    const list = await region('Would be added · 31');
-    expect(screen.getByRole('button', { name: 'Trial' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Counts shares, but adds nothing to the feed')).toBeInTheDocument();
+    const list = await region('Added · 31');
+    expect(screen.queryByRole('group', { name: 'Shared links' })).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
     expect(within(list).getAllByRole('listitem')).toHaveLength(20);
-    expect(within(list).queryByRole('button', { name: /^Remove/ })).toBeNull();
     fireEvent.click(within(list).getByRole('button', { name: 'Show more' }));
     expect(within(list).getAllByRole('listitem')).toHaveLength(31);
-    fireEvent.click(screen.getByRole('radio', { name: /^10 people/ }));
-    const shorter = await region('Would be added · 10');
-    expect(within(shorter).getAllByRole('listitem')).toHaveLength(10);
-    expect(screen.getByRole('radio', { name: /^10 people/ })).toBeChecked();
   });
 
-  it('starts from off, and stops', async () => {
-    openAdmin(`${HCN}/shared`);
-    expect(await screen.findByText('Only its own accounts add stories')).toBeInTheDocument();
-    expect(screen.queryByRole('radio')).toBeNull();
-    click('Off');
-    click('Trial');
-    expect(
-      await screen.findByText('No stories yet. The first count takes about 10 minutes.'),
-    ).toBeInTheDocument();
-    click('Off');
-    expect(await screen.findByText('Only its own accounts add stories')).toBeInTheDocument();
-  });
-
-  it('waits for the first count when the start of a trial is not known', async () => {
-    openAdmin(`${HCN}/shared`, {
-      api: withOutlet('demo-outlet-10', { sharedLinks: 'trial', sharedSince: null }),
-    });
-    expect(
-      await screen.findByText('No stories yet. The first count takes about 10 minutes.'),
-    ).toBeInTheDocument();
-  });
-
-  it('says when nothing reached the minimum, or nothing was added', async () => {
-    const none = { sharedStories: async () => [] };
-    openAdmin(`${LAT}/shared`, { api: none });
-    expect(await screen.findByText('No story reached 3 people in the past 7 days')).toBeVisible();
+  it('changes how many people it takes at once, and keeps what was added', async () => {
+    openAdmin(`${LAT}/shared`);
+    await region('Added · 31');
+    const ten = screen.getByRole('radio', { name: /^10 people ?1.4 stories a day/ });
+    expect(screen.getByRole('radio', { name: /^3 people/ })).toBeChecked();
+    fireEvent.click(ten);
+    expect(ten).toBeChecked();
+    await waitFor(() => expect(ten).toBeEnabled());
+    expect(ten).toBeChecked();
+    expect(screen.getByRole('region', { name: 'Added · 31' })).toBeInTheDocument();
   });
 
   it('says when nothing was added yet', async () => {
@@ -276,7 +279,6 @@ describe('Admin: shared links (spec 124 US3 to US5)', () => {
       url: 'https://x.test/a',
       people: 3,
       firstSharedAt: minutes(5),
-      state: 'added',
     };
     openAdmin(`${WAPO}/shared`, {
       api: {
@@ -292,33 +294,33 @@ describe('Admin: shared links (spec 124 US3 to US5)', () => {
     const api = demoAdminApi(new Date());
     openAdmin(`${LAT}/shared`, {
       api: {
-        sharedStories: (id, n) => (fail ? down() : api.sharedStories(id, n)),
-        setSharedLinks: down,
+        sharedStories: (id) => (fail ? down() : api.sharedStories(id)),
+        setShareMinimum: down,
       },
     });
     expect(await screen.findByText('Couldn’t load shared links')).toBeInTheDocument();
     fail = false;
     click('Try again');
-    await region('Would be added · 31');
-    click('On');
+    await region('Added · 31');
+    fireEvent.click(screen.getByRole('radio', { name: /^5 people/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Nothing changed');
+    expect(screen.getByRole('radio', { name: /^3 people/ })).toBeChecked();
   });
 
-  it('ignores an answer that arrives after leaving', async () => {
+  it('ignores an answer that arrives after a newer one', async () => {
     let answer: (v: AdminSharedStory[]) => void = () => undefined;
     let refuse: (e: Error) => void = () => undefined;
-    const waits = [
-      new Promise<AdminSharedStory[]>((r) => (answer = r)),
-      new Promise<AdminSharedStory[]>((_, r) => (refuse = r)),
-    ];
-    openAdmin(`${LAT}/shared`, {
-      api: { sharedStories: () => waits.shift() ?? Promise.resolve([]) },
+    const { unmount } = openAdmin(`${LAT}/shared`, {
+      api: { sharedStories: () => new Promise((r) => (answer = r)) },
     });
-    fireEvent.click(await screen.findByRole('radio', { name: /^4 people/ }));
-    await waitFor(() => expect(screen.getByRole('radio', { name: /^4 people/ })).toBeChecked());
-    fireEvent.click(screen.getByRole('radio', { name: /^5 people/ }));
-    expect(await screen.findByText('No story reached 5 people in the past 7 days')).toBeVisible();
+    await settle();
+    unmount();
     answer([]);
+    const second = openAdmin(`${LAT}/shared`, {
+      api: { sharedStories: () => new Promise((_, r) => (refuse = r)) },
+    });
+    await settle();
+    second.unmount();
     refuse(new Error('late'));
     await settle();
     expect(screen.queryByText('Couldn’t load shared links')).toBeNull();
@@ -336,18 +338,8 @@ describe('Admin: whether shared links are read (spec 124 US5)', () => {
 
   it('shows the outlets when nobody can say', async () => {
     openAdmin('/admin/outlets', { api: { sharedReading: down } });
-    expect(await region(/^All outlets/)).toHaveTextContent('shared links on trial');
+    expect(await region(/^All outlets/)).toHaveTextContent('Los Angeles Times');
     expect(screen.queryByText(/haven’t been read/)).toBeNull();
-  });
-
-  it('does not call an outlet without accounts unread when shared links are on', async () => {
-    openAdmin('/admin/outlets/demo-outlet-7', {
-      api: withOutlet('demo-outlet-7', { sharedLinks: 'on' }),
-    });
-    expect(await screen.findByText('Shared links only')).toBeInTheDocument();
-    expect(
-      screen.getByText('No accounts. Stories come from shared links only.'),
-    ).toBeInTheDocument();
   });
 
   it('shows what a pass did, and what it missed', async () => {

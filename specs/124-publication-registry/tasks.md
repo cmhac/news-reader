@@ -101,11 +101,22 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 - [X] T042 Complete the copy review in `specs/124-publication-registry/ui-copy/`
 - [X] T043 Run `/speckit-converge` until nothing is left, push once, publish the recording, watch the checks, mark the pull request ready
 
+## Phase 9: Always on, and set up at the merge (Chris, Dec 27)
+
+- [X] T044 Remove the off, trial and on setting: `supabase/migrations/20261227200000_publication_registry.sql`, `packages/contracts/schemas/source-settings.schema.json`, `news/shares.py`, `news/store.py`, `apps/client/src/pages/admin/SharedLinks.tsx` and `SharedStories.tsx`, with their tests (FR-012, FR-013)
+- [X] T045 Check each existing outlet's links of the past 30 days, and note the domains, what was left out and the expected stories in `specs/124-publication-registry/research.md` (FR-037)
+- [X] T046 Read an account a week back until its first count is done, only count after that reading worked, and start the first shared reading 24 hours back in `news/ingest.py` and `news/shares.py`, tests first (FR-037)
+- [X] T047 Turn on "Keep links to other sites" for Longreads in the migration (FR-037)
+- [X] T048 Add clear domains by themselves: `add_clear_domains` in the migration, platforms by kind in `packages/contracts/data/general-sites.json`, `news/suggest.py`, `news/ingest.py`, `news/store.py`, `news/report.py`, tests first (FR-008 to FR-010, FR-038, `data-model.md` `source_domains.added_by`)
+- [X] T049 Say "Added automatically" in `admin/Domains.tsx`, start clear domains selected in `admin/AddOutlet.tsx` and ignore deselected ones, with tests (FR-011, FR-038)
+- [X] T050 Run the rule on real posts of the 10 existing outlets and 78 others, and note the results in `specs/124-publication-registry/research.md` (SC-002)
+- [ ] T051 Update the mockups, Playwright checks, visual review, copy review and recording for the changed screens
+
 ## Dependencies
 
 - T001 blocks T006 onward, except T009. T002 to T005, T009, T022, T023 and T024 can be built before spec 123 lands.
 - Stories run in order. US2 needs US1's rules. US4 needs US3's counts. US5 needs US4.
-- The Privacy text (T034) ships in the same release, before any outlet can be turned on.
+- The Privacy text (T034) ships in the same release, because every outlet uses shared links from the first pass.
 
 ## In parallel
 
@@ -114,4 +125,4 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 
 ## Strategy
 
-US1 and US2 fix dropped stories without the stream. US3 adds counting with no change to any feed. US4 and US5 finish it. All ship in one pull request, with every outlet off.
+US1 and US2 fix dropped stories without the stream. US3 adds counting with no change to any feed. US4 and US5 finish it. All ship in one pull request.

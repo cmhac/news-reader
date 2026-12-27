@@ -25,17 +25,11 @@ export interface AdminOutlet {
   shortLinks: string[];
   /** Its accounts' posts are kept wherever they link (spec 124). */
   keepOtherSites: boolean;
-  /** Whether stories other people share are added, and how many people it takes (spec 124). */
-  sharedLinks: SharedMode;
+  /** How many people must share a story before it is added (spec 124). */
   shareMinimum: number;
-  /** When counting shares began, or null while it is off. */
-  sharedSince: string | null;
   /** Domains suggested from its accounts' posts, waiting for an answer. */
   suggestions: number;
 }
-
-/** Off, counting only, or adding stories. */
-export type SharedMode = 'off' | 'trial' | 'on';
 
 /** How many people it can take for a shared story to be added. */
 export const SHARE_MINIMUMS = [2, 3, 4, 5, 10];
@@ -53,6 +47,8 @@ export interface OutletDomain extends Address {
   id: string;
   belongs: boolean;
   main: boolean;
+  /** Added by the news job, not by an administrator. */
+  automatic: boolean;
 }
 
 /** An address in `posts` of the `links` link posts its accounts made in the past 30 days. */
@@ -68,16 +64,16 @@ export interface SharedCount {
   perDay: number;
 }
 
+/** A story that other people's shares added. */
 export interface AdminSharedStory {
   id: string;
   title: string;
   url: string;
   people: number;
   firstSharedAt: string;
-  state: 'counting' | 'added';
 }
 
-/** Since when any outlet has needed shared links, and when they were last read. */
+/** Since when shared links have been read, and when that last worked. */
 export interface SharedReading {
   neededSince: string | null;
   lastOkAt: string | null;
@@ -104,10 +100,10 @@ export interface RegistryApi {
   setKeepOtherSites(sourceId: string, on: boolean): Promise<void>;
   suggestions(sourceId: string): Promise<DomainSuggestion[]>;
   ignoreDomain(sourceId: string, address: string): Promise<void>;
-  setSharedLinks(sourceId: string, mode: SharedMode, minimum: number): Promise<void>;
+  setShareMinimum(sourceId: string, minimum: number): Promise<void>;
   sharedCounts(sourceId: string): Promise<SharedCount[]>;
-  /** In a trial, the stories that would be added at this minimum; otherwise the added ones. */
-  sharedStories(sourceId: string, minimum: number): Promise<AdminSharedStory[]>;
+  /** The stories shares added, newest first. */
+  sharedStories(sourceId: string): Promise<AdminSharedStory[]>;
   removeSharedStory(id: string): Promise<void>;
   sharedReading(): Promise<SharedReading>;
   runShares(runId: string): Promise<RunShares | null>;
@@ -330,9 +326,7 @@ export function supabaseAdminApi(
         itemCount: num(r.item_count),
         shortLinks: (r.short_links as string[] | null) ?? [],
         keepOtherSites: r.keep_other_sites === true,
-        sharedLinks: (r.shared_links as SharedMode | undefined) ?? 'off',
         shareMinimum: num(r.share_minimum),
-        sharedSince: (r.shared_since as string | null) ?? null,
         suggestions: num(r.suggestion_count),
       })),
     accounts: async () =>
@@ -393,6 +387,7 @@ export function supabaseAdminApi(
           section: r.section as string,
           belongs: r.belongs === true,
           main: r.added_by === 'main',
+          automatic: r.added_by === 'automatic',
         }),
       ),
     addDomain: async (sourceId, address, belongs, suggested) => {
@@ -417,30 +412,22 @@ export function supabaseAdminApi(
       })),
     ignoreDomain: (sourceId, address) =>
       call<void>('admin_ignore_domain', { p_source_id: sourceId, p_address: address }),
-    setSharedLinks: (sourceId, mode, minimum) =>
-      call<void>('admin_set_shared_links', {
-        p_source_id: sourceId,
-        p_mode: mode,
-        p_minimum: minimum,
-      }),
+    setShareMinimum: (sourceId, minimum) =>
+      call<void>('admin_set_share_minimum', { p_source_id: sourceId, p_minimum: minimum }),
     sharedCounts: async (sourceId) =>
       (await rows<Record<string, unknown>>('admin_shared_counts', { p_source_id: sourceId })).map(
         (r) => ({ minimum: num(r.minimum), stories: num(r.stories), perDay: num(r.per_day) }),
       ),
-    sharedStories: async (sourceId, minimum) =>
-      (
-        await rows<Record<string, unknown>>('admin_shared_stories', {
-          p_source_id: sourceId,
-          p_minimum: minimum,
-        })
-      ).map((r) => ({
-        id: r.id as string,
-        title: r.title as string,
-        url: r.url as string,
-        people: num(r.people),
-        firstSharedAt: r.first_shared_at as string,
-        state: r.state as AdminSharedStory['state'],
-      })),
+    sharedStories: async (sourceId) =>
+      (await rows<Record<string, unknown>>('admin_shared_stories', { p_source_id: sourceId })).map(
+        (r) => ({
+          id: r.id as string,
+          title: r.title as string,
+          url: r.url as string,
+          people: num(r.people),
+          firstSharedAt: r.first_shared_at as string,
+        }),
+      ),
     removeSharedStory: (id) => call<void>('admin_remove_shared_story', { p_story_id: id }),
     sharedReading: async () => {
       const [row] = await rows<Record<string, string | null>>('admin_shared_reading');

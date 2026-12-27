@@ -19,9 +19,9 @@ STORY = "https://example-times.test/2026/12/27/us/storm-coast"
 KEY = "test-sharer-key"
 
 
-def world(mode: str = "trial") -> World:
+def world() -> World:
     made = World(outlet("times", "example-times.test"), outlet("grist"))
-    made.store.registry["src-times"] = {"name": "Example Times", "shared_links": mode}
+    made.store.registry["src-times"] = {"name": "Example Times"}
     return made
 
 
@@ -110,15 +110,14 @@ async def test_a_broken_picture_is_no_picture(thumb: Any) -> None:
     assert (one.store.shares[0]["cid"], one.store.shares[0]["description"]) == (None, None)
 
 
-async def test_nothing_is_read_unless_an_active_outlet_uses_shared_links() -> None:
-    off = world("off")
-    assert (await run(off)).shares is None
-    paused = world("on")
+async def test_nothing_is_read_when_no_outlet_is_active_or_only_some_were_asked_for() -> None:
+    paused = world()
     paused.store.registry["src-times"]["active"] = False
+    paused.store.registry["src-grist"] = {"active": False}
     assert (await run(paused)).shares is None
-    chosen = world("on")
+    chosen = world()
     assert (await run(chosen, sources=("times",))).shares is None
-    for one in (off, paused, chosen):
+    for one in (paused, chosen):
         assert one.stream.asked == []
         assert one.store.prunes == 1  # what was kept about people is still deleted
 
@@ -128,6 +127,7 @@ async def test_nothing_is_read_unless_an_active_outlet_uses_shared_links() -> No
 
 async def test_only_one_outlets_own_service_is_followed_and_only_once() -> None:
     one = world()
+    one.store.registry["src-grist"] = {"active": False}
     one.store.services = {
         "ti.test": "own",
         "bit.ly": "general",
@@ -165,14 +165,14 @@ async def test_at_most_fifty_new_short_links_a_pass() -> None:
 # where a read starts -------------------------------------------------------------------------
 
 
-async def test_a_read_starts_where_the_last_one_ended() -> None:
+async def test_the_first_read_starts_a_day_back_and_the_next_where_it_ended() -> None:
     one = world()
     one.stream.posts = [share("link_card", minutes_ago=5)]
     await run(one)
     one.stream.posts = [share("link_card", "bob", minutes_ago=-8)]
     report = await later(one)
     assert [since for since, _, _ in one.stream.asked] == [
-        NOW - timedelta(minutes=10),
+        NOW - timedelta(hours=24),
         NOW - timedelta(minutes=5, seconds=5),
     ]
     assert one.stream.asked[0][1:] == (NOW, 120.0)
@@ -282,7 +282,7 @@ async def test_one_refused_row_does_not_stop_the_rest() -> None:
 
 
 async def test_a_prune_that_fails_is_recorded() -> None:
-    one = world("off")
+    one = world()
     one.store.fail_on = {"prune_shares"}
     report = await run(one)
     assert report.aborted is None
@@ -313,7 +313,7 @@ def ready(*cids: str) -> ReadyStory:
 
 
 async def test_a_story_is_added_with_the_commonest_picture_of_this_pass() -> None:
-    one = world("on")
+    one = world()
     one.stream.posts = [
         share("no_picture", "zed"),
         share("other_picture", "bob"),
@@ -336,7 +336,7 @@ async def test_a_story_is_added_with_the_commonest_picture_of_this_pass() -> Non
 
 
 async def test_a_story_without_a_known_picture_is_added_without_one() -> None:
-    one = world("on")
+    one = world()
     one.stream.posts = [share("no_picture")]
     one.store.ready = [ready()]
     await run(one)
@@ -344,7 +344,7 @@ async def test_a_story_without_a_known_picture_is_added_without_one() -> None:
 
 
 async def test_a_dry_run_reads_and_stores_nothing() -> None:
-    one = world("on")
+    one = world()
     one.stream.posts = [share("link_card")]
     one.store.ready = [ready()]
     report = await run(one, dry_run=True)

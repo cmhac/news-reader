@@ -28,9 +28,7 @@ const outlet: AdminOutlet = {
   itemCount: 0,
   shortLinks: [],
   keepOtherSites: false,
-  sharedLinks: 'off',
   shareMinimum: 3,
-  sharedSince: null,
   suggestions: 0,
 };
 const account: AdminAccount = {
@@ -74,7 +72,7 @@ describe('attention (spec 123)', () => {
       'Handle moved',
     );
     expect(attention(outlet, [{ ...most, failures: 3 }])).toBe('3 reads failed in a row');
-    expect(attention(outlet, [{ ...most, active: false }])).toBe('Not read: no active account');
+    expect(attention(outlet, [{ ...most, active: false }])).toBeNull();
     expect(attention({ ...outlet, active: false }, [most])).toBeNull();
   });
 });
@@ -179,25 +177,16 @@ describe('the publication registry (spec 124)', () => {
     expect(outletLine(waiting, [read], NOW)).toMatch(/^1 account · read /);
   });
 
-  it('counts shared links as a route only when they are on', () => {
-    const on = { ...outlet, sharedLinks: 'on' as const };
-    const trial = { ...outlet, sharedLinks: 'trial' as const };
-    expect(attention(on, [])).toBeNull();
-    expect(outletState(on, [])).toBe('Shared links only');
-    expect(attention(trial, [])).toBe('Not read: no active account');
-    expect(outletLine(on, [], NOW)).toBe('No accounts · shared links on');
-    expect(outletLine(trial, [account], NOW)).toBe('1 account · shared links on trial');
+  it('counts shared links as a route', () => {
+    expect(attention(outlet, [])).toBeNull();
+    expect(outletState(outlet, [])).toBe('Shared links only');
+    expect(outletLine(outlet, [], NOW)).toBe('No accounts');
   });
 
-  it('says where shared links stand', () => {
+  it('says how many people it takes, and how many stories that brings', () => {
     const counts = [{ minimum: 3, stories: 7, perDay: 1 }];
-    const trial = { ...outlet, sharedLinks: 'trial' as const };
-    expect(sharedLine(outlet, counts)).toBe('Off');
-    expect(sharedLine({ ...outlet, sharedLinks: 'on' }, [])).toBe('On · added at 3 people');
-    expect(sharedLine(trial, counts)).toBe('Trial · 1 story a day at 3 people');
-    expect(sharedLine({ ...trial, sharedSince: '2026-12-10T15:00:00Z' }, [])).toBe(
-      'Trial since Dec 10',
-    );
+    expect(sharedLine(outlet, counts)).toBe('Added at 3 people · 1 story a day');
+    expect(sharedLine({ ...outlet, shareMinimum: 5 }, counts)).toBe('Added at 5 people');
     expect(storiesADay(0)).toBe('0 stories a day');
     expect(storiesADay(9.96)).toBe('10 stories a day');
     expect(storiesADay(1234.4)).toBe('1,234 stories a day');

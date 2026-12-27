@@ -18,17 +18,9 @@
     "keep_other_sites": {
       "type": "boolean"
     },
-    "shared_links": {
-      "$ref": "shared-links-mode.schema.json"
-    },
     "share_minimum": {
       "type": "integer",
       "enum": [2, 3, 4, 5, 10]
-    },
-    "shared_since": {
-      "type": ["string", "null"],
-      "maxLength": 40,
-      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
     },
     "updated_at": {
       "type": "string",

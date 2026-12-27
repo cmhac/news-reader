@@ -10,9 +10,9 @@ News reader finds stories by reading each outlet's official Bluesky account, and
 
 ## What changes
 
-In the Admin section, an administrator can list several domains for an outlet, or just one section of a site, and can leave sections out. News reader suggests domains it sees often in the outlet's own posts.
+In Admin, an outlet can have several domains, or just one section of a site, and sections can be left out. News reader also finds domains in the outlet's own posts: it adds the clear ones by itself and suggests the doubtful ones, such as YouTube or another outlet's site.
 
-An administrator can also turn on shared links. News reader then reads the public stream of new Bluesky posts, looks for links to that outlet, and adds a recent story once three different people have shared it. A trial shows what would be added before anything reaches a reader. The number of shares decides only whether a story gets in, never where it appears. News reader stores no names or posts of the people who shared it. The address of the story's picture, which stays on Bluesky, does contain the public account ID of one of them.
+News reader also reads the public stream of new Bluesky posts, looks for links to every active outlet, and adds a recent story once three different people have shared it. This is always on. An administrator can change how many people it takes and can remove a story. The number of shares decides only whether a story gets in, never where it appears. No names or posts of those people are stored, but the address of the story's picture, which stays on Bluesky, contains the public account ID of one of them.
 
 ## Where it fits
 
@@ -20,7 +20,7 @@ It extends the Admin outlet screens from [078-admin-section](../078-admin-sectio
 
 ## Status
 
-Approved and built Dec 27 2026, in review in pull request 234. After the merge, The New York Times and The Washington Post go on trial first
+Approved and built Dec 27 2026, in review in pull request 234. It starts for every outlet at the first pass after the merge, which also reads the past seven days of their own posts again
 
 ## Links
 

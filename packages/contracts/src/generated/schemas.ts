@@ -623,12 +623,13 @@ export const schemas = {
     "$id": "https://news-reader.invalid/schemas/domain-added-by.schema.json",
     "title": "DomainAddedBy",
     "x-version": "1.0.0",
-    "description": "Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted.",
+    "description": "Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted; automatic = added by the news job because it is clearly the outlet's own.",
     "type": "string",
     "enum": [
       "main",
       "admin",
-      "suggestion"
+      "suggestion",
+      "automatic"
     ]
   },
   "embed-kind": {
@@ -3418,19 +3419,6 @@ export const schemas = {
       "topics"
     ]
   },
-  "shared-links-mode": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://news-reader.invalid/schemas/shared-links-mode.schema.json",
-    "title": "SharedLinksMode",
-    "x-version": "1.0.0",
-    "description": "How an outlet uses stories people share on Bluesky (spec 124): off = not counted; trial = counted and shown in Admin only; on = added to the feed.",
-    "type": "string",
-    "enum": [
-      "off",
-      "trial",
-      "on"
-    ]
-  },
   "shared-read": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/shared-read.schema.json",
@@ -4041,9 +4029,6 @@ export const schemas = {
       "keep_other_sites": {
         "type": "boolean"
       },
-      "shared_links": {
-        "$ref": "shared-links-mode.schema.json"
-      },
       "share_minimum": {
         "type": "integer",
         "enum": [
@@ -4053,14 +4038,6 @@ export const schemas = {
           5,
           10
         ]
-      },
-      "shared_since": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 40,
-        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
       },
       "updated_at": {
         "type": "string",

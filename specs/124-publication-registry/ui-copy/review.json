@@ -4,7 +4,10 @@
     "The suggested-domain line was shortened from the mockup to fit the limit and says 'skipped', the word the outlet list already uses.",
     "The Domain row left the facts because the Domains list shows it.",
     "The messages in the migration are shown in Admin with a capital first letter, or as they are when they start with a web address.",
-    "Limits, times and what is deleted were kept."
+    "Limits, times and what is deleted were kept.",
+    "Chris took out the off, trial and on setting, so its labels, the trial list and its empty text are gone. The shared-links screen says only how many people it takes and what was added.",
+    "\"Added automatically\" shows only on domains the news job added (source_domains.added_by = automatic). An administrator can remove one, and the database then keeps it from coming back.",
+    "\"It keeps nothing from posts that do not link to an outlet in News reader\" was checked against shares.py: a post with no outlet's link is dropped in memory."
   ],
   "entries": [
     {
@@ -16,7 +19,7 @@
     {
       "file": "apps/client/src/pages/Privacy.tsx",
       "old": null,
-      "text": "To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet it follows this way.",
+      "text": "To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet in News reader.",
       "decision": "new"
     },
     {
@@ -118,6 +121,12 @@
     {
       "file": "apps/client/src/pages/admin/Domains.tsx",
       "old": null,
+      "text": "Added automatically",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
       "text": "Left out",
       "decision": "new"
     },
@@ -213,7 +222,7 @@
     },
     {
       "file": "apps/client/src/pages/admin/OutletDetail.tsx",
-      "old": null,
+      "old": "No accounts, so no stories arrive. Add its Bluesky account.",
       "text": "No accounts. Stories come from shared links only.",
       "decision": "new"
     },
@@ -262,73 +271,7 @@
     {
       "file": "apps/client/src/pages/admin/SharedStories.tsx",
       "old": null,
-      "text": "Off",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Only its own accounts add stories",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Trial",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Counts shares, but adds nothing to the feed",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "On",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Adds stories to the feed of everyone who follows it",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "No stories added yet",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "No stories yet. The first count takes about 10 minutes.",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "No story reached […] people in the past 7 days",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
       "text": "Story removed",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Would be added",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/SharedStories.tsx",
-      "old": null,
-      "text": "Added",
       "decision": "new"
     },
     {
@@ -352,7 +295,25 @@
     {
       "file": "apps/client/src/pages/admin/SharedStories.tsx",
       "old": null,
+      "text": "Added · […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
       "text": "shared links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "No stories added yet",
       "decision": "new"
     },
     {
@@ -399,9 +360,9 @@
     },
     {
       "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "shared links on trial",
-      "decision": "new"
+      "old": "Not read: no active account",
+      "text": null,
+      "decision": "delete"
     },
     {
       "file": "apps/client/src/pages/admin/format.ts",
@@ -424,37 +385,7 @@
     {
       "file": "apps/client/src/pages/admin/format.ts",
       "old": null,
-      "text": "[…] people",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "Off",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "On · added at […]",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "Trial since […]",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "Trial",
-      "decision": "new"
-    },
-    {
-      "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
-      "text": "[…] · […] at […]",
+      "text": "Added at […] people",
       "decision": "new"
     },
     {
@@ -465,7 +396,7 @@
     },
     {
       "file": "apps/client/src/pages/admin/format.ts",
-      "old": null,
+      "old": "Not read: no active account",
       "text": "[…] […] read",
       "decision": "new"
     },
@@ -520,7 +451,7 @@
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
-      "text": "choose off, trial or on, and 2, 3, 4, 5 or 10 people",
+      "text": "choose 2, 3, 4, 5 or 10 people",
       "decision": "new"
     },
     {

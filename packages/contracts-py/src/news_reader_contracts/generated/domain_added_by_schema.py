@@ -10,3 +10,4 @@ class DomainAddedBy(Enum):
     main = 'main'
     admin = 'admin'
     suggestion = 'suggestion'
+    automatic = 'automatic'

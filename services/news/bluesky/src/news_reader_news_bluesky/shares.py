@@ -1,5 +1,5 @@
 """Stories that people share on Bluesky (spec 124, contracts/shared-reading.md). Reads every new
-public post, keeps only links to outlets that use shared links, and counts the people who shared
+public post, keeps only links to active outlets, and counts the people who shared
 each story. What is stored about a person is a keyed hash; no name, account or post is stored,
 printed or put in an error."""
 
@@ -29,7 +29,6 @@ __all__ = ["Posts", "ShareReader", "SharesReport", "picture_address", "scrambled
 READ_SECONDS = 120.0
 PASS_SECONDS = 540.0  # the stage never runs past this point of the whole pass
 REPEAT = timedelta(seconds=5)
-FIRST_READ = timedelta(minutes=10)
 LONGEST_LOOK_BACK = timedelta(hours=24)
 GAP_AFTER = timedelta(minutes=5)
 OLD_POST = timedelta(hours=24)
@@ -175,7 +174,7 @@ class ShareReader:
         self.follower = follower
         self.key = key
         self.rules = rules
-        self.outlets = {o.id: o for o in outlets if o.active and o.shared_links != "off"}
+        self.outlets = {o.id: o for o in outlets if o.active}
         self.now = now
         self.left = left
         self.services = self._services(kinds, links)
@@ -187,7 +186,7 @@ class ShareReader:
 
     def _services(self, kinds: dict[str, str], links: Iterable[OutletLink]) -> set[str]:
         """The short-link services that may be asked: one outlet's own, unless that outlet is
-        known and doesn't use shared links."""
+        paused."""
         users: dict[str, set[str]] = {}
         for row in links:
             if row.state == "confirmed":
@@ -202,7 +201,7 @@ class ShareReader:
         """Read, count, add. The position is the caller's to save, after everything else."""
         until = report.started_at
         last = await self.store.shared_read_through()
-        since = last - REPEAT if last else until - FIRST_READ
+        since = last - REPEAT if last else until - LONGEST_LOOK_BACK
         oldest = until - LONGEST_LOOK_BACK
         if since < oldest:
             report.gap = (since, oldest)

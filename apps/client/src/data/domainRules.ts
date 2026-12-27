@@ -10,14 +10,16 @@ export interface DomainRule {
   belongs: boolean;
 }
 
-/** An address an account's posts link to, with how many of its links go there. */
+/** An address an account's posts link to, with how many of its links go there. `clear` when the
+ * news job would add it by itself. */
 export interface LinkedDomain {
   host: string;
   section: string;
   count: number;
+  clear: boolean;
 }
 
-const GENERAL = new Set(general as string[]);
+const GENERAL = new Set(Object.values(general as Record<string, string[]>).flat());
 
 const parse = (url: string): { host: string; path: string } | null => {
   if (!/^https?:\/\//i.test(url.trim())) return null;
@@ -68,6 +70,9 @@ export function ownerOf(url: string, rules: DomainRule[]): string | null {
 /** Below this many links, or this share of them, a domain says too little (FR-008). */
 const ENOUGH_POSTS = 3;
 const ENOUGH_SHARE = 0.05;
+/** From here on it is clearly the outlet's own (FR-010), unless it is another outlet's site. */
+const CLEAR_POSTS = 5;
+const CLEAR_SHARE = 0.2;
 
 /** The first part of a path, unless it is a date or a number. */
 const sectionOf = (path: string) => {
@@ -109,10 +114,11 @@ export function linkedDomains(
     if (shared) {
       return [...sections]
         .filter(([section, count]) => section !== '' && count * 2 > links.length)
-        .map(([section, count]) => ({ host, section, count }));
+        .map(([section, count]) => ({ host, section, count, clear: false }));
     }
     const count = [...sections.values()].reduce((sum, n) => sum + n, 0);
-    return [{ host, section: sections.size === 1 ? [...sections.keys()][0]! : '', count }];
+    const clear = count >= CLEAR_POSTS && count >= links.length * CLEAR_SHARE;
+    return [{ host, section: sections.size === 1 ? [...sections.keys()][0]! : '', count, clear }];
   });
   return offered
     .filter((d) => d.count >= ENOUGH_POSTS && d.count >= links.length * ENOUGH_SHARE)

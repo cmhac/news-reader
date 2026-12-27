@@ -31,11 +31,14 @@ for (const mode of ['light', 'dark', 'eink']) {
     await expect(row).toContainText('1 suggested domain');
     await sound(page);
     await row.click();
-    const card = page.getByRole('group', { name: 'Suggested domain hcn.org' });
-    await expect(card).toContainText('hcn.org is in 31 of its 40 recent links');
+    const card = page.getByRole('group', { name: 'Suggested domain youtube.com' });
+    await expect(card).toContainText('youtube.com is in 5 of its 40 recent links');
     await sound(page);
-    await card.getByRole('button', { name: 'Add domain' }).click();
-    await expect(page.getByRole('region', { name: 'Domains · 2' })).toContainText('hcn.org');
+    await expect(page.getByRole('region', { name: 'Domains · 2' })).toContainText(
+      'hcn.orgAdded automatically',
+    );
+    await card.getByRole('button', { name: 'Ignore youtube.com' }).click();
+    await expect(card).toBeHidden();
     await page.getByRole('button', { name: '+ Add domain' }).click();
     await page.getByLabel('Domain or section').fill('chicagotribune.com');
     await page.getByRole('button', { name: 'Add domain', exact: true }).click();
@@ -53,18 +56,19 @@ for (const mode of ['light', 'dark', 'eink']) {
     await sound(page);
   });
 
-  test(`shared links: trial, minimum, on and removing a story (${mode})`, async ({ page }) => {
+  test(`shared links: people needed, and removing a story (${mode})`, async ({ page }) => {
     await open(page, `${LAT}?mode=${mode}`);
-    await page.getByRole('link', { name: /^Stories people share/ }).click();
-    await expect(page.getByRole('region', { name: 'Would be added · 31' })).toBeVisible();
+    const link = page.getByRole('link', { name: /^Stories people share/ });
+    await expect(link).toContainText('Added at 3 people · 4.4 stories a day');
     await sound(page);
-    await page.getByRole('radio', { name: /^10 people/ }).check();
-    await expect(page.getByRole('region', { name: 'Would be added · 10' })).toBeVisible();
-    await page.getByRole('button', { name: 'Off', exact: true }).click();
-    await expect(page.getByText('Only its own accounts add stories')).toBeVisible();
-    await sound(page);
-    await page.goto(`/admin/outlets/demo-outlet-5/shared?mode=${mode}`);
+    await link.click();
     const added = page.getByRole('region', { name: 'Added · 31' });
+    await expect(added).toBeVisible();
+    await page.getByRole('radio', { name: /^10 people/ }).check();
+    await expect(page.getByRole('radio', { name: /^10 people/ })).toBeEnabled();
+    await expect(page.getByRole('radio', { name: /^10 people/ })).toBeChecked();
+    await expect(added).toBeVisible();
+    await sound(page);
     await added
       .getByRole('button', { name: /^Remove/ })
       .first()
@@ -78,11 +82,10 @@ for (const mode of ['light', 'dark', 'eink']) {
 
   test(`adding an outlet, a late read and a pass (${mode})`, async ({ page }) => {
     const api = await open(page, `/admin/outlets/new?mode=${mode}`);
-    await page.getByLabel('Find the outlet on Bluesky').fill('longreads.com');
+    await page.getByLabel('Find the outlet on Bluesky').fill('thebaltimorebanner.com');
     await page.getByRole('button', { name: 'Search' }).click();
-    const box = page.getByRole('checkbox', { name: /^newyorker.com/ });
-    await expect(box).not.toBeChecked();
-    await box.check();
+    const box = page.getByRole('checkbox', { name: /^thebanner.com/ });
+    await expect(box).toBeChecked();
     await sound(page);
     await page.goto(`/admin/runs/run-1?mode=${mode}`);
     await expect(page.getByRole('region', { name: 'Shared links' })).toContainText(
@@ -106,6 +109,7 @@ test('a long domain and a long headline wrap beside their buttons', async ({ pag
       section: '/investigations',
       belongs: true,
       main: false,
+      automatic: true,
     },
   ];
   await page.goto(LAT);

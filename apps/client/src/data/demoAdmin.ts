@@ -141,8 +141,9 @@ export const DEMO_HANDLES: Record<string, DemoHandle> = {
   },
 };
 
-// Two accounts whose links aren't to their own site (spec 123): one uses a short-link service News
-// reader doesn't know, and one recommends other publications' stories.
+// Accounts whose links aren't to their handle's site (specs 123 and 124): one uses a short-link
+// service News reader doesn't know, one recommends other publications' stories, and one publishes
+// on a second domain.
 DEMO_HANDLES['grist.org'] = {
   handle: 'grist.org',
   did: 'did:plc:demogrist',
@@ -161,9 +162,23 @@ DEMO_HANDLES['longreads.com'] = {
   avatar: null,
   verified: false,
   cards: 40,
-  linkTo: (n) => `https://www.newyorker.com/magazine/story-${n}`,
+  linkTo: (n) =>
+    n < 6
+      ? `https://www.newyorker.com/magazine/story-${n}`
+      : `https://www.magazine-${n % 34}.example/2026/story-${n}`,
   bio: 'The best longform stories on the web.',
   followers: 58100,
+};
+DEMO_HANDLES['thebaltimorebanner.com'] = {
+  handle: 'thebaltimorebanner.com',
+  did: 'did:plc:demobanner',
+  displayName: 'The Baltimore Banner',
+  avatar: null,
+  verified: false,
+  cards: 40,
+  linkTo: (n) => `https://www.thebanner.com/${n % 2 ? 'politics' : 'culture'}/story-${n}`,
+  bio: 'News for Baltimore and Maryland.',
+  followers: 41200,
 };
 
 // Thirty small accounts, so a search fills more than one page.
@@ -358,9 +373,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     itemCount: items as number,
     shortLinks: id === 'demo-outlet-5' ? ['wapo.st'] : [],
     keepOtherSites: false,
-    sharedLinks: id === 'demo-outlet-2' ? 'trial' : id === 'demo-outlet-5' ? 'on' : 'off',
     shareMinimum: 3,
-    sharedSince: id === 'demo-outlet-2' || id === 'demo-outlet-5' ? iso(now, 60 * 24 * 9) : null,
     suggestions: id === 'demo-outlet-10' ? 1 : 0,
   }));
   const account = (
@@ -593,7 +606,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     setKeepOtherSites: guarded(registry.setKeepOtherSites),
     suggestions: guarded(registry.suggestions),
     ignoreDomain: guarded(registry.ignoreDomain),
-    setSharedLinks: guarded(registry.setSharedLinks),
+    setShareMinimum: guarded(registry.setShareMinimum),
     sharedCounts: guarded(registry.sharedCounts),
     sharedStories: guarded(registry.sharedStories),
     removeSharedStory: guarded(registry.removeSharedStory),
@@ -624,9 +637,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
           itemCount: 0,
           shortLinks: [],
           keepOtherSites: false,
-          sharedLinks: 'off' as const,
           shareMinimum: 3,
-          sharedSince: null,
           suggestions: 0,
         };
         outlets.push(created);

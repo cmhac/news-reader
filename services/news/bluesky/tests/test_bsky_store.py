@@ -502,7 +502,7 @@ async def test_outlets_are_read_with_their_rules_and_settings() -> None:
                 "source_domains": [
                     {"host": "nytimes.com", "section": "/athletic", "belongs": True}
                 ],
-                "source_settings": {"keep_other_sites": True, "shared_links": "trial"},
+                "source_settings": {"keep_other_sites": True},
             }
         ],
         [{"did": "did:plc:one"}],
@@ -511,7 +511,7 @@ async def test_outlets_are_read_with_their_rules_and_settings() -> None:
     )
     db = store(rest)
     rules = (Rule("s1", "nytimes.com", "/athletic"),)
-    assert await db.outlets() == [Outlet("s1", "The Athletic", False, rules, True, "trial")]
+    assert await db.outlets() == [Outlet("s1", "The Athletic", False, rules, True)]
     assert await db.listed_accounts() == {"did:plc:one"}
     assert await db.shared_read_through() == datetime.fromisoformat(STAMP)
     assert await db.shared_read_through() is None
@@ -525,7 +525,8 @@ async def test_outlets_are_read_with_their_rules_and_settings() -> None:
 async def test_shares_and_counts_are_saved() -> None:
     ready = {"story_id": "t1", "source_id": "s1", "url": "https://a.test/a", "cids": ["b", "c"]}
     created = [{"story_id": "t1", "item_created": True}, {"story_id": "t2", "item_created": False}]
-    rest = Rest(None, None, None, [ready], created, None, None)
+    clear = [{"outlet": "hcn", "address": "hcn.org"}]
+    rest = Rest(None, None, None, [ready], created, None, None, clear)
     db = store(rest)
     picture = {"story_id": "t1", "image_url": None}
     await db.count_links([{"posts": 1}])
@@ -535,7 +536,8 @@ async def test_shares_and_counts_are_saved() -> None:
     assert await db.add_shared_stories([picture]) == 1
     await db.save_shared_read({"ok": True})
     await db.prune_shares()
-    assert [(rest.seen(n)[1], rest.seen(n)[3]) for n in range(7)] == [
+    assert await db.add_clear_domains(["x.com"], ["substack.com"]) == ["hcn.org (hcn)"]
+    assert [(rest.seen(n)[1], rest.seen(n)[3]) for n in range(8)] == [
         ("/rest/v1/rpc/count_source_links", {"rows": [{"posts": 1}]}),
         ("/rest/v1/source_accounts", {"links_counted_at": STAMP}),
         ("/rest/v1/rpc/record_shares", {"rows": [{"url": "u"}]}),
@@ -543,6 +545,10 @@ async def test_shares_and_counts_are_saved() -> None:
         ("/rest/v1/rpc/add_shared_stories", {"rows": [picture]}),
         ("/rest/v1/shared_reads", {"ok": True}),
         ("/rest/v1/rpc/prune_shares", {}),
+        (
+            "/rest/v1/rpc/add_clear_domains",
+            {"p_platforms": ["x.com"], "p_publishing": ["substack.com"]},
+        ),
     ]
 
 
@@ -554,6 +560,7 @@ async def test_a_dry_run_reads_the_registry_and_saves_nothing() -> None:
     assert await dry.shared_read_through() is None
     await dry.count_links([{}])
     await dry.links_counted("acc-wapo", NOW)
+    assert await dry.add_clear_domains([], []) == []
     await dry.record_shares([{}])
     assert await dry.ready_stories() == []
     assert await dry.add_shared_stories([{}]) == 0

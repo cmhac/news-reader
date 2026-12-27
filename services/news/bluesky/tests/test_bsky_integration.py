@@ -401,11 +401,6 @@ async def test_a_story_shared_by_three_people_is_added_once_in_the_local_databas
             },
         )
         try:
-            await http.patch(
-                "/source_settings",
-                params={"source_id": f"eq.{source['id']}"},
-                json={"shared_links": "on", "shared_since": clock.start.isoformat()},
-            )
 
             async def share_stage(*people: str) -> SharesReport:
                 stream = FakeStream()

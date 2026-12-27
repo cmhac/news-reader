@@ -8,8 +8,6 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import shared_links_mode_schema
-
 
 class ShareMinimum(IntEnum):
     integer_2 = 2
@@ -28,15 +26,7 @@ class SourceSettings(BaseModel):
         Field(pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
     ]
     keep_other_sites: bool | None = None
-    shared_links: shared_links_mode_schema.SharedLinksMode | None = None
     share_minimum: ShareMinimum | None = None
-    shared_since: Annotated[
-        str | None,
-        Field(
-            max_length=40,
-            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
-        ),
-    ] = None
     updated_at: Annotated[
         str | None,
         Field(

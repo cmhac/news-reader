@@ -63,7 +63,6 @@ class Outlet:
     active: bool
     rules: tuple[Rule, ...]
     keep_other_sites: bool = False
-    shared_links: str = "off"  # off, trial, on
 
 
 @dataclass(frozen=True)
@@ -127,6 +126,9 @@ class NewsStore(Protocol):
     async def outlets(self) -> list[Outlet]: ...
     async def count_links(self, rows: Sequence[dict[str, Any]]) -> None: ...
     async def links_counted(self, account_id: str, at: datetime) -> None: ...
+    async def add_clear_domains(
+        self, platforms: Sequence[str], publishing: Sequence[str]
+    ) -> list[str]: ...
     async def listed_accounts(self) -> set[str]: ...
     async def shared_read_through(self) -> datetime | None: ...
     async def record_shares(self, rows: Sequence[dict[str, Any]]) -> None: ...
@@ -534,7 +536,7 @@ class PostgrestNewsStore(PostgrestStorage):
             "/sources",
             params={
                 "select": "id,name,active,source_domains(host,section,belongs),"
-                "source_settings(keep_other_sites,shared_links)"
+                "source_settings(keep_other_sites)"
             },
         )
         return [
@@ -547,7 +549,6 @@ class PostgrestNewsStore(PostgrestStorage):
                     for rule in row["source_domains"]
                 ),
                 row["source_settings"]["keep_other_sites"],
-                row["source_settings"]["shared_links"],
             )
             for row in rows
         ]
@@ -557,6 +558,17 @@ class PostgrestNewsStore(PostgrestStorage):
 
     async def links_counted(self, account_id: str, at: datetime) -> None:
         await self._patch_account(account_id, {"links_counted_at": _iso(at)})
+
+    async def add_clear_domains(
+        self, platforms: Sequence[str], publishing: Sequence[str]
+    ) -> list[str]:
+        """Add the suggested sites that are clearly an outlet's own, and say which."""
+        rows = await self._send(
+            "POST",
+            "/rpc/add_clear_domains",
+            body={"p_platforms": list(platforms), "p_publishing": list(publishing)},
+        )
+        return [f"{row['address']} ({row['outlet']})" for row in rows]
 
     async def listed_accounts(self) -> set[str]:
         """Every outlet account, paused ones included: their shares are not other people's."""
@@ -649,6 +661,11 @@ class DryRunStore:
 
     async def links_counted(self, account_id: str, at: datetime) -> None:
         return None
+
+    async def add_clear_domains(
+        self, platforms: Sequence[str], publishing: Sequence[str]
+    ) -> list[str]:
+        return []
 
     async def listed_accounts(self) -> set[str]:
         return await self._inner.listed_accounts()

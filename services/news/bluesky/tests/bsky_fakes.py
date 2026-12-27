@@ -247,6 +247,8 @@ class FakeNewsStore:
         self.rules: list[Rule] = []
         self.registry: dict[str, dict[str, Any]] = {}  # changes to an outlet, by source id
         self.link_counts: Counter[tuple[str, str, str, str]] = Counter()
+        self.clear: list[Rule] = []  # what add_clear_domains finds clear next
+        self.platforms: tuple[set[str], set[str]] = (set(), set())
         self.shares: list[dict[str, Any]] = []
         self.ready: list[ReadyStory] = []
         self.added: list[dict[str, Any]] = []
@@ -347,6 +349,20 @@ class FakeNewsStore:
     async def links_counted(self, account_id: str, at: datetime) -> None:
         self._enter("links_counted", True)
         self.state[account_id]["links_counted_at"] = at
+
+    async def add_clear_domains(
+        self, platforms: Sequence[str], publishing: Sequence[str]
+    ) -> list[str]:
+        """The rule itself is in the database: this adds what a test says is clear."""
+        self._enter("add_clear_domains", True)
+        self.platforms = (set(platforms), set(publishing))
+        added, self.clear = self.clear, []
+        for rule in added:
+            self.rules.append(rule)
+            for account_id, held in self.accounts.items():
+                if held.source_id == rule.source_id:
+                    self.state[account_id]["reread_requested_at"] = self.clock.now()
+        return [f"{rule.host}{rule.section} ({rule.source_id})" for rule in added]
 
     async def listed_accounts(self) -> set[str]:
         self._enter("listed_accounts")

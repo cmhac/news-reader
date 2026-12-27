@@ -14,18 +14,17 @@ A dry run reads the live stream and writes nothing: `python -m news_reader_news_
 ## On dev, after the merge
 
 1. Render's Blueprint sync adds `SHARER_KEY` to `news-ingest-dev`. If the next pass says "no key", add a random value by hand.
-2. Every outlet shows its main domain. Stories keep arriving.
-3. Add `theathletic.com`. `nytimes.com/athletic` is offered. Add it. Its stories arrive within 10 minutes.
-4. Turn on "Keep links to other sites" for Longreads.
-5. Start a trial for The New York Times and The Washington Post. After 10 minutes, Runs shows posts read and links matched. No new story has the route `shares`.
-6. After a day, compare the counts per minimum with the list.
-7. After a week, choose the minimums and turn them on, one outlet at a time.
+2. Every outlet shows its main domain, and Longreads has "Keep links to other sites" on. Within about 30 minutes, the stories skipped in the past 7 days are added at the times they were posted (about 6, all Longreads). Nothing appears twice.
+3. Add `thebaltimorebanner.com`. `thebanner.com` starts ticked. Add `theathletic.com`. `nytimes.com/athletic` is offered unticked, because it is another outlet's site. Tick it. Its stories arrive within 10 minutes.
+4. After 10 minutes, Runs shows posts read, links matched and stories added. Shared links are on for every active outlet, so nothing has to be turned on. The first reading starts 24 hours back and takes two or three passes to catch up.
+5. After a day, open Shared links for The New York Times and The Washington Post. Compare the stories a day at each number of people with the list.
+6. Raise an outlet's number where three people bring too many stories.
 
-## Measured in the trial week
+## Measured in the first week
 
 - Pass times in `worker_runs`: 99% under 10 minutes (SC-007).
 - Seconds in `shared_reads`, and Render's bill (SC-006).
 - Official link posts of the three outlets in SC-001, kept against skipped.
-- Outlets set up with suggestions only (SC-002), and the delay from third share to story (SC-003), from `shared_stories` and `source_domains`.
+- Outlets whose domains are right with nothing typed, and every domain marked "Added automatically" (SC-002), and the delay from third share to story (SC-003), from `shared_stories` and `source_domains`.
 - 100 added stories checked by hand (SC-004).
 - No row in `story_sharers` older than 7 days (SC-008).

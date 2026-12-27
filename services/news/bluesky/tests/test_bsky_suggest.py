@@ -1,6 +1,7 @@
 """Counting where outlets' own posts link, for suggested domains (spec 124 US2)."""
 
 from collections import Counter
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -27,8 +28,8 @@ RULES = Rules(
     ("url", "place"),
     [
         ("https://www.Magazine.test/Issues/fall?x=1", ("magazine.test", "/issues")),
-        ("https://magazine.test/story", ("magazine.test", "")),
-        ("https://magazine.test/story/", ("magazine.test", "")),
+        ("https://magazine.test/a-longer-story-name", ("magazine.test", "")),
+        ("https://magazine.test/story", ("", "")),
         ("https://magazine.test/2026/12/story", ("magazine.test", "")),
         ("https://magazine.test", ("magazine.test", "")),
         ("https://times.test/world/a", ("times.test", "/world")),
@@ -40,18 +41,53 @@ RULES = Rules(
         ("https://own.test/athletic/a", ("", "")),
         ("https://nyti.ms/a", ("", "")),
         ("https://sho.test/a", ("", "")),
-        ("https://www.youtube.com/watch/a", ("", "")),
-        ("https://m.youtube.com/watch/a", ("", "")),
+        ("https://www.youtube.com/watch?v=a", ("youtube.com", "")),
+        ("https://writer.substack.com/p/a", ("writer.substack.com", "/p")),
         ("https://localhost/a", ("", "")),
         ("not an address", ("", "")),
     ],
 )
 def test_place_of(url: str, place: tuple[str, str]) -> None:
-    assert place_of(url, "s1", RULES, {"sho.test"}, general_sites()) == place
+    assert place_of(url, "s1", RULES, {"sho.test"}) == place
 
 
-def test_without_the_reviewed_list_no_site_is_general(tmp_path: Path) -> None:
-    assert general_sites(tmp_path) == frozenset()
+def test_the_reviewed_list_of_platforms_is_found(tmp_path: Path) -> None:
+    assert "youtube.com" in general_sites()["video"]
+    assert general_sites(tmp_path) == {}
+
+
+async def test_a_clear_domain_is_added_and_its_past_week_arrives_in_the_next_pass() -> None:
+    world = World(outlet(links_counted_at=NOW))
+    known_since(world, 30)
+    world.post(post("https://mag.test/2026/skipped", 5 * 24 * 60, "a"))
+    world.store.clear = [Rule("src-grist", "mag.test")]
+    report = await run(world)
+    assert report.domains_added == ["mag.test (src-grist)"]
+    assert "domains added mag.test (src-grist)" in report.render()
+    platforms, publishing = world.store.platforms
+    assert {"youtube.com", "substack.com"} <= platforms
+    assert "substack.com" in publishing and "youtube.com" not in publishing
+    assert not world.store.items
+    report = await later(world)
+    assert [url for _, url in world.store.items] == ["https://mag.test/2026/skipped"]
+    assert "domains added" not in report.render()
+
+
+async def test_no_domain_is_added_without_the_list_of_platforms_or_time_and_failures_are_said(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = World(outlet(links_counted_at=NOW))
+    world.store.fail_on = {"add_clear_domains"}
+    report = await run(world)
+    assert report.aborted is None
+    assert [e.message for e in world.store.errors] == ["add_clear_domains failed"]
+    slow = World(outlet(links_counted_at=NOW))
+    slow.bluesky.cost = 60
+    await run(slow, budget=50)
+    monkeypatch.setattr("news_reader_news_bluesky.ingest.general_sites", dict)
+    bare = World(outlet(links_counted_at=NOW))
+    await run(bare)
+    assert "add_clear_domains" not in slow.store.writes + bare.store.writes
 
 
 def counts(world: World, slug: str = "grist") -> dict[tuple[str, str], int]:
@@ -114,6 +150,25 @@ async def test_at_most_five_accounts_a_pass_are_counted_and_failures_are_tried_a
     failing.store.fail_on = set()
     await later(failing)
     assert "links_counted_at" in failing.store.state["acc-grist"]
+
+
+async def test_the_first_pass_with_domain_rules_adds_the_past_weeks_skipped_stories() -> None:
+    read = outlet(read_through=NOW - timedelta(minutes=5))  # read every pass before the rules
+    world = World(read)
+    world.store.registry["src-grist"] = {"keep_other_sites": True}
+    world.post(
+        post("https://mag.test/2026/older", 8 * 24 * 60, "a"),
+        post("https://mag.test/2026/skipped", 6 * 24 * 60, "b"),
+    )
+    world.bluesky.fail("author_feed", BlueskyError("502 from Bluesky", 502))
+    await run(world)
+    assert "links_counted_at" not in world.store.state["acc-grist"]  # so the week isn't lost
+    await later(world, 3600)
+    assert [url for _, url in world.store.items] == ["https://mag.test/2026/skipped"]
+    await later(world)
+    reads = [since for name, (_, since) in world.bluesky.calls if name == "author_feed"]
+    assert reads[1] == NOW + timedelta(hours=1) - timedelta(days=7)
+    assert reads[2] > NOW - timedelta(days=2)  # and only once
 
 
 async def test_no_time_left_leaves_the_first_count_for_later() -> None:

@@ -25,7 +25,6 @@ class Internet:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
         self.rows: list[dict[str, Any]] = []
-        self.shared_links = "off"
         self.services: list[dict[str, str]] = []
         self.leads_to = "https://www.washingtonpost.com/learned"
         self.accounts = [account("plain_card", "wapo"), account("short_bit_ly", "miami-herald")]
@@ -73,17 +72,14 @@ class Internet:
                     "name": a.source_slug,
                     "active": True,
                     "source_domains": [{"host": a.domain, "section": "", "belongs": True}],
-                    "source_settings": {
-                        "keep_other_sites": False,
-                        "shared_links": self.shared_links,
-                    },
+                    "source_settings": {"keep_other_sites": False},
                 }
                 for a in self.accounts
             ]
             return httpx.Response(200, json=outlets)
         if path == "/short_link_services":
             return httpx.Response(200, json=self.services)
-        if path in ("/rpc/ready_stories", "/rpc/add_shared_stories"):
+        if path in ("/rpc/ready_stories", "/rpc/add_shared_stories", "/rpc/add_clear_domains"):
             return httpx.Response(200, json=[])
         if path == "/worker_runs" and request.method == "POST":
             return httpx.Response(201, json=[{"id": str(uuid4())}])
@@ -233,7 +229,6 @@ async def test_shared_links_ask_only_an_outlets_own_service_and_store_no_person(
     """Strangers' posts: only a short link on one outlet's own service is asked. No publisher and
     no general service is, and nothing that names a person or quotes a post leaves the pass."""
     internet = Internet()
-    internet.shared_links = "trial"
     internet.services = [
         {"host": "sho.test", "kind": "own"},
         {"host": "bit.ly", "kind": "general"},

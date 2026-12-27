@@ -161,11 +161,11 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Choose @bostonglobe.com' },
     { scroll: 500 },
   ],
-  // Spec 124: a suggested domain is added, then a domain another outlet has is refused and a
-  // section is left out instead.
+  // Spec 124: one domain was added automatically and a doubtful one is ignored, then a domain
+  // another outlet has is refused and a section is left out instead.
   '/admin/outlets/demo-outlet-10?rec=domains': [
     { wait: 1000 },
-    { click: 'Add domain', in: 'Suggested domain hcn.org' },
+    { click: 'Ignore youtube.com' },
     { wait: 1000 },
     { click: '+ Add domain' },
     { type: 'chicagotribune.com', into: 'Domain or section' },
@@ -178,17 +178,13 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Add domain', exact: true },
     { wait: 1000 },
   ],
-  // Spec 124: what a trial would add, how the list shrinks at 10 people, then off.
-  '/admin/outlets/demo-outlet-2/shared?rec=trial': [
+  // Spec 124: what was added, then how many people it takes goes from 3 to 10.
+  '/admin/outlets/demo-outlet-2/shared?rec=people-needed': [
     { wait: 1200 },
     { scroll: 400 },
     { scroll: -400 },
     { click: '10 people', role: 'radio', exact: false },
     { wait: 1200 },
-    { scroll: 400 },
-    { scroll: -400 },
-    { click: 'Off', exact: true },
-    { wait: 800 },
   ],
   // Spec 124: a story people shared is removed for every reader, asked first.
   '/admin/outlets/demo-outlet-5/shared?rec=remove-story': [

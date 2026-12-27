@@ -41,15 +41,31 @@ An official post is filed under the outlet that owns the address, even when anot
 
 **Decision**: `sources.domain` stays the main domain. A database trigger keeps its row in `source_domains` in step, so the seed, `source-admin` and Admin need no change. No two of the 10 outlets on dev share a domain, so the move needs no manual step.
 
-## R5. Suggestions
+## R5. Domains found in posts
 
-**Decision**: The job adds up new official link posts per outlet, day, host and first section, and keeps 30 days. Addresses already covered, shorteners and general sites go into one "other" row, which is needed for the 5% rule. A database function applies the thresholds, removes ignored ones and names the section when all links to a host share it. A section made only of digits is a date, not a section.
+**Decision**: The job adds up new official link posts per outlet, day, host and first section, and keeps 30 days. Addresses already covered and short links go into one "other" row, which is needed for the 5% rule. A database function applies the thresholds, removes ignored ones and names the section when all links to a host share it. A section made only of digits is a date, not a section.
 
 Each account's newest posts, up to 300 and 30 days back, are counted once on release, so suggestions don't take weeks to appear. That reads at most 3 pages per account, for at most 5 accounts per pass.
 
 A section of a site another outlet owns, such as `nytimes.com/athletic`, is suggested only when no outlet has a rule for that section and more than half of the account's link posts go there. Otherwise every outlet that links to a big paper would be offered part of it.
 
 **Alternatives**: Spec 123's skipped-link records last 7 days and hold no total.
+
+**What is added by itself**: Chris asked for this on Dec 27, with a rule that filters out common platforms. A database function, `add_clear_domains`, runs after the counts in each pass. The list of platforms is `packages/contracts/data/general-sites.json`, by kind, and the job hands it over.
+
+The limit is 5 posts and a fifth of the links, not the 3 posts and 5% used for suggestions. The finished rule was run on the newest posts (up to 600, 30 days back) of 78 other outlets on Dec 27. Their short links were followed only for the first 60 of each.
+
+| Site | Outlet | Share of links | Result |
+| --- | --- | --- | --- |
+| hcn.org | High Country News | 57 of 58 | Added |
+| thebanner.com | The Baltimore Banner | 60 of 60 | Added |
+| nytimes.com/athletic | The Athletic | 240 of 241 | Suggested: another outlet's site |
+| youtube.com, youtu.be, podcasts.apple.com | Reuters, Quanta, KFF Health News | 6% to 15% | Suggested: platforms |
+| miamiherald.com | Four sister papers | 3 of 60 each | Neither, because Miami Herald has it |
+
+Without Miami Herald in the list, a 5% limit would have made miamiherald.com another paper's domain. Nothing in the test fell between 15% and 98%, so a fifth leaves room on both sides.
+
+An outlet that shares other sites' stories, such as Longreads, gets nothing by itself, because its most linked site is someone else's. Short-looking links are left out of the count, since an outlet's own shortener (`cnn.it`, `n.pr`) would otherwise look like its main site until it is learned.
 
 ## R6. Counting people without knowing them
 
@@ -97,4 +113,28 @@ Render's page doesn't say whether this works for cron jobs, so it is checked on 
 
 ## R12. Cost
 
-A normal pass adds an estimated 5 to 15 seconds. Render bills cron jobs by running time, so this is far below the $3 limit in SC-006. Measured on dev in the trial week.
+A normal pass adds an estimated 5 to 15 seconds. Render bills cron jobs by running time, so this is far below the $3 limit in SC-006. Measured on dev in the first week.
+
+## R13. Setting up the existing outlets
+
+**Checked on Dec 27**: every link the 10 existing outlets' official accounts posted in the past 30 days, with short links followed.
+
+| Outlet | Links | Its own sites | Left out |
+| --- | --- | --- | --- |
+| Chicago Tribune | 1,981 | chicagotribune.com | None |
+| Grist | 46 | grist.org | None |
+| Los Angeles Times | 1,535 | latimes.com | None |
+| Longreads | 41 | longreads.com (23) | 18 links to other publishers, 1 or 2 each |
+| Miami Herald | 1,716 | miamiherald.com | Sister papers such as sacbee.com and charlotteobserver.com, a few links each |
+| The New York Times | 641 | nytimes.com | None |
+| ProPublica | 259 | propublica.org and its subdomains | Apple Podcasts (5), YouTube (1), a job board (1) |
+| Tampa Bay Times | 382 | tampabay.com | None |
+| The Atlantic | 719 | theatlantic.com | None |
+| The Washington Post | 1,456 | washingtonpost.com | YouTube (1) |
+
+**Result**: The rule in FR-010, run on these links with the finished code, adds nothing. The main domain is the whole list for all ten, and no left-out address reached the limits in FR-008. The migration turns on "Keep links to other sites" for Longreads.
+
+**The past 7 days**: an account is read a week back until its past month has been counted for suggestions, which happens once, in the first pass that reads it well. A mark set by the migration would not do: the old job could still run between the migration and the new release, and clear it. About 6 stories should arrive this way, all from Longreads, because spec 123 read the week again when it shipped.
+
+**Shared links**: between 12:37 PM ET on Dec 26 and the same time on Dec 27, 94 stories of these outlets were shared by three people with an agreed headline and a fresh date. Dev already had 46. The other 48 were from The New York Times (45), The Washington Post (2) and the Los Angeles Times (1). At five people there were about 35. This was one holiday weekend day, and official accounts were not taken out of the count.
+

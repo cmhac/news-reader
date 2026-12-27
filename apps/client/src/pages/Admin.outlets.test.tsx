@@ -49,21 +49,19 @@ describe('Admin: who sees it', () => {
 describe('Admin: outlets list', () => {
   it('lists outlets that need a look first, with why', async () => {
     openAdmin('/admin/outlets');
-    const needs = await screen.findByRole('region', { name: 'Needs attention · 6' });
+    const needs = await screen.findByRole('region', { name: 'Needs attention · 5' });
     const names = within(needs)
       .getAllByRole('link')
       .map((l) => l.querySelector('.nr-admin-row__name')?.textContent);
     expect(names).toEqual([
       'Miami Herald',
       'Tampa Bay Times',
-      'Newsday',
       'Grist',
       'Longreads',
       'High Country News',
     ]);
     expect(needs).toHaveTextContent('4 reads failed in a row');
     expect(needs).toHaveTextContent('Handle moved');
-    expect(needs).toHaveTextContent('Not read: no active account');
     const all = screen.getByRole('region', { name: 'All outlets · 10' });
     expect(within(all).getByRole('link', { name: /^Houston Chronicle/ })).toHaveTextContent(
       'Paused',
@@ -116,12 +114,12 @@ describe('Admin: one outlet', () => {
     expect(screen.getByText(/no longer points to this account/)).toBeInTheDocument();
   });
 
-  it('explains an outlet with no accounts and a paused one', async () => {
+  it('explains an outlet with no accounts', async () => {
     openAdmin('/admin/outlets/demo-outlet-7');
     expect(
-      await screen.findByText('No accounts, so no stories arrive. Add its Bluesky account.'),
+      await screen.findByText('No accounts. Stories come from shared links only.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Not read: no active account')).toBeInTheDocument();
+    expect(screen.getByText('Shared links only')).toBeInTheDocument();
   });
 
   it('pauses and resumes the outlet', async () => {

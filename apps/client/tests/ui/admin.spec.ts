@@ -26,7 +26,7 @@ const fits = async (page: Page) => {
 for (const mode of ['light', 'dark', 'eink']) {
   test(`outlets list and detail (${mode})`, async ({ page }) => {
     await open(page, `/admin/outlets?mode=${mode}`);
-    const needs = page.getByRole('region', { name: 'Needs attention · 6' });
+    const needs = page.getByRole('region', { name: 'Needs attention · 5' });
     await expect(needs.getByRole('link', { name: /^Miami Herald/ })).toContainText(
       '4 reads failed in a row',
     );

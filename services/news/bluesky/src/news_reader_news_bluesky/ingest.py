@@ -176,6 +176,7 @@ class _Pass:
         self.kinds: dict[str, str] = {}
         self.general: frozenset[str] = frozenset()
         self.first_counts = 0
+        self.week_read: set[str] = set()  # accounts whose past week was read in this pass
         self.asked = 0
         self.run_id: str | None = None
 
@@ -199,7 +200,6 @@ class _Pass:
         self.services = Services(self.kinds, await self.store.outlet_short_links())
         self.outlets = {outlet.id: outlet for outlet in await self.store.outlets()}
         self.rules = Rules(rule for outlet in self.outlets.values() for rule in outlet.rules)
-        self.general = general_sites()
         await self.store.purge_skipped(self.now() - WEEK)
 
     # outlets --------------------------------------------------------------------------------
@@ -218,7 +218,7 @@ class _Pass:
         return owner if owner is not None and self.outlets[owner].active else None
 
     def _place(self, account: Account, url: str) -> tuple[str, str]:
-        return place_of(url, account.source_id, self.rules, self.services.learned, self.general)
+        return place_of(url, account.source_id, self.rules, self.services.learned)
 
     # links ----------------------------------------------------------------------------------
 
@@ -543,8 +543,11 @@ class _Pass:
 
     async def first_count(self, account: Account) -> None:
         """Count the links in an account's past month once, so suggestions don't take weeks. Only
-        saved answers are used for short links. A failure is tried again in the next pass."""
-        if account.links_counted_at is not None or self.first_counts >= FIRST_COUNTS:
+        saved answers are used for short links. A failure is tried again in the next pass. It
+        waits until the past week has been read, since the count ends that reading."""
+        if account.id not in self.week_read or account.links_counted_at is not None:
+            return
+        if self.first_counts >= FIRST_COUNTS:
             return
         if self.left() <= 0:
             return
@@ -567,6 +570,20 @@ class _Pass:
         except StorageError as error:
             await self.handler.handle(Service.news, error)
 
+    async def add_domains(self) -> None:
+        """Add the sites that are clearly an outlet's own (spec 124 FR-010). Their stories come
+        with the next pass, which reads the outlet's past week again."""
+        groups = general_sites()
+        if not groups or self.left() <= 0:  # with no list of platforms nothing is clear
+            return
+        platforms = [site for group in groups.values() for site in group]
+        try:
+            self.report.domains_added = await self.store.add_clear_domains(
+                platforms, groups["publishing"]
+            )
+        except StorageError as error:
+            await self.handler.handle(Service.news, error)
+
     async def _read(
         self, account: Account, waiting: Sequence[Pending], report: AccountReport
     ) -> None:
@@ -579,7 +596,9 @@ class _Pass:
         since = at - timedelta(hours=self.options.backfill_hours)
         if account.read_through is not None:
             since = max(since, account.read_through - OVERLAP)
-        week = account.reread_requested_at is not None
+        # Before the first count no pass has used the domain rules yet, so the past week is read
+        # again with them (spec 124 FR-037).
+        week = account.reread_requested_at is not None or account.links_counted_at is None
         week = await self._try_again(account) or week
         while True:
             started, start = self.now(), min(since, last_week) if week else since
@@ -614,6 +633,7 @@ class _Pass:
             await self.store.request_reread(account.id, self.now())
         elif week:
             await self.store.reread_done(account.id, started)
+            self.week_read.add(account.id)
 
     async def _failed(
         self, account: Account, report: AccountReport, retry_after: float | None
@@ -812,6 +832,7 @@ async def run_ingest(
         if not report.stopped_by_rate_limit:
             for account in accounts:
                 await work.first_count(account)
+            await work.add_domains()
         if stream is not None and not options.sources:
             await work.shares(stream, sharer_key)
     except SelectionError:

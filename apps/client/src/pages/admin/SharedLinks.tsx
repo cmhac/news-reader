@@ -3,23 +3,21 @@ import { Link } from 'react-router-dom';
 import type { AdminApi, AdminOutlet, SharedCount } from '../../data/adminApi';
 import { sharedLine } from './format';
 
-/** The outlet's way to Shared links, with where it stands (spec 124 US3). */
+/** The outlet's way to Shared links, with how many stories they bring (spec 124 US3). */
 export function SharedLinks({ api, outlet }: { api: AdminApi; outlet: AdminOutlet }) {
   const [counts, setCounts] = useState<SharedCount[]>([]);
-  const { id, sharedLinks } = outlet;
+  const { id } = outlet;
   useEffect(() => {
     let live = true;
-    if (sharedLinks === 'trial') {
-      // The line works without the number, so a failure only leaves it out.
-      api.sharedCounts(id).then(
-        (c) => live && setCounts(c),
-        () => undefined,
-      );
-    }
+    // The line works without the number, so a failure only leaves it out.
+    api.sharedCounts(id).then(
+      (c) => live && setCounts(c),
+      () => undefined,
+    );
     return () => {
       live = false;
     };
-  }, [api, id, sharedLinks]);
+  }, [api, id]);
   return (
     <section className="nr-admin-section" aria-labelledby="nr-outlet-shared">
       <h3 className="nr-label nr-admin__rule" id="nr-outlet-shared">

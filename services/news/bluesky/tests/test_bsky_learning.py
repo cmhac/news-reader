@@ -322,8 +322,14 @@ async def test_a_long_week_of_short_links_is_followed_over_several_passes() -> N
 
 
 async def test_the_other_accounts_of_the_outlet_are_read_again_too() -> None:
-    second = outlet("sports", "grist.org", source_id="src-grist", handle="sports.grist.org")
-    world = World(second, outlet())
+    second = outlet(
+        "sports",
+        "grist.org",
+        source_id="src-grist",
+        handle="sports.grist.org",
+        links_counted_at=NOW,
+    )
+    world = World(second, outlet(links_counted_at=NOW))
     known_since(world, 60)
     world.resolver.unknown["https://sho.test/a"] = led("https://grist.org/a")
     world.resolver.answers["https://sho.test/b"] = "https://grist.org/b"

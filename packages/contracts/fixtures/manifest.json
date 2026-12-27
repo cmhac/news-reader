@@ -850,11 +850,6 @@
     "expect": "invalid"
   },
   {
-    "file": "invalid/shared-links-mode--unknown-value.json",
-    "schema": "shared-links-mode",
-    "expect": "invalid"
-  },
-  {
     "file": "invalid/shared-read--negative-posts.json",
     "schema": "shared-read",
     "expect": "invalid"
@@ -1707,11 +1702,6 @@
   {
     "file": "valid/service.json",
     "schema": "service",
-    "expect": "valid"
-  },
-  {
-    "file": "valid/shared-links-mode.json",
-    "schema": "shared-links-mode",
     "expect": "valid"
   },
   {

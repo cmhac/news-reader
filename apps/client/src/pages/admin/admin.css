@@ -661,16 +661,6 @@ button.nr-admin-profile__back {
   min-width: 0;
 }
 
-.nr-admin-modes {
-  margin: var(--nr-space-3) 0 var(--nr-space-2);
-}
-
-.nr-admin-modes .nr-segments__tab[aria-pressed='true'] {
-  background: var(--nr-color-ink);
-  color: var(--nr-color-ground);
-  font-weight: 600;
-}
-
 .nr-admin-radio--line {
   border-bottom: var(--nr-border-width) solid var(--nr-color-line);
 }
