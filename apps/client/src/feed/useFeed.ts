@@ -54,6 +54,8 @@ export interface Feed {
   /** Hides an item from the feed, or shows it again (spec 043). */
   setHidden: (id: string, hidden: boolean) => void;
   undoHide: () => Promise<void>;
+  /** Closes the Hidden popup; the item stays hidden (spec 131). */
+  dismissHide: () => void;
   /** Takes a stopped sender's newsletters out of the lists, after the server deleted them (spec 057). */
   dropSender: (senderId: string) => void;
   /** Saves a newsletter or unsaves it (spec 100): shown at once, put back if storing fails (the
@@ -512,6 +514,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     sendHidden(id, false);
   }, [hiddenUndo, bump, find, update, sendHidden]);
 
+  const dismissHide = useCallback(() => setHiddenUndo(null), []);
+
   const merge = useCallback((rows: FeedEntry[]) => {
     const current = filterRef.current;
     const topic = topicOf(current);
@@ -602,6 +606,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setRead,
     setHidden,
     undoHide,
+    dismissHide,
     dropSender,
     setSaved,
     noteSaved,

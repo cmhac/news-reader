@@ -13,6 +13,7 @@ import { useGmailSearch, type GmailSearchState } from '../senders/useGmailSearch
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
 import { AFTER_SIGN_IN, useApp } from '../shell/AppContext';
+import { PopupBar } from './PopupBar';
 import './senders.css';
 
 const GROUPS: { id: Group; label: string }[] = [
@@ -274,10 +275,14 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
         />
       ) : null}
       {senders.message ? (
-        <div role={senders.message.error ? 'alert' : 'status'} className="nr-undo">
-          <span>{senders.message.text}</span>
-          {senders.message.undo ? <Button onClick={senders.message.undo}>Undo</Button> : null}
-        </div>
+        <PopupBar
+          text={senders.message.text}
+          error={senders.message.error}
+          action={
+            senders.message.undo ? { label: 'Undo', onClick: senders.message.undo } : undefined
+          }
+          onDismiss={senders.dismissMessage}
+        />
       ) : null}
     </div>
   );

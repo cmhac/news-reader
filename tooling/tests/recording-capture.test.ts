@@ -25,9 +25,17 @@ function fakePage(answers: number[] = []) {
     getByRole: () => {
       throw new Error('not used');
     },
+    getByText: () => {
+      throw new Error('not used');
+    },
     waitForTimeout: async () => void calls.push('real wait'),
     keyboard: { press: async (k) => void calls.push(`key ${k}`) },
-    mouse: { wheel: async () => undefined },
+    mouse: {
+      wheel: async () => undefined,
+      move: async () => undefined,
+      down: async () => undefined,
+      up: async () => undefined,
+    },
     goBack: async () => undefined,
   };
   return { page, calls };

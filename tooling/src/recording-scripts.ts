@@ -23,6 +23,8 @@ export type Step =
   | { key: string }
   | { scroll: number }
   | { back: true }
+  /** Drags the text sideways by this far and lets go, to swipe its popup away (spec 131). */
+  | { swipe: string; dx: number }
   | { wait: number };
 
 /** The few Playwright calls a script uses, so tests can drive a fake page. */
@@ -33,13 +35,20 @@ export interface ScriptLocator {
   pressSequentially(text: string, options: { delay: number }): Promise<void>;
   selectOption(option: { label: string }): Promise<unknown>;
   scrollIntoViewIfNeeded(): Promise<void>;
+  boundingBox(): Promise<{ x: number; y: number; width: number; height: number } | null>;
 }
 
 export interface ScriptPage {
   getByRole(role: string, options: { name: string; exact?: boolean }): ScriptLocator;
+  getByText(text: string, options: { exact: boolean }): ScriptLocator;
   waitForTimeout(ms: number): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
-  mouse: { wheel(dx: number, dy: number): Promise<void> };
+  mouse: {
+    wheel(dx: number, dy: number): Promise<void>;
+    move(x: number, y: number): Promise<void>;
+    down(): Promise<void>;
+    up(): Promise<void>;
+  };
   goBack(): Promise<unknown>;
 }
 
@@ -50,6 +59,23 @@ export const PAUSE_MS = 1400;
 export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 131: save a newsletter and close the popup with its button, then save another and swipe the
+  // popup away (E-reader has no swipe, so it stays there). Record with --real-time.
+  '/feed?rec=popup-dismiss': [
+    { wait: 1200 },
+    { hold: 'Sample newsletter subject line' },
+    { click: 'Save', exact: true },
+    { wait: 800 },
+    { click: 'Close' },
+    { wait: 800 },
+    { hold: 'Sample newsletter subject line' },
+    { click: 'Unsave', exact: true },
+    { hold: 'Sample newsletter subject line' },
+    { click: 'Save', exact: true },
+    { wait: 800 },
+    { swipe: 'Saved', dx: 160 },
+    { wait: 800 },
+  ],
   // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
   // it, move it up with the keyboard, and open it from the sheet.
   '/feed?rec=follow-topics': [
@@ -129,6 +155,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { key: 'Escape' },
     { wait: 800 },
+  ],
+  // Spec 133: Admin opens from the button on Settings, and its back arrow returns there.
+  '/settings?rec=admin': [
+    { wait: 1200 },
+    { click: 'Admin', exact: false },
+    { wait: 1200 },
+    { click: 'Back to Settings' },
+    { wait: 1200 },
   ],
   // Spec 125: titles and tab bars hold still while switching Admin tabs, then main pages.
   '/admin/outlets?rec=tabs': [
@@ -609,6 +643,9 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
 
 export const scriptFor = (route: string): readonly Step[] | undefined => RECORDING_SCRIPTS[route];
 
+const SWIPE_MOVES = 12;
+const SWIPE_PAUSE_MS = 30;
+
 /** Does one action. The pause after it is the caller's. */
 async function act(page: ScriptPage, step: Exclude<Step, { wait: number }>): Promise<void> {
   if ('click' in step) {
@@ -633,6 +670,19 @@ async function act(page: ScriptPage, step: Exclude<Step, { wait: number }>): Pro
       .selectOption({ label: step.select });
   } else if ('key' in step) {
     await page.keyboard.press(step.key);
+  } else if ('swipe' in step) {
+    const at = await page.getByText(step.swipe, { exact: true }).first().boundingBox();
+    if (!at) throw new Error('nothing to swipe');
+    const x = at.x + 8;
+    const y = at.y + at.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    // Small moves with time between them, so a real-time clip shows the popup following.
+    for (let i = 1; i <= SWIPE_MOVES; i += 1) {
+      await page.mouse.move(x + (step.dx * i) / SWIPE_MOVES, y);
+      await page.waitForTimeout(SWIPE_PAUSE_MS);
+    }
+    await page.mouse.up();
   } else if ('back' in step) {
     await page.goBack();
   } else {

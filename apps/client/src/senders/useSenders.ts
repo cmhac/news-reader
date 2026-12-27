@@ -35,6 +35,8 @@ export interface Senders {
   /** Stored newsletters per approved sender. */
   stored: Record<string, number>;
   message: SendersMessage | null;
+  /** Closes the message; the decision stays (spec 131). */
+  dismissMessage: () => void;
   approve: (id: string) => void;
   /** Rejects a waiting or approved sender. An approved sender's stored mail is deleted (no Undo). */
   reject: (id: string) => void;
@@ -142,6 +144,8 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     },
     [undoMs],
   );
+
+  const dismissMessage = useCallback(() => show(null), [show]);
 
   /** Sets statuses locally and reports the new waiting count. */
   const apply = useCallback((changes: Map<string, SenderStatus>) => {
@@ -378,6 +382,7 @@ export function useSenders(api: NewsletterApi, options: SendersOptions = {}): Se
     groups,
     stored,
     message,
+    dismissMessage,
     approve,
     reject,
     deletedByReject,

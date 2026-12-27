@@ -1,4 +1,3 @@
-import { Button } from '@news-reader/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Connection } from '../../auth/google';
 import type { NewsletterApi } from '../../data/sendersApi';
@@ -7,6 +6,7 @@ import { firstSeenLabel } from '../../senders/labels';
 import { useSenders } from '../../senders/useSenders';
 import { WaitingRow } from '../Senders';
 import { progressText } from './progressText';
+import { PopupBar } from '../PopupBar';
 
 /** Seconds since the pass started running here, for the bar; stops at the minute. */
 export function useElapsed(running: boolean, limit = 60): number {
@@ -110,10 +110,14 @@ export function StepReview({
           </p>
           {progress ? <Progress progress={progress} /> : null}
           {senders.message ? (
-            <div role={senders.message.error ? 'alert' : 'status'} className="nr-undo">
-              <span>{senders.message.text}</span>
-              {senders.message.undo ? <Button onClick={senders.message.undo}>Undo</Button> : null}
-            </div>
+            <PopupBar
+              text={senders.message.text}
+              error={senders.message.error}
+              action={
+                senders.message.undo ? { label: 'Undo', onClick: senders.message.undo } : undefined
+              }
+              onDismiss={senders.dismissMessage}
+            />
           ) : null}
           {waiting.length > 0 ? (
             <ul className="nr-senders__list" aria-label="Waiting senders">

@@ -33,6 +33,15 @@ describe('EreaderSwitch', () => {
     expect(screen.queryByText(SWITCH_TEXT)).toBeNull();
   });
 
+  it('Close hides the bar and keeps E-reader on (spec 131)', async () => {
+    const d = display();
+    render(<EreaderSwitch display={d} detect={async () => true} />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText(SWITCH_TEXT)).toBeNull();
+    expect(d.undoEreader).not.toHaveBeenCalled();
+  });
+
   it('hides the bar after a few seconds', async () => {
     vi.useFakeTimers();
     render(<EreaderSwitch display={display()} detect={async () => true} />);

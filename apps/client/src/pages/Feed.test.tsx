@@ -711,6 +711,8 @@ describe('feed', () => {
     expect(await screen.findByRole('heading', { name: /^Nothing new since / })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    // The page listens for the network from an effect, which can come after the button is drawn.
+    await act(async () => undefined);
     // The browser really is offline, so a check that settles after the event keeps the notice.
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));

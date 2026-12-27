@@ -109,6 +109,7 @@ export function useFiling(api: CollectionsApi, options: FilingOptions = {}): Fil
             action="Add to collection"
             onAction={() => pick(bar.itemId, true)}
             onTimeout={clear}
+            onDismiss={clear}
           />
         ) : (
           <SavedBar
@@ -119,6 +120,7 @@ export function useFiling(api: CollectionsApi, options: FilingOptions = {}): Fil
               navigate(collectionPath(bar.id));
             }}
             onTimeout={clear}
+            onDismiss={clear}
           />
         )
       ) : null}

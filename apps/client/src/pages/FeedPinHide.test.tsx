@@ -69,6 +69,19 @@ describe('feed: hiding items (spec 043)', () => {
     expect(screen.queryByText('Hidden')).toBeNull();
   });
 
+  it('closes the Hidden popup and leaves the item hidden (spec 131)', async () => {
+    setWide(true);
+    const feed = demoFeedApi(NOW);
+    start(feed);
+    await screen.findAllByRole('article');
+    const title = (await feed.entry('demo-news-2'))!.item.title;
+    fireEvent.click(screen.getAllByRole('button', { name: `More actions for ${title}` })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Hidden')).toBeNull();
+    await waitFor(async () => expect((await feed.entry('demo-news-2'))?.item_hidden).toBe(true));
+  });
+
   it('has no ⋯ buttons on phones, and hides with a left swipe on touch screens', async () => {
     setCoarse(true);
     const feed = demoFeedApi(NOW);
