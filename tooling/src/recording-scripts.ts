@@ -183,7 +183,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1200 },
     { scroll: 400 },
     { scroll: -400 },
-    { click: '10 people', role: 'radio' },
+    { click: '10 people', role: 'radio', exact: false },
     { wait: 1200 },
     { scroll: 400 },
     { scroll: -400 },

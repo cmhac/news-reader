@@ -99,7 +99,7 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 - [X] T040 [P] Update the status in `specs/018-bluesky-news-ingest/README.md` and `specs/078-admin-section/README.md`, and the commands in `CLAUDE.md`
 - [X] T041 Compare every screen with the mockups using the `visual-qa` skill; write `specs/124-publication-registry/visual-qa/report.json`
 - [X] T042 Complete the copy review in `specs/124-publication-registry/ui-copy/`
-- [ ] T043 Run `/speckit-converge` until nothing is left, push once, publish the recording, watch the checks, mark the pull request ready
+- [X] T043 Run `/speckit-converge` until nothing is left, push once, publish the recording, watch the checks, mark the pull request ready
 
 ## Dependencies
 
