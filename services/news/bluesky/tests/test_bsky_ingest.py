@@ -28,7 +28,9 @@ def latimes(**changes: Any) -> Any:
     return account("reshare_first", "latimes", **{"handle_checked_at": CHECKED, **changes})
 
 
-async def run(world: World, **options: Any) -> IngestReport:
+async def run(
+    world: World, *, sharer_key: str | None = "test-sharer-key", **options: Any
+) -> IngestReport:
     return await run_ingest(
         settings(),
         Options(**options),
@@ -39,11 +41,17 @@ async def run(world: World, **options: Any) -> IngestReport:
         monotonic=world.clock.monotonic,
         sleep=world.clock.sleep,
         rng=random.Random(1),
+        stream=world.stream,
+        sharer_key=sharer_key,
     )
 
 
 def recent(name: str, minutes_ago: float, key: str | None = None) -> dict[str, Any]:
     return moved(entry(name), minutes_ago=minutes_ago, key=key)
+
+
+def feed_reads(world: World) -> list[Any]:
+    return [asked for method, asked in world.bluesky.calls if method == "author_feed"]
 
 
 def wapo_feed(world: World) -> None:
@@ -162,7 +170,7 @@ async def test_first_read_goes_back_the_backfill_window_and_no_further() -> None
     world = World(wapo())
     world.post(recent("card_no_subhead", 25 * 60), recent("plain_card", 23 * 60))
     report = await run(world)
-    assert world.bluesky.calls[-1] == ("author_feed", (wapo().did, NOW - timedelta(hours=24)))
+    assert feed_reads(world) == [(wapo().did, NOW - timedelta(hours=24))]
     assert report.accounts[0].posts_seen == 1
     assert len(world.store.items) == 1
 
@@ -173,7 +181,7 @@ async def test_first_read_goes_back_the_backfill_window_and_no_further() -> None
     # after a long outage the window still applies
     stale = World(wapo(read_through=NOW - timedelta(days=9)))
     await run(stale)
-    assert stale.bluesky.calls[-1] == ("author_feed", (wapo().did, NOW - timedelta(hours=24)))
+    assert feed_reads(stale) == [(wapo().did, NOW - timedelta(hours=24))]
 
 
 async def test_a_post_that_shows_up_late_inside_the_overlap_is_still_stored() -> None:

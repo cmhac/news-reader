@@ -157,7 +157,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 **Suggestions**
 
 - **FR-008**: News reader MUST suggest addresses that an outlet's own accounts linked to in at least 3 posts, and at least 5% of their link posts, over the past 30 days and that no rule covers.
-- **FR-009**: It MUST NOT suggest an address that belongs to another outlet, a known shortener, or a site on a reviewed list of general services.
+- **FR-009**: It MUST NOT suggest an address that belongs to another outlet, a known shortener, or a site on a reviewed list of general services. A section of another outlet's site is the one exception: it is suggested when no outlet has that section and more than half of the outlet's link posts go there, as with The Athletic and `nytimes.com/athletic`.
 - **FR-010**: Suggestions MUST take effect only when an administrator adds them. Ignored ones MUST NOT return for that outlet.
 - **FR-011**: Add outlet MUST show the domains found in the chosen account's recent posts, with counts. The outlet's main domain is filled in as today, and the others are offered unselected.
 

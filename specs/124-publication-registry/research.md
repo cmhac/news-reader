@@ -2,6 +2,10 @@
 
 Checked on Dec 27, 2026, unless noted. Volumes come from a holiday weekend.
 
+## R0. What spec 123 added
+
+The service table is `short_link_services`, with `kind` set to `own` or `general`. An outlet's confirmed services are in `outlet_short_links`. It decided what to keep with `on_domain` in two places in `ingest.py`, `_own` and `_may_ask`. Both now use the rules.
+
 ## R1. Reading the stream
 
 **Decision**: Bluesky's Jetstream v2, `wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?collections=app.bsky.feed.post&kinds=commit`, with `jetstream.us-west` as the fallback. Resume with a time in microseconds, not a sequence number.
@@ -15,6 +19,15 @@ Checked on Dec 27, 2026, unless noted. Volumes come from a holiday weekend.
 **Decision**: Read until the pass's start time or for 120 seconds, whichever is first, and carry on in the next pass. Ignore a post dated more than 24 hours before the stream received it.
 
 **Rationale**: The live stream ran at about 40 posts a second. The hour before the test held bursts of up to about 4,000 a second, because two accounts sent more than 460,000 old posts. Only 220,755 of 944,337 new posts were dated today. The test decoded 959,437 events in 30 seconds with 17 seconds of computing, so decoding every message is cheap enough. The job takes 12 seconds on average and took 41 at most in the past week.
+
+**Measured** (Dec 27, the job's own reader against the live stream, ten national outlets, nothing stored):
+
+| Read | Posts read | Links matched | Stories | Time | Computing | Memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| The last 10 minutes | 27,568 | 119 | 66 | 12 s | 1.3 s | 52 MB |
+| From 24 hours back, stopped at the 120-second limit | 2,334,254 | 2,520 | 767 | 130 s | 100 s | 60 MB |
+
+The second read got through about 15 of the 24 hours, so a full day's gap takes two passes. Bluesky closed the connection on earlier long reads, so the reader takes turns between the two servers and carries on from the last post. Ten of the 130 seconds were spent waiting for the connection to close; that wait is now 1 second.
 
 ## R3. Which outlet an address belongs to
 
@@ -33,6 +46,8 @@ An official post is filed under the outlet that owns the address, even when anot
 **Decision**: The job adds up new official link posts per outlet, day, host and first section, and keeps 30 days. Addresses already covered, shorteners and general sites go into one "other" row, which is needed for the 5% rule. A database function applies the thresholds, removes ignored ones and names the section when all links to a host share it. A section made only of digits is a date, not a section.
 
 Each account's newest posts, up to 300 and 30 days back, are counted once on release, so suggestions don't take weeks to appear. That reads at most 3 pages per account, for at most 5 accounts per pass.
+
+A section of a site another outlet owns, such as `nytimes.com/athletic`, is suggested only when no outlet has a rule for that section and more than half of the account's link posts go there. Otherwise every outlet that links to a big paper would be offered part of it.
 
 **Alternatives**: Spec 123's skipped-link records last 7 days and hold no total.
 

@@ -16,6 +16,7 @@ __all__ = [
     "MAX_TITLE",
     "Candidate",
     "Skip",
+    "cut",
     "did_of",
     "entry_time",
     "parse_entry",
@@ -91,7 +92,7 @@ def post_time(post: dict[str, Any], now: datetime) -> datetime:
     return min(created, now)
 
 
-def _cut(text: str, limit: int) -> str:
+def cut(text: str, limit: int) -> str:
     """Cut at a word boundary inside the limit, ending with an ellipsis."""
     if len(text) <= limit:
         return text
@@ -155,7 +156,7 @@ def parse_post(post: dict[str, Any], account_did: str, now: datetime) -> Candida
         return Skip.invalid_card
     if not isinstance(title, str) or not title.strip():
         return Skip.invalid_card
-    title = _cut(" ".join(title.split()), MAX_TITLE)
+    title = cut(" ".join(title.split()), MAX_TITLE)
     described = card.get("description")
     description = " ".join(described.split()) if isinstance(described, str) else ""
     thumb = card.get("thumb")
@@ -168,7 +169,7 @@ def parse_post(post: dict[str, Any], account_did: str, now: datetime) -> Candida
         text=text[:MAX_TEXT] if isinstance(text, str) else "",
         link=link.strip(),
         title=title,
-        description=_cut(description, MAX_DESCRIPTION)
+        description=cut(description, MAX_DESCRIPTION)
         if description and description != title
         else None,
         image_url=image,

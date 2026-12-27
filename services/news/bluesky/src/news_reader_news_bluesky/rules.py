@@ -58,6 +58,15 @@ class Rules:
                 return rule.source_id
         return None
 
+    def covered(self, url: str) -> bool:
+        """True when any outlet has a rule for the address."""
+        return next(iter(self._matching(url)), None) is not None
+
+    def section_open_to(self, url: str, source_id: str) -> bool:
+        """True when only other outlets' whole sites cover the address, so that one section of
+        it may still turn out to be this source's own."""
+        return all(rule.source_id != source_id and not rule.section for rule in self._matching(url))
+
     def left_out(self, url: str, source_id: str) -> bool:
         """True when the source's own most specific rule for the address leaves it out."""
         for rule in self._matching(url):

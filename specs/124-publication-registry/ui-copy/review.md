@@ -2,46 +2,10 @@
 
 Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 
-50 lines, 53 words before and 125 after. `[…]` is a value filled in by the app.
+18 lines, 0 words before and 149 after. `[…]` is a value filled in by the app.
 
 ## What was checked
 
-
-## apps/client/src/nav/origin.ts
-
-| Before | After | Decision |
-| --- | --- | --- |
-| Back to all sources | Back to Feed |  |
-
-## apps/client/src/pages/Feed.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| Sources ▾ |  |  |
-
-## apps/client/src/pages/Senders.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| ‹ Sources |  |  |
-
-## apps/client/src/pages/SourceFilter.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| Outlet |  |  |
-| Newsletter |  |  |
-| Bluesky |  |  |
-| All sources |  |  |
-| Not in your feed |  |  |
-| Close sources |  |  |
-| Show in feed |  |  |
-
-## apps/client/src/pages/Sources.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| […] outlets |  |  |
 
 ## apps/client/src/pages/admin/AddOutlet.tsx
 
@@ -72,77 +36,21 @@ Written by `pnpm gate ui-copy --write` from `review.json`. Do not edit by hand.
 | --- | --- | --- |
 |  | Most stories skipped | new |
 
-## apps/client/src/pages/settings/SettingsFeed.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | Feed |  |
-
-## apps/client/src/pages/sources/Discover.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| Try again in a few minutes |  |  |
-
-## apps/client/src/pages/sources/FollowedRow.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | No new stories |  |
-
-## apps/client/src/pages/sources/NewsletterReview.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-| No unread |  |  |
-| […] unread |  |  |
-| […] waiting |  |  |
-| Waiting senders |  |  |
-| See all […] waiting |  |  |
-| Your newsletters |  |  |
-| Try again in a few minutes |  |  |
-| Review newsletters |  |  |
-| Undo |  |  |
-
-## apps/client/src/pages/sources/OutletCard.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | Following |  |
-| Follow […] | Follow |  |
-
-## apps/client/src/pages/sources/SourceList.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | All |  |
-|  | Newsletters |  |
-|  | Outlets |  |
-|  | Unread |  |
-|  | No newsletters yet |  |
-|  | No unread newsletters |  |
-|  | 1 newsletter to review |  |
-|  | […] newsletters to review |  |
-|  | Add |  |
-|  | Add new sources |  |
-|  | Show |  |
-|  | Try again |  |
-
-## apps/client/src/senders/SendersBanner.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | Review |  |
-
-## apps/client/src/topics/FollowTopic.tsx
-
-| Before | After | Decision |
-| --- | --- | --- |
-|  | Following |  |
-|  | Follow |  |
-
 ## supabase/migrations/20261227160000_learn_short_links.sql
 
 | Before | After | Decision |
 | --- | --- | --- |
 |  | there is nothing to check for that address | new |
+
+## supabase/migrations/20261227200000_publication_registry.sql
+
+| Before | After | Decision |
+| --- | --- | --- |
+|  | […] already belongs to […] |  |
+|  | that outlet is no longer listed |  |
+|  | enter a web address, like example.com or example.com/sports |  |
+|  | […] is already in this list |  |
+|  | change the main domain in Edit outlet |  |
+|  | that domain is no longer in the list |  |
+|  | choose off, trial or on, and 2, 3, 4, 5 or 10 people |  |
+|  | that story is no longer in the list |  |

@@ -93,9 +93,11 @@ class BlueskyClient:
             raise BlueskyError(f"{method} answer is not a JSON object", response.status_code)
         return body
 
-    async def author_feed(self, did: str, since: datetime) -> list[dict[str, Any]]:
+    async def author_feed(
+        self, did: str, since: datetime, most: int | None = None
+    ) -> list[dict[str, Any]]:
         """The account's feed entries, newest first, back to `since` (whole pages; the caller
-        filters by time). Stops at the first page whose oldest own post is older than `since`."""
+        filters by time). Stops at the first page whose oldest own post is older than `since`, or once `most` entries are read."""
         entries: list[dict[str, Any]] = []
         cursor: str | None = None
         for _ in range(MAX_PAGES):
@@ -118,6 +120,8 @@ class BlueskyClient:
                 if e.get("reason") is None and isinstance(e.get("post"), dict)
             ]
             times = [t for t in own if t is not None]
+            if most is not None and len(entries) >= most:
+                return entries[:most]
             if cursor is None or not page or (times and min(times) < since):
                 break
         return entries

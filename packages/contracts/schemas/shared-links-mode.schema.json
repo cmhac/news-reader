@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/shared-links-mode.schema.json",
+  "title": "SharedLinksMode",
+  "x-version": "1.0.0",
+  "description": "How an outlet uses stories people share on Bluesky (spec 124): off = not counted; trial = counted and shown in Admin only; on = added to the feed.",
+  "type": "string",
+  "enum": ["off", "trial", "on"]
+}

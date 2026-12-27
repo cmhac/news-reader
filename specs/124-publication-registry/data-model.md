@@ -19,7 +19,7 @@ Every new table has row-level security on, no policy, and no grants to `anon` or
 - Unique (`host`, `section`) where `belongs`. Unique (`source_id`, `host`, `section`).
 - One `main` row per outlet, always `belongs` with no section. A trigger on `sources` writes it.
 
-**`source_settings`**: `source_id` (key, cascade), `keep_other_sites` (false), `shared_links` (`off`), `share_minimum` (3; one of 2, 3, 4, 5, 10), `updated_at`. A trigger adds the row with the outlet.
+**`source_settings`**: `source_id` (key, cascade), `keep_other_sites` (false), `shared_links` (`off`), `share_minimum` (3; one of 2, 3, 4, 5, 10), `shared_since` (when trial or on began; empty exactly when off), `updated_at`. A trigger adds the row with the outlet.
 
 **`source_link_counts`**: `source_id`, `day`, `host`, `section`, `posts`. Key: all but `posts`. An empty host holds covered, short and general links. Deleted after 30 days.
 
@@ -30,7 +30,7 @@ Every new table has row-level security on, no policy, and no grants to `anon` or
 - `people` never falls. It keeps the total after marks are deleted.
 - `counting` rows are deleted 14 days after the first share. `added` and `removed` rows stay.
 
-**`story_sharers`**: `story_id` (cascade), `sharer` (32 bytes), `shared_at`, `title`, `title_key`, `description`. Key (`story_id`, `sharer`). Deleted 7 days after `shared_at`.
+**`story_sharers`**: `story_id` (cascade), `sharer` (64 hexadecimal characters), `shared_at`, `title`, `title_key`, `description`. Key (`story_id`, `sharer`). Deleted 7 days after `shared_at`.
 
 **`story_pictures`**: `story_id` (cascade), `cid`, `people`, `first_at`. Key (`story_id`, `cid`). No account ID. Deleted with the last mark of its story.
 

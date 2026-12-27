@@ -100,7 +100,21 @@ async def test_what_was_read_is_kept_when_both_servers_fail() -> None:
         read = await PostStream("x", urls).read(at(0), at(9), 5, lambda _: None)
     assert not read.caught_up
     assert read.read_through == at(1)
-    assert read.error == "JSONDecodeError"
+    assert read.error == "ConnectionClosedOK"  # the first server again, with nothing new
+
+
+async def test_a_reader_dropped_on_a_long_backlog_carries_on_with_both_servers_in_turn() -> None:
+    first = Server([event(1), event(2)])
+    second = Server([event(3)])
+    async with running(first, second) as urls:
+
+        def note(post: StreamPost) -> None:
+            if post.at == at(3):
+                first.script = [event(9)]
+
+        read = await PostStream("x", urls).read(at(0), at(9), 5, note)
+    assert first.cursors == [micros(0), micros(3)] and second.cursors == [micros(2)]
+    assert read.caught_up and read.error is None
 
 
 async def test_a_server_that_cannot_be_reached_is_an_error() -> None:

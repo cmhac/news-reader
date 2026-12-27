@@ -15,9 +15,11 @@ const TABLES = [
   'gmail_accounts',
   'gmail_sync_changes',
   'google_tokens',
+  'ignored_domains',
   'invitations',
   'item_posts',
   'item_ranks',
+  'item_routes',
   'item_section_topics',
   'item_topics',
   'items',
@@ -39,17 +41,24 @@ const TABLES = [
   'reader_saved_items',
   'reader_settings',
   'reader_sources',
+  'shared_reads',
+  'shared_stories',
   'short_link_services',
   'short_links',
   'signup_settings',
   'skipped_links',
   'source_accounts',
+  'source_domains',
+  'source_link_counts',
+  'source_settings',
   'sources',
   'storage_cleanup',
   'story_group_fixes',
   'story_group_items',
   'story_group_sections',
   'story_groups',
+  'story_pictures',
+  'story_sharers',
   'suspensions',
   'topic_corrections',
   'topic_picks',
@@ -62,7 +71,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 53 tables of the contract', () => {
+  it('maps exactly the 62 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

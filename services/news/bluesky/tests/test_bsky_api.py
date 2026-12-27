@@ -74,6 +74,13 @@ async def test_author_feed_stops_without_cursor_on_empty_page_and_at_the_page_li
     assert len(feed) == len(endless.requests) == api.MAX_PAGES
 
 
+async def test_author_feed_stops_at_the_number_asked_for() -> None:
+    new = moved(entry("plain_card"), minutes_ago=1)
+    server = Server({"feed": [new, new], "cursor": "a"}, {"feed": [new, new], "cursor": "b"})
+    assert len(await client(server).author_feed(DID, NOW - timedelta(days=9), 3)) == 3
+    assert len(server.requests) == 2
+
+
 async def test_get_posts_in_chunks_of_25_and_missing_posts_are_just_missing() -> None:
     uris = [f"at://{DID}/app.bsky.feed.post/{n}" for n in range(30)]
     server = Server(

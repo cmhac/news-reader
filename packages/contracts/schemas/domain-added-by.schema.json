@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/domain-added-by.schema.json",
+  "title": "DomainAddedBy",
+  "x-version": "1.0.0",
+  "description": "Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted.",
+  "type": "string",
+  "enum": ["main", "admin", "suggestion"]
+}

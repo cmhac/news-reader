@@ -2,7 +2,7 @@
 
 Order of a pass: official accounts, engagement counts, shared links, deletion.
 
-1. Skip when no active outlet is on trial or on. Report "no key" and skip when `SHARER_KEY` is missing.
+1. Skip when no active outlet is on trial or on. When `SHARER_KEY` is missing, record a failed read ("SHARER_KEY is not set") and stop.
 2. Start at the last `read_through`, less 5 seconds. With none, start 10 minutes ago. Older than 24 hours: start 24 hours ago and record the gap.
 3. Read until an event is as new as the pass start, for at most 120 seconds, and never past 540 seconds of the whole pass.
 4. If the first event is more than 5 minutes after the start point, record a gap.
@@ -11,6 +11,6 @@ Order of a pass: official accounts, engagement counts, shared links, deletion.
 7. Drop addresses with no date (R8).
 8. Record, ask what is ready, add, fill pictures, then save `read_through`. Saving last means a crash repeats work and loses nothing.
 
-A failure in this stage is recorded in `shared_reads` and never changes the run's status or an account's result. Both servers are tried once.
+A failure in this stage is recorded in `shared_reads` and never changes the run's status or an account's result. The two servers take turns, each carrying on from the last post read. The stage gives up when both fail in a row without delivering anything new.
 
 The printed report gives counts only: posts read, links matched, stories added, gap, seconds. It never prints an account, a link or a headline.

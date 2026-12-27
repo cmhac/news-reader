@@ -67,18 +67,23 @@ class PostStream:
         on_post: Callable[[StreamPost], None],
     ) -> StreamRead:
         """Pass every new post from `since` to `until` to `on_post`, for at most `seconds`. When a
-        server fails, the next one carries on from the last post read."""
+        server fails, the next one carries on from the last post read. Bluesky drops a reader that
+        falls behind on a long backlog, so this gives up only when every server in a row fails
+        without delivering anything new."""
         result = StreamRead()
         stop = self._monotonic() + seconds
-        for server in self._servers:
-            if self._monotonic() >= stop:
-                break
+        tries = barren = 0
+        while barren < len(self._servers) and self._monotonic() < stop:
+            server = self._servers[tries % len(self._servers)]
+            reached = result.read_through
+            tries += 1
             try:
-                await self._from(server, result.read_through or since, until, stop, on_post, result)
+                await self._from(server, reached or since, until, stop, on_post, result)
                 result.error = None
                 break
             except (OSError, TimeoutError, WebSocketException, ValueError, KeyError) as error:
                 result.error = type(error).__name__
+                barren = barren + 1 if result.read_through == reached else 0
         return result
 
     async def _from(
@@ -98,6 +103,8 @@ class PostStream:
             compression=None,
             open_timeout=OPEN_SECONDS,
             max_size=MAX_MESSAGE,
+            close_timeout=1,  # with a backlog waiting, a polite goodbye never comes
+            ping_interval=None,  # answers wait behind a long backlog; `silence` finds a dead server
         ) as socket:
             while (left := stop - self._monotonic()) > 0:
                 try:

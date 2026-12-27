@@ -15,11 +15,19 @@ export type AlertPlatform = ("web" | "android" | "desktop")
  */
 export type AlertFrequency = ("arrival" | "few" | "daily")
 export type EmbedKind = ("external" | "images" | "record" | "video")
+/**
+ * Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted.
+ */
+export type DomainAddedBy = ("main" | "admin" | "suggestion")
 export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "ignored" | "reopened")
 /**
  * Any item, discriminated by platform.
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
+/**
+ * What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky.
+ */
+export type ItemRoute = ("account" | "shares")
 /**
  * Which topic model made a label or story group (spec 113): heavy = four encoders; distilled = one small encoder. Both run during the comparison; one is chosen to ship.
  */
@@ -51,6 +59,14 @@ export type Theme = ("system" | "light" | "dark" | "eink")
  */
 export type SenderFoundBy1 = ("rules" | "model" | "reader")
 /**
+ * How an outlet uses stories people share on Bluesky (spec 124): off = not counted; trial = counted and shown in Admin only; on = added to the feed.
+ */
+export type SharedLinksMode = ("off" | "trial" | "on")
+/**
+ * Where a shared story stands (spec 124): counting = people are counted; added = in the feed; removed = an administrator removed it, and shares never bring it back.
+ */
+export type SharedStoryState = ("counting" | "added" | "removed")
+/**
  * Whether a short-link service belongs to one outlet (own, such as nyti.ms) or serves many (general, such as bit.ly) (spec 123).
  */
 export type ShortLinkServiceKind = ("own" | "general")
@@ -74,6 +90,7 @@ admin?: Admin
 "bluesky-account"?: BlueskyAccount
 "bluesky-embed"?: BlueskyEmbed
 "bluesky-follow"?: BlueskyFollow
+"domain-added-by"?: DomainAddedBy
 "embed-kind"?: EmbedKind
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
@@ -81,6 +98,7 @@ admin?: Admin
 "gmail-account"?: GmailAccount
 "gmail-sync-change"?: GmailSyncChange
 "google-token"?: GoogleToken
+"ignored-domain"?: IgnoredDomain
 invitation?: Invitation
 "item-bluesky-repost"?: ItemBlueskyRepost
 "item-bluesky"?: ItemBluesky
@@ -88,6 +106,8 @@ invitation?: Invitation
 "item-newsletter"?: ItemNewsletter
 "item-post"?: ItemPost
 "item-rank"?: ItemRank
+"item-route-entry"?: ItemRouteEntry
+"item-route"?: ItemRoute
 "item-section-topic"?: ItemSectionTopic
 "item-topic"?: ItemTopic
 item?: Item
@@ -121,18 +141,27 @@ platform?: Platform
 "sender-found-by"?: SenderFoundBy1
 "sender-status"?: SenderStatus
 service?: Service
+"shared-links-mode"?: SharedLinksMode
+"shared-read"?: SharedRead
+"shared-story-state"?: SharedStoryState
+"shared-story"?: SharedStory
 "short-link-service-kind"?: ShortLinkServiceKind
 "short-link-service"?: ShortLinkService
 "short-link"?: ShortLink
 "signup-settings"?: SignupSettings
 "skipped-link"?: SkippedLink
 "source-account"?: SourceAccount
+"source-domain"?: SourceDomain
+"source-link-count"?: SourceLinkCount
+"source-settings"?: SourceSettings
 source?: Source
 "storage-cleanup-entry"?: StorageCleanupEntry
 "story-group-fix"?: StoryGroupFix
 "story-group-item"?: StoryGroupItem
 "story-group-section"?: StoryGroupSection
 "story-group"?: StoryGroup
+"story-picture"?: StoryPicture
+"story-sharer"?: StorySharer
 suspension?: Suspension
 theme?: Theme
 "topic-correction"?: TopicCorrection
@@ -568,6 +597,15 @@ created_at?: string
 updated_at?: string
 }
 /**
+ * A suggested domain an administrator ignored for one outlet (spec 124).
+ */
+export interface IgnoredDomain {
+source_id: string
+host: string
+section?: string
+created_at?: string
+}
+/**
  * An administrator's invitation for one email address to create an account while sign-up is invite-only (spec 096). Holds only the address, who invited, dates and status. Waiting until accepted; expired 30 days after its email was last sent. Written only through the admin functions and the auth.users insert trigger.
  */
 export interface Invitation {
@@ -638,6 +676,14 @@ credit_hours: number
  */
 rank_time: string
 computed_at?: string
+}
+/**
+ * Which route added a news story (spec 124).
+ */
+export interface ItemRouteEntry {
+item_id: string
+route: ItemRoute
+added_at?: string
 }
 /**
  * One model's label for one section of a reader's newsletter (spec 113); the anchor opens the newsletter at that section. Owner-only.
@@ -1012,6 +1058,40 @@ items_written: number
 error_summary: (string | null)
 }
 /**
+ * One reading of public Bluesky posts for shared stories, kept 30 days (spec 124).
+ */
+export interface SharedRead {
+id: string
+worker_run_id?: (string | null)
+started_at: string
+finished_at: string
+ok: boolean
+posts_read?: number
+links_matched?: number
+stories_added?: number
+read_through?: (string | null)
+gap_from?: (string | null)
+gap_to?: (string | null)
+error_message?: (string | null)
+}
+/**
+ * A story of an outlet that people shared on Bluesky (spec 124). Holds a number of people, never who they are.
+ */
+export interface SharedStory {
+id: string
+source_id: string
+url: string
+story_date: string
+first_shared_at: string
+people?: number
+title?: (string | null)
+description?: (string | null)
+state?: SharedStoryState
+item_id?: (string | null)
+added_at?: (string | null)
+removed_at?: (string | null)
+}
+/**
  * A known short-link service: one of the starting set, or learned from an outlet's own account (spec 123).
  */
 export interface ShortLinkService {
@@ -1081,6 +1161,43 @@ last_item_at?: (string | null)
 consecutive_failures?: number
 failure_reported?: boolean
 created_at?: string
+/**
+ * When the links in this account's recent posts were counted for suggested domains; empty until then (spec 124).
+ */
+links_counted_at?: (string | null)
+}
+/**
+ * An address, with an optional section, that belongs to an outlet or is left out of it (spec 124).
+ */
+export interface SourceDomain {
+id: string
+source_id: string
+host: string
+section?: string
+belongs?: boolean
+added_by?: DomainAddedBy
+created_at?: string
+}
+/**
+ * An outlet's own link posts in one day by site and first section, kept 30 days (spec 124). An empty host counts links that can't be suggested.
+ */
+export interface SourceLinkCount {
+source_id: string
+day: string
+host: string
+section?: string
+posts: number
+}
+/**
+ * How an outlet's stories are chosen (spec 124).
+ */
+export interface SourceSettings {
+source_id: string
+keep_other_sites?: boolean
+shared_links?: SharedLinksMode
+share_minimum?: (2 | 3 | 4 | 5 | 10)
+shared_since?: (string | null)
+updated_at?: string
 }
 export interface Source {
 id?: string
@@ -1136,6 +1253,26 @@ model: TopicModel
 model_version: string
 first_time: string
 created_at?: string
+}
+/**
+ * How many people's previews of a story carried one picture (spec 124). Holds the picture's code, never whose it was.
+ */
+export interface StoryPicture {
+story_id: string
+cid: string
+people?: number
+first_at: string
+}
+/**
+ * One person's share of one story, kept 7 days (spec 124). The person is a keyed hash, never an account ID or name.
+ */
+export interface StorySharer {
+story_id: string
+sharer: string
+shared_at: string
+title: string
+title_key: string
+description?: (string | null)
 }
 /**
  * A reader account an administrator has suspended: the reader cannot sign in or use the app, and every row they own is kept until they are unsuspended or deleted. Never an administrator. Written only through the admin functions (spec 078).

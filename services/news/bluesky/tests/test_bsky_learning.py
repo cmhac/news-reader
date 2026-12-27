@@ -121,12 +121,13 @@ async def test_a_starting_service_is_noted_for_the_outlet_without_reading_again(
         "https://example.org/2026/a-long-story",
         "https://example.org/about?x=1",
         "https://127.0.0.1/a",
-        "https://other.test/ab",  # another outlet's site
+        "https://other.test/ab",  # the site of an outlet that is paused
     ],
 )
 async def test_other_addresses_are_skipped_and_never_asked(link: str) -> None:
     world = World(outlet())
     world.store.other_domains = ["other.test"]
+    world.store.registry["src-other.test"] = {"active": False}
     world.post(post(link, 20, "a"))
     report = await run(world)
     assert world.resolver.asked == world.resolver.calls == []

@@ -16,14 +16,17 @@ from news_reader_worker_core import (
     Service,
 )
 
+from .rules import Rule
 from .services import OutletLink
 
 __all__ = [
     "Account",
     "DryRunStore",
     "NewsStore",
+    "Outlet",
     "Pending",
     "PostgrestNewsStore",
+    "ReadyStory",
     "StoredPost",
     "quoted_list",
 ]
@@ -48,6 +51,29 @@ class Account:
     failure_reported: bool = False
     created_at: datetime | None = None
     reread_requested_at: datetime | None = None
+    links_counted_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class Outlet:
+    """An outlet's registry entry (spec 124), paused ones included."""
+
+    id: str
+    name: str
+    active: bool
+    rules: tuple[Rule, ...]
+    keep_other_sites: bool = False
+    shared_links: str = "off"  # off, trial, on
+
+
+@dataclass(frozen=True)
+class ReadyStory:
+    """A shared story to add or to give a picture, with its picture codes, commonest first."""
+
+    id: str
+    source_id: str
+    url: str
+    cids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -98,8 +124,17 @@ class NewsStore(Protocol):
     async def add_pending(self, uri: str, account_id: str, short_url: str) -> None: ...
     async def bump_pending(self, uri: str, attempts: int) -> None: ...
     async def delete_pending(self, uris: Sequence[str]) -> None: ...
-    async def source_domains(self) -> list[str]: ...
-    async def short_link_services(self) -> list[str]: ...
+    async def outlets(self) -> list[Outlet]: ...
+    async def count_links(self, rows: Sequence[dict[str, Any]]) -> None: ...
+    async def links_counted(self, account_id: str, at: datetime) -> None: ...
+    async def listed_accounts(self) -> set[str]: ...
+    async def shared_read_through(self) -> datetime | None: ...
+    async def record_shares(self, rows: Sequence[dict[str, Any]]) -> None: ...
+    async def ready_stories(self) -> list[ReadyStory]: ...
+    async def add_shared_stories(self, rows: Sequence[dict[str, Any]]) -> int: ...
+    async def save_shared_read(self, row: dict[str, Any]) -> None: ...
+    async def prune_shares(self) -> None: ...
+    async def short_link_services(self) -> dict[str, str]: ...
     async def outlet_short_links(self) -> list[OutletLink]: ...
     async def learn_service(
         self, source_id: str, host: str, link: str, general: bool, reread: bool
@@ -180,6 +215,7 @@ class PostgrestNewsStore(PostgrestStorage):
             params={
                 "select": "id,source_id,did,handle,read_through,next_read_at,handle_checked_at,"
                 "consecutive_failures,failure_reported,created_at,reread_requested_at,"
+                "links_counted_at,"
                 "sources!inner(slug,domain,active)",
                 "active": "is.true",
                 "handle_mismatch_since": "is.null",
@@ -202,6 +238,7 @@ class PostgrestNewsStore(PostgrestStorage):
                 failure_reported=bool(row.get("failure_reported")),
                 created_at=_when(row.get("created_at")),
                 reread_requested_at=_when(row.get("reread_requested_at")),
+                links_counted_at=_when(row.get("links_counted_at")),
             )
             for row in rows
         ]
@@ -393,13 +430,10 @@ class PostgrestNewsStore(PostgrestStorage):
 
     # short-link services (spec 123) --------------------------------------------------------------
 
-    async def source_domains(self) -> list[str]:
-        rows = await self._send("GET", "/sources", params={"select": "domain"})
-        return [row["domain"] for row in rows]
-
-    async def short_link_services(self) -> list[str]:
-        rows = await self._send("GET", "/short_link_services", params={"select": "host"})
-        return [row["host"] for row in rows]
+    async def short_link_services(self) -> dict[str, str]:
+        """Every known service and whether it is one outlet's `own` or `general`."""
+        rows = await self._send("GET", "/short_link_services", params={"select": "host,kind"})
+        return {row["host"]: row["kind"] for row in rows}
 
     async def outlet_short_links(self) -> list[OutletLink]:
         rows = await self._send(
@@ -492,6 +526,77 @@ class PostgrestNewsStore(PostgrestStorage):
             reread_requested_at=f"lte.{_iso(started)}",
         )
 
+    # the publication registry (spec 124) ---------------------------------------------------------
+
+    async def outlets(self) -> list[Outlet]:
+        rows = await self._send(
+            "GET",
+            "/sources",
+            params={
+                "select": "id,name,active,source_domains(host,section,belongs),"
+                "source_settings(keep_other_sites,shared_links)"
+            },
+        )
+        return [
+            Outlet(
+                row["id"],
+                row["name"],
+                row["active"],
+                tuple(
+                    Rule(row["id"], rule["host"], rule["section"], rule["belongs"])
+                    for rule in row["source_domains"]
+                ),
+                row["source_settings"]["keep_other_sites"],
+                row["source_settings"]["shared_links"],
+            )
+            for row in rows
+        ]
+
+    async def count_links(self, rows: Sequence[dict[str, Any]]) -> None:
+        await self._send("POST", "/rpc/count_source_links", body={"rows": list(rows)})
+
+    async def links_counted(self, account_id: str, at: datetime) -> None:
+        await self._patch_account(account_id, {"links_counted_at": _iso(at)})
+
+    async def listed_accounts(self) -> set[str]:
+        """Every outlet account, paused ones included: their shares are not other people's."""
+        rows = await self._send("GET", "/source_accounts", params={"select": "did"})
+        return {row["did"] for row in rows}
+
+    async def shared_read_through(self) -> datetime | None:
+        rows = await self._send(
+            "GET",
+            "/shared_reads",
+            params={
+                "select": "read_through",
+                "read_through": "not.is.null",
+                "order": "read_through.desc",
+                "limit": "1",
+            },
+        )
+        return _when(rows[0]["read_through"]) if rows else None
+
+    async def record_shares(self, rows: Sequence[dict[str, Any]]) -> None:
+        await self._send("POST", "/rpc/record_shares", body={"rows": list(rows)})
+
+    async def ready_stories(self) -> list[ReadyStory]:
+        rows = await self._send("POST", "/rpc/ready_stories", body={})
+        return [
+            ReadyStory(row["story_id"], row["source_id"], row["url"], tuple(row["cids"]))
+            for row in rows
+        ]
+
+    async def add_shared_stories(self, rows: Sequence[dict[str, Any]]) -> int:
+        """Add the stories, or fill the picture of those added before. How many are new."""
+        answer = await self._send("POST", "/rpc/add_shared_stories", body={"rows": list(rows)})
+        return sum(bool(row["item_created"]) for row in answer)
+
+    async def save_shared_read(self, row: dict[str, Any]) -> None:
+        await self._send("POST", "/shared_reads", body=row, prefer="return=minimal")
+
+    async def prune_shares(self) -> None:
+        await self._send("POST", "/rpc/prune_shares", body={})
+
 
 class DryRunStore:
     """Reads go to the real store; nothing is written (spec US6). `ingest_posts` answers with an
@@ -536,10 +641,37 @@ class DryRunStore:
     async def refresh_counts(self, rows: Sequence[dict[str, Any]]) -> int:
         return len(rows)
 
-    async def source_domains(self) -> list[str]:
-        return await self._inner.source_domains()
+    async def outlets(self) -> list[Outlet]:
+        return await self._inner.outlets()
 
-    async def short_link_services(self) -> list[str]:
+    async def count_links(self, rows: Sequence[dict[str, Any]]) -> None:
+        return None
+
+    async def links_counted(self, account_id: str, at: datetime) -> None:
+        return None
+
+    async def listed_accounts(self) -> set[str]:
+        return await self._inner.listed_accounts()
+
+    async def shared_read_through(self) -> datetime | None:
+        return await self._inner.shared_read_through()
+
+    async def record_shares(self, rows: Sequence[dict[str, Any]]) -> None:
+        return None
+
+    async def ready_stories(self) -> list[ReadyStory]:
+        return []
+
+    async def add_shared_stories(self, rows: Sequence[dict[str, Any]]) -> int:
+        return 0
+
+    async def save_shared_read(self, row: dict[str, Any]) -> None:
+        return None
+
+    async def prune_shares(self) -> None:
+        return None
+
+    async def short_link_services(self) -> dict[str, str]:
         return await self._inner.short_link_services()
 
     async def outlet_short_links(self) -> list[OutletLink]:
