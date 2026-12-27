@@ -28,6 +28,16 @@ body,
   font-family: var(--nr-font-sans);
 }
 
+/* Spec 132: end the app where the keyboard starts (0 where the browser shrinks the page itself). */
+/* The root selector outweighs Ionic's own ion-app rule, which is added after this file. */
+:root[data-keyboard='open'] ion-app {
+  bottom: var(--nr-keyboard);
+}
+
+:root[data-keyboard='open'] .nr-app {
+  padding-bottom: 0;
+}
+
 .nr-app {
   display: flex;
   height: 100%;
@@ -77,6 +87,19 @@ body,
 .nr-page__title {
   margin: 0;
   font: 700 var(--nr-text-title) / 1.15 var(--nr-font-serif);
+}
+
+/* Spec 125: a title row is as tall as a button whether or not it holds one, so titles and tab bars
+   stay put between sibling screens. Feed-style headings get the same height from the rule on
+   .nr-feed__row below. */
+.nr-page > h1.nr-page__title,
+.nr-admin__titlebar {
+  min-height: var(--nr-target);
+}
+
+.nr-page > h1.nr-page__title {
+  display: flex;
+  align-items: center;
 }
 
 .nr-page__intro {
@@ -321,6 +344,8 @@ body,
 .nr-panel--bottom {
   bottom: 0;
   border-bottom: 0;
+  /* Spec 132: on a short screen, such as above a keyboard, a sheet takes more of it. */
+  max-height: max(70%, min(100% - var(--nr-space-6) - var(--nr-border-width), 30rem));
 }
 
 .nr-backdrop {

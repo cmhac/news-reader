@@ -131,7 +131,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Text size', role: 'slider' },
     { key: 'End' },
     { wait: 2000 },
-    { click: 'Feed' },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
     { wait: 800 },
     // At the largest text size, E-reader's first page holds only the notices.
     { key: 'PageDown' },
@@ -155,6 +155,17 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { key: 'Escape' },
     { wait: 800 },
+  ],
+  // Spec 125: titles and tab bars hold still while switching Admin tabs, then main pages.
+  '/admin/outlets?rec=tabs': [
+    { wait: 800 },
+    { click: 'Runs', role: 'link' },
+    { click: 'Users', role: 'link' },
+    { click: 'Requests 2 waiting', role: 'link' },
+    { click: 'Outlets', role: 'link' },
+    { click: 'Sources', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Settings', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
   ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
