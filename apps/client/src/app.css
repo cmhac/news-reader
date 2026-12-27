@@ -79,6 +79,19 @@ body,
   font: 700 var(--nr-text-title) / 1.15 var(--nr-font-serif);
 }
 
+/* Spec 125: a title row is as tall as a button whether or not it holds one, so titles and tab bars
+   stay put between sibling screens. New top-level title rows belong in this list. */
+.nr-page > h1.nr-page__title,
+.nr-feed__header > .nr-feed__row:first-child,
+.nr-admin__titlebar {
+  min-height: var(--nr-target);
+}
+
+.nr-page > h1.nr-page__title {
+  display: flex;
+  align-items: center;
+}
+
 .nr-page__intro {
   margin: var(--nr-space-2) 0 var(--nr-space-4);
   color: var(--nr-color-ink2);
