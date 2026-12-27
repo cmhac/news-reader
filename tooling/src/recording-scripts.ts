@@ -16,6 +16,8 @@ export type Step =
       exact?: boolean;
       force?: boolean;
     }
+  /** Opens an item's actions the way a phone does (long press); a right click on a computer. */
+  | { hold: string }
   | { type: string; into: string; role?: string }
   | { select: string; in: string }
   | { key: string }
@@ -27,7 +29,7 @@ export type Step =
 export interface ScriptLocator {
   first(): ScriptLocator;
   getByRole(role: string, options: { name: string; exact?: boolean }): ScriptLocator;
-  click(options?: { force: boolean }): Promise<void>;
+  click(options?: { force?: boolean; button?: 'right' }): Promise<void>;
   pressSequentially(text: string, options: { delay: number }): Promise<void>;
   selectOption(option: { label: string }): Promise<unknown>;
   scrollIntoViewIfNeeded(): Promise<void>;
@@ -43,6 +45,9 @@ export interface ScriptPage {
 
 /** How long each step's result stays on screen before the next one. */
 export const PAUSE_MS = 1400;
+
+/** A step that takes longer than this can't be done: its clip stops and the others carry on. */
+export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
@@ -77,7 +82,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { click: 'Politics', role: 'tab' },
     { wait: 1200 },
-    { click: 'Sport', role: 'tab' },
+    { click: 'Business', role: 'tab' },
     { wait: 1200 },
     { click: 'All', role: 'tab', exact: true },
     { wait: 1200 },
@@ -100,8 +105,10 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Text size', role: 'slider' },
     { key: 'End' },
     { wait: 2000 },
-    { click: 'Feed' },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
     { wait: 800 },
+    // At the largest text size, E-reader's first page holds only the notices.
+    { key: 'PageDown' },
     { click: 'Sample newsletter subject line', exact: false },
     { wait: 1500 },
     { wait: 2000 },
@@ -122,6 +129,17 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { key: 'Escape' },
     { wait: 800 },
+  ],
+  // Spec 125: titles and tab bars hold still while switching Admin tabs, then main pages.
+  '/admin/outlets?rec=tabs': [
+    { wait: 800 },
+    { click: 'Runs', role: 'link' },
+    { click: 'Users', role: 'link' },
+    { click: 'Requests 2 waiting', role: 'link' },
+    { click: 'Outlets', role: 'link' },
+    { click: 'Sources', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Settings', in: 'Main', inRole: 'navigation', exact: false },
+    { click: 'Feed', in: 'Main', inRole: 'navigation', exact: false },
   ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
@@ -300,21 +318,19 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Send request' },
   ],
   // The administrator's Requests section: who asked, then answering one website.
-  '/sources?rec=requests': [
+  '/admin/requests?rec=requests': [
     { wait: 800 },
-    { click: 'Added', in: 'Request: Axios Local' },
+    { click: '✓ Added', in: 'Request: Axios Local' },
     { click: 'Not added', in: 'Request: Houston Chronicle' },
     { wait: 800 },
   ],
-  // Spec 033 + 057: the newsletter frame's slim bar (Feed, images, ⋯). The ⋯ menu marks the
-  // letter unread, and Load images works as before.
+  // Spec 033 + 057: the newsletter frame's slim bar (Feed, bookmark, ⋯). The ⋯ menu marks the
+  // letter unread.
   '/feed/letter/demo-letter-1?rec=letter-frame': [
     { wait: 800 },
     { click: 'More actions' },
     { wait: 800 },
     { click: 'Mark unread', role: 'menuitem' },
-    { wait: 800 },
-    { click: 'Load images' },
     { wait: 1200 },
   ],
   // Spec 057: the ⋯ menu on a newsletter with no public link: Share makes one and copies it,
@@ -343,29 +359,22 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // and the item turns read.
   '/feed?rec=open-news': [
     { wait: 800 },
+    // E-reader has the first news item on its third page; Light and Dark just scroll.
+    { key: 'PageDown' },
+    { key: 'PageDown' },
     { click: 'Sample lead headline', exact: false },
     { wait: 1500 },
   ],
-  // Spec 055: an approved sender's caret opens its image setting; the switch flips; it closes.
-  '/sources/senders?group=approved&rec=settings': [
-    { wait: 800 },
-    { click: 'Settings for Platformer' },
-    { wait: 1200 },
-    { click: 'Always load images', role: 'switch' },
-    { wait: 1200 },
-    { click: 'Settings for Platformer' },
-    { wait: 1000 },
-  ],
-  // Spec 035: senders have no detection badges and each has Open in Gmail; search finds
-  // senders across Waiting, Approved and Rejected, with the per-tab counts, the match in
-  // another tab, and no match anywhere.
+  // Specs 035, 095: one search finds senders in every group and in Gmail, says which group each
+  // is in, and says when nothing matches.
   '/sources/senders?rec=search': [
     { wait: 800 },
-    { type: 'news', into: 'Search senders', role: 'searchbox' },
-    { click: 'Approved 1', role: 'tab' },
-    { type: 'deals', into: 'Search senders', role: 'searchbox' },
-    { click: 'Show Rejected' },
-    { type: 'zzz', into: 'Search senders', role: 'searchbox' },
+    { type: 'news', into: 'Search senders and Gmail', role: 'searchbox' },
+    { wait: 800 },
+    { type: 'deals', into: 'Search senders and Gmail', role: 'searchbox' },
+    { wait: 800 },
+    { type: 'zzz', into: 'Search senders and Gmail', role: 'searchbox' },
+    { wait: 800 },
     { click: 'Clear search' },
     { scroll: 300 },
   ],
@@ -537,10 +546,10 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Add 2 items' },
     { wait: 1500 },
   ],
-  // Spec 110: Add to collection from a feed card's ⋯ menu, then open the collection from the bar.
+  // Spec 110: Add to collection from a feed card's actions, then open the collection from the bar.
   '/feed?rec=add-to-collection': [
     { wait: 1000 },
-    { click: 'More actions for', exact: false },
+    { hold: 'Sample newsletter subject line' },
     { wait: 800 },
     { click: 'Save' },
     { wait: 1500 },
@@ -556,14 +565,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Spec 110: inside a collection, Remove from <name>, then rename and delete the collection.
   '/saved/c/demo-collection-1?rec=tidy-collection': [
     { wait: 1000 },
-    { click: 'More actions for', exact: false },
+    { hold: 'Sample newsletter issue 4' },
     { wait: 800 },
     { click: 'Remove from Long reads' },
     { wait: 1200 },
     { click: 'Collection actions' },
     { wait: 800 },
     { click: 'Rename' },
-    { type: ' 2026', into: 'Name', role: 'textbox' },
+    { type: 'Long reads 2026', into: 'Name', role: 'textbox' },
     { click: 'Save name' },
     { wait: 1200 },
     { click: 'Collection actions' },
@@ -587,42 +596,72 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   ],
   // Saving the display mode fails: the mode still applies, with the notice.
   '/settings?demo=unsaved&rec=mode-not-saved': [
-    { click: 'Dark True black', role: 'radio' },
+    { click: 'Dark Black background', role: 'radio' },
     { wait: 800 },
   ],
 };
 
 export const scriptFor = (route: string): readonly Step[] | undefined => RECORDING_SCRIPTS[route];
 
-/** Runs one script, pausing after each step so the clip shows every state. */
+/** Does one action. The pause after it is the caller's. */
+async function act(page: ScriptPage, step: Exclude<Step, { wait: number }>): Promise<void> {
+  if ('click' in step) {
+    const scope = step.in ? page.getByRole(step.inRole ?? 'group', { name: step.in }) : page;
+    const target = scope
+      .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
+      .first();
+    await target.scrollIntoViewIfNeeded();
+    // `force` presses where the element is even when something (a dimmed layer) is on top.
+    await (step.force ? target.click({ force: true }) : target.click());
+  } else if ('hold' in step) {
+    const target = page.getByRole('button', { name: step.hold, exact: false }).first();
+    await target.click({ button: 'right' });
+  } else if ('type' in step) {
+    const field = page.getByRole(step.role ?? 'textbox', { name: step.into, exact: true });
+    await field.click();
+    await page.keyboard.press('ControlOrMeta+A');
+    await field.pressSequentially(step.type, { delay: 40 });
+  } else if ('select' in step) {
+    await page
+      .getByRole('combobox', { name: step.in, exact: true })
+      .selectOption({ label: step.select });
+  } else if ('key' in step) {
+    await page.keyboard.press(step.key);
+  } else if ('back' in step) {
+    await page.goBack();
+  } else {
+    await page.mouse.wheel(0, step.scroll);
+  }
+}
+
+/** Fails when `work` takes longer than one step may. */
+async function withinLimit(work: Promise<void>): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`not possible within ${STEP_LIMIT_MS / 1000} seconds`)),
+      STEP_LIMIT_MS,
+    );
+  });
+  try {
+    await Promise.race([work, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Runs one script, pausing after each step so the clip shows every state. Names a step that fails. */
 export async function runScript(page: ScriptPage, steps: readonly Step[]): Promise<void> {
-  for (const step of steps) {
-    if ('click' in step) {
-      const scope = step.in ? page.getByRole(step.inRole ?? 'group', { name: step.in }) : page;
-      const target = scope
-        .getByRole(step.role ?? 'button', { name: step.click, exact: step.exact ?? true })
-        .first();
-      await target.scrollIntoViewIfNeeded();
-      // `force` presses where the element is even when something (a dimmed layer) is on top.
-      await (step.force ? target.click({ force: true }) : target.click());
-    } else if ('type' in step) {
-      const field = page.getByRole(step.role ?? 'textbox', { name: step.into, exact: true });
-      await field.click();
-      await page.keyboard.press('ControlOrMeta+A');
-      await field.pressSequentially(step.type, { delay: 40 });
-    } else if ('select' in step) {
-      await page
-        .getByRole('combobox', { name: step.in, exact: true })
-        .selectOption({ label: step.select });
-    } else if ('key' in step) {
-      await page.keyboard.press(step.key);
-    } else if ('back' in step) {
-      await page.goBack();
-    } else if ('scroll' in step) {
-      await page.mouse.wheel(0, step.scroll);
-    } else {
+  for (const [i, step] of steps.entries()) {
+    if ('wait' in step) {
       await page.waitForTimeout(step.wait);
       continue;
+    }
+    try {
+      await withinLimit(act(page, step));
+    } catch (e) {
+      const reason = (e as Error).message.split('\n')[0];
+      throw new Error(`step ${i + 1} ${JSON.stringify(step)}: ${reason}`, { cause: e });
     }
     await page.waitForTimeout(PAUSE_MS);
   }

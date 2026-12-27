@@ -18,6 +18,7 @@ describe('checkRecording', () => {
         manifest: null,
         latestFrontendCommit: '',
         isAncestor: anc,
+        screens: 'now',
       }).ok,
     ).toBe(true);
   });
@@ -27,6 +28,7 @@ describe('checkRecording', () => {
       manifest: null,
       latestFrontendCommit: 'aaa',
       isAncestor: anc,
+      screens: 'now',
     });
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/no recording manifest/);
@@ -37,6 +39,7 @@ describe('checkRecording', () => {
       manifest: { commit: 'bbb', clips: [] },
       latestFrontendCommit: 'aaa',
       isAncestor: anc,
+      screens: 'now',
     });
     expect(r.ok).toBe(false);
   });
@@ -47,6 +50,7 @@ describe('checkRecording', () => {
         manifest,
         latestFrontendCommit: 'aaa',
         isAncestor: anc,
+        screens: 'now',
       }).ok,
     ).toBe(true);
     expect(
@@ -55,6 +59,7 @@ describe('checkRecording', () => {
         manifest,
         latestFrontendCommit: 'bbb',
         isAncestor: anc,
+        screens: 'now',
       }).ok,
     ).toBe(true);
   });
@@ -64,6 +69,7 @@ describe('checkRecording', () => {
       manifest,
       latestFrontendCommit: 'ccc',
       isAncestor: anc,
+      screens: 'now',
     });
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/older than/);
@@ -72,7 +78,12 @@ describe('checkRecording', () => {
 
 describe('checkRecording and the artifact link', () => {
   it('passes with or without an artifact link', () => {
-    const base = { frontendChanged: true, latestFrontendCommit: 'aaa', isAncestor: anc };
+    const base = {
+      frontendChanged: true,
+      latestFrontendCommit: 'aaa',
+      isAncestor: anc,
+      screens: 'now',
+    };
     expect(checkRecording({ ...base, manifest }).ok).toBe(true);
     expect(
       checkRecording({
@@ -80,6 +91,31 @@ describe('checkRecording and the artifact link', () => {
         manifest: { ...manifest, artifactLink: 'https://claude.ai/artifact/abc' },
       }).ok,
     ).toBe(true);
+  });
+});
+
+describe('checkRecording and what changed since (spec 129)', () => {
+  const check = (m: Partial<Manifest>) =>
+    checkRecording({
+      frontendChanged: true,
+      manifest: { ...manifest, ...m },
+      // A later commit touched the frontend scope: a test, or a merge of main.
+      latestFrontendCommit: 'ccc',
+      isAncestor: anc,
+      screens: 'now',
+    });
+  it('stays current while no screen changed, whatever was committed since', () => {
+    expect(check({ screens: 'now' }).ok).toBe(true);
+  });
+  it('is out of date once a screen changed', () => {
+    expect(check({ screens: 'before' })).toEqual({
+      ok: false,
+      reason: 'a screen changed after the recording was made',
+    });
+  });
+  it('is not complete while a clip failed', () => {
+    const r = check({ screens: 'now', failed: [{ clip: 'feed-390-dark', reason: 'x' }] });
+    expect(r).toEqual({ ok: false, reason: 'these clips failed: feed-390-dark' });
   });
 });
 
@@ -92,6 +128,7 @@ describe('main', () => {
         changed: () => ['README.md'],
         latestFrontendCommit: () => '',
         isAncestor: () => true,
+        screens: () => 'now',
       }),
     ).toBe(0);
   });
@@ -105,11 +142,18 @@ describe('main', () => {
       changed: () => ['apps/client/src/App.tsx'],
       latestFrontendCommit: () => 'aaa',
       isAncestor: () => true,
+      screens: () => 'now',
     });
     console.error = orig;
     expect(code).toBe(1);
     const text = err.join('\n');
-    for (const word of ['pnpm record:ui', 'publish', 'comment', 'pnpm record:link'])
+    for (const word of [
+      'pnpm record:ui',
+      'publish',
+      'comment',
+      'pnpm record:link',
+      'No screen change:',
+    ])
       expect(text).toContain(word);
     expect(text).not.toMatch(/--attach|hand the clips|Chris uploads/i);
   });
@@ -123,6 +167,7 @@ describe('main', () => {
         changed: () => ['apps/client/x.ts'],
         latestFrontendCommit: () => 'aaa',
         isAncestor: anc,
+        screens: () => 'now',
       }),
     ).toBe(0);
   });

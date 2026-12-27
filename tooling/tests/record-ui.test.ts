@@ -8,8 +8,11 @@ import {
   clipStorage,
   clipUrl,
   fitBudget,
+  inParallel,
   planClips,
   renderIndexHtml,
+  uncommitted,
+  type ClipPlan,
 } from '../src/record-ui.js';
 
 const MIB = 1024 * 1024;
@@ -66,24 +69,67 @@ describe('clipName', () => {
   });
 });
 
+const plan = (route: string, width: number, mode: ClipPlan['mode']): ClipPlan => ({
+  route,
+  width,
+  height: 800,
+  mode,
+});
+const about = { commit: 'abc', pace: 'stepped', screens: 'hash' } as const;
+
 describe('buildManifest', () => {
-  it('names the commit and holds one file per clip, with no parts', () => {
-    const m = buildManifest('abc', [
-      { name: 'feed-390-light', route: '/feed', width: 390, mode: 'light', file: 'a.mp4' },
-    ]);
+  it('names the commit, how it was made and the screens it covers, one file per clip', () => {
+    const m = buildManifest(about, [{ plan: plan('/feed', 390, 'light'), file: 'a.mp4' }]);
     expect(m).toEqual({
       commit: 'abc',
+      pace: 'stepped',
+      screens: 'hash',
       clips: [{ file: 'a.mp4', route: '/feed', width: 390, mode: 'light' }],
     });
     expect(m.artifactLink).toBeUndefined();
   });
+  it('keeps the good clips when one fails, and says which and why (spec 129)', () => {
+    const m = buildManifest(about, [
+      { plan: plan('/feed', 390, 'light'), file: 'a.mp4' },
+      { plan: plan('/feed', 390, 'dark'), reason: 'step 2: gone' },
+    ]);
+    expect(m.clips).toHaveLength(1);
+    expect(m.failed).toEqual([{ clip: 'feed-390-dark', reason: 'step 2: gone' }]);
+  });
+});
+
+describe('inParallel', () => {
+  it('runs a few at a time and keeps the order', async () => {
+    let running = 0;
+    let most = 0;
+    const out = await inParallel([30, 5, 15, 1], 2, async (ms) => {
+      most = Math.max(most, ++running);
+      await new Promise((r) => setTimeout(r, ms));
+      running--;
+      return ms;
+    });
+    expect(out).toEqual([30, 5, 15, 1]);
+    expect(most).toBe(2);
+  });
+});
+
+describe('uncommitted', () => {
+  it('reads the paths git status lists, renames included', () => {
+    expect(uncommitted(' M a.ts\0?? new dir/b.ts\0R  c.ts\0old.ts\0')).toEqual([
+      'a.ts',
+      'new dir/b.ts',
+      'c.ts',
+      'old.ts',
+    ]);
+    expect(uncommitted('')).toEqual([]);
+  });
 });
 
 describe('renderIndexHtml', () => {
-  const m = buildManifest('0123456789abcdef0123456789abcdef01234567', [
-    { name: 'a', route: '/feed', width: 390, mode: 'light', file: 'feed-390-light.mp4' },
-    { name: 'b', route: '/feed', width: 1280, mode: 'eink', file: 'feed-1280-eink.mp4' },
-    { name: 'c', route: '/a<b>', width: 390, mode: 'light', file: 'a-b-390-light.mp4' },
+  const m = buildManifest({ ...about, commit: '0123456789abcdef0123456789abcdef01234567' }, [
+    { plan: plan('/feed', 390, 'light'), file: 'feed-390-light.mp4' },
+    { plan: plan('/feed', 1280, 'eink'), file: 'feed-1280-eink.mp4' },
+    { plan: plan('/a<b>', 390, 'light'), file: 'a-b-390-light.mp4' },
   ]);
   const html = renderIndexHtml(m, '2026-12-08');
   it('has one video per clip with relative paths and a caption', () => {
@@ -96,6 +142,17 @@ describe('renderIndexHtml', () => {
   it('names the full commit and the date', () => {
     expect(html).toContain('0123456789abcdef0123456789abcdef01234567');
     expect(html).toContain('2026-12-08');
+  });
+  it('says whether the clips are stepped or real time (spec 129)', () => {
+    expect(html).toContain('Stepped:');
+    expect(renderIndexHtml({ ...m, pace: 'real-time' }, '2026-12-08')).toContain('Real time:');
+  });
+  it('lists clips that failed (spec 129)', () => {
+    expect(html).not.toContain('Not recorded');
+    const failed = [{ clip: 'feed-390-dark', reason: 'step 1 <b>' }];
+    expect(renderIndexHtml({ ...m, failed }, '2026-12-08')).toContain(
+      '<li>feed-390-dark: step 1 &lt;b&gt;</li>',
+    );
   });
   it('escapes routes and loads nothing from the network', () => {
     expect(html).toContain('/a&lt;b&gt;');

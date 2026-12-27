@@ -20,6 +20,7 @@ import { useTopicBar } from '../topics/useTopicBar';
 import { WrongTopicSheet } from '../topics/WrongTopicSheet';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
+import { useHeldEntry } from '../feed/useHeldEntry';
 import { headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
 import { useAppBadge } from '../alerts/useAppBadge';
@@ -846,7 +847,7 @@ function FeedView() {
     </section>
   );
 
-  const letterEntry = letterId ? feed.find(letterId) : undefined;
+  const letterEntry = useHeldEntry(letterId, letterId ? feed.find(letterId) : undefined);
   const startAt =
     typeof stateStart === 'string'
       ? stateStart
