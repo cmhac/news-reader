@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, waiting for Chris's approval
+**Status**: Approved (Chris, Dec 27 2026)
 
 **UI impact**: significant
 
@@ -137,7 +137,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 - **A post deleted by its author.** Its share still counts for the 7 days, as post deletions are not handled today (spec 018). Nothing that names the person or the post is kept.
 - **A domain rule is removed.** Stories already added stay. New ones stop.
 - **A paused outlet.** None of its routes are read, and nothing is counted.
-- **Two outlets share one story address.** The most specific domain rule decides the outlet. Official posts still follow today's rules.
+- **Two outlets share one story address.** The most specific domain rule decides the outlet, for official posts too, so a story on `nytimes.com/athletic` posted by The New York Times' account is filed under The Athletic.
 
 ## Requirements *(mandatory)*
 

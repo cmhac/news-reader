@@ -20,9 +20,10 @@ It extends the Admin outlet screens from [078-admin-section](../078-admin-sectio
 
 ## Status
 
-Draft, waiting for approval
+Approved Dec 27 2026 and planned; built after the short-links feature lands
 
 ## Links
 
 - [Full specification](spec.md)
+- [How it will be built](plan.md)
 - [Mockups](design/README.md)
