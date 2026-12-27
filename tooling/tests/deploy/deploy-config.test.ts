@@ -284,8 +284,8 @@ describe('workflow rules', () => {
     it('keeps secrets in step env only', () => {
       expect(run((d) => (d.jobs.migrate.env = { X: '${{ secrets.X }}' }))).toMatch(/job level/);
       expect(run((d) => (d.env = { X: '${{ secrets.X }}' }))).toMatch(/workflow level/);
-      expect(run((d) => (d.jobs.migrate.steps[3].run = 'echo ${{ secrets.X }}'))).toMatch(/in run/);
-      expect(run((d) => (d.jobs.migrate.steps[2].with.x = '${{ secrets.X }}'))).toMatch(/in with/);
+      expect(run((d) => (d.jobs.migrate.steps[7].run = 'echo ${{ secrets.X }}'))).toMatch(/in run/);
+      expect(run((d) => (d.jobs.migrate.steps[6].with.x = '${{ secrets.X }}'))).toMatch(/in with/);
     });
     it('requires pinned actions', () => {
       expect(run((d) => (d.jobs.migrate.steps[0].uses = 'actions/checkout@main'))).toMatch(
@@ -298,7 +298,7 @@ describe('workflow rules', () => {
     it('refuses to print secrets or the environment', () => {
       const withRun = (script: string) =>
         run((d) => {
-          const step = d.jobs.migrate.steps[3];
+          const step = d.jobs.migrate.steps[7];
           step.run = script;
         });
       expect(withRun('echo "$SUPABASE_ACCESS_TOKEN_DEV"')).toMatch(
@@ -320,7 +320,7 @@ describe('workflow rules', () => {
         'gh api repos/x/actions/secrets',
         'gh pr x --auto',
       ]) {
-        expect(run((d) => (d.jobs.migrate.steps[3].run = cmd))).toMatch(/must not merge/);
+        expect(run((d) => (d.jobs.migrate.steps[7].run = cmd))).toMatch(/must not merge/);
       }
     });
     it('copes with a workflow that has no jobs or steps', () => {
@@ -344,7 +344,7 @@ describe('workflow rules', () => {
     });
     it("allows this repo's own composite actions but not other local paths", () => {
       expect(checkDevWorkflow(DEV).join()).not.toMatch(/must be pinned/);
-      const bad = edit(DEV, (d) => (d.jobs.changes.steps[1].uses = './somewhere/else'));
+      const bad = edit(DEV, (d) => (d.jobs.changes.steps[5].uses = './somewhere/else'));
       expect(checkDevWorkflow(bad).join()).toMatch(/must be pinned/);
     });
     it('lets the dev workflow use the Render API key but not prod hooks', () => {

@@ -40,6 +40,26 @@ const workflows = readdirSync(WORKFLOWS).map((f) => ({
   },
 }));
 
+type Step = {
+  id?: string;
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  env?: Record<string, string>;
+  with?: Record<string, string | number | boolean>;
+  'timeout-minutes'?: number;
+  'continue-on-error'?: boolean;
+};
+type StepJob = {
+  steps?: Step[];
+  env?: Record<string, string>;
+  permissions?: Record<string, string>;
+};
+const jobsOf = (w: (typeof workflows)[number]) =>
+  Object.entries(w.doc.jobs as Record<string, StepJob>);
+const isCheckout = (s: Step) => (s.uses ?? '').startsWith('actions/checkout@');
+
 describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
   it('pins every third-party action to a full commit SHA with the version in a comment', () => {
     for (const f of files) {
@@ -55,17 +75,30 @@ describe('workflow rules (spec FR-007, FR-023 to FR-025)', () => {
     for (const f of files) {
       const t = text(f);
       expect(t, f).not.toMatch(/pull_request_target/);
-      // Spec 085 (Chris, Dec 14): the Android emulator smoke test, and only that, is tried once
-      // more when its first attempt fails or hangs; see the Android shell tests below.
-      if (f.endsWith('native-android.yml')) continue;
+      // Spec 085 (Chris, Dec 14): the Android emulator smoke test is tried once more when its
+      // first attempt fails or hangs; see the Android shell tests below.
       // Spec 094: the browser install is tried up to 3 times, and only that step (see the
       // browser install tests below); no failure is ever ignored.
       if (f.endsWith('actions/browsers/action.yml')) {
         expect(t, f).not.toMatch(/continue-on-error/);
         continue;
       }
-      expect(t, f).not.toMatch(/continue-on-error/);
-      expect(t, f).not.toMatch(/retry/i);
+      if (!f.endsWith('native-android.yml')) expect(t, f).not.toMatch(/retry/i);
+    }
+  });
+  // Spec 138 (Chris, Dec 27): the only steps that may carry on after failing are the first two
+  // tries of a checkout (the third must pass), and the Android smoke test (spec 085).
+  it('carries on past a failure only in the first two checkout tries and the Android smoke test', () => {
+    for (const w of workflows) {
+      for (const [name, job] of jobsOf(w)) {
+        expect(job, `${w.name}/${name}`).not.toHaveProperty('continue-on-error');
+        const allowed = (job.steps ?? []).filter((s) => s['continue-on-error'] !== undefined);
+        for (const s of allowed) {
+          const isTry = /^checkout[12]$/.test(s.id ?? '') && isCheckout(s);
+          const isSmoke = w.name === 'native-android.yml' && s.id === 'smoke';
+          expect(isTry || isSmoke, `${w.name}/${name}: ${s.name ?? s.uses}`).toBe(true);
+        }
+      }
     }
   });
   it('uses no secret in CI except the built-in token', () => {
@@ -194,25 +227,64 @@ describe('stalled checkout limits (spec 136 FR-001, FR-002)', () => {
   });
 });
 
+/** Spec 138: a checkout is cut off at 2 minutes and tried up to 3 times (issue 247). */
+describe('capped checkout tries (spec 138 FR-001 to FR-004, FR-006)', () => {
+  const jobs = workflows.flatMap((w) =>
+    jobsOf(w)
+      .filter(([, j]) => (j.steps ?? []).some(isCheckout))
+      .map(([name, j]) => ({ where: `${w.name}/${name}`, steps: j.steps ?? [] })),
+  );
+  it('covers the jobs that check out', () => {
+    expect(jobs.map((j) => j.where)).toContain('ci.yml/scopes');
+  });
+  it('starts every such job with 3 identical tries, each cut off at 2 minutes', () => {
+    for (const { where, steps } of jobs) {
+      expect(steps.filter(isCheckout), where).toHaveLength(3);
+      const tries = [steps[0], steps[2], steps[4]] as Step[];
+      tries.forEach((s, i) => {
+        expect(isCheckout(s), `${where} try ${i + 1}`).toBe(true);
+        expect(s.uses, where).toBe(tries[0]?.uses);
+        expect(s.with, where).toEqual(tries[0]?.with);
+        expect(s['timeout-minutes'], `${where} try ${i + 1}`).toBe(2);
+        expect(s.name, where).toBe(`Check out (try ${i + 1} of 3)`);
+      });
+    }
+  });
+  it('runs a further try only after a failed one, and fails the job when the third fails', () => {
+    for (const { where, steps } of jobs) {
+      const [first, , second, , third] = steps as [Step, Step, Step, Step, Step];
+      expect([first.id, second.id], where).toEqual(['checkout1', 'checkout2']);
+      expect(first.if, where).toBeUndefined();
+      expect(second.if, where).toBe("steps.checkout1.outcome == 'failure'");
+      expect(third.if, where).toBe("steps.checkout2.outcome == 'failure'");
+      expect(first['continue-on-error'], where).toBe(true);
+      expect(second['continue-on-error'], where).toBe(true);
+      expect(third['continue-on-error'], where).toBeUndefined();
+    }
+  });
+  it('stops leftover git processes and removes the partial copy before each further try', () => {
+    for (const { where, steps } of jobs) {
+      for (const n of [1, 2]) {
+        const clear = steps[n * 2 - 1] as Step & { shell?: string };
+        expect(clear.if, where).toBe(`steps.checkout${n}.outcome == 'failure'`);
+        expect(clear.shell, where).toBe('bash');
+        expect(clear.run, where).toContain('pkill -x git || true');
+        expect(clear.run, where).toContain('pkill -f git-remote-http || true');
+        expect(clear.run, where).toContain('rm -rf "$GITHUB_WORKSPACE/.git"');
+      }
+    }
+  });
+  it('lets no later step run code after a failed checkout', () => {
+    for (const { where, steps } of jobs) {
+      for (const s of steps.slice(5)) {
+        if (!/(always|failure|cancelled)\(\)/.test(s.if ?? '')) continue;
+        expect(s.uses ?? '', `${where}: ${s.name ?? s.run}`).toMatch(/^actions\/upload-artifact@/);
+      }
+    }
+  });
+});
+
 /** Spec 032: keep Gradle's downloads and the emulator between runs; keep total cache use at 7 GB. */
-type Step = {
-  id?: string;
-  name?: string;
-  uses?: string;
-  run?: string;
-  if?: string;
-  env?: Record<string, string>;
-  with?: Record<string, string | number | boolean>;
-  'timeout-minutes'?: number;
-  'continue-on-error'?: boolean;
-};
-type StepJob = {
-  steps?: Step[];
-  env?: Record<string, string>;
-  permissions?: Record<string, string>;
-};
-const jobsOf = (w: (typeof workflows)[number]) =>
-  Object.entries(w.doc.jobs as Record<string, StepJob>);
 const isCache = (s: Step, path: string) =>
   (s.uses ?? '').startsWith('actions/cache@') && String(s.with?.path ?? '').includes(path);
 const GRADLE_HASHED = [

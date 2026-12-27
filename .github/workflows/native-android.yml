@@ -29,7 +29,35 @@ jobs:
       # Raise to throw away the kept emulator and snapshot and make a fresh one.
       EMU_SNAPSHOT_VERSION: '2'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
         with:
           node-version: '24' # the Capacitor CLI needs Node 24
