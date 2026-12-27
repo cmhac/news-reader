@@ -45,9 +45,8 @@ for (const [width, nav] of [
   });
 }
 
-test('five bottom tabs, Admin last, fit a 320 px phone', async ({ page }) => {
+test('four bottom tabs, also for administrators, fit a 320 px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  // No waiting outlet requests, so the Admin tab's badge can't race the text check.
   await stubSupabase(page, {
     session: true,
     admin: true,
@@ -57,7 +56,7 @@ test('five bottom tabs, Admin last, fit a 320 px phone', async ({ page }) => {
   await stubAdmin(page, { owner: true });
   await page.goto('/saved');
   const tabs = page.locator('.nr-tabs__tab');
-  await expect(tabs).toHaveText(['Feed', 'Sources', 'Saved', 'Settings', 'Admin']);
+  await expect(tabs).toHaveText(['Feed', 'Sources', 'Saved', 'Settings']);
   for (const tab of await tabs.all()) {
     const box = (await tab.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);

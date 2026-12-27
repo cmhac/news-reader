@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { AdminAccount, AdminOutlet, AdminUser, WorkerError, Run } from '../data/adminApi';
 import type { AdminInvitation } from '../data/invitations';
+import { BackButton } from '../nav/BackButton';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { useRequests } from '../shell/useRequestCount';
 import { useWide } from '../shell/useWide';
@@ -164,7 +165,10 @@ function AdminScreen({ app }: { app: ReadyState }) {
   const list = (
     <div className="nr-page nr-admin__list">
       <div className="nr-admin__titlebar">
-        <h1 className="nr-page__title">Admin</h1>
+        <div className="nr-feed__titlegroup">
+          <BackButton label="Back to Settings" onClick={() => navigate('/settings')} />
+          <h1 className="nr-page__title">Admin</h1>
+        </div>
         {section === 'outlets' ? (
           <Button variant="primary" onClick={() => navigate('/admin/outlets/new')}>
             + Add outlet
