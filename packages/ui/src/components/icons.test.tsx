@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
+  AdminIcon,
   BookmarkIcon,
   CheckIcon,
   NoneIcon,
@@ -29,7 +30,7 @@ import {
 
 describe('image icons (spec 039)', () => {
   it('draw as decorative 24 px stroke icons in the current color', () => {
-    for (const Icon of [ImageIcon, ImageOffIcon]) {
+    for (const Icon of [ImageIcon, ImageOffIcon, AdminIcon]) {
       const { container, unmount } = render(<Icon />);
       const svg = container.querySelector('svg')!;
       expect(svg).toHaveAttribute('viewBox', '0 0 24 24');

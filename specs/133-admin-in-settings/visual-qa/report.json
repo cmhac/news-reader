@@ -1,0 +1,15 @@
+{
+  "hash": "b8775dbe49ca230d29e61cdd21555a0a062bbabf81c4fd394e99cb1001951e9e",
+  "commit": "86b8f8b37beb1815ef989e223a9760e5925aea69",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Settings for an administrator and a reader, and Admin > Outlets, in light, dark and e-ink at 390, 1280 and 320 px. The Admin button lines up with the title, readers see no button or gap, and the navigation shows four places with Settings chosen on Admin.",
+    "Snug passed. The full Playwright suite with axe passed (1190 passed, 124 skipped) before main was merged in; the header, admin and navigation specs passed again after the merges.",
+    "Not changed: at 320 px the 'Requests 2' Admin tab fits tightly, as on main.",
+    "Not checked here: the installed web app and native shells on real devices."
+  ]
+}

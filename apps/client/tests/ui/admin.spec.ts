@@ -177,12 +177,26 @@ test('a reader who is not an administrator has no Admin place and is sent to the
   await expect(page.getByRole('button', { name: /^Admin/ })).toHaveCount(0);
 });
 
-test('the Admin place shows the waiting request count', async ({ page }) => {
-  await open(page, '/feed');
-  await expect(page.getByRole('button', { name: 'Admin 2 outlet requests waiting' })).toBeVisible();
-  await page.getByRole('button', { name: /^Admin/ }).click();
+test('Settings has the Admin button with the request count, and Admin goes back', async ({
+  page,
+}) => {
+  await open(page, '/settings');
+  const button = page.getByRole('button', { name: 'Admin 2 outlet requests waiting' });
+  await button.click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Settings' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+});
+
+test('the Settings title and Admin button fit a 320 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, '/settings');
+  const title = (await page.getByRole('heading', { name: 'Settings', level: 1 }).boundingBox())!;
+  const button = (await page.getByRole('button', { name: /^Admin/ }).boundingBox())!;
+  expect(button.x).toBeGreaterThanOrEqual(title.x + title.width);
+  expect(button.x + button.width).toBeLessThanOrEqual(320);
+  await fits(page);
 });
 
 test('add an outlet from its Bluesky handle', async ({ page }) => {
@@ -254,7 +268,7 @@ test('answer a request', async ({ page }) => {
     .click();
   await expect(page.getByText('axios.com: 1 request marked Not added')).toBeVisible();
   await expect(page.getByRole('region', { name: '1 waiting' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Admin 1 outlet request waiting' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Requests 1 waiting' })).toBeVisible();
 });
 
 test('a suspended reader is signed out and told why', async ({ page }) => {
@@ -283,7 +297,7 @@ test('a suspended reader is signed out and told why', async ({ page }) => {
   await expect(page.getByText(/This account is suspended\. Nothing was deleted\./)).toBeVisible();
 });
 
-test('five bottom tabs fit a 390px phone, and a long outlet page stays inside its pane', async ({
+test('four bottom tabs fit a 390px phone, and a long outlet page stays inside its pane', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -291,8 +305,8 @@ test('five bottom tabs fit a 390px phone, and a long outlet page stays inside it
   await expect(page.getByRole('heading', { name: 'Miami Herald' })).toBeVisible();
   const tabs = page.locator('.nr-tabs__tab');
   if ((await tabs.count()) > 0) {
-    await expect(tabs).toHaveCount(5);
-    const last = await tabs.nth(4).boundingBox();
+    await expect(tabs).toHaveCount(4);
+    const last = await tabs.nth(3).boundingBox();
     expect(last!.x + last!.width).toBeLessThanOrEqual(390);
   }
   const pane = await page.locator('.nr-admin__detail').boundingBox();
