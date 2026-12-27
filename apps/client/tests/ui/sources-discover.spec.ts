@@ -100,16 +100,18 @@ test('cards sit in two columns on a wide screen and one at 320 px', async ({ pag
   await noOverflow(page);
 });
 
-test('the preview keeps its back button and Follow bar inside the screen', async ({ page }) => {
-  // Regression: a shared class name once squeezed the back button's row to 0 px and the bar
-  // covered the stories.
+test('the preview keeps its back button and Follow on one row at the top', async ({ page }) => {
+  // Regression: a shared class name once squeezed the back button's row to 0 px.
   await stubSupabase(page, { session: true, hidden: HIDDEN });
   await page.goto('/sources/discover/demo-outlet-4');
   const back = page.getByRole('button', { name: 'Back to Discover' });
+  const follow = page.getByRole('button', { name: /^Follow / });
   const row = (await page.locator('.nr-outlet-preview__top').boundingBox())!;
   const box = (await back.boundingBox())!;
+  const button = (await follow.boundingBox())!;
   expect(row.width).toBeGreaterThan(box.width);
-  const bar = (await page.locator('.nr-outlet-preview__bar').boundingBox())!;
-  const main = (await page.locator('main.nr-app__body').boundingBox())!;
-  expect(bar.y).toBeGreaterThanOrEqual(main.y + main.height - 1);
+  expect(button.height).toBeGreaterThanOrEqual(44);
+  expect(button.width).toBeGreaterThanOrEqual(44);
+  expect(button.x).toBeGreaterThan(box.x + box.width);
+  expect(row.x + row.width - (button.x + button.width)).toBeLessThanOrEqual(1);
 });

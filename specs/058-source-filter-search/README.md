@@ -18,7 +18,7 @@ It adds to the feed's source filter from 023-client-feed, as later changed by 03
 
 ## Status
 
-Built Dec 12, 2026 (pull request 110); waiting for review and merge.
+Built Dec 12, 2026 (pull request 110). Replaced by [122](../122-sources-list-follow-back/): the feed's Sources panel is gone, and search is on the Sources page.
 
 ## Links
 

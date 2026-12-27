@@ -31,15 +31,10 @@ test('scrolling to the end loads older items', async ({ page }) => {
   await expect(page.getByText('No more items')).toBeVisible();
 });
 
-test('source filter and item menu have no axe violations', async ({ page }) => {
+test('the item menu has no axe violations', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');
   await page.getByRole('article').first().waitFor();
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
-  await expect(page.getByRole('listbox')).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('listbox')).toHaveCount(0);
   await page.locator('.nr-feed-item__open').first().click({ button: 'right' });
   await expect(page.getByRole('dialog')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

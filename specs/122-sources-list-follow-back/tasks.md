@@ -38,11 +38,11 @@ Tests are written before the code they cover (constitution VI). Paths are under 
 
 ## Phase 7: Polish
 
-- [ ] T015 Update the browser tests in tests/ui/ and add ones for the list, the review row, Follow, back and Settings
-- [ ] T016 Update tooling/src/recording-scripts.ts for the removed button
-- [ ] T017 Update the status lines of the earlier spec READMEs this changes (specs/058, specs/043, specs/092)
-- [ ] T018 Copy review with the ui-copy skill (specs/122-sources-list-follow-back/ui-copy/)
-- [ ] T019 Visual QA in light, dark and e-ink with the visual-qa skill and its report
+- [X] T015 Update the browser tests in tests/ui/ and add ones for the list, the review row, Follow, back and Settings
+- [X] T016 Update tooling/src/recording-scripts.ts for the removed button
+- [X] T017 Update the status lines of the earlier spec READMEs this changes (specs/058, specs/043, specs/092)
+- [X] T018 Copy review with the ui-copy skill (specs/122-sources-list-follow-back/ui-copy/)
+- [X] T019 Visual QA in light, dark and e-ink with the visual-qa skill and its report
 - [ ] T020 Record the screens, push, and get CI summary green
 
 ## Dependencies

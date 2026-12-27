@@ -87,7 +87,7 @@ test('Sources links to Review newsletters with the count; the old address still 
 }) => {
   await stubSupabase(page, { session: true, row: CONNECTED });
   await page.goto('/sources');
-  await page.getByRole('link', { name: 'See all 12 waiting' }).click();
+  await page.getByRole('link', { name: /12 newsletters to review/ }).click();
   await expect(page).toHaveURL(/\/sources\/senders$/);
   await page.goto('/settings/senders?group=approved');
   await expect(page).toHaveURL(/\/sources\/senders\?group=approved$/);

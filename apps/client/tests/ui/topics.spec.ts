@@ -43,12 +43,12 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   await bar(page).getByRole('tab', { name: 'Politics' }).click();
   await expect(page).toHaveURL(/\/feed\?topic=11000000$/);
   await expect(page.getByText(/^\d+ items? in your feed · newest first$/)).toBeVisible();
-  // Spec 120: the heading names the topic, clear of the Sources button, and the line doesn't repeat it.
+  // Spec 120: the heading names the topic, clear of the Follow button, and the line doesn't repeat it.
   const title = page.locator('h1.nr-feed__title');
   await expect(title).toHaveText('Politics');
   const titleBox = (await title.boundingBox())!;
-  const sourcesBox = (await page.locator('[data-nr-filter-toggle]').boundingBox())!;
-  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(sourcesBox.x + 1);
+  const followBox = (await page.locator('.nr-followtopic').boundingBox())!;
+  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(followBox.x + 1);
   // The bar never narrows (spec 119): same tabs, the picked one marked, no back arrow.
   await expect(bar(page).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
     'aria-selected',
@@ -64,18 +64,18 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   await expect(title).toHaveText('Feed');
 });
 
-test('the longest topic name wraps in the heading and leaves Sources in place (spec 120)', async ({
+test('the longest topic name wraps in the heading and leaves Follow in place (specs 120, 122)', async ({
   page,
 }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?topic=11000000');
   const title = page.locator('h1.nr-feed__title');
   await expect(title).toHaveText('Politics');
-  const sources = page.locator('[data-nr-filter-toggle]');
-  const before = (await sources.boundingBox())!;
+  const follow = page.locator('.nr-followtopic');
+  const before = (await follow.boundingBox())!;
   await title.evaluate((e) => (e.textContent = 'Arts, culture, entertainment and media'));
   const t = (await title.boundingBox())!;
-  const after = (await sources.boundingBox())!;
+  const after = (await follow.boundingBox())!;
   expect(t.x + t.width).toBeLessThanOrEqual(after.x + 1);
   expect(after.x).toBeCloseTo(before.x, 0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -84,21 +84,21 @@ test('the longest topic name wraps in the heading and leaves Sources in place (s
 });
 
 for (const topic of ['11000000', 'local-government'])
-  test(`Follow sits by the heading and moves nothing when tapped (${topic}, spec 121)`, async ({
+  test(`Follow sits top right and moves nothing when tapped (${topic}, specs 121, 122)`, async ({
     page,
   }) => {
     await stubSupabase(page, { session: true });
     await page.goto(`/feed?topic=${topic}`);
     const title = page.locator('h1.nr-feed__title');
-    const sources = page.locator('[data-nr-filter-toggle]');
     await page.getByRole('button', { name: /^Follow / }).click();
     const button = page.getByRole('button', { name: /^Following / });
     const on = (await button.boundingBox())!;
     const place = (await title.boundingBox())!;
-    const right = (await sources.boundingBox())!;
-    expect(on.x + on.width).toBeLessThanOrEqual(right.x);
-    // Beside the name, or under it when the name is long.
-    expect(on.x >= place.x + place.width || on.y >= place.y + place.height).toBe(true);
+    const header = (await page.locator('.nr-feed__header').boundingBox())!;
+    expect(header.x + header.width - (on.x + on.width)).toBeLessThanOrEqual(24);
+    expect(on.x).toBeGreaterThanOrEqual(place.x + place.width - 1);
+    expect(on.width).toBeGreaterThanOrEqual(44);
+    expect(on.height).toBeGreaterThanOrEqual(44);
     await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
     await noViolations(page);
     await button.click();
@@ -121,7 +121,7 @@ test('a long topic name keeps the heading at the same height as a short one (spe
       range.selectNodeContents(el);
       return range.getClientRects()[0]!.top;
     });
-    return { text, sources: (await page.locator('[data-nr-filter-toggle]').boundingBox())!.y };
+    return text;
   };
   const feed = await line('/feed', 'Feed');
   for (const [topic, name] of [
@@ -129,8 +129,7 @@ test('a long topic name keeps the heading at the same height as a short one (spe
     ['local-government', 'Local government'],
   ] as const) {
     const at = await line(`/feed?topic=${topic}`, name);
-    expect(at.text).toBeCloseTo(feed.text, 0);
-    expect(at.sources).toBeCloseTo(feed.sources, 0);
+    expect(at).toBeCloseTo(feed, 0);
   }
 });
 

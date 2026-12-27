@@ -23,9 +23,9 @@ export function Settings() {
               {reader.message}
             </p>
           ) : null}
+          <SettingsFeed feed={app.feed} />
           <SettingsAccount settings={app.settings} reader={reader} />
           <SettingsNotifications />
-          <SettingsFeed feed={app.feed} />
           <SettingsDisplay display={app.display} />
           <SettingsTextSize />
           <SettingsGmail reader={reader} />

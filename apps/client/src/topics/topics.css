@@ -308,10 +308,9 @@
   align-items: flex-start;
 }
 
+/* Padding, not centering, so the first line stays put when a long name takes two. */
 .nr-feed__titlegroup--topic .nr-feed__title {
-  display: flex;
-  align-items: center;
-  min-height: var(--nr-target);
+  padding-block: calc((var(--nr-target) - 1.15em) / 2);
 }
 
 /* As wide as "Following", so nothing moves when Follow is tapped. */
@@ -319,5 +318,6 @@
   display: flex;
   flex-shrink: 0;
   justify-content: flex-end;
-  min-width: 6.25rem;
+  font-size: var(--nr-text-small);
+  min-width: 7.75em;
 }

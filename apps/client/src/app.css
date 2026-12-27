@@ -161,6 +161,12 @@ body,
   gap: var(--nr-space-3);
 }
 
+/* The heading row is as tall as a tap target, with or without a button beside the title (spec 122),
+   so the title stays at the same height on every feed. */
+.nr-feed__row:not(.nr-feed__meta) {
+  min-height: var(--nr-target);
+}
+
 /* Spec 048: the back button sits left of a single source's name, centered on the whole title. */
 .nr-feed__titlegroup {
   display: flex;
@@ -182,11 +188,6 @@ body,
   background: transparent;
   color: var(--nr-color-ink);
   cursor: pointer;
-}
-
-.nr-feed__row > .nr-button {
-  flex-shrink: 0;
-  white-space: nowrap;
 }
 
 .nr-feed__back:focus-visible {

@@ -22,7 +22,7 @@ It reshapes the Sources page from 084-sources-add-flow and 092-review-newsletter
 
 ## Status
 
-In progress.
+Built, waiting for review.
 
 ## Links
 
