@@ -324,6 +324,33 @@ body,
   background: var(--nr-image-fill);
 }
 
+/* A header title on its way (spec 130): one line high, so nothing moves when the words come. */
+.nr-titleskel {
+  display: inline-block;
+  position: relative;
+  width: 9em;
+  max-width: 100%;
+}
+
+.nr-titleskel::before {
+  content: '';
+  position: absolute;
+  inset: 0.15em 0;
+  background: var(--nr-image-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-mode='eink']) .nr-titleskel::before {
+    animation: nr-titleskel 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes nr-titleskel {
+  to {
+    opacity: 0.5;
+  }
+}
+
 /* Panels: source filter, item menu, confirm */
 .nr-panel {
   position: absolute;
