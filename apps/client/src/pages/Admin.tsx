@@ -1,11 +1,19 @@
 import { Button } from '@news-reader/ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import type { AdminAccount, AdminOutlet, AdminUser, WorkerError, Run } from '../data/adminApi';
+import type {
+  AdminAccount,
+  AdminOutlet,
+  AdminUser,
+  Run,
+  SharedReading,
+  WorkerError,
+} from '../data/adminApi';
 import type { AdminInvitation } from '../data/invitations';
 import { useApp, type ReadyState } from '../shell/AppContext';
 import { useRequests } from '../shell/useRequestCount';
 import { useWide } from '../shell/useWide';
+import { AddDomain } from './admin/AddDomain';
 import { AddOutlet } from './admin/AddOutlet';
 import { EditOutlet } from './admin/EditOutlet';
 import { ErrorDetail } from './admin/ErrorDetail';
@@ -14,6 +22,7 @@ import { OutletsTab } from './admin/OutletsTab';
 import { RequestsTab } from './admin/RequestsTab';
 import { RunDetail } from './admin/RunDetail';
 import { RunsTab } from './admin/RunsTab';
+import { SharedStories } from './admin/SharedStories';
 import { UsersTab } from './admin/UsersTab';
 import './admin/admin.css';
 import './sources/sources.css';
@@ -33,6 +42,8 @@ const SECTIONS: { id: Section; label: string }[] = [
 export interface AdminStore {
   outlets: Loaded<AdminOutlet[]>;
   accounts: AdminAccount[];
+  /** Whether shared links are being read (spec 124); null when nobody could say. */
+  sharedReading: SharedReading | null;
   runs: Loaded<Run[]>;
   errors: Loaded<WorkerError[]>;
   users: Loaded<AdminUser[]>;
@@ -54,6 +65,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   const api = app.adminApi;
   const [outlets, setOutlets] = useState<Loaded<AdminOutlet[]>>(null);
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
+  const [sharedReading, setSharedReading] = useState<SharedReading | null>(null);
   const [runs, setRuns] = useState<Loaded<Run[]>>(null);
   const [errors, setErrors] = useState<Loaded<WorkerError[]>>(null);
   const [users, setUsers] = useState<Loaded<AdminUser[]>>(null);
@@ -62,8 +74,14 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   const [inviting, setInviting] = useState(false);
   const loadCatalogue = useCallback(
     () =>
-      Promise.all([api.outlets(), api.accounts()]).then(
-        ([o, a]) => {
+      Promise.all([
+        api.outlets(),
+        api.accounts(),
+        // Only a notice depends on this, so the outlets show without it.
+        api.sharedReading().catch(() => null),
+      ]).then(
+        ([o, a, reading]) => {
+          setSharedReading(reading);
           setOutlets(o);
           setAccounts(a);
         },
@@ -94,6 +112,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   return {
     outlets,
     accounts,
+    sharedReading,
     runs,
     errors,
     users,
@@ -156,6 +175,10 @@ function AdminScreen({ app }: { app: ReadyState }) {
     detail = <EditOutlet app={app} store={store} id={id} />;
   else if (section === 'outlets' && id && action === 'account')
     detail = <AddOutlet app={app} store={store} sourceId={id} />;
+  else if (section === 'outlets' && id && action === 'domain')
+    detail = <AddDomain app={app} store={store} id={id} />;
+  else if (section === 'outlets' && id && action === 'shared')
+    detail = <SharedStories app={app} store={store} id={id} />;
   else if (section === 'outlets' && id) detail = <OutletDetail app={app} store={store} id={id} />;
   else if (section === 'runs' && errors && id) detail = <ErrorDetail app={app} id={id} />;
   else if (section === 'runs' && !errors && id)

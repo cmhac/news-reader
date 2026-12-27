@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { RunAccount } from '../../data/adminApi';
+import type { RunAccount, RunShares } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
 import type { AdminStore } from '../Admin';
 import { FeedSkeleton } from '../FeedStates';
 import { when } from '../sources/when';
 import { Failed } from './Failed';
-import { serviceName } from './format';
+import { serviceName, sharesLine } from './format';
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-US', {
@@ -42,12 +42,18 @@ export function resultLine(r: RunAccount): string {
 /** One pass: each account's result in it (FR-021). */
 export function RunDetail({ app, store, id }: { app: ReadyState; store: AdminStore; id: string }) {
   const [rows, setRows] = useState<RunAccount[] | null | 'error'>(null);
+  const [shares, setShares] = useState<RunShares | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     setRows(null);
-    app.adminApi.runAccounts(id).then(
-      (r) => live && setRows(r),
+    setShares(null);
+    Promise.all([app.adminApi.runAccounts(id), app.adminApi.runShares(id)]).then(
+      ([accounts, shared]) => {
+        if (!live) return;
+        setRows(accounts);
+        setShares(shared);
+      },
       () => live && setRows('error'),
     );
     return () => {
@@ -79,6 +85,28 @@ export function RunDetail({ app, store, id }: { app: ReadyState; store: AdminSto
       {rows === null ? <FeedSkeleton /> : null}
       {rows === 'error' ? (
         <Failed what="this pass" onRetry={() => setAttempt((n) => n + 1)} />
+      ) : null}
+      {shares ? (
+        <section className="nr-admin-section" aria-labelledby="nr-run-shares">
+          <h3 className="nr-label nr-admin__rule" id="nr-run-shares">
+            Shared links
+          </h3>
+          <div className="nr-admin-account">
+            <p className="nr-admin-account__head">
+              <span className="nr-admin-row__name">All of Bluesky</span>
+              <span className={shares.ok ? 'nr-admin-account__state' : 'nr-admin-flag'}>
+                {shares.ok ? STATUS.ok : STATUS.error}
+              </span>
+            </p>
+            <p className="nr-admin-row__meta">{sharesLine(shares)}</p>
+            {shares.gapFrom && shares.gapTo ? (
+              <p className="nr-admin-row__meta">
+                Not read: {when(shares.gapFrom, now)} to {when(shares.gapTo, now)}
+              </p>
+            ) : null}
+            {shares.error ? <p className="nr-callout nr-admin-callout">{shares.error}</p> : null}
+          </div>
+        </section>
       ) : null}
       {Array.isArray(rows) ? (
         <section aria-labelledby="nr-run-accounts">

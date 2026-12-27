@@ -4,8 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { AdminOutlet, OutletDraft } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
 import { saying, type AdminStore } from '../Admin';
-import { FeedSkeleton } from '../FeedStates';
-import { Failed } from './Failed';
+import { OutletPage } from './OutletPage';
 
 function Form({ app, store, outlet }: { app: ReadyState; store: AdminStore; outlet: AdminOutlet }) {
   const navigate = useNavigate();
@@ -95,20 +94,9 @@ function Form({ app, store, outlet }: { app: ReadyState; store: AdminStore; outl
 
 /** Edits an outlet's name, domain, homepage and paywall; the short name stays (FR-017). */
 export function EditOutlet({ app, store, id }: { app: ReadyState; store: AdminStore; id: string }) {
-  if (store.outlets === null) return <FeedSkeleton />;
-  if (store.outlets === 'error') {
-    return <Failed what="this outlet" onRetry={() => void store.loadCatalogue()} />;
-  }
-  const outlet = store.outlets.find((o) => o.id === id);
-  if (!outlet) {
-    return (
-      <>
-        <Link to="/admin/outlets" className="nr-back">
-          ‹ Outlets
-        </Link>
-        <p className="nr-text">That outlet is no longer listed</p>
-      </>
-    );
-  }
-  return <Form app={app} store={store} outlet={outlet} />;
+  return (
+    <OutletPage store={store} id={id}>
+      {(outlet) => <Form app={app} store={store} outlet={outlet} />}
+    </OutletPage>
+  );
 }

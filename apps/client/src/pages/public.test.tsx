@@ -197,6 +197,10 @@ describe('privacy policy (US4)', () => {
     expect(text).not.toMatch(/sign-in page/);
     expect(text).toMatch(/deletes\s+the\s+stored\s+credential/);
     expect(text).toMatch(/unverified app/);
+    expect(text).toMatch(
+      /scrambled\s+form\s+of\s+their\s+Bluesky\s+account\s+ID\s+for\s+up\s+to\s+7\s+days/,
+    );
+    expect(text).toMatch(/contains\s+the\s+public\s+account\s+ID\s+of\s+one\s+person/);
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← News reader' })).toHaveAttribute('href', '/');
   });

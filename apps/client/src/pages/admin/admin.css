@@ -618,3 +618,78 @@ button.nr-admin-profile__back {
 .nr-admin-post__title {
   font: 500 var(--nr-text-small) / 1.35 var(--nr-font-serif);
 }
+
+/* Spec 124: a publication's domains and shared links. */
+.nr-page__title + .nr-admin-facts {
+  margin-top: var(--nr-space-2);
+}
+
+.nr-admin-section {
+  margin: var(--nr-space-4) 0;
+}
+
+.nr-admin-section .nr-admin-callout {
+  margin: var(--nr-space-3) 0;
+}
+
+.nr-admin-section .nr-admin-callout .nr-actions {
+  margin: 0;
+}
+
+/* One domain, setting or story, with its button beside it. */
+.nr-admin-line,
+.nr-admin-headlines li.nr-admin-line {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  min-height: var(--nr-target);
+  padding: var(--nr-space-2) 0;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-admin-line > .nr-button,
+.nr-admin-line > .nr-switch {
+  flex: none;
+}
+
+.nr-admin-line__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nr-admin-modes {
+  margin: var(--nr-space-3) 0 var(--nr-space-2);
+}
+
+.nr-admin-modes .nr-segments__tab[aria-pressed='true'] {
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font-weight: 600;
+}
+
+.nr-admin-radio--line {
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-admin-radio--line input {
+  flex: none;
+}
+
+.nr-admin-radio__address {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nr-admin-radio__side {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--nr-color-meta);
+}
+
+.nr-admin-sheet__subject {
+  margin: 0 0 var(--nr-space-2);
+  font-weight: 600;
+}

@@ -9,7 +9,9 @@ import { FeedSkeleton } from '../FeedStates';
 import { Failed } from './Failed';
 import { when } from '../sources/when';
 import { ConfirmSheet } from './ConfirmSheet';
+import { Domains } from './Domains';
 import { accountLine, outletState, PROOF } from './format';
+import { SharedLinks } from './SharedLinks';
 import { mostlySkipped } from './skipped';
 import { SkippedLinks } from './SkippedLinks';
 
@@ -239,8 +241,6 @@ export function OutletDetail({
       {back}
       <h2 className="nr-page__title">{outlet.name}</h2>
       <dl className="nr-admin-facts">
-        <dt>Domain</dt>
-        <dd>{outlet.domain}</dd>
         <dt>Homepage</dt>
         <dd>{outlet.homepage}</dd>
         <dt>Paywall</dt>
@@ -265,9 +265,15 @@ export function OutletDetail({
           {outlet.active ? 'Pause outlet' : 'Resume outlet'}
         </Button>
       </div>
+      <Domains api={api} store={store} outlet={outlet} />
+      <SharedLinks api={api} outlet={outlet} />
       <h3 className="nr-label nr-admin__rule">Bluesky accounts · {accounts.length}</h3>
       {accounts.length === 0 ? (
-        <p className="nr-text">No accounts, so no stories arrive. Add its Bluesky account.</p>
+        <p className="nr-text">
+          {outlet.sharedLinks === 'on'
+            ? 'No accounts. Stories come from shared links only.'
+            : 'No accounts, so no stories arrive. Add its Bluesky account.'}
+        </p>
       ) : null}
       {accounts.map((account) => (
         <AccountCard

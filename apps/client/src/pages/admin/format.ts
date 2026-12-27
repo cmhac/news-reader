@@ -1,4 +1,12 @@
-import type { AdminAccount, AdminOutlet, AdminUser, Run } from '../../data/adminApi';
+import type {
+  AdminAccount,
+  AdminOutlet,
+  AdminUser,
+  Run,
+  RunShares,
+  SharedCount,
+  SharedReading,
+} from '../../data/adminApi';
 import type { Evidence } from '../../data/bluesky';
 import type { AdminInvitation } from '../../data/invitations';
 import { when } from '../sources/when';
@@ -13,8 +21,9 @@ export const PROOF: Record<Evidence, string> = {
   unverified: 'unverified',
 };
 
-/** The one reason that doesn't stop reading, so the outlet's row keeps its normal line. */
+/** The reasons that don't stop reading, so the outlet's row keeps its normal line. */
 const SKIPPED = 'Most stories skipped';
+const suggested = (n: number) => plural(n, 'suggested domain');
 
 /** Why an outlet needs a look, or null when it reads normally. Paused outlets need none. */
 export function attention(outlet: AdminOutlet, accounts: AdminAccount[]): string | null {
@@ -24,8 +33,10 @@ export function attention(outlet: AdminOutlet, accounts: AdminAccount[]): string
   if (moved) return 'Handle moved';
   const failing = live.reduce((most, a) => Math.max(most, a.failures), 0);
   if (failing >= FAILING_AFTER) return `${failing} reads failed in a row`;
-  if (live.length === 0) return 'Not read: no active account';
+  // Shared links can be an outlet's only route (spec 124).
+  if (live.length === 0 && outlet.sharedLinks !== 'on') return 'Not read: no active account';
   if (live.some(mostlySkipped)) return SKIPPED;
+  if (outlet.suggestions > 0) return suggested(outlet.suggestions);
   return null;
 }
 
@@ -49,12 +60,14 @@ export function outletLine(
   const story = latest(accounts.map((a) => a.lastItemAt));
   const parts = [count];
   const problem = attention(outlet, accounts);
-  if (problem && problem !== SKIPPED) {
+  if (problem && problem !== SKIPPED && problem !== suggested(outlet.suggestions)) {
     if (read) parts.push(`last good read ${when(read, now)}`);
   } else {
     if (read) parts.push(`read ${when(read, now)}`);
     if (story) parts.push(`last story ${when(story, now)}`);
   }
+  if (outlet.sharedLinks === 'trial') parts.push('shared links on trial');
+  if (outlet.sharedLinks === 'on') parts.push('shared links on');
   return parts.join(' · ');
 }
 
@@ -71,9 +84,47 @@ export function accountLine(account: AdminAccount, now: Date = new Date()): stri
 /** What an outlet's State row says. */
 export function outletState(outlet: AdminOutlet, accounts: AdminAccount[]): string {
   if (!outlet.active) return 'Paused: not read';
-  if (!accounts.some((a) => a.active)) return 'Not read: no active account';
+  if (!accounts.some((a) => a.active)) {
+    return outlet.sharedLinks === 'on' ? 'Shared links only' : 'Not read: no active account';
+  }
   if (accounts.some((a) => a.active && a.handleMovedSince)) return 'Not read: handle moved';
   return 'Read every 10 minutes';
+}
+
+/** "60 stories a day", with a decimal only when there are fewer than 10. */
+export function storiesADay(perDay: number): string {
+  const n = perDay < 10 ? Math.round(perDay * 10) / 10 : Math.round(perDay);
+  return n === 1 ? '1 story a day' : `${n.toLocaleString('en-US')} stories a day`;
+}
+
+/** Where an outlet's shared links stand (spec 124). */
+export function sharedLine(outlet: AdminOutlet, counts: SharedCount[]): string {
+  const people = `${outlet.shareMinimum} people`;
+  if (outlet.sharedLinks === 'off') return 'Off';
+  if (outlet.sharedLinks === 'on') return `On · added at ${people}`;
+  const since = outlet.sharedSince ? `Trial since ${shortDate(outlet.sharedSince)}` : 'Trial';
+  const count = counts.find((c) => c.minimum === outlet.shareMinimum);
+  return count ? `${since} · ${storiesADay(count.perDay)} at ${people}` : since;
+}
+
+/** Said once above the outlets when shared links haven't been read for an hour (spec 124). */
+export function sharedLate(reading: SharedReading | null, now: Date = new Date()): string | null {
+  if (!reading?.neededSince) return null;
+  const { neededSince, lastOkAt } = reading;
+  const since = lastOkAt && lastOkAt > neededSince ? lastOkAt : neededSince;
+  if (now.getTime() - Date.parse(since) <= 60 * 60_000) return null;
+  return `Shared links haven’t been read since ${when(since, now)}. Next try within 10 minutes.`;
+}
+
+/** A pass's shared-links counts. */
+export function sharesLine(shares: RunShares): string {
+  const n = (value: number) => value.toLocaleString('en-US');
+  return [
+    `${n(shares.postsRead)} ${shares.postsRead === 1 ? 'post' : 'posts'} read`,
+    `${n(shares.linksMatched)} ${shares.linksMatched === 1 ? 'link' : 'links'} matched`,
+    `${n(shares.storiesAdded)} ${shares.storiesAdded === 1 ? 'story' : 'stories'} added`,
+    `${(shares.latencyMs / 1000).toFixed(1)}\u00a0s`,
+  ].join(' · ');
 }
 
 /** "38 s" or "1 min 12 s"; null while the pass runs. */

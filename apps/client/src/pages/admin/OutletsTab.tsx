@@ -3,7 +3,7 @@ import type { AdminAccount, AdminOutlet } from '../../data/adminApi';
 import type { AdminStore } from '../Admin';
 import { FeedSkeleton } from '../FeedStates';
 import { Failed } from './Failed';
-import { attention, outletLine } from './format';
+import { attention, outletLine, sharedLate } from './format';
 
 function OutletLink({
   outlet,
@@ -51,7 +51,8 @@ export function OutletsTab({
   openId: string | null;
   now?: Date;
 }) {
-  const { outlets, accounts } = store;
+  const { outlets, accounts, sharedReading } = store;
+  const late = sharedLate(sharedReading, now);
   if (outlets === null) return <FeedSkeleton />;
   if (outlets === 'error') {
     return <Failed what="outlets" onRetry={() => void store.loadCatalogue()} />;
@@ -63,6 +64,11 @@ export function OutletsTab({
   );
   return (
     <>
+      {late ? (
+        <p className="nr-callout nr-admin-callout">
+          {late} <Link to="/admin/runs">See runs</Link>
+        </p>
+      ) : null}
       {outlets.length === 0 ? <p className="nr-text">No outlets yet</p> : null}
       {needs.length > 0 ? (
         <section aria-labelledby="nr-admin-needs">

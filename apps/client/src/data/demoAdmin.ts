@@ -10,6 +10,7 @@ import {
   type RunAccount,
 } from './adminApi';
 import { activityOf, blueskyDirectory, DirectoryError, normalize, type Identity } from './bluesky';
+import { demoRegistry } from './demoRegistry';
 import { demoInvitationsApi } from './invitations';
 
 const iso = (now: Date, minutesAgo: number) =>
@@ -336,6 +337,15 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     ['demo-outlet-7', 'newsday', 'Newsday', 'newsday.com', true, true, 0],
     ['demo-outlet-8', 'grist', 'Grist', 'grist.org', false, true, 0],
     ['demo-outlet-9', 'longreads', 'Longreads', 'longreads.com', false, true, 2],
+    [
+      'demo-outlet-10',
+      'high-country-news',
+      'High Country News',
+      'highcountrynews.org',
+      false,
+      true,
+      12,
+    ],
   ].map(([id, slug, name, domain, paywalled, active, items]) => ({
     id: id as string,
     slug: slug as string,
@@ -347,6 +357,11 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     createdAt: iso(now, 60 * 24 * 7),
     itemCount: items as number,
     shortLinks: id === 'demo-outlet-5' ? ['wapo.st'] : [],
+    keepOtherSites: false,
+    sharedLinks: id === 'demo-outlet-2' ? 'trial' : id === 'demo-outlet-5' ? 'on' : 'off',
+    shareMinimum: 3,
+    sharedSince: id === 'demo-outlet-2' || id === 'demo-outlet-5' ? iso(now, 60 * 24 * 9) : null,
+    suggestions: id === 'demo-outlet-10' ? 1 : 0,
   }));
   const account = (
     id: string,
@@ -407,6 +422,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       linksSkipped: 6,
       skippedSite: 'newyorker.com',
     }),
+    account('acc-10', 'demo-outlet-10', 'highcountrynews.org'),
   ];
   const runs: Run[] = [0, 10, 20, 30, 40, 60 * 24 * 9].map((ago, i) => ({
     id: `run-${i + 1}`,
@@ -556,6 +572,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     () => users.map((u) => u.email),
     owner,
   );
+  const registry = demoRegistry(now, outlets, outlet, refuse);
   const guarded =
     <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
     async (...args: A) => {
@@ -570,6 +587,18 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     cancelInvitation: guarded(invitations.cancelInvitation),
     signupSettings: guarded(invitations.signupSettings),
     setInviteOnly: guarded(invitations.setInviteOnly),
+    domains: guarded(registry.domains),
+    addDomain: guarded(registry.addDomain),
+    removeDomain: guarded(registry.removeDomain),
+    setKeepOtherSites: guarded(registry.setKeepOtherSites),
+    suggestions: guarded(registry.suggestions),
+    ignoreDomain: guarded(registry.ignoreDomain),
+    setSharedLinks: guarded(registry.setSharedLinks),
+    sharedCounts: guarded(registry.sharedCounts),
+    sharedStories: guarded(registry.sharedStories),
+    removeSharedStory: guarded(registry.removeSharedStory),
+    sharedReading: guarded(registry.sharedReading),
+    runShares: guarded(registry.runShares),
     me: async () => ({ admin, owner: admin && owner }),
     outlets: async () => (guard(), outlets.map((o) => ({ ...o }))),
     accounts: async () => (guard(), accounts.map((a) => ({ ...a }))),
@@ -594,6 +623,11 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
           createdAt: now.toISOString(),
           itemCount: 0,
           shortLinks: [],
+          keepOtherSites: false,
+          sharedLinks: 'off' as const,
+          shareMinimum: 3,
+          sharedSince: null,
+          suggestions: 0,
         };
         outlets.push(created);
         outlets.sort((a, b) => a.name.localeCompare(b.name));

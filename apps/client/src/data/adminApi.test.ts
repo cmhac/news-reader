@@ -54,6 +54,9 @@ describe('explainAdmin', () => {
       explainAdmin({ message: 'that Bluesky account already belongs to X', code: '23505' }),
     ).toBe('That Bluesky account already belongs to X.');
     expect(explainAdmin({ message: 'type the name!', code: '22023' })).toBe('Type the name!');
+    expect(explainAdmin({ message: 'x.test/a already belongs to X', code: '23505' })).toBe(
+      'x.test/a already belongs to X',
+    );
     expect(explainAdmin({ message: 'boom', code: 'XX000' })).toBe(
       'That didn’t work. Nothing changed. Try again.',
     );
@@ -124,6 +127,11 @@ describe('supabaseAdminApi', () => {
         createdAt: '2026-12-01T00:00:00Z',
         itemCount: 12,
         shortLinks: ['bit.ly'],
+        keepOtherSites: false,
+        sharedLinks: 'off',
+        shareMinimum: 0,
+        sharedSince: null,
+        suggestions: 0,
       },
     ]);
     expect(await api.accounts()).toEqual([
@@ -420,5 +428,112 @@ describe('supabaseAdminApi', () => {
     expect(directory.search).toHaveBeenCalledWith('Tampa Bay', 'next');
     await expect(api.profile('did:plc:x')).rejects.toThrow('not_found');
     expect(directory.profile).toHaveBeenCalledWith('did:plc:x');
+  });
+});
+
+describe('the publication registry (spec 124)', () => {
+  it('reads domains and suggestions', async () => {
+    const { api, calls } = fakeClient([
+      {
+        data: [
+          { id: 'd1', host: 'x.test', section: '', belongs: true, added_by: 'main' },
+          { id: 'd2', host: 'x.test', section: '/ads', belongs: false, added_by: 'admin' },
+        ],
+      },
+      { data: [{ host: 'y.test', section: '/a', posts: '4', links: 9 }] },
+    ]);
+    expect(await api.domains('s1')).toEqual([
+      { id: 'd1', host: 'x.test', section: '', belongs: true, main: true },
+      { id: 'd2', host: 'x.test', section: '/ads', belongs: false, main: false },
+    ]);
+    expect(await api.suggestions('s1')).toEqual([
+      { host: 'y.test', section: '/a', posts: 4, links: 9 },
+    ]);
+    expect(calls).toEqual([
+      ['admin_source_domains', { p_source_id: 's1' }],
+      ['admin_domain_suggestions', { p_source_id: 's1' }],
+    ]);
+  });
+
+  it('sends each change', async () => {
+    const { api, calls } = fakeClient([]);
+    await api.addDomain('s1', 'y.test', true, false);
+    await api.removeDomain('d1');
+    await api.setKeepOtherSites('s1', true);
+    await api.ignoreDomain('s1', 'y.test');
+    await api.setSharedLinks('s1', 'trial', 3);
+    await api.removeSharedStory('t1');
+    expect(calls).toEqual([
+      [
+        'admin_add_domain',
+        { p_source_id: 's1', p_address: 'y.test', p_belongs: true, p_suggested: false },
+      ],
+      ['admin_remove_domain', { p_id: 'd1' }],
+      ['admin_set_keep_other_sites', { p_source_id: 's1', p_on: true }],
+      ['admin_ignore_domain', { p_source_id: 's1', p_address: 'y.test' }],
+      ['admin_set_shared_links', { p_source_id: 's1', p_mode: 'trial', p_minimum: 3 }],
+      ['admin_remove_shared_story', { p_story_id: 't1' }],
+    ]);
+  });
+
+  it('reads counts, stories and how reading went', async () => {
+    const run = {
+      ok: true,
+      posts_read: 5,
+      links_matched: 2,
+      stories_added: 1,
+      latency_ms: 900,
+      gap_from: '2026-12-27T10:00:00Z',
+      gap_to: '2026-12-27T11:00:00Z',
+      error_message: 'late',
+    };
+    const { api } = fakeClient([
+      { data: [{ minimum: 3, stories: 7, per_day: '1.0' }] },
+      {
+        data: [
+          {
+            id: 't1',
+            title: 'A',
+            url: 'https://x.test/a',
+            people: 3,
+            first_shared_at: '2026-12-27T10:00:00Z',
+            state: 'added',
+          },
+        ],
+      },
+      { data: [{ needed_since: '2026-12-26T10:00:00Z', last_ok_at: null }] },
+      { data: [] },
+      { data: [run] },
+      { data: [{ ok: false }] },
+      { data: [] },
+    ]);
+    expect(await api.sharedCounts('s1')).toEqual([{ minimum: 3, stories: 7, perDay: 1 }]);
+    expect(await api.sharedStories('s1', 3)).toEqual([
+      {
+        id: 't1',
+        title: 'A',
+        url: 'https://x.test/a',
+        people: 3,
+        firstSharedAt: '2026-12-27T10:00:00Z',
+        state: 'added',
+      },
+    ]);
+    expect(await api.sharedReading()).toEqual({
+      neededSince: '2026-12-26T10:00:00Z',
+      lastOkAt: null,
+    });
+    expect(await api.sharedReading()).toEqual({ neededSince: null, lastOkAt: null });
+    expect(await api.runShares('r1')).toEqual({
+      ok: true,
+      postsRead: 5,
+      linksMatched: 2,
+      storiesAdded: 1,
+      latencyMs: 900,
+      gapFrom: '2026-12-27T10:00:00Z',
+      gapTo: '2026-12-27T11:00:00Z',
+      error: 'late',
+    });
+    expect(await api.runShares('r1')).toMatchObject({ ok: false, gapFrom: null, error: null });
+    expect(await api.runShares('r1')).toBeNull();
   });
 });

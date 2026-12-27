@@ -1,119 +1,533 @@
 {
-  "notes": [],
+  "notes": [
+    "Read every line on the sample screens at desktop and phone width in light, dark and e-ink, and checked each claim against the code: scrambled account IDs are deleted after 7 days (the news job's prune), the picture address holds one sharer's account ID (link card picture), removing a story deletes it for every reader and only the outlet's own post can bring it back, removing a domain keeps stories already added, and the job runs every 10 minutes.",
+    "The suggested-domain line was shortened from the mockup to fit the limit and says 'skipped', the word the outlet list already uses.",
+    "The Domain row left the facts because the Domains list shows it.",
+    "The messages in the migration are shown in Admin with a capital first letter, or as they are when they start with a web address.",
+    "Limits, times and what is deleted were kept."
+  ],
   "entries": [
     {
-      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "file": "apps/client/src/pages/Privacy.tsx",
       "old": null,
-      "text": "[…] of […] story links use […], which is new to News reader. It’s checked after you add the outlet.",
-      "decision": "new",
-      "exceptions": {
-        "length": "gives the count, the service and when it gets checked, so an admin can decide whether to add the outlet"
-      }
+      "text": "Stories people share on Bluesky",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet it follows this way.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "To count each person once, it keeps a scrambled form of their Bluesky account ID for up to 7 days, with the time and the headline and summary from the link’s preview. Nobody can match it to an account without a secret key that only our server has. After that, only the number of people stays. Names, handles and what people wrote are never stored or shown.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "There is one exception. The picture on a story added this way loads from Bluesky, and its web address contains the public account ID of one person who shared the story.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Domain added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Domain left out",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Add domain",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Domain or section",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Like hcn.org or nytimes.com/athletic",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Stories there",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Belong to […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddDomain.tsx",
+      "old": null,
+      "text": "Leave out",
+      "decision": "new"
     },
     {
       "file": "apps/client/src/pages/admin/AddOutlet.tsx",
       "old": null,
-      "text": "Most of its story links go to other sites, so they’ll be skipped",
+      "text": "Its posts also link to",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": null,
+      "text": "[…] of […] links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": null,
+      "text": "Choose the ones that are this outlet’s",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/AddOutlet.tsx",
+      "old": null,
+      "text": "Adding…",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Domains[…]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Main domain",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Left out",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Remove […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Removed […]. Stories already added stay.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Suggested domain […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "[…] is in […] of its […] recent links. Is it this outlet’s?",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "[…] is in […] of its […] recent links, all skipped. Is it this outlet’s?",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Add domain",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Added […]. Its stories arrive within about 10 minutes.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Ignore",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Ignore […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Ignored […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "Keep links to other sites",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "For outlets that recommend stories elsewhere",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/Domains.tsx",
+      "old": null,
+      "text": "+ Add domain",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/EditOutlet.tsx",
+      "old": null,
+      "text": "Cancel",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": "Domain",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "No accounts. Stories come from shared links only.",
       "decision": "new"
     },
     {
       "file": "apps/client/src/pages/admin/OutletDetail.tsx",
       "old": null,
-      "text": "Short links",
+      "text": "Remove",
       "decision": "new"
     },
     {
-      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "file": "apps/client/src/pages/admin/OutletsTab.tsx",
       "old": null,
-      "text": "[…] of […] story links skipped this week. Couldn’t confirm that […] leads to […].",
+      "text": "See runs",
       "decision": "new"
     },
     {
-      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "file": "apps/client/src/pages/admin/RunDetail.tsx",
       "old": null,
-      "text": "[…] of […] story links skipped this week. Most go to other sites, such as […].",
-      "decision": "new",
-      "exceptions": {
-        "length": "gives how many were skipped and the site they went to, which is the whole reason for the warning"
-      }
-    },
-    {
-      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
-      "old": null,
-      "text": "Check again",
+      "text": "Shared links",
       "decision": "new"
     },
     {
-      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "file": "apps/client/src/pages/admin/RunDetail.tsx",
       "old": null,
-      "text": "Checking […] within 10 minutes",
+      "text": "All of Bluesky",
       "decision": "new"
     },
     {
-      "file": "apps/client/src/pages/admin/SkippedLinks.tsx",
+      "file": "apps/client/src/pages/admin/RunDetail.tsx",
       "old": null,
-      "text": "Couldn’t save. Try again.",
+      "text": "Not read: […] to […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedLinks.tsx",
+      "old": null,
+      "text": "Shared links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedLinks.tsx",
+      "old": null,
+      "text": "Stories people share",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Off",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Only its own accounts add stories",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Trial",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Counts shares, but adds nothing to the feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "On",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Adds stories to the feed of everyone who follows it",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "No stories added yet",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "No stories yet. The first count takes about 10 minutes.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "No story reached […] people in the past 7 days",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Story removed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Would be added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Shared links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "People who must share a story",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "[…] people […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "shared links",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "[…] people · […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Remove",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Remove […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Show more",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "[…] This deletes it for every reader. It comes back only if […] posts it.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Remove this story?",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/SharedStories.tsx",
+      "old": null,
+      "text": "Remove story",
       "decision": "new"
     },
     {
       "file": "apps/client/src/pages/admin/format.ts",
       "old": null,
-      "text": "Most stories skipped",
+      "text": "shared links on trial",
       "decision": "new"
     },
     {
-      "file": "supabase/migrations/20261227160000_learn_short_links.sql",
+      "file": "apps/client/src/pages/admin/format.ts",
       "old": null,
-      "text": "there is nothing to check for that address",
+      "text": "Shared links only",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "1 story a day",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] stories a day",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] people",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Off",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "On · added at […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Trial since […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Trial",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] · […] at […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Shared links haven’t been read since […]. Next try within 10 minutes.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] […] read",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] […] matched",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] […] added",
       "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "[…] already belongs to […]",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "that outlet is no longer listed",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "enter a web address, like example.com or example.com/sports",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "[…] is already in this list",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "change the main domain in Edit outlet",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "that domain is no longer in the list",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "choose off, trial or on, and 2, 3, 4, 5 or 10 people",
-      "decision": ""
+      "decision": "new"
     },
     {
       "file": "supabase/migrations/20261227200000_publication_registry.sql",
       "old": null,
       "text": "that story is no longer in the list",
-      "decision": ""
+      "decision": "new"
     }
   ]
 }

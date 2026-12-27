@@ -6,7 +6,11 @@ import {
   dayLabel,
   invitationLine,
   outletLine,
+  outletState,
   serviceName,
+  sharedLate,
+  sharedLine,
+  storiesADay,
   triageLabel,
   userLine,
 } from './format';
@@ -23,6 +27,11 @@ const outlet: AdminOutlet = {
   createdAt: NOW.toISOString(),
   itemCount: 0,
   shortLinks: [],
+  keepOtherSites: false,
+  sharedLinks: 'off',
+  shareMinimum: 3,
+  sharedSince: null,
+  suggestions: 0,
 };
 const account: AdminAccount = {
   id: 'a',
@@ -156,6 +165,52 @@ describe('invitationLine (spec 096)', () => {
     ).toBe('Invited by you Dec 1 · expired Dec 10');
     expect(invitationLine({ ...base, acceptedAt: local(16), state: 'accepted' }, 'x', clock)).toBe(
       'Accepted Dec 16',
+    );
+  });
+});
+
+describe('the publication registry (spec 124)', () => {
+  it('flags suggestions last, and keeps the row’s normal line', () => {
+    const read = { ...account, lastSuccessAt: NOW.toISOString() };
+    const waiting = { ...outlet, suggestions: 2 };
+    expect(attention(waiting, [read])).toBe('2 suggested domains');
+    expect(attention({ ...outlet, suggestions: 1 }, [read])).toBe('1 suggested domain');
+    expect(attention(waiting, [{ ...read, failures: 3 }])).toBe('3 reads failed in a row');
+    expect(outletLine(waiting, [read], NOW)).toMatch(/^1 account · read /);
+  });
+
+  it('counts shared links as a route only when they are on', () => {
+    const on = { ...outlet, sharedLinks: 'on' as const };
+    const trial = { ...outlet, sharedLinks: 'trial' as const };
+    expect(attention(on, [])).toBeNull();
+    expect(outletState(on, [])).toBe('Shared links only');
+    expect(attention(trial, [])).toBe('Not read: no active account');
+    expect(outletLine(on, [], NOW)).toBe('No accounts · shared links on');
+    expect(outletLine(trial, [account], NOW)).toBe('1 account · shared links on trial');
+  });
+
+  it('says where shared links stand', () => {
+    const counts = [{ minimum: 3, stories: 7, perDay: 1 }];
+    const trial = { ...outlet, sharedLinks: 'trial' as const };
+    expect(sharedLine(outlet, counts)).toBe('Off');
+    expect(sharedLine({ ...outlet, sharedLinks: 'on' }, [])).toBe('On · added at 3 people');
+    expect(sharedLine(trial, counts)).toBe('Trial · 1 story a day at 3 people');
+    expect(sharedLine({ ...trial, sharedSince: '2026-12-10T15:00:00Z' }, [])).toBe(
+      'Trial since Dec 10',
+    );
+    expect(storiesADay(0)).toBe('0 stories a day');
+    expect(storiesADay(9.96)).toBe('10 stories a day');
+    expect(storiesADay(1234.4)).toBe('1,234 stories a day');
+  });
+
+  it('says shared links are late only after an hour of needing them', () => {
+    const at = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
+    expect(sharedLate(null, NOW)).toBeNull();
+    expect(sharedLate({ neededSince: null, lastOkAt: at(900) }, NOW)).toBeNull();
+    expect(sharedLate({ neededSince: at(600), lastOkAt: at(60) }, NOW)).toBeNull();
+    expect(sharedLate({ neededSince: at(30), lastOkAt: at(900) }, NOW)).toBeNull();
+    expect(sharedLate({ neededSince: at(61), lastOkAt: null }, NOW)).toMatch(
+      /^Shared links haven’t been read since .* Next try within 10 minutes\.$/,
     );
   });
 });

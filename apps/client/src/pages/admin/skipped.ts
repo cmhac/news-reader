@@ -23,20 +23,21 @@ export type LinkNote =
 /**
  * Whether most of an account's links lead away from the outlet's domain (spec 123 FR-018), from
  * addresses alone: nothing is requested. A known short-link service could lead anywhere, so its
- * links count toward the total and nothing else.
+ * links count toward the total and nothing else. `isOwn` is for the outlet's other domains.
  */
 export function noteFor(
   links: string[],
   domain: string,
   services: string[],
   outletDomains: string[],
+  isOwn: (link: string) => boolean = () => false,
 ): LinkNote | null {
   if (!domain.trim()) return null;
   const unknown = new Map<string, number>();
   let other = 0;
   for (const link of links) {
     const site = siteOf(link);
-    if (onDomain(site, domain)) continue;
+    if (onDomain(site, domain) || isOwn(link)) continue;
     if (services.includes(SHARED.find((s) => onDomain(site, s)) ?? site)) continue;
     if (looksShort(link) && !outletDomains.some((d) => onDomain(site, d))) {
       unknown.set(site, (unknown.get(site) ?? 0) + 1);

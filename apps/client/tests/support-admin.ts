@@ -36,6 +36,11 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
           created_at: o.createdAt,
           item_count: o.itemCount,
           short_links: o.shortLinks,
+          keep_other_sites: o.keepOtherSites,
+          shared_links: o.sharedLinks,
+          share_minimum: o.shareMinimum,
+          shared_since: o.sharedSince,
+          suggestion_count: o.suggestions,
         })),
       );
     case 'admin_accounts':
@@ -81,6 +86,63 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.checkShortLink(s('p_source_id'), s('p_host'));
     case 'admin_short_link_services':
       return api.shortLinkServices().then((list) => list.map((host) => ({ host })));
+    // Spec 124: domains and shared links.
+    case 'admin_source_domains':
+      return api
+        .domains(s('p_source_id'))
+        .then((list) =>
+          list.map(({ main, ...d }) => ({ ...d, added_by: main ? 'main' : 'admin' })),
+        );
+    case 'admin_add_domain':
+      return api.addDomain(
+        s('p_source_id'),
+        s('p_address'),
+        a.p_belongs === true,
+        a.p_suggested === true,
+      );
+    case 'admin_remove_domain':
+      return api.removeDomain(s('p_id'));
+    case 'admin_set_keep_other_sites':
+      return api.setKeepOtherSites(s('p_source_id'), a.p_on === true);
+    case 'admin_domain_suggestions':
+      return api.suggestions(s('p_source_id'));
+    case 'admin_ignore_domain':
+      return api.ignoreDomain(s('p_source_id'), s('p_address'));
+    case 'admin_set_shared_links':
+      return api.setSharedLinks(s('p_source_id'), a.p_mode as never, a.p_minimum as number);
+    case 'admin_shared_counts':
+      return api
+        .sharedCounts(s('p_source_id'))
+        .then((list) => list.map(({ perDay, ...c }) => ({ ...c, per_day: perDay })));
+    case 'admin_shared_stories':
+      return api
+        .sharedStories(s('p_source_id'), a.p_minimum as number)
+        .then((list) =>
+          list.map(({ firstSharedAt, ...t }) => ({ ...t, first_shared_at: firstSharedAt })),
+        );
+    case 'admin_remove_shared_story':
+      return api.removeSharedStory(s('p_story_id'));
+    case 'admin_shared_reading':
+      return api
+        .sharedReading()
+        .then((r) => [{ needed_since: r.neededSince, last_ok_at: r.lastOkAt }]);
+    case 'admin_run_shares':
+      return api.runShares(s('p_run')).then((r) =>
+        r
+          ? [
+              {
+                ok: r.ok,
+                posts_read: r.postsRead,
+                links_matched: r.linksMatched,
+                stories_added: r.storiesAdded,
+                gap_from: r.gapFrom,
+                gap_to: r.gapTo,
+                latency_ms: r.latencyMs,
+                error_message: r.error,
+              },
+            ]
+          : [],
+      );
     case 'admin_runs':
       return api.runs((a.p_before as string | null) ?? undefined).then((list) =>
         list.map((r) => ({

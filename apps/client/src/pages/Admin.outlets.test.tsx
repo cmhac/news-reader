@@ -49,15 +49,22 @@ describe('Admin: who sees it', () => {
 describe('Admin: outlets list', () => {
   it('lists outlets that need a look first, with why', async () => {
     openAdmin('/admin/outlets');
-    const needs = await screen.findByRole('region', { name: 'Needs attention · 5' });
+    const needs = await screen.findByRole('region', { name: 'Needs attention · 6' });
     const names = within(needs)
       .getAllByRole('link')
       .map((l) => l.querySelector('.nr-admin-row__name')?.textContent);
-    expect(names).toEqual(['Miami Herald', 'Tampa Bay Times', 'Newsday', 'Grist', 'Longreads']);
+    expect(names).toEqual([
+      'Miami Herald',
+      'Tampa Bay Times',
+      'Newsday',
+      'Grist',
+      'Longreads',
+      'High Country News',
+    ]);
     expect(needs).toHaveTextContent('4 reads failed in a row');
     expect(needs).toHaveTextContent('Handle moved');
     expect(needs).toHaveTextContent('Not read: no active account');
-    const all = screen.getByRole('region', { name: 'All outlets · 9' });
+    const all = screen.getByRole('region', { name: 'All outlets · 10' });
     expect(within(all).getByRole('link', { name: /^Houston Chronicle/ })).toHaveTextContent(
       'Paused',
     );
@@ -94,7 +101,7 @@ describe('Admin: one outlet', () => {
   it('shows the facts, state and accounts with their health', async () => {
     openAdmin('/admin/outlets/demo-outlet-3');
     expect(await screen.findByRole('heading', { name: 'Miami Herald' })).toBeInTheDocument();
-    expect(screen.getByText('miamiherald.com')).toBeInTheDocument();
+    expect(await screen.findByText('miamiherald.com')).toBeInTheDocument();
     expect(screen.getByText('Read every 10 minutes')).toBeInTheDocument();
     const card = screen.getByRole('group', { name: '@miamiherald.com' });
     expect(card).toHaveTextContent('Proof: handle on the outlet’s domain');
