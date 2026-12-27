@@ -46,6 +46,51 @@ describe('startKeyboardSpace', () => {
     expect(root.dataset.keyboard).toBeUndefined();
   });
 
+  // Spec 134: a box partly behind the tab bar is brought up when focus moves to it.
+  const second = () => {
+    const next = document.body.appendChild(document.createElement('textarea'));
+    next.scrollIntoView = vi.fn();
+    next.focus();
+    return next;
+  };
+
+  it('brings the next box into view when the keyboard is already open', () => {
+    const viewport = fakeViewport(800);
+    stop = start(viewport);
+    field();
+    viewport.height = 450;
+    viewport.dispatchEvent(new Event('resize'));
+    const next = second();
+    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+
+  it('does the same where the browser shrinks the page itself', () => {
+    const viewport = fakeViewport(800);
+    stop = start(viewport);
+    const first = field();
+    expect(first.scrollIntoView).not.toHaveBeenCalled();
+    viewport.height = 450;
+    Object.defineProperty(root, 'clientHeight', { value: 450, configurable: true });
+    viewport.dispatchEvent(new Event('resize'));
+    expect(inset()).toBe('');
+    expect(first.scrollIntoView).toHaveBeenCalledTimes(1);
+    // Scrolling by hand is left alone.
+    viewport.dispatchEvent(new Event('scroll'));
+    expect(first.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(second().scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('forgets the old height when the screen turns', () => {
+    const viewport = fakeViewport(800);
+    stop = start(viewport);
+    Object.defineProperty(root, 'clientWidth', { value: 800, configurable: true });
+    Object.defineProperty(root, 'clientHeight', { value: 390, configurable: true });
+    viewport.height = 390;
+    viewport.dispatchEvent(new Event('resize'));
+    expect(field().scrollIntoView).not.toHaveBeenCalled();
+    Object.defineProperty(root, 'clientWidth', { value: 0, configurable: true });
+  });
+
   it('undoes the page scroll iPhone adds', () => {
     const viewport = fakeViewport(450);
     viewport.offsetTop = 120;
