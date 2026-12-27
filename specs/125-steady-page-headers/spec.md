@@ -12,7 +12,7 @@
 
 ## What happens today
 
-Measured on the sample app at desktop and phone width; both gave the same numbers.
+Measured on the sample app at desktop and phone width (both gave the same numbers) before pull request 232 merged. That change has since given Feed and Saved headings one height, so of the main pages only Sources and Settings still differ.
 
 | Screen | Title top | Title row height | Tab bar or content top |
 | --- | --- | --- | --- |
@@ -95,5 +95,5 @@ A reader goes between Feed, Saved, Sources, Settings and Admin. The page title i
 ## Assumptions
 
 - No text changes and no new screens, so no mockups and no copy review are needed.
-- Saved, Sources and Settings move their titles down 7 px to match; this is the only visible change besides Admin.
+- Sources and Settings move their titles down 7 px to match, as does Review newsletters, which shares their heading style; these are the only visible changes besides Admin. Saved already matches since pull request 232.
 - Only positions of titles and tab bars are compared. Other layout shifts, such as content loading in, are out of scope.

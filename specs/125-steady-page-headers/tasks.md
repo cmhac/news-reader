@@ -17,7 +17,7 @@ None; the Playwright suite and stubs exist.
 
 ## Phase 4: US3 Main pages hold still (P2)
 
-- [X] T004 [US3] Extend the rule to `.nr-feed__header > .nr-feed__row:first-child` and `.nr-page > h1.nr-page__title` in `apps/client/src/app.css`
+- [X] T004 [US3] Extend the rule to `.nr-page > h1.nr-page__title` (feed headings are covered by spec 122's rule) in `apps/client/src/app.css`
 
 ## Phase 5: Polish
 

@@ -80,9 +80,9 @@ body,
 }
 
 /* Spec 125: a title row is as tall as a button whether or not it holds one, so titles and tab bars
-   stay put between sibling screens. New top-level title rows belong in this list. */
+   stay put between sibling screens. Feed-style headings get the same height from the rule on
+   .nr-feed__row below. */
 .nr-page > h1.nr-page__title,
-.nr-feed__header > .nr-feed__row:first-child,
 .nr-admin__titlebar {
   min-height: var(--nr-target);
 }

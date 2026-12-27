@@ -123,6 +123,17 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'Escape' },
     { wait: 800 },
   ],
+  // Spec 125: titles and tab bars hold still while switching Admin tabs, then main pages.
+  '/admin/outlets?rec=tabs': [
+    { wait: 800 },
+    { click: 'Runs', role: 'link' },
+    { click: 'Users', role: 'link' },
+    { click: 'Requests', role: 'link' },
+    { click: 'Outlets', role: 'link' },
+    { click: 'Sources' },
+    { click: 'Settings' },
+    { click: 'Feed' },
+  ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
   '/admin/outlets/new?rec=add-outlet': [

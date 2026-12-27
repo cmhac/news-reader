@@ -58,6 +58,22 @@ const walk = async (page: Page, entries: Locator, picked: 'aria-current' | 'aria
   return { titles, bars };
 };
 
+// Pages to compare by address as well, so one that leaves the navigation (Admin is moving into
+// Settings) stays covered. Add a new top-level page here if the navigation doesn't list it.
+const PAGES = ['/', '/sources', '/saved', '/settings', '/admin/outlets'];
+
+const visit = async (page: Page, mode: string) => {
+  const titles: Seen[] = [];
+  for (const path of PAGES) {
+    await page.goto(`${path}?mode=${mode}`);
+    await page.waitForLoadState('networkidle');
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toBeVisible();
+    titles.push({ screen: path, top: await textTopOf(title) });
+  }
+  return titles;
+};
+
 const open = async (page: Page, path: string, size: string) => {
   await page.addInitScript((s) => localStorage.setItem('nr.textSize', s), size);
   await stubSupabase(page, {
@@ -87,6 +103,11 @@ for (const [mode, size] of [
         await // The places are the nav's own buttons; anything a screen adds below them is left out.
         walk(page, nav.locator(':scope > button'), 'aria-current');
       steady('The page title', titles);
+    });
+
+    test('the title stays put between the listed pages', async ({ page }) => {
+      await open(page, `/?mode=${mode}`, size);
+      steady('The page title', await visit(page, mode));
     });
 
     test('the title and tabs stay put between Admin tabs', async ({ page }) => {

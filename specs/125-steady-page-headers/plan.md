@@ -6,7 +6,8 @@
 
 A title row is as tall as its tallest item: 44 px with a button, 30 px without. Give every top-level
 title row the minimum height of a button (`--nr-target`) and centre the title in it, with one rule in
-`apps/client/src/app.css`. No component changes, so open branches get the fix when they merge main.
+`apps/client/src/app.css`. Spec 122 (merged during this work) already does this for feed headings, so
+the new rule covers the Admin title bar and bare page titles. No component changes, so open branches get the fix when they merge main.
 A Playwright test walks the navigation and compares title and tab bar positions.
 
 ## Technical Context
@@ -41,7 +42,6 @@ No violations.
 
 ```text
 apps/client/src/app.css                        # the shared title row rule
-apps/client/src/pages/admin/admin.css          # title bar uses it
 apps/client/tests/ui/steady-headers.spec.ts    # walks the navigation
 specs/125-steady-page-headers/                 # spec, plan, research, quickstart, tasks, visual QA
 ```
