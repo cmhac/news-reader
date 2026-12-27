@@ -130,6 +130,14 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'Escape' },
     { wait: 800 },
   ],
+  // Spec 133: Admin opens from the button on Settings, and its back arrow returns there.
+  '/settings?rec=admin': [
+    { wait: 1200 },
+    { click: 'Admin', exact: false },
+    { wait: 1200 },
+    { click: 'Back to Settings' },
+    { wait: 1200 },
+  ],
   // Spec 078: an administrator adds an outlet from its Bluesky handle; the lookup shows
   // the account, its proof and recent link cards, and pre-fills the form.
   '/admin/outlets/new?rec=add-outlet': [
