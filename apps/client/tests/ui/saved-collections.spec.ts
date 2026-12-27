@@ -40,7 +40,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`Saved lists All, then collections, then New collection in ${mode}`, async ({ page }) => {
     await stubSupabase(page, { session: true, collections: seed() });
     await page.goto(`/saved?mode=${mode}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Saved' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Collections' })).toBeVisible();
     await expect(page.getByText('3 items · 3 collections')).toBeVisible();
     await expect
       .poll(() => rowNames(page))
@@ -64,7 +64,7 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
       .toEqual(['demo-letter-4', 'demo-letter-3']);
     await expect(page.getByRole('button', { name: 'Collection actions' })).toBeVisible();
     await noViolations(page);
-    await page.getByRole('button', { name: 'Back to Saved' }).click();
+    await page.getByRole('button', { name: 'Back to Collections' }).click();
     await expect(page).toHaveURL(/\/saved(\?|$)/);
   });
 }
@@ -184,7 +184,7 @@ test('remove from a collection keeps the item saved; rename; delete keeps items 
   await noViolations(page);
   await ask.getByRole('button', { name: 'Delete collection' }).click();
   await expect(page).toHaveURL(/\/saved(\?|$)/);
-  await expect(page.getByText('Deleted Longer reads. Its items are still in Saved.')).toBeVisible();
+  await expect(page.getByText('Deleted Longer reads. Its items are still in All.')).toBeVisible();
   await expect.poll(() => rowNames(page)).toEqual(['All', 'Weekend', 'New collection']);
   expect(rows.saved?.['demo-letter-4']).toBeTruthy();
 });
@@ -195,8 +195,27 @@ test('unsaving says how many collections it left', async ({ page }) => {
   await page.goto('/saved/all');
   const menu = await cardMenu(page, /Sample newsletter issue 4/);
   await menu.getByRole('button', { name: 'Unsave' }).click();
-  await expect(page.getByText('Removed from Saved and 1 collection')).toBeVisible();
+  await expect(page.getByText('Removed from All and 1 collection')).toBeVisible();
   await expect
     .poll(() => rows.collections?.find((c) => c.id === 'c-long')?.items.map((i) => i.id))
     .toEqual(['demo-letter-3']);
 });
+
+// Spec 126: ⋯ sits at the right edge, mirroring the back button on the left.
+for (const name of ['Weekend', 'A very long collection name ok']) {
+  test(`the collection menu button is at the top right beside "${name}"`, async ({ page }) => {
+    await stubSupabase(page, {
+      session: true,
+      collections: [{ ...seed()[1]!, name }],
+    });
+    await page.goto('/saved/c/c-weekend');
+    const more = page.getByRole('button', { name: 'Collection actions' });
+    await expect(more).toBeVisible();
+    const box = (await more.boundingBox())!;
+    const back = (await page.getByRole('button', { name: 'Back to Collections' }).boundingBox())!;
+    const header = (await page.locator('.nr-feed__header').boundingBox())!;
+    const left = back.x - header.x;
+    const right = header.x + header.width - (box.x + box.width);
+    expect(Math.abs(right - left)).toBeLessThanOrEqual(1);
+  });
+}

@@ -24,7 +24,7 @@ const menuFor = async (name: RegExp) => {
   return screen.findByRole('dialog', { name: /Actions for/ });
 };
 
-/** The sample feed with Saved pages of two, to show loading older ones. */
+/** The sample feed with Collections pages of two, to show loading older ones. */
 function smallPages() {
   const feed = demoFeedApi(NOW);
   const page = feed.savedPage.bind(feed);
@@ -107,7 +107,7 @@ describe('Saved page (spec 100)', () => {
     expect(screen.getByText('No more items')).toBeInTheDocument();
   });
 
-  it('opens a newsletter at /saved/letter/:id and goes back to Saved', async () => {
+  it('opens a newsletter at /saved/letter/:id and goes back to Collections', async () => {
     start();
     const [first] = await cards();
     fireEvent.click(within(first!).getAllByRole('button')[0]!);
@@ -139,7 +139,7 @@ describe('Saved page (spec 100)', () => {
     // Spec 110: it was in the sample Weekend collection, and the message says it left it too.
     await waitFor(() => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection')).toHaveAttribute(
+    expect(await screen.findByText('Removed from All and 1 collection')).toHaveAttribute(
       'role',
       'status',
     );
@@ -306,7 +306,7 @@ describe('Saved page (spec 100)', () => {
     expect(await feed.savedEntry('demo-letter-7')).toBeNull();
   });
 
-  it('stopping following from an open letter goes back to Saved, which keeps it', async () => {
+  it('stopping following from an open letter goes back to Collections, which keeps it', async () => {
     start('/saved/all/letter/demo-letter-4');
     await screen.findByTitle(/^Newsletter:/);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
@@ -464,7 +464,7 @@ describe('Saved page in E-reader (spec 100)', () => {
       return rect(0, LIST);
     });
   });
-  const bar = () => screen.getByRole('navigation', { name: 'Saved pages' });
+  const bar = () => screen.getByRole('navigation', { name: 'Collections pages' });
 
   it('loads older saved newsletters when the last page turns', async () => {
     const feed = smallPages();
@@ -475,7 +475,7 @@ describe('Saved page in E-reader (spec 100)', () => {
       return page(after);
     };
     start('/saved/all', feed, 'eink');
-    await screen.findByRole('navigation', { name: 'Saved pages' });
+    await screen.findByRole('navigation', { name: 'Collections pages' });
     fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
     expect(await within(bar()).findByRole('button', { name: 'Loading…' })).toBeDisabled();
     await act(async () => release());
@@ -484,7 +484,7 @@ describe('Saved page in E-reader (spec 100)', () => {
 
   it('turns pages with the page bar and keys, but not keys in a menu', async () => {
     start('/saved/all', demoFeedApi(NOW), 'eink');
-    await screen.findByRole('navigation', { name: 'Saved pages' });
+    await screen.findByRole('navigation', { name: 'Collections pages' });
     expect(within(bar()).getByText('Page 1')).toBeInTheDocument();
     expect(within(bar()).getByRole('button', { name: 'Newer' })).toBeDisabled();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
