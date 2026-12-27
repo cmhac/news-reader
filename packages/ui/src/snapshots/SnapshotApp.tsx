@@ -191,9 +191,6 @@ const pages: Record<string, { title: string; body: () => ReactNode }> = {
             badgeLabel={(_p, n) => `${n} senders waiting`}
           />
         </Section>
-        <Section label="Bottom tabs for an administrator, Collections chosen (phone, spec 100)">
-          <NavTabs active="saved" onChange={noop} label="Main, tabs on Collections" admin />
-        </Section>
         <Section label="Sidebar with source filter (desktop)">
           <NavSidebar active="sources" onChange={noop} label="Main, sidebar">
             {sources.map((s) => (

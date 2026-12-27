@@ -93,6 +93,14 @@ describe('Senders', () => {
     expect(screen.getByRole('tab', { name: 'Rejected 2' })).toBeInTheDocument();
   });
 
+  it('closes the message and keeps the decision (spec 131)', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject PBS' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(message()).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Rejected 2' })).toBeInTheDocument();
+  });
+
   it('asks before rejecting all waiting, then offers Undo; Cancel and Escape leave them', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Reject all waiting' }));

@@ -1,0 +1,39 @@
+{
+  "notes": [
+    "The new back arrow is named for where it goes, like the other detail pages (AdminButton and Admin.tsx read in place on phone and desktop).",
+    "The Admin button keeps the word the tab had. Its spoken name adds the same request count words the tab used, singular for one request.",
+    "The two removed lines are the Admin tab label and its count name, which moved to the button."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Admin.tsx",
+      "old": null,
+      "text": "Back to Settings",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/AdminButton.tsx",
+      "old": null,
+      "text": "Admin […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/settings/AdminButton.tsx",
+      "old": null,
+      "text": "[…] waiting",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/shell/AppShell.tsx",
+      "old": "[…] […] waiting",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "packages/ui/src/components/navItems.ts",
+      "old": "Admin",
+      "text": null,
+      "decision": "delete"
+    }
+  ]
+}

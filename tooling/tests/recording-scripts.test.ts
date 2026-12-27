@@ -10,7 +10,7 @@ import {
 } from '../src/recording-scripts.js';
 
 /** A fake page that writes down every call, so a script's actions can be read back. */
-function fakePage() {
+function fakePage(box: { x: number; y: number; width: number; height: number } | null = null) {
   const calls: string[] = [];
   const locator = (path: string): ScriptLocator => ({
     first: () => locator(`${path}.first`),
@@ -20,16 +20,40 @@ function fakePage() {
     pressSequentially: async (t) => void calls.push(`type ${t} ${path}`),
     selectOption: async (o) => void calls.push(`select ${o.label} ${path}`),
     scrollIntoViewIfNeeded: async () => undefined,
+    boundingBox: async () => box,
   });
   const page: ScriptPage = {
     getByRole: (role, o) => locator(`${role}[${o.name}${o.exact === false ? '~' : ''}]`),
+    getByText: (text) => locator(`text[${text}]`),
     waitForTimeout: async (ms) => void calls.push(`wait ${ms}`),
     keyboard: { press: async (k) => void calls.push(`key ${k}`) },
-    mouse: { wheel: async (_x, y) => void calls.push(`wheel ${y}`) },
+    mouse: {
+      wheel: async (_x, y) => void calls.push(`wheel ${y}`),
+      move: async (x, y) => void calls.push(`move ${x} ${y}`),
+      down: async () => void calls.push('down'),
+      up: async () => void calls.push('up'),
+    },
     goBack: async () => void calls.push('back'),
   };
   return { page, calls };
 }
+
+describe('swiping a popup away (spec 131)', () => {
+  it('drags from the text in small moves and lets go', async () => {
+    const { page, calls } = fakePage({ x: 10, y: 20, width: 50, height: 20 });
+    await runScript(page, [{ swipe: 'Saved', dx: 120 }]);
+    const acts = calls.filter((c) => !c.startsWith('wait'));
+    expect(acts.slice(0, 2)).toEqual(['move 18 30', 'down']);
+    expect(acts.slice(-2)).toEqual(['move 138 30', 'up']);
+  });
+
+  it('names the step when there is nothing to swipe', async () => {
+    const { page } = fakePage();
+    await expect(runScript(page, [{ swipe: 'Saved', dx: 120 }])).rejects.toThrow(
+      'nothing to swipe',
+    );
+  });
+});
 
 describe('recording scripts (spec 024)', () => {
   it('runs every kind of step and pauses after each action', async () => {

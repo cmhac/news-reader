@@ -1,0 +1,16 @@
+{
+  "hash": "ee5ac78a87c9b10dd00e9bcfa468a686f9e68742fd0fb31024973fb2e19518be",
+  "commit": "2cc5512b5dfc78eaf5654d43c382e4b0802087df",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the loading headers (one source, topic, saved collection, newsletter bar) in light, dark and e-reader at 390 px, and source and collection at 1280 px: the bar sits on the title's line, hatched in e-reader, nothing clipped or overlapping.",
+    "Fixed: a named collection's count line was absent while loading, so the page shifted when it arrived. The line now keeps its place (header-skeletons.spec.ts).",
+    "Snug: no errors; warnings are on /__ui sample pages this change does not touch.",
+    "Desktop newsletter view has no sender in its bar, so it shows only the body skeleton while loading.",
+    "Not verified: native shells and real devices."
+  ]
+}

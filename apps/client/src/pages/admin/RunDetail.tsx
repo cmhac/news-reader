@@ -4,6 +4,7 @@ import type { RunAccount, RunShares } from '../../data/adminApi';
 import type { ReadyState } from '../../shell/AppContext';
 import type { AdminStore } from '../Admin';
 import { FeedSkeleton } from '../FeedStates';
+import { TitleSkeleton } from '../../shell/TitleSkeleton';
 import { when } from '../sources/when';
 import { Failed } from './Failed';
 import { serviceName, sharesLine } from './format';
@@ -69,7 +70,15 @@ export function RunDetail({ app, store, id }: { app: ReadyState; store: AdminSto
       <Link to="/admin/runs" className="nr-back">
         ‹ Runs
       </Link>
-      <h2 className="nr-page__title">{run ? `${when(run.startedAt, now)} pass` : 'Pass'}</h2>
+      <h2 className="nr-page__title">
+        {run ? (
+          `${when(run.startedAt, now)} pass`
+        ) : store.runs === null ? (
+          <TitleSkeleton />
+        ) : (
+          'Pass'
+        )}
+      </h2>
       {run ? (
         <p className="nr-page__intro">
           {serviceName(run.service)} · {time(run.startedAt)}

@@ -29,6 +29,8 @@ import { useApp } from '../shell/AppContext';
 import { AlertsAsk } from './alerts/AlertsAsk';
 import { DeviceOffer } from './alerts/DeviceOffer';
 import { useWide } from '../shell/useWide';
+import { TitleSkeleton } from '../shell/TitleSkeleton';
+import { topicHeading } from '../topics/topicHeading';
 import {
   NothingChosen,
   FeedEmpty,
@@ -43,7 +45,7 @@ import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter, SAVE_FAILED } from './Letter';
-import { UndoBar } from './UndoBar';
+import { PopupBar } from './PopupBar';
 import { SwipeRow } from './SwipeRow';
 import {
   keepPlace,
@@ -175,8 +177,12 @@ function FeedView() {
   const pickTopic = (code: string | null) =>
     navigate(`/feed${filterToSearch(code ? { kind: 'all', topic: code } : { kind: 'all' })}`);
   const key = filterKey(filter);
-  const name =
-    filter.kind === 'all' ? null : (feed.counts.find((c) => c.key === key)?.name ?? 'This source');
+  const found = feed.counts.find((c) => c.key === key)?.name;
+  const name = filter.kind === 'all' ? null : (found ?? 'This source');
+  /** Spec 130: the source's name is still on its way, so the header draws no words for it. */
+  const naming = filter.kind !== 'all' && !found && feed.status === 'loading';
+  const topicTitle = topic ? topicHeading(topic, bar) : null;
+  const title = naming ? null : (name ?? (topic ? topicTitle : 'Feed'));
   const listHidden = Boolean(letterId) && !wide;
   const menuEntry = menu ? (feed.find(menu.id) ?? foldEntry) : null;
   const outlets = feed.counts.filter((c) => c.kind === 'outlet');
@@ -525,7 +531,9 @@ function FeedView() {
   };
 
   let body;
-  if (feed.status === 'loading') body = <FeedSkeleton />;
+  // The empty topic names the topic, so it waits for the name too.
+  const unnamed = Boolean(topic) && !topicTitle && feed.items.length + feed.pinned.length === 0;
+  if (feed.status === 'loading' || (feed.status === 'ready' && unnamed)) body = <FeedSkeleton />;
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
   else if (feed.items.length === 0 && feed.pinned.length === 0)
     body = name ? (
@@ -533,11 +541,7 @@ function FeedView() {
     ) : allHidden ? (
       <NothingChosen onSources={() => navigate('/sources')} onSetup={() => navigate('/setup')} />
     ) : (
-      <FeedEmpty
-        since={feed.updatedAt as Date}
-        topic={topic ? (bar?.name(topic) ?? 'this topic') : null}
-        onCheck={feed.retry}
-      />
+      <FeedEmpty since={feed.updatedAt as Date} topic={topicTitle} onCheck={feed.retry} />
     );
   else {
     const row = (item: FeedItemView) => {
@@ -670,7 +674,7 @@ function FeedView() {
         <div className={`nr-feed__row${topic ? ' nr-feed__row--topic' : ''}`}>
           <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
             {name || topic ? <BackButton label={originLabel(origin)} onClick={goBack} /> : null}
-            <h1 className="nr-feed__title">{name ?? (topic && bar ? bar.name(topic) : 'Feed')}</h1>
+            <h1 className="nr-feed__title">{title ?? <TitleSkeleton />}</h1>
           </div>
           {topic && bar ? (
             <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
@@ -832,7 +836,13 @@ function FeedView() {
           onClose={() => setEditTopics(false)}
         />
       ) : null}
-      {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
+      {feed.hiddenUndo ? (
+        <PopupBar
+          text="Hidden"
+          action={{ label: 'Undo', onClick: () => void feed.undoHide() }}
+          onDismiss={feed.dismissHide}
+        />
+      ) : null}
       <AlertsAsk
         alerts={alerts}
         settings={app.settings}
@@ -865,13 +875,17 @@ function FeedView() {
         />
       ) : null}
       {topicUndo ? (
-        <UndoBar
+        <PopupBar
           text={topicUndo.text}
-          onUndo={() => {
-            const { undo } = topicUndo;
-            setTopicUndo(null);
-            undo().catch(() => setAlert(NOT_SAVED));
+          action={{
+            label: 'Undo',
+            onClick: () => {
+              const { undo } = topicUndo;
+              setTopicUndo(null);
+              undo().catch(() => setAlert(NOT_SAVED));
+            },
           }}
+          onDismiss={() => setTopicUndo(null)}
         />
       ) : null}
     </>

@@ -8,6 +8,7 @@ import { demoNewsletterApi } from '../data/demoApi';
 import { demoCatalogueApi } from '../data/demoCatalogue';
 import { setWide } from '../test-setup';
 import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
+import { Settings } from '../pages/Settings';
 import { AppShell } from './AppShell';
 import { RequireReader } from './RequireReader';
 
@@ -257,7 +258,7 @@ describe('AppShell waiting badge', () => {
   });
 });
 
-describe('AppShell admin place (spec 078)', () => {
+describe('AppShell and Admin (spec 133)', () => {
   const shell = (admin: boolean, catalogue = demoCatalogueApi(NOW, new Set())) =>
     renderAt({
       path: '/feed',
@@ -275,31 +276,63 @@ describe('AppShell admin place (spec 078)', () => {
       ),
     });
 
-  it('adds Admin with the waiting request count for administrators only', async () => {
+  it('has no Admin place, and keeps Settings chosen on Admin addresses', async () => {
     shell(true);
-    const admin = await screen.findByRole('button', { name: 'Admin 2 outlet requests waiting' });
-    fireEvent.click(admin);
-    expect(where()).toBe('/admin');
-    expect(screen.getByRole('button', { name: /^Admin/ })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+    expect(screen.queryByRole('button', { name: /^Admin/ })).toBeNull();
+    cleanup();
+    renderAt({
+      path: '/admin/users',
+      admin: true,
+      routes: (
+        <Route
+          path="*"
+          element={
+            <AppShell>
+              <p>screen</p>
+            </AppShell>
+          }
+        />
+      ),
+    });
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     setWide(true);
-    expect(screen.getByRole('button', { name: 'Admin 2 outlet requests waiting' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.queryByRole('button', { name: /^Admin/ })).toBeNull();
   });
 
-  it('names one request, and keeps the tab when the count does not load', async () => {
+  it('counts waiting requests for the Settings button, and none when the check fails', async () => {
     const one = demoCatalogueApi(NOW, new Set());
     const rows = await one.adminRequests();
-    shell(true, { ...one, adminRequests: async () => rows.slice(0, 1) });
+    const settings = (adminRequests: typeof one.adminRequests) =>
+      renderAt({
+        path: '/settings',
+        admin: true,
+        catalogue: { ...one, adminRequests },
+        routes: (
+          <Route
+            path="*"
+            element={
+              <AppShell>
+                <Settings />
+              </AppShell>
+            }
+          />
+        ),
+      });
+    settings(async () => rows.slice(0, 1));
     expect(
       await screen.findByRole('button', { name: 'Admin 1 outlet request waiting' }),
     ).toBeVisible();
     cleanup();
-    shell(true, { ...one, adminRequests: () => Promise.reject(new Error('down')) });
+    settings(() => Promise.reject(new Error('down')));
     await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
     expect(screen.getByRole('button', { name: 'Admin' })).toBeVisible();
-  });
-
-  it('has no Admin place for readers', () => {
-    shell(false);
-    expect(screen.queryByRole('button', { name: /^Admin/ })).toBeNull();
   });
 });

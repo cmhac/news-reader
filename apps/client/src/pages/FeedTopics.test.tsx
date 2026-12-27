@@ -160,12 +160,25 @@ describe('feed: a topic with no items (spec 121)', () => {
     expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
   });
 
-  it('says so without the name while the topic list loads', async () => {
+  it('names a built-in topic at once, while the topic list loads (spec 130)', async () => {
     const never = () => new Promise<never>(() => undefined);
     open({ ...demoTopicsApi(none), tree: never, openBar: never, followed: never });
     expect(
-      await screen.findByRole('heading', { name: 'No items in this topic right now' }),
+      await screen.findByRole('heading', { name: 'No items in Movies right now' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps its skeleton until a main topic’s name arrives (spec 130)', async () => {
+    const never = () => new Promise<never>(() => undefined);
+    renderAt({
+      path: '/feed?topic=99999999',
+      routes,
+      feed: none,
+      topics: { ...demoTopicsApi(none), tree: never },
+    });
+    await act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+    expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
+    expect(screen.queryByText(/this topic/)).toBeNull();
   });
 });
 
@@ -234,6 +247,24 @@ describe('feed: story folds (spec 113 US3)', () => {
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(before + 1));
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(screen.queryByText('Taken out of the story for you')).toBeNull());
+  });
+
+  it('closes the topic Undo popup and keeps the change (spec 131)', async () => {
+    setWide(true);
+    start();
+    await screen.findAllByRole('article');
+    const toggle = await screen.findByRole('button', { name: /^Same story from 2 more outlets/ });
+    const before = screen.getAllByRole('article').length;
+    fireEvent.click(toggle);
+    const more = await within(toggle.closest('.nr-fold') as HTMLElement).findAllByRole('button', {
+      name: /^More actions for/,
+    });
+    fireEvent.click(more[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Not the same story' }));
+    await screen.findByText('Taken out of the story for you');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Taken out of the story for you')).toBeNull();
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(before + 1));
   });
 
   it('says when Not the same story was not saved', async () => {
@@ -369,5 +400,12 @@ describe('feed: newsletters and topics (spec 113 FR-018, FR-019, FR-028)', () =>
     await waitFor(() => expect(sectionAnchor).toHaveBeenCalled());
     expect(await screen.findByTitle(/^Newsletter:/)).toBeInTheDocument();
     unmount();
+  });
+});
+
+describe('feed: topic heading while loading (spec 130)', () => {
+  it('draws a skeleton, not "Feed", until the topic names arrive', () => {
+    start('/feed?topic=11000000', { tree: () => new Promise<never>(() => undefined) });
+    expect(screen.getByRole('heading', { level: 1, name: 'Loading' })).toBeInTheDocument();
   });
 });
