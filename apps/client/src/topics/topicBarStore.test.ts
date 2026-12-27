@@ -27,9 +27,9 @@ const away = (ms: number) => {
   vi.advanceTimersByTime(ms);
   show('visible');
 };
-const opened = async (api: TopicsApi, selected: string | null = null) => {
+const opened = async (api: TopicsApi) => {
   const store = topicBarStore(api, 'me');
-  await store.open(selected);
+  await store.open();
   return store;
 };
 const followed = (store: TopicBarStore) => store.snapshot().followed;
@@ -50,52 +50,41 @@ describe('opening the topic bar (spec 121 FR-003)', () => {
     expect(store.snapshot()).toEqual({
       picks: PICKS,
       followed: ['books', 'courts', 'food'],
-      kept: null,
       opened: true,
+      opening: false,
+      openings: 1,
+      failed: false,
     });
-    await store.open(null);
+    await store.open();
     away(AWAY_MS - 1);
-    await store.open(null);
+    await store.open();
     // Coming into view without having left changes nothing.
     show('visible');
-    await store.open(null);
+    await store.open();
     expect(api.openBar).toHaveBeenCalledTimes(1);
     away(AWAY_MS);
     expect(store.snapshot().opened).toBe(false);
-    await store.open(null);
+    await store.open();
     expect(api.openBar).toHaveBeenCalledTimes(2);
-  });
-
-  it('keeps the automatic topic the reader has open, in its own group', async () => {
-    const next: BarPick[] = [{ topic: 'schools', kind: 'common' }];
-    const api = fake({ openBar: vi.fn().mockResolvedValueOnce(PICKS).mockResolvedValue(next) });
-    const store = await opened(api);
-    store.expire();
-    await store.open('ai');
-    expect(store.snapshot().picks).toEqual([PICKS[1], ...next]);
-    store.expire();
-    await store.open(null);
-    expect(store.snapshot().picks).toEqual(next);
-  });
-
-  it('remembers the open topic only when it had a tab', async () => {
-    const store = await opened(fake(), 'ai');
-    expect(store.snapshot().kept).toBeNull();
-    store.expire();
-    // Three topics are followed, so the one common place is taken by AI.
-    await store.open('ai');
-    expect(store.snapshot().kept).toBe('ai');
-    store.expire();
-    await store.open('hockey');
-    expect(store.snapshot().kept).toBeNull();
+    expect(store.snapshot().openings).toBe(2);
   });
 
   it('asks again while there is nothing to show, and keeps the other groups on a failure', async () => {
     const openBar = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue(PICKS);
     const store = await opened(fake({ openBar }));
-    expect(store.snapshot()).toMatchObject({ picks: [], followed: ['books', 'courts', 'food'] });
-    await store.open(null);
-    expect(store.snapshot().picks).toEqual(PICKS);
+    expect(store.snapshot()).toMatchObject({
+      picks: [],
+      followed: ['books', 'courts', 'food'],
+      failed: true,
+      openings: 1,
+    });
+    await store.open();
+    // Asking again is not an opening, so the sections on screen stay as they are (spec 137).
+    expect(store.snapshot()).toMatchObject({ picks: PICKS, failed: false, openings: 1 });
+    openBar.mockRejectedValue(new Error('down'));
+    store.expire();
+    await store.open();
+    expect(store.snapshot()).toMatchObject({ picks: PICKS, failed: false, openings: 2 });
     const other = await opened(fake({ followed: down }));
     expect(other.snapshot()).toMatchObject({ picks: PICKS, followed: [] });
   });

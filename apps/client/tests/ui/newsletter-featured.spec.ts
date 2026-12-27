@@ -78,16 +78,19 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   }
 }
 
-test('the whole feed shows newsletter pictures as thumbnails after the lead', async ({ page }) => {
+test('the whole feed shows newsletter pictures as thumbnails after each section’s lead', async ({
+  page,
+}) => {
   await stubSupabase(page, { session: true, theme: 'light' });
   await page.goto('/feed');
   await expect(page.getByRole('article').first()).toBeVisible();
+  // The first picture in a section is large; a newsletter further down keeps its small ones.
   const letter = page
-    .locator(".nr-feed-item[data-kind='newsletter']")
-    .filter({ has: page.locator('img') })
+    .locator(".nr-feed-item[data-kind='newsletter']:not(.nr-feed-item--lead)")
+    .filter({ has: page.locator('img.nr-feed-item__thumb, .nr-feed-item__collage img') })
     .first();
-  await expect(letter.locator('img.nr-feed-item__thumb')).toBeVisible();
-  await expect(letter).not.toHaveClass(/nr-feed-item--lead/);
+  await expect(letter).toBeVisible();
+  await expect(letter.locator('.nr-feed-item__lead-image')).toHaveCount(0);
 });
 
 test('every approved sender shows pictures, with no per-sender setting (spec 081)', async ({

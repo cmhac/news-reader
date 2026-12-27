@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { composeBar } from './composeBar';
 import { TooManyTopics, type BarPick, type TopicsApi } from '../data/topicsApi';
 
 /** The most topics a reader can follow (spec 121 FR-013). The database holds the same limit. */
@@ -15,10 +14,14 @@ export interface TopicBarData {
   picks: readonly BarPick[] | null;
   /** The topics the reader follows, in their order. Null until loaded. */
   followed: readonly string[] | null;
-  /** The topic open when the groups were last worked out, if it had a tab: it keeps one. */
-  kept: string | null;
   /** False once the reader has been away long enough: the next look at the feed asks again. */
   opened: boolean;
+  /** The groups are being worked out now. */
+  opening: boolean;
+  /** How many times the feed was opened. Its sections are worked out again each time (spec 137). */
+  openings: number;
+  /** The automatic groups could not be loaded, and there are none from before. */
+  failed: boolean;
 }
 
 /**
@@ -29,8 +32,10 @@ export class TopicBarStore {
   private data: TopicBarData = {
     picks: null,
     followed: null,
-    kept: null,
     opened: false,
+    opening: false,
+    openings: 0,
+    failed: false,
   };
   private readonly listeners = new Set<() => void>();
   /** Follows are saved one after another, so the order on the server is the order of the taps. */
@@ -77,21 +82,19 @@ export class TopicBarStore {
 
   /**
    * The feed is on screen: works out the automatic groups, unless that was done since it was
-   * opened. A topic the reader has open keeps its tab.
+   * opened. While there are none it asks again, without counting that as an opening.
    */
-  async open(selected: string | null) {
-    if (this.data.opened && this.data.picks?.length !== 0) return;
+  async open() {
+    const { opened, openings } = this.data;
+    if (opened && this.data.picks?.length !== 0) return;
     const before = this.data.picks ?? [];
-    const tabs = composeBar(this.data.followed ?? [], before, this.data.kept);
-    const had = before.filter((b) => b.topic === selected);
-    this.set({ opened: true });
-    const [picks] = await Promise.all([
-      this.api.openBar().catch(() => before),
-      this.loadFollowed(),
-    ]);
+    this.set({ opened: true, opening: true });
+    const [picks] = await Promise.all([this.api.openBar().catch(() => null), this.loadFollowed()]);
     this.set({
-      picks: [...had.filter((h) => !picks.some((p) => p.topic === h.topic)), ...picks],
-      kept: tabs.some((t) => t.topic === selected) ? selected : null,
+      picks: picks ?? before,
+      opening: false,
+      failed: picks === null && before.length === 0,
+      openings: opened ? this.data.openings : openings + 1,
     });
   }
 

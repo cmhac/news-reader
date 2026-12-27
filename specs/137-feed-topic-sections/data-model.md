@@ -30,3 +30,15 @@ Rules:
 | `days` | Whether day headings are shown (`earlier`, `all`) |
 
 A group with nothing in it is dropped.
+
+## Made
+
+A layout and what it was worked out from. When one of the last three no longer matches the feed, the layout is worked out again.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | A new number each time |
+| `layout` | Null when topics can't load or took too long |
+| `openings` | Which opening of the feed it is for |
+| `load` | Which load the rows came from |
+| `outlets` | The outlets followed |

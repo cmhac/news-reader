@@ -120,7 +120,7 @@ New stories arrive while the reader is in the feed. The sections stay where they
 
 ### Edge Cases
 
-- **A story fits several topics.** It goes in one section: a followed topic first, then a busy one, then a common one, then its main topic.
+- **A story fits several topics.** It goes in one section: a followed topic first, then a busy one, then a common one, then its main topic. Of two followed topics, the narrower one wins.
 - **A newsletter covers several topics.** It has one card, in the topic that covers most of it. A tie goes to a followed topic. If that topic isn't one of the 10, the card goes to its main topic, and if that isn't either, the newsletter is only in the list.
 - **A newsletter that isn't pinned.** Read newsletters, and unread ones beyond those pinned today, count as stories everywhere in this spec.
 - **The reader follows or unfollows an outlet.** The feed is worked out again, so a new outlet's day of stories doesn't land in Latest.

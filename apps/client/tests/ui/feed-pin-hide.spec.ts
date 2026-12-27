@@ -1,11 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { cards, letterLines } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 043: pinned unread newsletters, hiding items, and the senders banner. */
-const pinned = (page: Page) => page.locator('[aria-labelledby="nr-pinned-heading"] article');
-const dated = (page: Page) =>
-  page.locator('.nr-feed__scroll article:not([aria-labelledby="nr-pinned-heading"] article)');
 const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -32,23 +30,23 @@ test('unread newsletters sit on top under their heading and stay put for the vis
   await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
   await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toContainText('3');
-  await expect(pinned(page)).toHaveCount(3);
-  for (const item of await pinned(page).all()) {
-    await expect(item).toHaveAttribute('data-kind', 'newsletter');
+  await expect(letterLines(page)).toHaveCount(3);
+  for (const item of await letterLines(page).all()) {
+    await expect(item).toContainText('Newsletter Unread');
     await expect(item).toHaveAttribute('data-read', 'false');
   }
-  await expect(page.locator('.nr-feed__day').first()).toBeVisible();
-  // Older unread newsletters of a sender stay in the dated list, unread (spec 061).
-  await expect(dated(page).filter({ hasText: 'Sample newsletter issue 5' })).toHaveAttribute(
+  await expect(page.getByRole('heading', { name: 'Latest' })).toBeAttached();
+  // Older unread newsletters of a sender are only cards below, unread (spec 061).
+  await expect(cards(page).filter({ hasText: 'Sample newsletter issue 5' })).toHaveAttribute(
     'data-read',
     'false',
   );
   await noViolations(page);
   // Read the second pinned newsletter and come back: drawn read, same place.
-  const second = pinned(page).nth(1);
-  const title = (await second.locator('.nr-feed-item__headline').textContent()) as string;
+  const second = letterLines(page).nth(1);
+  const title = (await second.locator('.nr-letterline__subject').textContent()) as string;
   const read = markedRead(page);
-  await second.locator('.nr-feed-item__open').click();
+  await second.click();
   await expect(page).toHaveURL(/\/feed\/letter\//);
   await read;
   await page.goto('/feed', { waitUntil: 'commit' }).catch(() => undefined);
@@ -56,22 +54,22 @@ test('unread newsletters sit on top under their heading and stay put for the vis
   await page.goto('/sources');
   await page.goto('/feed');
   // It keeps its place on a fresh visit too, until the feed has been on screen for 2 minutes (spec 128).
-  await expect(pinned(page)).toHaveCount(3);
-  await expect(pinned(page).nth(1)).toContainText(title);
-  await expect(pinned(page).nth(1)).toHaveAttribute('data-read', 'true');
+  await expect(letterLines(page)).toHaveCount(3);
+  await expect(letterLines(page).nth(1)).toContainText(title);
+  await expect(letterLines(page).nth(1)).toHaveAttribute('data-read', 'true');
 });
 
 test('a read pinned newsletter keeps its place while the reader stays', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'On phones the letter covers the list.');
   await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
-  await expect(pinned(page)).toHaveCount(3);
-  const second = pinned(page).nth(1);
+  await expect(letterLines(page)).toHaveCount(3);
+  const second = letterLines(page).nth(1);
   const box = await second.boundingBox();
-  await second.locator('.nr-feed-item__open').click();
+  await second.click();
   await expect(second).toHaveAttribute('data-read', 'true', { timeout: 15_000 });
   expect(await second.boundingBox()).toEqual(box);
-  await expect(pinned(page)).toHaveCount(3);
+  await expect(letterLines(page)).toHaveCount(3);
 });
 
 test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after reload', async ({
@@ -80,10 +78,10 @@ test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after
   test.skip(info.project.name === 'phone', 'Phones use long press and swipe.');
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');
-  const first = dated(page).first();
+  const first = cards(page).first();
   const title = (await first.locator('.nr-feed-item__headline').textContent()) as string;
   // Sample headlines repeat, so count the items that carry this one.
-  const same = () => dated(page).filter({ hasText: title });
+  const same = () => cards(page).filter({ hasText: title });
   const count = await same().count();
   // Regression (Snug sibling-overlap): the ⋯ button sits in its own column, clear of the open button.
   for (const item of await page.locator('.nr-feed-item--menu').all()) {
@@ -99,24 +97,22 @@ test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after
   await expect(same()).toHaveCount(count - 1);
   await page.locator('.nr-undo').getByRole('button', { name: 'Undo' }).click();
   await expect(same()).toHaveCount(count);
-  await expect(dated(page).first()).toContainText(title);
+  await expect(cards(page).first()).toContainText(title);
   await first.getByRole('button', { name: `More actions for ${title}` }).click();
   await page.getByRole('button', { name: 'Hide' }).click();
   await expect(page.locator('.nr-undo')).toContainText('Hidden');
   await page.reload();
-  await expect(dated(page).first()).toBeVisible();
-  await expect(dated(page).first()).not.toContainText(title);
+  await expect(cards(page).first()).toBeVisible();
+  await expect(cards(page).first()).not.toContainText(title);
 });
 
 test('hides with a left swipe on touch screens', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'Swipe is for touch screens.');
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(dated(page).first()).toBeVisible();
+  await expect(cards(page).first()).toBeVisible();
   const before = await page.getByRole('article').count();
-  const row = page
-    .locator('.nr-feed__scroll .nr-swipe:not([aria-labelledby="nr-pinned-heading"] .nr-swipe)')
-    .first();
+  const row = page.locator('.nr-feed__scroll .nr-swipe').first();
   const box = (await row.boundingBox())!;
   const y = box.y + 30;
   const touch = (type: string, x: number) =>
@@ -135,7 +131,7 @@ test('hides with a left swipe on touch screens', async ({ page }, info) => {
 test('Show hidden items brings hidden items back, labelled, to unhide', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true, hiddenItems: [] });
   await page.goto('/feed');
-  await expect(dated(page).first()).toBeVisible();
+  await expect(cards(page).first()).toBeVisible();
   const feed = rows.feed as { id: string; source_kind: string }[];
   const target = feed.find((r) => r.source_kind !== 'newsletter')!;
   rows.hiddenItems = [target.id];
@@ -175,7 +171,7 @@ test('the senders banner sits above the Gmail sync offer, reviews and closes', a
   await banner.getByRole('button', { name: 'Close' }).click();
   await expect(banner).toHaveCount(0);
   await page.reload();
-  await expect(dated(page).first()).toBeVisible();
+  await expect(cards(page).first()).toBeVisible();
   await expect(banner).toHaveCount(0);
   await page.evaluate(() => localStorage.clear());
   await page.reload();

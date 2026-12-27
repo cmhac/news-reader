@@ -1,0 +1,94 @@
+{
+  "notes": [
+    "The headings and tabs are the ones Chris approved in the mockups: Unread newsletters, Latest, More stories, Earlier. Its tab says Newsletters because the bar has room for one short word.",
+    "Hide, Unhide, Hidden, Yesterday and Unread newsletters are the words the feed already uses. A line says Newsletter and Unread to screen readers, as a card does, because it shows them only by color and weight.",
+    "“3 more in Health” counts the topic's items from the last day that the section doesn't show (groups.ts, rest). With one left it reads “1 more in Health”.",
+    "All is gone because the bar no longer filters. The bar's spoken name is Topics, and each tab has its section's name."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Unhide",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Hide",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sections/NewsletterLine.tsx",
+      "old": null,
+      "text": "Newsletter",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sections/NewsletterLine.tsx",
+      "old": null,
+      "text": "Newsletter Unread",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sections/NewsletterLine.tsx",
+      "old": null,
+      "text": "Hidden",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sections/feedBlocks.tsx",
+      "old": null,
+      "text": "Unread newsletters",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sections/feedBlocks.tsx",
+      "old": null,
+      "text": "[…] more in […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Newsletters",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Latest",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "More stories",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Earlier",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Yesterday",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": "Topics in your feed",
+      "text": null,
+      "decision": "delete"
+    },
+    {
+      "file": "apps/client/src/topics/TopicBar.tsx",
+      "old": "All",
+      "text": null,
+      "decision": "delete"
+    }
+  ]
+}

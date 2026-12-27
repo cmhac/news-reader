@@ -5,12 +5,10 @@ import { stubSupabase } from '../support-supabase';
 
 /**
  * Spec 098 (issue 183): hiding an item never moves the rows above it; the rows below fill its
- * place. Many pinned unread newsletters let the reader scroll inside the pinned group.
+ * place. Many pinned unread newsletters let the reader scroll inside their list.
  */
-const pinned = (page: Page) => page.locator('[aria-labelledby="nr-pinned-heading"] article');
-const pinnedRows = (page: Page) => page.locator('[aria-labelledby="nr-pinned-heading"] [data-row]');
-const datedRows = (page: Page) =>
-  page.locator('.nr-feed__scroll [data-row]:not([aria-labelledby="nr-pinned-heading"] [data-row])');
+const lines = (page: Page) => page.locator('[data-part="letters"] [data-row]');
+const cardRows = (page: Page) => page.locator('.nr-feed__scroll [data-row]:has(article)');
 const scroller = (page: Page) => page.locator('.nr-feed__scroll');
 
 /** The sample feed plus `n` unread newsletters from different senders, all pinned. */
@@ -84,41 +82,43 @@ test('hiding a pinned newsletter while scrolled keeps the rows above it still, t
   const { entries, bodies } = manyLetters(15);
   await stubSupabase(page, { session: true, feed: entries, bodies });
   await page.goto('/feed');
-  await expect(pinned(page)).toHaveCount(18);
-  const i = await scrollTo(page, pinnedRows(page), 600);
-  const above = pinnedRows(page).nth(i - 1);
-  const target = pinnedRows(page).nth(i);
-  const below = pinnedRows(page).nth(i + 1);
+  await expect(lines(page)).toHaveCount(18);
+  const i = await scrollTo(page, lines(page), 300);
+  const above = lines(page).nth(i - 1);
+  const target = lines(page).nth(i);
+  const below = lines(page).nth(i + 1);
   const hiddenId = await target.getAttribute('data-row');
   const [aboveTop, targetTop] = [await top(above), await top(target)];
   const belowId = await below.getAttribute('data-row');
 
-  await hide(page, target, phone);
+  if (phone) await swipeHide(target.locator('.nr-swipe'));
+  else {
+    await target.locator('.nr-letterline').click({ button: 'right' });
+    await page.getByRole('button', { name: 'Hide' }).click();
+  }
   await expect(page.locator('.nr-undo')).toContainText('Hidden');
-  await expect(pinned(page)).toHaveCount(17);
+  await expect(lines(page)).toHaveCount(17);
   expect(Math.abs((await top(above)) - aboveTop)).toBeLessThan(2);
   // The row below moved up into the hidden row's place.
   const next = page.locator(`[data-row="${belowId}"]`);
   expect(Math.abs((await top(next)) - targetTop)).toBeLessThan(2);
 
   await page.locator('.nr-undo').getByRole('button', { name: 'Undo' }).click();
-  await expect(pinned(page)).toHaveCount(18);
+  await expect(lines(page)).toHaveCount(18);
   const back = page.locator(`[data-row="${hiddenId}"]`);
   expect(Math.abs((await top(above)) - aboveTop)).toBeLessThan(2);
   expect(Math.abs((await top(back)) - targetTop)).toBeLessThan(2);
 });
 
-test('hiding a row of the dated list while scrolled keeps the rows above it still', async ({
-  page,
-}, info) => {
+test('hiding a card while scrolled keeps the rows above it still', async ({ page }, info) => {
   const phone = info.project.name === 'phone';
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(datedRows(page).first()).toBeVisible();
-  const i = await scrollTo(page, datedRows(page), 900);
-  const above = datedRows(page).nth(i - 1);
+  await expect(cardRows(page).first()).toBeVisible();
+  const i = await scrollTo(page, cardRows(page), 900);
+  const above = cardRows(page).nth(i - 1);
   const aboveTop = await top(above);
-  await hide(page, datedRows(page).nth(i), phone);
+  await hide(page, cardRows(page).nth(i), phone);
   await expect(page.locator('.nr-undo')).toContainText('Hidden');
   expect(Math.abs((await top(above)) - aboveTop)).toBeLessThan(2);
 });

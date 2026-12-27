@@ -86,9 +86,10 @@ for (const mode of ['light', 'dark', 'eink']) {
       await page.getByRole('button', { name: 'Finish' }).click();
 
       await expect(page).toHaveURL(/\/feed$/);
-      const topics = page.getByRole('navigation', { name: 'Topics' }).getByRole('tab');
-      await expect(topics.nth(1)).toHaveText('Books');
-      await expect(topics.nth(2)).toHaveText('AI');
+      // The first feed already has a section for a topic picked in setup (spec 137).
+      const topics = page.getByRole('navigation', { name: 'Topics' });
+      await expect(topics.getByRole('button', { name: 'AI', exact: true })).toBeAttached();
+      expect(rows.followedTopics).toEqual(['books', 'ai']);
       expect(rows.onboarding).toEqual({ state: 'finished', step: null });
       expect(rows.alertCalls?.map((c) => c.name)).toContain('answer_alerts');
       await page.reload();

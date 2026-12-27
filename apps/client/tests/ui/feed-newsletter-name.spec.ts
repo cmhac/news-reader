@@ -9,6 +9,8 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`newsletter cards show only the name and a hidden Newsletter cue, ${mode}`, async ({
     page,
   }) => {
+    // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them on page 1.
+    if (mode === 'eink') await page.setViewportSize({ width: 1280, height: 6000 });
     await stubSupabase(page, { session: true, theme: mode });
     await page.goto('/feed');
     const letters = page.locator(".nr-feed-item[data-kind='newsletter']");

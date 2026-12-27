@@ -24,6 +24,14 @@ export const foldLabel = (others: number, letters = 0): string =>
     letters > 0 ? ` · ${letters} ${letters === 1 ? 'newsletter' : 'newsletters'}` : ''
   }`;
 
+/** The newsletters last found for each story, so a feed drawn again has its heights at once. */
+const found = new WeakMap<TopicsApi, Map<string, StoryLetter[]>>();
+const foundIn = (api: TopicsApi): Map<string, StoryLetter[]> => {
+  const have = found.get(api) ?? new Map<string, StoryLetter[]>();
+  found.set(api, have);
+  return have;
+};
+
 /**
  * Spec 113 US3: under a lead card, the other outlets' cards on the same story, folded. Opening
  * lists each outlet, time and headline; each row opens like its card. Folding never moves a card:
@@ -40,13 +48,16 @@ export function StoryFold({
   now = () => new Date(),
 }: StoryFoldProps) {
   const [open, setOpen] = useState(false);
-  const [letters, setLetters] = useState<StoryLetter[]>([]);
+  const [letters, setLetters] = useState(() => foundIn(api).get(groupId) ?? []);
 
   // The reader's own newsletter sections on the story, named on the fold (FR-028).
   useEffect(() => {
     let live = true;
     api.storyLetters(groupId).then(
-      (rows) => live && setLetters(rows),
+      (rows) => {
+        foundIn(api).set(groupId, rows);
+        if (live) setLetters(rows);
+      },
       () => live && setLetters([]),
     );
     return () => {

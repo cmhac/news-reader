@@ -8,6 +8,8 @@ export interface ShortTopic {
   codes: readonly string[];
   /** The main topic it belongs to. */
   main: string;
+  /** The short topic it is part of, if any. */
+  inside: string | null;
   /** Offered in setup. */
   setup: boolean;
 }

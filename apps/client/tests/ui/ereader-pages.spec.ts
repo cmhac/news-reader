@@ -56,7 +56,13 @@ test('a row that grows after the page is laid out (a late picture) is never cut 
 }) => {
   await openFeed(page);
   await expect(feedBar(page).getByText('Page 1')).toBeVisible();
-  const before = await feedPage(page);
+  // The first page with more than one card: the ones before it hold a list and large pictures.
+  let before = await feedPage(page);
+  for (let turns = 0; turns < 6; turns += 1) {
+    before = await feedPage(page);
+    if (before.rows.length > 1 && !before.rows[0]?.key.startsWith('line:')) break;
+    await feedBar(page).getByRole('button', { name: 'Older' }).click();
+  }
   expect(before.rows.length).toBeGreaterThan(1);
   const last = before.rows[before.rows.length - 1]!.key;
   await page.evaluate((key) => {
@@ -172,7 +178,7 @@ test('a newsletter turns pages like a book, with no line cut and back to the sam
 }) => {
   await openFeed(page);
   const feedPages = feedBar(page);
-  await page.getByText('Sample newsletter subject line').click();
+  await page.getByText('Sample newsletter subject line').first().click();
   const bar = page.getByRole('navigation', { name: 'Newsletter pages' });
   await expect(bar.getByText(/^Page 1 of \d+$/)).toBeVisible();
   // The count settles once the pictures are in.
@@ -215,7 +221,7 @@ test('a newsletter turns pages like a book, with no line cut and back to the sam
 
 test('a newsletter scrolls as before in light mode', async ({ page }) => {
   await openFeed(page, 'light');
-  await page.getByText('Sample newsletter subject line').click();
+  await page.getByText('Sample newsletter subject line').first().click();
   await expect(page.locator('iframe.nr-letter__frame')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Newsletter pages' })).toHaveCount(0);
 });
@@ -224,7 +230,7 @@ test('E-reader pages pass axe', async ({ page }) => {
   await openFeed(page);
   await expect(feedBar(page)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByText('Sample newsletter subject line').click();
+  await page.getByText('Sample newsletter subject line').first().click();
   await expect(page.locator('.nr-letter').getByText(/^Page 1 of/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

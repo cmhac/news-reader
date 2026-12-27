@@ -24,7 +24,7 @@ This changes the feed screen in the web, phone and desktop apps, which share one
 
 ## Status
 
-Approved, being built
+Built, in review
 
 ## Links
 

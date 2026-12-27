@@ -88,11 +88,37 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { swipe: 'Saved', dx: 160 },
     { wait: 800 },
   ],
-  // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
+  // Spec 137: scroll through the sections while the topic bar follows, jump with its tabs, open a
+  // topic from its heading and come back, then mark a newsletter read in the list at the top.
+  // Record with --real-time.
+  '/feed?rec=topic-sections': [
+    { wait: 1500 },
+    { scroll: 600 },
+    { key: 'PageDown' },
+    { wait: 800 },
+    { scroll: 900 },
+    { key: 'PageDown' },
+    { wait: 800 },
+    { click: 'More stories', in: 'Topics', inRole: 'navigation' },
+    { wait: 1500 },
+    { click: 'Local government, busier than usual', in: 'Topics', inRole: 'navigation' },
+    { wait: 1500 },
+    { click: 'Local government', exact: true },
+    { wait: 1500 },
+    { click: 'Back to Feed' },
+    { wait: 1200 },
+    { click: 'Newsletters', in: 'Topics', inRole: 'navigation' },
+    { wait: 1200 },
+    { hold: 'Sample newsletter subject line' },
+    { wait: 800 },
+    { click: 'Mark read', exact: true },
+    { wait: 1500 },
+  ],
+  // Spec 121: a topic from its heading, Follow beside its name, then Edit topics: find a topic, follow
   // it, move it up with the keyboard, and open it from the sheet.
   '/feed?rec=follow-topics': [
     { wait: 1200 },
-    { click: 'Local government, busier than usual', role: 'tab' },
+    { click: 'Local government', exact: true },
     { wait: 1200 },
     { click: 'Follow Local government', exact: true },
     { wait: 1200 },
@@ -100,6 +126,8 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { key: 'PageDown' },
     { wait: 800 },
     { key: 'PageUp' },
+    { wait: 800 },
+    { click: 'Back to Feed' },
     { wait: 800 },
     { click: 'Edit topics', exact: true },
     { wait: 1200 },
@@ -112,17 +140,17 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 800 },
     { click: 'Movies', exact: true },
     { wait: 1500 },
-    { click: 'All', role: 'tab', exact: true },
+    { click: 'Back to Feed' },
     { wait: 1500 },
   ],
-  // Spec 119: picking a topic filters the feed and the bar's tabs stay the same.
+  // Specs 119, 137: the bar's tabs stay the same as they move the feed to their sections.
   '/feed?rec=topic-bar': [
     { wait: 800 },
-    { click: 'Politics', role: 'tab' },
+    { click: 'More stories', in: 'Topics', inRole: 'navigation' },
     { wait: 1200 },
-    { click: 'Business', role: 'tab' },
+    { click: 'Latest', in: 'Topics', inRole: 'navigation' },
     { wait: 1200 },
-    { click: 'All', role: 'tab', exact: true },
+    { click: 'Newsletters', in: 'Topics', inRole: 'navigation' },
     { wait: 1200 },
   ],
   // Spec 114: a newsletter's own text size, from its ⋯ menu; only the email changes.

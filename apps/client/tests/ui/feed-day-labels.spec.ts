@@ -8,6 +8,8 @@ import { stubSupabase } from '../support-supabase';
 
 for (const mode of ['light', 'dark', 'eink'] as const) {
   test(`cards show a clock time or a day label, ${mode}`, async ({ page }) => {
+    // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them on page 1.
+    if (mode === 'eink') await page.setViewportSize({ width: 1280, height: 6000 });
     await stubSupabase(page, { session: true, theme: mode });
     await page.goto('/feed');
     const times = page.locator('.nr-feed-item__time');

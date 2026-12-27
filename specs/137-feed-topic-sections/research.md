@@ -10,6 +10,7 @@
 
 - **Decision**: The main feed's first request asks for 150 rows instead of 30, and asks again until the last row's ranking time is more than 24 hours old.
 - **Rationale**: A row's ranking time is never earlier than its feed time (spec 093), so once ranking time passes 24 hours, no newer item is left. One larger request is faster than four of 30. The 2-minute check already reads down to the last loaded row, and uses the same size.
+- **Measured** (SC-005): from the last script loaded to the first card on screen, on a phone-sized screen with the processor slowed 4 times and sample rows, the middle of 5 runs was 1.2 seconds with 30 rows in the day and 1.6 with 150. That is a third of a second more, inside the half second allowed. The larger answer adds about 100 KB before compression.
 - **Alternatives considered**: One request per topic (up to 10 requests, and a story in two topics comes twice).
 
 ## R3. Followed topics with nothing new
@@ -27,12 +28,15 @@
 - **Decision**: The layout stores ids, not rows. It is worked out again only when the bar's store opens (app start, or 30 minutes away, spec 121), when the reader refreshes, or when the reader changes which outlets they follow. The main feed's rows, layout and place are kept in memory while a topic, a source or another screen is open.
 - **Rationale**: Today, leaving the feed screen and coming back loads it from scratch, which would reorder it.
 - **Outlets**: Without the last rule, following an outlet would put its whole day in Latest.
+- **Slow topics**: When the topics take more than 5 seconds, the feed is one list until the next opening. Using them as soon as they came would move everything under the reader.
+- **Order of work**: After a check or a refresh the sections are worked out once the new rows have been drawn, not in the same step, because until then the screen still holds the old rows.
 
 ## R6. Items that arrive or change after the layout
 
 | Item | Goes to |
 | --- | --- |
-| News from the last 24 hours | The top of Latest |
+| News that was posted or found after the layout | The top of Latest |
+| News that was folded or hidden until now | Its topic's section or More stories, where it would have been |
 | Unread newsletter that is pinned | The list only |
 | Newsletter that isn't in a section (read, or not pinned) | More stories, or Earlier when older than 24 hours |
 | Anything older | Earlier |

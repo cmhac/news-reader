@@ -54,12 +54,12 @@ test('read items turn gray, and marking one unread brings its colour back', asyn
     .filter({ has: page.locator('.nr-feed-item__thumb') })
     .first();
   await expect(read).toBeVisible();
-  const headline = (await read.locator('.nr-feed-item__headline').textContent()) ?? '';
+  const id = await read.evaluate((el) => el.closest('[data-row]')!.getAttribute('data-row'));
   expect(await css(read.locator('.nr-feed-item__thumb'), 'filter')).toBe('grayscale(1)');
   expect(await css(read.locator('.nr-logo'), 'filter')).toBe('grayscale(1)');
   await read.locator('.nr-feed-item__open').click({ button: 'right' });
   await page.getByRole('button', { name: 'Mark unread' }).click();
-  const again = page.locator('.nr-feed-item').filter({ hasText: headline }).first();
+  const again = page.locator(`[data-row="${id}"] .nr-feed-item`);
   await expect(again).toHaveAttribute('data-read', 'false');
   expect(await css(again.locator('.nr-feed-item__thumb'), 'filter')).toBe('none');
   expect(await css(again.locator('.nr-feed-item__body'), 'border-inline-start-color')).toBe(

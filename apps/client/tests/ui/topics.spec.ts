@@ -3,35 +3,35 @@ import { expect, test, type Page } from '@playwright/test';
 import type { FeedEntry } from '@news-reader/contracts';
 import { stubSupabase } from '../support-supabase';
 
-/** Spec 113: the topic bar, story folds and Wrong topic, on phones, computers and E-reader. */
+/**
+ * Spec 113: the topic bar, story folds and Wrong topic, on phones, computers and E-reader. The bar
+ * moves between the feed's sections (spec 137, feed-sections.spec.ts); a topic's own feed has none.
+ */
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Topics' });
+/** The bar's tabs, without Edit topics. */
+const tabs = (page: Page) => bar(page).locator('button:not(.nr-topicbar__edit)');
 const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const box = async (page: Page, selector: string) =>
   (await page.locator(selector).first().boundingBox())!;
 
-test('the topic bar narrows the feed in place and stays clear of the tabs', async ({
+test('the topic bar stays clear of the tabs, and a heading opens the topic', async ({
   page,
 }, info) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   await expect(bar(page)).toBeVisible();
-  await expect(bar(page).getByRole('tab', { name: 'All', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
   // Names only, no counts (Chris, Dec 22).
-  for (const text of await bar(page).getByRole('tab').allTextContents())
-    expect(text).not.toMatch(/\d/);
+  for (const text of await tabs(page).allTextContents()) expect(text).not.toMatch(/\d/);
   const topic = await box(page, '.nr-topicbar');
   if (info.project.name === 'phone') {
     // Above the bottom tabs, never over them or over the last card.
-    const tabs = await box(page, '.nr-tabs');
-    expect(topic.y + topic.height).toBeLessThanOrEqual(tabs.y + 1);
+    const below = await box(page, '.nr-tabs');
+    expect(topic.y + topic.height).toBeLessThanOrEqual(below.y + 1);
   } else {
     // Under the feed header, above the list.
-    const header = await box(page, '.nr-feed__header, header');
-    expect(topic.y).toBeGreaterThanOrEqual(header.y);
+    const header = await box(page, '.nr-feed__header');
+    expect(topic.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
   }
   // No sideways page scroll from a long bar (the bar scrolls inside itself).
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -39,29 +39,20 @@ test('the topic bar narrows the feed in place and stays clear of the tabs', asyn
   );
   await noViolations(page);
 
-  const tabNames = await bar(page).getByRole('tab').allTextContents();
-  await bar(page).getByRole('tab', { name: 'Politics' }).click();
-  await expect(page).toHaveURL(/\/feed\?topic=11000000$/);
-  await expect(page.getByText(/^\d+ items? in your feed · newest first$/)).toBeVisible();
+  await page.locator('h2').getByRole('button', { name: 'Local government' }).click();
+  await expect(page).toHaveURL(/\/feed\?topic=local-government$/);
+  await expect(page.getByText(/^Busier than usual · \d+ items? in 2 days$/)).toBeVisible();
   // Spec 120: the heading names the topic, clear of the Follow button, and the line doesn't repeat it.
   const title = page.locator('h1.nr-feed__title');
-  await expect(title).toHaveText('Politics');
+  await expect(title).toHaveText('Local government');
   const titleBox = (await title.boundingBox())!;
   const followBox = (await page.locator('.nr-followtopic').boundingBox())!;
   expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(followBox.x + 1);
-  // The bar never narrows (spec 119): same tabs, the picked one marked, no back arrow.
-  await expect(bar(page).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(bar(page).getByRole('tab')).toHaveText(tabNames);
-  // Edit topics is the only button: there is no back arrow.
-  await expect(bar(page).getByRole('button')).toHaveText(['Edit topics']);
+  await expect(bar(page)).toHaveCount(0);
   await expect(page.getByText(/Same story from/)).toHaveCount(0);
   await noViolations(page);
-  await bar(page).getByRole('tab', { name: 'All', exact: true }).click();
-  await expect(page).toHaveURL(/\/feed$/);
-  await expect(title).toHaveText('Feed');
+  await page.goto('/feed?topic=11000000');
+  await expect(page.getByText(/^\d+ items? in your feed · newest first$/)).toBeVisible();
 });
 
 test('the longest topic name wraps in the heading and leaves Follow in place (specs 120, 122)', async ({
@@ -87,7 +78,7 @@ for (const topic of ['11000000', 'local-government'])
   test(`Follow sits top right and moves nothing when tapped (${topic}, specs 121, 122)`, async ({
     page,
   }) => {
-    await stubSupabase(page, { session: true });
+    const { rows } = await stubSupabase(page, { session: true });
     await page.goto(`/feed?topic=${topic}`);
     const title = page.locator('h1.nr-feed__title');
     await page.getByRole('button', { name: /^Follow / }).click();
@@ -99,7 +90,7 @@ for (const topic of ['11000000', 'local-government'])
     expect(on.x).toBeGreaterThanOrEqual(place.x + place.width - 1);
     expect(on.width).toBeGreaterThanOrEqual(44);
     expect(on.height).toBeGreaterThanOrEqual(44);
-    await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => rows.followedTopics).toEqual([topic]);
     await noViolations(page);
     await button.click();
     await expect(page.getByRole('button', { name: /^Follow / })).toBeVisible();
@@ -142,41 +133,32 @@ for (const mode of ['light', 'dark', 'eink'])
     await noViolations(page);
   });
 
-/** Spec 121: followed topics, busier than usual, common and main topics, then Edit topics. */
-const tabs = (page: Page) => bar(page).getByRole('tab');
 const row = (page: Page) => page.locator('.nr-topicbar__row');
 
-test('the bar puts a busy topic first and Edit topics last, within reach', async ({ page }) => {
+test('the bar marks a busy topic and ends with Edit topics, within reach', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(tabs(page).nth(1)).toHaveAccessibleName('Local government, busier than usual');
+  await expect(bar(page).getByRole('button', { name: /busier than usual$/ })).toHaveAccessibleName(
+    'Local government, busier than usual',
+  );
   const view = (await row(page).boundingBox())!;
-  const busy = (await tabs(page).nth(1).boundingBox())!;
-  // In view without scrolling (SC-006).
-  expect(busy.x + busy.width).toBeLessThanOrEqual(view.x + view.width);
   // Within two screens of scrolling, and not over anything on the way (SC-005).
   const scroll = await row(page).evaluate(
     (el) => (el.scrollWidth - el.clientWidth) / el.clientWidth,
   );
   expect(scroll).toBeLessThanOrEqual(2);
+  await expect(bar(page).getByRole('button').last()).toHaveText('Edit topics');
   const edit = bar(page).getByRole('button', { name: 'Edit topics' });
   await edit.scrollIntoViewIfNeeded();
   const last = (await edit.boundingBox())!;
   expect(last.x + last.width).toBeLessThanOrEqual(view.x + view.width + 1);
-  // Tapping the busy topic says why it is there and moves no tab (SC-001).
-  const names = await tabs(page).allTextContents();
-  await tabs(page).nth(1).click();
-  await expect(page).toHaveURL(/topic=local-government$/);
-  await expect(page.getByText(/^Busier than usual · \d+ items? in 2 days$/)).toBeVisible();
-  await expect(tabs(page)).toHaveText(names);
-  await noViolations(page);
 });
 
 for (const mode of ['light', 'dark', 'eink'])
   test(`Edit topics follows, reorders and opens topics (${mode})`, async ({ page }) => {
     const { rows } = await stubSupabase(page, { session: true, followedTopics: ['ai', 'schools'] });
     await page.goto(`/feed?mode=${mode}`);
-    await expect(tabs(page).nth(1)).toHaveText('AI');
+    await expect(bar(page)).toBeVisible();
     await bar(page).getByRole('button', { name: 'Edit topics' }).click();
     const sheet = page.getByRole('dialog', { name: 'Topics' });
     await expect(sheet).toBeVisible();
@@ -213,9 +195,9 @@ for (const mode of ['light', 'dark', 'eink'])
     await expect(sheet).toHaveCount(0);
     await expect(page).toHaveURL(/topic=15000000$/);
     await expect.poll(() => rows.followedTopics).toEqual(['hockey', 'schools', 'ai']);
-    await page.reload();
-    await expect(tabs(page).nth(1)).toHaveText('Hockey');
-    await expect(tabs(page).nth(2)).toHaveText('Schools');
+    await page.goto(`/feed?mode=${mode}`);
+    await bar(page).getByRole('button', { name: 'Edit topics' }).click();
+    await expect(own).toHaveText([/^Hockey/, /^Schools/, /^AI/]);
   });
 
 test('a story fold lists the other outlets, and Not the same story brings a card back', async ({
@@ -266,9 +248,6 @@ test('in E-reader the topic bar sits above the page bar', async ({ page }) => {
   await page.goto('/feed');
   await expect(bar(page)).toBeVisible();
   await expect(bar(page)).toHaveClass(/nr-topicbar--pages/);
-  const tabNames = await bar(page).getByRole('tab').allTextContents();
-  await bar(page).getByRole('tab', { name: 'Politics' }).click();
-  await expect(bar(page).getByRole('tab')).toHaveText(tabNames);
   const topic = await box(page, '.nr-topicbar');
   const pages = await box(page, '[aria-label="Feed pages"]');
   expect(topic.y + topic.height).toBeLessThanOrEqual(pages.y + 1);
