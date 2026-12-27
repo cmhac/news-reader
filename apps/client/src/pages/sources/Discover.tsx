@@ -1,6 +1,7 @@
-import { ChevronLeft, ErrorState } from '@news-reader/ui';
+import { ErrorState } from '@news-reader/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BackButton } from '../../nav/BackButton';
 import type { Outlet } from '../../data/catalogueApi';
 import type { SourceCount } from '../../data/feedApi';
 import { openLink } from '../../native/openLink';
@@ -151,14 +152,7 @@ export function Discover({ app }: { app: ReadyState }) {
       <main className="nr-app__body">
         <div className="nr-page nr-discover">
           <div className="nr-discover__title">
-            <button
-              type="button"
-              className="nr-feed__back"
-              aria-label="Back to Sources"
-              onClick={() => navigate('/sources')}
-            >
-              <ChevronLeft />
-            </button>
+            <BackButton label="Back to Sources" onClick={() => navigate('/sources')} />
             <h1 className="nr-page__title">Discover outlets</h1>
           </div>
           {follow.status ? (

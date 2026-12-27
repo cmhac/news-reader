@@ -229,7 +229,6 @@ body,
 }
 
 .nr-linkbutton:focus-visible,
-.nr-option:focus-visible,
 .nr-row:focus-visible {
   outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
@@ -354,7 +353,6 @@ body,
   flex-shrink: 0;
 }
 
-.nr-option,
 .nr-row {
   display: flex;
   align-items: center;
@@ -371,26 +369,10 @@ body,
   cursor: pointer;
 }
 
-.nr-option__name,
 .nr-row__name {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.nr-option__kind {
-  display: block;
-  color: var(--nr-color-meta);
-  font-size: var(--nr-text-label);
-}
-
-.nr-option__check {
-  width: var(--nr-space-4);
-  font-weight: 700;
-}
-
-.nr-option[aria-selected='true'] {
-  font-weight: 700;
 }
 
 .nr-count {

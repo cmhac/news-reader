@@ -1,8 +1,8 @@
 import { FOLLOW_FULL } from './EditTopicsSheet';
-import { FollowButton } from './FollowButton';
+import { SmallFollow } from '../follow/SmallFollow';
 import type { TopicBarState } from './useTopicBar';
 
-/** Follow beside the feed heading (spec 121 FR-013); nothing for a topic nobody can follow. */
+/** Follow at the top right of the feed heading (specs 121, 122); nothing for a topic nobody can follow. */
 export function FollowTopic({
   bar,
   topic,
@@ -24,7 +24,11 @@ export function FollowTopic({
   };
   return (
     <span className="nr-followtopic">
-      <FollowButton name={bar.name(topic)} following={following} onToggle={() => void toggle()} />
+      <SmallFollow
+        following={following}
+        label={`${following ? 'Following' : 'Follow'} ${bar.name(topic)}`}
+        onClick={() => void toggle()}
+      />
     </span>
   );
 }
