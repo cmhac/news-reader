@@ -18,7 +18,7 @@ This is part of the reading app on web, phone and desktop. Keeping a newsletter'
 
 ## Status
 
-Draft, approved for building.
+Built, waiting for review.
 
 ## Links
 
