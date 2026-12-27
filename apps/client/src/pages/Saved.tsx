@@ -16,6 +16,7 @@ import { BLOCK_ATTR, useFeedPager } from '../ereader/useFeedPager';
 import { useReaderPaging } from '../ereader/useReaderPaging';
 import { useApp } from '../shell/AppContext';
 import { useWide } from '../shell/useWide';
+import { TitleSkeleton } from '../shell/TitleSkeleton';
 import { FeedFailed, FeedSkeleton, OfflineNotice } from './FeedStates';
 import { CollectionMenu, DeleteCollection } from './CollectionMenu';
 import { CollectionName } from './CollectionName';
@@ -111,6 +112,8 @@ function SavedView({ collectionId }: { collectionId?: string }) {
   const [deleting, setDeleting] = useState(false);
   const [picking, setPicking] = useState(false);
   const [adding, setAdding] = useState(false);
+  /** The collection list could not be read, so there is no name to wait for (spec 130). */
+  const [unlisted, setUnlisted] = useState(false);
   const refreshInfo = useCallback(() => setInfoTry((n) => n + 1), []);
   useEffect(() => {
     if (!collectionId) return;
@@ -126,7 +129,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
           setOthers(list);
         }
       },
-      () => undefined,
+      () => live && setUnlisted(true),
     );
     return () => {
       live = false;
@@ -424,7 +427,9 @@ function SavedView({ collectionId }: { collectionId?: string }) {
           >
             <ChevronLeft />
           </button>
-          <h1 className="nr-feed__title">{title}</h1>
+          <h1 className="nr-feed__title">
+            {title || (unlisted ? 'Collection' : <TitleSkeleton />)}
+          </h1>
           {collectionId && info ? (
             <button
               type="button"
@@ -438,9 +443,10 @@ function SavedView({ collectionId }: { collectionId?: string }) {
           ) : null}
         </div>
         {collectionId ? (
-          info ? (
+          // Spec 130: the line keeps its place while the name is on the way.
+          info || !unlisted ? (
             <div className="nr-feed__row nr-feed__meta">
-              <span>{collectionMeta(info.count)}</span>
+              <span>{info ? collectionMeta(info.count) : '\u00a0'}</span>
             </div>
           ) : null
         ) : listed ? (
