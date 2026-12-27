@@ -1,0 +1,12 @@
+{
+  "hash": "34a129f1d7ce3685e55cbe741d383b489ad2a36297ce0c10672379a8555e3305",
+  "commit": "4531802d82fd08885c846c30713f910fc7a72397",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "No screen changed. The four files are Playwright tests and their helpers under apps/client/tests, which no screen renders, so there was nothing to review visually or to record."
+  ]
+}
