@@ -161,6 +161,12 @@ body,
   gap: var(--nr-space-3);
 }
 
+/* The heading row is as tall as a tap target, with or without a button beside the title (spec 122),
+   so the title stays at the same height on every feed. */
+.nr-feed__row:not(.nr-feed__meta) {
+  min-height: var(--nr-target);
+}
+
 /* Spec 048: the back button sits left of a single source's name, centered on the whole title. */
 .nr-feed__titlegroup {
   display: flex;
@@ -182,11 +188,6 @@ body,
   background: transparent;
   color: var(--nr-color-ink);
   cursor: pointer;
-}
-
-.nr-feed__row > .nr-button {
-  flex-shrink: 0;
-  white-space: nowrap;
 }
 
 .nr-feed__back:focus-visible {
@@ -229,7 +230,6 @@ body,
 }
 
 .nr-linkbutton:focus-visible,
-.nr-option:focus-visible,
 .nr-row:focus-visible {
   outline: var(--nr-focus-width) solid var(--nr-color-ink);
   outline-offset: var(--nr-border-width);
@@ -354,7 +354,6 @@ body,
   flex-shrink: 0;
 }
 
-.nr-option,
 .nr-row {
   display: flex;
   align-items: center;
@@ -371,26 +370,10 @@ body,
   cursor: pointer;
 }
 
-.nr-option__name,
 .nr-row__name {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.nr-option__kind {
-  display: block;
-  color: var(--nr-color-meta);
-  font-size: var(--nr-text-label);
-}
-
-.nr-option__check {
-  width: var(--nr-space-4);
-  font-weight: 700;
-}
-
-.nr-option[aria-selected='true'] {
-  font-weight: 700;
 }
 
 .nr-count {

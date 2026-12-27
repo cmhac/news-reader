@@ -13,7 +13,7 @@ test('a signed-in reader moves between Feed, Sources and Settings', async ({ pag
   await page.goto('/sign-in');
   await expect(page).toHaveURL(/\/feed$/);
   // The Sources button's name gains the waiting-senders badge once the count loads (spec 025).
-  // The feed's "Sources ▾" menu shares the word (spec 048), so look in the main navigation.
+  // Other buttons name Sources too ("Back to Sources"), so look in the main navigation.
   await page
     .getByRole('navigation')
     .getByRole('button', { name: /^Sources( |$)/ })

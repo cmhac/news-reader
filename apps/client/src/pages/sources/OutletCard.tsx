@@ -18,31 +18,33 @@ export interface OutletCardProps {
   onOpenStory: (url: string) => void;
 }
 
+/** How a screen reader names an outlet's Follow button. */
+export const followLabel = (name: string, following: boolean) =>
+  following ? `Following ${name}. Tap to stop following` : `Follow ${name}`;
+
 /** The Follow or Following button an outlet card and the preview share (spec 084 contracts/ui.md). */
 export function FollowButton({
   name,
   following,
   busy,
-  wide = false,
   onToggle,
 }: {
   name: string;
   following: boolean;
   busy: boolean;
-  wide?: boolean;
   onToggle: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`nr-follow${following ? ' nr-follow--on' : ''}${wide ? ' nr-follow--wide' : ''}`}
+      className={`nr-follow${following ? ' nr-follow--on' : ''}`}
       aria-pressed={following}
-      aria-label={following ? `Following ${name}. Tap to stop following` : `Follow ${name}`}
+      aria-label={followLabel(name, following)}
       disabled={busy}
       onClick={onToggle}
     >
       <span aria-hidden="true">{following ? '✓' : '+'}</span>
-      {following ? 'Following' : wide ? `Follow ${name}` : 'Follow'}
+      {following ? 'Following' : 'Follow'}
     </button>
   );
 }

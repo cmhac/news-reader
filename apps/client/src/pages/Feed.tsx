@@ -1,4 +1,4 @@
-import { Button, ChevronLeft, FeedItem } from '@news-reader/ui';
+import { Button, FeedItem } from '@news-reader/ui';
 import {
   useEffect,
   useLayoutEffect,
@@ -11,14 +11,7 @@ import {
 } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import type { FeedEntry } from '@news-reader/contracts';
-import {
-  filterFromSearch,
-  filterKey,
-  filterToSearch,
-  folds,
-  topicOf,
-  type Filter,
-} from '../data/feedApi';
+import { filterFromSearch, filterKey, filterToSearch, folds, topicOf } from '../data/feedApi';
 import { StoryFold } from '../topics/StoryFold';
 import { TopicBar } from '../topics/TopicBar';
 import { EditTopicsSheet, recentItems } from '../topics/EditTopicsSheet';
@@ -50,7 +43,6 @@ import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter, SAVE_FAILED } from './Letter';
 import { UndoBar } from './UndoBar';
-import { SourceFilter } from './SourceFilter';
 import { SwipeRow } from './SwipeRow';
 import {
   keepPlace,
@@ -68,7 +60,9 @@ import { turnFromKey, turnFromSwipe, turnFromTap, type Turn } from '../ereader/t
 import { BLOCK_ATTR, useFeedPager } from '../ereader/useFeedPager';
 import { useReaderPaging } from '../ereader/useReaderPaging';
 import { EreaderSwitch } from '../ereader/EreaderSwitch';
+import { BackButton } from '../nav/BackButton';
 import { carry, originFrom, originLabel } from '../nav/origin';
+import { useShowHidden } from '../feed/showHidden';
 import { useFiling } from './useFiling';
 import './feedHidden.css';
 import { othersOf, topicsOf } from '../topics/entryTopics';
@@ -104,8 +98,8 @@ function FeedView() {
   const articleId = useMatch('/feed/article/:id')?.params.id;
   // News opens in the phone's browser view or the default browser (spec 033), never in the app.
   const kind = useMemo(() => shellKind(), []);
-  // "Show hidden items" is not remembered: off again on a fresh visit (spec 043 clarify Q2).
-  const [showHidden, setShowHidden] = useState(false);
+  // "Show hidden items" is set in Settings and not remembered (specs 043, 122).
+  const [showHidden] = useShowHidden(app.feed);
   const feed = useFeed(app.feed, filter, { showHidden });
   // Spec 110: Add to collection, and the bars after saving and filing.
   const filing = useFiling(app.collections, {
@@ -116,7 +110,6 @@ function FeedView() {
   useAppBadge(alerts, feed.status === 'ready' ? newsletterUnread(feed.counts) : null);
   // Touch screens hide with a swipe; wide layouts get the ⋯ button (spec 043).
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [menu, setMenuItem] = useState<FeedItemView | null>(null);
   /** Spec 113: the menu's entry when it was opened inside a story fold (not in the lists). */
   const [foldEntry, setFoldEntry] = useState<FeedEntry | null>(null);
@@ -340,17 +333,11 @@ function FeedView() {
     return () => observer.disconnect();
   }, [hasMore, loadMore, feed.items.length]);
 
-  const choose = (next: Filter) => {
-    setFilterOpen(false);
-    navigate(`/feed${filterToSearch(next)}`);
-  };
-
   // Opened from Sources or the request page: back returns there, undoing the entries added since
-  // (spec 088). A choice in the source list passes no origin, so it goes to the full feed (spec 048).
+  // (spec 088). Without one, a single source or a topic goes back to the full feed (specs 048, 122).
   const origin = useMemo(() => originFrom(location.state), [location.state]);
   const goBack = () => {
-    if (!origin) return choose({ kind: 'all' });
-    setFilterOpen(false);
+    if (!origin) return navigate(`/feed${filterToSearch({ kind: 'all' })}`);
     navigate(-origin.steps);
   };
 
@@ -541,7 +528,7 @@ function FeedView() {
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
   else if (feed.items.length === 0 && feed.pinned.length === 0)
     body = name ? (
-      <FilteredEmpty name={name} onAll={() => choose({ kind: 'all' })} />
+      <FilteredEmpty name={name} onAll={() => navigate('/feed')} />
     ) : allHidden ? (
       <NothingChosen onSources={() => navigate('/sources')} onSetup={() => navigate('/setup')} />
     ) : (
@@ -681,28 +668,12 @@ function FeedView() {
       <header className="nr-feed__header">
         <div className={`nr-feed__row${topic ? ' nr-feed__row--topic' : ''}`}>
           <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
-            {name ? (
-              <button
-                type="button"
-                className="nr-feed__back"
-                aria-label={originLabel(origin)}
-                onClick={goBack}
-              >
-                <ChevronLeft />
-              </button>
-            ) : null}
+            {name || topic ? <BackButton label={originLabel(origin)} onClick={goBack} /> : null}
             <h1 className="nr-feed__title">{name ?? (topic && bar ? bar.name(topic) : 'Feed')}</h1>
-            {topic && bar ? (
-              <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
-            ) : null}
           </div>
-          <Button
-            aria-expanded={filterOpen}
-            data-nr-filter-toggle=""
-            onClick={() => setFilterOpen((v) => !v)}
-          >
-            Sources ▾
-          </Button>
+          {topic && bar ? (
+            <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
+          ) : null}
         </div>
         <div className="nr-feed__row nr-feed__meta">
           <span>
@@ -799,17 +770,6 @@ function FeedView() {
           nextDisabled={!pager.canNext || pager.loading}
           onPrev={() => turn('prev')}
           onNext={() => turn('next')}
-        />
-      ) : null}
-      {filterOpen ? (
-        <SourceFilter
-          filter={filter}
-          counts={feed.counts}
-          total={newsletterUnread(feed.counts)}
-          onChoose={choose}
-          onClose={() => setFilterOpen(false)}
-          showHidden={showHidden}
-          onShowHidden={setShowHidden}
         />
       ) : null}
       {menu ? (

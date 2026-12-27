@@ -22,7 +22,7 @@ It changes the feed screen built in `023-client-feed`, the item menu, and the so
 
 ## Status
 
-Built Dec 11, 2026 (pull request 80); merged once its checks pass.
+Built Dec 11, 2026 (pull request 80). Since [122](../122-sources-list-follow-back/), Show hidden items is in Settings.
 
 ## Links
 

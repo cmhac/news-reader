@@ -1,4 +1,5 @@
 import { Button, CloseIcon, MailIcon } from '@news-reader/ui';
+import { SENDERS_PATH } from '../pages/Senders';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { closeBanner, closedCount, forgetClosed, showBanner } from './bannerDismiss';
@@ -26,7 +27,9 @@ export function SendersBanner({ connected }: { connected: boolean }) {
       <p className="nr-senders-banner__text">
         {count} {count === 1 ? 'newsletter' : 'newsletters'} to review
       </p>
-      <Button onClick={() => navigate('/sources#review')}>Review</Button>
+      <Button onClick={() => navigate(SENDERS_PATH, { state: { from: '/feed', steps: 1 } })}>
+        Review
+      </Button>
       <button
         type="button"
         className="nr-senders-banner__close"

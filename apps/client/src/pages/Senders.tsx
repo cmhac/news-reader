@@ -1,6 +1,8 @@
 import { Button, EmptyState, ErrorState } from '@news-reader/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { BackButton } from '../nav/BackButton';
+import { carry, originFrom, originLabel } from '../nav/origin';
 import type { ConnectionState } from '../auth/useConnection';
 import type { GmailSenderMatch, NewsletterApi, Sender } from '../data/sendersApi';
 import { Confirm } from '../senders/Confirm';
@@ -11,7 +13,6 @@ import { useGmailSearch, type GmailSearchState } from '../senders/useGmailSearch
 import { useSenders, type Group, type Senders as SendersState } from '../senders/useSenders';
 import { useWaiting } from '../senders/useWaitingCount';
 import { AFTER_SIGN_IN, useApp } from '../shell/AppContext';
-import { useWide } from '../shell/useWide';
 import './senders.css';
 
 const GROUPS: { id: Group; label: string }[] = [
@@ -51,7 +52,14 @@ export function Senders() {
 }
 
 function SendersScreen({ api, reader }: { api: NewsletterApi; reader: ConnectionState }) {
-  const wide = useWide();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Where the reader came from; without it, the back arrow goes to Sources (spec 122).
+  const origin = originFrom(location.state);
+  const goBack = () => {
+    if (origin) navigate(-origin.steps);
+    else navigate('/sources');
+  };
   const waiting = useWaiting();
   const senders = useSenders(api, { onWaitingChange: waiting.set });
   const [params, setParams] = useSearchParams();
@@ -74,7 +82,8 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
         ...(q === '' ? {} : { q }),
         ...(finding ? { find: '1' } : {}),
       },
-      { replace },
+      // Each new entry is one more step back to where the reader came from.
+      { replace, state: replace ? location.state : carry(origin) },
     );
   };
   const choose = (next: Group) => go({ group: next });
@@ -218,11 +227,10 @@ function SendersScreen({ api, reader }: { api: NewsletterApi; reader: Connection
     <div className="nr-screen">
       <main className="nr-app__body">
         <div className="nr-page">
-          {wide ? null : (
-            <Link to="/sources" className="nr-back">
-              <span aria-hidden="true">‹</span> Sources
-            </Link>
-          )}
+          <BackButton
+            label={originLabel(origin ?? { from: '/sources', steps: 1 })}
+            onClick={goBack}
+          />
           <h1 className="nr-page__title">Review newsletters</h1>
           <p className="nr-page__intro">
             Until you decide, News reader keeps only the subject and first line of a sender’s 5
@@ -733,7 +741,7 @@ const PlusIcon = () => (
   </svg>
 );
 
-const SearchIcon = () => (
+export const SearchIcon = () => (
   <svg
     aria-hidden="true"
     className="nr-senders__search-icon"
@@ -746,7 +754,7 @@ const SearchIcon = () => (
   </svg>
 );
 
-const ClearIcon = () => (
+export const ClearIcon = () => (
   <svg aria-hidden="true" className="nr-senders__icon" viewBox="0 0 24 24" width="18" height="18">
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>

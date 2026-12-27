@@ -18,7 +18,7 @@ It reworks the senders screen from [035](../035-senders-page-review/) and [052](
 
 ## Status
 
-Built on Dec 16 2026 (review on Sources, as Chris chose); waiting for Chris to review and merge.
+Built Dec 16, 2026. Changed by [122](../122-sources-list-follow-back/): senders are decided on Review newsletters, and Sources shows one row that opens it.
 
 ## Links
 

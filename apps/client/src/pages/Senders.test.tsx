@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { Link, MemoryRouter, Route } from 'react-router-dom';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NOW, reader, renderAt, where } from '../../tests/app';
 import { demoNewsletterApi } from '../data/demoApi';
@@ -72,7 +72,7 @@ describe('Senders', () => {
     expect(rows[0]).toHaveTextContent('casey@platformer-weekend.news');
     expect(rows[0]).toHaveTextContent('2 hours ago');
     expect(rows[6]).toHaveTextContent('updates@render.com');
-    expect(screen.getByRole('link', { name: /Sources/ })).toHaveAttribute('href', '/sources');
+    expect(screen.getByRole('button', { name: 'Back to Sources' })).toBeInTheDocument();
     expect(
       await screen.findByRole('button', { name: 'Sources 12 newsletters to review' }),
     ).toBeVisible();
@@ -240,11 +240,36 @@ describe('Senders', () => {
     expect(r.connect).toHaveBeenCalled();
   });
 
-  it('has no back link beside the desktop sidebar', async () => {
+  it('has the back arrow on a computer too (spec 122)', async () => {
     setWide(true);
     open();
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Sources/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Back to Sources' })).toBeInTheDocument();
+  });
+
+  it('goes back past the tabs to the page it was opened from (spec 122)', async () => {
+    renderAt({
+      path: '/feed',
+      routes: (
+        <>
+          <Route
+            path="/feed"
+            element={
+              <Link to="/sources/senders" state={{ from: '/feed', steps: 1 }}>
+                open review
+              </Link>
+            }
+          />
+          <Route path="/sources/senders" element={<Senders />} />
+        </>
+      ),
+      reader: reader({ connection: CONNECTED }),
+    });
+    fireEvent.click(screen.getByRole('link', { name: 'open review' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Approved/ }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'a' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Feed' }));
+    expect(where()).toBe('/feed');
   });
 
   it('sends the old Settings address to the new one, group kept', async () => {
@@ -256,10 +281,10 @@ describe('Senders', () => {
     expect(where()).toBe(`${SENDERS_PATH}?group=approved`);
   });
 
-  it('goes back to Sources, where See all opens the screen again (spec 092)', async () => {
+  it('goes back to Sources, where the review row opens the screen again (spec 092)', async () => {
     open();
-    fireEvent.click(await screen.findByRole('link', { name: /Sources/ }));
-    fireEvent.click(await screen.findByRole('link', { name: 'See all 12 waiting' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Sources' }));
+    fireEvent.click(await screen.findByRole('link', { name: /newsletters to review/ }));
     expect(await screen.findByRole('tab', { name: 'Waiting 12' })).toBeInTheDocument();
     expect(where()).toBe(SENDERS_PATH);
   });

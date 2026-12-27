@@ -11,17 +11,6 @@ test('feed list stays inside the viewport without horizontal scroll', async ({ p
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the feed header keeps the filter on one line at 320 px', async ({ page }) => {
-  await stubSupabase(page, { session: true });
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/feed');
-  await page.getByRole('article').first().waitFor();
-  for (const name of ['Sources ▾']) {
-    const box = await page.getByRole('button', { name }).boundingBox();
-    expect(box?.height ?? 99).toBeLessThan(60);
-  }
-});
-
 // Visual QA (coordinator review, Dec 10): the desktop sidebar had no icons; the mockup puts a
 // 20 px icon before each label.
 test('the desktop sidebar shows a 20 px icon before each place', async ({ page }) => {
