@@ -1,10 +1,25 @@
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { KEY_ROUTES, WIDTHS } from './routes.js';
+import { promisify } from 'node:util';
+import type { Browser, Page } from '@playwright/test';
+import { WIDTHS } from './routes.js';
+import {
+  browsersFolder,
+  encodeArgs,
+  ffmpegBuild,
+  frameList,
+  linkSystemFfmpeg,
+  steppedPage,
+  type SteppedSource,
+} from './recording-capture.js';
 import type { Manifest } from './recording-check.js';
+import { clipsAtOnce, parseArgs, type Pace } from './recording-options.js';
+import { screenFiles, screensHash } from './recording-screens.js';
 import { RECORDING_STEPS } from './recording-steps.js';
-import { runScript, scriptFor, type ScriptPage } from './recording-scripts.js';
+import { runScript, scriptFor } from './recording-scripts.js';
+import { loadScopes, SCOPES_FILE } from './scopes.js';
 
 const MIB = 1024 * 1024;
 /** One artifact publish accepts 64 MiB and 32 MiB a file (phase 0 experiments); stay under with a margin. */
@@ -15,7 +30,7 @@ export interface EncodeStep {
   crf: number;
   fps?: number;
 }
-/** Tried in order on the largest clip until the bundle fits. The first encode is CRF 32. */
+/** Tried in order on the largest clip until the bundle fits. The first encode is CRF 28. */
 export const ENCODE_STEPS: readonly EncodeStep[] = [
   { crf: 36 },
   { crf: 40 },
@@ -34,7 +49,7 @@ export interface ClipPlan {
   mode: RecordMode;
 }
 
-export function planClips(routes: readonly string[] = KEY_ROUTES): ClipPlan[] {
+export function planClips(routes: readonly string[]): ClipPlan[] {
   return routes.flatMap((route) =>
     RECORD_MODES.flatMap((mode) =>
       WIDTHS.map((w) => ({ route, width: w.width, height: w.height, mode })),
@@ -109,15 +124,51 @@ export function fitBudget(
   }
 }
 
+/** One clip's outcome: the file it was saved in, or why it stopped. */
+export type ClipResult = { plan: ClipPlan } & ({ file: string } | { reason: string });
+
 export function buildManifest(
-  commit: string,
-  recorded: { name: string; route: string; width: number; mode: string; file: string }[],
+  about: { commit: string; pace: Pace; screens: string },
+  results: readonly ClipResult[],
 ): Manifest {
+  const failed = results.flatMap((r) =>
+    'reason' in r ? [{ clip: clipName(r.plan), reason: r.reason }] : [],
+  );
   return {
-    commit,
-    clips: recorded.map((r) => ({ file: r.file, route: r.route, width: r.width, mode: r.mode })),
+    ...about,
+    clips: results.flatMap((r) =>
+      'file' in r
+        ? [{ file: r.file, route: r.plan.route, width: r.plan.width, mode: r.plan.mode }]
+        : [],
+    ),
+    ...(failed.length ? { failed } : {}),
   };
 }
+
+/** Runs `work` on every item, `limit` at a time, and keeps the results in the items' order. */
+export async function inParallel<T, R>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = [];
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await work(items[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: limit }, lane));
+  return results;
+}
+
+/** Paths from `git status --porcelain -z`: "XY path", where a rename is followed by its old path. */
+export const uncommitted = (status: string): string[] =>
+  status
+    .split('\0')
+    .filter(Boolean)
+    .map((line) => line.replace(/^[ MTADRCU?!]{2} /, ''));
 
 const esc = (t: string): string =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -137,6 +188,13 @@ export function renderIndexHtml(m: Manifest, date: string): string {
       return `<section><h2>${esc(route)}</h2><div class="clips">\n${clips}\n</div></section>`;
     })
     .join('\n');
+  const pace =
+    m.pace === 'stepped'
+      ? 'Stepped: the result of each step is shown and held. Movement between steps is left out.'
+      : 'Real time: movement is shown as it happens.';
+  const failed = m.failed?.length
+    ? `<h2>Not recorded</h2>\n<ul>${m.failed.map((f) => `<li>${esc(f.clip)}: ${esc(f.reason)}</li>`).join('')}</ul>\n`
+    : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI recording ${esc(m.commit.slice(0, 8))}</title>
@@ -144,140 +202,206 @@ export function renderIndexHtml(m: Manifest, date: string): string {
 </head><body>
 <h1>UI recording</h1>
 <p>Commit <code>${esc(m.commit)}</code>, recorded ${esc(date)}.</p>
-${sections}
+<p>${pace}</p>
+${failed}${sections}
 </body></html>
 `;
 }
 
 /* v8 ignore start */
-const encode = (webm: string, mp4: string, step: EncodeStep): number => {
-  execFileSync(
-    'ffmpeg',
-    [
-      '-y',
-      '-i',
-      webm,
-      ...(step.fps ? ['-r', String(step.fps)] : []),
-      '-c:v',
-      'libx264',
-      '-crf',
-      String(step.crf),
-      '-pix_fmt',
-      'yuv420p',
-      '-movflags',
-      '+faststart',
-      mp4,
-    ],
-    { stdio: 'ignore' },
-  );
-  return statSync(mp4).size;
-};
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const ORIGIN = 'http://localhost:5173';
+
+/** Starts the app unless it is already running. Returns how to stop what was started. */
+async function startApp(): Promise<() => void> {
+  const up = () =>
+    fetch(ORIGIN).then(
+      (r) => r.ok,
+      () => false,
+    );
+  if (await up()) return () => {};
+  const server = spawn('pnpm', ['dev:web'], { stdio: 'ignore', detached: true });
+  const stop = () => {
+    try {
+      if (server.pid) process.kill(-server.pid);
+    } catch {
+      // It already ended.
+    }
+  };
+  for (let i = 0; i < 120; i++) {
+    if (await up()) return stop;
+    await sleep(500);
+  }
+  stop();
+  throw new Error('the app did not start within a minute: run pnpm dev:web to see why');
+}
+
+/** Plays the flow's script, or walks down the whole page (spec 026 visual QA). */
+async function play(page: SteppedSource, plan: ClipPlan): Promise<void> {
+  await page.waitForTimeout(1500);
+  const script = scriptFor(plan.route);
+  if (script) return runScript(page, script);
+  const scrolled = () =>
+    page.evaluate(
+      `Math.max(window.scrollY, ...[...document.querySelectorAll('*')].map((el) => el.scrollTop))`,
+    );
+  for (let step = 0, last = -1; step < 30; step++) {
+    const now = await scrolled();
+    if (now === last) break;
+    last = now;
+    await page.mouse.wheel(0, Math.round(plan.height * 0.6));
+    await page.waitForTimeout(1200);
+  }
+}
+
+/** Films one clip and returns what to encode: a browser video, or a list of pictures. */
+async function film(browser: Browser, plan: ClipPlan, pace: Pace, raw: string): Promise<string> {
+  const name = clipName(plan);
+  const size = { width: plan.width, height: plan.height };
+  const ctx = await browser.newContext({
+    viewport: size,
+    colorScheme: plan.mode === 'dark' ? 'dark' : 'light',
+    storageState: clipStorage(plan),
+    ...(pace === 'real-time' ? { recordVideo: { dir: raw, size } } : {}),
+  });
+  try {
+    const page: Page = await ctx.newPage();
+    const waiting = new Set<unknown>();
+    page.on('request', (r) => waiting.add(r));
+    page.on('requestfinished', (r) => waiting.delete(r));
+    page.on('requestfailed', (r) => waiting.delete(r));
+    // Before the page opens, so every timer in the app uses the clock a stepped clip moves.
+    if (pace === 'stepped') await page.clock.install();
+    await page.goto(clipUrl(plan));
+    await page.mouse.move(plan.width / 2, plan.height / 2);
+    const source = page as unknown as SteppedSource;
+    if (pace === 'real-time') {
+      await play(source, plan);
+      await ctx.close();
+      return (await page.video()?.path()) as string;
+    }
+    const stepped = steppedPage(source, {
+      framePath: (n) => join(raw, `${name}-${n}.jpg`),
+      pending: () => waiting.size,
+      sleep,
+    });
+    await play(stepped.page, plan);
+    const list = join(raw, `${name}.txt`);
+    writeFileSync(list, frameList(stepped.frames));
+    return list;
+  } finally {
+    await ctx.close();
+  }
+}
 
 export async function main(args: string[]): Promise<number> {
-  if (spawnSync('ffmpeg', ['-version']).status !== 0) {
+  const options = parseArgs(args);
+  if ('error' in options) {
+    console.error(options.error);
+    return 2;
+  }
+  const { routes, pace } = options;
+  const ffmpeg = spawnSync('sh', ['-c', 'command -v ffmpeg'], { encoding: 'utf8' }).stdout.trim();
+  if (!ffmpeg) {
     console.error(
       'ffmpeg is required for pnpm record:ui. Install it (apt-get install ffmpeg or brew install ffmpeg).',
     );
     return 2;
   }
-  const status = execFileSync('git', ['status', '--porcelain', '--', 'apps', 'packages/ui'], {
-    encoding: 'utf8',
-  }).trim();
-  if (status) {
+  const cfg = loadScopes(SCOPES_FILE);
+  const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' });
+  const open = screenFiles(uncommitted(git('status', '--porcelain', '-uall', '-z')), cfg);
+  if (open.length) {
     console.error(
-      'Commit your frontend changes first: the recording must name the commit it shows.',
+      `Commit your screen changes first, because the recording names the commit it shows: ${open.join(', ')}`,
     );
     return 1;
   }
-  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const routes = args.length ? args : [...KEY_ROUTES];
+  const commit = git('rev-parse', 'HEAD').trim();
+  const started = Date.now();
   const out = resolve('.recordings');
+  const raw = join(out, 'raw');
   rmSync(out, { recursive: true, force: true });
-  mkdirSync(join(out, 'raw'), { recursive: true });
-  const up = () =>
-    fetch('http://localhost:5173').then(
-      (r) => r.ok,
-      () => false,
+  mkdirSync(raw, { recursive: true });
+
+  const browsers = browsersFolder(process.env, process.platform, homedir());
+  const linked =
+    pace === 'real-time'
+      ? linkSystemFfmpeg(browsers, ffmpegBuild(process.platform), ffmpeg)
+      : undefined;
+  // Playwright reads this when it is first imported, which is below.
+  if (linked) process.env.PLAYWRIGHT_BROWSERS_PATH = linked;
+  // Cloud threads keep a browser here that may not be the build Playwright looks for.
+  const cloud = '/opt/pw-browsers/chromium';
+  const executablePath = process.env.PW_CHROMIUM_PATH || (existsSync(cloud) ? cloud : undefined);
+
+  const sources: Record<string, string> = {};
+  let results: ClipResult[];
+  let stopApp = () => {};
+  let browser: Browser | undefined;
+  try {
+    stopApp = await startApp();
+    const { chromium } = await import('@playwright/test');
+    browser = await chromium.launch({ executablePath });
+    const running = browser;
+    const run = promisify(execFile);
+    results = await inParallel(
+      planClips(routes),
+      clipsAtOnce(pace, availableParallelism()),
+      async (plan) => {
+        const file = `${clipName(plan)}.mp4`;
+        try {
+          const source = await film(running, plan, pace, raw);
+          await run('ffmpeg', encodeArgs(source, join(out, file), { crf: 28 }));
+          sources[file] = source;
+          return { plan, file };
+        } catch (e) {
+          rmSync(join(out, file), { force: true });
+          return { plan, reason: (e as Error).message.split('\n')[0] as string };
+        }
+      },
     );
-  const server = (await up())
-    ? undefined
-    : spawn('pnpm', ['dev:web'], { stdio: 'ignore', detached: true });
-  for (let i = 0; server && i < 60 && !(await up()); i++)
-    await new Promise((r) => setTimeout(r, 500));
-  const { chromium } = await import('@playwright/test');
-  const browser = await chromium.launch({
-    executablePath: process.env.PW_CHROMIUM_PATH || undefined,
-  });
-  const recorded = [];
-  for (const plan of planClips(routes)) {
-    const name = clipName(plan);
-    const ctx = await browser.newContext({
-      viewport: { width: plan.width, height: plan.height },
-      colorScheme: plan.mode === 'dark' ? 'dark' : 'light',
-      storageState: clipStorage(plan),
-      recordVideo: { dir: join(out, 'raw'), size: { width: plan.width, height: plan.height } },
-    });
-    const page = await ctx.newPage();
-    await page.goto(clipUrl(plan));
-    await page.waitForTimeout(1500);
-    const script = scriptFor(plan.route);
-    if (script) {
-      await runScript(page as unknown as ScriptPage, script);
-    } else {
-      // Walk down the whole page, pausing on each screenful, so long pages (such as a
-      // snapshot page with every state) are seen in full (spec 026 visual QA).
-      await page.mouse.move(plan.width / 2, plan.height / 2);
-      const scrolled = () =>
-        page.evaluate(() =>
-          Math.max(
-            window.scrollY,
-            ...[...document.querySelectorAll('*')].map((el) => el.scrollTop),
-          ),
-        );
-      for (let step = 0, last = -1; step < 30; step++) {
-        const now = await scrolled();
-        if (now === last) break;
-        last = now;
-        await page.mouse.wheel(0, Math.round(plan.height * 0.6));
-        await page.waitForTimeout(1200);
-      }
-    }
-    const video = page.video();
-    await ctx.close();
-    const webm = join(out, 'raw', `${name}.webm`);
-    renameSync((await video?.path()) as string, webm);
-    const mp4 = join(out, `${name}.mp4`);
-    encode(webm, mp4, { crf: 32 });
-    recorded.push({
-      name,
-      route: plan.route,
-      width: plan.width,
-      mode: plan.mode,
-      file: `${name}.mp4`,
-    });
+  } finally {
+    await browser?.close();
+    stopApp();
+    if (linked) rmSync(linked, { recursive: true, force: true });
   }
-  await browser.close();
-  if (server?.pid) process.kill(-server.pid);
-  const sizes = Object.fromEntries(recorded.map((r) => [r.file, statSync(join(out, r.file)).size]));
-  const fit = fitBudget(sizes, (file, step) =>
-    encode(join(out, 'raw', file.replace(/\.mp4$/, '.webm')), join(out, file), step),
+
+  const sizes = Object.fromEntries(
+    Object.keys(sources).map((f) => [f, statSync(join(out, f)).size]),
   );
-  rmSync(join(out, 'raw'), { recursive: true, force: true });
+  const fit = fitBudget(sizes, (file, step) => {
+    execFileSync('ffmpeg', encodeArgs(sources[file] as string, join(out, file), step), {
+      stdio: 'ignore',
+    });
+    return statSync(join(out, file)).size;
+  });
+  rmSync(raw, { recursive: true, force: true });
   for (const a of fit.actions) console.log(a);
   if (!fit.ok) {
     console.error(
-      `The recording does not fit one artifact (48 MiB total, 24 MiB a clip). Too big: ${fit.tooBig.join(', ')}. Record fewer routes: pnpm record:ui /feed`,
+      `The recording does not fit one artifact (48 MiB total, 24 MiB a clip). Too big: ${fit.tooBig.join(', ')}. Record fewer flows at once.`,
     );
     return 1;
   }
-  const manifest = buildManifest(commit, recorded);
+  const manifest = buildManifest({ commit, pace, screens: screensHash(cfg) }, results);
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   writeFileSync(
     join(out, 'index.html'),
     renderIndexHtml(manifest, new Date().toISOString().slice(0, 10)),
   );
   console.log(
-    `Recorded ${recorded.length} clip(s) for ${commit.slice(0, 8)} in .recordings/. Next:\n` +
+    `Recorded ${manifest.clips.length} of ${results.length} ${pace} clips for ${commit.slice(0, 8)} in .recordings/ in ${Math.round((Date.now() - started) / 1000)} s.`,
+  );
+  if (manifest.failed) {
+    console.error(
+      `${manifest.failed.length} failed. Fix the flow in tooling/src/recording-scripts.ts (no commit needed) or the screen, then record again before publishing:\n` +
+        manifest.failed.map((f) => `  ${f.clip}: ${f.reason}`).join('\n'),
+    );
+    return 1;
+  }
+  console.log(
+    'Next:\n' +
       RECORDING_STEPS.slice(1)
         .map((t, i) => `  ${i + 1}. ${t}`)
         .join('\n'),

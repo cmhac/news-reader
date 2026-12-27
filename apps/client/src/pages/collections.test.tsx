@@ -57,12 +57,12 @@ describe('words (spec 110 contracts/ui.md)', () => {
     expect(homeMeta(5, 3)).toBe('5 items · 3 collections');
     expect(collectionMeta(0)).toBe('No items yet');
     expect(collectionMeta(2)).toBe('2 items · newest additions first');
-    expect(unsavedText(0)).toBe('Removed from Saved');
-    expect(unsavedText(1)).toBe('Removed from Saved and 1 collection');
-    expect(unsavedText(2)).toBe('Removed from Saved and 2 collections');
+    expect(unsavedText(0)).toBe('Removed from All');
+    expect(unsavedText(1)).toBe('Removed from All and 1 collection');
+    expect(unsavedText(2)).toBe('Removed from All and 2 collections');
     expect(deleteText(0)).toBe('This collection is empty');
-    expect(deleteText(1)).toBe('Its 1 item stays in Saved');
-    expect(deleteText(3)).toBe('Its 3 items stay in Saved');
+    expect(deleteText(1)).toBe('Its 1 item stays in All');
+    expect(deleteText(3)).toBe('Its 3 items stay in All');
     expect(addLabel(1)).toBe('Add 1 item');
     expect(addLabel(2)).toBe('Add 2 items');
   });
@@ -431,7 +431,7 @@ describe('filing from the feed (spec 110 FR-004, FR-005)', () => {
     const menu = await menuFor(/Sample newsletter issue 2/);
     await act(async () => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from All and 1 collection')).toBeInTheDocument();
   });
 
   it('takes the bar and message back when saving fails', async () => {
@@ -473,7 +473,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
       r.getAttribute('data-row'),
     );
     expect(order).toEqual(['demo-letter-4', 'demo-letter-3']);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Saved' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Collections' }));
     expect(where()).toBe('/saved');
   });
 
@@ -523,7 +523,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     const menu = await menuFor(/Sample newsletter issue 4/);
     await act(async () => undefined);
     fireEvent.click(within(menu).getByRole('button', { name: 'Unsave' }));
-    expect(await screen.findByText('Removed from Saved and 1 collection')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from All and 1 collection')).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
   });
 
@@ -584,7 +584,7 @@ describe('a named collection (spec 110 US3, US4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete collection' }));
     await waitFor(() => expect(where()).toBe('/saved'));
     expect(
-      await screen.findByText('Deleted Long reads. Its items are still in Saved.'),
+      await screen.findByText('Deleted Long reads. Its items are still in All.'),
     ).toBeInTheDocument();
     expect(await feed.savedEntry('demo-letter-4')).not.toBeNull();
   });
@@ -718,7 +718,9 @@ describe('a named collection (spec 110 US3, US4)', () => {
 
   it('pages a collection in E-reader', async () => {
     start('/saved/c/demo-collection-1', demoFeedApi(NOW), undefined, 'eink');
-    expect(await screen.findByRole('navigation', { name: 'Saved pages' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('navigation', { name: 'Collections pages' }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -811,7 +813,7 @@ describe('less common paths (spec 110)', () => {
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
   });
 
-  it('says only "Removed from Saved" when the collection count could not be read', async () => {
+  it('says only "Removed from All" when the collection count could not be read', async () => {
     const feed = demoFeedApi(NOW);
     const collections = demoCollectionsApi(feed, () => NOW);
     vi.spyOn(collections, 'memberships').mockRejectedValue(failing());
@@ -820,7 +822,7 @@ describe('less common paths (spec 110)', () => {
     fireEvent.click(
       within(await menuFor(/Sample newsletter issue 4/)).getByRole('button', { name: 'Unsave' }),
     );
-    expect(await screen.findByText('Removed from Saved')).toBeInTheDocument();
+    expect(await screen.findByText('Removed from All')).toBeInTheDocument();
   });
 
   it('loads older items in a collection', async () => {
@@ -876,21 +878,23 @@ describe('less common paths (spec 110)', () => {
     const made = await collections.create('Empty one');
     vi.spyOn(collections, 'list').mockRejectedValue(failing());
     start(`/saved/c/${made.id}`, feed, collections);
-    expect(await screen.findByRole('region', { name: 'Saved' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Collections' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(''));
     await act(async () => undefined);
     expect(screen.queryByText(/Nothing in/)).toBeNull();
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('a letter opened in a collection not yet found goes back to Saved', async () => {
+  it('a letter opened in a collection not yet found goes back to Collections', async () => {
     setWide(true);
     const feed = demoFeedApi(NOW);
     const collections = demoCollectionsApi(feed, () => NOW);
     vi.spyOn(collections, 'list').mockRejectedValue(failing());
     start('/saved/c/demo-collection-1/letter/demo-letter-4', feed, collections);
     await screen.findByTitle(/^Newsletter:/);
-    expect(screen.getAllByRole('button', { name: /Back to saved/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Back to collections/i }).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('puts a tick back when taking an item out fails', async () => {

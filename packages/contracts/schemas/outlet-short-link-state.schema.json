@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/outlet-short-link-state.schema.json",
+  "title": "OutletShortLinkState",
+  "x-version": "1.0.0",
+  "description": "What is known about one address for one outlet (spec 123): checking = asked, not confirmed yet; confirmed = it led to the outlet's own site; set_aside = not asked again unless an administrator asks.",
+  "type": "string",
+  "enum": ["checking", "confirmed", "set_aside"]
+}

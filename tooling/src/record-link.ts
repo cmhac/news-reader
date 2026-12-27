@@ -13,7 +13,10 @@ export async function main(args: string[], root = '.'): Promise<number> {
       formatFailure({
         check: 'record:link: there is no recording manifest',
         reproduce: 'pnpm record:link <artifact link>',
-        fix: ['Record first: pnpm record:ui', 'Publish the bundle, then run this again.'],
+        fix: [
+          'Record first: pnpm record:ui <changed flow>',
+          'Publish the bundle, then run this again.',
+        ],
         doNot: ['hand-write .recordings/manifest.json'],
       }),
     );

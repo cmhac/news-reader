@@ -19,6 +19,7 @@ import { when } from '../sources/when';
 import { AccountProfile } from './AccountProfile';
 import { AccountResults } from './AccountResults';
 import { PROOF } from './format';
+import { noteFor } from './skipped';
 import { Verification } from './Verification';
 
 const message = (error: unknown) =>
@@ -29,6 +30,8 @@ const directoryMessage = (error: unknown) =>
 interface Found {
   identity: Identity;
   activity: Activity | null;
+  /** The short-link services News reader follows, or null when they couldn't load (spec 123). */
+  services: string[] | null;
   /** The search result it was chosen from, for its verification (spec 106). */
   chosen: AccountResult | null;
 }
@@ -102,14 +105,12 @@ export function AddOutlet({
   /** Looks the handle up and shows the account, unless a newer request took over. */
   const lookUp = async (handle: string, chosen: AccountResult | null, turn: number) => {
     const identity = await api.lookUp(handle);
-    let activity: Activity | null = null;
-    try {
-      activity = await api.activity(identity.did);
-    } catch {
-      activity = null;
-    }
+    const [activity, services] = await Promise.all([
+      api.activity(identity.did).catch(() => null),
+      api.shortLinkServices().catch(() => null),
+    ]);
     if (turn !== latest.current) return;
-    setFound({ identity, activity, chosen });
+    setFound({ identity, activity, services, chosen });
     if (!outlet) setDraft((d) => ({ ...d, ...prefill(identity, activity) }));
   };
 
@@ -259,6 +260,16 @@ export function AddOutlet({
     </>
   );
 
+  // Follows the Web domain field, so a corrected domain corrects the note.
+  const note =
+    seen?.activity && seen.services
+      ? noteFor(
+          seen.activity.links,
+          domain,
+          seen.services,
+          outlets.map((o) => o.domain),
+        )
+      : null;
   const quiet = seen?.activity && seen.activity.linkCards === 0;
   const back = outlet ? (
     <Link to={`/admin/outlets/${outlet.id}`} className="nr-back">
@@ -374,6 +385,13 @@ export function AddOutlet({
               <p className="nr-text">
                 {seen.activity.linkCards} of its last {seen.activity.posts} posts link to a story
               </p>
+              {note ? (
+                <p className="nr-callout nr-admin-callout">
+                  {note.kind === 'service'
+                    ? `${note.count} of ${note.all} story links use ${note.host}, which is new to News reader. It’s checked after you add the outlet.`
+                    : 'Most of its story links go to other sites, so they’ll be skipped'}
+                </p>
+              ) : null}
               <ul className="nr-admin-headlines">
                 {seen.activity.newest.map((card) => (
                   <li key={card.url}>

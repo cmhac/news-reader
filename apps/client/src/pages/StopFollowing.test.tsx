@@ -36,11 +36,11 @@ describe('StopFollowing (spec 057)', () => {
     rerender(
       <StopFollowing name="Platformer" savedCount={3} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );
-    expect(screen.getByText('The 3 newsletters you saved stay in Saved')).toBeInTheDocument();
+    expect(screen.getByText('The 3 newsletters you saved stay in Collections')).toBeInTheDocument();
     rerender(
       <StopFollowing name="Platformer" savedCount={1} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );
-    expect(screen.getByText('The newsletter you saved stays in Saved')).toBeInTheDocument();
+    expect(screen.getByText('The newsletter you saved stays in Collections')).toBeInTheDocument();
     rerender(
       <StopFollowing name="Platformer" savedCount={0} onConfirm={vi.fn()} onCancel={vi.fn()} />,
     );

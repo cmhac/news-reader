@@ -25,6 +25,7 @@ export const shared: TokenSet = {
   '--nr-leading-headline': '1.25',
   '--nr-leading-body': '1.45',
   '--nr-tracking-label': '0.07em',
+  '--nr-tracking-tight': '-0.025em',
   '--nr-space-1': '0.25rem',
   '--nr-space-2': '0.5rem',
   '--nr-space-3': '0.75rem',

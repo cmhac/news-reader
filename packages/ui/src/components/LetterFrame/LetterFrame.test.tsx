@@ -153,14 +153,14 @@ describe('LetterFrame (spec 033, issue #61; spec 039)', () => {
     });
   });
 
-  it('names the place the back control returns to (spec 100: Saved)', () => {
+  it('names the place the back control returns to (spec 126)', () => {
     const h = handlers();
-    const { unmount } = render(<LetterFrame {...base(h)} backLabel="Saved" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to saved' }));
+    const { unmount } = render(<LetterFrame {...base(h)} backLabel="Collections" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to collections' }));
     expect(h.onBackToFeed).toHaveBeenCalledTimes(1);
     unmount();
-    render(<LetterFrame {...base(handlers())} layout="toolbar" backLabel="Saved" />);
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeInTheDocument();
+    render(<LetterFrame {...base(handlers())} layout="toolbar" backLabel="Collections" />);
+    expect(screen.getByRole('button', { name: 'Collections' })).toBeInTheDocument();
   });
 
   it('shows the find bar (spec 109) right under the top bar and above notices', () => {
