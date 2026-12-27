@@ -231,6 +231,13 @@ describe('Admin: runs', () => {
     expect(await screen.findByText('No accounts in this pass')).toBeInTheDocument();
   });
 
+  it('draws a skeleton for the pass heading until the passes arrive (spec 130)', async () => {
+    openAdmin('/admin/runs/run-1', {
+      api: { runs: () => new Promise<never>(() => undefined) },
+    });
+    expect(await screen.findByRole('heading', { level: 2, name: 'Loading' })).toBeInTheDocument();
+  });
+
   it('names a running pass, and a pass that is not in the list', async () => {
     const now = new Date().toISOString();
     openAdmin('/admin/runs/live', {

@@ -41,6 +41,7 @@ import { senderName } from '../senders/labels';
 import { shellKind, type ShellKind } from '../native/appLink';
 import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
+import { TitleSkeleton } from '../shell/TitleSkeleton';
 import { NOT_SAVED, StopFollowing } from './StopFollowing';
 import { UnsaveKept } from './UnsaveKept';
 import { PageBar } from '../ereader/PageBar';
@@ -288,6 +289,8 @@ export function Letter({
   // The list's read state is copied while it has the newsletter, so it holds after (spec 127).
   if (entry && !byAddress.current && localRead !== entry.is_read) setLocalRead(entry.is_read);
   const read = byAddress.current || !entry ? localRead : entry.is_read;
+  /** Spec 130: opened by its address and not answered yet, so there are no words to show. */
+  const pending = !shown && fetched === undefined;
   const sender = shown?.source_name ?? 'Newsletter';
   const name = senderRow ? senderName(senderRow) : sender;
 
@@ -595,7 +598,8 @@ export function Letter({
   };
 
   let content;
-  if (html === undefined) {
+  // The body waits for the entry too, so no stand-in subject is baked into the frame.
+  if (html === undefined || (clean !== null && pending)) {
     content = (
       <div className="nr-letter__state">
         <FeedSkeleton />
@@ -661,7 +665,7 @@ export function Letter({
     <section
       ref={section}
       className="nr-letter"
-      aria-label={`Newsletter from ${sender}`}
+      aria-label={pending ? 'Newsletter' : `Newsletter from ${sender}`}
       onKeyDown={paged ? onKeyDown : undefined}
     >
       {notice ? (
@@ -671,7 +675,7 @@ export function Letter({
       ) : null}
       <LetterFrame
         layout={wide ? 'toolbar' : 'stacked'}
-        sender={sender}
+        sender={pending ? <TitleSkeleton /> : sender}
         notices={
           linkFailed || actionError ? (
             <>
