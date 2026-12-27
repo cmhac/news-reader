@@ -1,0 +1,18 @@
+{
+  "hash": "54dc1b03748946f6b1695b1a3aa096bf3afec2ab54b647d2e337439c1231ba0f",
+  "commit": "4531802d82fd08885c846c30713f910fc7a72397",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the Saved popup on the feed on a phone in light, dark and E-reader, the Review newsletters popup on phone and computer, the popup above a simulated open keyboard, and at 320 px wide with large text. Close is at least 44 by 44, and the popup clears the bottom tabs, topic bar and page bar.",
+    "Fixed: in E-reader the popup covered the topic bar above Newer and Older. Also fixed: the Saved popup is drawn beside the list column, so it missed the rules that lift popups above the page bar. popup-dismiss.spec.ts covers both.",
+    "Fixed: popups and the card menu shared a stacking level, so a popup could paint over an open menu.",
+    "Fixed: at 320 px wide with large text the message broke one letter to a line. The buttons now wrap under it, with a regression test.",
+    "Fixed: with the keyboard open, pressing Close took focus from the search box, the app grew back and the popup moved before the press landed. Pressing the popup now leaves focus in the text box, with a regression test.",
+    "Snug: no errors when run before the keyboard change was merged; CI runs it again. Its warnings are on screens this change does not touch.",
+    "Could not verify: swiping or the keyboard on a real iPhone or Android device, screen reader announcements, and the Stopped following, E-reader switch and setup popups by eye (same component, covered by unit tests)."
+  ]
+}

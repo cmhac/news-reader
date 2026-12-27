@@ -1,0 +1,32 @@
+{
+  "notes": [
+    "Close is the spoken name of the X button on the popups. It only hides the popup; checked in useFeed, useSenders, useFiling, Sources and EreaderSwitch that no dismiss handler calls the server or undoes anything.",
+    "Undo on Review newsletters, Sources and setup is the same word as before, now passed to the shared popup, and still runs the same undo."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/PopupBar.tsx",
+      "old": null,
+      "text": "Close",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Senders.tsx",
+      "old": null,
+      "text": "Undo",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/Sources.tsx",
+      "old": null,
+      "text": "Undo",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/pages/setup/StepReview.tsx",
+      "old": null,
+      "text": "Undo",
+      "decision": "keep"
+    }
+  ]
+}

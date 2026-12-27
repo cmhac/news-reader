@@ -366,6 +366,7 @@ describe('the Saved bar', () => {
         action="Add to collection"
         onAction={onAction}
         onTimeout={onTimeout}
+        onDismiss={vi.fn()}
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Saved');
@@ -386,7 +387,7 @@ describe('filing from the feed (spec 110 FR-004, FR-005)', () => {
     const bar = (await screen.findByText('Saved', { selector: '.nr-undo span' })).closest(
       '.nr-undo',
     ) as HTMLElement;
-    expect(within(bar).getByRole('button')).toHaveTextContent('Add to collection');
+    expect(within(bar).getByRole('button', { name: 'Add to collection' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Add to collection' }));
     fireEvent.click(await screen.findByRole('checkbox', { name: /Weekend/ }));
     await waitFor(() => expect(screen.getByRole('checkbox', { name: /Weekend/ })).toBeChecked());
@@ -394,6 +395,18 @@ describe('filing from the feed (spec 110 FR-004, FR-005)', () => {
     expect(await screen.findByText('Added to Weekend')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));
     expect(where()).toBe('/saved/c/demo-collection-2');
+  });
+
+  it('closes the Saved bar, and the item stays saved (spec 131)', async () => {
+    const feed = demoFeedApi(NOW);
+    start('/feed', feed);
+    fireEvent.click(
+      within(await menuFor(/Sample newsletter issue 2/)).getByRole('button', { name: 'Save' }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Saved', { selector: '.nr-undo span' })).toBeNull();
+    const menu = await menuFor(/Sample newsletter issue 2/);
+    expect(within(menu).getByRole('button', { name: 'Unsave' })).toBeInTheDocument();
   });
 
   it('files an unsaved card from its menu, which saves it, and unsaving says what it left', async () => {

@@ -81,6 +81,18 @@ describe('Sources lists only followed outlets (spec 084)', () => {
     expect(row).toHaveTextContent('No new stories');
   });
 
+  it('closes the Stopped following popup and stays stopped (spec 131)', async () => {
+    const hidden = new Set<string>();
+    setup(hidden);
+    const list = await section();
+    fireEvent.click(within(list).getByRole('button', { name: 'More for Miami Herald' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    const bar = (await screen.findByText('Stopped following Miami Herald')).closest('.nr-undo')!;
+    fireEvent.click(within(bar as HTMLElement).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Stopped following Miami Herald')).toBeNull();
+    expect(hidden.has('demo-outlet-3')).toBe(true);
+  });
+
   it('stops following from the ⋯ menu, with Undo', async () => {
     const hidden = new Set<string>();
     setup(hidden);
