@@ -6,7 +6,7 @@
 
 ## Summary
 
-One Playwright spec opens every text box on the phone project with spec 132's two stand-in keyboards, and compares the text boxes in the source with its own list. It already runs in CI with the other browser suites. A pre-push job runs just this spec when the frontend changed.
+One Playwright spec opens every text box on the phone project with spec 132's two stand-in keyboards, and compares the text boxes in the source with its own list. It runs in CI with the other browser suites. Nothing is added to the git hooks.
 
 ## Technical Context
 
@@ -18,11 +18,11 @@ One Playwright spec opens every text box on the phone project with spec 132's tw
 
 **Testing**: the feature is a test; proved by removing the spec 132 fix and seeing it fail
 
-**Target Platform**: developer machines, cloud threads, codespaces, GitHub Actions
+**Target Platform**: GitHub Actions; runnable by hand anywhere Playwright is
 
-**Project Type**: test and git hook
+**Project Type**: test
 
-**Performance Goals**: under 90 seconds added to a frontend push (measured: 16 s together with spec 132's tests, 4 cores)
+**Performance Goals**: under 90 seconds added to CI (measured: 16 s together with spec 132's tests, 4 cores)
 
 **Constraints**: no app code changes; no new dependency
 
@@ -30,7 +30,7 @@ One Playwright spec opens every text box on the phone project with spec 132's tw
 
 ## Constitution Check
 
-- Principle X says browser suites do not run in hooks. The pre-push job needs the amendment in the spec, which Chris must approve. Until he does, the hook, `CLAUDE.md` and the constitution stay unchanged. CI coverage needs no amendment.
+- Principle X: browser suites run in CI, not in hooks. Chris chose to keep this check in CI only (Dec 27), so no amendment is needed.
 - Principles I, VI and IX: Spec Kit used; no test skipped or weakened; no secrets.
 - Principle VII: no screen changes, so the pull request carries a `No screen change:` comment.
 
@@ -39,7 +39,7 @@ One Playwright spec opens every text box on the phone project with spec 132's tw
 - **Source scan for new boxes** rather than a shared component or lint rule: it needs no app change and sees boxes on screens no test visits. It counts `<input>` and `<textarea>` tags per file and refuses other ways of making a box. The one textarea that is never shown (entity decoding) is named as an exception.
 - **Labels per screen** are compared too, so a box added by a shared helper on a listed screen fails.
 - **CI**: the spec lives in `tests/ui/`, so the three Playwright shards run it already. No workflow change.
-- **Pre-push**: `pnpm --filter client e2e keyboard-boxes --project=phone` behind `pnpm gate if-scope frontend`. Alternative (CI only) is Chris's other option on the card.
+- **Pre-push**: considered and dropped. It needed a constitution exception, and Chris chose CI only.
 
 ## Project Structure
 
@@ -47,8 +47,6 @@ One Playwright spec opens every text box on the phone project with spec 132's tw
 apps/client/tests/ui/keyboard-boxes.spec.ts   # the check and its list
 apps/client/tests/support-text-boxes.ts       # finds text boxes in the source
 apps/client/tests/support-keyboard.ts         # stand-in keyboard, shared with keyboard.spec.ts
-tooling/lefthook.template.yml                 # pre-push job (after approval); lefthook.yml is generated
-CLAUDE.md, .specify/memory/constitution.md    # after approval
 ```
 
 No data model or interface contracts: nothing is stored or exposed.
@@ -59,4 +57,4 @@ No data model or interface contracts: nothing is stored or exposed.
 
 ## Complexity Tracking
 
-No violations once the amendment is approved.
+No violations.

@@ -18,13 +18,10 @@ The feature is itself a test, so each story is proved by breaking the thing it g
 - [x] T004 [US2] Count the text boxes in the source in `apps/client/tests/support-text-boxes.ts` and compare with the list in `apps/client/tests/ui/keyboard-boxes.spec.ts`
 - [x] T005 [US2] Prove it fails with a text box added to a screen, then restore it
 
-## Phase 4: Run it before pushes (waits for Chris to approve the amendment)
+## Dropped
 
-- [ ] T006 [US1] Add the pre-push job to `tooling/lefthook.template.yml`, find the preinstalled browser in cloud threads, and regenerate `lefthook.yml` with `pnpm gate lefthook --write`
-- [ ] T007 [US1] Amend principle X and the version in `.specify/memory/constitution.md` (4.4.0 to 4.5.0)
-- [ ] T008 [US1] Update the pre-push description in `CLAUDE.md`
-- [ ] T009 [US1] Prove a push with a covered box is stopped, and that a push without frontend changes skips the check
+Running the check before pushes (and the constitution amendment it needed): Chris chose CI only on Dec 27.
 
 ## Dependencies
 
-T001, then T002 and T004; T006 to T009 need Chris's answer.
+T001, then T002 and T004.

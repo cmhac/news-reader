@@ -10,9 +10,7 @@ On a phone, the keyboard once covered the results while searching for a topic. T
 
 ## What changes
 
-Nothing changes for people using the app. For people working on it, the test runs before their code is sent to GitHub (a "push") and again on GitHub's test machines, whenever the app's screens change. It also fails when someone adds a text box and forgets to add it to the test.
-
-Browser tests like this normally run only on GitHub, so the project's rulebook needs one short exception, which Chris has to approve.
+Nothing changes for people using the app. For people working on it, the test runs on GitHub's test machines whenever the app's screens change. It also fails when someone adds a text box and forgets to add it to the test.
 
 ## Where it fits
 
@@ -20,7 +18,7 @@ It builds on the keyboard fix in [spec 132](../132-keyboard-safe-popups/spec.md)
 
 ## Status
 
-In progress. The check runs on GitHub; running it before a push waits for approval of the rulebook exception.
+Built, waiting to be merged.
 
 ## Links
 
