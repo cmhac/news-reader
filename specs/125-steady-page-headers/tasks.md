@@ -21,9 +21,9 @@ None; the Playwright suite and stubs exist.
 
 ## Phase 5: Polish
 
-- [ ] T005 Run visual QA on every changed screen in light, dark and e-ink; write `specs/125-steady-page-headers/visual-qa/report.json`
-- [ ] T006 Record before and after, publish it and link it on the pull request
-- [ ] T007 Update `specs/125-steady-page-headers/README.md` status
+- [X] T005 Run visual QA on every changed screen in light, dark and e-ink; write `specs/125-steady-page-headers/visual-qa/report.json`
+- [X] T006 Record before and after, publish it and link it on the pull request
+- [X] T007 Update `specs/125-steady-page-headers/README.md` status
 
 **Dependencies**: T001, T002, then T003, T004, then T005 to T007. No parallel tasks worth splitting.
 **MVP**: T001 to T003.
