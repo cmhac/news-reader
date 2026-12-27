@@ -1,5 +1,6 @@
 import { Button } from '@news-reader/ui';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { BackButton } from '../../nav/BackButton';
 import type { CatalogueApi, Outlet } from '../../data/catalogueApi';
 import {
   bareDomain,
@@ -16,7 +17,7 @@ export interface RequestOutletProps {
   onBack: () => void;
   /** The name typed on Discover's search, if it found nothing (spec 084). */
   initialName?: string;
-  /** The back button's name once a request is sent, such as "Back to Discover". */
+  /** The name of the back arrow, and of the button once a request is sent, such as "Back to Discover". */
   backLabel?: string;
   now?: () => Date;
 }
@@ -98,6 +99,7 @@ export function RequestOutlet({
         if (e.key === 'Escape') onBack();
       }}
     >
+      <BackButton label={backLabel} onClick={onBack} />
       <h1 className="nr-page__title" id="nr-request-title">
         Request an outlet
       </h1>

@@ -12,7 +12,7 @@ async function toSources(page: Page) {
   await page.goto('/feed');
   await expect(page.getByRole('article').first()).toBeVisible();
   await page.goto('/sources');
-  await expect(page.getByRole('heading', { name: 'News outlets' })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search sources' })).toBeVisible();
 }
 
 test('back from an outlet opened on Sources lands on Sources, and one more back leaves it', async ({
@@ -49,16 +49,9 @@ test('the origin survives a reload and a letter opened and closed', async ({ pag
   await expect(page).toHaveURL(/\/feed$/);
 });
 
-test('a source chosen in the feed menu, or a direct link, goes back to the full feed', async ({
-  page,
-}) => {
-  await toSources(page);
-  await page.getByRole('button', { name: /^Chicago Tribune/ }).click();
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
-  await page.getByRole('option', { name: /Los Angeles Times/ }).click();
-  await back(page, 'Back to all sources').click();
-  await expect(page).toHaveURL(/\/feed$/);
+test('a direct link goes back to the full feed', async ({ page }) => {
+  await stubSupabase(page, { session: true });
   await page.goto('/feed?source=demo-outlet-2');
-  await back(page, 'Back to all sources').click();
+  await back(page, 'Back to Feed').click();
   await expect(page).toHaveURL(/\/feed$/);
 });

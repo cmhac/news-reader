@@ -28,25 +28,6 @@ test('the feed header counts newsletters only, and a story read changes no numbe
   await noViolations(page);
 });
 
-test('the Sources panel gives outlets no count and All sources counts newsletters', async ({
-  page,
-}) => {
-  await stubSupabase(page, { session: true });
-  await page.goto('/feed');
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
-  const list = page.getByRole('listbox');
-  await expect(list.getByRole('option', { name: /All sources/ })).toContainText(
-    /\d+ unread newsletters/,
-  );
-  for (const option of await list.getByRole('option', { name: /Outlet/ }).all()) {
-    await expect(option).not.toContainText('unread');
-  }
-  for (const option of await list.getByRole('option', { name: /Newsletter/ }).all()) {
-    await expect(option).toContainText(/\d+ unread/);
-  }
-  await noViolations(page);
-});
-
 test('an outlet feed shows no count; a newsletter feed keeps its own', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed?source=demo-outlet-1');
@@ -69,14 +50,11 @@ test('no view has a Mark all read button, question or undo bar (spec 066)', asyn
 test('the Sources page gives outlets no count and keeps newsletter counts', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/sources');
-  const outlets = page.locator('section', {
-    has: page.getByRole('heading', { name: 'News outlets' }),
-  });
-  await expect(outlets.getByRole('button', { name: /^Chicago Tribune/ })).toBeVisible();
-  await expect(outlets).not.toContainText('unread');
-  const letters = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Your newsletters' }),
-  });
-  await expect(letters).toContainText(/\d+ unread/);
+  const list = page.locator('.nr-sources');
+  await page.getByRole('button', { name: 'Outlets', exact: true }).click();
+  await expect(list.getByRole('button', { name: /^Chicago Tribune/ })).toBeVisible();
+  await expect(list.locator('.nr-outlet__count')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Newsletters', exact: true }).click();
+  await expect(list.locator('.nr-outlet__count').first()).toHaveText(/^\d+ unread$/);
   await noViolations(page);
 });

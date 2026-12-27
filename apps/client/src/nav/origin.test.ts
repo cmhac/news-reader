@@ -16,7 +16,7 @@ describe('origin (spec 088)', () => {
       undefined,
       'x',
       {},
-      { from: '/feed', steps: 1 },
+      { from: '/settings', steps: 1 },
       { from: '/sources', steps: 0 },
       { from: '/sources', steps: 1.5 },
       { from: '/sources', steps: '1' },
@@ -26,7 +26,8 @@ describe('origin (spec 088)', () => {
   });
 
   it('names where the back button goes', () => {
-    expect(originLabel(null)).toBe('Back to all sources');
+    expect(originLabel(null)).toBe('Back to Feed');
+    expect(originLabel({ from: '/feed', steps: 1 })).toBe('Back to Feed');
     expect(originLabel({ from: '/sources', steps: 1 })).toBe('Back to Sources');
     expect(originLabel({ from: '/sources/discover', steps: 1 })).toBe('Back to Discover');
   });

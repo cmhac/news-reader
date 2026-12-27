@@ -1,0 +1,17 @@
+{
+  "hash": "cc4e4e1e0da29804be2e907fd0c23401681966c4af7699265e61d59c8880a438",
+  "commit": "5e84d68499e2de12ccc492be648109e85eab1244",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed Sources, outlet preview, two topic pages (long and short name), Request an outlet, Review newsletters, Settings, Discover and the feed at 390 and 1280 wide in light, dark and e-ink, against the approved mockups. Layout check: no errors. Warnings on these screens are existing patterns (cropped images, repeated logos, text size ticks, topic bar scrolling).",
+    "Fixed: a long topic name wrapped under a taller heading and its first line moved down; the heading now pads instead of centering, and the row is as tall as a tap target on every feed (tests/ui/topics.spec.ts).",
+    "Fixed: Follow and Following took different widths, moving the title on tap; the reserved width now fits Following (tests/ui/topics.spec.ts).",
+    "Fixed: the Feed section sat below Notifications in Settings; moved to the top as in the mockup.",
+    "E-ink: page 1 of a topic with a large lead picture shows only the heading and banners, and the story is on page 2. This is how paging already treats tall cards.",
+    "Could not verify: swipe to stop following and safe areas on a real phone, and the native apps."
+  ]
+}

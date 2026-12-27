@@ -25,7 +25,7 @@ describe('back from a source (spec 088)', () => {
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Sources' }));
     expect(where()).toBe('/sources');
-    expect(await screen.findByRole('heading', { name: 'News outlets' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Search sources' })).toBeInTheDocument();
   });
 
   it('returns to Sources from a newsletter row', async () => {
@@ -48,32 +48,10 @@ describe('back from a source (spec 088)', () => {
     expect(where()).toBe('/sources');
   });
 
-  it('closes an open source list when it goes back', async () => {
-    start('/sources');
-    fireEvent.click(await screen.findByRole('button', { name: /^Chicago Tribune/ }));
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    expect(screen.getByRole('listbox')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Sources' }));
-    expect(screen.queryByRole('listbox')).toBeNull();
-    expect(where()).toBe('/sources');
-  });
-
-  it('goes to the full feed after a different source is chosen in the feed menu', async () => {
-    start('/sources');
-    fireEvent.click(await screen.findByRole('button', { name: /^Chicago Tribune/ }));
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    fireEvent.click(await screen.findByRole('option', { name: /Los Angeles Times/ }));
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to all sources' }));
-    expect(where()).toBe('/feed');
-  });
-
   it('goes to the full feed on a direct link', async () => {
     start('/feed?source=demo-outlet-2');
     await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to all sources' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Feed' }));
     expect(where()).toBe('/feed');
   });
 

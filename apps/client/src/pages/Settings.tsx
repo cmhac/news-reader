@@ -1,13 +1,14 @@
 import { useApp } from '../shell/AppContext';
 import { SettingsAccount } from './settings/SettingsAccount';
 import { SettingsDisplay } from './settings/SettingsDisplay';
+import { SettingsFeed } from './settings/SettingsFeed';
 import { SettingsNotifications } from './settings/SettingsNotifications';
 import { SettingsSetup } from './settings/SettingsSetup';
 import { SettingsTextSize } from './settings/SettingsTextSize';
 import './settings/settings.css';
 import { SettingsGmail } from './SettingsGmail';
 
-/** Account, notifications (spec 102), display mode, font size, Gmail and running setup again. */
+/** Account, notifications (spec 102), the feed (spec 122), display mode, font size, Gmail and running setup again. */
 export function Settings() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -22,6 +23,7 @@ export function Settings() {
               {reader.message}
             </p>
           ) : null}
+          <SettingsFeed feed={app.feed} />
           <SettingsAccount settings={app.settings} reader={reader} />
           <SettingsNotifications />
           <SettingsDisplay display={app.display} />
