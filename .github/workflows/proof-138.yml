@@ -1,0 +1,121 @@
+# Temporary proof for spec 138. Removed before the pull request is ready.
+name: Proof 138
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
+jobs:
+  second-try:
+    name: Held once (should pass)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          # An address that never answers, so this try hangs.
+          https_proxy: http://192.0.2.1:3128
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "git processes left: $(pgrep -c -f git || true)"
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "git processes left: $(pgrep -c -f git || true)"
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        with:
+          fetch-depth: 0
+      - name: Show what the job has (runs only after a good copy)
+        run: |
+          git -C "$GITHUB_WORKSPACE" status --short | head
+          git -C "$GITHUB_WORKSPACE" log --oneline -1
+          echo "tries ${{ steps.checkout1.outcome }} ${{ steps.checkout2.outcome }}"
+
+  all-held:
+    name: Held every time (should fail)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          # An address that never answers, so this try hangs.
+          https_proxy: http://192.0.2.1:3128
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "git processes left: $(pgrep -c -f git || true)"
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          # An address that never answers, so this try hangs.
+          https_proxy: http://192.0.2.1:3128
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "git processes left: $(pgrep -c -f git || true)"
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        env:
+          # An address that never answers, so this try hangs.
+          https_proxy: http://192.0.2.1:3128
+        with:
+          fetch-depth: 0
+      - name: Show what the job has (runs only after a good copy)
+        run: |
+          git -C "$GITHUB_WORKSPACE" status --short | head
+          git -C "$GITHUB_WORKSPACE" log --oneline -1
+          echo "tries ${{ steps.checkout1.outcome }} ${{ steps.checkout2.outcome }}"
