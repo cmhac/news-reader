@@ -50,6 +50,18 @@ export const PAUSE_MS = 1400;
 export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 134: each filter on Sources shows its own things; Outlets ends with the outlet request.
+  '/sources?demo=reader&rec=request-outlet': [
+    { wait: 1200 },
+    { click: 'Newsletters', exact: true },
+    { click: 'Unread', exact: true },
+    { click: 'Outlets', exact: true },
+    { click: 'Missing an outlet?', role: 'link' },
+    { back: true },
+    { type: 'Houston Chronicle', into: 'Search sources', role: 'searchbox' },
+    { click: 'Missing an outlet?', role: 'link' },
+    { wait: 1200 },
+  ],
   // Spec 121: a busy topic first, Follow beside its heading, then Edit topics: find a topic, follow
   // it, move it up with the keyboard, and open it from the sheet.
   '/feed?rec=follow-topics': [
