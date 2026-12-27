@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved (Chris, 2026-12-27)
 
 **UI impact**: significant
 
@@ -20,9 +20,9 @@ What that costs today, checked Dec 27:
 - **It would happen again.** Recent posts from 67 official accounts used 10 short-link services that aren't on the list: reut.rs, cbsn.ws, nbcnews.to, n.pr, cnn.it, interc.pt, cal.news, dlvr.it, propub.li and ow.ly. Every link Reuters and CBS News posted would have been skipped.
 - **Nothing says so.** Admin shows Grist as read every 10 minutes, with no warning.
 
-## The tradeoff to approve
+## The approved tradeoff
 
-**News reader would sometimes make one request to an address that turns out not to be a short-link service.** Today's rule (spec 018) forbids any request to an address that isn't on the list, so that we never contact a publisher's site. This spec relaxes that rule in one narrow case.
+**News reader will sometimes make one request to an address that turns out not to be a short-link service.** Today's rule (spec 018) forbids any request to an address that isn't on the list, so that we never contact a publisher's site. This spec relaxes that rule in one narrow case.
 
 What limits it:
 
@@ -30,15 +30,19 @@ What limits it:
 - Only links that look like short links are asked about: one short code after the site name, 15 characters at most, with nothing after it. In the 67-account sample this picked out all 10 missing services and none of the ordinary sites. An ordinary site with an address that short, such as `example.org/about`, would get a request.
 - News reader reads only where the address redirects. It never reads or stores a page.
 - An address that answers with a page is not asked again. One that gives an unclear answer is asked about three links at most.
+- A request to a private network address is refused, and every request has a firm 10-second limit from start to finish.
 - The request goes out without first checking the site's robots.txt, because that check would be a second request.
 
-The alternative is to keep the fixed list, add the 10 services by hand, and rely on the new Admin warning to catch the next one. That never contacts an unknown site, but each new service costs a code change, and stories are missed until someone makes it.
+The alternative was to keep the fixed list, add the 10 services by hand, and rely on the new Admin warning to catch the next one. That never contacts an unknown site, but each new service would cost a code change, and stories would be missed until someone made it.
 
 ## Clarifications
 
 ### Session 2026-12-27
 
-The clarify scan found one decision that is Chris's to make: whether to allow the request described above. It is asked with the approval of this spec. Everything else has a default, listed under Assumptions.
+- Q: May News reader send one request to an unknown address that an outlet's own account links to, to learn whether it is a short-link service? → A: Yes. Chris approved it after a security review of the idea, over the alternative of a fixed list.
+- Q: What did that review add? → A: A firm 10-second limit on each whole request, so that a site answering very slowly can't hold up the news job (FR-024), with tests for that and for the refusal of private addresses (FR-023).
+
+Everything else has a default, listed under Assumptions.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,7 +121,7 @@ Before Chris adds an outlet, the Recent activity section tells him if most of it
 
 ### Edge Cases
 
-- **The service is down or slow.** The post waits and is tried again for up to 24 hours, as today. Each attempt at an unconfirmed service counts toward its limit of three links.
+- **The service is down or slow.** For a known service the post waits and is tried again for up to 24 hours, as today. For an unconfirmed one, each link is asked only once, so the next pass tries another of the outlet's links from the past week. The third try waits at least 6 hours, so a short outage doesn't use up all three. When one confirms the service, the missed posts are read again (FR-011).
 - **The first link goes somewhere else.** An outlet may use its service to link to a partner or a podcast. A redirect elsewhere is an unclear answer, so up to three different links are tried before the service is set aside.
 - **A redirect to the same site**, such as from `http` to `https` or to a `www` address: followed once, within the limit of five requests per link.
 - **An unknown address redirects to another unknown address**: the second one is not asked. The first is treated as unclear.
@@ -126,6 +130,7 @@ Before Chris adds an outlet, the Recent activity section tells him if most of it
 - **An outlet has a second domain**, such as High Country News and hcn.org: not a short link. The warning shows it; the registry's domain rules fix it.
 - **An outlet that recommends other sites' stories**, such as Longreads: the warning is accurate and stays until the registry lets an outlet link elsewhere.
 - **Two outlets use the same service**: the second benefits at once from what the first taught. The service is then marked as general.
+- **A site answers a little at a time to keep the request open**: the request is dropped at 10 seconds and counted as a failed answer.
 - **A name that points to a private network**: refused, and counted as a failed answer.
 - **A quiet outlet** with fewer than 5 link posts in a week: no warning, since the sample is too small.
 
@@ -143,6 +148,7 @@ Before Chris adds an outlet, the Recent activity section tells him if most of it
 - **FR-006**: If the address answers with a page, it MUST be set aside for that outlet after that one request. If it redirects elsewhere, fails or doesn't answer, it MUST be set aside after three different links. An address that is set aside MUST NOT be asked again for that outlet until an admin asks (FR-016).
 - **FR-007**: The pass MUST refuse any request to a private, local or reserved network address, including when a public name points to one, and any port other than the standard web ports. The check MUST apply to the address actually connected to, on every hop.
 - **FR-008**: One pass MUST ask at most 10 unknown addresses. The rest wait for the next pass and are not lost.
+- **FR-024**: Every request to a short-link service or unknown address MUST end within 10 seconds in total, however slowly the answer arrives. A request that reaches the limit counts as a failed answer.
 - **FR-009**: Today's list of 11 services MUST stay as the starting set, so nothing that works now needs relearning.
 - **FR-010**: For each remembered service News reader MUST store which outlets it was confirmed for, and whether it is one outlet's own (such as nyti.ms) or general (such as bit.ly or dlvr.it). A service MUST be general when it is on a short reviewed list of general services or has been confirmed for two or more outlets. The publication registry (spec 124) reads this and never adds to it.
 
@@ -169,7 +175,7 @@ Before Chris adds an outlet, the Recent activity section tells him if most of it
   - **018 FR-013** (a host not on the reviewed list is never followed): the reviewed list becomes the starting set.
   - **018 FR-047** (a test fails on a request to any other host): the test MUST now fail on any request outside Bluesky, known services, the database and an unknown address allowed by FR-001 to FR-008.
 - **FR-022**: 018 FR-012 is narrowed to match: News reader still never reads a publisher's page, feed or sitemap. The one request in FR-001 may reach a site that turns out to be a publisher's. 018 FR-009 is narrowed by the 7-day record in FR-014.
-- **FR-023**: Every part MUST be tested with saved answers and stand-ins, never live services. The saved cases MUST include each of the 10 missing services, the two-step n.pr case, a page instead of a redirect, a redirect elsewhere, a timeout, a loop and a name that points to a private address.
+- **FR-023**: Every part MUST be tested with saved answers and stand-ins, never live services. The saved cases MUST include each of the 10 missing services, the two-step n.pr case, a page instead of a redirect, a redirect elsewhere, a timeout, an answer that arrives too slowly, a loop, an address written as a private number and a name that points to a private address.
 
 ### Key Entities
 

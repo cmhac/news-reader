@@ -22,11 +22,12 @@ It changes the job that reads Bluesky every 10 minutes, built in `018-bluesky-ne
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Bluesky news ingest](../018-bluesky-news-ingest/)
 - [Admin section](../078-admin-section/)
