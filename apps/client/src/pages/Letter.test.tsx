@@ -75,7 +75,7 @@ const show = async (
       onMarkRead={onMarkRead}
       onStopped={onStopped}
       kind={kind}
-      backLabel={fromSaved ? 'Saved' : undefined}
+      backLabel={fromSaved ? 'Collections' : undefined}
       onSavedChange={onSavedChange}
       onDeleted={onDeleted}
     />,
@@ -683,7 +683,7 @@ describe('Letter bookmark (spec 100)', () => {
 
   it('opened from Saved: the back control says Saved', async () => {
     await show('demo-letter-4', { fromSaved: true, wide: true });
-    expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Collections' })).toBeInTheDocument();
   });
 
   it('a kept newsletter asks before unsaving deletes it, and has no Stop following', async () => {
@@ -737,7 +737,7 @@ describe('Letter bookmark (spec 100)', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(
-      await within(dialog).findByText('The newsletter you saved stays in Saved'),
+      await within(dialog).findByText('The newsletter you saved stays in Collections'),
     ).toBeInTheDocument();
   });
 });

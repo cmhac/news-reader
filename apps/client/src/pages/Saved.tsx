@@ -176,7 +176,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     [app.feed],
   );
 
-  // Back to Saved on a phone returns to the same place in the list.
+  // Back to Collections on a phone returns to the same place in the list.
   useEffect(() => {
     if (!listHidden && scroller.current) scroller.current.scrollTop = savedScroll.current;
   }, [listHidden]);
@@ -287,7 +287,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     collections.remove(here).then(
       () =>
         navigate(SAVED_PATH, {
-          state: { notice: `Deleted ${title}. Its items are still in Saved.` },
+          state: { notice: `Deleted ${title}. Its items are still in All.` },
         }),
       () => {
         setAdding(false);
@@ -415,14 +415,14 @@ function SavedView({ collectionId }: { collectionId?: string }) {
 
   const menuEntry = menu ? saved.find(menu.id) : undefined;
   const list = (
-    <section className="nr-feed__list" hidden={listHidden} aria-label={title || 'Saved'}>
+    <section className="nr-feed__list" hidden={listHidden} aria-label={title || 'Collections'}>
       {saved.offline ? <OfflineNotice /> : null}
       <header className="nr-feed__header">
         <div className="nr-feed__row nr-feed__row--collection">
           <button
             type="button"
             className="nr-feed__back"
-            aria-label="Back to Saved"
+            aria-label="Back to Collections"
             onClick={() => navigate(SAVED_PATH)}
           >
             <ChevronLeft />
@@ -470,7 +470,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       </div>
       {paged && blockKeys.length > 0 ? (
         <PageBar
-          label="Saved pages"
+          label="Collections pages"
           prev="Newer"
           next={pager.loading ? 'Loading…' : 'Older'}
           page={`Page ${pager.page}`}
@@ -544,7 +544,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       shares={app.shares}
       entry={saved.find(letterId)}
       wide={wide}
-      backLabel={title || 'Saved'}
+      backLabel={title || 'Collections'}
       onBack={back}
       onMarkRead={(read) => saved.setRead(letterId, read)}
       onSavedChange={(id, at) => {

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/short-link-service-kind.schema.json",
+  "title": "ShortLinkServiceKind",
+  "x-version": "1.0.0",
+  "description": "Whether a short-link service belongs to one outlet (own, such as nyti.ms) or serves many (general, such as bit.ly) (spec 123).",
+  "type": "string",
+  "enum": ["own", "general"]
+}

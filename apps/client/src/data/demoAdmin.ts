@@ -19,6 +19,8 @@ const iso = (now: Date, minutesAgo: number) =>
 export interface DemoHandle extends Omit<Identity, 'evidence'> {
   /** How many of the last 50 posts carry a link card. */
   cards: number;
+  /** Where its cards link, when not to its own site (spec 123). */
+  linkTo?: (n: number) => string;
   bio?: string;
   followers?: number;
   /** Bluesky's verification object, as the public API returns it (spec 106). */
@@ -138,6 +140,31 @@ export const DEMO_HANDLES: Record<string, DemoHandle> = {
   },
 };
 
+// Two accounts whose links aren't to their own site (spec 123): one uses a short-link service News
+// reader doesn't know, and one recommends other publications' stories.
+DEMO_HANDLES['grist.org'] = {
+  handle: 'grist.org',
+  did: 'did:plc:demogrist',
+  displayName: 'Grist',
+  avatar: null,
+  verified: false,
+  cards: 40,
+  linkTo: (n) => (n < 38 ? `https://dlvr.it/TPx${n}` : `https://grist.org/climate/story-${n}`),
+  bio: 'Climate, justice and solutions.',
+  followers: 96400,
+};
+DEMO_HANDLES['longreads.com'] = {
+  handle: 'longreads.com',
+  did: 'did:plc:demolongreads',
+  displayName: 'Longreads',
+  avatar: null,
+  verified: false,
+  cards: 40,
+  linkTo: (n) => `https://www.newyorker.com/magazine/story-${n}`,
+  bio: 'The best longform stories on the web.',
+  followers: 58100,
+};
+
 // Thirty small accounts, so a search fills more than one page.
 for (let n = 1; n <= 30; n += 1) {
   const handle = `localnews${n}.bsky.social`;
@@ -166,9 +193,30 @@ const actorOf = (h: DemoHandle) => ({
   ...(h.verification ? { verification: h.verification } : {}),
 });
 
+const hostOf = (h: DemoHandle | undefined) =>
+  h && !h.handle.endsWith('.bsky.social') ? h.handle : 'example.com';
+
+/** The 50 posts behind a sample account's activity count, as the public API returns them. */
+export function demoActivityFeed(did: string | null, now: Date): unknown[] {
+  const h = Object.values(DEMO_HANDLES).find((one) => one.did === did);
+  const link = h?.linkTo ?? ((n: number) => `https://www.${hostOf(h)}/news/story-${n}`);
+  return Array.from({ length: 50 }, (_, i) => ({
+    post: {
+      record: { createdAt: iso(now, 80 + i * 75) },
+      embed:
+        i < (h?.cards ?? 0)
+          ? {
+              $type: 'app.bsky.embed.external#view',
+              external: { uri: link(i), title: HEADLINES[i % HEADLINES.length] },
+            }
+          : null,
+    },
+  }));
+}
+
 /** The newest posts of a sample account: a repost, a plain post, then link cards. */
 function demoFeed(h: DemoHandle, now: Date, limit: number) {
-  const host = h.handle.endsWith('.bsky.social') ? 'example.com' : h.handle;
+  const host = hostOf(h);
   return Array.from({ length: limit }, (_, i) => {
     const createdAt = iso(now, 40 + i * 55);
     if (i === 0) {
@@ -286,6 +334,8 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       0,
     ],
     ['demo-outlet-7', 'newsday', 'Newsday', 'newsday.com', true, true, 0],
+    ['demo-outlet-8', 'grist', 'Grist', 'grist.org', false, true, 0],
+    ['demo-outlet-9', 'longreads', 'Longreads', 'longreads.com', false, true, 2],
   ].map(([id, slug, name, domain, paywalled, active, items]) => ({
     id: id as string,
     slug: slug as string,
@@ -296,6 +346,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     active: active as boolean,
     createdAt: iso(now, 60 * 24 * 7),
     itemCount: items as number,
+    shortLinks: id === 'demo-outlet-5' ? ['wapo.st'] : [],
   }));
   const account = (
     id: string,
@@ -313,6 +364,10 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     lastItemAt: iso(now, 29),
     failures: 0,
     handleMovedSince: null,
+    linkPosts: 40,
+    linksSkipped: 0,
+    skippedSite: null,
+    siteCheck: null,
     ...over,
   });
   const accounts: AdminAccount[] = [
@@ -338,6 +393,19 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       evidence: 'unverified',
       lastSuccessAt: iso(now, 60 * 24 * 2),
       lastItemAt: iso(now, 60 * 24 * 2),
+    }),
+    account('acc-8', 'demo-outlet-8', 'grist.org', {
+      lastItemAt: null,
+      linkPosts: 12,
+      linksSkipped: 12,
+      skippedSite: 'dlvr.it',
+      siteCheck: 'unconfirmed',
+    }),
+    account('acc-9', 'demo-outlet-9', 'longreads.com', {
+      lastItemAt: iso(now, 60 * 24 * 8),
+      linkPosts: 6,
+      linksSkipped: 6,
+      skippedSite: 'newyorker.com',
     }),
   ];
   const runs: Run[] = [0, 10, 20, 30, 40, 60 * 24 * 9].map((ago, i) => ({
@@ -525,6 +593,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
           active: true,
           createdAt: now.toISOString(),
           itemCount: 0,
+          shortLinks: [],
         };
         outlets.push(created);
         outlets.sort((a, b) => a.name.localeCompare(b.name));
@@ -562,6 +631,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
           evidence,
           lastSuccessAt: null,
           lastItemAt: null,
+          linkPosts: 0,
         }),
       );
       return id;
@@ -578,6 +648,15 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       guard();
       Object.assign(acc(id), { handle, evidence, handleMovedSince: null });
     },
+    async checkShortLink(sourceId, host) {
+      guard();
+      const waiting = accounts.filter((a) => a.sourceId === sourceId && a.skippedSite === host);
+      if (waiting.every((a) => a.siteCheck === null)) {
+        refuse('there is nothing to check for that address', 'P0002');
+      }
+      for (const a of waiting) a.siteCheck = 'requested';
+    },
+    shortLinkServices: async () => (guard(), ['bit.ly', 'trib.al', 'visitlink.me', 'wapo.st']),
     async runs(before) {
       guard();
       return runs.filter((r) => !before || r.startedAt < before).map((r) => ({ ...r }));
@@ -626,25 +705,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
       return { handle: found.handle, did, displayName, avatar, verified, evidence: 'unverified' };
     },
     async activity(did) {
-      const found = Object.values(DEMO_HANDLES).find((h) => h.did === did);
-      const cards = found?.cards ?? 0;
-      const host = found && !found.handle.endsWith('.bsky.social') ? found.handle : 'example.com';
-      const feed = Array.from({ length: 50 }, (_, i) => ({
-        post: {
-          record: { createdAt: iso(now, 80 + i * 75) },
-          embed:
-            i < cards
-              ? {
-                  $type: 'app.bsky.embed.external#view',
-                  external: {
-                    uri: `https://www.${host}/story-${i}`,
-                    title: HEADLINES[i % HEADLINES.length],
-                  },
-                }
-              : null,
-        },
-      }));
-      return activityOf(feed);
+      return activityOf(demoActivityFeed(did, now));
     },
     async handleOf(did) {
       if (did === 'did:plc:acc-4') return 'tampabay.com';

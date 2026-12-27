@@ -845,7 +845,7 @@ describe('Feed saving (spec 100)', () => {
     );
     const dialog = await screen.findByRole('alertdialog', { name: 'Stop following Money Stuff?' });
     expect(
-      await within(dialog).findByText('The newsletter you saved stays in Saved'),
+      await within(dialog).findByText('The newsletter you saved stays in Collections'),
     ).toBeInTheDocument();
   });
 

@@ -2,6 +2,7 @@ import type { AdminAccount, AdminOutlet, AdminUser, Run } from '../../data/admin
 import type { Evidence } from '../../data/bluesky';
 import type { AdminInvitation } from '../../data/invitations';
 import { when } from '../sources/when';
+import { mostlySkipped } from './skipped';
 
 /** Reads in a row that make an account need a look (spec 078 FR-012). */
 export const FAILING_AFTER = 3;
@@ -12,6 +13,9 @@ export const PROOF: Record<Evidence, string> = {
   unverified: 'unverified',
 };
 
+/** The one reason that doesn't stop reading, so the outlet's row keeps its normal line. */
+const SKIPPED = 'Most stories skipped';
+
 /** Why an outlet needs a look, or null when it reads normally. Paused outlets need none. */
 export function attention(outlet: AdminOutlet, accounts: AdminAccount[]): string | null {
   if (!outlet.active) return null;
@@ -21,6 +25,7 @@ export function attention(outlet: AdminOutlet, accounts: AdminAccount[]): string
   const failing = live.reduce((most, a) => Math.max(most, a.failures), 0);
   if (failing >= FAILING_AFTER) return `${failing} reads failed in a row`;
   if (live.length === 0) return 'Not read: no active account';
+  if (live.some(mostlySkipped)) return SKIPPED;
   return null;
 }
 
@@ -43,7 +48,8 @@ export function outletLine(
   const read = latest(accounts.map((a) => a.lastSuccessAt));
   const story = latest(accounts.map((a) => a.lastItemAt));
   const parts = [count];
-  if (attention(outlet, accounts)) {
+  const problem = attention(outlet, accounts);
+  if (problem && problem !== SKIPPED) {
     if (read) parts.push(`last good read ${when(read, now)}`);
   } else {
     if (read) parts.push(`read ${when(read, now)}`);

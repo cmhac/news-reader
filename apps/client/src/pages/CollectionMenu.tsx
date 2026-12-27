@@ -61,8 +61,8 @@ export const deleteText = (count: number) =>
   count === 0
     ? 'This collection is empty'
     : count === 1
-      ? 'Its 1 item stays in Saved'
-      : `Its ${count} items stay in Saved`;
+      ? 'Its 1 item stays in All'
+      : `Its ${count} items stay in All`;
 
 export interface DeleteCollectionProps {
   name: string;
