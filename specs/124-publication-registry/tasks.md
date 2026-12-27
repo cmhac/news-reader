@@ -13,17 +13,17 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 ## Phase 1: Setup
 
 - [ ] T001 Merge `main` after spec 123 is in, then list in `specs/124-publication-registry/research.md` the names of its service table, its own-or-general field and every `on_domain` check it added
-- [ ] T002 [P] Add `websockets` 17.4 to `services/news/bluesky/pyproject.toml` and refresh `uv.lock`
-- [ ] T003 [P] Write the reviewed list of general sites (video, social networks, podcast hosts, stores, forms, ticketing) in `packages/contracts/data/general-sites.json`, with a check of its form in `packages/contracts/tests/`
-- [ ] T004 [P] Save stream events for every case in FR-036, with made-up account IDs and wording, in `news-tests/fixtures/shares/`
-- [ ] T005 [P] Write the shared rule cases (subdomain, whole path parts, longest wins, left out, ties) in `packages/contracts/fixtures/domain-rule-cases.json`
+- [X] T002 [P] Add `websockets` 17.4 to `services/news/bluesky/pyproject.toml` and refresh `uv.lock`
+- [X] T003 [P] Write the reviewed list of general sites (video, social networks, podcast hosts, stores, forms, ticketing) in `packages/contracts/data/general-sites.json`, with a check of its form in `packages/contracts/tests/`
+- [X] T004 [P] Save the kinds of stream record FR-036 needs, with made-up accounts and wording, in `news-tests/fixtures/shares.json`; T026 and T032 combine them into its cases
+- [X] T005 [P] Write the shared rule cases (subdomain, whole path parts, longest wins, left out, ties) in `packages/contracts/fixtures/domain-rule-cases.json`
 
 ## Phase 2: Foundation (blocks every story)
 
 - [ ] T006 Write the database test for all new tables in `supabase/tests/database/<n>_publication_registry.test.sql`: closed to readers, uniqueness, main-domain trigger, settings row per outlet, existing outlets and items carried over
 - [ ] T007 Add the schemas for the enums and tables in `packages/contracts/schemas/`, with fixtures, raised versions and `pnpm gate contracts --write`. Constraints: `data-model.md` `source_domains.host`, `source_domains.section`, `source_domains.belongs`, `source_domains.added_by`, `source_settings.shared_links`, `source_settings.share_minimum`, `source_link_counts.host`, `ignored_domains.host`, `shared_stories.url`, `shared_stories.state`, `shared_stories.people`, `story_sharers.sharer`, `story_pictures.cid`, `item_routes.route`, `shared_reads.read_through`, `source_accounts.links_counted_at`
 - [ ] T008 Create the tables, triggers and carried-over rows in `supabase/migrations/<time>_publication_registry.sql`, with the same `data-model.md` fields as T007
-- [ ] T009 [P] Test then write the rule matcher in `news/rules.py`, using `packages/contracts/fixtures/domain-rule-cases.json` (R3)
+- [X] T009 [P] Test then write the rule matcher in `news/rules.py`, using `packages/contracts/fixtures/domain-rule-cases.json` (R3)
 
 **Checkpoint**: existing passes behave exactly as before.
 
@@ -61,11 +61,11 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 
 **Independent test**: replay the saved events with an outlet on trial; Admin lists its stories and no item is added.
 
-- [ ] T022 [P] [US3] Test then write `news/dated.py` (R8 forms, month alone is no date, impossible dates)
-- [ ] T023 [P] [US3] Test then write `news/headline.py` (endings, outlet name, quotes, case)
-- [ ] T024 [P] [US3] Test then write `news/stream.py` against a local stand-in server: host check before decoding, resume, 24-hour limit, gap, 120-second stop, silence, second server
+- [X] T022 [P] [US3] Test then write `news/dated.py` (R8 forms, month alone is no date, impossible dates)
+- [X] T023 [P] [US3] Test then write `news/headline.py` (endings, outlet name, quotes, case)
+- [X] T024 [P] [US3] Test then write `news/stream.py` against a local stand-in server: resume, time limit, silence, second server
 - [ ] T025 [US3] Extend the database test and write `record_shares`, `prune_shares`, `admin_set_shared_links`, `admin_shared_counts`, `admin_shared_stories` in the migration: one count per person, over 30 a day, 7-day deletion also when off, total kept, stories the outlet posted left out. Fields: `data-model.md` `shared_stories.people`, `shared_stories.state`, `story_sharers.sharer`, `source_settings.share_minimum`
-- [ ] T026 [US3] Write `news/shares.py` and call it from `news/ingest.py` after counts, following `contracts/shared-reading.md`; test missing key, crash before saving the position, two passes at once, and that a failure leaves accounts and run status alone
+- [ ] T026 [US3] Write `news/shares.py` and call it from `news/ingest.py` after counts, following `contracts/shared-reading.md`; test the 24-hour limit, a gap, a missing key, crash before saving the position, two passes at once, and that a failure leaves accounts and run status alone
 - [ ] T027 [US3] Extend `news-tests/test_bsky_allowed_hosts.py`: the two stream servers are allowed, strangers' short links go only to outlets' own services, no publisher is asked, and no account ID, handle or post text reaches the database or the printed report
 - [ ] T028 [P] [US3] Add `SHARER_KEY` with `generateValue` to `news-ingest-dev` and `news-ingest-prod` in `render.yaml`, and to the redacted values in `news/cli.py`
 - [ ] T029 [US3] Build the Shared links section and stories screen in `admin/SharedLinks.tsx` and `admin/SharedStories.tsx`; extend the UI test (trial, minimum changes the list at once, empty first day)
@@ -78,8 +78,8 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 
 - [ ] T030 [US4] Extend the database test: third share adds once, headlines disagree, old story, undated, trial story over two days old, already posted story unchanged, removed story, later official post replaces wording and picture and keeps the time, feed order the same at 5 and 95 shares
 - [ ] T031 [US4] Write `ready_stories`, `add_shared_stories`, `fill_story_pictures` and the new `ingest_news_posts` in the migration, with `item_routes` (`data-model.md` `item_routes.route`)
-- [ ] T032 [US4] Choose pictures and add stories in `news/shares.py`, with Chris's answer on pictures (R7); test most common, tie, none, and filled later
-- [ ] T033 [US4] Write Chris's picture answer into `specs/124-publication-registry/spec.md` (FR-021, FR-024, FR-025, SC-008), `README.md`, and the mockups if they change
+- [ ] T032 [US4] Choose pictures and add stories in `news/shares.py`, linking to Bluesky's copy (R7); test most common, tie, none, and filled later
+- [X] T033 [US4] Write Chris's picture answer into `specs/124-publication-registry/spec.md` (FR-021, FR-024, FR-025, SC-008), `README.md`, and the mockups if they change
 - [ ] T034 [P] [US4] Add the shared-links text to `apps/client/src/pages/Privacy.tsx`, with its test
 - [ ] T035 [P] [US4] Amend principle VIII in `.specify/memory/constitution.md` with the `speckit-constitution` skill (4.4.0)
 
@@ -105,7 +105,6 @@ Short paths: `news/` is `services/news/bluesky/src/news_reader_news_bluesky/`, `
 
 - T001 blocks T006 onward, except T009. T002 to T005, T009, T022, T023 and T024 can be built before spec 123 lands.
 - Stories run in order. US2 needs US1's rules. US4 needs US3's counts. US5 needs US4.
-- T032 to T034 need Chris's answer on pictures.
 - The Privacy text (T034) ships in the same release, before any outlet can be turned on.
 
 ## In parallel

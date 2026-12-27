@@ -12,9 +12,9 @@ Checked on Dec 27, 2026, unless noted. Volumes come from a holiday weekend.
 
 ## R2. Volume, bursts and time
 
-**Decision**: Look for a known host in the raw message before decoding it. Read until the pass's start time or for 120 seconds, whichever is first, and carry on in the next pass. Ignore a post dated more than 24 hours before the stream received it.
+**Decision**: Read until the pass's start time or for 120 seconds, whichever is first, and carry on in the next pass. Ignore a post dated more than 24 hours before the stream received it.
 
-**Rationale**: The live stream ran at about 40 posts a second. The hour before the test held bursts of up to about 4,000 a second, because two accounts sent more than 460,000 old posts. Only 220,755 of 944,337 new posts were dated today. The test decoded 959,437 events in 30 seconds with 17 seconds of computing, without the host check. The job takes 12 seconds on average and took 41 at most in the past week.
+**Rationale**: The live stream ran at about 40 posts a second. The hour before the test held bursts of up to about 4,000 a second, because two accounts sent more than 460,000 old posts. Only 220,755 of 944,337 new posts were dated today. The test decoded 959,437 events in 30 seconds with 17 seconds of computing, so decoding every message is cheap enough. The job takes 12 seconds on average and took 41 at most in the past week.
 
 ## R3. Which outlet an address belongs to
 
@@ -46,13 +46,13 @@ Render's page doesn't say whether this works for cron jobs, so it is checked on 
 
 **Automated accounts**: the database counts different stories per mark, outlet and day (UTC). Marks over 30 are left out of every count for that day, including stories they had already counted for.
 
-## R7. Pictures (open with Chris)
+## R7. Pictures
 
-**Finding**: Bluesky's picture address contains the account ID of someone who posted it. The same picture asked for without that ID, or with another account's, gave a 404. So an address "shown from Bluesky and not copied" (FR-021) breaks "never keep a stranger's account ID" (FR-024, SC-008). The spec missed this.
+**Finding**: Bluesky's picture address contains the account ID of someone who posted it. The same picture asked for without that ID, or with another account's, gave a 404. So an address "shown from Bluesky and not copied" (FR-021) breaks "never keep a stranger's account ID" (FR-024, SC-008). The spec missed this, so Chris was asked.
 
-**Decision that holds for every answer**: Count pictures by their content code only, with no account ID. When a story is added, the job takes the address from one of the people in memory in that pass, preferring the most common picture. A picture address is therefore never stored for a story that isn't added, and never beside a scrambled ID. If nobody in that pass had a picture, the next sharer who has one fills it in.
+**Decision**: Link to Bluesky's copy (Chris, Dec 27). Count pictures by their content code only, with no account ID. When a story is added, the job takes the address from one of the people in memory in that pass, preferring the most common picture. A picture address is therefore never stored for a story that isn't added, and never beside a scrambled ID. If nobody in that pass had a picture, the next sharer who has one fills it in.
 
-**Options for Chris**: link to Bluesky's copy (recommended, one public account ID per picture), copy it to our storage, or show no picture until the outlet posts the story.
+**Alternatives**: copy the picture to our storage (stores publishers' pictures, which Chris ruled out on Dec 9), or show none until the outlet posts the story.
 
 ## R8. Deciding what is added
 

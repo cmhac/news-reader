@@ -34,6 +34,7 @@ The proposal, with every measurement, is at <https://claude.ai/artifact/1a44W7yh
 
 - Q: Is the publisher feed reader built in this feature or in a follow-up? → A: In a follow-up (Chris). This feature leaves room for it (FR-034) and shows nothing about feeds in Admin.
 - Q: May a story that only other people have shared show a picture? → A: Yes. Use the article preview picture from their posts, as official posts do today, unless there isn't one (Chris). FR-021
+- Q: Bluesky's address for a preview picture contains the account ID of the person who posted it. Link to it, copy the picture, or show none? → A: Link to Bluesky's copy, and say so in the spec and on the Privacy page (Chris). FR-021, FR-024, FR-026
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,15 +172,15 @@ The administrator can tell from Admin whether shared links are being read, how m
 - **FR-018**: Each account MUST count once per story. Reposts, likes and replies MUST NOT count. The outlet's own accounts MUST NOT count. An account over the limit of 30 different stories per outlet per day MUST NOT count.
 - **FR-019**: A story MUST exist once per outlet however many routes find it, identified by its canonical address as today.
 - **FR-020**: A story added from shared links MUST take the time of its first share as its feed time, so that how fast a story spreads does not affect its place. That time MUST NOT change afterwards.
-- **FR-021**: A story added from shared links MUST use the agreed headline, the summary that goes with it, and the article preview picture from the sharers' posts. When their pictures differ, the most common one is used, and the earliest if there is a tie. A story has no picture only when no preview has one. Photos attached to posts MUST NOT be used, and pictures are shown from Bluesky's address and not copied, as today. When the outlet's own account posts the story, its headline, summary and picture MUST replace them.
+- **FR-021**: A story added from shared links MUST use the agreed headline, the summary that goes with it, and the article preview picture from the sharers' posts. When their pictures differ, the most common one is used, and the earliest if there is a tie. A story has no picture only when no preview has one. Photos attached to posts MUST NOT be used, and pictures are shown from Bluesky's address and not copied, as today. That address contains the public account ID of one person who shared the story. It MUST be stored only for a story that is added, and never beside a scrambled identifier. The most common picture is chosen among the people whose posts are being read when the story is added; if none of them has a picture, the next sharer who has one fills it in. When the outlet's own account posts the story, its headline, summary and picture MUST replace them.
 - **FR-022**: Share counts MUST NOT affect the order of any feed and MUST NOT be shown to readers.
 - **FR-023**: This feature MUST NOT make any request to a publisher's site.
 
 **Privacy**
 
-- **FR-024**: To count people, News reader MUST keep only a scrambled form of each sharer's account identifier, using a secret key so it can't be matched to a known account without it, for at most 7 days. After that only the total stays.
-- **FR-025**: It MUST NOT store a stranger's name, handle, post text or post address, and MUST NOT show them anywhere, Admin included.
-- **FR-026**: The Privacy page MUST say this in plain words before any outlet is turned on.
+- **FR-024**: To count people, News reader MUST keep only a scrambled form of each sharer's account identifier, using a secret key so it can't be matched to a known account without it, for at most 7 days. After that only the total stays. The one exception is the picture address in FR-021.
+- **FR-025**: Apart from that picture address, it MUST NOT store a stranger's name, handle, post text or post address, and MUST NOT show them anywhere, Admin included.
+- **FR-026**: The Privacy page MUST say this, and that a picture's address contains the public account ID of one person who shared the story, in plain words before any outlet is turned on.
 
 **Admin**
 
@@ -197,7 +198,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 
 **Rules and documents**
 
-- **FR-035**: The constitution (principle VIII) MUST be amended in this feature's pull request to say: a story shared by enough different people may be added to its outlet; the count decides only whether it is added and never its order; and sharers' identifiers are kept only in scrambled form and for at most 7 days.
+- **FR-035**: The constitution (principle VIII) MUST be amended in this feature's pull request to say: a story shared by enough different people may be added to its outlet; the count decides only whether it is added and never its order; and sharers' identifiers are kept only in scrambled form and for at most 7 days, except the one inside the address of an added story's picture.
 - **FR-036**: Tests MUST use saved posts, never the live service, and MUST include an official post, an address owned by two rules, repeat sharers, an automated account, disagreeing headlines, differing and missing pictures, an undated address, an old story, and a gap in reading.
 
 ### Key Entities
@@ -220,7 +221,7 @@ The administrator can tell from Admin whether shared links are being read, how m
 - **SC-005**: No story appears twice in a feed because two routes found it.
 - **SC-006**: Reading shared links adds no new paid service, and the news job's monthly cost rises by no more than $3.
 - **SC-007**: The news job still finishes within its 10-minute slot in at least 99% of passes over a week.
-- **SC-008**: Seven days after a share, nothing stored can link it to a person.
+- **SC-008**: Seven days after a share, nothing stored can link it to a person, except the address of an added story's picture (FR-021).
 
 ## Rollout
 

@@ -12,7 +12,7 @@ News reader finds stories by reading each outlet's official Bluesky account, and
 
 In the Admin section, an administrator can list several domains for an outlet, or just one section of a site, and can leave sections out. News reader suggests domains it sees often in the outlet's own posts.
 
-An administrator can also turn on shared links. News reader then reads the public stream of new Bluesky posts, looks for links to that outlet, and adds a recent story once three different people have shared it. A trial shows what would be added before anything reaches a reader. The number of shares decides only whether a story gets in, never where it appears. News reader stores no names or posts of the people who shared it.
+An administrator can also turn on shared links. News reader then reads the public stream of new Bluesky posts, looks for links to that outlet, and adds a recent story once three different people have shared it. A trial shows what would be added before anything reaches a reader. The number of shares decides only whether a story gets in, never where it appears. News reader stores no names or posts of the people who shared it. The address of the story's picture, which stays on Bluesky, does contain the public account ID of one of them.
 
 ## Where it fits
 

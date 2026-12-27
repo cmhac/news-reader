@@ -1,0 +1,298 @@
+{
+  "link_card": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Worth reading",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "Storm hits coast",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "gift_link": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Gift link",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html?unlocked_article_code=example",
+        "title": "Storm hits coast (Gift Article)",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "other_headline": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "!!",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "You will not believe this storm",
+        "description": "Rain is expected through Sunday."
+      }
+    }
+  },
+  "other_picture": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Wow",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "Storm hits coast",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepicturetwo"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "no_picture": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Hm",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "Storm hits coast",
+        "description": "Rain is expected through Sunday."
+      }
+    }
+  },
+  "quote_with_card": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Context",
+    "embed": {
+      "$type": "app.bsky.embed.recordWithMedia",
+      "record": {
+        "$type": "app.bsky.embed.record",
+        "record": {
+          "cid": "bafyreiexamplepost",
+          "uri": "at://did:plc:exampleother/app.bsky.feed.post/3example"
+        }
+      },
+      "media": {
+        "$type": "app.bsky.embed.external",
+        "external": {
+          "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+          "title": "Storm hits coast",
+          "description": "Rain is expected through Sunday.",
+          "thumb": {
+            "$type": "blob",
+            "ref": {
+              "$link": "bafkreiexamplepictureone"
+            },
+            "mimeType": "image/jpeg",
+            "size": 48604
+          }
+        }
+      }
+    }
+  },
+  "section_card": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Game",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/sports/1/2026/12/27/recap/",
+        "title": "Home team wins",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "undated": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Local",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/news/local/article318468759.html",
+        "title": "Bridge reopens",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "old_story": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Remember this",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/01/us/old.html",
+        "title": "An older story",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "reply": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "See this",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "Storm hits coast",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    },
+    "reply": {
+      "parent": {
+        "cid": "bafyreiexamplepost",
+        "uri": "at://did:plc:exampleother/app.bsky.feed.post/3example"
+      },
+      "root": {
+        "cid": "bafyreiexamplepost",
+        "uri": "at://did:plc:exampleother/app.bsky.feed.post/3example"
+      }
+    }
+  },
+  "imported": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2025-09-05T12:00:00.000Z",
+    "langs": ["en"],
+    "text": "From my old account",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://www.example-times.test/2026/12/27/us/storm-coast.html",
+        "title": "Storm hits coast",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  },
+  "link_in_text_only": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Read https://www.example-times.test/2026/12/27/us/storm-coast.html"
+  },
+  "photo": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "My photo",
+    "embed": {
+      "$type": "app.bsky.embed.images",
+      "images": [
+        {
+          "alt": "",
+          "image": {
+            "$type": "blob",
+            "ref": {
+              "$link": "bafkreiexamplephoto"
+            },
+            "mimeType": "image/jpeg",
+            "size": 1
+          }
+        }
+      ]
+    }
+  },
+  "other_site": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-27T15:00:00.000Z",
+    "langs": ["en"],
+    "text": "Look",
+    "embed": {
+      "$type": "app.bsky.embed.external",
+      "external": {
+        "uri": "https://elsewhere.test/2026/12/27/x",
+        "title": "Elsewhere",
+        "description": "Rain is expected through Sunday.",
+        "thumb": {
+          "$type": "blob",
+          "ref": {
+            "$link": "bafkreiexamplepictureone"
+          },
+          "mimeType": "image/jpeg",
+          "size": 48604
+        }
+      }
+    }
+  }
+}

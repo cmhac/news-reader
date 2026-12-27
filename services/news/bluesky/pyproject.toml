@@ -3,7 +3,12 @@ name = "news-reader-news-bluesky"
 version = "0.1.0"
 description = "News ingest from outlets' official Bluesky accounts"
 requires-python = ">=3.11"
-dependencies = ["httpx==0.28.1", "news-reader-contracts", "news-reader-worker-core"]
+dependencies = [
+  "httpx==0.28.1",
+  "news-reader-contracts",
+  "news-reader-worker-core",
+  "websockets==17.4",
+]
 
 [build-system]
 requires = ["hatchling"]

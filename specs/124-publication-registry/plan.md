@@ -24,7 +24,7 @@ Each outlet gets a list of domain rules in place of its single domain, and a sec
 
 **Performance Goals**: a normal pass reads 10 minutes of posts in under 15 seconds; shared-link reading never takes more than 120 seconds of a pass
 
-**Constraints**: no new service; no request to a publisher; official accounts are always read first; no stranger's account ID stored beside a count
+**Constraints**: no new service; no request to a publisher; official accounts are always read first; no stranger's account ID stored, except inside an added story's picture address
 
 **Scale/Scope**: 10 outlets now, planned for 100. About 40 posts a second, with bursts above 200 when people import old posts
 
@@ -39,7 +39,7 @@ Pass, before and after design, with one amendment.
 - **VIII**: Amended here (FR-035), 4.3.0 to 4.4.0. Share counts decide entry only. Feed order code is not touched. Only links, headlines, summaries and picture addresses are stored, as today.
 - **IX**: The key that scrambles account IDs is made by Render (`generateValue`), and never enters the repository, the logs or the database.
 
-**Open with Chris**: how shared stories show pictures ([research.md](research.md) R7). The design works with each answer, and only one function changes. The spec, Privacy page and amendment take the answer before the code is pushed.
+**Pictures**: Chris chose to link to Bluesky's copy, so an added story's picture address holds one sharer's public account ID ([research.md](research.md) R7). The amendment to VIII and the Privacy page say so.
 
 ## Project Structure
 
