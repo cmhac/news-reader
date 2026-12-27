@@ -1,6 +1,6 @@
 {
-  "hash": "c66ae4a5c235c72a9f2133473d492029ae708f0c35d03293d39cc0534829f46b",
-  "commit": "38a8b833cf9c96b135f491166c07e842742885e4",
+  "hash": "05b9ca3a852131c44b4f6501b88da051fa8cb1b83499c0ac231c1f4fa30d3d41",
+  "commit": "1bc0631b13efe079ae049ca65e0366ab510bbef3",
   "modes": [
     "light",
     "dark",
@@ -8,6 +8,7 @@
   ],
   "findings": [
     "Reviewed again after shared links became always on, domains began to be added automatically, and Admin moved into Settings: the outlets list, an outlet with an automatic domain and a suggestion, Add outlet with a clear domain ticked, shared links with and without stories, and removing a story, at 390 and 1440 wide, in light, dark and e-ink, on the sample app. No new problems.",
+    "The phone keyboard check (spec 135) now covers the Add domain box: it stays above the keyboard.",
     "Earlier review: Add domain and its refusal, a pass and the Privacy page, compared with the approved mockups in the same sizes and modes.",
     "Fixed: tapping a share minimum looked ignored until it was saved; the choice now shows at once (Playwright test in admin-registry.spec.ts).",
     "Fixed: the outlet's name touched the facts under it; there is now a gap (test in admin-registry.spec.ts).",

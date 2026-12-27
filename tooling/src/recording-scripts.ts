@@ -568,14 +568,20 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   ],
   // Spec 118: a read-only Gmail connection is offered Allow instead of the switch.
   '/settings?rec=gmail-move-allow': [{ wait: 800 }, { scroll: 900 }, { wait: 2500 }],
-  // Spec 080: a read newsletter leaves the pinned group 30 seconds after it was read. The clip opens
-  // the first pinned newsletter, goes back to the feed, and waits for the row to leave.
+  // Spec 128: opening the first pinned newsletter and leaving at once keeps it unread. Reading it to
+  // the end marks it read, and it leaves the pinned group after 2 minutes with the feed on screen.
   '/feed?rec=pinned-leave': [
     { wait: 1000 },
     { click: 'Sample newsletter subject line', exact: false },
-    { wait: 1500 },
+    { wait: 1000 },
     { back: true },
-    { wait: 33000 },
+    { wait: 1500 },
+    { click: 'Sample newsletter subject line', exact: false },
+    { wait: 1000 },
+    { scroll: 3000 },
+    { wait: 5000 },
+    { back: true },
+    { wait: 123000 },
   ],
   // Spec 087: in E-reader the feed turns pages (Page Down, Page Up) instead of scrolling; in
   // Light and Dark the same keys scroll as before. The newsletter's page bar shows in letter-frame.

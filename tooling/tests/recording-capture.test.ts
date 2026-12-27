@@ -55,6 +55,13 @@ describe('steppedPage (spec 129)', () => {
     expect(calls.slice(0, 5)).toEqual(['run 1400', 'finish', 'scroll', 'scroll', 'shot f0.jpg']);
     expect(calls).not.toContain('real wait');
   });
+  it('lets a wait of minutes pass, but holds its picture for 5 seconds', async () => {
+    const { page, calls } = fakePage();
+    const s = steppedPage(page, options);
+    await s.page.waitForTimeout(123_000);
+    expect(calls[0]).toBe('run 123000');
+    expect(s.frames).toEqual([{ file: 'f0.jpg', seconds: 5 }]);
+  });
   it('passes every other action on to the real page', async () => {
     const { page, calls } = fakePage();
     // Playwright's own methods need the real page as `this`.

@@ -1,5 +1,6 @@
 import { Browser } from '@capacitor/browser';
 import { shellKind, type ShellKind } from './appLink';
+import { articleNotOpened, articleOpening } from './inFront';
 
 /** Where an address goes (spec 033 data-model "Open target"). */
 export type OpenTarget = 'sheet' | 'tab' | 'none';
@@ -41,9 +42,11 @@ export async function openLink(
   }
   const color = toolbarColor(root);
   try {
+    articleOpening();
     await Browser.open(color ? { url, toolbarColor: color } : { url });
     return true;
   } catch {
+    articleNotOpened();
     return false;
   }
 }

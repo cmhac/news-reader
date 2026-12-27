@@ -61,6 +61,8 @@ export interface Stub {
   hidden?: string[];
   /** Items the reader hid from the feed (spec 043). */
   hiddenItems?: string[];
+  /** Newsletters the reader got into (spec 128). */
+  started?: Set<string>;
   /** Spec 113: Wrong topic fixes by id, for Undo. */
   /** Spec 121: the topics the reader follows, in order. */
   followedTopics?: string[];
@@ -468,6 +470,8 @@ const FEED_PATHS = [
   '/rest/v1/reader_item_state',
   '/rest/v1/newsletter_bodies',
   '/rest/v1/rpc/feed_unread_counts',
+  '/rest/v1/rpc/pinned_newsletter_ids',
+  '/rest/v1/reader_started_items',
   '/rest/v1/reader_hidden_items',
   '/rest/v1/reader_saved_items',
   '/rest/v1/saved_items',
@@ -508,6 +512,7 @@ async function feedRoute(
       ? rows.sort((a, b) => rank(b).localeCompare(rank(a)) || b.id.localeCompare(a.id))
       : rows.sort((a, b) => b.feed_time.localeCompare(a.feed_time) || b.id.localeCompare(a.id));
   const hiddenItems = (state.hiddenItems ??= []);
+  const started = (state.started ??= new Set());
   if (url.pathname === '/rest/v1/reader_hidden_items') {
     const id =
       request.method() === 'DELETE'
@@ -682,7 +687,8 @@ async function feedRoute(
     let found = newest().filter((r) => {
       const source = eq(url, 'source_id');
       const sender = eq(url, 'sender_id');
-      const id = eq(url, 'id');
+      const ids = inList(url, 'id');
+      const id = ids ? null : eq(url, 'id');
       const kind = eq(url, 'source_kind');
       const read = eq(url, 'is_read');
       const hidden = eq(url, 'item_hidden');
@@ -700,6 +706,7 @@ async function feedRoute(
         (!source || r.source_id === source) &&
         (!sender || r.sender_id === sender) &&
         (!id || r.id === id) &&
+        (!ids || ids.includes(r.id)) &&
         (!kind || r.source_kind === kind) &&
         (!read || String(r.is_read) === read) &&
         (!hidden || String(r.item_hidden === true) === hidden)
@@ -745,18 +752,31 @@ async function feedRoute(
     const html = state.bodies?.[eq(url, 'item_id') ?? ''];
     return json(200, html ? [{ html }] : []);
   }
-  if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
-    // A newsletter counts only when it is in its sender's 2 newest, as in the database (spec 103).
-    const top = newestPerSender(
-      rows.filter((r) => r.source_kind === 'newsletter' && !hiddenItems.includes(r.id)),
+  if (url.pathname === '/rest/v1/reader_started_items') {
+    started.add((request.postDataJSON() as { item_id: string }).item_id);
+    return route.fulfill({ status: 201, headers: CORS });
+  }
+  // The pinned rule, as in the database: unread, not hidden, and in its sender's 2 newest
+  // (spec 103) or started (spec 128).
+  const pins = () => {
+    const letters = rows.filter(
+      (r) => r.source_kind === 'newsletter' && !hiddenItems.includes(r.id),
     );
+    const top = newestPerSender(letters);
+    return new Set(
+      letters.filter((r) => !r.is_read && (top.has(r.id) || started.has(r.id))).map((r) => r.id),
+    );
+  };
+  if (url.pathname === '/rest/v1/rpc/pinned_newsletter_ids') return json(200, [...pins()]);
+  if (url.pathname === '/rest/v1/rpc/feed_unread_counts') {
+    const pinned = pins();
     const unread = (match: (r: FeedEntry) => boolean) =>
       rows.filter(
         (r) =>
           match(r) &&
           !r.is_read &&
           !hiddenItems.includes(r.id) &&
-          (r.source_kind !== 'newsletter' || top.has(r.id)),
+          (r.source_kind !== 'newsletter' || pinned.has(r.id)),
       ).length;
     return json(200, [
       ...DEMO_OUTLETS.map((o) => ({

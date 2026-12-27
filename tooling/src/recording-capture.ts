@@ -35,6 +35,8 @@ const POLL_MS = 40;
 /** A request that never ends (a stream) must not hold a clip up. */
 const REQUEST_POLLS = 50;
 const SCROLL_POLLS = 40;
+/** A longer wait (a timer measured in minutes) passes on the page's clock but is held only this long. */
+const MAX_HOLD_MS = 5000;
 
 // Text, not functions: they run in the page. An endless animation refuses to finish and is left alone.
 const FINISH_ANIMATIONS = `document.getAnimations().filter((a) => {
@@ -44,7 +46,8 @@ const SCROLL_POSITION = `[...document.querySelectorAll('*')].reduce((n, el) => n
 
 /**
  * The same page, except that waiting costs no time: the page's clock jumps ahead, whatever was
- * moving is brought to its end, and the result becomes one picture held for the length of the wait.
+ * moving is brought to its end, and the result becomes one picture held for the length of the wait
+ * (5 seconds at most).
  */
 export function steppedPage<P extends SteppedSource>(
   source: P,
@@ -71,7 +74,7 @@ export function steppedPage<P extends SteppedSource>(
     await settle();
     const file = framePath(frames.length);
     await source.screenshot({ path: file, type: 'jpeg', quality: 90 });
-    frames.push({ file, seconds: ms / 1000 });
+    frames.push({ file, seconds: Math.min(ms, MAX_HOLD_MS) / 1000 });
   };
   const page = new Proxy(source, {
     get(target, key) {

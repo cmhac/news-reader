@@ -9,7 +9,7 @@ import { BLOCK_ATTR } from '../ereader/useFeedPager';
 import { setWide } from '../test-setup';
 import { DELETED, REMOVED, SavedScreen, savedMeta } from './Saved';
 
-const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
+const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined), addListener: vi.fn() }));
 vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const routes = <Route path="/saved/*" element={<SavedScreen />} />;
@@ -105,6 +105,17 @@ describe('Saved page (spec 100)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show older items' }));
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
     expect(screen.getByText('No more items')).toBeInTheDocument();
+  });
+
+  it('opening a newsletter leaves it unread until it is finished or marked read (spec 128)', async () => {
+    const feed = demoFeedApi(NOW);
+    await feed.setRead('demo-letter-4', false);
+    const setRead = vi.spyOn(feed, 'setRead');
+    start('/saved/all/letter/demo-letter-4', feed);
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(setRead).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Mark read' }));
+    await waitFor(() => expect(setRead).toHaveBeenCalledWith('demo-letter-4', true));
   });
 
   it('opens a newsletter at /saved/letter/:id and goes back to Collections', async () => {

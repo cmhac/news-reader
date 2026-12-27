@@ -9,7 +9,7 @@ import { FeedError, type FeedApi } from '../data/feedApi';
 import { setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
 
-const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
+const browser = vi.hoisted(() => ({ open: vi.fn(async () => undefined), addListener: vi.fn() }));
 vi.mock('@capacitor/browser', () => ({ Browser: browser }));
 
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
@@ -146,9 +146,10 @@ describe('feed', () => {
     expect(screen.queryByRole('region', { name: 'Remote images hidden' })).toBeNull();
     // Spec 057: read state lives in the ⋯ menu.
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Mark unread' }));
+    // Opening it does not read it (spec 128).
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mark read' }));
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    expect(screen.getByRole('menuitem', { name: 'Mark read' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Mark unread' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to feed' }));
@@ -193,14 +194,14 @@ describe('feed', () => {
     expect(doc.querySelector('.nr-letter-head__date')).toBeNull();
   });
 
-  it('loads a newsletter opened by its address and marks it read', async () => {
+  it('loads a newsletter opened by its address and leaves it unread (spec 128)', async () => {
     const feed = demoFeedApi(NOW);
     const setRead = vi.spyOn(feed, 'setRead');
     start('/feed/letter/demo-letter-3', feed);
     expect(
       await screen.findByRole('region', { name: 'Newsletter from Platformer' }),
     ).toBeInTheDocument();
-    expect(setRead).toHaveBeenCalledWith('demo-letter-3', true);
+    expect(setRead).not.toHaveBeenCalled();
   });
 
   it('says when a newsletter is gone, and survives failed loads', async () => {
@@ -467,6 +468,7 @@ describe('feed', () => {
 
   it('loads older items as the end comes into view', async () => {
     let fire: (seen: { isIntersecting: boolean }[]) => void = () => {};
+    const observe = vi.fn();
     const disconnect = vi.fn();
     vi.stubGlobal(
       'IntersectionObserver',
@@ -474,12 +476,14 @@ describe('feed', () => {
         constructor(cb: typeof fire) {
           fire = cb;
         }
-        observe() {}
+        observe = observe;
         disconnect = disconnect;
       },
     );
     start();
     await loaded();
+    // The rows can be drawn before the page starts watching the end of the list.
+    await waitFor(() => expect(observe).toHaveBeenCalled());
     act(() => fire([{ isIntersecting: false }]));
     act(() => fire([{ isIntersecting: true }]));
     // Wait for the end-of-list message, which appears only once every row is rendered. Forty rows
@@ -707,6 +711,8 @@ describe('feed', () => {
     expect(await screen.findByRole('heading', { name: /^Nothing new since / })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    // The page listens for the network from an effect, which can come after the button is drawn.
+    await act(async () => undefined);
     // The browser really is offline, so a check that settles after the event keeps the notice.
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
@@ -749,10 +755,12 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: ROW });
     layout(list);
     const before = rowIds();
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
     markFirstPinnedRead(/Sample newsletter subject line/);
     expect(list.scrollTop).toBe(ROW);
-    act(() => void vi.advanceTimersByTime(31_000));
+    act(() => void vi.advanceTimersByTime(121_000));
     const after = rowIds();
     expect(after).not.toEqual(before);
     // The row first in view (index 1, a pinned letter) is now at `moved`; the page scrolled by as
@@ -770,9 +778,11 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 400 });
     layout(list);
     const before = rowIds();
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
     markFirstPinnedRead(/Sample newsletter subject line/);
-    act(() => void vi.advanceTimersByTime(31_000));
+    act(() => void vi.advanceTimersByTime(121_000));
     // The read letter leaves the group above and ranks in above row 4 (spec 093): row 4 stays.
     expect(rowIds().indexOf(before[4] ?? null)).toBe(4);
     expect(list.scrollTop).toBe(400);

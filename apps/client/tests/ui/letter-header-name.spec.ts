@@ -15,7 +15,7 @@ for (const width of [320, 390]) {
     const name = page.locator('.nr-frame__sender');
     await expect(name).not.toHaveText('Newsletter');
     const shown = await name.innerText();
-    await page.clock.runFor(31_000);
+    await page.clock.runFor(125_000);
     await expect(name).toHaveText(shown);
 
     const buttons = page.locator('.nr-frame__bar button');

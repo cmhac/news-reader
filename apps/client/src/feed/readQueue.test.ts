@@ -3,11 +3,13 @@ import type { FeedApi } from '../data/feedApi';
 import {
   enqueue,
   enqueueHide,
+  enqueueStarted,
   flushQueue,
   HIDE_QUEUE_KEY,
   loadHideQueue,
   loadQueue,
   QUEUE_KEY,
+  STARTED_QUEUE_KEY,
 } from './readQueue';
 
 const api = (setRead: FeedApi['setRead']) => ({ setRead }) as FeedApi;
@@ -119,5 +121,36 @@ describe('hide queue (spec 043)', () => {
     const setHidden = vi.fn().mockImplementation(async () => enqueueHide('a', false));
     await flushQueue(hideApi(setHidden));
     expect(loadHideQueue()).toEqual({ a: 'shown' });
+  });
+});
+
+describe('started queue (spec 128)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('is sent before the read changes, once', async () => {
+    enqueueStarted('a');
+    enqueueStarted('a');
+    enqueue('a', true);
+    const sent: string[] = [];
+    const both = {
+      setStarted: async (id: string) => void sent.push(`started ${id}`),
+      setRead: async (id: string) => void sent.push(`read ${id}`),
+    } as unknown as FeedApi;
+    expect(await flushQueue(both)).toBe(true);
+    expect(sent).toEqual(['started a', 'read a']);
+    expect(localStorage.getItem(STARTED_QUEUE_KEY)).toBeNull();
+  });
+
+  it('waits, with everything after it, when it cannot be sent', async () => {
+    enqueueStarted('a');
+    enqueue('b', true);
+    const setRead = vi.fn();
+    const failing = {
+      setStarted: () => Promise.reject(new Error('x')),
+      setRead,
+    } as unknown as FeedApi;
+    expect(await flushQueue(failing)).toBe(false);
+    expect(setRead).not.toHaveBeenCalled();
+    expect(localStorage.getItem(STARTED_QUEUE_KEY)).toContain('a');
   });
 });

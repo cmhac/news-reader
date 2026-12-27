@@ -41,6 +41,7 @@ const TABLES = [
   'reader_saved_items',
   'reader_settings',
   'reader_sources',
+  'reader_started_items',
   'shared_reads',
   'shared_stories',
   'short_link_services',

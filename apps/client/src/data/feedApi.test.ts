@@ -8,7 +8,6 @@ import {
   filterToSearch,
   folds,
   PAGE_SIZE,
-  PINNED_LIMIT,
   supabaseFeedApi,
 } from './feedApi';
 
@@ -34,6 +33,7 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
       'upsert',
       'delete',
       'overlaps',
+      'in',
     ]) {
       b[name] = (...args: unknown[]) => {
         calls.push([name, ...args]);
@@ -201,7 +201,12 @@ describe('supabaseFeedApi', () => {
   });
 
   it('narrows pages and pins to a topic without folding (spec 113)', async () => {
-    const { client, calls } = fakeClient([{ data: [] }, { data: [] }, { data: [] }]);
+    const { client, calls } = fakeClient([
+      { data: [] },
+      { data: ['p1'] },
+      { data: [] },
+      { data: [] },
+    ]);
     const api = supabaseFeedApi(client);
     const sport = { kind: 'all', topic: '15000000' } as const;
     await api.page(sport);
@@ -227,50 +232,43 @@ describe('supabaseFeedApi', () => {
     ]);
   });
 
-  it('reads the pinned unread newsletters of the whole feed or one sender, none for an outlet', async () => {
-    const rank = [{ id: 'p1', sender_id: 'n1', feed_time: 'T' }];
+  it('reads the newsletters the database pins, of the whole feed or one sender, none for an outlet', async () => {
     const { client, calls } = fakeClient([
+      { data: ['p1', 'p2'] },
       { data: [entry('p1')] },
-      { data: rank },
+      { data: ['p1'] },
       { data: [] },
-      { data: rank },
     ]);
     const api = supabaseFeedApi(client);
     expect(await api.pinned({ kind: 'all' })).toEqual([entry('p1')]);
-    expect(calls).toContainEqual([
-      'match',
-      { source_kind: 'newsletter', item_hidden: false, is_read: false },
-    ]);
-    expect(calls).toContainEqual(['limit', PINNED_LIMIT]);
-    expect(calls).toContainEqual(['order', 'feed_time', { ascending: false }]);
+    expect(calls).toContainEqual(['rpc', 'pinned_newsletter_ids', undefined]);
+    expect(calls).toContainEqual(['match', { is_read: false, item_hidden: false }]);
+    expect(calls).toContainEqual(['in', 'id', ['p1', 'p2']]);
     await api.pinned({ kind: 'sender', id: 'n1' });
     expect(calls).toContainEqual([
       'match',
-      { source_kind: 'newsletter', item_hidden: false, sender_id: 'n1', is_read: false },
+      { is_read: false, item_hidden: false, sender_id: 'n1' },
     ]);
     const before = calls.length;
     expect(await api.pinned({ kind: 'source', id: 's1' })).toEqual([]);
     expect(calls).toHaveLength(before);
   });
 
-  it("pins only a sender's 2 newest newsletters, counting read ones (spec 061)", async () => {
-    const t = (n: number) => `2026-12-10T0${n}:00:00Z`;
+  it('asks for many pinned newsletters in parts, and for none when nothing is pinned', async () => {
+    const ids = Array.from({ length: 150 }, (_, i) => `p${i}`);
     const { client, calls } = fakeClient([
-      { data: [entry('u2'), entry('u3'), entry('u4')] },
-      {
-        data: [
-          { id: 'r1', sender_id: 'n1', feed_time: t(9) },
-          { id: 'u2', sender_id: 'n1', feed_time: t(8) },
-          { id: 'u3', sender_id: 'n1', feed_time: t(7) },
-          { id: 'u4', sender_id: 'n2', feed_time: t(6) },
-        ],
-      },
+      { data: ids },
+      { data: [entry('p0')] },
+      { data: [entry('p149')] },
+      { data: [] },
     ]);
-    const ids = (await supabaseFeedApi(client).pinned({ kind: 'all' })).map((e) => e.id);
-    // Equal times: ranked order breaks the tie by id, latest first.
-    expect(ids).toEqual(['u4', 'u2']);
-    expect(calls).toContainEqual(['select', 'id, sender_id, feed_time']);
-    expect(calls).toContainEqual(['match', { source_kind: 'newsletter', item_hidden: false }]);
+    const api = supabaseFeedApi(client);
+    expect(await api.pinned({ kind: 'all' })).toHaveLength(2);
+    expect(calls.filter((c) => c[0] === 'in').map((c) => (c[2] as string[]).length)).toEqual([
+      100, 50,
+    ]);
+    expect(await api.pinned({ kind: 'all' })).toEqual([]);
+    expect(calls.filter((c) => c[0] === 'in')).toHaveLength(2);
   });
 
   it('shows the pinned letters in ranked order (spec 093)', async () => {
@@ -281,16 +279,11 @@ describe('supabaseFeedApi', () => {
       rank_time,
     });
     const { client } = fakeClient([
+      { data: ['daily', 'weekly'] },
       {
         data: [
           letter('daily', '2026-12-10T10:00:00Z', '2026-12-10T10:00:00Z'),
           letter('weekly', '2026-12-10T08:00:00Z', '2026-12-10T15:48:00Z'),
-        ],
-      },
-      {
-        data: [
-          { id: 'daily', sender_id: 'daily', feed_time: '2026-12-10T10:00:00Z' },
-          { id: 'weekly', sender_id: 'weekly', feed_time: '2026-12-10T08:00:00Z' },
         ],
       },
     ]);
@@ -298,11 +291,22 @@ describe('supabaseFeedApi', () => {
     expect(ids).toEqual(['weekly', 'daily']);
   });
 
+  it('marks a newsletter started with the reader as owner (spec 128)', async () => {
+    const { client, calls } = fakeClient([{}]);
+    await supabaseFeedApi(client).setStarted('x');
+    expect(calls).toContainEqual(['from', 'reader_started_items']);
+    expect(calls).toContainEqual([
+      'upsert',
+      { owner_id: 'me', item_id: 'x' },
+      { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
+    ]);
+  });
+
   it('signs the stored featured pictures of pinned letters too', async () => {
     const stored = { url: null, storage_path: 'me/p/1', width: 600, height: 300 };
     const { client, calls } = fakeClient([
+      { data: ['p1'] },
       { data: [{ ...entry('p1'), featured_images: [stored] }] },
-      { data: [{ id: 'p1', sender_id: 'n1', feed_time: 'T' }] },
       { data: [{ path: 'me/p/1', signedUrl: 'https://s.test/p1', error: null }] },
     ]);
     const [pinned] = await supabaseFeedApi(client).pinned({ kind: 'all' });
