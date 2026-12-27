@@ -30,6 +30,7 @@ import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
 import { elementWithText, pageOfMark } from '../feed/findInLetter';
 import { useFindInLetter } from '../feed/useFindInLetter';
+import { useHeldEntry } from '../feed/useHeldEntry';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { useFrameMode } from '../feed/useFrameMode';
 import { TEXT_SIZES } from '../settings/textSize';
@@ -187,7 +188,9 @@ export function Letter({
       savePlace();
     };
   }, [savePlace]);
-  const shown = entry ?? fetched ?? undefined;
+  // Spec 127: what the list said is kept if it drops the newsletter while it is open.
+  const held = useHeldEntry(id, entry);
+  const shown = held ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
   const byAddress = useRef(!inList);
@@ -282,6 +285,8 @@ export function Letter({
   const clean = prepared?.html ?? null;
   // Opened by its address (not from the list), it was marked read on opening; its read state is
   // kept here, even after the list loads with an older copy.
+  // The list's read state is copied while it has the newsletter, so it holds after (spec 127).
+  if (entry && !byAddress.current && localRead !== entry.is_read) setLocalRead(entry.is_read);
   const read = byAddress.current || !entry ? localRead : entry.is_read;
   const sender = shown?.source_name ?? 'Newsletter';
   const name = senderRow ? senderName(senderRow) : sender;
