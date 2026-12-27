@@ -1,0 +1,39 @@
+import type { FeedEntry } from '@news-reader/contracts';
+import type { FeedApi, SourceCount } from '../data/feedApi';
+import type { Made } from '../sections/useFeedLayout';
+import type { Place } from '../pages/feedPlace';
+
+/** The main feed as it was when the reader last saw it. */
+export interface HeldRows {
+  /** Which load of the feed these rows came from. */
+  load: number;
+  showHidden: boolean;
+  entries: FeedEntry[];
+  pinned: FeedEntry[];
+  cursor: FeedEntry | undefined;
+  hasMore: boolean;
+  counts: SourceCount[];
+  updatedAt: Date | null;
+}
+
+/**
+ * The main feed while another screen is open (spec 137 FR-018, FR-020): its rows, its sections and
+ * where the reader was, so coming back changes nothing. It is never stored on the device.
+ */
+export interface FeedMemory {
+  rows: HeldRows | null;
+  made: Made | null;
+  /** How far down the list was, and what was on screen. `page` is the first row of an E-reader page. */
+  place: { made: number; top: number; rows: Place[]; page: string } | null;
+}
+
+const memories = new WeakMap<FeedApi, { who: string | null; memory: FeedMemory }>();
+
+/** The one memory of this reader, for as long as the app runs. Another reader gets a new one. */
+export function feedMemory(api: FeedApi, who: string | null): FeedMemory {
+  const have = memories.get(api);
+  if (have?.who === who) return have.memory;
+  const memory: FeedMemory = { rows: null, made: null, place: null };
+  memories.set(api, { who, memory });
+  return memory;
+}

@@ -1,34 +1,58 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { cards, letterLines } from '../support-feed';
+import type { FeedEntry } from '@news-reader/contracts';
+import { demoEntries } from '../../src/data/demoData';
 import { stubSupabase } from '../support-supabase';
 
-/** The first page (30); the 3 pinned newsletters (each sender's 2 newest, spec 061) are on it. */
-const FIRST_LOAD = 30;
-/** Items under the pinned group, newest first. */
-const dated = (page: Page) =>
-  page.locator('.nr-feed__scroll article:not([aria-labelledby="nr-pinned-heading"] article)');
+/** The sample feed, all from about the last day: 40 items, two folded under another (spec 113). */
+const FIRST_LOAD = 38;
 
-test('feed shows mixed kinds newest first with unread marks', async ({ page }) => {
+test('feed shows mixed kinds with unread marks, newsletters listed first', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   const items = page.getByRole('article');
   await expect(items).toHaveCount(FIRST_LOAD);
-  await expect(items.first()).toHaveAttribute('data-kind', 'newsletter');
-  await expect(dated(page).first()).toHaveAttribute('data-kind', 'article');
+  await expect(letterLines(page)).toHaveCount(3);
+  await expect(letterLines(page).first()).toHaveAttribute('data-read', 'false');
+  await expect(cards(page).first()).toHaveAttribute('data-kind', 'article');
   await expect(page.locator('[data-kind="newsletter"]').first()).toBeVisible();
   await expect(items.first()).toHaveAttribute('data-read', 'false');
   await expect(page.locator('[data-read="true"]').first()).toBeAttached();
   await expect(page.getByText(/\d+ unread newsletters · updated/)).toBeVisible();
 });
 
+/** The sample feed plus `count` older stories, one an hour from two days ago. */
+function withOlder(count: number): FeedEntry[] {
+  const { entries } = demoEntries(new Date(), 'http://localhost:5173');
+  const story = entries.find((e) => e.source_kind === 'outlet' && !e.story_group_id)!;
+  const older = Array.from({ length: count }, (_, i): FeedEntry => {
+    const time = new Date(Date.now() - (48 + i) * 3_600_000).toISOString();
+    return {
+      ...story,
+      id: `older-${i}`,
+      feed_time: time,
+      rank_time: time,
+      item: { ...story.item, title: `Sample older headline ${i}`, feed_time: time },
+    } as FeedEntry;
+  });
+  return [...entries, ...older];
+}
+
 test('scrolling to the end loads older items', async ({ page }) => {
-  await stubSupabase(page, { session: true });
+  await stubSupabase(page, { session: true, feed: withOlder(170) });
   await page.goto('/feed');
-  await expect(page.getByRole('article')).toHaveCount(FIRST_LOAD);
-  await page.getByRole('article').last().scrollIntoViewIfNeeded();
-  // 40 sample items, two of them folded under their story's newest card (spec 113).
-  await expect(page.getByRole('article')).toHaveCount(38);
-  await expect(page.getByText('No more items')).toBeVisible();
+  const items = page.getByRole('article');
+  await expect(items.first()).toBeVisible();
+  const first = await items.count();
+  expect(first).toBeLessThan(FIRST_LOAD + 170);
+  await items.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => items.count()).toBeGreaterThan(first);
+  await expect(async () => {
+    await items.last().scrollIntoViewIfNeeded();
+    await expect(page.getByText('No more items')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(items).toHaveCount(FIRST_LOAD + 170);
 });
 
 test('the item menu has no axe violations', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { act, renderHook, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, renderAt } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
 import type { FeedApi } from '../data/feedApi';
@@ -14,8 +14,19 @@ const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const start = (feed: FeedApi = demoFeedApi(NOW)) => renderAt({ path: '/feed', routes, feed });
 const pinnedGroup = () =>
   screen.getByRole('heading', { name: /Unread newsletters/ }).closest('section') as HTMLElement;
+/** The pinned newsletters, one line each (spec 137). */
+const lines = () => within(pinnedGroup()).getAllByRole('button');
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  // The sample feed's day, so its items are from the last 24 hours (spec 137).
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 /** What the switch in Settings does (spec 122). */
 function showHiddenItems(feed: FeedApi) {
@@ -25,30 +36,24 @@ function showHiddenItems(feed: FeedApi) {
 }
 
 describe('feed: pinned unread newsletters (spec 043)', () => {
-  it('pins unread newsletters under a heading with their count, then labels the first day', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(NOW);
+  it('pins unread newsletters under a heading with their count, one line each, then Latest', async () => {
     start();
     await screen.findAllByRole('article');
     const heading = screen.getByRole('heading', { level: 2, name: /Unread newsletters/ });
     expect(heading).toHaveTextContent('Unread newsletters3');
-    const group = within(pinnedGroup()).getAllByRole('article');
+    const group = lines();
     expect(group).toHaveLength(3);
-    expect(group.every((a) => a.getAttribute('data-kind') === 'newsletter')).toBe(true);
-    const days = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(days[1]).toBe('Today');
-    vi.useRealTimers();
+    expect(group.every((line) => /^Newsletter Unread/.test(line.textContent!))).toBe(true);
+    const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(parts[1]).toBe('Latest');
   });
 
   it('draws no pinned heading, and no "Today" heading, when nothing is pinned', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(NOW);
     const feed = demoFeedApi(NOW);
     start({ ...feed, pinned: async () => [] });
     await screen.findAllByRole('article');
     expect(screen.queryByRole('heading', { name: /Unread newsletters/ })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
-    vi.useRealTimers();
   });
 });
 
@@ -88,7 +93,7 @@ describe('feed: hiding items (spec 043)', () => {
     start(feed);
     const before = (await screen.findAllByRole('article')).length;
     expect(screen.queryAllByRole('button', { name: /^More actions for/ })).toHaveLength(0);
-    const row = document.querySelectorAll('.nr-swipe')[0] as HTMLElement;
+    const row = screen.getAllByRole('article')[0]!.closest('.nr-swipe') as HTMLElement;
     Object.defineProperty(row, 'offsetWidth', { configurable: true, value: 300 });
     fireEvent.touchStart(row, { touches: [{ clientX: 250, clientY: 10 }] });
     fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
@@ -101,15 +106,15 @@ describe('feed: hiding items (spec 043)', () => {
     setCoarse(true);
     start();
     await screen.findAllByRole('article');
-    expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(3);
+    expect(lines()).toHaveLength(3);
     const row = pinnedGroup().querySelector('.nr-swipe') as HTMLElement;
     Object.defineProperty(row, 'offsetWidth', { configurable: true, value: 300 });
     fireEvent.touchStart(row, { touches: [{ clientX: 250, clientY: 10 }] });
     fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
     fireEvent.touchEnd(row, { touches: [] });
-    expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(2);
+    expect(lines()).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(3));
+    await waitFor(() => expect(lines()).toHaveLength(3));
   });
 
   it('shows hidden items, labelled, while the switch is on, and unhides them from the menu', async () => {
@@ -153,6 +158,28 @@ describe('feed: hiding items (spec 043)', () => {
   });
 });
 
+describe('feed: a hidden newsletter in the list (spec 137)', () => {
+  it('is brought back with a swipe on its line while hidden items show', async () => {
+    setCoarse(true);
+    const feed = demoFeedApi(NOW);
+    start(feed);
+    await screen.findAllByRole('article');
+    showHiddenItems(feed);
+    await screen.findAllByRole('article');
+    const swipe = (row: HTMLElement) => {
+      Object.defineProperty(row, 'offsetWidth', { configurable: true, value: 300 });
+      fireEvent.touchStart(row, { touches: [{ clientX: 250, clientY: 10 }] });
+      fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
+      fireEvent.touchEnd(row, { touches: [] });
+    };
+    swipe(lines()[0]!.closest('.nr-swipe') as HTMLElement);
+    await waitFor(() => expect(lines()[0]).toHaveTextContent('Hidden'));
+    swipe(lines()[0]!.closest('.nr-swipe') as HTMLElement);
+    await waitFor(() => expect(lines()[0]).not.toHaveTextContent('Hidden'));
+    expect((await feed.entry('demo-letter-1'))?.item_hidden).toBe(false);
+  });
+});
+
 describe('feed: pinned group grows while the reader is scrolled down (spec 076)', () => {
   it('keeps what the reader is looking at in place when a newsletter joins the group', async () => {
     setWide(true);
@@ -182,7 +209,7 @@ describe('feed: pinned group grows while the reader is scrolled down (spec 076)'
       is_read: false,
     });
     act(() => void window.dispatchEvent(new Event('focus')));
-    await waitFor(() => expect(within(pinnedGroup()).getAllByRole('article')).toHaveLength(4));
+    await waitFor(() => expect(lines()).toHaveLength(4));
     expect(list.scrollTop).toBe(600);
   });
 });

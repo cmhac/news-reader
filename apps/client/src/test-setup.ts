@@ -21,6 +21,9 @@ window.matchMedia = ((query: string) => ({
   removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
 })) as unknown as typeof window.matchMedia;
 
+/** jsdom has no layout, so moving within a list does nothing. */
+Element.prototype.scrollTo = () => undefined;
+
 export function setWide(next: boolean): void {
   wide = next;
   act(() => listeners.forEach((fn) => fn()));

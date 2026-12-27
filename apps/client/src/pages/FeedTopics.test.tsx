@@ -14,7 +14,6 @@ vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn() } }));
 
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const where = () => screen.getByTestId('where').textContent;
-const topicBar = () => screen.getByRole('navigation', { name: 'Topics' });
 const start = (path = '/feed', over: Partial<TopicsApi> = {}, theme?: 'eink') => {
   const feed = demoFeedApi(NOW);
   const topics = { ...demoTopicsApi(feed), ...over };
@@ -27,57 +26,55 @@ const start = (path = '/feed', over: Partial<TopicsApi> = {}, theme?: 'eink') =>
   });
 };
 
-beforeEach(() => localStorage.clear());
-afterEach(() => setWide(false));
+beforeEach(() => {
+  localStorage.clear();
+  // The sample feed's day, so its items are from the last 24 hours (spec 137).
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  setWide(false);
+  vi.useRealTimers();
+});
 
 describe('feed: topic bar (spec 113 US1)', () => {
-  it('shows the topics on the phone above the tabs and narrows the feed in place', async () => {
+  it('has a tab for each part on the phone, above the tabs, and no filtering', async () => {
     start();
-    await screen.findAllByRole('article');
     const bar = await screen.findByRole('navigation', { name: 'Topics' });
     expect(bar).toHaveClass('nr-topicbar--bottom');
-    const tabs = within(bar).getAllByRole('tab');
-    expect(tabs[0]).toHaveTextContent('All');
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(within(bar).getByRole('tab', { name: 'Politics' }));
-    await waitFor(() => expect(where()).toBe('/feed?topic=11000000'));
-    await waitFor(() =>
-      expect(screen.getByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument(),
+    const tabs = within(bar).getAllByRole('button');
+    const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      'Newsletters',
+      ...parts.slice(1),
+      'Edit topics',
+    ]);
+    fireEvent.click(within(bar).getByRole('button', { name: 'Lifestyle' }));
+    expect(within(bar).getByRole('button', { name: 'Lifestyle' })).toHaveAttribute(
+      'aria-current',
+      'true',
     );
-    // Spec 120: the heading names the topic and the small line no longer repeats it.
-    expect(screen.getByRole('heading', { level: 1, name: 'Politics' })).toBeInTheDocument();
-    expect(screen.queryByText(/^Politics · /)).toBeNull();
-    await waitFor(() =>
-      expect(within(topicBar()).getByRole('tab', { name: 'Politics' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    );
-    expect(within(topicBar()).queryByRole('button', { name: 'All topics' })).toBeNull();
-    expect(screen.queryByText(/Same story from/)).toBeNull();
-    fireEvent.click(within(topicBar()).getByRole('tab', { name: 'All' }));
-    await waitFor(() => expect(where()).toBe('/feed'));
-    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+    expect(where()).toBe('/feed');
   });
 
-  it('puts the picked topic’s name in the heading and takes it back off (spec 120)', async () => {
+  it('opens a topic’s own feed from its heading, without the bar, and comes back', async () => {
     start();
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Lifestyle' });
+    fireEvent.click(within(heading).getByRole('button', { name: 'Lifestyle' }));
+    expect(where()).toBe('/feed?topic=10000000');
+    // Spec 120: the heading names the topic and the small line does not repeat it.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lifestyle' })).toBeInTheDocument();
+    expect(await screen.findByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument();
     await screen.findAllByRole('article');
-    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
-    fireEvent.click(
-      within(await screen.findByRole('navigation', { name: 'Topics' })).getByRole('tab', {
-        name: 'Politics',
-      }),
-    );
-    await screen.findByRole('heading', { level: 1, name: 'Politics' });
-    const other = within(topicBar())
-      .getAllByRole('tab')
-      .find((t) => !/^(All|Politics)$/.test(t.textContent ?? ''))!;
-    const name = other.textContent!;
-    fireEvent.click(other);
-    await screen.findByRole('heading', { level: 1, name });
+    expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
+    expect(screen.queryByText(/Same story from/)).toBeNull();
     // The list keeps its spoken name.
     expect(screen.getByRole('region', { name: 'Feed' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
+    expect(where()).toBe('/feed');
+    // The main feed is back at once.
+    expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Topics' })).toBeInTheDocument();
   });
 
   it('names the topic from a link in the heading (spec 120)', async () => {
@@ -89,7 +86,7 @@ describe('feed: topic bar (spec 113 US1)', () => {
 
   it('sits under the header on computers', async () => {
     setWide(true);
-    start('/feed?topic=11000000');
+    start('/feed');
     const bar = await screen.findByRole('navigation', { name: 'Topics' });
     expect(bar).toHaveClass('nr-topicbar--top');
     fireEvent.click(within(bar).getByRole('button', { name: 'Edit topics' }));
@@ -102,13 +99,16 @@ describe('feed: topic bar (spec 113 US1)', () => {
     expect(bar).toHaveClass('nr-topicbar--pages');
   });
 
-  it('is hidden in a single-source feed, and keeps Edit topics when nothing loads', async () => {
+  it('is left out when the topics can’t load, and the feed is one list by day', async () => {
     const down = async () => Promise.reject(new Error('down'));
-    const view = start('/feed', { openBar: down, followed: down, topicItems: down, tree: down });
-    const bar = await screen.findByRole('navigation', { name: 'Topics' });
-    expect(within(bar).getAllByRole('tab')).toHaveLength(1);
-    expect(within(bar).getByRole('button', { name: 'Edit topics' })).toBeInTheDocument();
-    view.unmount();
+    start('/feed', { openBar: down, followed: down, topicItems: down, tree: down });
+    await screen.findAllByRole('article');
+    expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
+    const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(parts).toEqual(['Unread newsletters3', 'Today']);
+  });
+
+  it('is left out of a single-source feed', async () => {
     start('/feed?source=chicago-tribune');
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
@@ -116,7 +116,7 @@ describe('feed: topic bar (spec 113 US1)', () => {
 
   it('leaves Wrong topic… out of the menu until the topic list has loaded', async () => {
     setWide(true);
-    start('/feed', { tree: () => new Promise(() => undefined) });
+    start('/feed?source=demo-outlet-1', { tree: () => new Promise(() => undefined) });
     await screen.findAllByRole('article');
     const more = screen.getAllByRole('button', { name: /^More actions for/ });
     fireEvent.click(more[more.length - 1]!);
@@ -183,22 +183,21 @@ describe('feed: a topic with no items (spec 121)', () => {
 });
 
 describe('feed: Follow beside the heading (spec 121)', () => {
-  it('follows and unfollows the open topic, and the bar shows it at once', async () => {
+  it('follows and unfollows the open topic', async () => {
     start('/feed?topic=ai');
     fireEvent.click(await screen.findByRole('button', { name: 'Follow AI' }));
     expect(await screen.findByRole('button', { name: 'Following AI' })).toBeInTheDocument();
-    expect(within(topicBar()).getAllByRole('tab')[1]).toHaveTextContent('AI');
     fireEvent.click(screen.getByRole('button', { name: 'Following AI' }));
     expect(await screen.findByRole('button', { name: 'Follow AI' })).toBeInTheDocument();
   });
 
-  it('is left out of All, and of a topic nobody can follow', async () => {
+  it('is left out of the main feed, and of a topic nobody can follow', async () => {
     const view = start('/feed');
     await screen.findByRole('navigation', { name: 'Topics' });
     expect(screen.queryByRole('button', { name: /^Follow/ })).toBeNull();
     view.unmount();
     start('/feed?topic=nope');
-    await screen.findByRole('navigation', { name: 'Topics' });
+    await screen.findByRole('heading', { level: 1, name: 'Topic' });
     expect(screen.queryByRole('button', { name: /^Follow/ })).toBeNull();
   });
 
@@ -222,6 +221,7 @@ describe('feed: Edit topics (spec 121)', () => {
     fireEvent.click(await within(sheet).findByRole('button', { name: 'Sport' }));
     await waitFor(() => expect(where()).toBe('/feed?topic=15000000'));
     expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
     screen.getByRole('button', { name: 'Edit topics' }).focus();
     fireEvent.click(screen.getByRole('button', { name: 'Edit topics' }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));

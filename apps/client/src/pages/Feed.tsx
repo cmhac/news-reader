@@ -1,5 +1,6 @@
 import { Button, FeedItem } from '@news-reader/ui';
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -14,6 +15,12 @@ import type { FeedEntry } from '@news-reader/contracts';
 import { filterFromSearch, filterKey, filterToSearch, folds, topicOf } from '../data/feedApi';
 import { StoryFold } from '../topics/StoryFold';
 import { TopicBar } from '../topics/TopicBar';
+import { topicBarStore } from '../topics/topicBarStore';
+import { dayHeading, feedParts, lineKey, rowKeys } from '../sections/feedBlocks';
+import { groupFeed } from '../sections/groups';
+import { NewsletterLine } from '../sections/NewsletterLine';
+import { useFeedLayout } from '../sections/useFeedLayout';
+import { PART_ATTR, useSectionSpy } from '../sections/useSectionSpy';
 import { EditTopicsSheet, recentItems } from '../topics/EditTopicsSheet';
 import { FollowTopic } from '../topics/FollowTopic';
 import { useTopicBar } from '../topics/useTopicBar';
@@ -22,6 +29,7 @@ import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
 import { useHeldEntry } from '../feed/useHeldEntry';
 import { headerMeta, newsletterUnread } from '../feed/counts';
+import { feedMemory } from '../feed/feedMemory';
 import { useFeed } from '../feed/useFeed';
 import { useAppBadge } from '../alerts/useAppBadge';
 import { useAlertsContext } from '../alerts/useAlerts';
@@ -69,6 +77,7 @@ import { carry, originFrom, originLabel } from '../nav/origin';
 import { useShowHidden } from '../feed/showHidden';
 import { useFiling } from './useFiling';
 import './feedHidden.css';
+import '../sections/sections.css';
 import { othersOf, topicsOf } from '../topics/entryTopics';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
@@ -79,13 +88,6 @@ const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 /** The feed, with the newsletter frame beside it (desktop) or over it (phone). */
-/**
- * The day heading above an item, or null when it stays in the same day. "Today" (day null) is
- * labelled only right after the pinned group (previous day undefined).
- */
-const dayHeading = (prev: string | null | undefined, day: string | null): string | null =>
-  day === prev || (day === null && prev !== undefined) ? null : (day ?? 'Today');
-
 export function FeedScreen() {
   const app = useApp();
   if (app.kind !== 'ready') return null;
@@ -104,8 +106,21 @@ function FeedView() {
   const kind = useMemo(() => shellKind(), []);
   // "Show hidden items" is set in Settings and not remembered (specs 043, 122).
   const [showHidden] = useShowHidden(app.feed);
+  /** The main feed stays in memory while a topic or another screen is open (spec 137). */
+  const memory = feedMemory(app.feed, app.reader.signedInAs);
+  const store = topicBarStore(app.topics, app.reader.signedInAs);
+  const main = folds(filter);
   const feed = useFeed(app.feed, filter, {
     showHidden,
+    wholeDay: true,
+    remember: {
+      memory,
+      usable: () => {
+        const { opened, openings } = store.snapshot();
+        const { made, rows } = memory;
+        return opened && made?.openings === openings && made.load === rows?.load;
+      },
+    },
     // On a phone an open newsletter covers the list (spec 128).
     viewing: () => inFront() && (wide || !letterId),
     openId: letterId,
@@ -172,7 +187,15 @@ function FeedView() {
     topic,
     topicChanges + (feed.updatedAt?.getTime() ?? 0),
   );
-  const showBar = filter.kind === 'all' && bar !== null;
+  const sections = useFeedLayout({
+    api: app.feed,
+    topics: app.topics,
+    store,
+    filter,
+    feed,
+    bar,
+    memory,
+  });
   /** Spec 121: the Edit topics sheet. */
   const [editTopics, setEditTopics] = useState(false);
   /** The line under the heading for a topic that is busier than usual (spec 121 US1). */
@@ -180,8 +203,6 @@ function FeedView() {
     const recent = bar?.counts.get(open)?.recent;
     return `Busier than usual${recent ? ` · ${recentItems(recent)}` : ''}`;
   };
-  const pickTopic = (code: string | null) =>
-    navigate(`/feed${filterToSearch(code ? { kind: 'all', topic: code } : { kind: 'all' })}`);
   const key = filterKey(filter);
   const found = feed.counts.find((c) => c.key === key)?.name;
   const name = filter.kind === 'all' ? null : (found ?? 'This source');
@@ -196,29 +217,119 @@ function FeedView() {
   const hiddenHere = feed.counts.some((c) => c.key === key && c.hidden);
   // Spec 087: E-reader turns pages of whole rows instead of scrolling.
   const paged = useReaderPaging(app.display.theme);
-  const listed = feed.status === 'ready' && (feed.items.length > 0 || feed.pinned.length > 0);
+  const filled = feed.items.length > 0 || feed.pinned.length > 0;
+  const listed = feed.status === 'ready' && filled && (!main || sections.ready);
+  /** The main feed's parts (spec 137). Null in a topic's or a source's feed. */
+  const groups = useMemo(
+    () =>
+      main && listed
+        ? groupFeed({
+            layout: sections.layout,
+            entries: feed.entries,
+            pinned: feed.pinnedEntries,
+            now: new Date(),
+            nameOf: (code) => bar?.name(code) ?? code,
+          })
+        : null,
+    // The clock is read when the rows change, not on every render.
+    [main, listed, sections.layout, feed.entries, feed.pinnedEntries, bar?.names],
+  );
+  const tabs = useMemo(
+    () =>
+      (sections.layout && groups ? groups : []).map(({ key, name, busy }) => ({
+        key,
+        name: name as string,
+        busy,
+      })),
+    [groups, sections.layout],
+  );
+  const showBar = bar !== null && tabs.length > 0;
+  /** The keys of each part's rows, for E-reader pages and for finding a part's first row. */
+  const partKeys = useMemo(
+    () => (groups ?? []).map((group) => ({ key: group.key, rows: rowKeys(group) })),
+    [groups],
+  );
   const blockKeys = useMemo(
     () =>
       paged && listed
         ? [
-            ...feed.pinned.map((p) => `pin:${p.id}`),
-            ...feed.items.map((i) => i.id),
+            ...(groups
+              ? partKeys.flatMap((part) => part.rows)
+              : [...feed.pinned.map((p) => `pin:${p.id}`), ...feed.items.map((i) => i.id)]),
             ...(feed.hasMore ? [] : ['end']),
           ]
         : [],
-    [paged, listed, feed.pinned, feed.items, feed.hasMore],
+    [paged, listed, groups, partKeys, feed.pinned, feed.items, feed.hasMore],
   );
   const pager = useFeedPager({
     keys: blockKeys,
     enabled: paged,
     container: scroller,
-    resetKey: key,
+    resetKey: main ? `${key}|${sections.id}` : key,
     layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking && !wide}|${pull > 0}`,
     hasMore: feed.hasMore,
     loadMore: feed.loadMore,
   });
   const turnedByKey = useRef(false);
-  const turn = (to: Turn) => (to === 'next' ? pager.next() : pager.prev());
+  /** Spec 137: the part jumped to, marked while its first row is on this E-reader page. */
+  const [pickedPart, setPickedPart] = useState<string | null>(null);
+  const turn = (to: Turn) => {
+    setPickedPart(null);
+    return to === 'next' ? pager.next() : pager.prev();
+  };
+  const spy = useSectionSpy({
+    list: scroller,
+    keys: tabs.map((t) => t.key),
+    enabled: showBar && !paged && !listHidden,
+  });
+  const startsHere = (part: { rows: string[] } | undefined) =>
+    part !== undefined && Boolean(pager.visible?.includes(part.rows[0] as string));
+  const pagePart = () => {
+    const picked = partKeys.find((p) => p.key === pickedPart);
+    if (picked && startsHere(picked)) return picked.key;
+    // The last part that has begun by this page's first row. A page of notices has no rows yet.
+    const at = Math.max(0, blockKeys.indexOf(pager.visible?.[0] as string));
+    const begun = partKeys.filter((p) => blockKeys.indexOf(p.rows[0] as string) <= at);
+    return begun[begun.length - 1]?.key as string;
+  };
+  const pickPart = (part: string) => {
+    if (!paged) return spy.jump(part);
+    setPickedPart(part);
+    pager.goTo(partKeys.find((p) => p.key === part)?.rows[0] as string);
+  };
+
+  // Spec 137: the main feed is in the same place after a topic or another screen.
+  const savePlace = () => {
+    const el = scroller.current;
+    if (!main || !listed || !el || sections.id === null) return;
+    const here = listHidden
+      ? savedScroll.current
+      : { top: el.scrollTop, rows: paged ? [] : visibleRows(el) };
+    memory.place = { ...here, made: sections.id, page: pager.visible?.[0] ?? '' };
+  };
+  const savePlaceRef = useRef(savePlace);
+  savePlaceRef.current = savePlace;
+  useLayoutEffect(() => () => savePlaceRef.current(), []);
+  const pickTopic = (code: string) => {
+    savePlace();
+    navigate(`/feed${filterToSearch({ kind: 'all', topic: code })}`);
+  };
+  const mainShown = main && listed;
+  useLayoutEffect(() => {
+    const { place } = memory;
+    if (!mainShown || paged || place?.made !== sections.id) return;
+    memory.place = null;
+    savedScroll.current = place as NonNullable<typeof place>;
+    const el = scroller.current as HTMLDivElement;
+    el.scrollTop = savedScroll.current.top;
+    restorePlace(el, savedScroll.current.rows);
+  }, [mainShown]);
+  useEffect(() => {
+    const { place } = memory;
+    if (!mainShown || !paged || place?.made !== sections.id) return;
+    memory.place = null;
+    pager.goTo((place as NonNullable<typeof place>).page);
+  }, [mainShown]);
 
   // Back to Feed on a phone returns to the same place in the list, items added meanwhile or not.
   useEffect(() => {
@@ -268,9 +379,15 @@ function FeedView() {
   const rowIds = useRef<string[]>([]);
   const hiddenIds = useRef(new Set<string>());
   const anchors = useRef<Place[] | null>(null);
-  if (feed.hiddenUndo) hiddenIds.current.add(feed.hiddenUndo.id);
-  const pinnedNow = feed.pinned.map((p) => p.id);
-  const rowsNow = [...pinnedNow, ...feed.items.map((i) => i.id)];
+  if (feed.hiddenUndo) {
+    hiddenIds.current.add(feed.hiddenUndo.id);
+    hiddenIds.current.add(lineKey(feed.hiddenUndo.id));
+  }
+  // In the main feed a pinned newsletter is a line, and may have a card below too (spec 137).
+  const pinnedNow = feed.pinned.map((p) => (main ? lineKey(p.id) : p.id));
+  const rowsNow = groups
+    ? groups.flatMap((g) => [...g.lines.map((l) => lineKey(l.id)), ...g.rows.map((r) => r.id)])
+    : [...pinnedNow, ...feed.items.map((i) => i.id)];
   const changes = pinnedChanges(pinnedIds.current, pinnedNow, hiddenIds.current);
   const joined = changes.arrived || rowsJoined(rowIds.current, rowsNow, hiddenIds.current);
   const scrollEl = scroller.current;
@@ -286,6 +403,17 @@ function FeedView() {
     // Back in the list after Undo: from now on it leaves or returns like any other row.
     for (const id of rowsNow) hiddenIds.current.delete(id);
   });
+
+  // The sections were worked out again: the feed starts over from the top (spec 137 FR-020).
+  const lastMade = useRef(sections.id);
+  useLayoutEffect(() => {
+    if (lastMade.current === sections.id) return;
+    const again = lastMade.current !== null;
+    lastMade.current = sections.id;
+    if (again && main) (scroller.current as HTMLDivElement).scrollTop = 0;
+  }, [sections.id]);
+
+  const refresh = () => void (main ? sections.refresh() : feed.refresh());
 
   // The topic Undo lasts as long as the hide Undo (spec 113, spec 043).
   useEffect(() => {
@@ -329,7 +457,7 @@ function FeedView() {
       turn(swiped);
       return;
     }
-    if (pull >= PULL_PX) void feed.refresh();
+    if (pull >= PULL_PX) refresh();
     pullStart.current = null;
     setPull(0);
   };
@@ -344,7 +472,7 @@ function FeedView() {
     });
     observer.observe(target);
     return () => observer.disconnect();
-  }, [hasMore, loadMore, feed.items.length]);
+  }, [hasMore, loadMore, listed, feed.items.length]);
 
   // Opened from Sources or the request page: back returns there, undoing the entries added since
   // (spec 088). Without one, a single source or a topic goes back to the full feed (specs 048, 122).
@@ -501,18 +629,20 @@ function FeedView() {
     const story = groupId ? await app.topics.storyItems(groupId) : [];
     feed.merge([...rows, ...story]);
     setTopicChanges((n) => n + 1);
+    return rows;
   };
   const fixTopic = (entry: FeedEntry, code: string | null, where: string | null) => {
     setWrongFor(null);
     setAlert(null);
     app.topics.correct(entry.id, code).then(
       async (correction) => {
-        await refetch([entry.id]);
+        const back = (await refetch([entry.id])).map(sections.moved);
         setTopicUndo({
           text: where ? `Moved to ${where} for you` : 'Topic removed for you',
           undo: async () => {
             await app.topics.undoCorrection(correction);
             await refetch([entry.id]);
+            back.forEach((undo) => undo());
           },
         });
       },
@@ -539,7 +669,8 @@ function FeedView() {
   let body;
   // The empty topic names the topic, so it waits for the name too.
   const unnamed = Boolean(topic) && !topicTitle && feed.items.length + feed.pinned.length === 0;
-  if (feed.status === 'loading' || (feed.status === 'ready' && unnamed)) body = <FeedSkeleton />;
+  if (feed.status === 'loading' || (feed.status === 'ready' && (unnamed || (filled && !listed))))
+    body = <FeedSkeleton />;
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
   else if (feed.items.length === 0 && feed.pinned.length === 0)
     body = name ? (
@@ -594,6 +725,22 @@ function FeedView() {
         </>
       );
     };
+    const line = (item: FeedItemView) => {
+      const one = (
+        <NewsletterLine item={item} onOpen={() => open(item)} onMenu={() => setMenu(item)} />
+      );
+      return coarse && !paged ? (
+        <SwipeRow
+          label={item.hidden ? 'Unhide' : 'Hide'}
+          onSwipe={() => feed.setHidden(item.id, !item.hidden)}
+        >
+          {one}
+        </SwipeRow>
+      ) : (
+        one
+      );
+    };
+    const parts = groups ? feedParts({ groups, row, line, onTopic: pickTopic }) : null;
     const pinned = feed.pinned.length > 0;
     // Finished ones wait in the group a while (spec 128), but its number stays the unread count.
     const pinnedUnread = feed.pinned.filter((item) => !item.model.read && !item.hidden).length;
@@ -607,25 +754,29 @@ function FeedView() {
         </h2>
       );
       const blocks = new Map<string, ReactNode>();
-      feed.pinned.forEach((item, i) =>
-        blocks.set(
-          `pin:${item.id}`,
-          <>
-            {i === 0 ? pinnedHeading : null}
-            <div data-row={item.id}>{row(item)}</div>
-          </>,
-        ),
-      );
-      for (const item of feed.items) {
-        const heading = dayHeading(day, item.day);
-        day = item.day;
-        blocks.set(
-          item.id,
-          <div data-row={item.id}>
-            {heading !== null ? <h2 className="nr-feed__day">{heading}</h2> : null}
-            {row(item)}
-          </div>,
+      if (parts)
+        for (const block of parts.flatMap((p) => p.blocks)) blocks.set(block.key, block.node);
+      else {
+        feed.pinned.forEach((item, i) =>
+          blocks.set(
+            `pin:${item.id}`,
+            <>
+              {i === 0 ? pinnedHeading : null}
+              <div data-row={item.id}>{row(item)}</div>
+            </>,
+          ),
         );
+        for (const item of feed.items) {
+          const heading = dayHeading(day, item.day);
+          day = item.day;
+          blocks.set(
+            item.id,
+            <div data-row={item.id}>
+              {heading !== null ? <h2 className="nr-feed__day">{heading}</h2> : null}
+              {row(item)}
+            </div>,
+          );
+        }
       }
       blocks.set('end', <p className="nr-feed__end">No more items</p>);
       // The pager is enabled exactly when paged, so it always names the rows to draw.
@@ -637,7 +788,18 @@ function FeedView() {
     } else
       body = (
         <>
-          {pinned ? (
+          {parts?.map((part) => (
+            <section
+              key={part.key}
+              {...{ [PART_ATTR]: part.key }}
+              aria-labelledby={part.headingId ?? undefined}
+            >
+              {part.blocks.map((block) => (
+                <Fragment key={block.key}>{block.node}</Fragment>
+              ))}
+            </section>
+          ))}
+          {!parts && pinned ? (
             <section aria-labelledby="nr-pinned-heading">
               <h2 className="nr-feed__pinned" id="nr-pinned-heading">
                 <span>Unread newsletters</span>
@@ -650,7 +812,7 @@ function FeedView() {
               ))}
             </section>
           ) : null}
-          {feed.items.map((item) => {
+          {(parts ? [] : feed.items).map((item) => {
             const heading = dayHeading(day, item.day);
             day = item.day;
             return (
@@ -674,54 +836,59 @@ function FeedView() {
       );
   }
 
+  const header = (
+    <header className="nr-feed__header">
+      <div className={`nr-feed__row${topic ? ' nr-feed__row--topic' : ''}`}>
+        <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
+          {name || topic ? <BackButton label={originLabel(origin)} onClick={goBack} /> : null}
+          <h1 className="nr-feed__title">{title ?? <TitleSkeleton />}</h1>
+        </div>
+        {topic && bar ? (
+          <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
+        ) : null}
+      </div>
+      <div className="nr-feed__row nr-feed__meta">
+        <span>
+          {topic && bar?.busy.includes(topic)
+            ? busyLine(topic)
+            : topic && bar
+              ? bar.selectedCount !== null
+                ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · newest first`
+                : 'Newest first'
+              : headerMeta(
+                  filter,
+                  feed.shownUnread,
+                  feed.updatedAt ? updated(feed.updatedAt) : null,
+                )}
+        </span>
+        {wide ? (
+          <button
+            type="button"
+            className="nr-linkbutton nr-feed__refresh"
+            disabled={feed.checking}
+            onClick={refresh}
+          >
+            {feed.checking ? 'Checking…' : 'Refresh'}
+          </button>
+        ) : null}
+      </div>
+    </header>
+  );
+  const topicBar = (place: 'bottom' | 'top' | 'pages') =>
+    showBar ? (
+      <TopicBar
+        tabs={tabs}
+        current={paged ? pagePart() : spy.current}
+        onPick={pickPart}
+        onEdit={() => setEditTopics(true)}
+        place={place}
+      />
+    ) : null;
+
   const list = (
     <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
       {feed.offline ? <OfflineNotice /> : null}
-      <header className="nr-feed__header">
-        <div className={`nr-feed__row${topic ? ' nr-feed__row--topic' : ''}`}>
-          <div className={`nr-feed__titlegroup${topic ? ' nr-feed__titlegroup--topic' : ''}`}>
-            {name || topic ? <BackButton label={originLabel(origin)} onClick={goBack} /> : null}
-            <h1 className="nr-feed__title">{title ?? <TitleSkeleton />}</h1>
-          </div>
-          {topic && bar ? (
-            <FollowTopic bar={bar} topic={topic} notSaved={NOT_SAVED} onProblem={setAlert} />
-          ) : null}
-        </div>
-        <div className="nr-feed__row nr-feed__meta">
-          <span>
-            {topic && bar?.busy.includes(topic)
-              ? busyLine(topic)
-              : topic && bar
-                ? bar.selectedCount !== null
-                  ? `${bar.selectedCount} ${bar.selectedCount === 1 ? 'item' : 'items'} in your feed · newest first`
-                  : 'Newest first'
-                : headerMeta(
-                    filter,
-                    feed.shownUnread,
-                    feed.updatedAt ? updated(feed.updatedAt) : null,
-                  )}
-          </span>
-          {wide ? (
-            <button
-              type="button"
-              className="nr-linkbutton nr-feed__refresh"
-              disabled={feed.checking}
-              onClick={() => void feed.refresh()}
-            >
-              {feed.checking ? 'Checking…' : 'Refresh'}
-            </button>
-          ) : null}
-        </div>
-      </header>
-      {showBar && wide && !paged ? (
-        <TopicBar
-          bar={bar}
-          selected={topic}
-          onPick={pickTopic}
-          onEdit={() => setEditTopics(true)}
-          place="top"
-        />
-      ) : null}
+      {main ? null : header}
       {hiddenHere ? (
         <p className="nr-feed__note">
           You don’t follow {name}. Follow it in Sources to add it to your feed.
@@ -735,6 +902,8 @@ function FeedView() {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
+        {main && pager.page === 1 ? header : null}
+        {wide && !paged ? topicBar('top') : null}
         {(feed.checking && !wide) || (pulling && (feed.checking || !hintExpired)) ? (
           <p role="status" className="nr-feed__pull">
             {feed.checking
@@ -763,15 +932,7 @@ function FeedView() {
         ) : null}
         {body}
       </div>
-      {showBar && (paged || !wide) ? (
-        <TopicBar
-          bar={bar}
-          selected={topic}
-          onPick={pickTopic}
-          onEdit={() => setEditTopics(true)}
-          place={paged ? 'pages' : 'bottom'}
-        />
-      ) : null}
+      {paged || !wide ? topicBar(paged ? 'pages' : 'bottom') : null}
       {paged && blockKeys.length > 0 ? (
         <PageBar
           label="Feed pages"

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BLOCK_ATTR, MEASURE_ROWS, useFeedPager } from './useFeedPager';
 
@@ -59,6 +59,7 @@ function Harness(props: {
   notice?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [row, setRow] = useState('');
   const pager = useFeedPager({
     keys: props.rows.map((r) => r.key),
     enabled: props.enabled ?? true,
@@ -85,6 +86,8 @@ function Harness(props: {
       </p>
       <button onClick={pager.next}>next</button>
       <button onClick={pager.prev}>prev</button>
+      <input aria-label="row" value={row} onChange={(e) => setRow(e.target.value)} />
+      <button onClick={() => pager.goTo(row)}>go</button>
     </>
   );
 }
@@ -300,5 +303,59 @@ describe('rows that join while paging (spec 116)', () => {
     press('prev');
     press('prev');
     expect(shown()).toEqual(['new', 'r0', 'r1']);
+  });
+});
+
+describe('useFeedPager: turning to a row (spec 137)', () => {
+  const go = (key: string) => {
+    fireEvent.change(screen.getByLabelText('row'), { target: { value: key } });
+    fireEvent.click(screen.getByText('go'));
+  };
+
+  it('turns forward to the page that holds the row, with the pages before it behind', () => {
+    render(<Harness rows={rows(10)} />);
+    go('r7');
+    expect(shownKeys()).toEqual(['r6', 'r7', 'r8']);
+    expect(state()).toBe('3|true|true|false');
+    fireEvent.click(screen.getByText('prev'));
+    expect(shownKeys()).toEqual(['r3', 'r4', 'r5']);
+    fireEvent.click(screen.getByText('prev'));
+    expect(state()).toBe('1|false|true|false');
+  });
+
+  it('turns back to the page that held the row', () => {
+    render(<Harness rows={rows(10)} />);
+    go('r9');
+    expect(state()).toBe('4|true|false|false');
+    go('r4');
+    expect(shownKeys()).toEqual(['r3', 'r4', 'r5']);
+    expect(state()).toBe('2|true|true|false');
+    go('r0');
+    expect(shownKeys()).toEqual(['r0', 'r1', 'r2']);
+    expect(state()).toBe('1|false|true|false');
+  });
+
+  it('stays on this page for a row that is on it or not in the feed', () => {
+    render(<Harness rows={rows(10)} />);
+    go('r2');
+    go('gone');
+    expect(state()).toBe('1|false|true|false');
+  });
+
+  it('goes on past the rows measured at once', () => {
+    render(<Harness rows={rows(MEASURE_ROWS * 2 + 10)} />);
+    go(`r${MEASURE_ROWS * 2 + 4}`);
+    expect(shownKeys()).toContain(`r${MEASURE_ROWS * 2 + 4}`);
+    expect(shownKeys()).toHaveLength(3);
+  });
+
+  it('goes on when every measured row fits on one page', () => {
+    pageHeight = 100000;
+    render(<Harness rows={rows(MEASURE_ROWS + 5, 10)} />);
+    fireEvent.click(screen.getByText('next'));
+    fireEvent.click(screen.getByText('prev'));
+    go(`r${MEASURE_ROWS + 2}`);
+    expect(shownKeys()).toEqual(rows(5, 10, MEASURE_ROWS).map((r) => r.key));
+    expect(state()).toBe('2|true|false|false');
   });
 });

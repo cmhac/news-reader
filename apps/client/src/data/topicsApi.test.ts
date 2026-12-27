@@ -210,4 +210,27 @@ describe('supabaseTopicsApi', () => {
     ]);
     expect(await api.sectionAnchor('l1', '15000000')).toBeNull();
   });
+
+  it('says what each part of a newsletter is about (spec 137)', async () => {
+    const { client, calls } = fakeClient([
+      {
+        data: [
+          { item_id: 'l1', main_path: ['04000000'], second_path: ['11000000'], weight: 0.75 },
+          { item_id: 'l1' },
+        ],
+      },
+    ]);
+    const api = supabaseTopicsApi(client);
+    expect(await api.letterSections([])).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(await api.letterSections(['l1'])).toEqual([
+      { itemId: 'l1', codes: ['04000000', '11000000'], weight: 0.75 },
+      { itemId: 'l1', codes: [], weight: 0 },
+    ]);
+    expect(calls).toEqual([
+      ['from', 'item_section_topics'],
+      ['select', 'item_id, main_path, second_path, weight'],
+      ['in', 'item_id', ['l1']],
+    ]);
+  });
 });

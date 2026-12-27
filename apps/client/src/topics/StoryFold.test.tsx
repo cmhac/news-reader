@@ -59,6 +59,16 @@ describe('StoryFold (spec 113)', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('names the newsletters at once when it is drawn again (spec 137)', async () => {
+    const api = demoTopicsApi(demoFeedApi(NOW));
+    const name = 'Same story from 2 more outlets · 1 newsletter';
+    const { unmount } = show(api);
+    await screen.findByRole('button', { name });
+    unmount();
+    show(api);
+    expect(screen.getByRole('button', { name })).toBeInTheDocument();
+  });
+
   it('says when the other outlets could not load, and draws nothing for no others', async () => {
     const api = {
       storyItems: () => Promise.reject(new Error('down')),

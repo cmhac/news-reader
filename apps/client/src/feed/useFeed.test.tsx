@@ -6,7 +6,8 @@ import { demoFeedApi } from '../data/demoApi';
 import { FeedError, PAGE_SIZE, type FeedApi, type Filter } from '../data/feedApi';
 import { LEAVE_AFTER_MS, LEAVING_KEY } from './leaving';
 import { loadHideQueue, loadQueue } from './readQueue';
-import { useFeed } from './useFeed';
+import { feedMemory } from './feedMemory';
+import { DAY_ROWS, useFeed } from './useFeed';
 
 const NOW = new Date('2026-12-10T19:00:00Z');
 /** The demo pins 3 unread newsletters (each sender's 2 newest, spec 061); all sit on the first page. */
@@ -1143,5 +1144,147 @@ describe('useFeed: merging fresh rows after a topic fix (spec 113)', () => {
     };
     act(() => result.current.merge([newer]));
     expect(result.current.find('demo-newer-live')).toBeDefined();
+  });
+});
+
+describe('useFeed: a whole day at a time (spec 137)', () => {
+  const whole = (api: FeedApi, now = NOW) =>
+    renderHook(() => useFeed(api, ALL, { pollMs: 60_000, now: () => now, wholeDay: true }));
+  /** The sample feed with pages of 10, whatever is asked for. */
+  const tens = (api: FeedApi) => {
+    const page = vi.fn<FeedApi['page']>((f, after, o) => api.page(f, after, { ...o, limit: 10 }));
+    return { page, api: { ...api, page } };
+  };
+
+  it('asks for bigger pages, and only in the main feed', async () => {
+    const { page, api } = tens(demoFeedApi(NOW));
+    await ready(whole(api).result);
+    expect(page.mock.calls[0]![2]?.limit).toBe(DAY_ROWS);
+    page.mockClear();
+    const topic: Filter = { kind: 'all', topic: '11000000' };
+    const { result } = renderHook(() => useFeed(api, topic, { now: () => NOW, wholeDay: true }));
+    await ready(result);
+    expect(page.mock.calls[0]![2]?.limit).toBeUndefined();
+  });
+
+  it('reads on until everything from the last 24 hours is here', async () => {
+    const { page, api } = tens(demoFeedApi(NOW));
+    const { result } = whole(api);
+    await ready(result);
+    expect(page.mock.calls.length).toBeGreaterThan(2);
+    const day = NOW.getTime() - 24 * 3_600_000;
+    const fresh = (await api.page(ALL, undefined, { limit: 10 })).entries.length;
+    expect(fresh).toBe(10);
+    const all = (await demoFeedApi(NOW).page(ALL, undefined, { limit: 100 })).entries;
+    const have = new Set(
+      [...result.current.entries, ...result.current.pinnedEntries].map((e) => e.id),
+    );
+    for (const e of all) if (Date.parse(e.feed_time) >= day) expect(have).toContain(e.id);
+  });
+
+  it('stops after one page when that reaches back a day', async () => {
+    const { page, api } = tens(demoFeedApi(NOW));
+    const { result } = whole(api, new Date(NOW.getTime() + 48 * 3_600_000));
+    await ready(result);
+    expect(page).toHaveBeenCalledTimes(1);
+    expect(result.current.hasMore).toBe(true);
+  });
+
+  it('takes rows from further down, keeps them through a check, and never lists one twice', async () => {
+    const { api } = tens(demoFeedApi(NOW));
+    const { result } = whole(api, new Date(NOW.getTime() + 48 * 3_600_000));
+    await ready(result);
+    const all = (await demoFeedApi(NOW).page(ALL, undefined, { limit: 100 })).entries;
+    const old = all[all.length - 1]!;
+    act(() => result.current.add([old]));
+    expect(result.current.entries.at(-1)?.id).toBe(old.id);
+    await act(() => result.current.check());
+    expect(result.current.checking).toBe(false);
+    expect(result.current.entries.at(-1)?.id).toBe(old.id);
+    while (result.current.hasMore) await act(() => result.current.loadMore());
+    const listed = result.current.entries.map((e) => e.id);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(result.current.entries.at(-1)?.id).toBe(old.id);
+  });
+});
+
+describe('useFeed: the main feed is kept (spec 137)', () => {
+  const TOPIC: Filter = { kind: 'all', topic: '10000000' };
+  const kept = (api: FeedApi, current = { usable: true }) => {
+    const memory = feedMemory(api, 'reader');
+    const view = renderHook(
+      ({ f }) =>
+        useFeed(api, f, {
+          pollMs: 60_000,
+          now: () => NOW,
+          remember: { memory, usable: () => current.usable },
+        }),
+      { initialProps: { f: ALL } as { f: Filter } },
+    );
+    return { memory, ...view };
+  };
+
+  it('is back at once after a topic, from the same load, then checks for new items', async () => {
+    const api = demoFeedApi(NOW);
+    const { result, rerender } = kept(api);
+    await ready(result);
+    const { load, entries } = result.current;
+    rerender({ f: TOPIC });
+    expect(result.current.status).toBe('loading');
+    await ready(result);
+    expect(result.current.load).not.toBe(load);
+    api.add({
+      ...entries[0]!,
+      id: 'late',
+      feed_time: '2026-12-10T18:59:00.000Z',
+      rank_time: '2026-12-10T18:59:00.000Z',
+    });
+    rerender({ f: ALL });
+    expect(result.current.status).toBe('ready');
+    expect(result.current.load).toBe(load);
+    expect(result.current.entries).toHaveLength(entries.length);
+    await waitFor(() => expect(result.current.find('late')).toBeDefined());
+  });
+
+  it('loads again when what was kept is out of date', async () => {
+    const current = { usable: true };
+    const { result, rerender } = kept(demoFeedApi(NOW), current);
+    await ready(result);
+    const { load } = result.current;
+    rerender({ f: TOPIC });
+    await ready(result);
+    current.usable = false;
+    rerender({ f: ALL });
+    expect(result.current.status).toBe('loading');
+    await ready(result);
+    expect(result.current.load).not.toBe(load);
+  });
+
+  it('has what was read, hidden, moved or unfollowed in a topic', async () => {
+    const api = demoFeedApi(NOW);
+    const { result, rerender, memory } = kept(api);
+    await ready(result);
+    rerender({ f: TOPIC });
+    await ready(result);
+    const [first, second, third] = [
+      ...result.current.pinnedEntries,
+      ...result.current.entries,
+    ] as FeedEntry[];
+    act(() => result.current.setRead(first!.id, true));
+    act(() => result.current.setHidden(second!.id, true));
+    act(() => result.current.merge([{ ...third!, topics: [] }]));
+    const rows = () => [...memory.rows!.entries, ...memory.rows!.pinned];
+    expect(rows().find((e) => e.id === first!.id)?.is_read).toBe(true);
+    expect(rows().some((e) => e.id === second!.id)).toBe(false);
+    expect(rows().find((e) => e.id === third!.id)?.topics).toEqual([]);
+    act(() => result.current.dropSender(first!.sender_id as string));
+    expect(rows().some((e) => e.sender_id === first!.sender_id)).toBe(false);
+  });
+
+  it('is one memory for a reader, and a new one for another', () => {
+    const api = demoFeedApi(NOW);
+    const mine = feedMemory(api, 'a');
+    expect(feedMemory(api, 'a')).toBe(mine);
+    expect(feedMemory(api, 'b')).not.toBe(mine);
   });
 });

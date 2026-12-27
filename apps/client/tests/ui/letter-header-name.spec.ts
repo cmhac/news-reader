@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { letterLines } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 127: the reading view's bar keeps the newsletter's name, and a long name is cut off. */
@@ -8,10 +9,7 @@ for (const width of [320, 390]) {
     await page.clock.install();
     await stubSupabase(page, { session: true });
     await page.goto('/feed');
-    await page
-      .locator('[aria-labelledby="nr-pinned-heading"] article .nr-feed-item__open')
-      .first()
-      .click();
+    await letterLines(page).first().click();
     const name = page.locator('.nr-frame__sender');
     await expect(name).not.toHaveText('Newsletter');
     const shown = await name.innerText();

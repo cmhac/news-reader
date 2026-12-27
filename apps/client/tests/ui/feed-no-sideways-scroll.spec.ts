@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { FeedEntry } from '@news-reader/contracts';
 import { expect, test } from '@playwright/test';
 import { demoEntries } from '../../src/data/demoData';
+import { letterLines } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 // Spec 045 (issue #81): a long unbroken run of text in any part of a feed card, such as the
@@ -50,6 +51,8 @@ function longFeed(): FeedEntry[] {
     source_name: LABEL,
     source_kind: 'newsletter',
     hidden: false,
+    // An unread newsletter has a full card only in its topic's section (spec 137).
+    topics: ['10000000'],
     item: {
       id: 'long-letter',
       platform: 'newsletter',
@@ -95,11 +98,13 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     page,
   }) => {
     // Spec 087: E-reader (eink) shows a page of whole items; a tall screen keeps them all on page 1.
-    if (mode === 'eink') await page.setViewportSize({ width: 390, height: 4000 });
+    if (mode === 'eink') await page.setViewportSize({ width: 390, height: 12000 });
     await stubSupabase(page, { session: true, theme: mode, feed: longFeed() });
     await page.goto('/feed');
     const card = page.locator('.nr-feed-item').filter({ hasText: 'x'.repeat(150) });
     await expect(card).toHaveCount(3);
+    // Its line in the list at the top cuts a long name and subject short instead.
+    await expect(letterLines(page).filter({ hasText: LABEL })).toHaveCount(1);
     const scroller = page.locator('.nr-feed__scroll');
     const size = await scroller.evaluate((el) => ({
       scroll: el.scrollWidth,
@@ -109,7 +114,11 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     // Every card, and every part of it, lies inside the feed column: nothing is pushed out or cut.
     const outside = await scroller.evaluate((el) => {
       const box = el.getBoundingClientRect();
-      return [...el.querySelectorAll<HTMLElement>('.nr-feed-item, .nr-feed-item *')]
+      return [
+        ...el.querySelectorAll<HTMLElement>(
+          '.nr-feed-item, .nr-feed-item *, .nr-letterline, .nr-letterline *',
+        ),
+      ]
         .filter((node) => !node.classList.contains('nr-sr-only'))
         .filter((node) => {
           const r = node.getBoundingClientRect();

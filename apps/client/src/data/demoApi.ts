@@ -588,5 +588,9 @@ export function demoTopicsApi(feed: DemoFeedApi, following: readonly string[] = 
       const row = feed.shownRows().find((r) => r.id === itemId);
       return row?.source_kind === 'newsletter' && inTopic(row, topic) ? DEMO_LETTER_ANCHOR : null;
     },
+    async letterSections() {
+      // The sample's newsletters are each about one thing, so their own topics decide.
+      return [];
+    },
   };
 }

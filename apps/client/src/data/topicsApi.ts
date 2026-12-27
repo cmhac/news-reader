@@ -56,6 +56,15 @@ export interface TopicsApi {
   storyLetters(groupId: string): Promise<StoryLetter[]>;
   /** The opening words of a newsletter's first section on a topic, to open it there (FR-019). */
   sectionAnchor(itemId: string, topic: string): Promise<string | null>;
+  /** What each part of these newsletters is about, and how much of the issue it is (spec 137). */
+  letterSections(itemIds: readonly string[]): Promise<LetterSection[]>;
+}
+
+/** One part of a newsletter: its topic codes, and its share of the issue from 0 to 1. */
+export interface LetterSection {
+  itemId: string;
+  codes: readonly string[];
+  weight: number;
 }
 
 /** One of the reader's newsletter sections on a story (spec 113 FR-028). */
@@ -107,6 +116,8 @@ export function topicPaths(codes: readonly string[], names: ReadonlyMap<string, 
 /** Postgres codes: a limit passed (the 10-topic trigger), and a row that is already there. */
 const LIMIT_PASSED = '54000';
 const ALREADY_THERE = '23505';
+/** The most newsletters asked about in one request, so its address stays short. */
+const MAX_LETTERS = 100;
 
 interface PickRow {
   topic_id: string;
@@ -123,6 +134,7 @@ interface SectionRow {
   anchor?: string;
   main_path?: string[];
   second_path?: string[] | null;
+  weight?: number;
 }
 interface NodeRow {
   code: string;
@@ -281,6 +293,21 @@ export function supabaseTopicsApi(client: SupabaseClient): TopicsApi {
           [...(r.main_path ?? []), ...(r.second_path ?? [])].some((c) => codes.includes(c)),
         );
         return hit?.anchor ?? null;
+      }),
+    letterSections: (itemIds) =>
+      run(async () => {
+        if (itemIds.length === 0) return [];
+        const rows = check(
+          await client
+            .from('item_section_topics')
+            .select('item_id, main_path, second_path, weight')
+            .in('item_id', itemIds.slice(0, MAX_LETTERS)),
+        ) as SectionRow[];
+        return rows.map((r) => ({
+          itemId: r.item_id,
+          codes: [...(r.main_path ?? []), ...(r.second_path ?? [])],
+          weight: r.weight ?? 0,
+        }));
       }),
   };
 }

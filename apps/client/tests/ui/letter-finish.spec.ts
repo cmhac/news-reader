@@ -20,9 +20,14 @@ const start = (page: Page, body = LONG, theme?: string) =>
     bodies: Object.fromEntries(LETTERS.map((id) => [id, body])),
   });
 
-const pinned = (page: Page) => page.locator('[aria-labelledby="nr-pinned-heading"] [data-row]');
+const pinned = (page: Page) =>
+  page.locator(
+    '[data-part="letters"] [data-row], [aria-labelledby="nr-pinned-heading"] [data-row]',
+  );
 const pin = (page: Page, id: string) =>
-  page.locator(`[aria-labelledby="nr-pinned-heading"] [data-row="${id}"]`);
+  page.locator(
+    `[data-part="letters"] [data-row="line:${id}"], [aria-labelledby="nr-pinned-heading"] [data-row="${id}"]`,
+  );
 const readMark = (page: Page, id: string) =>
   page.locator(`[data-row="${id}"] article[data-read="true"]`);
 const count = (page: Page) => page.locator('.nr-feed__meta');
@@ -57,7 +62,10 @@ const readTo = async (page: Page, share: number) => {
   await page.waitForTimeout(100);
 };
 const openLetter = async (page: Page, id: string) => {
-  await page.locator(`[data-row="${id}"] .nr-feed-item__open`).first().click();
+  await page
+    .locator(`[data-row="${id}"] .nr-feed-item__open, [data-row="line:${id}"] .nr-letterline`)
+    .first()
+    .click();
   await opened(page);
 };
 const back = (page: Page) =>

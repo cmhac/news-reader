@@ -1,0 +1,18 @@
+{
+  "hash": "6f8b101c64ff8b3666d851b92682853aa5f83e308c5ef89bf6268433c885d219",
+  "commit": "1d82b9f66966e5236f7c1afe37a98b6629af80cc",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed at phone and computer width in light, dark and E-reader against design/: newsletter lines, Latest, topic sections, More stories, Earlier, the topic bar, and an opened topic. Order, spacing, the large first card and the headings match the approved mockups.",
+    "Fixed: section headings ignored the reader's text size. They now scale with it (sections.css).",
+    "Fixed: coming back from a topic landed 8 px off on phones, because the line for the same story elsewhere grew after the place was restored. Its height is now known at once (regression tests in src/topics/StoryFold.test.tsx and tests/ui/feed-sections.spec.ts).",
+    "Fixed: after a tap on the topic bar, a slow device could mark another section for a moment on the way. The tapped tab now stays marked until the movement ends (regression tests in src/sections/useSectionSpy.test.tsx).",
+    "E-reader: a page can end half empty when the next section's large card doesn't fit. The approved mockup shows the same.",
+    "Snug: no errors. Its warnings are cropped pictures and the topic bar's tabs, which scroll inside the bar, plus a note that the bar won't stick; a browser test shows that it does. Playwright with axe: every feed, topic, newsletter, onboarding and accessibility suite passes.",
+    "Not checked on a real phone or in the native apps."
+  ]
+}
