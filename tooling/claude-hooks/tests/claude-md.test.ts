@@ -104,6 +104,19 @@ describe('CLAUDE.md', () => {
     expect(rec).not.toMatch(/Run `gh pr comment/);
   });
 
+  it.each([
+    ['CLAUDE.md', 'CLAUDE.md'],
+    ['constitution', '.specify/memory/constitution.md'],
+    ['visual-qa skill', '.claude/skills/visual-qa/SKILL.md'],
+    ['printed steps', 'tooling/src/recording-steps.ts'],
+  ])('%s states the same recording rule (spec 129)', (_name, file) => {
+    const text = readFileSync(resolve(repo, file), 'utf8');
+    expect(text).toMatch(/directly modifies scrolling or animation/);
+    expect(text).toMatch(/changed flows/);
+    expect(text).toMatch(/\bonce\b|one recording/);
+    expect(text).toMatch(/no screen change|changes no screen/i);
+  });
+
   it('says project threads do not run hooks and points at the mapping', () => {
     const hooks = md.slice(md.indexOf('## Claude Code hooks'), md.indexOf('## Supabase MCP'));
     expect(hooks).toMatch(/project threads do not run/i);

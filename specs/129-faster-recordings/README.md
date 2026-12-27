@@ -24,9 +24,10 @@ This is part of the project's developer tools. It builds on [006](../006-recordi
 
 ## Status
 
-Draft, waiting for approval
+Built, waiting for review
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Test results and sample clips](https://claude.ai/artifact/367qEQroiyWGZ89acGEbLL)
