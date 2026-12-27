@@ -95,12 +95,12 @@ describe('Letter pages in E-reader (spec 087)', () => {
     expect(showPage).toHaveBeenCalledWith(frame.contentDocument, 0);
   });
 
-  it('opened from Saved, Next on the last page says Back to saved (spec 100)', async () => {
-    const { onBack } = await show(true, vi.fn(), 'Saved');
+  it('opened from Collections, Next on the last page says Back to collections (spec 100)', async () => {
+    const { onBack } = await show(true, vi.fn(), 'Collections');
     await loaded();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
     fireEvent.click(within(bar()).getByRole('button', { name: 'Next' }));
-    fireEvent.click(within(bar()).getByRole('button', { name: 'Back to saved' }));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Back to collections' }));
     expect(onBack).toHaveBeenCalledOnce();
   });
 

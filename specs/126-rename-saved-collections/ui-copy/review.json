@@ -1,0 +1,92 @@
+{
+  "notes": [
+    "Read Saved.tsx, SavedHome.tsx, useFiling.tsx, CollectionMenu.tsx and StopFollowing.tsx: unsave removes from All and every collection; deleting a collection or stopping following keeps saved items. The \"Saved\" bar after saving is unchanged.",
+    "Measured \"Collections\" at 63 px in a 64 px tab on a 320 px phone with five tabs."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/CollectionMenu.tsx",
+      "old": "Its 1 item stays in Saved",
+      "text": "Its 1 item stays in All",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/CollectionMenu.tsx",
+      "old": "Its […] items stay in Saved",
+      "text": "Its […] items stay in All",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Deleted […]. Its items are still in Saved.",
+      "text": "Deleted […]. Its items are still in All.",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Back to Saved",
+      "text": "Back to Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Saved pages",
+      "text": "Collections pages",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/Saved.tsx",
+      "old": "Saved",
+      "text": "Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": null,
+      "text": "Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": "Saved",
+      "text": "Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "The newsletter you saved stays in Saved",
+      "text": "The newsletter you saved stays in Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/StopFollowing.tsx",
+      "old": "The […] newsletters you saved stay in Saved",
+      "text": "The […] newsletters you saved stay in Collections",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/useFiling.tsx",
+      "old": "Removed from Saved",
+      "text": "Removed from All",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/useFiling.tsx",
+      "old": "Removed from Saved and […] […]",
+      "text": "Removed from All and […] […]",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/pages/useFiling.tsx",
+      "old": "Saved",
+      "text": null,
+      "decision": "keep"
+    },
+    {
+      "file": "packages/ui/src/components/navItems.ts",
+      "old": "Saved",
+      "text": "Collections",
+      "decision": "reword"
+    }
+  ]
+}

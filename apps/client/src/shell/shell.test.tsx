@@ -187,12 +187,15 @@ describe('AppShell', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Feed',
       'Sources',
-      'Saved',
+      'Collections',
       'Settings',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collections' }));
     expect(where()).toBe('/saved');
-    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Collections' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     unmount();
     shell('/saved/letter/x');
     expect(screen.queryByRole('navigation')).toBeNull();
