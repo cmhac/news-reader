@@ -245,6 +245,7 @@ describe('Saved page (spec 100)', () => {
 
   it('loads older saved newsletters as the end comes into view', async () => {
     let fire: (seen: { isIntersecting: boolean }[]) => void = () => {};
+    const observe = vi.fn();
     const disconnect = vi.fn();
     vi.stubGlobal(
       'IntersectionObserver',
@@ -252,12 +253,14 @@ describe('Saved page (spec 100)', () => {
         constructor(cb: typeof fire) {
           fire = cb;
         }
-        observe() {}
+        observe = observe;
         disconnect = disconnect;
       },
     );
     start('/saved/all', smallPages());
     expect(await cards()).toHaveLength(2);
+    // The rows can be drawn before the page starts watching the end of the list.
+    await waitFor(() => expect(observe).toHaveBeenCalled());
     act(() => fire([{ isIntersecting: false }]));
     // Under load the list can re-observe after its first render: fire the latest observer until it loads.
     await waitFor(() => {

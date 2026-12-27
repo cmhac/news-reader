@@ -468,6 +468,7 @@ describe('feed', () => {
 
   it('loads older items as the end comes into view', async () => {
     let fire: (seen: { isIntersecting: boolean }[]) => void = () => {};
+    const observe = vi.fn();
     const disconnect = vi.fn();
     vi.stubGlobal(
       'IntersectionObserver',
@@ -475,12 +476,14 @@ describe('feed', () => {
         constructor(cb: typeof fire) {
           fire = cb;
         }
-        observe() {}
+        observe = observe;
         disconnect = disconnect;
       },
     );
     start();
     await loaded();
+    // The rows can be drawn before the page starts watching the end of the list.
+    await waitFor(() => expect(observe).toHaveBeenCalled());
     act(() => fire([{ isIntersecting: false }]));
     act(() => fire([{ isIntersecting: true }]));
     // Wait for the end-of-list message, which appears only once every row is rendered. Forty rows
