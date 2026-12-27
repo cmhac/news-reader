@@ -116,3 +116,17 @@ test('a long domain and a long headline wrap beside their buttons', async ({ pag
   await expect(remove).toBeInViewport({ ratio: 1 });
   await sound(page);
 });
+
+test('the domain field sits as close to its label as to its hint', async ({ page }) => {
+  await open(page, `${LAT}/domain`);
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  await expect(page.locator('#nr-domain')).toBeVisible();
+  const [label, field, hint] = [
+    await box('label[for="nr-domain"]'),
+    await box('#nr-domain'),
+    await box('#nr-domain-hint'),
+  ];
+  const above = field.y - (label.y + label.height);
+  const below = hint.y - (field.y + field.height);
+  expect(Math.abs(above - below)).toBeLessThan(1);
+});

@@ -277,6 +277,7 @@ p.nr-admin-callout {
 }
 
 .nr-admin .nr-input {
+  display: block;
   box-sizing: border-box;
   width: 100%;
   min-height: calc(var(--nr-target) + var(--nr-space-1));

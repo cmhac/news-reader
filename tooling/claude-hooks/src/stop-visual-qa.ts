@@ -11,6 +11,7 @@ import {
   reportPathFor,
   type Report,
 } from '../../src/qa-report.js';
+import { RECORDING_STEPS } from '../../src/recording-steps.js';
 import { loadScopes, SCOPES_FILE } from '../../src/scopes.js';
 import { block, run, type HookInput } from './io.js';
 
@@ -41,7 +42,7 @@ export function handle(input: HookInput, deps: Deps): string | undefined {
       'Use the visual-qa skill: run the layout check, then review every changed screen in light, dark and e-ink modes and fix what you find.',
       'Add a Playwright regression test in apps/client/tests/ui/ for each layout bug you fix.',
       'Write the report with pnpm gate qa-report --write, fill in its findings, and commit it.',
-      'Threads cannot post recordings (GitHub blocks the route they need). Run pnpm record:ui and tell Chris where the clips are; he uploads them.',
+      `Once, after the last screen change: ${RECORDING_STEPS[0]}`,
     ],
     doNot: ['write the report without actually reviewing the screens'],
   });

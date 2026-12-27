@@ -217,8 +217,8 @@ test.describe('spacing regressions (visual QA)', () => {
         return Math.round(next.getBoundingClientRect().top - h.getBoundingClientRect().bottom);
       }),
     );
-    // Seven sections since spec 113 added Topics and stories.
-    expect(gaps.length).toBe(7);
+    // Eight sections since spec 124 added Stories people share on Bluesky.
+    expect(gaps.length).toBe(8);
     for (const gap of gaps) expect(gap).toBeLessThanOrEqual(12);
   });
 

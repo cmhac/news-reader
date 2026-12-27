@@ -20,7 +20,7 @@ It extends the Admin outlet screens from [078-admin-section](../078-admin-sectio
 
 ## Status
 
-Approved Dec 27 2026 and planned; built after the short-links feature lands
+Approved and built Dec 27 2026, in review in pull request 234. After the merge, The New York Times and The Washington Post go on trial first
 
 ## Links
 

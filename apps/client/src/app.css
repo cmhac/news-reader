@@ -79,6 +79,19 @@ body,
   font: 700 var(--nr-text-title) / 1.15 var(--nr-font-serif);
 }
 
+/* Spec 125: a title row is as tall as a button whether or not it holds one, so titles and tab bars
+   stay put between sibling screens. Feed-style headings get the same height from the rule on
+   .nr-feed__row below. */
+.nr-page > h1.nr-page__title,
+.nr-admin__titlebar {
+  min-height: var(--nr-target);
+}
+
+.nr-page > h1.nr-page__title {
+  display: flex;
+  align-items: center;
+}
+
 .nr-page__intro {
   margin: var(--nr-space-2) 0 var(--nr-space-4);
   color: var(--nr-color-ink2);
