@@ -1,0 +1,16 @@
+{
+  "hash": "b59fd5efefd1a737a35c5a85a8b553deaaa86d488b28bba55c025d05a9e50230",
+  "commit": "d133e897d2a24a050e2edb07a33d8b2ec98b39ca",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed before and after screenshots of Feed, Admin Outlets and Runs, Saved, Sources, Settings and Review newsletters at desktop and phone width in light, dark and e-reader modes.",
+    "Fixed: the Admin title and tab bar move between tabs, and the Sources and Settings titles sit 7 px higher than the Feed's. Regression test: apps/client/tests/ui/steady-headers.spec.ts.",
+    "Sources, Settings and Review newsletters titles moved down 7 px to match. Feed and Saved are unchanged (spec 122 already sets their heading height).",
+    "Nothing clipped or overlapping. Snug passed; its warnings are on sample /__ui pages this change does not touch.",
+    "Could not verify: real devices and the native shells."
+  ]
+}
