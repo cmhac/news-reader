@@ -10,7 +10,7 @@ Admin took a fifth place in the phone's bottom bar, although only administrators
 
 ## What changes
 
-- The bottom bar and the desktop sidebar show Feed, Sources, Saved and Settings.
+- The bottom bar and the desktop sidebar show Feed, Sources, Collections and Settings.
 - For administrators, Settings has an Admin button with a shield icon, level with the page title. It shows the number of outlet requests waiting.
 - Admin has a back arrow to Settings, and Settings stays highlighted while Admin is open.
 - Readers who are not administrators see no difference. Who may use Admin is unchanged, and old Admin addresses still work.

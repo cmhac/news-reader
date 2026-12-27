@@ -14,7 +14,7 @@
 
 ### User Story 1 - Open Admin from Settings (Priority: P1)
 
-An administrator opens Settings, taps Admin at the top right, works in Admin, and goes back to Settings with the back arrow. The navigation has only Feed, Sources, Saved and Settings.
+An administrator opens Settings, taps Admin at the top right, works in Admin, and goes back to Settings with the back arrow. The navigation has only Feed, Sources, Collections and Settings.
 
 **Why this priority**: It is the whole request.
 
