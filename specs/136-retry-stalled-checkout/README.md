@@ -18,8 +18,9 @@ This is part of the project's own build and test setup, not the app. It addresse
 
 ## Status
 
-Draft, waiting for approval.
+Built, waiting for review.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research](research.md) and [how to check it](quickstart.md)
