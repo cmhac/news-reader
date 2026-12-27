@@ -21,7 +21,7 @@ It moves the entrance to the section added in 078-admin-section and changes the 
 
 ## Status
 
-Design approved, being built.
+Built, waiting for review.
 
 ## Links
 

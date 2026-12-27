@@ -19,8 +19,8 @@
 ## Phase 4: Polish
 
 - [X] T008 Update and extend browser tests in `apps/client/tests/ui/admin.spec.ts` and `saved-newsletters.spec.ts` (320 px, largest font size)
-- [ ] T009 Snug, visual QA report, copy review in `specs/133-admin-in-settings/`
-- [ ] T010 Merge main after PR 235, update its nav-reading test, then record
+- [X] T009 Snug, visual QA report, copy review in `specs/133-admin-in-settings/`
+- [X] T010 Merge main after PR 235, update its nav-reading test, then record
 
 ## Dependencies
 
