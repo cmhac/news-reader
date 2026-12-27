@@ -1,0 +1,9 @@
+{
+  "uri": "at://did:plc:one/app.bsky.feed.post/3abc",
+  "account_id": "3f0d2c1a-5b6e-4c7d-8e9f-0a1b2c3d4e5f",
+  "url": "https://dlvr.test/a",
+  "site": "dlvr.test",
+  "reason": "off_domain",
+  "posted_at": "2026-12-27T15:00:00Z",
+  "text": "A post"
+}

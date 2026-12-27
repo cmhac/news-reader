@@ -52,6 +52,8 @@ class IngestReport:
     pending_expired: int = 0
     counts_refreshed: int = 0
     counts_failed: int = 0
+    services_learned: list[str] = field(default_factory=list)
+    services_set_aside: list[str] = field(default_factory=list)
     stopped_by_budget: bool = False
     stopped_by_rate_limit: bool = False
     aborted: str | None = None
@@ -81,6 +83,10 @@ class IngestReport:
             f"{head}: short links pending {self.pending_new}, retried {self.pending_retried}, "
             f"expired {self.pending_expired}"
         )
+        if self.services_learned or self.services_set_aside:
+            learned = ", ".join(sorted(set(self.services_learned))) or "none"
+            aside = ", ".join(sorted(set(self.services_set_aside))) or "none"
+            lines.append(f"{head}: short-link services learned {learned}; set aside {aside}")
         lines.append(
             f"{head}: counts refreshed {self.counts_refreshed}, failed {self.counts_failed}"
         )

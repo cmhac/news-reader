@@ -9,6 +9,7 @@ from uuid import UUID
 import httpx
 import pytest
 from bsky_fakes import NOW, SECRET, FakeNewsStore, account, settings
+from news_reader_news_bluesky.services import OutletLink
 from news_reader_news_bluesky.store import (
     UNSEEN,
     Account,
@@ -327,6 +328,8 @@ async def test_dry_run_reads_but_never_writes() -> None:
     ]
     assert await dry.refresh_counts([{"uri": "u"}, {"uri": "v"}]) == 2
     await dry.save_short_link("https://bit.ly/b", "https://example.com/b")
+    await dry.delete_skipped(["u1"])
+    await dry.request_reread("acc-wapo", NOW)
     await dry.add_pending("u1", "acc-wapo", "https://bit.ly/c")
     await dry.bump_pending("u9", 2)
     await dry.delete_pending(["u9"])
@@ -384,3 +387,103 @@ def test_clean_avatar() -> None:
 
 def test_unseen_reads_as_its_name() -> None:
     assert repr(UNSEEN) == "UNSEEN"
+
+
+# Short-link services (spec 123, contracts/database.md) -------------------------------------------
+
+
+async def test_services_and_outlet_links_are_read() -> None:
+    row = {"source_id": "s1", "host": "sho.test", "state": "checking"}
+    rest = Rest(
+        [{"domain": "grist.org"}],
+        [{"host": "bit.ly"}],
+        [
+            {**row, "links": ["https://sho.test/a"], "asked_at": STAMP, "check_requested_at": None},
+            {**row, "links": [], "asked_at": None, "check_requested_at": STAMP},
+        ],
+        [{"url": "https://sho.test/a"}],
+    )
+    db = store(rest)
+    when = datetime.fromisoformat(STAMP)
+    assert await db.source_domains() == ["grist.org"]
+    assert await db.short_link_services() == ["bit.ly"]
+    assert await db.outlet_short_links() == [
+        OutletLink("s1", "sho.test", "checking", ("https://sho.test/a",), when, None),
+        OutletLink("s1", "sho.test", "checking", (), None, when),
+    ]
+    assert await db.skipped_links("a1", "sho.test") == ["https://sho.test/a"]
+    assert [rest.seen(n)[:2] for n in range(4)] == [
+        ("GET", "/rest/v1/sources"),
+        ("GET", "/rest/v1/short_link_services"),
+        ("GET", "/rest/v1/outlet_short_links"),
+        ("GET", "/rest/v1/skipped_links"),
+    ]
+    assert rest.seen(3)[2] == {
+        "select": "url",
+        "account_id": "eq.a1",
+        "site": "eq.sho.test",
+        "order": "posted_at.desc",
+        "limit": "20",
+    }
+
+
+async def test_services_and_outlet_links_are_saved() -> None:
+    rest = Rest()
+    db = store(rest)
+    await db.learn_service("s1", "sho.test", "https://sho.test/a", False, True)
+    assert rest.seen()[1] == "/rest/v1/rpc/learn_short_link_service"
+    assert rest.seen()[3] == {
+        "p_source_id": "s1",
+        "p_host": "sho.test",
+        "p_link": "https://sho.test/a",
+        "p_general": False,
+        "p_reread": True,
+    }
+    for asked, sent in ((NOW, NOW.isoformat()), (None, None)):
+        await db.save_outlet_link(OutletLink("s1", "sho.test", "set_aside", ("l",), asked, NOW))
+        method, path, params, body, prefer = rest.seen()
+        assert (method, path) == ("POST", "/rest/v1/outlet_short_links")
+        assert params == {"on_conflict": "source_id,host"}
+        assert prefer == "resolution=merge-duplicates,return=minimal"
+        assert body == {
+            "source_id": "s1",
+            "host": "sho.test",
+            "state": "set_aside",
+            "links": ["l"],
+            "asked_at": sent,
+            "check_requested_at": None,
+        }
+
+
+async def test_skipped_links_are_kept_and_cleared() -> None:
+    rest = Rest()
+    db = store(rest)
+    await db.record_skipped([])
+    assert rest.requests == []
+    await db.record_skipped([{"uri": "u1"}])
+    assert rest.seen()[:4] == (
+        "POST",
+        "/rest/v1/skipped_links",
+        {"on_conflict": "uri"},
+        [{"uri": "u1"}],
+    )
+    await db.delete_skipped(["u1"])
+    assert rest.seen()[:3] == ("DELETE", "/rest/v1/skipped_links", {"uri": quoted_list(["u1"])})
+    await db.purge_skipped(NOW)
+    assert rest.seen()[:3] == (
+        "DELETE",
+        "/rest/v1/skipped_links",
+        {"posted_at": f"lt.{NOW.isoformat()}"},
+    )
+
+
+async def test_the_read_again_mark_is_set_and_cleared_only_if_it_is_older() -> None:
+    rest = Rest()
+    db = store(rest)
+    await db.request_reread("a1", NOW)
+    assert rest.seen()[2:4] == ({"id": "eq.a1"}, {"reread_requested_at": NOW.isoformat()})
+    await db.reread_done("a1", NOW)
+    assert rest.seen()[2:4] == (
+        {"id": "eq.a1", "reread_requested_at": f"lte.{NOW.isoformat()}"},
+        {"reread_requested_at": None},
+    )
