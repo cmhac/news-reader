@@ -9,13 +9,16 @@ from uuid import UUID
 import httpx
 import pytest
 from bsky_fakes import NOW, SECRET, FakeNewsStore, account, settings
+from news_reader_news_bluesky.rules import Rule
 from news_reader_news_bluesky.services import OutletLink
 from news_reader_news_bluesky.store import (
     UNSEEN,
     Account,
     DryRunStore,
+    Outlet,
     Pending,
     PostgrestNewsStore,
+    ReadyStory,
     StoredPost,
     clean_avatar,
     quoted_list,
@@ -395,8 +398,7 @@ def test_unseen_reads_as_its_name() -> None:
 async def test_services_and_outlet_links_are_read() -> None:
     row = {"source_id": "s1", "host": "sho.test", "state": "checking"}
     rest = Rest(
-        [{"domain": "grist.org"}],
-        [{"host": "bit.ly"}],
+        [{"host": "bit.ly", "kind": "general"}],
         [
             {**row, "links": ["https://sho.test/a"], "asked_at": STAMP, "check_requested_at": None},
             {**row, "links": [], "asked_at": None, "check_requested_at": STAMP},
@@ -405,20 +407,18 @@ async def test_services_and_outlet_links_are_read() -> None:
     )
     db = store(rest)
     when = datetime.fromisoformat(STAMP)
-    assert await db.source_domains() == ["grist.org"]
-    assert await db.short_link_services() == ["bit.ly"]
+    assert await db.short_link_services() == {"bit.ly": "general"}
     assert await db.outlet_short_links() == [
         OutletLink("s1", "sho.test", "checking", ("https://sho.test/a",), when, None),
         OutletLink("s1", "sho.test", "checking", (), None, when),
     ]
     assert await db.skipped_links("a1", "sho.test") == ["https://sho.test/a"]
-    assert [rest.seen(n)[:2] for n in range(4)] == [
-        ("GET", "/rest/v1/sources"),
+    assert [rest.seen(n)[:2] for n in range(3)] == [
         ("GET", "/rest/v1/short_link_services"),
         ("GET", "/rest/v1/outlet_short_links"),
         ("GET", "/rest/v1/skipped_links"),
     ]
-    assert rest.seen(3)[2] == {
+    assert rest.seen(2)[2] == {
         "select": "url",
         "account_id": "eq.a1",
         "site": "eq.sho.test",
@@ -487,3 +487,83 @@ async def test_the_read_again_mark_is_set_and_cleared_only_if_it_is_older() -> N
         {"id": "eq.a1", "reread_requested_at": f"lte.{NOW.isoformat()}"},
         {"reread_requested_at": None},
     )
+
+
+# Publication registry (spec 124, contracts/worker-database.md) ------------------------------------
+
+
+async def test_outlets_are_read_with_their_rules_and_settings() -> None:
+    rest = Rest(
+        [
+            {
+                "id": "s1",
+                "name": "The Athletic",
+                "active": False,
+                "source_domains": [
+                    {"host": "nytimes.com", "section": "/athletic", "belongs": True}
+                ],
+                "source_settings": {"keep_other_sites": True},
+            }
+        ],
+        [{"did": "did:plc:one"}],
+        [{"read_through": STAMP}],
+        [],
+    )
+    db = store(rest)
+    rules = (Rule("s1", "nytimes.com", "/athletic"),)
+    assert await db.outlets() == [Outlet("s1", "The Athletic", False, rules, True)]
+    assert await db.listed_accounts() == {"did:plc:one"}
+    assert await db.shared_read_through() == datetime.fromisoformat(STAMP)
+    assert await db.shared_read_through() is None
+    assert [rest.seen(n)[:2] for n in range(3)] == [
+        ("GET", "/rest/v1/sources"),
+        ("GET", "/rest/v1/source_accounts"),
+        ("GET", "/rest/v1/shared_reads"),
+    ]
+
+
+async def test_shares_and_counts_are_saved() -> None:
+    ready = {"story_id": "t1", "source_id": "s1", "url": "https://a.test/a", "cids": ["b", "c"]}
+    created = [{"story_id": "t1", "item_created": True}, {"story_id": "t2", "item_created": False}]
+    clear = [{"outlet": "hcn", "address": "hcn.org"}]
+    rest = Rest(None, None, None, [ready], created, None, None, clear)
+    db = store(rest)
+    picture = {"story_id": "t1", "image_url": None}
+    await db.count_links([{"posts": 1}])
+    await db.links_counted("a1", datetime.fromisoformat(STAMP))
+    await db.record_shares([{"url": "u"}])
+    assert await db.ready_stories() == [ReadyStory("t1", "s1", "https://a.test/a", ("b", "c"))]
+    assert await db.add_shared_stories([picture]) == 1
+    await db.save_shared_read({"ok": True})
+    await db.prune_shares()
+    assert await db.add_clear_domains(["x.com"], ["substack.com"]) == ["hcn.org (hcn)"]
+    assert [(rest.seen(n)[1], rest.seen(n)[3]) for n in range(8)] == [
+        ("/rest/v1/rpc/count_source_links", {"rows": [{"posts": 1}]}),
+        ("/rest/v1/source_accounts", {"links_counted_at": STAMP}),
+        ("/rest/v1/rpc/record_shares", {"rows": [{"url": "u"}]}),
+        ("/rest/v1/rpc/ready_stories", {}),
+        ("/rest/v1/rpc/add_shared_stories", {"rows": [picture]}),
+        ("/rest/v1/shared_reads", {"ok": True}),
+        ("/rest/v1/rpc/prune_shares", {}),
+        (
+            "/rest/v1/rpc/add_clear_domains",
+            {"p_platforms": ["x.com"], "p_publishing": ["substack.com"]},
+        ),
+    ]
+
+
+async def test_a_dry_run_reads_the_registry_and_saves_nothing() -> None:
+    inner = FakeNewsStore(accounts=[account("plain_card", "wapo")])
+    dry = DryRunStore(inner)
+    assert [o.id for o in await dry.outlets()] == ["src-wapo"]
+    assert await dry.listed_accounts() == {account("plain_card", "wapo").did}
+    assert await dry.shared_read_through() is None
+    await dry.count_links([{}])
+    await dry.links_counted("acc-wapo", NOW)
+    assert await dry.add_clear_domains([], []) == []
+    await dry.record_shares([{}])
+    assert await dry.ready_stories() == []
+    assert await dry.add_shared_stories([{}]) == 0
+    await dry.save_shared_read({})
+    await dry.prune_shares()
+    assert inner.writes == []

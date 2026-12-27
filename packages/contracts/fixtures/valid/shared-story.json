@@ -1,0 +1,14 @@
+{
+  "id": "30000000-0000-4000-8000-000000000001",
+  "source_id": "10000000-0000-4000-8000-000000000001",
+  "url": "https://example.com/2026/12/27/budget",
+  "story_date": "2026-12-27",
+  "first_shared_at": "2026-12-27T15:00:00Z",
+  "people": 3,
+  "title": "Council passes budget",
+  "description": null,
+  "state": "counting",
+  "item_id": null,
+  "added_at": null,
+  "removed_at": null
+}

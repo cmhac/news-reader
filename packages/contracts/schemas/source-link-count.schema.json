@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/source-link-count.schema.json",
+  "title": "SourceLinkCount",
+  "x-version": "1.0.0",
+  "description": "An outlet's own link posts in one day by site and first section, kept 30 days (spec 124). An empty host counts links that can't be suggested.",
+  "x-db": {
+    "table": "source_link_counts"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_id", "day", "host", "posts"],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "day": {
+      "type": "string",
+      "maxLength": 10,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+    },
+    "host": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9-]+(\\.[a-z0-9-]+)+)?$"
+    },
+    "section": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^(/[^/\\s?#A-Z]+)*$"
+    },
+    "posts": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

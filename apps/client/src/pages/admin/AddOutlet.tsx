@@ -1,7 +1,7 @@
 import { Button } from '@news-reader/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { OutletDraft } from '../../data/adminApi';
+import { addressOf, type OutletDraft } from '../../data/adminApi';
 import {
   DirectoryError,
   looksLikeHandle,
@@ -13,6 +13,7 @@ import {
   type Evidence,
   type Identity,
 } from '../../data/bluesky';
+import { linkedDomains, ownerOf, type LinkedDomain } from '../../data/domainRules';
 import type { ReadyState } from '../../shell/AppContext';
 import { saying, type AdminStore } from '../Admin';
 import { when } from '../sources/when';
@@ -89,6 +90,8 @@ export function AddOutlet({
     homepage: '',
     paywalled: false,
   });
+  /** The other domains whose tick was changed. The clear ones start ticked (spec 124). */
+  const [changed, setChanged] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [askUnverified, setAskUnverified] = useState(false);
@@ -111,6 +114,7 @@ export function AddOutlet({
     ]);
     if (turn !== latest.current) return;
     setFound({ identity, activity, services, chosen });
+    setChanged([]);
     if (!outlet) setDraft((d) => ({ ...d, ...prefill(identity, activity) }));
   };
 
@@ -206,6 +210,26 @@ export function AddOutlet({
     setAskUnverified(false);
   };
 
+  // Follows the Web domain field too, so a domain typed there isn't offered as another one.
+  const linked =
+    !outlet && seen?.activity
+      ? linkedDomains(
+          seen.activity.links,
+          domain,
+          seen.services ?? [],
+          outlets.map((o) => o.domain),
+        )
+      : [];
+  const ticked = (d: LinkedDomain) => d.clear !== changed.includes(addressOf(d));
+  const picked = linked.filter(ticked);
+  const refused = linked.filter((d) => d.clear && !ticked(d));
+  const pickedRules = picked.map(({ host, section }) => ({
+    source: 'new',
+    host,
+    section,
+    belongs: true,
+  }));
+
   const save = async (found: Seen, confirmed: boolean) => {
     const { evidence } = found;
     if (evidence === 'unverified' && !confirmed) {
@@ -218,6 +242,9 @@ export function AddOutlet({
     try {
       const target = outlet ? outlet.id : (created = await api.saveOutlet(null, draft));
       await api.addAccount(target, found.identity.did, found.identity.handle, evidence);
+      for (const d of picked) await api.addDomain(target, addressOf(d), true, true);
+      // The news job would add these by itself.
+      for (const d of refused) await api.ignoreDomain(target, addressOf(d));
       await store.loadCatalogue();
       navigate(
         `/admin/outlets/${target}`,
@@ -268,6 +295,7 @@ export function AddOutlet({
           domain,
           seen.services,
           outlets.map((o) => o.domain),
+          (link) => ownerOf(link, pickedRules) !== null,
         )
       : null;
   const quiet = seen?.activity && seen.activity.linkCards === 0;
@@ -416,6 +444,36 @@ export function AddOutlet({
             'Used in links. Lowercase letters, numbers and dashes.',
           )}
           {field('domain', 'Web domain')}
+          {linked.length > 0 ? (
+            <fieldset className="nr-admin-radios" aria-describedby="nr-add-linked-hint">
+              <legend className="nr-field">Its posts also link to</legend>
+              {linked.map((d) => {
+                const address = addressOf(d);
+                return (
+                  <label key={address} className="nr-admin-radio nr-admin-radio--line">
+                    <input
+                      type="checkbox"
+                      checked={ticked(d)}
+                      onChange={() =>
+                        setChanged((list) =>
+                          list.includes(address)
+                            ? list.filter((a) => a !== address)
+                            : [...list, address],
+                        )
+                      }
+                    />
+                    <span className="nr-admin-radio__address">{address}</span>
+                    <span className="nr-admin-radio__side">
+                      {d.count} of {seen.activity?.links.length} links
+                    </span>
+                  </label>
+                );
+              })}
+              <p className="nr-field__hint" id="nr-add-linked-hint">
+                Choose the ones that are this outlet’s
+              </p>
+            </fieldset>
+          ) : null}
           {field('homepage', 'Homepage')}
           <fieldset className="nr-admin-radios">
             <legend className="nr-field">Paywall</legend>

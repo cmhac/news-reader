@@ -18,7 +18,7 @@ It builds on the outlet catalogue and Bluesky ingest (`../018-bluesky-news-inges
 
 ## Status
 
-Approved by Chris (Dec 14, 2026); built, in review in pull request 155. Dev checks after merge.
+Approved by Chris (Dec 14, 2026); built, in review in pull request 155. Dev checks after merge. Changed by 124: an outlet's page also manages its domains and the stories people share on Bluesky.
 
 ## Links
 
@@ -28,3 +28,4 @@ Approved by Chris (Dec 14, 2026); built, in review in pull request 155. Dev chec
 - [Bluesky news ingest](../018-bluesky-news-ingest/)
 - [Sources and settings](../024-sources-settings/)
 - [Remove account controls](../071-remove-account-controls/)
+- [Publication registry](../124-publication-registry/)

@@ -2,17 +2,20 @@
 Bluesky's public API, a short-link service, a short-looking address in an outlet's own post, or
 the database, and nothing else (018 FR-012, FR-018, FR-047; 123 FR-003, FR-023). Stored fields hold only what the card and the post said (FR-022)."""
 
+import copy
 import json
+from datetime import timedelta
 from typing import Any
 from uuid import uuid4
 
 import httpx
-from bsky_fakes import NOW, POSTS, REDIRECTS, SECRET, account, settings
+from bsky_fakes import NOW, POSTS, REDIRECTS, SECRET, FakeStream, account, load, settings
 from news_reader_news_bluesky.api import BlueskyClient, user_agent
 from news_reader_news_bluesky.ingest import Options, run_ingest
 from news_reader_news_bluesky.links import is_shortener
 from news_reader_news_bluesky.shortlinks import Resolver
 from news_reader_news_bluesky.store import PostgrestNewsStore
+from news_reader_news_bluesky.stream import SERVERS, StreamPost
 from test_bsky_ingest import recent
 
 ALLOWED = {"public.api.bsky.app", "db.test"}
@@ -22,6 +25,7 @@ class Internet:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
         self.rows: list[dict[str, Any]] = []
+        self.services: list[dict[str, str]] = []
         self.leads_to = "https://www.washingtonpost.com/learned"
         self.accounts = [account("plain_card", "wapo"), account("short_bit_ly", "miami-herald")]
         self.feeds = {
@@ -61,6 +65,22 @@ class Internet:
                 for a in self.accounts
             ]
             return httpx.Response(200, json=rows)
+        if path == "/sources":
+            outlets: list[dict[str, Any]] = [
+                {
+                    "id": a.source_id,
+                    "name": a.source_slug,
+                    "active": True,
+                    "source_domains": [{"host": a.domain, "section": "", "belongs": True}],
+                    "source_settings": {"keep_other_sites": False},
+                }
+                for a in self.accounts
+            ]
+            return httpx.Response(200, json=outlets)
+        if path == "/short_link_services":
+            return httpx.Response(200, json=self.services)
+        if path in ("/rpc/ready_stories", "/rpc/add_shared_stories", "/rpc/add_clear_domains"):
+            return httpx.Response(200, json=[])
         if path == "/worker_runs" and request.method == "POST":
             return httpx.Response(201, json=[{"id": str(uuid4())}])
         if path == "/rpc/ingest_news_posts":
@@ -203,3 +223,61 @@ async def test_an_unknown_short_link_is_the_only_new_address_contacted() -> None
     assert SECRET not in str(asked[0].headers)
     assert not {"cookie", "authorization", "apikey", "referer"} & set(asked[0].headers)
     assert "https://washingtonpost.com/learned" in {row["url"] for row in internet.rows}
+
+
+async def test_shared_links_ask_only_an_outlets_own_service_and_store_no_person() -> None:
+    """Strangers' posts: only a short link on one outlet's own service is asked. No publisher and
+    no general service is, and nothing that names a person or quotes a post leaves the pass."""
+    internet = Internet()
+    internet.services = [
+        {"host": "sho.test", "kind": "own"},
+        {"host": "bit.ly", "kind": "general"},
+    ]
+    internet.leads_to = "https://www.washingtonpost.com/world/2026/12/09/learned/?u=someone"
+    stream = FakeStream()
+    links = (
+        "https://www.washingtonpost.com/politics/2026/12/09/budget/?reader=stranger.example",
+        "https://sho.test/a",
+        "https://bit.ly/zzz",
+        "https://stranger.test/2026/12/09/a",
+    )
+    for n, link in enumerate(links):
+        record = copy.deepcopy(load("shares.json")["link_card"])
+        record["createdAt"] = NOW.isoformat()
+        record["text"] = "private words of stranger.example"
+        record["embed"]["external"]["uri"] = link
+        stream.posts.append(StreamPost(f"did:plc:stranger{n}", NOW - timedelta(minutes=2), record))
+    transport = httpx.MockTransport(internet)
+    config = settings()
+    store = PostgrestNewsStore(config, transport)
+    bluesky = BlueskyClient(user_agent(config), transport=transport)
+    resolver = Resolver(user_agent(config), transport, spacing=0)
+    report = await run_ingest(
+        config,
+        Options(),
+        store=store,
+        bluesky=bluesky,
+        resolver=resolver,
+        now=lambda: NOW,
+        stream=stream,
+        sharer_key="test-sharer-key",
+    )
+    await resolver.aclose()
+    await bluesky.aclose()
+    await store.close()
+    assert {r.url.host for r in internet.requests} == {*ALLOWED, "sho.test", "bit.ly"}
+    assert "https://bit.ly/zzz" not in {str(r.url) for r in internet.requests}
+    sent = [r for r in internet.requests if r.url.host == "db.test"]
+    (shares,) = [json.loads(r.content) for r in sent if r.url.path.endswith("/record_shares")]
+    assert {row["url"] for row in shares["rows"]} == {
+        "https://washingtonpost.com/politics/2026/12/09/budget",
+        "https://washingtonpost.com/world/2026/12/09/learned",
+    }
+    written = " ".join(f"{r.url} {r.content.decode()}" for r in sent) + report.render()
+    for private in ("did:plc:stranger", "stranger.example", "private words", "test-sharer-key"):
+        assert private not in written
+    assert "links matched 2" in report.render()
+    assert set(SERVERS) == {
+        "wss://jetstream.us-east.bsky.network",
+        "wss://jetstream.us-west.bsky.network",
+    }

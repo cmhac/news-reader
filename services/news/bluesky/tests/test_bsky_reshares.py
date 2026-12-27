@@ -5,6 +5,7 @@ from datetime import timedelta
 from typing import Any
 
 from bsky_fakes import NOW, POSTS, World, account, entry
+from news_reader_news_bluesky.rules import Rule
 from test_bsky_ingest import latimes, recent, run
 
 FIRST = POSTS["reshare_first"]["post"]
@@ -110,13 +111,17 @@ async def test_two_accounts_of_one_source_share_one_item() -> None:
     assert sorted(a.items_created for a in report.accounts) == [0, 1]
 
 
-async def test_two_sources_on_one_domain_each_keep_their_own_item() -> None:
+async def test_two_sources_that_share_a_site_each_get_their_own_part() -> None:
     main = account("plain_card", "wapo", "acc-wapo")
     other = account("quote_no_card", "wapo-opinions", "acc-opinions")
     world = World(main, other)
     echo = recent("plain_card", 5, key="echo")
     echo["post"]["author"] = entry("quote_no_card")["post"]["author"]
     echo["post"]["uri"] = f"at://{other.did}/app.bsky.feed.post/echo"
+    echo["post"]["embed"]["external"]["uri"] = "https://www.washingtonpost.com/opinions/a"
+    world.store.registry["src-wapo-opinions"] = {
+        "rules": (Rule("src-wapo-opinions", "washingtonpost.com", "/opinions"),)
+    }
     world.post(recent("plain_card", 30), echo)
     await run(world)
     assert {key[0] for key in world.store.items} == {"src-wapo", "src-wapo-opinions"}

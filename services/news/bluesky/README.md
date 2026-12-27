@@ -7,7 +7,7 @@ The news ingest pass. It reads the official Bluesky accounts of the outlets in t
 For every active account in `source_accounts` that is due:
 
 1. Once a day, checks that the handle still points at the stored account (DID). If the handle now belongs to a different account, the account is not read until someone looks (`source-admin account check`).
-2. Reads the account's posts since the saved read point (the last 24 hours on a first read).
+2. Reads the account's posts since the saved read point (the past 7 days on a first read).
 3. Keeps posts that carry a link card. Reposts of other accounts, posts with no link and posts whose link is only in the text or a photo are skipped and counted.
 4. Resolves short links (bit.ly, the outlets' own shorteners and services learned since) by asking only the shortener and stopping at the first address that is not a shortener. A link that will not resolve is retried on later passes for 24 hours.
 5. Keeps links on the outlet's own domain, canonicalises them, and stores the item and the post. A story shared again updates the item's headline, subhead and image to the newest card and adds a post record; it never makes a second item.
@@ -40,7 +40,7 @@ uv run python -m news_reader_news_bluesky ingest [--sources a,b] [--force] [--dr
 - `--force`: read the chosen accounts even while they are backing off. Needs `--sources`.
 - `--dry-run`: read Bluesky and the shorteners, write nothing.
 - `--budget`: stop taking new work after this many seconds (default 420).
-- `--backfill-hours`: how far back a first read goes (default 24).
+- `--backfill-hours`: how far back a read goes after an outage (default 24; an account's first read covers 7 days).
 - `--refresh-hours`: how long a post's counts are refreshed (default 48; 0 turns it off).
 
 On Render it runs as the cron job `news-ingest-<env>` every 10 minutes (`render.yaml`). The report it prints is described in `specs/018-bluesky-news-ingest/contracts/cli.md`.

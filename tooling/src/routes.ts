@@ -25,6 +25,11 @@ export const KEY_ROUTES = [
   '/admin/outlets',
   '/admin/outlets/demo-outlet-3',
   '/admin/outlets/new',
+  // Spec 124: a suggested domain, adding one, and the stories people share.
+  '/admin/outlets/demo-outlet-10',
+  '/admin/outlets/demo-outlet-2/domain',
+  '/admin/outlets/demo-outlet-2/shared',
+  '/admin/outlets/demo-outlet-5/shared',
   '/admin/runs',
   '/admin/runs/run-1',
   '/admin/errors/err-1',

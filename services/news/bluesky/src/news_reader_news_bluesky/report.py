@@ -6,6 +6,8 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
+from .shares import SharesReport
+
 __all__ = ["AccountReport", "IngestReport"]
 
 
@@ -54,6 +56,8 @@ class IngestReport:
     counts_failed: int = 0
     services_learned: list[str] = field(default_factory=list)
     services_set_aside: list[str] = field(default_factory=list)
+    domains_added: list[str] = field(default_factory=list)
+    shares: SharesReport | None = None
     stopped_by_budget: bool = False
     stopped_by_rate_limit: bool = False
     aborted: str | None = None
@@ -90,6 +94,10 @@ class IngestReport:
         lines.append(
             f"{head}: counts refreshed {self.counts_refreshed}, failed {self.counts_failed}"
         )
+        if self.domains_added:
+            lines.append(f"{head}: domains added {', '.join(self.domains_added)}")
+        if self.shares:
+            lines.append(f"{head}: {self.shares.line()}")
         lines.append(f"{head}: stopped by budget: {'yes' if self.stopped_by_budget else 'no'}")
         if self.stopped_by_rate_limit:
             lines.append(f"{head}: stopped early: Bluesky asked us to slow down")

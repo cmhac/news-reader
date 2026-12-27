@@ -203,7 +203,7 @@ describe('Admin: runs', () => {
     const today = await screen.findByRole('region', { name: 'Today' });
     fireEvent.click(within(today).getAllByRole('link')[0]!);
     expect(where()).toBe('/admin/runs/run-1');
-    expect(await screen.findByText(/^Accounts · 9 · 2 failed$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Accounts · 10 · 2 failed$/)).toBeInTheDocument();
     const miami = screen.getByRole('group', { name: 'Miami Herald' });
     expect(miami).toHaveTextContent('⚠ Failed');
     expect(miami).toHaveTextContent('Bluesky answered 502 Bad Gateway');

@@ -618,6 +618,20 @@ export const schemas = {
       }
     }
   },
+  "domain-added-by": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/domain-added-by.schema.json",
+    "title": "DomainAddedBy",
+    "x-version": "1.0.0",
+    "description": "Where a domain rule came from (spec 124): main = the outlet's main domain; admin = typed by an administrator; suggestion = a suggestion an administrator accepted; automatic = added by the news job because it is clearly the outlet's own.",
+    "type": "string",
+    "enum": [
+      "main",
+      "admin",
+      "suggestion",
+      "automatic"
+    ]
+  },
   "embed-kind": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/embed-kind.schema.json",
@@ -1129,6 +1143,43 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      }
+    }
+  },
+  "ignored-domain": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/ignored-domain.schema.json",
+    "title": "IgnoredDomain",
+    "x-version": "1.0.0",
+    "description": "A suggested domain an administrator ignored for one outlet (spec 124).",
+    "x-db": {
+      "table": "ignored_domains"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id",
+      "host"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "section": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(/[^/\\s?#A-Z]+)*$"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
       }
     }
   },
@@ -1788,6 +1839,48 @@ export const schemas = {
         "readOnly": true
       }
     }
+  },
+  "item-route-entry": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/item-route-entry.schema.json",
+    "title": "ItemRouteEntry",
+    "x-version": "1.0.0",
+    "description": "Which route added a news story (spec 124).",
+    "x-db": {
+      "table": "item_routes"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "route"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "route": {
+        "$ref": "item-route.schema.json"
+      },
+      "added_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "item-route": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/item-route.schema.json",
+    "title": "ItemRoute",
+    "x-version": "1.0.0",
+    "description": "What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky.",
+    "type": "string",
+    "enum": [
+      "account",
+      "shares"
+    ]
   },
   "item-section-topic": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3358,6 +3451,195 @@ export const schemas = {
       "topics"
     ]
   },
+  "shared-read": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/shared-read.schema.json",
+    "title": "SharedRead",
+    "x-version": "1.0.0",
+    "description": "One reading of public Bluesky posts for shared stories, kept 30 days (spec 124).",
+    "x-db": {
+      "table": "shared_reads"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "started_at",
+      "finished_at",
+      "ok"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "worker_run_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "started_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "finished_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "posts_read": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "links_matched": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "stories_added": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "read_through": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "gap_from": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "gap_to": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "error_message": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000
+      }
+    }
+  },
+  "shared-story-state": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/shared-story-state.schema.json",
+    "title": "SharedStoryState",
+    "x-version": "1.0.0",
+    "description": "Where a shared story stands (spec 124): counting = people are counted; added = in the feed; removed = an administrator removed it, and shares never bring it back.",
+    "type": "string",
+    "enum": [
+      "counting",
+      "added",
+      "removed"
+    ]
+  },
+  "shared-story": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/shared-story.schema.json",
+    "title": "SharedStory",
+    "x-version": "1.0.0",
+    "description": "A story of an outlet that people shared on Bluesky (spec 124). Holds a number of people, never who they are.",
+    "x-db": {
+      "table": "shared_stories"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "source_id",
+      "url",
+      "story_date",
+      "first_shared_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https?://\\S+$"
+      },
+      "story_date": {
+        "type": "string",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+      },
+      "first_shared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "people": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 3000
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1000
+      },
+      "state": {
+        "$ref": "shared-story-state.schema.json"
+      },
+      "item_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "added_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "removed_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
   "short-link-service-kind": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/short-link-service-kind.schema.json",
@@ -3530,7 +3812,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/source-account.schema.json",
     "title": "SourceAccount",
-    "x-version": "1.2.0",
+    "x-version": "1.3.0",
     "description": "A Bluesky account the news feed ingests for a source. The admin tool writes identity and active; the ingest pass writes the reading columns.",
     "x-db": {
       "table": "source_accounts"
@@ -3654,6 +3936,145 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      },
+      "links_counted_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the links in this account's recent posts were counted for suggested domains; empty until then (spec 124)."
+      }
+    }
+  },
+  "source-domain": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/source-domain.schema.json",
+    "title": "SourceDomain",
+    "x-version": "1.0.0",
+    "description": "An address, with an optional section, that belongs to an outlet or is left out of it (spec 124).",
+    "x-db": {
+      "table": "source_domains"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "source_id",
+      "host"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^(?!www\\.)[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "section": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(/[^/\\s?#A-Z]+)*$"
+      },
+      "belongs": {
+        "type": "boolean"
+      },
+      "added_by": {
+        "$ref": "domain-added-by.schema.json"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "source-link-count": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/source-link-count.schema.json",
+    "title": "SourceLinkCount",
+    "x-version": "1.0.0",
+    "description": "An outlet's own link posts in one day by site and first section, kept 30 days (spec 124). An empty host counts links that can't be suggested.",
+    "x-db": {
+      "table": "source_link_counts"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id",
+      "day",
+      "host",
+      "posts"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "day": {
+        "type": "string",
+        "maxLength": 10,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+      },
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^([a-z0-9-]+(\\.[a-z0-9-]+)+)?$"
+      },
+      "section": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(/[^/\\s?#A-Z]+)*$"
+      },
+      "posts": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "source-settings": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/source-settings.schema.json",
+    "title": "SourceSettings",
+    "x-version": "1.0.0",
+    "description": "How an outlet's stories are chosen (spec 124).",
+    "x-db": {
+      "table": "source_settings"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "keep_other_sites": {
+        "type": "boolean"
+      },
+      "share_minimum": {
+        "type": "integer",
+        "enum": [
+          2,
+          3,
+          4,
+          5,
+          10
+        ]
+      },
+      "updated_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
       }
     }
   },
@@ -3916,6 +4337,93 @@ export const schemas = {
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
         "readOnly": true
+      }
+    }
+  },
+  "story-picture": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-picture.schema.json",
+    "title": "StoryPicture",
+    "x-version": "1.0.0",
+    "description": "How many people's previews of a story carried one picture (spec 124). Holds the picture's code, never whose it was.",
+    "x-db": {
+      "table": "story_pictures"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "story_id",
+      "cid",
+      "first_at"
+    ],
+    "properties": {
+      "story_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "cid": {
+        "type": "string",
+        "pattern": "^[a-z0-9]{10,100}$"
+      },
+      "people": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "first_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "story-sharer": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/story-sharer.schema.json",
+    "title": "StorySharer",
+    "x-version": "1.0.0",
+    "description": "One person's share of one story, kept 7 days (spec 124). The person is a keyed hash, never an account ID or name.",
+    "x-db": {
+      "table": "story_sharers"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "story_id",
+      "sharer",
+      "shared_at",
+      "title",
+      "title_key"
+    ],
+    "properties": {
+      "story_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "sharer": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "shared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3000
+      },
+      "title_key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3000
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1000
       }
     }
   },

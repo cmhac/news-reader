@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Collection, Sequence
+from collections import Counter
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -12,9 +13,19 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from news_reader_news_bluesky.api import BlueskyError
+from news_reader_news_bluesky.rules import Rule
 from news_reader_news_bluesky.services import OutletLink
 from news_reader_news_bluesky.shortlinks import Answer, Outcome
-from news_reader_news_bluesky.store import UNSEEN, Account, Pending, StoredPost, clean_avatar
+from news_reader_news_bluesky.store import (
+    UNSEEN,
+    Account,
+    Outlet,
+    Pending,
+    ReadyStory,
+    StoredPost,
+    clean_avatar,
+)
+from news_reader_news_bluesky.stream import StreamPost, StreamRead
 from news_reader_worker_core import (
     PipelineErrorRecord,
     RunStatus,
@@ -129,11 +140,13 @@ class FakeBluesky:
         if queue:
             raise queue.pop(0)
 
-    async def author_feed(self, did: str, since: datetime) -> list[dict[str, Any]]:
-        self._enter("author_feed", (did, since))
+    async def author_feed(
+        self, did: str, since: datetime, most: int | None = None
+    ) -> list[dict[str, Any]]:
+        self._enter("author_feed" if most is None else "count_feed", (did, since))
         if did not in self.feeds:
             raise BlueskyError("400 from Bluesky", 400)
-        return copy.deepcopy(self.feeds[did])
+        return copy.deepcopy(self.feeds[did][:most])
 
     async def get_posts(self, uris: Sequence[str]) -> dict[str, dict[str, Any]]:
         self._enter("get_posts", list(uris))
@@ -179,6 +192,35 @@ class FakeResolver:
         self.closed = True
 
 
+class FakeStream:
+    """Posts by strangers. `error` stops the read after the posts given."""
+
+    def __init__(self) -> None:
+        self.posts: list[StreamPost] = []
+        self.error: str | None = None
+        self.boom: BaseException | None = None
+        self.asked: list[tuple[datetime, datetime, float]] = []
+
+    async def read(
+        self,
+        since: datetime,
+        until: datetime,
+        seconds: float,
+        on_post: Callable[[StreamPost], None],
+    ) -> StreamRead:
+        self.asked.append((since, until, seconds))
+        if self.boom:
+            raise self.boom
+        result = StreamRead(error=self.error, caught_up=self.error is None)
+        for one in sorted(self.posts, key=lambda p: p.at):
+            if one.at >= since:
+                result.posts_read += 1
+                result.first_at = result.first_at or one.at
+                result.read_through = one.at
+                on_post(one)
+        return result
+
+
 @dataclass
 class Run:
     service: Service
@@ -202,6 +244,16 @@ class FakeNewsStore:
         self.outlet_links: dict[tuple[str, str], OutletLink] = {}
         self.skipped: dict[str, dict[str, Any]] = {}
         self.other_domains: list[str] = []
+        self.rules: list[Rule] = []
+        self.registry: dict[str, dict[str, Any]] = {}  # changes to an outlet, by source id
+        self.link_counts: Counter[tuple[str, str, str, str]] = Counter()
+        self.clear: list[Rule] = []  # what add_clear_domains finds clear next
+        self.platforms: tuple[set[str], set[str]] = (set(), set())
+        self.shares: list[dict[str, Any]] = []
+        self.ready: list[ReadyStory] = []
+        self.added: list[dict[str, Any]] = []
+        self.shared_reads: list[dict[str, Any]] = []
+        self.prunes = 0
         self.account_runs: list[dict[str, Any]] = []
         self.runs: dict[UUID, Run] = {}
         self.errors: list[PipelineErrorRecord] = []
@@ -224,6 +276,7 @@ class FakeNewsStore:
             "handle_checked_at",
             "consecutive_failures",
             "reread_requested_at",
+            "links_counted_at",
         )
         return [
             replace(
@@ -267,13 +320,85 @@ class FakeNewsStore:
         for uri in uris:
             self.pending.pop(uri, None)
 
-    async def source_domains(self) -> list[str]:
-        self._enter("source_domains")
-        return [a.domain for a in self.accounts.values()] + self.other_domains
+    async def outlets(self) -> list[Outlet]:
+        self._enter("outlets")
+        domains = {a.source_id: (a.source_slug, a.domain) for a in self.accounts.values()}
+        domains |= {f"src-{d}": (d, d) for d in self.other_domains}
+        return [
+            Outlet(
+                **{
+                    "id": source_id,
+                    "name": name,
+                    "active": True,
+                    "rules": (
+                        Rule(source_id, domain),
+                        *(r for r in self.rules if r.source_id == source_id),
+                    ),
+                    **self.registry.get(source_id, {}),
+                }
+            )
+            for source_id, (name, domain) in domains.items()
+        ]
 
-    async def short_link_services(self) -> list[str]:
+    async def count_links(self, rows: Sequence[dict[str, Any]]) -> None:
+        self._enter("count_links", True)
+        for row in rows:
+            key = (row["source_id"], row["day"], row["host"], row["section"])
+            self.link_counts[key] += row["posts"]
+
+    async def links_counted(self, account_id: str, at: datetime) -> None:
+        self._enter("links_counted", True)
+        self.state[account_id]["links_counted_at"] = at
+
+    async def add_clear_domains(
+        self, platforms: Sequence[str], publishing: Sequence[str]
+    ) -> list[str]:
+        """The rule itself is in the database: this adds what a test says is clear."""
+        self._enter("add_clear_domains", True)
+        self.platforms = (set(platforms), set(publishing))
+        added, self.clear = self.clear, []
+        for rule in added:
+            self.rules.append(rule)
+            for account_id, held in self.accounts.items():
+                if held.source_id == rule.source_id:
+                    self.state[account_id]["reread_requested_at"] = self.clock.now()
+        return [f"{rule.host}{rule.section} ({rule.source_id})" for rule in added]
+
+    async def listed_accounts(self) -> set[str]:
+        self._enter("listed_accounts")
+        return {a.did for a in self.accounts.values()}
+
+    async def shared_read_through(self) -> datetime | None:
+        self._enter("shared_read_through")
+        times = [r["read_through"] for r in self.shared_reads if r["read_through"]]
+        return datetime.fromisoformat(max(times)) if times else None
+
+    async def record_shares(self, rows: Sequence[dict[str, Any]]) -> None:
+        self._enter("record_shares", True)
+        if any(row["url"] in self.bad_urls for row in rows):
+            raise StorageError("a row breaks a table rule")
+        self.shares.extend(rows)
+
+    async def ready_stories(self) -> list[ReadyStory]:
+        self._enter("ready_stories", True)
+        return self.ready
+
+    async def add_shared_stories(self, rows: Sequence[dict[str, Any]]) -> int:
+        self._enter("add_shared_stories", True)
+        self.added.extend(rows)
+        return len(rows)
+
+    async def save_shared_read(self, row: dict[str, Any]) -> None:
+        self._enter("save_shared_read", True)
+        self.shared_reads.append(row)
+
+    async def prune_shares(self) -> None:
+        self._enter("prune_shares", True)
+        self.prunes += 1
+
+    async def short_link_services(self) -> dict[str, str]:
         self._enter("short_link_services")
-        return list(self.services)
+        return dict(self.services)
 
     async def outlet_short_links(self) -> list[OutletLink]:
         self._enter("outlet_short_links")
@@ -491,6 +616,7 @@ class World:
         self.store = FakeNewsStore(self.clock, accounts)
         self.bluesky = FakeBluesky(self.clock)
         self.resolver = FakeResolver()
+        self.stream = FakeStream()
         for one in accounts:
             self.bluesky.handles[one.handle] = one.did
             self.bluesky.feeds[one.did] = []

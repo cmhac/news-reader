@@ -1,0 +1,21 @@
+{
+  "hash": "f3fb12b39a316dbe27b121c357a323aa4ce96eb9357595d32f3a1891397de687",
+  "commit": "3308fb7b4001a3a7e662d71bd02c9a867efc9645",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed again after shared links became always on, domains began to be added automatically, and Admin moved into Settings: the outlets list, an outlet with an automatic domain and a suggestion, Add outlet with a clear domain ticked, shared links with and without stories, and removing a story, at 390 and 1440 wide, in light, dark and e-ink, on the sample app. No new problems.",
+    "The phone keyboard check (spec 135) now covers the Add domain box: it stays above the keyboard.",
+    "Earlier review: Add domain and its refusal, a pass and the Privacy page, compared with the approved mockups in the same sizes and modes.",
+    "Fixed: tapping a share minimum looked ignored until it was saved; the choice now shows at once (Playwright test in admin-registry.spec.ts).",
+    "Fixed: the outlet's name touched the facts under it; there is now a gap (test in admin-registry.spec.ts).",
+    "Fixed: in Admin forms a label and its hint sat 8 px from the field, twice the form's 4 px gap (found by Snug on Add domain; test in admin-registry.spec.ts). Add outlet, Edit outlet and Invite follow the same rule now.",
+    "Fixed: a pass's time could split from its unit at the end of a line on phones.",
+    "Differs from the mockups on purpose: the suggestion line is shorter and gives the count, and the list of added stories says Added with its total instead of Added this week.",
+    "axe: no violations in any mode. Snug covers the new screens; its remaining warnings are gaps between groups and icon badges that exist on every Admin screen.",
+    "Not verified: native shells, a real phone, and real shared links, which need the job to run on dev."
+  ]
+}

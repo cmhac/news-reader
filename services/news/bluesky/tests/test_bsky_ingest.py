@@ -28,7 +28,9 @@ def latimes(**changes: Any) -> Any:
     return account("reshare_first", "latimes", **{"handle_checked_at": CHECKED, **changes})
 
 
-async def run(world: World, **options: Any) -> IngestReport:
+async def run(
+    world: World, *, sharer_key: str | None = "test-sharer-key", **options: Any
+) -> IngestReport:
     return await run_ingest(
         settings(),
         Options(**options),
@@ -39,11 +41,17 @@ async def run(world: World, **options: Any) -> IngestReport:
         monotonic=world.clock.monotonic,
         sleep=world.clock.sleep,
         rng=random.Random(1),
+        stream=world.stream,
+        sharer_key=sharer_key,
     )
 
 
 def recent(name: str, minutes_ago: float, key: str | None = None) -> dict[str, Any]:
     return moved(entry(name), minutes_ago=minutes_ago, key=key)
+
+
+def feed_reads(world: World) -> list[Any]:
+    return [asked for method, asked in world.bluesky.calls if method == "author_feed"]
 
 
 def wapo_feed(world: World) -> None:
@@ -129,7 +137,7 @@ async def test_a_first_pass_stores_one_item_per_link_card_post() -> None:
     assert finished.summary.error_summary is None
     assert (
         report.render()
-        == "ingest: accounts read 1, ok 1, failed 0, skipped (backing off) 0\naccount washingtonpost.com (wapo): posts 5, items new 2, updated 0, posts recorded 2; skipped: no link card 2, repost 1\ningest: short links pending 0, retried 0, expired 0\ningest: counts refreshed 0, failed 0\ningest: stopped by budget: no"
+        == "ingest: accounts read 1, ok 1, failed 0, skipped (backing off) 0\naccount washingtonpost.com (wapo): posts 5, items new 2, updated 0, posts recorded 2; skipped: no link card 2, repost 1\ningest: short links pending 0, retried 0, expired 0\ningest: counts refreshed 0, failed 0\ningest: shared links: posts read 0, links matched 0, stories added 0, seconds 0\ningest: stopped by budget: no"
     )
 
 
@@ -159,25 +167,25 @@ async def test_a_second_pass_over_the_same_posts_changes_nothing() -> None:
 
 
 async def test_first_read_goes_back_the_backfill_window_and_no_further() -> None:
-    world = World(wapo())
+    world = World(wapo(links_counted_at=NOW))
     world.post(recent("card_no_subhead", 25 * 60), recent("plain_card", 23 * 60))
     report = await run(world)
-    assert world.bluesky.calls[-1] == ("author_feed", (wapo().did, NOW - timedelta(hours=24)))
+    assert feed_reads(world) == [(wapo().did, NOW - timedelta(hours=24))]
     assert report.accounts[0].posts_seen == 1
     assert len(world.store.items) == 1
 
-    wide = World(wapo())
+    wide = World(wapo(links_counted_at=NOW))
     wide.post(recent("card_no_subhead", 25 * 60), recent("plain_card", 23 * 60))
     assert (await run(wide, backfill_hours=48)).accounts[0].items_created == 2
 
     # after a long outage the window still applies
-    stale = World(wapo(read_through=NOW - timedelta(days=9)))
+    stale = World(wapo(read_through=NOW - timedelta(days=9), links_counted_at=NOW))
     await run(stale)
-    assert stale.bluesky.calls[-1] == ("author_feed", (wapo().did, NOW - timedelta(hours=24)))
+    assert feed_reads(stale) == [(wapo().did, NOW - timedelta(hours=24))]
 
 
 async def test_a_post_that_shows_up_late_inside_the_overlap_is_still_stored() -> None:
-    world = World(wapo(read_through=NOW - timedelta(minutes=10)))
+    world = World(wapo(read_through=NOW - timedelta(minutes=10), links_counted_at=NOW))
     world.post(recent("plain_card", 25), recent("photo_link_in_text", 20))
     report = await run(world)
     one = report.accounts[0]

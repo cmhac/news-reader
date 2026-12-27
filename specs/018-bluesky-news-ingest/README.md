@@ -18,7 +18,7 @@ Replaces 010, 012 and 014. Built on the worker library (009) and the outlet tool
 
 ## Status
 
-Shipped Dec 9, 2026. Changed by 123: the list of short-link services now grows from outlets' own posts. That replaces three rules here (FR-011, FR-013 and FR-047): the listed services are only a starting set, the job may ask an unknown short-looking address once where it leads, and the test that guards which sites it contacts allows that one request. Two more are narrowed (FR-009 and FR-012): skipped links are noted for 7 days, and that one request may reach a publisher's page, which is never read.
+Shipped Dec 9, 2026. Changed by 123: the list of short-link services now grows from outlets' own posts. That replaces three rules here (FR-011, FR-013 and FR-047): the listed services are only a starting set, the job may ask an unknown short-looking address once where it leads, and the test that guards which sites it contacts allows that one request. Two more are narrowed (FR-009 and FR-012): skipped links are noted for 7 days, and that one request may reach a publisher's page, which is never read. Changed by 124: each outlet can have several domains instead of one, and stories that enough people share on Bluesky can be added too.
 
 ## Links
 
@@ -33,3 +33,4 @@ Shipped Dec 9, 2026. Changed by 123: the list of short-link services now grows f
 - Related: [023-client-feed](../023-client-feed/)
 - Related: [024-sources-settings](../024-sources-settings/)
 - Changed by: [123-learn-short-links](../123-learn-short-links/)
+- Changed by: [124-publication-registry](../124-publication-registry/)

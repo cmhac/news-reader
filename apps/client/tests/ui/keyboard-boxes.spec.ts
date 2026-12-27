@@ -18,7 +18,7 @@ interface Screen {
   boxes: string[];
 }
 
-interface Source {
+interface BoxFile {
   /** How many text boxes the file's code has; one of them may draw several on screen. */
   tags: number;
   screens: Screen[];
@@ -53,7 +53,7 @@ const ui = 'packages/ui/src/components';
 const pages = 'apps/client/src/pages';
 const topics = 'apps/client/src/topics';
 
-const SOURCES: Record<string, Source> = {
+const SOURCES: Record<string, BoxFile> = {
   [`${ui}/SignInPanel/SignInPanel.tsx`]: {
     tags: 2,
     screens: [
@@ -240,6 +240,19 @@ const SOURCES: Record<string, Source> = {
           return whole(page);
         },
         boxes: ['Outlet name', 'Web domain', 'Homepage'],
+      },
+    ],
+  },
+  [`${pages}/admin/AddDomain.tsx`]: {
+    tags: 1,
+    screens: [
+      {
+        name: 'admin: add domain',
+        open: async (page) => {
+          await admin(page, '/admin/outlets/demo-outlet-2/domain');
+          return whole(page);
+        },
+        boxes: ['Domain or section'],
       },
     ],
   },

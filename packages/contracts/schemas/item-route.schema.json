@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/item-route.schema.json",
+  "title": "ItemRoute",
+  "x-version": "1.0.0",
+  "description": "What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky.",
+  "type": "string",
+  "enum": ["account", "shares"]
+}

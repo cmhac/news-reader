@@ -1,0 +1,14 @@
+{
+  "id": "30000000-0000-4000-8000-000000000001",
+  "worker_run_id": null,
+  "started_at": "2026-12-27T15:00:00Z",
+  "finished_at": "2026-12-27T15:00:00Z",
+  "ok": true,
+  "posts_read": -1,
+  "links_matched": 31,
+  "stories_added": 2,
+  "read_through": "2026-12-27T15:00:00Z",
+  "gap_from": null,
+  "gap_to": null,
+  "error_message": null
+}

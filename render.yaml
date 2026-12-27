@@ -25,6 +25,8 @@ projects:
               - key: PYTHON_VERSION
                 value: 3.12.8
               - fromGroup: news-reader-dev-env
+              - key: SHARER_KEY # spec 124: Render makes it once; it scrambles the accounts of people who share stories
+                generateValue: true
           - type: cron
             name: gmail-newsletters-dev
             runtime: python
@@ -105,6 +107,8 @@ projects:
               - key: PYTHON_VERSION
                 value: 3.12.8
               - fromGroup: news-reader-prod-env
+              - key: SHARER_KEY # spec 124: Render makes it once; it scrambles the accounts of people who share stories
+                generateValue: true
           - type: cron
             name: gmail-newsletters-prod
             runtime: python

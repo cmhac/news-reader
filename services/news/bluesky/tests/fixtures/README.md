@@ -22,3 +22,5 @@ None of the roughly 3,800 posts read on Dec 9 showed these cases, so the tests b
 A "slow down" answer (HTTP 429) is built by hand, because getting a real one would mean flooding the service. The public API sent no rate-limit headers on normal answers on Dec 9, so the client accepts either `Retry-After` or `RateLimit-Reset`.
 
 Post times are moved relative to the test clock so the posts fall inside the reading window; everything else is as recorded.
+
+`shares.json` holds stream records of the kinds strangers post (spec 124). Every account, address and headline is made up; only the shape is real.

@@ -74,6 +74,25 @@ export function Privacy() {
           </p>
         </section>
         <section className="nr-policy__section">
+          <h2>Stories people share on Bluesky</h2>
+          <p>
+            To find stories an outlet has not posted itself, News reader reads public posts on
+            Bluesky and counts how many different people link to each story. It keeps nothing from
+            posts that do not link to an outlet in News reader.
+          </p>
+          <p>
+            To count each person once, it keeps a scrambled form of their Bluesky account ID for up
+            to 7 days, with the time and the headline and summary from the link’s preview. Nobody
+            can match it to an account without a secret key that only our server has. After that,
+            only the number of people stays. Names, handles and what people wrote are never stored
+            or shown.
+          </p>
+          <p>
+            There is one exception. The picture on a story added this way loads from Bluesky, and
+            its web address contains the public account ID of one person who shared the story.
+          </p>
+        </section>
+        <section className="nr-policy__section">
           <h2>What we store</h2>
           <p>
             The first time a sender looks like a newsletter, it waits for your decision. Only

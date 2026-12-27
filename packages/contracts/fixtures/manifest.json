@@ -140,6 +140,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/domain-added-by--unknown-value.json",
+    "schema": "domain-added-by",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/embed-kind--not-a-string.json",
     "schema": "embed-kind",
     "expect": "invalid"
@@ -297,6 +302,11 @@
   {
     "file": "invalid/google-token--token-field-not-allowed.json",
     "schema": "google-token",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/ignored-domain--not-a-host.json",
+    "schema": "ignored-domain",
     "expect": "invalid"
   },
   {
@@ -462,6 +472,16 @@
   {
     "file": "invalid/item-rank--zero-rate.json",
     "schema": "item-rank",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-route--unknown-value.json",
+    "schema": "item-route",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/item-route-entry--unknown-route.json",
+    "schema": "item-route-entry",
     "expect": "invalid"
   },
   {
@@ -835,6 +855,26 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/shared-read--negative-posts.json",
+    "schema": "shared-read",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/shared-story--negative-people.json",
+    "schema": "shared-story",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/shared-story--not-an-address.json",
+    "schema": "shared-story",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/shared-story-state--unknown-value.json",
+    "schema": "shared-story-state",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/short-link--missing-target.json",
     "schema": "short-link",
     "expect": "invalid"
@@ -935,6 +975,31 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/source-domain--section-capitals.json",
+    "schema": "source-domain",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source-domain--section-trailing-slash.json",
+    "schema": "source-domain",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source-domain--www-host.json",
+    "schema": "source-domain",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source-link-count--no-posts.json",
+    "schema": "source-link-count",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/source-settings--minimum-not-offered.json",
+    "schema": "source-settings",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/storage-cleanup-entry--empty-bucket.json",
     "schema": "storage-cleanup-entry",
     "expect": "invalid"
@@ -962,6 +1027,21 @@
   {
     "file": "invalid/story-group-section--missing-owner.json",
     "schema": "story-group-section",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-picture--with-account.json",
+    "schema": "story-picture",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-sharer--account-id.json",
+    "schema": "story-sharer",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/story-sharer--with-handle.json",
+    "schema": "story-sharer",
     "expect": "invalid"
   },
   {
@@ -1150,6 +1230,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/domain-added-by.json",
+    "schema": "domain-added-by",
+    "expect": "valid"
+  },
+  {
     "file": "valid/embed-kind.json",
     "schema": "embed-kind",
     "expect": "valid"
@@ -1255,6 +1340,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/ignored-domain.json",
+    "schema": "ignored-domain",
+    "expect": "valid"
+  },
+  {
     "file": "valid/invitation--accepted.json",
     "schema": "invitation",
     "expect": "valid"
@@ -1332,6 +1422,16 @@
   {
     "file": "valid/item-rank.json",
     "schema": "item-rank",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-route-entry.json",
+    "schema": "item-route-entry",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/item-route.json",
+    "schema": "item-route",
     "expect": "valid"
   },
   {
@@ -1615,6 +1715,21 @@
     "expect": "valid"
   },
   {
+    "file": "valid/shared-read.json",
+    "schema": "shared-read",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/shared-story-state.json",
+    "schema": "shared-story-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/shared-story.json",
+    "schema": "shared-story",
+    "expect": "valid"
+  },
+  {
     "file": "valid/short-link--full.json",
     "schema": "short-link",
     "expect": "valid"
@@ -1685,6 +1800,21 @@
     "expect": "valid"
   },
   {
+    "file": "valid/source-domain.json",
+    "schema": "source-domain",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source-link-count.json",
+    "schema": "source-link-count",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/source-settings.json",
+    "schema": "source-settings",
+    "expect": "valid"
+  },
+  {
     "file": "valid/storage-cleanup-entry--full.json",
     "schema": "storage-cleanup-entry",
     "expect": "valid"
@@ -1712,6 +1842,16 @@
   {
     "file": "valid/story-group.json",
     "schema": "story-group",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/story-picture.json",
+    "schema": "story-picture",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/story-sharer.json",
+    "schema": "story-sharer",
     "expect": "valid"
   },
   {

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/story-picture.schema.json",
+  "title": "StoryPicture",
+  "x-version": "1.0.0",
+  "description": "How many people's previews of a story carried one picture (spec 124). Holds the picture's code, never whose it was.",
+  "x-db": {
+    "table": "story_pictures"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["story_id", "cid", "first_at"],
+  "properties": {
+    "story_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "cid": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{10,100}$"
+    },
+    "people": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "first_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    }
+  }
+}

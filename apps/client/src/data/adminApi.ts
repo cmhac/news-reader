@@ -23,6 +23,90 @@ export interface AdminOutlet {
   itemCount: number;
   /** The short-link services known to lead to the outlet's own site (spec 123). */
   shortLinks: string[];
+  /** Its accounts' posts are kept wherever they link (spec 124). */
+  keepOtherSites: boolean;
+  /** How many people must share a story before it is added (spec 124). */
+  shareMinimum: number;
+  /** Domains suggested from its accounts' posts, waiting for an answer. */
+  suggestions: number;
+}
+
+/** How many people it can take for a shared story to be added. */
+export const SHARE_MINIMUMS = [2, 3, 4, 5, 10];
+
+/** A site with its subdomains, or one section of it. */
+export interface Address {
+  host: string;
+  section: string;
+}
+
+export const addressOf = ({ host, section }: Address) => `${host}${section}`;
+
+/** An address that belongs to an outlet or is left out of it. */
+export interface OutletDomain extends Address {
+  id: string;
+  belongs: boolean;
+  main: boolean;
+  /** Added by the news job, not by an administrator. */
+  automatic: boolean;
+}
+
+/** An address in `posts` of the `links` link posts its accounts made in the past 30 days. */
+export interface DomainSuggestion extends Address {
+  posts: number;
+  links: number;
+}
+
+/** Stories shared by at least `minimum` people in the past 7 days. */
+export interface SharedCount {
+  minimum: number;
+  stories: number;
+  perDay: number;
+}
+
+/** A story that other people's shares added. */
+export interface AdminSharedStory {
+  id: string;
+  title: string;
+  url: string;
+  people: number;
+  firstSharedAt: string;
+}
+
+/** Since when shared links have been read, and when that last worked. */
+export interface SharedReading {
+  neededSince: string | null;
+  lastOkAt: string | null;
+}
+
+/** What one pass did with shared links. */
+export interface RunShares {
+  ok: boolean;
+  postsRead: number;
+  linksMatched: number;
+  storiesAdded: number;
+  gapFrom: string | null;
+  gapTo: string | null;
+  latencyMs: number;
+  error: string | null;
+}
+
+/** An outlet's domains and shared links (spec 124). */
+export interface RegistryApi {
+  domains(sourceId: string): Promise<OutletDomain[]>;
+  /** Adds an address, or leaves it out; `suggested` records that it was a suggestion. */
+  addDomain(sourceId: string, address: string, belongs: boolean, suggested: boolean): Promise<void>;
+  removeDomain(id: string): Promise<void>;
+  setKeepOtherSites(sourceId: string, on: boolean): Promise<void>;
+  suggestions(sourceId: string): Promise<DomainSuggestion[]>;
+  ignoreDomain(sourceId: string, address: string): Promise<void>;
+  setShareMinimum(sourceId: string, minimum: number): Promise<void>;
+  sharedCounts(sourceId: string): Promise<SharedCount[]>;
+  /** The stories shares added, newest first. */
+  sharedStories(sourceId: string): Promise<AdminSharedStory[]>;
+  removeSharedStory(id: string): Promise<void>;
+  sharedReading(): Promise<SharedReading>;
+  runShares(runId: string): Promise<RunShares | null>;
 }
 
 /** One Bluesky account the news feed reads for an outlet, with its reading health. */
@@ -116,7 +200,7 @@ export interface AdminUser {
 
 /** Everything the admin section reads and changes; the server checks the role every time.
  * Invitations and the invite-only switch come from spec 096. */
-export interface AdminApi extends InvitationsApi {
+export interface AdminApi extends InvitationsApi, RegistryApi {
   me(): Promise<{ admin: boolean; owner: boolean }>;
   outlets(): Promise<AdminOutlet[]>;
   accounts(): Promise<AdminAccount[]>;
@@ -167,6 +251,8 @@ const OFFLINE = /fetch|network|load failed/i;
 
 const sentence = (text: string) => {
   const t = text.trim();
+  // A message that starts with an address keeps it as it is: "example.com already belongs to X".
+  if (/^[^\s]+\.[^\s]/.test(t)) return t;
   const capital = t.charAt(0).toUpperCase() + t.slice(1);
   return /[.!?]$/.test(capital) ? capital : `${capital}.`;
 };
@@ -239,6 +325,9 @@ export function supabaseAdminApi(
         createdAt: r.created_at as string,
         itemCount: num(r.item_count),
         shortLinks: (r.short_links as string[] | null) ?? [],
+        keepOtherSites: r.keep_other_sites === true,
+        shareMinimum: num(r.share_minimum),
+        suggestions: num(r.suggestion_count),
       })),
     accounts: async () =>
       (await rows<Record<string, unknown>>('admin_accounts')).map((r) => ({
@@ -290,6 +379,74 @@ export function supabaseAdminApi(
       call<void>('admin_check_short_link', { p_source_id: sourceId, p_host: host }),
     shortLinkServices: async () =>
       (await rows<{ host: string }>('admin_short_link_services')).map((r) => r.host),
+    domains: async (sourceId) =>
+      (await rows<Record<string, unknown>>('admin_source_domains', { p_source_id: sourceId })).map(
+        (r) => ({
+          id: r.id as string,
+          host: r.host as string,
+          section: r.section as string,
+          belongs: r.belongs === true,
+          main: r.added_by === 'main',
+          automatic: r.added_by === 'automatic',
+        }),
+      ),
+    addDomain: async (sourceId, address, belongs, suggested) => {
+      await call<string>('admin_add_domain', {
+        p_source_id: sourceId,
+        p_address: address,
+        p_belongs: belongs,
+        p_suggested: suggested,
+      });
+    },
+    removeDomain: (id) => call<void>('admin_remove_domain', { p_id: id }),
+    setKeepOtherSites: (sourceId, on) =>
+      call<void>('admin_set_keep_other_sites', { p_source_id: sourceId, p_on: on }),
+    suggestions: async (sourceId) =>
+      (
+        await rows<Record<string, unknown>>('admin_domain_suggestions', { p_source_id: sourceId })
+      ).map((r) => ({
+        host: r.host as string,
+        section: r.section as string,
+        posts: num(r.posts),
+        links: num(r.links),
+      })),
+    ignoreDomain: (sourceId, address) =>
+      call<void>('admin_ignore_domain', { p_source_id: sourceId, p_address: address }),
+    setShareMinimum: (sourceId, minimum) =>
+      call<void>('admin_set_share_minimum', { p_source_id: sourceId, p_minimum: minimum }),
+    sharedCounts: async (sourceId) =>
+      (await rows<Record<string, unknown>>('admin_shared_counts', { p_source_id: sourceId })).map(
+        (r) => ({ minimum: num(r.minimum), stories: num(r.stories), perDay: num(r.per_day) }),
+      ),
+    sharedStories: async (sourceId) =>
+      (await rows<Record<string, unknown>>('admin_shared_stories', { p_source_id: sourceId })).map(
+        (r) => ({
+          id: r.id as string,
+          title: r.title as string,
+          url: r.url as string,
+          people: num(r.people),
+          firstSharedAt: r.first_shared_at as string,
+        }),
+      ),
+    removeSharedStory: (id) => call<void>('admin_remove_shared_story', { p_story_id: id }),
+    sharedReading: async () => {
+      const [row] = await rows<Record<string, string | null>>('admin_shared_reading');
+      return { neededSince: row?.needed_since ?? null, lastOkAt: row?.last_ok_at ?? null };
+    },
+    runShares: async (runId) => {
+      const [r] = await rows<Record<string, unknown>>('admin_run_shares', { p_run: runId });
+      if (!r) return null;
+      return {
+        ok: r.ok === true,
+        postsRead: num(r.posts_read),
+        linksMatched: num(r.links_matched),
+        storiesAdded: num(r.stories_added),
+        gapFrom: (r.gap_from as string | null) ?? null,
+        gapTo: (r.gap_to as string | null) ?? null,
+        latencyMs: num(r.latency_ms),
+        error: (r.error_message as string | null) ?? null,
+      };
+    },
     runs: async (before) =>
       (await rows<Record<string, unknown>>('admin_runs', { p_before: before ?? null })).map(
         (r) => ({

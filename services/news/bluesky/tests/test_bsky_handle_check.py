@@ -21,7 +21,10 @@ async def test_checked_at_most_once_a_day() -> None:
 
 
 async def test_a_handle_pointing_at_another_account_stops_the_reading() -> None:
-    world = World(account("plain_card", "wapo"), account("short_bit_ly", "miami-herald"))
+    world = World(
+        account("plain_card", "wapo"),
+        account("short_bit_ly", "miami-herald", links_counted_at=NOW),
+    )
     world.post(recent("plain_card", 5))
     world.bluesky.handles["washingtonpost.com"] = "did:plc:someoneelse"
     report = await run(world)

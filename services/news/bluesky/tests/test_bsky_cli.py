@@ -14,6 +14,7 @@ from news_reader_news_bluesky.api import BlueskyClient
 from news_reader_news_bluesky.ingest import Options
 from news_reader_news_bluesky.report import IngestReport
 from news_reader_news_bluesky.shortlinks import Resolver
+from news_reader_news_bluesky.stream import PostStream
 from test_bsky_ingest import recent
 
 ENV = {
@@ -175,3 +176,26 @@ def test_real_factories_are_the_defaults() -> None:
     assert isinstance(made, BlueskyClient)
     assert made._client.headers["user-agent"] == "NewsReaderBot/1.0 (+ops@reader.test)"
     assert made._client.timeout == httpx.Timeout(9)
+
+
+def test_the_sharer_key_comes_from_the_environment_and_is_never_logged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[dict[str, Any]] = []
+
+    async def fake(settings: Any, options: Options, **given: Any) -> IngestReport:
+        seen.append(given)
+        logging.getLogger("x").warning("the key is %s", "test-sharer-key")
+        return IngestReport()
+
+    monkeypatch.setattr(cli, "run_ingest", fake)
+    monkeypatch.setattr(logging.getLogger(), "handlers", [])
+    lines: list[str] = []
+    monkeypatch.setattr(
+        logging.StreamHandler, "emit", lambda self, record: lines.append(record.getMessage())
+    )
+    assert main(world(), env={**ENV, "SHARER_KEY": "test-sharer-key"}) == 0
+    assert main(world(), env={**ENV, "SHARER_KEY": ""}) == 0
+    assert [given["sharer_key"] for given in seen] == ["test-sharer-key", None]
+    assert all(isinstance(given["stream"], PostStream) for given in seen)
+    assert "test-sharer-key" not in lines[0]

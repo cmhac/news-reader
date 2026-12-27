@@ -173,6 +173,10 @@ describe('recording scripts (spec 024)', () => {
     // Spec 078: the admin section.
     expect(routes).toContain('/admin/outlets/new?rec=add-outlet');
     expect(routes).toContain('/admin/users?rec=suspend');
+    // Spec 124: an outlet's domains and the stories people share.
+    expect(routes).toContain('/admin/outlets/demo-outlet-10?rec=domains');
+    expect(routes).toContain('/admin/outlets/demo-outlet-2/shared?rec=people-needed');
+    expect(routes).toContain('/admin/outlets/demo-outlet-5/shared?rec=remove-story');
     expect(routes).toContain('/sources/discover?demo=discover&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
     expect(routes).toContain('/admin/requests?rec=requests');

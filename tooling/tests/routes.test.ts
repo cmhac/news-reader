@@ -3,7 +3,7 @@ import { routeVariants, SNAPSHOT_MODES, SNAPSHOT_ROUTES, WIDTHS } from '../src/r
 
 describe('routes', () => {
   it('covers each key route in normal and e-ink mode', () => {
-    expect(routeVariants().slice(0, 50)).toEqual([
+    expect(routeVariants().slice(0, 58)).toEqual([
       '/feed',
       '/feed?mode=eink',
       '/feed/letter/demo-letter-1',
@@ -44,6 +44,14 @@ describe('routes', () => {
       '/admin/outlets/demo-outlet-3?mode=eink',
       '/admin/outlets/new',
       '/admin/outlets/new?mode=eink',
+      '/admin/outlets/demo-outlet-10',
+      '/admin/outlets/demo-outlet-10?mode=eink',
+      '/admin/outlets/demo-outlet-2/domain',
+      '/admin/outlets/demo-outlet-2/domain?mode=eink',
+      '/admin/outlets/demo-outlet-2/shared',
+      '/admin/outlets/demo-outlet-2/shared?mode=eink',
+      '/admin/outlets/demo-outlet-5/shared',
+      '/admin/outlets/demo-outlet-5/shared?mode=eink',
       '/admin/runs',
       '/admin/runs?mode=eink',
       '/admin/runs/run-1',
@@ -57,7 +65,7 @@ describe('routes', () => {
     ]);
   });
   it('covers each design system snapshot page in light, dark and e-ink', () => {
-    const rest = routeVariants().slice(50);
+    const rest = routeVariants().slice(58);
     expect(rest).toHaveLength(SNAPSHOT_ROUTES.length * SNAPSHOT_MODES.length);
     expect(rest).toContain('/__ui/letter-frame?mode=eink');
     expect(rest).toContain('/__ui/feed-item?mode=dark');

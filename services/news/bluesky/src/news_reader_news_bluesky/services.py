@@ -42,6 +42,9 @@ class Services:
             r for r in self._rows.values() if r.source_id == source_id and r.state == "checking"
         ]
 
+    def known(self) -> list[OutletLink]:
+        return list(self._rows.values())
+
     def requested(self) -> list[OutletLink]:
         return [r for r in self._rows.values() if r.check_requested_at is not None]
 

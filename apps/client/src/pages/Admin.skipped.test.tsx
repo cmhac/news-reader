@@ -117,7 +117,7 @@ describe('Admin: the note before adding an outlet (spec 123 US4)', () => {
     expect(recent).toHaveTextContent(
       'Most of its story links go to other sites, so they’ll be skipped',
     );
-    fireEvent.change(screen.getByLabelText('Web domain'), { target: { value: 'newyorker.com' } });
+    fireEvent.change(screen.getByLabelText('Web domain'), { target: { value: 'example' } });
     expect(recent).not.toHaveTextContent('will be skipped');
     expect(recent).not.toHaveTextContent('other sites');
   });

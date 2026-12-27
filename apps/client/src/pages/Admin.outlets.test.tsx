@@ -53,11 +53,16 @@ describe('Admin: outlets list', () => {
     const names = within(needs)
       .getAllByRole('link')
       .map((l) => l.querySelector('.nr-admin-row__name')?.textContent);
-    expect(names).toEqual(['Miami Herald', 'Tampa Bay Times', 'Newsday', 'Grist', 'Longreads']);
+    expect(names).toEqual([
+      'Miami Herald',
+      'Tampa Bay Times',
+      'Grist',
+      'Longreads',
+      'High Country News',
+    ]);
     expect(needs).toHaveTextContent('4 reads failed in a row');
     expect(needs).toHaveTextContent('Handle moved');
-    expect(needs).toHaveTextContent('Not read: no active account');
-    const all = screen.getByRole('region', { name: 'All outlets · 9' });
+    const all = screen.getByRole('region', { name: 'All outlets · 10' });
     expect(within(all).getByRole('link', { name: /^Houston Chronicle/ })).toHaveTextContent(
       'Paused',
     );
@@ -94,7 +99,7 @@ describe('Admin: one outlet', () => {
   it('shows the facts, state and accounts with their health', async () => {
     openAdmin('/admin/outlets/demo-outlet-3');
     expect(await screen.findByRole('heading', { name: 'Miami Herald' })).toBeInTheDocument();
-    expect(screen.getByText('miamiherald.com')).toBeInTheDocument();
+    expect(await screen.findByText('miamiherald.com')).toBeInTheDocument();
     expect(screen.getByText('Read every 10 minutes')).toBeInTheDocument();
     const card = screen.getByRole('group', { name: '@miamiherald.com' });
     expect(card).toHaveTextContent('Proof: handle on the outlet’s domain');
@@ -109,12 +114,12 @@ describe('Admin: one outlet', () => {
     expect(screen.getByText(/no longer points to this account/)).toBeInTheDocument();
   });
 
-  it('explains an outlet with no accounts and a paused one', async () => {
+  it('explains an outlet with no accounts', async () => {
     openAdmin('/admin/outlets/demo-outlet-7');
     expect(
-      await screen.findByText('No accounts, so no stories arrive. Add its Bluesky account.'),
+      await screen.findByText('No accounts. Stories come from shared links only.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Not read: no active account')).toBeInTheDocument();
+    expect(screen.getByText('Shared links only')).toBeInTheDocument();
   });
 
   it('pauses and resumes the outlet', async () => {

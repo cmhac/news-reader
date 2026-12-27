@@ -1,0 +1,163 @@
+{
+  "rules": [
+    {
+      "source": "nyt",
+      "host": "nytimes.com",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "athletic",
+      "host": "theathletic.com",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "athletic",
+      "host": "nytimes.com",
+      "section": "/athletic",
+      "belongs": true
+    },
+    {
+      "source": "propublica",
+      "host": "propublica.org",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "propublica",
+      "host": "give.propublica.org",
+      "section": "",
+      "belongs": false
+    },
+    {
+      "source": "hcn",
+      "host": "hcn.org",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "globe",
+      "host": "bostonglobe.com",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "globe",
+      "host": "bostonglobe.com",
+      "section": "/games",
+      "belongs": false
+    },
+    {
+      "source": "puzzles",
+      "host": "bostonglobe.com",
+      "section": "/games",
+      "belongs": true
+    },
+    {
+      "source": "metro",
+      "host": "example.org",
+      "section": "/metro",
+      "belongs": false
+    },
+    {
+      "source": "city",
+      "host": "example.org",
+      "section": "",
+      "belongs": true
+    },
+    {
+      "source": "sports",
+      "host": "sports.example.org",
+      "section": "",
+      "belongs": true
+    }
+  ],
+  "cases": [
+    {
+      "name": "main domain",
+      "url": "https://nytimes.com/2026/12/26/us/story.html",
+      "owner": "nyt"
+    },
+    {
+      "name": "www and capitals",
+      "url": "https://WWW.NYTimes.com/2026/12/26/us/story.html",
+      "owner": "nyt"
+    },
+    {
+      "name": "subdomain",
+      "url": "https://cooking.nytimes.com/recipes/1",
+      "owner": "nyt"
+    },
+    {
+      "name": "longer section wins",
+      "url": "https://www.nytimes.com/athletic/123/2026/12/26/game/",
+      "owner": "athletic"
+    },
+    {
+      "name": "section itself",
+      "url": "https://www.nytimes.com/athletic",
+      "owner": "athletic"
+    },
+    {
+      "name": "section with a query",
+      "url": "https://www.nytimes.com/athletic/123?source=x#top",
+      "owner": "athletic"
+    },
+    {
+      "name": "section in capitals",
+      "url": "https://www.nytimes.com/Athletic/123",
+      "owner": "athletic"
+    },
+    {
+      "name": "whole path parts only",
+      "url": "https://www.nytimes.com/athletics/story",
+      "owner": "nyt"
+    },
+    {
+      "name": "left-out subdomain",
+      "url": "https://give.propublica.org/donate",
+      "owner": null
+    },
+    {
+      "name": "kept beside a left-out subdomain",
+      "url": "https://www.propublica.org/article/x",
+      "owner": "propublica"
+    },
+    {
+      "name": "not a subdomain",
+      "url": "https://notpropublica.org/article/x",
+      "owner": null
+    },
+    {
+      "name": "a tie goes to the outlet that owns it",
+      "url": "https://www.bostonglobe.com/games/word",
+      "owner": "puzzles"
+    },
+    {
+      "name": "left out by one outlet, owned by another above it",
+      "url": "https://example.org/metro/story",
+      "owner": "city"
+    },
+    {
+      "name": "longer host wins over longer section",
+      "url": "https://sports.example.org/metro/story",
+      "owner": "sports"
+    },
+    {
+      "name": "unknown site",
+      "url": "https://unknown.test/story",
+      "owner": null
+    },
+    {
+      "name": "not a web address",
+      "url": "mailto:someone@nytimes.com",
+      "owner": null
+    },
+    {
+      "name": "port ignored",
+      "url": "https://nytimes.com:443/2026/12/26/x",
+      "owner": "nyt"
+    }
+  ]
+}

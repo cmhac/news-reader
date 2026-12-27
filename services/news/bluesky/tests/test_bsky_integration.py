@@ -20,12 +20,25 @@ from typing import Any
 
 import httpx
 import pytest
-from bsky_fakes import NOW, POSTS, Clock, FakeBluesky, FakeResolver, entry, moved
+from bsky_fakes import (
+    NOW,
+    POSTS,
+    Clock,
+    FakeBluesky,
+    FakeResolver,
+    FakeStream,
+    entry,
+    load,
+    moved,
+)
 from news_reader_news_bluesky.ingest import Options, run_ingest
 from news_reader_news_bluesky.links import canonical
 from news_reader_news_bluesky.report import IngestReport
+from news_reader_news_bluesky.rules import Rules
+from news_reader_news_bluesky.shares import ShareReader, SharesReport
 from news_reader_news_bluesky.shortlinks import Answer, Outcome
 from news_reader_news_bluesky.store import PostgrestNewsStore
+from news_reader_news_bluesky.stream import StreamPost
 from news_reader_worker_core import WorkerSettings
 
 pytestmark = pytest.mark.integration
@@ -354,3 +367,81 @@ async def test_a_learned_service_brings_back_the_week_in_the_local_database() ->
             await http.delete("/short_link_services", params={"host": f"eq.{sho}"})
             await http.delete("/short_links", params={"url": f"like.*{sho}*"})
             await http.delete("/worker_runs", params={"instance": f"eq.{TAG}-learn"})
+
+
+@needs_stack
+async def test_a_story_shared_by_three_people_is_added_once_in_the_local_database() -> None:
+    """Spec 124: the share stage alone. The third person adds the story, at the first one's time;
+    a later pass and more people change nothing."""
+    assert STATUS is not None
+    settings = WorkerSettings.from_env(
+        {
+            "SUPABASE_URL": STATUS["API_URL"],
+            "SUPABASE_SECRET_KEY": STATUS["SECRET_KEY"],
+            "POLLER_CONTACT": "https://example.org",
+        }
+    )
+    service = {"apikey": settings.service_key, "Authorization": f"Bearer {settings.service_key}"}
+    clock = Clock(datetime.now(UTC).replace(microsecond=0))
+    domain = f"{TAG}.test"
+    link = f"https://www.{domain}/{clock.start:%Y/%m/%d}/storm"
+    store = PostgrestNewsStore(settings)
+    async with httpx.AsyncClient(
+        base_url=f"{settings.supabase_url}/rest/v1", headers=service
+    ) as http:
+        source = await one(
+            http,
+            "sources",
+            {
+                "slug": f"{TAG}-shares",
+                "name": "Example Times",
+                "homepage_url": f"https://{domain}/",
+                "domain": domain,
+                "paywalled": False,
+            },
+        )
+        try:
+
+            async def share_stage(*people: str) -> SharesReport:
+                stream = FakeStream()
+                for n, person in enumerate(people):
+                    record = load("shares.json")["link_card"]
+                    record["createdAt"] = clock.now().isoformat()
+                    record["embed"]["external"]["uri"] = link
+                    at = clock.now() - timedelta(minutes=9 - n)
+                    stream.posts.append(StreamPost(f"did:plc:{person}", at, record))
+                outlets = [o for o in await store.outlets() if o.id == source["id"]]
+                rules = Rules(rule for outlet in outlets for rule in outlet.rules)
+                reader = ShareReader(
+                    store,
+                    stream,
+                    FakeResolver(),
+                    "k",
+                    rules,
+                    outlets,
+                    {},
+                    [],
+                    clock.now,
+                    lambda: 60,
+                )
+                report = SharesReport(clock.now())
+                await reader.run(report)
+                return report
+
+            assert (await share_stage("ann", "bob", "ann")).stories_added == 0
+            assert (await share_stage("cat")).stories_added == 1
+            assert (await share_stage("dan", "eve")).stories_added == 0
+            (item,) = await rows(
+                http, "items", source_id=f"eq.{source['id']}", select="title,image_url,feed_time"
+            )
+            assert item["title"] == "Storm hits coast"
+            assert item["image_url"].startswith(
+                "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:cat/"
+            )
+            first = datetime.fromisoformat(item["feed_time"])
+            assert first == clock.start - timedelta(minutes=9)
+            (story,) = await rows(http, "shared_stories", source_id=f"eq.{source['id']}")
+            assert (story["people"], story["state"]) == (5, "added")
+        finally:
+            await store.close()
+            await http.delete("/sources", params={"id": f"eq.{source['id']}"})
