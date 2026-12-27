@@ -236,6 +236,24 @@ describe('feed: story folds (spec 113 US3)', () => {
     await waitFor(() => expect(screen.queryByText('Taken out of the story for you')).toBeNull());
   });
 
+  it('closes the topic Undo popup and keeps the change (spec 131)', async () => {
+    setWide(true);
+    start();
+    await screen.findAllByRole('article');
+    const toggle = await screen.findByRole('button', { name: /^Same story from 2 more outlets/ });
+    const before = screen.getAllByRole('article').length;
+    fireEvent.click(toggle);
+    const more = await within(toggle.closest('.nr-fold') as HTMLElement).findAllByRole('button', {
+      name: /^More actions for/,
+    });
+    fireEvent.click(more[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Not the same story' }));
+    await screen.findByText('Taken out of the story for you');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Taken out of the story for you')).toBeNull();
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(before + 1));
+  });
+
   it('says when Not the same story was not saved', async () => {
     setWide(true);
     start('/feed', { split: async () => Promise.reject(new Error('down')) });

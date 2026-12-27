@@ -42,7 +42,7 @@ import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter, SAVE_FAILED } from './Letter';
-import { UndoBar } from './UndoBar';
+import { PopupBar } from './PopupBar';
 import { SwipeRow } from './SwipeRow';
 import {
   keepPlace,
@@ -831,7 +831,13 @@ function FeedView() {
           onClose={() => setEditTopics(false)}
         />
       ) : null}
-      {feed.hiddenUndo ? <UndoBar text="Hidden" onUndo={() => void feed.undoHide()} /> : null}
+      {feed.hiddenUndo ? (
+        <PopupBar
+          text="Hidden"
+          action={{ label: 'Undo', onClick: () => void feed.undoHide() }}
+          onDismiss={feed.dismissHide}
+        />
+      ) : null}
       <AlertsAsk
         alerts={alerts}
         settings={app.settings}
@@ -864,13 +870,17 @@ function FeedView() {
         />
       ) : null}
       {topicUndo ? (
-        <UndoBar
+        <PopupBar
           text={topicUndo.text}
-          onUndo={() => {
-            const { undo } = topicUndo;
-            setTopicUndo(null);
-            undo().catch(() => setAlert(NOT_SAVED));
+          action={{
+            label: 'Undo',
+            onClick: () => {
+              const { undo } = topicUndo;
+              setTopicUndo(null);
+              undo().catch(() => setAlert(NOT_SAVED));
+            },
           }}
+          onDismiss={() => setTopicUndo(null)}
         />
       ) : null}
     </>

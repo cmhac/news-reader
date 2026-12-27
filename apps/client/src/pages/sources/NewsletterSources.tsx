@@ -9,6 +9,7 @@ import { AFTER_SIGN_IN, type ReadyState } from '../../shell/AppContext';
 import { StopFollowing } from '../StopFollowing';
 import { SourceList } from './SourceList';
 import type { SourceRow } from './sourceList';
+import { PopupBar } from '../PopupBar';
 
 export interface NewsletterSourcesProps {
   app: ReadyState;
@@ -111,9 +112,11 @@ export function NewsletterSources({
       ) : null}
       {/* Rejecting an approved sender deletes its mail, so there is no Undo here. */}
       {senders.message ? (
-        <div role={senders.message.error ? 'alert' : 'status'} className="nr-undo">
-          <span>{senders.message.text}</span>
-        </div>
+        <PopupBar
+          text={senders.message.text}
+          error={senders.message.error}
+          onDismiss={senders.dismissMessage}
+        />
       ) : null}
     </>
   );

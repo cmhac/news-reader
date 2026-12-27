@@ -434,15 +434,43 @@ body,
   position: absolute;
   inset-inline: var(--nr-space-4);
   bottom: var(--nr-space-4);
-  z-index: 3;
+  /* Under backdrops and open menus, over the list (spec 131). */
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--nr-space-3);
-  padding: var(--nr-space-2) var(--nr-space-3);
+  /* The finger drags the popup, not the page under it. */
+  touch-action: none;
+  padding: var(--nr-space-2) var(--nr-space-2) var(--nr-space-2) var(--nr-space-3);
   background: var(--nr-color-ink);
   color: var(--nr-color-ground);
   font: 400 var(--nr-text-small) / 1.3 var(--nr-font-sans);
+}
+
+.nr-undo > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nr-undo__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* 44 points even at the smallest text size. */
+  width: max(var(--nr-target), 44px);
+  height: max(var(--nr-target), 44px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nr-undo__close:focus-visible,
+.nr-undo .nr-button:focus-visible {
+  outline: var(--nr-bar-width) solid var(--nr-color-ground);
 }
 
 .nr-undo .nr-button {
@@ -733,8 +761,10 @@ body,
   padding-block-end: var(--nr-space-2);
 }
 
-/* An undo bar sits just above the page bar, never over Newer and Older (spec 087). */
-.nr-pagebar ~ .nr-undo {
+/* A popup sits just above the page bar, never over Newer and Older (spec 087). The Saved popup is
+   drawn beside the list column, so it is matched through the screen too (spec 131). */
+.nr-pagebar ~ .nr-undo,
+.nr-feed:has(.nr-pagebar) > .nr-undo {
   bottom: calc(
     var(--nr-target) + 2 * var(--nr-space-2) + var(--nr-border-width) + var(--nr-space-4)
   );
