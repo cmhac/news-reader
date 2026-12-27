@@ -775,6 +775,11 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-started-item--missing-item.json",
+    "schema": "reader-started-item",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/run-summary--missing-fields.json",
     "schema": "run-summary",
     "expect": "invalid"
@@ -1512,6 +1517,11 @@
   {
     "file": "valid/reader-source.json",
     "schema": "reader-source",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-started-item.json",
+    "schema": "reader-started-item",
     "expect": "valid"
   },
   {

@@ -106,6 +106,7 @@ platform?: Platform
 "reader-saved-item"?: ReaderSavedItem
 "reader-settings"?: ReaderSettings
 "reader-source"?: ReaderSource
+"reader-started-item"?: ReaderStartedItem
 "run-summary"?: RunSummary
 "sender-detected-as"?: SenderDetectedAs
 "sender-found-by"?: SenderFoundBy1
@@ -975,6 +976,14 @@ export interface ReaderSource {
 owner_id: string
 source_id: string
 created_at?: string
+}
+/**
+ * One newsletter a reader got into: scrolled by a screen or turned a page (spec 128). Written once and never removed; an unread, started newsletter stays in the feed's pinned group. How far the reader got stays on the device.
+ */
+export interface ReaderStartedItem {
+owner_id: string
+item_id: string
+started_at?: string
 }
 /**
  * What a worker reports when a run finishes.

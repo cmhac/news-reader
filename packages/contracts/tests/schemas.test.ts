@@ -38,6 +38,7 @@ const TABLES = [
   'reader_saved_items',
   'reader_settings',
   'reader_sources',
+  'reader_started_items',
   'short_links',
   'signup_settings',
   'source_accounts',

@@ -12,10 +12,10 @@ The app marked a newsletter read as soon as it opened, then took it out of the p
 
 - A newsletter counts as read once you've scrolled through 80% of it. If it nearly fits on the screen, it counts after 5 seconds. In E-reader mode, turning pages counts instead of scrolling.
 - A newsletter you've started stays pinned until you finish or hide it, even when newer ones arrive. This works across your devices.
-- A finished newsletter leaves the pinned group after the feed has been on screen for 2 minutes. The clock stops while you're elsewhere.
+- A finished newsletter leaves the pinned group after the feed has been on screen for 2 minutes. The clock stops while you're elsewhere, and carries on when you come back, even if the app has reloaded.
 - If you mark something read or unread yourself, the app leaves your choice alone.
 
-The server stores only that you started a newsletter. How far you got stays on your device. News articles still count as read when you open them.
+The server stores only that you started a newsletter. How far you got stays on your device, so another device opens the newsletter at the top. News articles still count as read when you open them.
 
 ## Where it fits
 
@@ -23,11 +23,12 @@ This is part of the feed and the newsletter reading view. It changes the rules f
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Two newest per sender (spec 061)](../061-pin-newest-two-per-sender/)
 - [Read newsletters leave the group (spec 080)](../080-read-newsletters-leave-pinned/)
 - [Unread counts (spec 103)](../103-fix-pinned-unread-counts/)
