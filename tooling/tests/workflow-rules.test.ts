@@ -166,6 +166,34 @@ describe('ci.yml', () => {
   });
 });
 
+/** Spec 136: a stalled download is ended by git, so the checkout step fetches again (issue 247). */
+describe('stalled checkout limits (spec 136 FR-001, FR-002)', () => {
+  const LIMITS = { GIT_HTTP_LOW_SPEED_LIMIT: 1000, GIT_HTTP_LOW_SPEED_TIME: 60 };
+  type Env = Record<string, string | number>;
+  const checkingOut = workflows.filter((w) => /uses:\s+actions\/checkout@/.test(w.raw));
+  it('finds the workflows that check out the repository', () => {
+    expect(checkingOut.map((w) => w.name)).toContain('ci.yml');
+  });
+  it('sets both low-speed limits for the whole of every workflow that checks out', () => {
+    for (const w of checkingOut) {
+      const env = (w.doc as { env?: Env }).env ?? {};
+      expect(env, w.name).toMatchObject(LIMITS);
+    }
+  });
+  it('lets no job or step override them', () => {
+    for (const w of checkingOut) {
+      for (const [name, job] of Object.entries(
+        w.doc.jobs as Record<string, { env?: Env; steps?: { env?: Env }[] }>,
+      )) {
+        for (const env of [job.env, ...(job.steps ?? []).map((s) => s.env)]) {
+          for (const k of Object.keys(LIMITS))
+            expect(env ?? {}, `${w.name}/${name}`).not.toHaveProperty(k);
+        }
+      }
+    }
+  });
+});
+
 /** Spec 032: keep Gradle's downloads and the emulator between runs; keep total cache use at 7 GB. */
 type Step = {
   id?: string;
