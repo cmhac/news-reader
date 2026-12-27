@@ -18,7 +18,7 @@ This applies across the whole app, starting with the Edit topics sheet added in 
 
 ## Status
 
-In progress.
+In review. Needs a check on a real phone ([steps](quickstart.md)).
 
 ## Links
 
