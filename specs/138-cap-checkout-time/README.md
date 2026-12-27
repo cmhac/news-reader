@@ -18,9 +18,10 @@ This is part of the project's own build and test setup, not the app. It adds to 
 
 ## Status
 
-Draft, waiting for approval.
+Built, waiting for review.
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md), [research and proof](research.md), [how to check it](quickstart.md)
 - [The earlier change](../136-retry-stalled-checkout/spec.md)

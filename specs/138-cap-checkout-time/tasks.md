@@ -13,9 +13,9 @@
 
 ## Phase 3: Proof on a runner, then finish
 
-- [ ] T004 [US1] [US2] Add a temporary `.github/workflows/proof-138.yml` that holds git's connection open: one job where only the first try is held (must succeed on try 2), one where all are held (must fail, later step skipped); record the result in `specs/138-cap-checkout-time/research.md`
-- [ ] T005 Remove `.github/workflows/proof-138.yml`
-- [ ] T006 Update `specs/138-cap-checkout-time/README.md`
+- [X] T004 [US1] [US2] Add a temporary `.github/workflows/proof-138.yml` that holds git's connection open: one job where only the first try is held (must succeed on try 2), one where all are held (must fail, later step skipped); record the result in `specs/138-cap-checkout-time/research.md`
+- [X] T005 Remove `.github/workflows/proof-138.yml`
+- [X] T006 Update `specs/138-cap-checkout-time/README.md`
 
 ## Dependencies
 
