@@ -6,8 +6,11 @@ export const PART_ATTR = 'data-part';
 const LINE = 48;
 /** The space left above a heading after a jump (px). */
 const GAP = 8;
-/** No scroll event for this long (ms) means a jump has ended, where the browser doesn't say so. */
-const SETTLE_MS = 150;
+/**
+ * No scroll event for this long (ms) means a jump has ended, where the browser doesn't say so. Long
+ * enough that a slow device's pause between two frames isn't taken for the end.
+ */
+const SETTLE_MS = 1000;
 
 export interface SectionSpyOptions {
   list: RefObject<HTMLElement | null>;
@@ -89,9 +92,9 @@ export function useSectionSpy({ list, keys, enabled }: SectionSpyOptions): Secti
     // The first part is under the header, which comes back with it.
     const top = key === keys[0] ? 0 : el.scrollTop + down;
     window.clearTimeout(settle.current);
-    jumping.current = key;
-    setCurrent(key);
     // Nothing to wait for when it is already there.
+    jumping.current = Math.abs(top - el.scrollTop) < 1 ? null : key;
+    setCurrent(key);
     settle.current = window.setTimeout(() => (jumping.current = null), SETTLE_MS);
     el.scrollTo({ top, behavior: stillMotion() ? 'auto' : 'smooth' });
   };

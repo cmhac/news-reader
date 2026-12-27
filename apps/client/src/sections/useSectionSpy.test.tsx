@@ -113,18 +113,35 @@ describe('useSectionSpy', () => {
   it('ends a jump by itself where the browser doesn’t say so, or when the reader scrolls', () => {
     render(<Harness />);
     fireEvent.click(screen.getByText('to two'));
-    act(() => void vi.advanceTimersByTime(200));
+    act(() => void vi.advanceTimersByTime(1000));
     move(10);
     expect(current()).toBe('one');
     fireEvent.click(screen.getByText('to two'));
     move(20);
-    act(() => void vi.advanceTimersByTime(200));
+    act(() => void vi.advanceTimersByTime(1000));
     move(30);
     expect(current()).toBe('one');
     fireEvent.click(screen.getByText('to two'));
     fireEvent.wheel(list());
     move(40);
     expect(current()).toBe('one');
+  });
+
+  it('keeps the part jumped to through a slow device’s pause between frames', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('to two'));
+    act(() => void vi.advanceTimersByTime(400));
+    move(100);
+    act(() => void vi.advanceTimersByTime(400));
+    move(200);
+    expect(current()).toBe('two');
+  });
+
+  it('follows at once after a jump to where the list already is', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('to one'));
+    move(TALL);
+    expect(current()).toBe('two');
   });
 
   it('does nothing for a part that has gone, while off, or with no parts', () => {
