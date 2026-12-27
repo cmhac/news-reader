@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NOW, renderAt } from '../../tests/app';
@@ -65,23 +65,5 @@ describe('feed: unread counts for newsletters only (spec 059, #111)', () => {
     start('/feed?sender=demo-sender-1', feed);
     await loaded();
     expect(screen.getByText(new RegExp(`^${own.unread} unread · updated \\d`))).toBeInTheDocument();
-  });
-
-  it('gives outlets no count in the Sources panel and counts newsletters under All sources', async () => {
-    const feed = demoFeedApi(NOW);
-    const n = await letterUnread(feed);
-    start('/feed', feed);
-    await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    const list = screen.getByRole('listbox');
-    expect(within(list).getByRole('option', { name: /All sources/ })).toHaveTextContent(
-      `${n} unread newsletters`,
-    );
-    for (const outlet of within(list).getAllByRole('option', { name: /Outlet/ })) {
-      expect(outlet).not.toHaveTextContent(/unread/);
-    }
-    for (const letter of within(list).getAllByRole('option', { name: /Newsletter/ })) {
-      expect(letter).toHaveTextContent(/\d+ unread$/);
-    }
   });
 });

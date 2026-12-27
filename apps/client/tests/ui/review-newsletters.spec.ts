@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { stubSupabase, type Stub } from '../support-supabase';
 
-// Spec 092 (option C): review newsletters right on Sources.
+// Specs 092, 122: Sources has one row for the waiting senders, which opens Review newsletters.
 
 const CONNECTED = {
   email: 'reader@example.com',
@@ -23,97 +23,44 @@ const open = async (page: Page, path: string, stub: Stub = {}) => {
   await page.goto(path);
 };
 
-const review = (page: Page) =>
-  page.locator('section', { has: page.getByRole('heading', { name: 'Review newsletters' }) });
-const yours = (page: Page) =>
-  page.locator('section', { has: page.getByRole('heading', { name: 'Your newsletters' }) });
+const reviewRow = (page: Page) => page.getByRole('link', { name: /newsletters? to review/ });
 
-/** Fully inside the window, so it shows without scrolling. */
-const inView = async (page: Page, target: Locator) => {
-  const box = (await target.boundingBox())!;
-  const height = page.viewportSize()!.height;
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(height);
-};
-
-for (const width of [390, 1280]) {
+for (const width of [320, 390, 1280]) {
   for (const mode of ['light', 'dark', 'eink']) {
-    test.describe(`${width} px ${mode}`, () => {
-      test.beforeEach(async ({ page }, info) => {
-        test.skip(info.project.name !== 'desktop', 'widths set per test');
-        await page.setViewportSize({ width, height: 844 });
-      });
-
-      test('the first waiting sender’s Approve shows at the top of Sources', async ({ page }) => {
-        await open(page, `/sources?mode=${mode}`);
-        const part = review(page);
-        await expect(part.getByText('12 waiting', { exact: true })).toBeVisible();
-        await expect(part.getByRole('button', { name: /^Approve / })).toHaveCount(3);
-        await inView(page, part.getByRole('button', { name: /^Approve / }).first());
-        await expect(part.getByRole('link', { name: 'See all 12 waiting' })).toBeVisible();
-        await expect(
-          yours(page)
-            .getByText(/\d+ unread/)
-            .first(),
-        ).toBeVisible();
-        await expect(yours(page).getByRole('link', { name: 'Rejected senders · 1' })).toBeVisible();
-        await noSideScroll(page);
-        await axe(page);
-      });
+    test(`the review row shows at the top of Sources (${width} px ${mode})`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'desktop', 'widths set per test');
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, `/sources?mode=${mode}`);
+      const row = reviewRow(page);
+      await expect(row).toContainText('12 newsletters to review');
+      const box = (await row.boundingBox())!;
+      const search = (await page.getByRole('searchbox', { name: 'Search sources' }).boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(search.y);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      await noSideScroll(page);
+      await axe(page);
+      await row.click();
+      await expect(page).toHaveURL(/\/sources\/senders$/);
+      await page.getByRole('button', { name: 'Back to Sources' }).click();
+      await expect(row).toBeVisible();
     });
   }
 }
 
-test('the feed banner’s Review lands on the waiting senders', async ({ page }) => {
+test('the feed banner’s Review opens Review newsletters, and back returns to the feed', async ({
+  page,
+}) => {
   await open(page, '/feed');
   const banner = page.getByRole('complementary', { name: 'Newsletters to review' });
   await expect(banner).toContainText('12 newsletters to review');
   await banner.getByRole('button', { name: 'Review' }).click();
-  await expect(page).toHaveURL(/\/sources#review$/);
-  await expect(page.getByRole('heading', { name: 'Review newsletters' })).toBeFocused();
-  await inView(
-    page,
-    review(page)
-      .getByRole('button', { name: /^Approve / })
-      .first(),
-  );
-});
-
-test('approving inline moves the next sender up, updates the badge, and Undo puts it back', async ({
-  page,
-  isMobile,
-}) => {
-  const patches: Stub['patches'] = [];
-  await open(page, '/sources', { patches });
-  const part = review(page);
-  const first = part.getByRole('button', { name: /^Approve / }).first();
-  const name = ((await first.getAttribute('aria-label')) ?? '').replace(/^Approve /, '');
-  await first.click();
-  await expect(part.getByText('11 waiting', { exact: true })).toBeVisible();
-  await expect(part.getByRole('button', { name: /^Approve / })).toHaveCount(3);
-  await expect(part.getByRole('button', { name: `Approve ${name}` })).toHaveCount(0);
-  await expect(yours(page).getByText(name, { exact: true })).toBeVisible();
-  if (!isMobile) {
-    await expect(
-      page.getByRole('button', { name: 'Sources 11 newsletters to review' }),
-    ).toBeVisible();
-  }
-  await expect.poll(() => patches.length).toBeGreaterThan(0);
-  await axe(page);
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(part.getByRole('button', { name: `Approve ${name}` })).toBeVisible();
-  await expect(part.getByText('12 waiting', { exact: true })).toBeVisible();
-});
-
-test('a waiting sender’s caret shows its recent emails inline', async ({ page }) => {
-  await open(page, '/sources');
-  const part = review(page);
-  await part
-    .getByRole('button', { name: /^Recent emails from / })
-    .first()
-    .click();
-  await expect(part.getByRole('list', { name: 'Recent emails' })).toBeVisible();
-  await axe(page);
+  await expect(page).toHaveURL(/\/sources\/senders$/);
+  await page.getByRole('tab', { name: /^Approved/ }).click();
+  await page.getByRole('button', { name: 'Back to Feed' }).click();
+  await expect(page).toHaveURL(/\/feed$/);
 });
 
 test('Stop following a newsletter from Sources asks first, then moves it to Rejected', async ({
@@ -122,7 +69,8 @@ test('Stop following a newsletter from Sources asks first, then moves it to Reje
 }) => {
   const patches: Stub['patches'] = [];
   await open(page, '/sources', { patches });
-  const list = yours(page);
+  const list = page.locator('.nr-sources');
+  await page.getByRole('button', { name: 'Newsletters', exact: true }).click();
   await expect(list.getByText('Platformer', { exact: true })).toBeVisible();
   if (isMobile) {
     const row = list.locator('.nr-outlet', { hasText: /^P\s*Platformer/ });
@@ -154,18 +102,4 @@ test('Stop following a newsletter from Sources asks first, then moves it to Reje
   await list.getByRole('link', { name: 'Rejected senders · 2' }).click();
   await expect(page).toHaveURL(/\/sources\/senders\?group=rejected$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Review newsletters' })).toBeVisible();
-});
-
-test('e-ink: every review action works by tap alone, each at least 44 px', async ({ page }) => {
-  await open(page, '/sources?mode=eink');
-  const part = review(page);
-  for (const button of await part.getByRole('button', { name: /^(Approve|Reject) / }).all()) {
-    const box = (await button.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
-  }
-  await part
-    .getByRole('button', { name: /^Reject / })
-    .first()
-    .click();
-  await expect(part.getByText('11 waiting', { exact: true })).toBeVisible();
 });

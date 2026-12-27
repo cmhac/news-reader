@@ -296,26 +296,28 @@
 }
 
 /*
- * Follow beside the feed heading (spec 121). It goes under a name too long to share the line. The
- * heading's first line is as tall as the Sources button, so it stays where it is on other feeds.
+ * Follow at the top right of a topic's heading (specs 121, 122). A long name wraps beside the back
+ * arrow, and the heading's first line is as tall as the button.
  */
 .nr-feed__row.nr-feed__row--topic {
   align-items: flex-start;
 }
 
 .nr-feed__titlegroup--topic {
-  flex-wrap: wrap;
-  gap: 0 var(--nr-space-3);
+  flex: 1;
+  align-items: flex-start;
 }
 
+/* Padding, not centering, so the first line stays put when a long name takes two. */
 .nr-feed__titlegroup--topic .nr-feed__title {
-  display: flex;
-  align-items: center;
-  min-height: var(--nr-target);
+  padding-block: calc((var(--nr-target) - 1.15em) / 2);
 }
 
 /* As wide as "Following", so nothing moves when Follow is tapped. */
 .nr-followtopic {
   display: flex;
-  min-width: 6.25rem;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  font-size: var(--nr-text-small);
+  min-width: 7.75em;
 }

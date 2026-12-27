@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, renderHook, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, renderAt } from '../../tests/app';
@@ -6,6 +6,7 @@ import { demoFeedApi } from '../data/demoApi';
 import type { FeedApi } from '../data/feedApi';
 import { setCoarse, setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
+import { useShowHidden } from '../feed/showHidden';
 
 vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn() } }));
 
@@ -15,6 +16,13 @@ const pinnedGroup = () =>
   screen.getByRole('heading', { name: /Unread newsletters/ }).closest('section') as HTMLElement;
 
 beforeEach(() => localStorage.clear());
+
+/** What the switch in Settings does (spec 122). */
+function showHiddenItems(feed: FeedApi) {
+  const setting = renderHook(() => useShowHidden(feed));
+  act(() => setting.result.current[1](true));
+  setting.unmount();
+}
 
 describe('feed: pinned unread newsletters (spec 043)', () => {
   it('pins unread newsletters under a heading with their count, then labels the first day', async () => {
@@ -97,8 +105,7 @@ describe('feed: hiding items (spec 043)', () => {
     start(feed);
     await screen.findAllByRole('article');
     expect(document.querySelector('[data-hidden="true"]')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Show hidden items' }));
+    showHiddenItems(feed);
     const hidden = await waitFor(() => {
       const found = document.querySelector('[data-hidden="true"]');
       expect(found).not.toBeNull();
@@ -117,8 +124,7 @@ describe('feed: hiding items (spec 043)', () => {
     await feed.setHidden('demo-news-2', true);
     start(feed);
     await screen.findAllByRole('article');
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Show hidden items' }));
+    showHiddenItems(feed);
     const hidden = await waitFor(() => {
       const found = document.querySelector('[data-hidden="true"]');
       expect(found).not.toBeNull();

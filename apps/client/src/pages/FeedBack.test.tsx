@@ -10,16 +10,15 @@ import { FeedScreen } from './Feed';
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const start = (path: string, hidden?: Set<string>) =>
   renderAt({ path, routes, feed: demoFeedApi(NOW, hidden) });
-const back = () => screen.queryByRole('button', { name: 'Back to all sources' });
+const back = () => screen.queryByRole('button', { name: 'Back to Feed' });
 
 const expectFullFeed = async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
   expect(where()).toBe('/feed');
-  expect(screen.getByRole('button', { name: 'Sources ▾' })).toBeInTheDocument();
   expect(back()).toBeNull();
 };
 
-describe('back to all sources', () => {
+describe('back to the feed', () => {
   it('is not shown on the full feed', async () => {
     start('/feed');
     await screen.findAllByRole('article');
@@ -41,14 +40,11 @@ describe('back to all sources', () => {
     });
   }
 
-  it('closes an open source list', async () => {
-    start('/feed?source=demo-outlet-2');
-    await screen.findAllByRole('article');
-    fireEvent.click(screen.getByRole('button', { name: 'Sources ▾' }));
-    expect(screen.getByRole('listbox')).toBeInTheDocument();
+  it('returns to the full feed from a topic, and after several topics (spec 122)', async () => {
+    start('/feed?topic=local-government');
+    await screen.findByRole('heading', { level: 1, name: /Local government/i });
     fireEvent.click(back() as HTMLElement);
     await expectFullFeed();
-    expect(screen.queryByRole('listbox')).toBeNull();
   });
 
   it('works from the empty state of a source with no items', async () => {

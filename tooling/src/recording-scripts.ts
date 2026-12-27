@@ -369,41 +369,36 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Clear search' },
     { scroll: 300 },
   ],
-  // Spec 058: the feed's Sources list has a search box; typing narrows it, Escape clears,
-  // no match offers Clear search, and choosing a result filters the feed.
-  '/feed?rec=source-search': [
-    { wait: 800 },
-    { click: 'Sources ▾' },
-    { type: 'times', into: 'Search sources', role: 'searchbox' },
-    { key: 'Escape' },
-    { type: 'zzz', into: 'Search sources', role: 'searchbox' },
-    { click: 'Clear search' },
+  // Spec 122: Sources is one A to Z list: search by name, the filters, then open a source and
+  // come back.
+  '/sources?demo=reader&rec=sources-list': [
+    { wait: 1200 },
+    { scroll: 400 },
+    { scroll: -400 },
     { type: 'tampa', into: 'Search sources', role: 'searchbox' },
-    { click: 'Tampa Bay Times', role: 'option', exact: false },
-    { wait: 1200 },
+    { click: 'Clear search' },
+    { click: 'Newsletters' },
+    { click: 'Unread' },
+    { click: 'Outlets' },
+    { click: 'Tampa Bay Times', exact: false },
+    { wait: 1000 },
+    { click: 'Back to Sources' },
+    { wait: 800 },
   ],
-  // Spec 077: the Sources list closes on a click outside it (a click in the nav; the list then opens
-  // again). The newsletter-frame click is covered by a Playwright test, not a clip.
-  '/feed?rec=sources-outside': [
-    { wait: 800 },
-    { click: 'Sources ▾' },
-    { wait: 800 },
-    { click: 'Feed', exact: false },
-    { wait: 1000 },
-    { click: 'Sources ▾' },
+  // Spec 122: the small Follow button and the back arrow on a topic page.
+  '/feed?demo=1&topic=local-government&rec=topic-follow': [
     { wait: 1200 },
-  ],
-  // Spec 104: tapping the Sources button while its list is open closes it and it stays closed (the
-  // dimmed layer covers the button, so the press is forced through to where the button is).
-  '/feed?rec=sources-toggle': [
+    { click: 'Follow Local government', exact: false },
+    { wait: 1200 },
+    { click: 'Following Local government', exact: false },
+    { wait: 1000 },
+    { click: 'Back to Feed' },
     { wait: 800 },
-    { click: 'Sources ▾' },
-    { wait: 1000 },
-    { click: 'Sources ▾', force: true },
-    { wait: 1500 },
-    { click: 'Sources ▾' },
-    { wait: 1000 },
-    { click: 'Sources ▾', force: true },
+  ],
+  // Spec 122: "Show hidden items" is in Settings.
+  '/settings?rec=show-hidden': [
+    { wait: 800 },
+    { click: 'Show hidden items', role: 'switch' },
     { wait: 1500 },
   ],
   // Spec 052: a waiting sender's caret opens its recent emails; one has none yet; Approve with
@@ -428,30 +423,31 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Undo' },
     { wait: 1000 },
   ],
-  // Spec 092: the feed banner's Review opens Sources at the waiting senders.
+  // Specs 092, 122: the feed banner's Review opens Review newsletters.
   '/feed?rec=review-banner': [{ wait: 800 }, { click: 'Review', exact: true }, { wait: 1600 }],
-  // Spec 092: review right on Sources: recent emails, approve (it joins Your newsletters) and
-  // Undo, reject, then Stop following a newsletter from its ⋯ menu, which asks first.
+  // Specs 092, 122: the review row on Sources opens Review newsletters; approve, Undo, reject,
+  // back, then Stop following a newsletter from its ⋯ menu, which asks first.
   '/sources?rec=review-newsletters': [
-    { wait: 800 },
-    { click: 'Recent emails from Platformer Weekend' },
     { wait: 1200 },
+    { click: 'newsletters to review', role: 'link', exact: false },
+    { wait: 800 },
     { click: 'Approve Platformer Weekend' },
     { wait: 1200 },
     { click: 'Undo' },
     { click: 'Reject PBS' },
     { wait: 1200 },
+    { click: 'Back to Sources' },
+    { wait: 800 },
     { click: 'More for Platformer' },
     { click: 'Stop following', role: 'menuitem' },
     { wait: 1400 },
     { key: 'Escape' },
-    { scroll: 500 },
   ],
   // Spec 095: a newsletter the model missed. From Sources, "Missing a newsletter?" opens the
   // search; typing searches your senders and your Gmail; Add approves it, then Undo.
   '/sources?rec=add-newsletter': [
     { wait: 800 },
-    { scroll: 400 },
+    { scroll: 1200 },
     { click: 'Missing a newsletter?', role: 'link', exact: false },
     { wait: 800 },
     { type: 'heat', into: 'Search senders and Gmail', role: 'searchbox' },
@@ -484,14 +480,6 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   ],
   // Spec 118: a read-only Gmail connection is offered Allow instead of the switch.
   '/settings?rec=gmail-move-allow': [{ wait: 800 }, { scroll: 900 }, { wait: 2500 }],
-  // Spec 059: the header and the Sources panel count newsletters only.
-  '/feed?rec=newsletter-counts': [
-    { wait: 1000 },
-    { click: 'Sources ▾' },
-    { wait: 1500 },
-    { key: 'Escape' },
-    { wait: 800 },
-  ],
   // Spec 080: a read newsletter leaves the pinned group 30 seconds after it was read. The clip opens
   // the first pinned newsletter, goes back to the feed, and waits for the row to leave.
   '/feed?rec=pinned-leave': [

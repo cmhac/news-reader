@@ -567,13 +567,6 @@
   color: var(--nr-color-ink);
 }
 
-.nr-follow--wide {
-  width: 100%;
-  min-height: calc(var(--nr-target) + var(--nr-space-1));
-  font-size: var(--nr-text-small);
-  white-space: normal;
-}
-
 .nr-follow:disabled {
   opacity: 0.6;
   cursor: default;
@@ -588,6 +581,7 @@
 .nr-outlet-preview__top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .nr-outlet-preview__head {
@@ -617,13 +611,6 @@
   list-style: none;
 }
 
-.nr-outlet-preview__bar {
-  flex-shrink: 0;
-  padding: var(--nr-space-3) var(--nr-space-4);
-  border-top: var(--nr-border-width) solid var(--nr-color-line);
-  background: var(--nr-color-ground);
-}
-
 /* The back button sits inside the page edge here (the feed header pulls it out by 8px). */
 .nr-discover__title .nr-feed__back,
 .nr-outlet-preview__top .nr-feed__back {
@@ -631,15 +618,6 @@
 }
 
 /* Spec 092: review newsletters right on Sources (option C). */
-.nr-review__count {
-  color: var(--nr-color-newsletter-text);
-  font-weight: 600;
-}
-
-.nr-review .nr-senders__list {
-  margin: 0;
-}
-
 .nr-review__empty {
   padding-block: var(--nr-space-3);
   color: var(--nr-color-meta);
@@ -675,4 +653,134 @@
 .nr-missing__sub {
   color: var(--nr-color-meta);
   font: 400 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+/* Spec 122: the way to the senders waiting, solid ink so it stands out. */
+.nr-reviewrow {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  margin: var(--nr-space-3) 0 0;
+  padding: var(--nr-space-3);
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  text-decoration: none;
+}
+
+.nr-reviewrow__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--nr-target) - var(--nr-space-1));
+  height: calc(var(--nr-target) - var(--nr-space-1));
+  border: calc(var(--nr-border-width) * 2) solid var(--nr-color-ground);
+}
+
+.nr-reviewrow__icon .nr-icon {
+  width: var(--nr-icon);
+  height: var(--nr-icon);
+}
+
+.nr-reviewrow__text {
+  flex: 1;
+  min-width: 0;
+  font: 700 var(--nr-text-body) / 1.3 var(--nr-font-sans);
+}
+
+.nr-reviewrow__action {
+  flex: none;
+  padding: var(--nr-space-2) var(--nr-space-3);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
+}
+
+.nr-reviewrow:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-sources__tools {
+  display: flex;
+  gap: var(--nr-space-2);
+  margin: var(--nr-space-3) 0;
+}
+
+.nr-sources__tools .nr-senders__search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.nr-sources__add {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--nr-space-1);
+  min-height: var(--nr-target);
+  padding: 0 var(--nr-space-3);
+  border: var(--nr-border-width) solid var(--nr-color-ink);
+  background: none;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
+  cursor: pointer;
+}
+
+.nr-sources__add .nr-icon {
+  width: var(--nr-space-4);
+  height: var(--nr-space-4);
+}
+
+.nr-sources__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nr-space-2);
+}
+
+.nr-sources__filter {
+  flex: 1 0 auto;
+  min-height: var(--nr-target);
+  padding: 0 var(--nr-space-2);
+  border: var(--nr-border-width) solid var(--nr-color-line);
+  background: none;
+  color: var(--nr-color-ink);
+  font: 600 var(--nr-text-small) / 1 var(--nr-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nr-sources__filter[aria-pressed='true'] {
+  border-color: var(--nr-color-ink);
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+}
+
+.nr-sources__add:focus-visible,
+.nr-sources__filter:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: var(--nr-border-width);
+}
+
+.nr-sources__letter {
+  margin: var(--nr-space-3) 0 0;
+  padding-bottom: var(--nr-space-1);
+  border-bottom: var(--nr-border-width) solid var(--nr-color-ink);
+  color: var(--nr-color-meta);
+  font: 600 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+}
+
+.nr-outlet__count {
+  flex: none;
+  font: 400 var(--nr-text-label) / 1.3 var(--nr-font-sans);
+  white-space: nowrap;
+}
+
+.nr-outlet__open--plain {
+  width: 100%;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-sources__after {
+  margin-top: var(--nr-space-3);
 }

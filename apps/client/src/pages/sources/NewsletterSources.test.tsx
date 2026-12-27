@@ -46,17 +46,15 @@ function open(
   });
 }
 
-const reviewPart = async () =>
-  (await screen.findByRole('heading', { name: 'Review newsletters' })).closest(
-    'section',
-  ) as HTMLElement;
+/** The page narrowed to newsletters, once the senders have loaded. */
 const yours = async () => {
-  const heading = await screen.findByRole('heading', { name: 'Your newsletters' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Newsletters' }));
   await waitFor(() =>
     expect(screen.queryByRole('status', { name: 'Loading newsletters' })).toBeNull(),
   );
-  return heading.closest('section') as HTMLElement;
+  return document.querySelector('.nr-sources') as HTMLElement;
 };
+const reviewRow = () => screen.findByRole('link', { name: /to review/ });
 
 /** A newsletter API with only the given senders. */
 function only(list: Sender[], base: NewsletterApi = demoNewsletterApi(NOW)): NewsletterApi {
@@ -73,48 +71,24 @@ const sender = (id: string, status: Sender['status'], name: string): Sender => (
   decided_at: status === 'pending' ? null : NOW.toISOString(),
 });
 
-describe('Review newsletters on Sources (spec 092, US1)', () => {
-  it('opens with the waiting senders: heading, count, 3 newest and See all', async () => {
+describe('The review row on Sources (spec 122, US3)', () => {
+  it('counts the waiting senders and opens Review newsletters', async () => {
     open();
-    const part = await reviewPart();
-    expect(part).toHaveAttribute('id', 'review');
-    expect(within(part).getByText('12 waiting')).toBeInTheDocument();
-    const rows = within(part).getAllByRole('button', { name: /^Approve / });
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toHaveAccessibleName('Approve Platformer Weekend');
-    const all = within(part).getByRole('link', { name: /See all 12 waiting/ });
-    expect(all).toHaveAttribute('href', '/sources/senders');
-    // The review part comes before Your newsletters and the outlets.
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings.slice(0, 3)).toEqual([
-      'Review newsletters',
-      'Your newsletters',
-      'News outlets',
-    ]);
+    const row = await screen.findByRole('link', { name: /12 newsletters to review/ });
+    expect(screen.queryByRole('button', { name: /^Approve / })).toBeNull();
+    fireEvent.click(row);
+    expect(where()).toBe('/sources/senders');
   });
 
-  it('leaves out See all when 3 or fewer wait, and the whole part when none wait', async () => {
-    open({
-      senders: only([
-        sender('w1', 'pending', 'One'),
-        sender('w2', 'pending', 'Two'),
-        sender('a1', 'approved', 'Kept'),
-      ]),
-    });
-    const part = await reviewPart();
-    expect(within(part).getByText('2 waiting')).toBeInTheDocument();
-    expect(within(part).queryByRole('link', { name: /See all/ })).toBeNull();
-    fireEvent.click(within(part).getByRole('button', { name: 'Approve One' }));
-    fireEvent.click(within(part).getByRole('button', { name: 'Reject Two' }));
-    await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: 'Review newsletters' })).toBeNull(),
-    );
-    expect(await yours()).toHaveAttribute('id', 'review');
-  });
-
-  it('says 1 waiting in the singular form', async () => {
+  it('says 1 newsletter in the singular form', async () => {
     open({ senders: only([sender('w1', 'pending', 'One')]) });
-    expect(within(await reviewPart()).getByText('1 waiting')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /1 newsletter to review/ })).toBeInTheDocument();
+  });
+
+  it('is left out when none wait', async () => {
+    open({ senders: only([sender('a1', 'approved', 'Kept')]) });
+    await yours();
+    expect(screen.queryByRole('link', { name: /to review/ })).toBeNull();
   });
 
   it('shows loading, then an error with Try again when the senders do not load', async () => {
@@ -129,7 +103,7 @@ describe('Review newsletters on Sources (spec 092, US1)', () => {
     await act(async () => fail(new Error('x')));
     expect(await screen.findByText('Couldn’t load your newsletters')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await reviewPart()).toBeInTheDocument();
+    expect(await reviewRow()).toBeInTheDocument();
   });
 
   it('keeps plain newsletter rows when Gmail is not connected and nothing waits', async () => {
@@ -144,9 +118,8 @@ describe('Review newsletters on Sources (spec 092, US1)', () => {
       path: '/sources',
       routes: <Route path="/sources/*" element={<NoneWaiting />} />,
     });
-    expect(await screen.findByRole('heading', { name: 'Your newsletters' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Review newsletters' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Platformer\s*\d+ unread/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Platformer\s*\d+ unread/ }));
+    expect(screen.queryByRole('link', { name: /to review/ })).toBeNull();
     expect(where()).toMatch(/^\/feed\?sender=/);
   });
 });
@@ -175,69 +148,22 @@ describe('When things go wrong (spec 092)', () => {
     });
     expect(await screen.findByText(/You’re offline/)).toBeInTheDocument();
   });
-
-  it('puts a decision back and alerts when it was not saved', async () => {
-    open({ senders: { ...demoNewsletterApi(NOW), decide: () => Promise.reject(new Error('no')) } });
-    const part = await reviewPart();
-    fireEvent.click(within(part).getByRole('button', { name: 'Reject PBS' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
-    expect(within(part).getByRole('button', { name: 'Reject PBS' })).toBeTruthy();
-  });
 });
 
 describe('Gmail needs reconnecting (spec 092 edge case)', () => {
-  it('says so above the review, and Connect Gmail returns to Sources', async () => {
+  it('says so at the top, and Connect Gmail returns to Sources', async () => {
     const r = reader({ connection: { ...connection, needsReconnectSince: NOW.toISOString() } });
     renderAt({ path: '/sources', routes, reader: r });
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Reconnect Gmail to get new newsletters');
     fireEvent.click(within(alert).getByRole('button', { name: 'Connect Gmail' }));
     expect(r.connect).toHaveBeenCalledOnce();
-    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/sources#review');
-  });
-});
-
-describe('Deciding inline (spec 092, US2)', () => {
-  it('approves in one tap: the next sender moves up, counts drop, Undo puts it back', async () => {
-    open();
-    const part = await reviewPart();
-    fireEvent.click(within(part).getByRole('button', { name: 'Approve Platformer Weekend' }));
-    expect(within(part).queryByRole('button', { name: 'Approve Platformer Weekend' })).toBeNull();
-    expect(within(part).getAllByRole('button', { name: /^Approve / })).toHaveLength(3);
-    expect(
-      within(part).getByRole('button', { name: 'Approve Chicago Headline Club' }),
-    ).toBeTruthy();
-    expect(within(part).getByText('11 waiting')).toBeInTheDocument();
-    expect(screen.getByTestId('badge')).toHaveTextContent('11');
-    // It joins Your newsletters at once (FR-008a).
-    expect(within(await yours()).getByRole('button', { name: /^Platformer Weekend/ })).toBeTruthy();
-    const status = (await screen.findByText(/^Platformer Weekend approved\./)).closest(
-      '[role="status"]',
-    ) as HTMLElement;
-    fireEvent.click(within(status).getByRole('button', { name: 'Undo' }));
-    expect(within(part).getByRole('button', { name: 'Approve Platformer Weekend' })).toBeTruthy();
-    expect(screen.getByTestId('badge')).toHaveTextContent('12');
-  });
-
-  it('rejects in one tap with Undo', async () => {
-    open();
-    const part = await reviewPart();
-    fireEvent.click(within(part).getByRole('button', { name: 'Reject PBS' }));
-    expect(within(part).queryByRole('button', { name: 'Reject PBS' })).toBeNull();
-    expect(screen.getByText('PBS rejected')).toBeInTheDocument();
-    expect(within(await yours()).getByRole('link', { name: 'Rejected senders · 2' })).toBeTruthy();
-  });
-
-  it('opens a waiting sender’s recent emails under its caret', async () => {
-    open();
-    const part = await reviewPart();
-    fireEvent.click(within(part).getAllByRole('button', { name: /recent emails/i })[0] as Element);
-    expect(await within(part).findAllByText(/Sample subject/)).not.toHaveLength(0);
+    expect(sessionStorage.getItem(AFTER_SIGN_IN)).toBe('/sources');
   });
 });
 
 describe('Your newsletters (spec 092, US3)', () => {
-  it('lists every approved sender A to Z with unread or “No newsletters yet”', async () => {
+  it('lists every approved sender A to Z, noting one with no newsletters', async () => {
     const base = demoNewsletterApi(NOW);
     const list = await base.list();
     const extra = sender('a-new', 'approved', 'Aardvark Weekly');
@@ -252,12 +178,12 @@ describe('Your newsletters (spec 092, US3)', () => {
       },
     });
     const part = await yours();
-    const names = within(part).getAllByRole('button', { name: /^(?!More for)/ });
-    expect(names[0]).toHaveAccessibleName(/^Aardvark Weekly\s*No newsletters yet/);
+    const first = part.querySelector('.nr-outlet__open') as HTMLElement;
+    expect(first).toHaveAccessibleName(/^Aardvark Weekly\s*No newsletters yet/);
     expect(within(part).getByRole('button', { name: /^Platformer\s*\d+ unread/ })).toBeTruthy();
   });
 
-  it('says No unread once a newsletter is all read', async () => {
+  it('shows no count once a newsletter is all read', async () => {
     const feed = demoFeedApi(NOW);
     const own = { kind: 'sender', id: 'demo-sender-1' } as const;
     for (const e of [...(await feed.pinned(own)), ...(await feed.page(own)).entries]) {
@@ -270,7 +196,8 @@ describe('Your newsletters (spec 092, US3)', () => {
       senders: demoNewsletterApi(NOW, feed),
       reader: reader({ connection }),
     });
-    expect(within(await yours()).getByText('No unread')).toBeInTheDocument();
+    const part = await yours();
+    expect(within(part).getByRole('button', { name: /^Platformer$/ })).toBeTruthy();
   });
 
   it('says what shows up here when nothing is approved, with a Review newsletters row', async () => {
@@ -344,21 +271,37 @@ describe('Your newsletters (spec 092, US3)', () => {
   });
 });
 
-describe('Getting to the review part (spec 092, FR-001b)', () => {
-  it('scrolls #review into view and focuses its heading', async () => {
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    const feed = demoFeedApi(NOW);
-    renderAt({
-      path: '/sources#review',
-      routes,
-      feed,
-      senders: demoNewsletterApi(NOW, feed),
-      reader: reader({ connection }),
-    });
-    const heading = await screen.findByRole('heading', { name: 'Review newsletters' });
-    await act(async () => undefined);
-    expect(scroll).toHaveBeenCalled();
-    expect(heading).toHaveFocus();
+describe('Outlets on Sources with Gmail connected (spec 122)', () => {
+  it('still stops following an outlet, with Undo', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Miami Herald' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    expect(await screen.findByText('Stopped following Miami Herald')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+});
+
+describe('After stopping following a newsletter (spec 122)', () => {
+  const stop = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Platformer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Stop following' }),
+    );
+  };
+
+  it('says what was deleted, with no Undo', async () => {
+    open();
+    await stop();
+    expect(await screen.findByText(/^Rejected Platformer/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More for Platformer' })).toBeNull();
+  });
+
+  it('alerts and keeps the row when it was not saved', async () => {
+    open({ senders: { ...demoNewsletterApi(NOW), decide: () => Promise.reject(new Error('no')) } });
+    await stop();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save. Try again.');
+    expect(screen.getByRole('button', { name: 'More for Platformer' })).toBeInTheDocument();
   });
 });

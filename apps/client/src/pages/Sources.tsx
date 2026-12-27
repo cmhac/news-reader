@@ -1,4 +1,3 @@
-import { ErrorState, PlusIcon, SourceLogo } from '@news-reader/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import type { Outlet } from '../data/catalogueApi';
@@ -9,11 +8,11 @@ import { useApp, type ReadyState } from '../shell/AppContext';
 import { FeedSkeleton } from './FeedStates';
 import { UndoBar } from './UndoBar';
 import { Discover } from './sources/Discover';
-import { FollowedRow } from './sources/FollowedRow';
-import { NewsletterReview } from './sources/NewsletterReview';
+import { NewsletterSources } from './sources/NewsletterSources';
 import { OutletPreview } from './sources/OutletPreview';
-import { countClass } from './sources/countClass';
 import { RequestOutlet } from './sources/RequestOutlet';
+import { SourceList } from './sources/SourceList';
+import type { SourceRow } from './sources/sourceList';
 import './sources/sources.css';
 
 /** How long the Undo bar stays after stopping following an outlet (spec 084). */
@@ -61,15 +60,8 @@ function Request({ app }: { app: ReadyState }) {
   );
 }
 
-/** Passed to the feed so its back button returns here (spec 088). */
-const FROM_SOURCES: Origin = { from: '/sources', steps: 1 };
-
-const byName = (a: Outlet, b: Outlet) =>
-  a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
-
 function SourcesScreen({ app }: { app: ReadyState }) {
   const { feed, catalogue } = app;
-  const navigate = useNavigate();
   const [outlets, setOutlets] = useState<Outlet[] | null | 'error'>(null);
   const [chosen, setChosenIds] = useState<Set<string>>(new Set());
   const [counts, setCounts] = useState<SourceCount[]>([]);
@@ -77,7 +69,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
   const [undo, setUndo] = useState<Outlet | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { count: waiting } = useWaiting();
-  // Newsletters are reviewed here whenever Gmail is connected or senders wait (spec 092).
+  // Newsletters are decided about whenever Gmail is connected or senders wait (spec 092).
   const gmail = app.reader.connection !== null || waiting > 0;
   const [problem, setProblem] = useState<string | null>(null);
   // Touch screens swipe a row to stop following; others get the ⋯ menu (research R3).
@@ -133,7 +125,7 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     if (outlet) timer.current = setTimeout(() => setUndo(null), UNDO_MS);
   };
 
-  /** The row leaves at once; a failed save puts it back with an alert (FR-007). */
+  /** The row leaves at once; a failed save puts it back with an alert (spec 084 FR-007). */
   const stopFollowing = async (outlet: Outlet) => {
     mark(outlet.id, false);
     say(null);
@@ -160,102 +152,30 @@ function SourcesScreen({ app }: { app: ReadyState }) {
     void loadCounts();
   };
 
-  const addButton = (primary: boolean) => (
-    <button
-      type="button"
-      className={`nr-add-sources${primary ? ' nr-add-sources--primary' : ''}`}
-      onClick={() => navigate('/sources/discover')}
-    >
-      <PlusIcon />
-      Add new sources
-    </button>
-  );
-
-  let body;
-  if (outlets === null) body = <FeedSkeleton />;
-  else if (outlets === 'error')
-    body = <ErrorState title="Couldn’t load your sources" body="Try again in a few minutes" />;
-  else {
-    const byKey = new Map(counts.map((c) => [c.key, c]));
-    const letters = counts.filter((c) => c.kind === 'newsletter');
-    // Only the outlets the reader follows, A to Z (spec 084 FR-001, FR-002).
-    const followed = outlets.filter((o) => chosen.has(o.id)).sort(byName);
-    body = (
-      <>
-        {gmail ? (
-          // Spec 092: review and change newsletters right here (option C).
-          <NewsletterReview
-            app={app}
-            counts={counts}
-            coarse={coarse}
-            onChanged={() => void loadCounts()}
-          />
-        ) : letters.length > 0 ? (
-          <section aria-labelledby="nr-group-newsletter">
-            <h2 className="nr-label nr-label--newsletter" id="nr-group-newsletter">
-              Your newsletters
-            </h2>
-            {letters.map((row) => (
-              <button
-                key={row.key}
-                type="button"
-                className="nr-row nr-row--source"
-                onClick={() =>
-                  navigate(`/feed${filterToSearch(row.filter)}`, { state: FROM_SOURCES })
-                }
-              >
-                <SourceLogo name={row.name} kind="newsletter" size="row" />
-                <span className="nr-row__name">
-                  {row.name}
-                  <span className={`nr-row__count ${countClass(row.unread, 'newsletter')}`}>
-                    {row.unread} unread
-                  </span>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
-            ))}
-          </section>
-        ) : null}
-        <section aria-labelledby="nr-group-outlet">
-          <div className="nr-outlets-head">
-            <h2 className="nr-label nr-label--news" id="nr-group-outlet">
-              News outlets
-            </h2>
-            {followed.length > 0 ? (
-              <span className="nr-outlets-count">
-                {followed.length === 1 ? '1 outlet' : `${followed.length} outlets`}
-              </span>
-            ) : null}
-          </div>
-          {followed.length === 0 ? (
-            <div className="nr-outlets-empty">
-              <p className="nr-text">You don’t follow any outlets yet</p>
-              {addButton(true)}
-            </div>
-          ) : (
-            <>
-              {followed.map((outlet) => (
-                <FollowedRow
-                  key={outlet.id}
-                  name={outlet.name}
-                  logo={byKey.get(`source:${outlet.id}`)?.avatar ?? null}
-                  inactive={!outlet.active}
-                  coarse={coarse}
-                  onOpen={() =>
-                    navigate(`/feed${filterToSearch({ kind: 'source', id: outlet.id })}`, {
-                      state: FROM_SOURCES,
-                    })
-                  }
-                  onStop={() => void stopFollowing(outlet)}
-                />
-              ))}
-              {addButton(false)}
-            </>
-          )}
-        </section>
-      </>
-    );
-  }
+  const byKey = new Map(counts.map((c) => [c.key, c]));
+  const followed =
+    outlets === null || outlets === 'error' ? [] : outlets.filter((o) => chosen.has(o.id));
+  const outletRows: SourceRow[] = followed.map((o) => ({
+    key: `source:${o.id}`,
+    id: o.id,
+    kind: 'news',
+    name: o.name,
+    logo: byKey.get(`source:${o.id}`)?.avatar ?? null,
+    note: o.active ? undefined : 'No new stories',
+  }));
+  const retryOutlets = () => {
+    setOutlets(null);
+    void loadOutlets();
+  };
+  const onStopOutlet = (row: SourceRow) => {
+    // Every outlet row is made from a followed outlet.
+    void stopFollowing(followed.find((o) => o.id === row.id) as Outlet);
+  };
+  const list = {
+    coarse,
+    outletsFailed: outlets === 'error',
+    retryOutlets,
+  };
 
   return (
     <div className="nr-sources">
@@ -272,7 +192,38 @@ function SourcesScreen({ app }: { app: ReadyState }) {
               {problem}
             </p>
           ) : null}
-          {body}
+          {outlets === null ? (
+            <FeedSkeleton />
+          ) : gmail ? (
+            <NewsletterSources
+              app={app}
+              counts={counts}
+              waiting={waiting}
+              outletRows={outletRows}
+              onStopOutlet={onStopOutlet}
+              onChanged={() => void loadCounts()}
+              {...list}
+            />
+          ) : (
+            <SourceList
+              rows={[
+                ...outletRows,
+                ...counts
+                  .filter((c) => c.kind === 'newsletter')
+                  .map((c): SourceRow => ({
+                    key: c.key,
+                    // A newsletter's count filters by its sender.
+                    id: (c.filter as { id: string }).id,
+                    kind: 'newsletter',
+                    name: c.name,
+                    unread: c.unread,
+                  })),
+              ]}
+              waiting={0}
+              onStop={onStopOutlet}
+              {...list}
+            />
+          )}
         </div>
       </main>
       {undo ? (

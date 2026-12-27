@@ -128,13 +128,17 @@ test('Show hidden items brings hidden items back, labelled, to unhide', async ({
   rows.hiddenItems = [target.id];
   await page.reload();
   await expect(page.locator('[data-hidden="true"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Sources ▾' }).click();
+  // The switch is in Settings (spec 122); moving there must not reload, which would turn it off.
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: /^Settings/ })
+    .click();
   const toggle = page.getByRole('switch', { name: 'Show hidden items' });
   await expect(page.getByText('Turns off when you reopen News reader')).toBeVisible();
   await noViolations(page);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await page.keyboard.press('Escape');
+  await page.getByRole('navigation').getByRole('button', { name: /^Feed/ }).click();
   const hidden = page.locator('[data-hidden="true"]');
   await expect(hidden).toHaveCount(1);
   await expect(hidden.getByText('Hidden')).toBeVisible();
@@ -163,7 +167,7 @@ test('the senders banner sits above the Gmail sync offer, reviews and closes', a
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await banner.getByRole('button', { name: 'Review' }).click();
-  // Spec 092: Review opens Sources at its review part.
-  await expect(page).toHaveURL(/\/sources#review$/);
-  await expect(page.getByRole('heading', { name: 'Review newsletters' })).toBeFocused();
+  // Spec 122: Review opens Review newsletters.
+  await expect(page).toHaveURL(/\/sources\/senders$/);
+  await expect(page.getByRole('heading', { name: 'Review newsletters' })).toBeVisible();
 });

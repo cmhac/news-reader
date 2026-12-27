@@ -36,6 +36,15 @@ describe('Settings', () => {
     expect(screen.getByText('reader@example.com')).toBeInTheDocument();
   });
 
+  it('turns Show hidden items on for this run only (spec 122)', () => {
+    at();
+    const toggle = screen.getByRole('switch', { name: 'Show hidden items' });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText('Turns off when you reopen News reader')).toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+  });
+
   it('offers four display modes and applies the one chosen', () => {
     const d = display({ theme: 'light' });
     at({ display: d });
