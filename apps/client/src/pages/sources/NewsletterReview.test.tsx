@@ -327,7 +327,7 @@ describe('Your newsletters (spec 092, US3)', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Stop following' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Stop following Platformer?' });
     expect(
-      await within(dialog).findByText('The 2 newsletters you saved stay in Saved'),
+      await within(dialog).findByText('The 2 newsletters you saved stay in Collections'),
     ).toBeInTheDocument();
   });
 

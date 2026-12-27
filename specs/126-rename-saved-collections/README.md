@@ -18,9 +18,10 @@ This is a small change to the pages built in [spec 100](../100-saved-newsletters
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Saved collections (spec 110)](../110-saved-collections/)

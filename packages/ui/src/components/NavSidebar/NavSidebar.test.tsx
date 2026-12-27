@@ -14,7 +14,7 @@ describe('NavSidebar', () => {
     expect(screen.getByRole('button', { name: 'Settings' })).not.toHaveAttribute('aria-current');
     expect(screen.getByText('Show in feed')).toBeInTheDocument();
     // Each place has its icon before the label, as on the bottom tabs.
-    for (const name of ['Feed', 'Sources', 'Saved', 'Settings'])
+    for (const name of ['Feed', 'Sources', 'Collections', 'Settings'])
       expect(screen.getByRole('button', { name }).querySelector('svg.nr-icon')).not.toBeNull();
   });
 
@@ -23,11 +23,14 @@ describe('NavSidebar', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Feed',
       'Sources',
-      'Saved',
+      'Collections',
       'Settings',
       'Admin',
     ]);
-    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Collections' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('reports the chosen place and works without children', () => {

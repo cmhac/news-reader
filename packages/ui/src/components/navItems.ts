@@ -3,7 +3,7 @@ export const PLACES: readonly { id: Place; label: string }[] = [
   { id: 'feed', label: 'Feed' },
   { id: 'sources', label: 'Sources' },
   /** Saved newsletters (spec 100). */
-  { id: 'saved', label: 'Saved' },
+  { id: 'saved', label: 'Collections' },
   { id: 'settings', label: 'Settings' },
 ];
 /** Shown after the other places, only to administrators (spec 078). */

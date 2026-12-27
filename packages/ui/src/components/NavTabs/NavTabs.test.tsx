@@ -9,11 +9,11 @@ describe('NavTabs', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Feed',
       'Sources',
-      'Saved',
+      'Collections',
       'Settings',
     ]);
     expect(
-      screen.getByRole('button', { name: 'Saved' }).querySelector('[data-icon="bookmark"]'),
+      screen.getByRole('button', { name: 'Collections' }).querySelector('[data-icon="bookmark"]'),
     ).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Sources' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Feed' })).not.toHaveAttribute('aria-current');

@@ -536,7 +536,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1000 },
     { click: 'Long reads', exact: false },
     { wait: 1500 },
-    { click: 'Back to Saved' },
+    { click: 'Back to Collections' },
     { wait: 1000 },
     { click: 'New collection', exact: false },
     { type: 'Recipes', into: 'Name', role: 'textbox' },
@@ -594,7 +594,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1800 },
     { click: 'Stop following' },
     { wait: 1200 },
-    { click: 'Saved' },
+    { click: 'Collections' },
     { wait: 1500 },
   ],
   // Saving the display mode fails: the mode still applies, with the notice.

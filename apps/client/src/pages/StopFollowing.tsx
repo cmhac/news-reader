@@ -18,8 +18,8 @@ export const NOT_SAVED = 'Couldn’t save. Try again.';
 /** The line that says saved newsletters stay (spec 100). */
 export const keptText = (count: number) =>
   count === 1
-    ? 'The newsletter you saved stays in Saved'
-    : `The ${count} newsletters you saved stay in Saved`;
+    ? 'The newsletter you saved stays in Collections'
+    : `The ${count} newsletters you saved stay in Collections`;
 
 /**
  * Asks before stopping a newsletter (spec 057): its stored issues are deleted at once, the senders
