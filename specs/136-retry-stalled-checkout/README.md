@@ -18,7 +18,7 @@ This is part of the project's own build and test setup, not the app. It addresse
 
 ## Status
 
-Built, waiting for review.
+Shipped Dec 27, 2026. It did not stop very slow downloads; 138 adds a time cap.
 
 ## Links
 
