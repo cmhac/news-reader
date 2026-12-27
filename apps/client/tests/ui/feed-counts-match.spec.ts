@@ -31,6 +31,9 @@ test('the header and the group agree, and stay in step', async ({ page }) => {
   await expect(meta(page)).toHaveText(
     group === 1 ? /^Updated / : new RegExp(`^${group - 1} unread newsletters? · updated `),
   );
+  // The finished one waits in the group for 2 minutes, but isn't counted (spec 128).
+  await expect(pinned(page)).toHaveCount(group);
+  await expect(page.locator('.nr-feed__pinned-count').first()).toHaveText(String(group - 1));
 
   // An older unread letter below the group is not counted, so reading it changes no number.
   const before = await meta(page).textContent();

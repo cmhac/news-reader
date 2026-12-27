@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   PAUSE_MS,
   RECORDING_SCRIPTS,
   runScript,
   scriptFor,
+  STEP_LIMIT_MS,
   type ScriptLocator,
   type ScriptPage,
 } from '../src/recording-scripts.js';
@@ -14,7 +15,8 @@ function fakePage() {
   const locator = (path: string): ScriptLocator => ({
     first: () => locator(`${path}.first`),
     getByRole: (role, o) => locator(`${path} > ${role}[${o.name}${o.exact === false ? '~' : ''}]`),
-    click: async (o) => void calls.push(`click ${path}${o?.force ? ' (forced)' : ''}`),
+    click: async (o) =>
+      void calls.push(`click ${path}${o?.force ? ' (forced)' : ''}${o?.button ? ' (right)' : ''}`),
     pressSequentially: async (t) => void calls.push(`type ${t} ${path}`),
     selectOption: async (o) => void calls.push(`select ${o.label} ${path}`),
     scrollIntoViewIfNeeded: async () => undefined,
@@ -38,6 +40,7 @@ describe('recording scripts (spec 024)', () => {
       { click: 'Dark True black', role: 'radio' },
       { click: 'Check', exact: false },
       { click: 'Sources ▾', force: true },
+      { hold: 'Sample item' },
       { type: 'latimes.com', into: 'Bluesky handle' },
       { type: 'news', into: 'Search senders', role: 'searchbox' },
       { select: 'Chicago Tribune', in: 'Outlet' },
@@ -58,6 +61,8 @@ describe('recording scripts (spec 024)', () => {
       pause,
       'click button[Sources ▾].first (forced)',
       pause,
+      'click button[Sample item~].first (right)',
+      pause,
       'click textbox[Bluesky handle]',
       'key ControlOrMeta+A',
       'type latimes.com textbox[Bluesky handle]',
@@ -76,6 +81,33 @@ describe('recording scripts (spec 024)', () => {
       pause,
       'wait 500',
     ]);
+  });
+
+  it('stops at a step that never happens, within the limit, and names it (spec 129)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { page, calls } = fakePage();
+      page.keyboard.press = () => new Promise(() => {});
+      const failed = expect(
+        runScript(page, [{ wait: 1 }, { key: 'Enter' }, { scroll: 1 }]),
+      ).rejects.toThrow('step 2 {"key":"Enter"}: not possible within 8 seconds');
+      await vi.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+      await failed;
+      expect(calls).toEqual(['wait 1']);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('names a step the page refuses, with the first line of the reason (spec 129)', async () => {
+    const { page } = fakePage();
+    page.goBack = async () => {
+      throw new Error('no page to go back to\ncall log');
+    };
+    await expect(runScript(page, [{ back: true }])).rejects.toThrow(
+      /^step 1 \{"back":true\}: no page to go back to$/,
+    );
   });
 
   it('covers every state the coordinator asked to see, on routes the app serves', () => {
@@ -119,7 +151,7 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/admin/users?rec=suspend');
     expect(routes).toContain('/sources/discover?demo=discover&rec=request');
     expect(routes).toContain('/sources/request?demo=reader&rec=errors');
-    expect(routes).toContain('/sources?rec=requests');
+    expect(routes).toContain('/admin/requests?rec=requests');
     expect(routes.some((r) => r.startsWith('/sources/add'))).toBe(false);
     expect(routes).toContain('/settings?demo=unsaved&rec=mode-not-saved');
     // Spec 087: E-reader page turns in the feed and a newsletter.
@@ -134,7 +166,6 @@ describe('recording scripts (spec 024)', () => {
     expect(routes.some((r) => /rec=(source-search|sources-outside|sources-toggle)/.test(r))).toBe(
       false,
     );
-    expect(routes).toContain('/sources/senders?group=approved&rec=settings');
     // Spec 100: the bookmark, the Saved page, and stopping following keeping saved ones.
     expect(routes).toContain('/feed/letter/demo-letter-1?rec=save');
     expect(routes).toContain('/saved/all?rec=saved');

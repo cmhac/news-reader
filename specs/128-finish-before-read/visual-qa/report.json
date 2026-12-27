@@ -1,0 +1,15 @@
+{
+  "hash": "1d1c27ae27620f88ba4903aba50caf01321e9fe810619f744d6726b770f0bceb",
+  "commit": "2cc5512b5dfc78eaf5654d43c382e4b0802087df",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed and an open newsletter at 390 and 1280 px in light, dark and E-reader: opened and left at once (still unread), read to the end (drawn read, still in the pinned group), and after 2 minutes of the feed (gone from the group). Spacing, hierarchy and styles are unchanged and nothing is clipped.",
+    "Fixed: the number beside 'Unread newsletters' counted finished newsletters still waiting in the group, so it said 3 while the line above said 2. It now counts unread ones only (regression test in tests/ui/feed-counts-match.spec.ts).",
+    "Snug: no errors; the warnings are on the sample and sign-in pages this change does not touch. Playwright with axe: 1192 passed with the finished code, then 57 passed in the affected suites after the fix above.",
+    "Not verified on a real phone or native app: an article sheet over the feed on iOS, and the reading place after the phone closes the app."
+  ]
+}

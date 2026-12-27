@@ -53,9 +53,9 @@
 ## Phase 7: Polish
 
 - [x] T019 Playwright tests in `apps/client/tests/ui/letter-finish.spec.ts` at phone, wide and E-reader sizes; update existing suites that rely on read-on-open or 30 seconds
-- [ ] T020 Merge main once pull request 238 is in, keeping its header behaviour
-- [ ] T021 Visual QA in light, dark and E-reader modes, with the report in `specs/128-finish-before-read/visual-qa/`
-- [ ] T022 Recording script in `tooling/src/recording-scripts` and a recording of the change
+- [x] T020 Merge main once pull request 238 is in, keeping its header behaviour
+- [x] T021 Visual QA in light, dark and E-reader modes, with the report in `specs/128-finish-before-read/visual-qa/`
+- [x] T022 Recording script in `tooling/src/recording-scripts` and a recording of the change
 - [x] T023 Update README statuses of specs 061, 080, 103 and 128
 
 ## Dependencies

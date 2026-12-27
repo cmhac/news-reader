@@ -20,6 +20,7 @@ import { useTopicBar } from '../topics/useTopicBar';
 import { WrongTopicSheet } from '../topics/WrongTopicSheet';
 import type { FeedItemView } from '../feed/model';
 import { shareItem } from '../feed/share';
+import { useHeldEntry } from '../feed/useHeldEntry';
 import { headerMeta, newsletterUnread } from '../feed/counts';
 import { useFeed } from '../feed/useFeed';
 import { useAppBadge } from '../alerts/useAppBadge';
@@ -590,13 +591,15 @@ function FeedView() {
       );
     };
     const pinned = feed.pinned.length > 0;
+    // Finished ones wait in the group a while (spec 128), but its number stays the unread count.
+    const pinnedUnread = feed.pinned.filter((item) => !item.model.read && !item.hidden).length;
     // After the pinned group the first day is always labelled, "Today" included.
     let day: string | null | undefined = pinned ? undefined : null;
     if (paged) {
       const pinnedHeading = (
         <h2 className="nr-feed__pinned">
           <span>Unread newsletters</span>
-          <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
+          <span className="nr-feed__pinned-count">{pinnedUnread}</span>
         </h2>
       );
       const blocks = new Map<string, ReactNode>();
@@ -634,7 +637,7 @@ function FeedView() {
             <section aria-labelledby="nr-pinned-heading">
               <h2 className="nr-feed__pinned" id="nr-pinned-heading">
                 <span>Unread newsletters</span>
-                <span className="nr-feed__pinned-count">{feed.pinned.length}</span>
+                <span className="nr-feed__pinned-count">{pinnedUnread}</span>
               </h2>
               {feed.pinned.map((item) => (
                 <div key={item.id} data-row={item.id}>
@@ -847,7 +850,7 @@ function FeedView() {
     </section>
   );
 
-  const letterEntry = letterId ? feed.find(letterId) : undefined;
+  const letterEntry = useHeldEntry(letterId, letterId ? feed.find(letterId) : undefined);
   const startAt =
     typeof stateStart === 'string'
       ? stateStart

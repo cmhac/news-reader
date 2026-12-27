@@ -30,6 +30,7 @@ import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { prepareNewsletter } from '../feed/newsletterHtml';
 import { elementWithText, pageOfMark } from '../feed/findInLetter';
 import { useFindInLetter } from '../feed/useFindInLetter';
+import { useHeldEntry } from '../feed/useHeldEntry';
 import { rememberPlace, readPlace } from '../feed/readingPlaces';
 import { enqueueStarted } from '../feed/readQueue';
 import {
@@ -207,7 +208,9 @@ export function Letter({
       savePlace();
     };
   }, [savePlace]);
-  const shown = entry ?? fetched ?? undefined;
+  // Spec 127: what the list said is kept if it drops the newsletter while it is open.
+  const held = useHeldEntry(id, entry);
+  const shown = held ?? fetched ?? undefined;
   const inList = entry !== undefined;
   const senderId = shown?.sender_id ?? null;
   // Spec 114: this newsletter's own text size, by sender so every issue shares it.
