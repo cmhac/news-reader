@@ -63,6 +63,11 @@ describe('PopupBar (spec 131)', () => {
     expect(before).toHaveFocus();
   });
 
+  it('leaves focus where it is when pressed, so an open keyboard stays', () => {
+    setup();
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Close' }))).toBe(false);
+  });
+
   it('has nowhere to send focus when it came from nowhere', () => {
     const { onDismiss } = setup();
     const close = screen.getByRole('button', { name: 'Close' });

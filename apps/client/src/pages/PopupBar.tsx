@@ -51,6 +51,9 @@ export function PopupBar({ text, action, onDismiss, error = false }: PopupBarPro
         const before = e.relatedTarget as HTMLElement | null;
         if (!e.currentTarget.contains(before)) from.current = before;
       }}
+      // A press must not take focus from a text box: the keyboard would close and move the popup
+      // out from under the finger (spec 132).
+      onMouseDown={(e) => e.preventDefault()}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return;
         e.stopPropagation();

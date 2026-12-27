@@ -150,6 +150,46 @@ test('the newsletter review popup closes and keeps the decision', async ({ page 
   await expect(page.getByRole('tab', { name: 'Rejected 2' })).toBeVisible();
 });
 
+test('the popup stays above an open keyboard (spec 132)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'computers have no on-screen keyboard');
+  await stubSupabase(page, {
+    session: true,
+    row: {
+      email: 'reader@example.com',
+      connected_at: '2026-12-08T15:00:00Z',
+      needs_reconnect_since: null,
+      sync_enabled_at: null,
+    },
+  });
+  await page.goto('/sources/senders');
+  await page
+    .getByRole('button', { name: /^Reject (?!all)/ })
+    .first()
+    .click();
+  const search = page.getByRole('searchbox');
+  await search.click();
+  const visible = await page.evaluate(() => {
+    const height = document.documentElement.clientHeight - 380;
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, 'height', { get: () => height, configurable: true });
+    viewport.dispatchEvent(new Event('resize'));
+    return height;
+  });
+  const bar = page.locator('.nr-undo');
+  await expect
+    .poll(async () => (await box(bar)).y + (await box(bar)).height)
+    .toBeLessThanOrEqual(visible + 1);
+  const close = bar.getByRole('button', { name: 'Close' });
+  await expect(close).toBeInViewport({ ratio: 1 });
+  // It does not cover the box being typed in.
+  expect((await box(bar)).y).toBeGreaterThanOrEqual(
+    (await box(search)).y + (await box(search)).height,
+  );
+  await page.screenshot({ path: 'test-results/popup-keyboard.png' });
+  await close.click();
+  await expect(bar).toHaveCount(0);
+});
+
 test('Close and the action stay on screen on a narrow phone with large text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const bar = await save(page);
