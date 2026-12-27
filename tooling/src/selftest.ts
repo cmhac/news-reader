@@ -212,6 +212,7 @@ export const EXAMPLES: Example[] = [
         changed: () => ['apps/client/src/a.ts'],
         latestFrontendCommit: () => 'aaa',
         isAncestor: () => false,
+        screens: () => 'now',
       };
       const noManifest = rejectedBy(await captured(() => recordingMain([], deps)));
       mkdirSync(join(root, '.recordings'));

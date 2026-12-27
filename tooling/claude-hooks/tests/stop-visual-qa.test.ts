@@ -50,7 +50,7 @@ describe('stop-visual-qa', () => {
     expect(out.reason).toMatch(/report is missing/);
     expect(out.reason).toMatch(/visual-qa/);
     expect(out.reason).toMatch(/overflow: hidden/);
-    expect(out.reason).toMatch(/cannot post recordings/i);
+    expect(out.reason).toMatch(/record only the changed flows, once/);
   });
 
   it('allows when the report matches the changed files', () => {
