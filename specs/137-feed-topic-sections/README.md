@@ -24,7 +24,7 @@ This changes the feed screen in the web, phone and desktop apps, which share one
 
 ## Status
 
-Built, in review
+Live. `139-newsletter-full-cards` proposes changing how unread newsletters look at the top.
 
 ## Links
 
