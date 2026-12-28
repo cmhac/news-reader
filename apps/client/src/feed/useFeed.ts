@@ -5,8 +5,10 @@ import {
   FeedError,
   filterKey,
   folds,
+  lettersOf,
   topicOf,
   type FeedApi,
+  type FeedPage,
   type Filter,
   type SourceCount,
 } from '../data/feedApi';
@@ -17,6 +19,7 @@ import { LEAVE_AFTER_MS, loadLeaving, saveLeaving, type Leaving } from './leavin
 import type { FeedMemory, HeldRows } from './feedMemory';
 import { before, byRank, insertSorted, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
+import { EARLIER_LETTERS } from '../sections/groups';
 import { DAY_MS } from '../sections/layout';
 import { inTopic } from '../topics/entryTopics';
 
@@ -26,6 +29,8 @@ export const UNDO_MS = 6_000;
 const TICK_MS = 1000;
 /** The main feed is read a whole day at a time (spec 137), so it asks for bigger pages. */
 export const DAY_ROWS = 150;
+/** A feed with this many newsletters below the cards can show Earlier and the row after it (spec 139). */
+const LETTERS_WANTED = EARLIER_LETTERS + 1;
 /** Numbers each load of a feed, so its sections are known to belong to it (spec 137). */
 let loads = 0;
 
@@ -43,6 +48,16 @@ export interface Feed {
   pinnedEntries: readonly FeedEntry[];
   /** Which load the rows came from: a new one each time the feed starts over. */
   load: number;
+  /** The filter those rows are for, as its key: the last one until the new feed is here. */
+  shown: string;
+  /**
+   * The feed has a newsletters part and an articles part (spec 139). `entries` then holds both,
+   * and paging brings articles. Otherwise it is one list: a source's feed, All newsletters, or a
+   * feed without any articles.
+   */
+  split: boolean;
+  /** There are newsletters further down than the ones in `entries` (spec 139). */
+  lettersMore: boolean;
   hasMore: boolean;
   loadingMore: boolean;
   offline: boolean;
@@ -119,10 +134,11 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const key = filterKey(filter);
   const [status, setStatus] = useState<Feed['status']>('loading');
   /** The load the rows on screen came from, and its filter. */
-  const [load, setLoad] = useState({ id: 0, key });
+  const [load, setLoad] = useState({ id: 0, key, split: false });
   const [entries, setEntries] = useState<FeedEntry[]>([]);
   const [pinnedEntries, setPinnedEntries] = useState<FeedEntry[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const [lettersMore, setLettersMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [offline, setOffline] = useState(offlineNow);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
@@ -136,6 +152,10 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   pinnedRef.current = pinnedEntries;
   /** The last row of the last page fetched: where "Show older items" continues. */
   const cursorRef = useRef<FeedEntry | undefined>(undefined);
+  /** The last newsletter fetched while there are more below it, in a split feed (spec 139). */
+  const lettersEndRef = useRef<FeedEntry | undefined>(undefined);
+  /** What the pages are of: the filter, or its newsletters when it has no articles (spec 139). */
+  const pagesRef = useRef(filter);
   const hasMoreRef = useRef(hasMore);
   hasMoreRef.current = hasMore;
   /** Grows with each new load, so a check made for an earlier one is dropped. */
@@ -203,24 +223,58 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
 
   /** One page. The main feed's are bigger when it is read a day at a time. */
   const fetchPage = useCallback(
-    (after?: FeedEntry) =>
-      api.page(filterRef.current, after && { rankTime: rankTime(after), id: after.id }, {
+    (after?: FeedEntry, of: Filter = pagesRef.current) =>
+      api.page(of, after && { rankTime: rankTime(after), id: after.id }, {
         ...viewRef.current,
-        ...(wholeDay && folds(filterRef.current) ? { limit: DAY_ROWS } : {}),
+        ...(wholeDay && folds(of) ? { limit: DAY_ROWS } : {}),
       }),
     [api, wholeDay],
   );
 
-  /** The first page, or everything from the last 24 hours when that is more (spec 137). */
+  /**
+   * The newsletters that go beside a feed of articles (spec 139): one page, or more when the cards
+   * among them leave too few for Earlier.
+   */
+  const fetchLetters = useCallback(
+    async (cards: FeedEntry[] | Promise<FeedEntry[]>): Promise<FeedPage> => {
+      const of = lettersOf(filterRef.current);
+      if (!of) return { entries: [], hasMore: false };
+      let page = await fetchPage(undefined, of);
+      const rows = [...page.entries];
+      const ids = new Set((await cards).map((e) => e.id));
+      while (page.hasMore && rows.filter((e) => !ids.has(e.id)).length < LETTERS_WANTED) {
+        page = await fetchPage(rows[rows.length - 1], of);
+        if (page.entries.length === 0) break;
+        rows.push(...page.entries);
+      }
+      return { entries: rows, hasMore: page.hasMore };
+    },
+    [fetchPage],
+  );
+  const holdLetters = useCallback((page: FeedPage) => {
+    lettersEndRef.current = page.hasMore ? page.entries[page.entries.length - 1] : undefined;
+    setLettersMore(page.hasMore);
+  }, []);
+
+  /** Older than what is loaded of its kind: the next page brings it, so it is not listed twice. */
+  const beyond = useCallback((entry: FeedEntry) => {
+    const end =
+      lettersOf(pagesRef.current) && entry.source_kind === 'newsletter'
+        ? lettersEndRef.current
+        : cursorRef.current;
+    return end !== undefined && before(end, entry);
+  }, []);
+
+  /** The first page of the feed's own filter, or everything from the last 24 hours when that is more (spec 137). */
   const fetchFirst = useCallback(async () => {
-    let page = await fetchPage();
+    let page = await fetchPage(undefined, filterRef.current);
     const rows = [...page.entries];
     const since = nowRef.current().getTime() - DAY_MS;
     let last = rows[rows.length - 1];
     // A row's ranking time is never before its feed time, so nothing newer is left after this.
     while (wholeDay && folds(filterRef.current) && page.hasMore && last) {
       if (Date.parse(rankTime(last)) < since) break;
-      page = await fetchPage(last);
+      page = await fetchPage(last, filterRef.current);
       rows.push(...page.entries);
       last = page.entries[page.entries.length - 1];
     }
@@ -244,6 +298,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     const held = kept();
     if (held) {
       cursorRef.current = held.cursor;
+      pagesRef.current = held.pages;
+      holdLetters(held.letters);
       hasMoreRef.current = held.hasMore;
       pinnedRef.current = held.pinned;
       setPinnedEntries(held.pinned);
@@ -251,7 +307,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       setHasMore(held.hasMore);
       setCounts(held.counts);
       setUpdatedAt(held.updatedAt);
-      setLoad({ id: held.load, key });
+      setLoad({ id: held.load, key, split: lettersOf(held.pages) !== null });
       setStatus('ready');
       void check();
       return;
@@ -259,20 +315,29 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setStatus('loading');
     setEntries([]);
     setPinnedEntries([]);
-    Promise.all([fetchFirst(), api.unreadCounts(), api.pinned(filterRef.current), stillWaiting()])
-      .then(([page, nextCounts, unreadPins, waiting]) => {
+    const cards = Promise.all([api.pinned(filterRef.current), stillWaiting()]).then(
+      ([unreadPins, waiting]) => mergePinned(unreadPins, waiting),
+    );
+    Promise.all([fetchFirst(), api.unreadCounts(), cards, fetchLetters(cards)])
+      .then(([articles, nextCounts, pinned, letters]) => {
         if (!live) return;
-        const pinned = mergePinned(unreadPins, waiting);
+        // Without any articles the newsletters are the feed, a page at a time (spec 139).
+        const alone = articles.entries.length === 0 && letters.entries.length > 0;
+        const page = alone ? letters : articles;
+        pagesRef.current = (alone && lettersOf(filterRef.current)) || filterRef.current;
+        const split = lettersOf(pagesRef.current) !== null;
+        const rows = split ? [...page.entries, ...letters.entries].sort(byRank) : page.entries;
+        holdLetters(split ? letters : { entries: [], hasMore: false });
         cursorRef.current = page.entries[page.entries.length - 1];
         pinnedRef.current = pinned;
         setPinnedEntries(pinned);
-        setEntries(dated(page.entries, pinned));
+        setEntries(dated(rows, pinned));
         setHasMore(page.hasMore);
         setCounts(nextCounts);
         setUpdatedAt(nowRef.current());
         setOffline(offlineNow());
         loads += 1;
-        setLoad({ id: loads, key });
+        setLoad({ id: loads, key, split });
         setStatus('ready');
       })
       .catch((error: unknown) => {
@@ -283,7 +348,18 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     return () => {
       live = false;
     };
-  }, [api, key, showHidden, attempt, failed, dated, stillWaiting, fetchFirst]);
+  }, [
+    api,
+    key,
+    showHidden,
+    attempt,
+    failed,
+    dated,
+    stillWaiting,
+    fetchFirst,
+    fetchLetters,
+    holdLetters,
+  ]);
 
   // What the main feed holds now, for the next time it is opened (spec 137).
   useEffect(() => {
@@ -296,10 +372,26 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       pinned: pinnedEntries,
       cursor: cursorRef.current,
       hasMore,
+      pages: pagesRef.current,
+      letters: {
+        entries: lettersEndRef.current ? [lettersEndRef.current] : [],
+        hasMore: lettersMore,
+      },
       counts,
       updatedAt,
     };
-  }, [status, load, key, showHidden, entries, pinnedEntries, hasMore, counts, updatedAt]);
+  }, [
+    status,
+    load,
+    key,
+    showHidden,
+    entries,
+    pinnedEntries,
+    hasMore,
+    lettersMore,
+    counts,
+    updatedAt,
+  ]);
 
   /** Changes the kept main feed too, so an item read or hidden in a topic is so there as well. */
   const alsoKept = useCallback((change: (rows: FeedEntry[]) => FeedEntry[]) => {
@@ -335,11 +427,23 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       if (asked) setChecking(true);
       try {
         await flushQueue(api);
-        const read = await reread();
+        const split = lettersOf(pagesRef.current) !== null;
+        // Newsletters standing in for a feed's articles: the first article starts it over.
+        const alone = !split && lettersOf(filterRef.current) !== null;
+        const [read, letters, first] = await Promise.all([
+          reread(),
+          split ? fetchLetters(pinnedRef.current) : { entries: [], hasMore: false },
+          alone ? fetchPage(undefined, filterRef.current) : null,
+        ]);
         // After the pages, so a newsletter arriving in between is pinned rather than listed twice.
         const pins = await api.pinned(filterRef.current);
         const nextCounts = await api.unreadCounts();
         if (load !== loadRef.current) return;
+        if (first && first.entries.length > 0) {
+          if (rememberRef.current) rememberRef.current.memory.rows = null;
+          setAttempt((n) => n + 1);
+          return;
+        }
         const gone = goneRef.current;
         const wanted = (e: FeedEntry) =>
           !gone.items.has(e.id) && !(e.sender_id && gone.senders.has(e.sender_id));
@@ -353,14 +457,18 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
         const pinnedSet = new Set(merged.map((e) => e.id));
         // Spec 113: a row the server stopped listing within the re-read range was folded under a
         // newer card of its story (or moved out of the picked topic), so it leaves the list.
-        const fresh = new Map(read.rows.map((e) => [e.id, e]));
+        const found = [...read.rows, ...letters.entries];
+        const fresh = new Map(found.map((e) => [e.id, e]));
         const edge = read.cursor ?? read.rows[read.rows.length - 1];
-        const inReread = (e: FeedEntry) => edge !== undefined && !before(edge, e);
+        holdLetters(letters);
+        const lettersEnd = lettersEndRef.current;
+        const inReread = (e: FeedEntry) =>
+          split && e.source_kind === 'newsletter'
+            ? !lettersEnd || !before(lettersEnd, e)
+            : edge !== undefined && !before(edge, e);
         setEntries((current) => {
           const held = new Set(current.map((e) => e.id));
-          const added = read.rows.filter(
-            (e) => !held.has(e.id) && !pinnedSet.has(e.id) && wanted(e),
-          );
+          const added = found.filter((e) => !held.has(e.id) && !pinnedSet.has(e.id) && wanted(e));
           // The server's copy wins, so a changed fold or topic shows at once.
           const latest = new Map([...current.map((e) => [e.id, e] as const), ...fresh]);
           const kept = current
@@ -381,7 +489,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
         if (asked) setChecking(false);
       }
     },
-    [api, reread, failed],
+    [api, reread, fetchPage, fetchLetters, holdLetters, failed],
   );
 
   const refresh = useCallback(() => check(true), [check]);
@@ -426,7 +534,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setLoadingMore(true);
     try {
       const page = await api.page(
-        filterRef.current,
+        pagesRef.current,
         { rankTime: rankTime(last), id: last.id },
         viewRef.current,
       );
@@ -550,15 +658,16 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   );
 
   /** A read newsletter's wait is over (spec 080): it leaves the pinned group for its place in the dated list. */
-  const leavePinned = useCallback((id: string) => {
-    const going = pinnedRef.current.filter((e) => e.id === id && e.is_read);
-    pinnedRef.current = pinnedRef.current.filter((e) => !going.includes(e));
-    setPinnedEntries(pinnedRef.current);
-    // Older than the pages loaded so far: the next page brings it, so it is not listed twice.
-    const cursor = cursorRef.current;
-    for (const entry of going)
-      if (!cursor || !before(cursor, entry)) setEntries((current) => insertSorted(current, entry));
-  }, []);
+  const leavePinned = useCallback(
+    (id: string) => {
+      const going = pinnedRef.current.filter((e) => e.id === id && e.is_read);
+      pinnedRef.current = pinnedRef.current.filter((e) => !going.includes(e));
+      setPinnedEntries(pinnedRef.current);
+      for (const entry of going)
+        if (!beyond(entry)) setEntries((current) => insertSorted(current, entry));
+    },
+    [beyond],
+  );
 
   // Each read pinned newsletter leaves after its own 2 minutes of the feed on screen (spec 128).
   // The record starts when it is read, and marking it unread drops it.
@@ -651,15 +760,13 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
           entriesRef.current = entriesRef.current.map((e) => (e.id === row.id ? row : e));
           setEntries(entriesRef.current);
         } else {
-          // Older than the pages loaded so far: the next page brings it, so it is not listed twice.
-          const cursor = cursorRef.current;
-          if (cursor && before(cursor, row)) continue;
+          if (beyond(row)) continue;
           entriesRef.current = insertSorted(entriesRef.current, row);
           setEntries(entriesRef.current);
         }
       }
     },
-    [alsoKept],
+    [alsoKept, beyond],
   );
 
   const dropSender = useCallback(
@@ -703,6 +810,9 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     entries,
     pinnedEntries,
     load: load.id,
+    shown: load.key,
+    split: load.split,
+    lettersMore,
     hasMore,
     loadingMore,
     offline,

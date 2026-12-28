@@ -24,7 +24,7 @@ This changes the feed screen in the web, phone and desktop apps, which share one
 
 ## Status
 
-Live. `139-newsletter-full-cards` proposes putting newsletters and articles in separate parts.
+Live, partly replaced by `139-newsletter-full-cards`, which gives newsletters their own part and leaves only articles in the topic sections.
 
 ## Links
 

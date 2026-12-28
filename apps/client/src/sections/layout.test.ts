@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FeedEntry } from '@news-reader/contracts';
 import { homeOf, layOut, moveItem, quietTopics, type LayoutInput } from './layout';
-import { AT, letter, story } from '../../tests/entries';
+import { AT, story } from '../../tests/entries';
 
 const POLITICS = '11000000';
 const HEALTH = '07000000';
@@ -19,9 +18,7 @@ const many = (name: string, topic: string, hours: number, n = 3) =>
 const input = (over: Partial<LayoutInput>): LayoutInput => ({
   at: AT,
   entries: latest,
-  pinned: [],
   topics: [off(POLITICS), off(HEALTH), off(SPORT)],
-  letterTopic: (l: FeedEntry) => l.topics?.[0] ?? null,
   ...over,
 });
 const names = (over: Partial<LayoutInput>) => layOut(input(over)).sections.map((s) => s.topic);
@@ -38,14 +35,15 @@ describe('layOut', () => {
     ];
     const layout = layOut(input({ entries }));
     expect(layout.latest).toEqual(['l0', 'l1', 'l2', 'l3', 'l4']);
-    expect(layout.sections).toEqual([{ ...off(HEALTH), letters: [], items: ['h0', 'h1', 'h2'] }]);
+    expect(layout.sections).toEqual([{ ...off(HEALTH), items: ['h0', 'h1', 'h2'] }]);
     expect(layout.more).toEqual(['s0', 's1', 'none']);
   });
 
-  it('orders topics by the newest thing they show, a newsletter included', () => {
+  it('orders topics by the newest article they show', () => {
     const entries = [...latest, ...many('p', POLITICS, 2), ...many('h', HEALTH, 3)];
     expect(names({ entries })).toEqual([POLITICS, HEALTH]);
-    expect(names({ entries, pinned: [letter('n', 1, [HEALTH])] })).toEqual([HEALTH, POLITICS]);
+    entries.splice(5, 0, story('h', 1, [HEALTH]));
+    expect(names({ entries })).toEqual([HEALTH, POLITICS]);
   });
 
   it('puts followed topics right after the freshest one', () => {
@@ -58,13 +56,6 @@ describe('layOut', () => {
     ];
     const topics = [on(SPORT), on(HEALTH), off(POLITICS), off(ARTS)];
     expect(names({ entries, topics })).toEqual([POLITICS, HEALTH, SPORT, ARTS]);
-  });
-
-  it('gives a newsletter alone a section, and one with no topic none', () => {
-    const pinned = [letter('n', 30, [SPORT]), letter('m', 1)];
-    expect(layOut(input({ pinned })).sections).toEqual([
-      { ...off(SPORT), letters: ['n'], items: [] },
-    ]);
   });
 
   it('shows up to 3 older items of a followed topic with nothing new', () => {
@@ -82,9 +73,7 @@ describe('layOut', () => {
     ]);
     expect(quietTopics(input({ entries, topics }))).toEqual([HEALTH, SPORT, ARTS]);
     const layout = layOut(input({ entries, topics, older }));
-    expect(layout.sections).toEqual([
-      { ...on(HEALTH), letters: [], items: ['old0', 'old1', 'old2'] },
-    ]);
+    expect(layout.sections).toEqual([{ ...on(HEALTH), items: ['old0', 'old1', 'old2'] }]);
     expect(layout.more).toEqual([]);
   });
 
@@ -112,11 +101,10 @@ describe('homeOf', () => {
 });
 
 describe('moveItem', () => {
-  const pinned = [letter('n', 1, [HEALTH])];
   const entries = [...latest, ...many('h', HEALTH, 2), ...many('p', POLITICS, 3)];
-  const layout = layOut(input({ entries, pinned }));
+  const layout = layOut(input({ entries }));
   const topicOf = (l: typeof layout, id: string) =>
-    l.sections.find((s) => [...s.items, ...s.letters].includes(id))?.topic;
+    l.sections.find((s) => s.items.includes(id))?.topic;
 
   it('moves an item to its new section', () => {
     const moved = moveItem(layout, story('h1', 2, [POLITICS]));
@@ -124,17 +112,9 @@ describe('moveItem', () => {
     expect(topicOf(moveItem(moved, story('h1', 2, [HEALTH])), 'h1')).toBe(HEALTH);
   });
 
-  it('moves it to More stories when its topic has no section', () => {
+  it('moves it to More articles when its topic has no section', () => {
     expect(moveItem(layout, story('h1', 2, [SPORT])).more).toEqual(['h1']);
     expect(moveItem(layout, story('h1', 30, [SPORT])).more).toEqual([]);
-  });
-
-  it('moves a newsletter with the newsletters, or leaves it only in the list', () => {
-    const moved = moveItem(layout, letter('n', 1, [POLITICS]));
-    expect(moved.sections.find((s) => s.topic === POLITICS)?.letters).toEqual(['n']);
-    const loose = moveItem(layout, letter('n', 1, [SPORT]));
-    expect(topicOf(loose, 'n')).toBeUndefined();
-    expect(loose.more).toEqual([]);
   });
 
   it('leaves an item in Latest', () => {

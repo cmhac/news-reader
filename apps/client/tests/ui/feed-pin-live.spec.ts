@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { FeedEntry } from '@news-reader/contracts';
-import { cards, letterLines } from '../support-feed';
+import { letterCards, stories } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 076: the pinned group follows the unread count without a Refresh (issue 145). */
@@ -24,28 +24,28 @@ test('a newsletter that arrives late shows in the pinned group on the next check
 }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(letterLines(page)).toHaveCount(3);
-  const total = await page.locator('article').count();
+  await expect(letterCards(page)).toHaveCount(3);
+  const total = await stories(page).count();
   rows.feed!.push(late(rows.feed!));
   // A window focus starts the same check as the two-minute timer.
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(letterLines(page)).toHaveCount(4);
-  // It joins the list only: no section changes while the feed is open (spec 137).
-  await expect(page.locator('article')).toHaveCount(total);
+  await expect(letterCards(page)).toHaveCount(4);
+  // It joins the newsletters only: no section changes while the feed is open (spec 137).
+  await expect(stories(page)).toHaveCount(total);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('the group does not move content the reader is looking at', async ({ page }) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  await expect(letterLines(page)).toHaveCount(3);
+  await expect(letterCards(page)).toHaveCount(3);
   const scroller = page.locator('.nr-feed__scroll');
-  await scroller.evaluate((el) => el.scrollBy(0, 600));
-  const probe = cards(page).nth(4);
+  await scroller.evaluate((el) => el.scrollBy(0, 1600));
+  const probe = stories(page).nth(4);
   const top = async () => (await probe.boundingBox())!.y;
   const before = await top();
   rows.feed!.push(late(rows.feed!));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(letterLines(page)).toHaveCount(4);
+  await expect(letterCards(page)).toHaveCount(4);
   expect(Math.abs((await top()) - before)).toBeLessThan(2);
 });

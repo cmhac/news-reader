@@ -8,7 +8,7 @@ export const LATEST_ITEMS = 5;
 export const DAY_MS = 24 * 60 * 60_000;
 /** A topic the reader doesn't follow needs this many items to get a section (FR-005). */
 export const MIN_ITEMS = 3;
-/** The most items a section shows, not counting its newsletters (FR-008). */
+/** The most items a section shows (FR-008). */
 export const SECTION_ITEMS = 5;
 /** A followed topic with nothing new shows at most this many older items (FR-006). */
 export const OLDER_ITEMS = 3;
@@ -22,14 +22,12 @@ export interface LayoutTopic {
 }
 
 export interface Section extends LayoutTopic {
-  /** Pinned newsletters, by id. */
-  letters: readonly string[];
   /** Every item of the section, by id. Only the first SECTION_ITEMS are drawn. */
   items: readonly string[];
 }
 
 /**
- * Which item goes where in the main feed (spec 137). It holds ids, so read marks and hidden items
+ * Which article goes where in the main feed (spec 137). Newsletters have their own part (spec 139). It holds ids, so read marks and hidden items
  * show at once while no section moves.
  */
 export interface Layout {
@@ -43,13 +41,9 @@ export interface Layout {
 
 export interface LayoutInput {
   at: number;
-  /** The feed's items in order, without the pinned newsletters. */
+  /** The feed's articles in order. */
   entries: readonly FeedEntry[];
-  /** The pinned newsletters in order. */
-  pinned: readonly FeedEntry[];
   topics: readonly LayoutTopic[];
-  /** The topic of a pinned newsletter; null when it has none. */
-  letterTopic: (letter: FeedEntry) => string | null;
   /** Older items of followed topics that have nothing new. */
   older?: ReadonlyMap<string, readonly FeedEntry[]>;
 }
@@ -78,33 +72,26 @@ export const homeOf = (
 
 interface Draft {
   topic: LayoutTopic;
-  letters: FeedEntry[];
   items: FeedEntry[];
 }
 
-function draft({ at, entries, pinned, topics, letterTopic }: LayoutInput) {
+function draft({ at, entries, topics }: LayoutInput) {
   const latest = entries.slice(0, LATEST_ITEMS);
-  const drafts = new Map<string, Draft>(
-    topics.map((topic) => [topic.topic, { topic, letters: [], items: [] }]),
-  );
-  for (const letter of pinned) drafts.get(letterTopic(letter) ?? '')?.letters.push(letter);
+  const drafts = new Map<string, Draft>(topics.map((topic) => [topic.topic, { topic, items: [] }]));
   for (const entry of entries.slice(LATEST_ITEMS)) {
     if (isFresh(entry, at)) drafts.get(homeOf(entry, topics) ?? '')?.items.push(entry);
   }
   return { latest, drafts: [...drafts.values()] };
 }
 
-const isEmpty = (d: Draft) => d.letters.length + d.items.length === 0;
-
 /** The followed topics that have nothing new, so their older items are worth asking for (FR-006). */
 export const quietTopics = (input: LayoutInput): string[] =>
   draft(input)
-    .drafts.filter((d) => d.topic.followed && isEmpty(d))
+    .drafts.filter((d) => d.topic.followed && d.items.length === 0)
     .map((d) => d.topic.topic);
 
 /** When the newest thing a section shows was posted. */
-const freshness = (d: Draft) =>
-  Math.max(...[...d.letters, ...d.items.slice(0, SECTION_ITEMS)].map(timeOf));
+const freshness = (d: Draft) => Math.max(...d.items.slice(0, SECTION_ITEMS).map(timeOf));
 
 /** Works out the whole main feed (FR-002 to FR-008). */
 export function layOut(input: LayoutInput): Layout {
@@ -112,14 +99,14 @@ export function layOut(input: LayoutInput): Layout {
   const { latest, drafts } = draft(input);
   const used = new Set(latest.map((e) => e.id));
   for (const d of drafts) {
-    if (!d.topic.followed || !isEmpty(d)) continue;
+    if (!d.topic.followed || d.items.length > 0) continue;
     d.items = (older?.get(d.topic.topic) ?? [])
       .filter((e) => !used.has(e.id) && !isFresh(e, at) && timeOf(e) >= at - OLDER_MS)
       .slice(0, OLDER_ITEMS);
     for (const e of d.items) used.add(e.id);
   }
   const [first, ...others] = drafts
-    .filter((d) => d.letters.length > 0 || d.items.length >= (d.topic.followed ? 1 : MIN_ITEMS))
+    .filter((d) => d.items.length >= (d.topic.followed ? 1 : MIN_ITEMS))
     .sort((a, b) => freshness(b) - freshness(a));
   const ordered = first
     ? [first, ...others.filter((d) => d.topic.followed), ...others.filter((d) => !d.topic.followed)]
@@ -130,19 +117,18 @@ export function layOut(input: LayoutInput): Layout {
     at,
     topics,
     latest: ids(latest),
-    sections: ordered.map((d) => ({ ...d.topic, letters: ids(d.letters), items: ids(d.items) })),
+    sections: ordered.map((d) => ({ ...d.topic, items: ids(d.items) })),
     more: ids(entries.filter((e) => !used.has(e.id) && isFresh(e, at))),
   };
 }
 
 /**
  * The layout after the reader moved one item to another topic (Wrong topic): it goes to that
- * topic's section, or to More stories when there is none. An item in Latest or Earlier stays.
+ * topic's section, or to More articles when there is none. An item in Latest or Earlier stays.
  */
 export function moveItem(layout: Layout, entry: FeedEntry): Layout {
   const { id } = entry;
-  const letter = layout.sections.some((s) => s.letters.includes(id));
-  if (!letter && !layout.more.includes(id) && !layout.sections.some((s) => s.items.includes(id)))
+  if (!layout.more.includes(id) && !layout.sections.some((s) => s.items.includes(id)))
     return layout;
   const home = homeOf(entry, layout.sections);
   const move = (ids: readonly string[], here: boolean) => [
@@ -153,9 +139,8 @@ export function moveItem(layout: Layout, entry: FeedEntry): Layout {
     ...layout,
     sections: layout.sections.map((s) => ({
       ...s,
-      letters: move(s.letters, s.topic === home && letter),
-      items: move(s.items, s.topic === home && !letter),
+      items: move(s.items, s.topic === home),
     })),
-    more: move(layout.more, home === null && !letter && isFresh(entry, layout.at)),
+    more: move(layout.more, home === null && isFresh(entry, layout.at)),
   };
 }

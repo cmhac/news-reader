@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FeedEntry } from '@news-reader/contracts';
 import { folds, type FeedApi, type Filter, type SourceCount } from '../data/feedApi';
-import type { BarPick, TopicsApi } from '../data/topicsApi';
+import type { BarPick } from '../data/topicsApi';
 import type { FeedMemory } from '../feed/feedMemory';
 import type { Feed } from '../feed/useFeed';
 import { composeBar } from '../topics/composeBar';
 import type { TopicBarStore } from '../topics/topicBarStore';
 import type { TopicBarState } from '../topics/useTopicBar';
 import { layOut, moveItem, quietTopics, type Layout, type LayoutInput } from './layout';
-import { letterTopics } from './letterTopics';
+import { isLetter } from './groups';
 
-/** Enough of a topic's newest items to find a few stories among newsletters and folded cards. */
+/** Enough of a topic's newest articles to find a few among folded cards. */
 const OLDER_PAGE = 20;
 /** The feed is shown as one list when the topics take longer than this. */
 export const TOPICS_WAIT_MS = 5000;
@@ -51,7 +51,6 @@ const followedOutlets = (counts: readonly SourceCount[]): string =>
 
 export interface FeedLayoutOptions {
   api: FeedApi;
-  topics: TopicsApi;
   store: TopicBarStore;
   filter: Filter;
   feed: Feed;
@@ -76,7 +75,7 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
   const make = useCallback(async (tooLate = false) => {
     run.current += 1;
     const mine = run.current;
-    const { api, topics } = now.current;
+    const { api } = now.current;
     if (!folds(now.current.filter) || now.current.feed.status !== 'ready') return;
     const { bar } = now.current;
     const late = tooLate || bar === null;
@@ -84,33 +83,28 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
     // Both are here once there is a bar.
     const picks = store.picks as readonly BarPick[];
     const followed = store.followed as readonly string[];
-    const input = async (): Promise<LayoutInput> => {
-      const { entries, pinnedEntries } = now.current.feed;
+    const input = (): LayoutInput => {
+      const { entries } = now.current.feed;
       const tabs = composeBar(followed, picks).map((t) => ({
         ...t,
         followed: followed.includes(t.topic),
       }));
-      const parts = await topics.letterSections(pinnedEntries.map((e) => e.id)).catch(() => []);
       return {
         at: Date.now(),
-        entries,
-        pinned: pinnedEntries,
+        entries: entries.filter((e) => !isLetter(e)),
         topics: tabs,
-        letterTopic: letterTopics(pinnedEntries, parts, tabs),
       };
     };
     let layout: Layout | null = null;
     if (!late && !bar.failed) {
-      const from = await input();
+      const from = input();
       const older = new Map(
         await Promise.all(
           quietTopics(from).map(async (topic) => {
             const page = await api
               .page({ kind: 'all', topic }, undefined, { limit: OLDER_PAGE })
               .catch(() => ({ entries: [] as FeedEntry[] }));
-            const stories = page.entries.filter(
-              (e) => e.source_kind !== 'newsletter' && e.story_folded !== true,
-            );
+            const stories = page.entries.filter((e) => e.story_folded !== true);
             return [topic, stories] as const;
           }),
         ),

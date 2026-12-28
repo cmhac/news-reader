@@ -1,21 +1,25 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { cards, letterLines } from '../support-feed';
+import { cards, letterCards, stories } from '../support-feed';
 import type { FeedEntry } from '@news-reader/contracts';
 import { demoEntries } from '../../src/data/demoData';
 import { stubSupabase } from '../support-supabase';
 
-/** The sample feed, all from about the last day: 40 items, two folded under another (spec 113). */
-const FIRST_LOAD = 38;
+/**
+ * The cards of the sample feed, all from about the last day: 32 stories, two of them folded under
+ * another (spec 113), and 3 unread newsletters. The other newsletters are lines (spec 139).
+ */
+const FIRST_LOAD = 33;
 
 test('feed shows mixed kinds with unread marks, newsletters listed first', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
   const items = page.getByRole('article');
   await expect(items).toHaveCount(FIRST_LOAD);
-  await expect(letterLines(page)).toHaveCount(3);
-  await expect(letterLines(page).first()).toHaveAttribute('data-read', 'false');
-  await expect(cards(page).first()).toHaveAttribute('data-kind', 'article');
+  await expect(letterCards(page)).toHaveCount(3);
+  await expect(letterCards(page).first()).toHaveAttribute('data-read', 'false');
+  await expect(cards(page).first()).toHaveAttribute('data-kind', 'newsletter');
+  await expect(stories(page).first()).toHaveAttribute('data-kind', 'article');
   await expect(page.locator('[data-kind="newsletter"]').first()).toBeVisible();
   await expect(items.first()).toHaveAttribute('data-read', 'false');
   await expect(page.locator('[data-read="true"]').first()).toBeAttached();

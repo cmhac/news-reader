@@ -1,0 +1,65 @@
+{
+  "notes": [
+    "Checked against the code: \"3 unread\" counts the unread cards shown in this part and matches the number in the feed's header. \"All read\" is only said when neither the cards nor the earlier rows shown have an unread newsletter; otherwise nothing is said.",
+    "\"All newsletters\" opens every newsletter in the feed, or in the topic it was opened from, and its page is titled \"Newsletters\". It is left out when no more exist, so it never opens the same list again.",
+    "\"Articles\" is the heading Chris chose in the mockups. \"More stories\" became \"More articles\" so the section names the same thing as the heading above it.",
+    "\"Earlier\" already heads older articles, and means the same for newsletters. \"Back to\" names the topic the reader returns to, as the existing Back buttons do.",
+    "Read in place on a phone and a computer, in light, dark and E-reader. A screen reader hears \"Newsletters 3 unread\" with a space between."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/pages/Feed.tsx",
+      "old": null,
+      "text": "Back to […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/feedBlocks.tsx",
+      "old": "Unread newsletters",
+      "text": "Newsletters",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/sections/feedBlocks.tsx",
+      "old": null,
+      "text": "Articles",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/feedBlocks.tsx",
+      "old": null,
+      "text": "All newsletters",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "[…] unread",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "All read",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Newsletters",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": "More stories",
+      "text": "More articles",
+      "decision": "reword"
+    },
+    {
+      "file": "apps/client/src/sections/groups.ts",
+      "old": null,
+      "text": "Earlier",
+      "decision": "new"
+    }
+  ]
+}

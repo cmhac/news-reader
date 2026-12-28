@@ -11,10 +11,21 @@ const ID_CHUNK = 100;
 
 /**
  * Which part of the feed is shown, kept in the URL as ?source=, ?sender= or ?topic=. A topic
- * narrows the whole feed in place (spec 113); it never changes the order.
+ * narrows the whole feed in place (spec 113); it never changes the order. The whole feed and a
+ * topic are articles, with their newsletters asked for separately as `letters` (spec 139).
  */
 export type Filter =
-  { kind: 'all'; topic?: string } | { kind: 'source'; id: string } | { kind: 'sender'; id: string };
+  | { kind: 'all'; topic?: string; letters?: true }
+  | { kind: 'source'; id: string }
+  | { kind: 'sender'; id: string };
+
+/** Only the newsletters of the whole feed or of a topic: the All newsletters feed (spec 139). */
+export const onlyLetters = (filter: Filter): boolean =>
+  filter.kind === 'all' && filter.letters === true;
+
+/** The newsletters that go with a feed of articles, or null for any other feed (spec 139). */
+export const lettersOf = (filter: Filter): Filter | null =>
+  filter.kind === 'all' && !filter.letters ? { ...filter, letters: true } : null;
 
 /** The topic the whole feed is narrowed to, if any (spec 113). */
 export const topicOf = (filter: Filter): string | null =>
@@ -86,12 +97,14 @@ export interface FeedApi {
   savedCount(senderId: string): Promise<number>;
 }
 
-export const filterKey = (filter: Filter): string =>
-  filter.kind === 'all'
-    ? filter.topic
-      ? `topic:${filter.topic}`
-      : 'all'
-    : `${filter.kind}:${filter.id}`;
+export const filterKey = (filter: Filter): string => {
+  if (filter.kind !== 'all') return `${filter.kind}:${filter.id}`;
+  const all = filter.topic ? `topic:${filter.topic}` : 'all';
+  return filter.letters ? `letters:${all}` : all;
+};
+
+/** The value of ?show= for the All newsletters feed. */
+const SHOW_LETTERS = 'newsletters';
 
 export const filterFromSearch = (search: string): Filter => {
   const params = new URLSearchParams(search);
@@ -100,21 +113,28 @@ export const filterFromSearch = (search: string): Filter => {
   const sender = params.get('sender');
   if (sender) return { kind: 'sender', id: sender };
   const topic = params.get('topic');
-  return topic ? { kind: 'all', topic } : { kind: 'all' };
+  return {
+    kind: 'all',
+    ...(topic ? { topic } : {}),
+    ...(params.get('show') === SHOW_LETTERS ? { letters: true as const } : {}),
+  };
 };
 
-export const filterToSearch = (filter: Filter): string =>
-  filter.kind === 'all'
-    ? filter.topic
-      ? `?topic=${encodeURIComponent(filter.topic)}`
-      : ''
-    : `?${filter.kind}=${encodeURIComponent(filter.id)}`;
+export const filterToSearch = (filter: Filter): string => {
+  if (filter.kind !== 'all') return `?${filter.kind}=${encodeURIComponent(filter.id)}`;
+  const parts = [
+    ...(filter.letters ? [`show=${SHOW_LETTERS}`] : []),
+    ...(filter.topic ? [`topic=${encodeURIComponent(filter.topic)}`] : []),
+  ];
+  return parts.length > 0 ? `?${parts.join('&')}` : '';
+};
 
 /**
  * Spec 113: the unfiltered main feed folds the same story from several outlets under its newest
  * card; a folded card shows only inside the fold. Outlet, sender and topic views show every card.
  */
-export const folds = (filter: Filter): boolean => filter.kind === 'all' && !filter.topic;
+export const folds = (filter: Filter): boolean =>
+  filter.kind === 'all' && !filter.topic && !filter.letters;
 
 export const countKey = (row: {
   source_id: string | null;
@@ -221,6 +241,21 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
   };
   const match = (filter: Filter, options: Pick<ViewOptions, 'showHidden'> = {}) =>
     options.showHidden ? where(filter) : { ...where(filter), item_hidden: false };
+  /** A page is articles or newsletters, never both (spec 139). One source's feed is all of it. */
+  const ofKind = <
+    Q extends {
+      eq: (column: string, value: string) => Q;
+      neq: (column: string, value: string) => Q;
+    },
+  >(
+    query: Q,
+    filter: Filter,
+  ): Q => {
+    if (filter.kind !== 'all') return query;
+    return filter.letters
+      ? query.eq('source_kind', 'newsletter')
+      : query.neq('source_kind', 'newsletter');
+  };
   /** Narrows a query to the filter's topic (spec 113): items with any of its codes. */
   const narrow = <Q extends { overlaps: (column: string, value: string[]) => Q }>(
     query: Q,
@@ -240,8 +275,8 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
     page: (filter, after, options) =>
       run(async () => {
         const size = options?.limit ?? PAGE_SIZE;
-        let query = narrow(
-          client.from('feed_items').select('*').match(match(filter, options)),
+        let query = ofKind(
+          narrow(client.from('feed_items').select('*').match(match(filter, options)), filter),
           filter,
         );
         if (after) {

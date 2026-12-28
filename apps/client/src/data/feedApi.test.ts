@@ -7,6 +7,8 @@ import {
   filterKey,
   filterToSearch,
   folds,
+  lettersOf,
+  onlyLetters,
   PAGE_SIZE,
   supabaseFeedApi,
 } from './feedApi';
@@ -30,6 +32,7 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
       'limit',
       'gt',
       'eq',
+      'neq',
       'upsert',
       'delete',
       'overlaps',
@@ -88,6 +91,23 @@ describe('filters', () => {
     expect(folds({ kind: 'all' })).toBe(true);
     expect(folds({ kind: 'all', topic: '15000000' })).toBe(false);
     expect(folds({ kind: 'source', id: 's1' })).toBe(false);
+  });
+
+  it('keeps All newsletters in the URL, with its topic (spec 139)', () => {
+    const all = { kind: 'all', letters: true } as const;
+    const topic = { kind: 'all', topic: '15000000', letters: true } as const;
+    expect(filterToSearch(all)).toBe('?show=newsletters');
+    expect(filterToSearch(topic)).toBe('?show=newsletters&topic=15000000');
+    expect(filterFromSearch(filterToSearch(all))).toEqual(all);
+    expect(filterFromSearch(filterToSearch(topic))).toEqual(topic);
+    expect(filterFromSearch('?show=other')).toEqual({ kind: 'all' });
+    expect(filterKey(all)).toBe('letters:all');
+    expect(filterKey(topic)).toBe('letters:topic:15000000');
+    expect(folds(all)).toBe(false);
+    expect([onlyLetters(all), onlyLetters({ kind: 'all' })]).toEqual([true, false]);
+    expect(lettersOf({ kind: 'all', topic: '15000000' })).toEqual(topic);
+    expect(lettersOf(all)).toBeNull();
+    expect(lettersOf({ kind: 'sender', id: 'n1' })).toBeNull();
   });
 
   it('keys counts by outlet, sender or Bluesky name', () => {
@@ -198,6 +218,19 @@ describe('supabaseFeedApi', () => {
       ['match', { hidden: false, story_folded: false, item_hidden: false }],
       ['match', { source_id: 's1', item_hidden: false }],
     ]);
+  });
+
+  it('asks for articles or newsletters, never both (spec 139)', async () => {
+    const { client, calls } = fakeClient([{ data: [] }, { data: [] }, { data: [] }]);
+    const api = supabaseFeedApi(client);
+    await api.page({ kind: 'all' });
+    await api.page({ kind: 'all', topic: '15000000', letters: true });
+    await api.page({ kind: 'source', id: 's1' });
+    expect(calls.filter((c) => c[0] === 'eq' || c[0] === 'neq')).toEqual([
+      ['neq', 'source_kind', 'newsletter'],
+      ['eq', 'source_kind', 'newsletter'],
+    ]);
+    expect(calls).toContainEqual(['match', { hidden: false, item_hidden: false }]);
   });
 
   it('narrows pages and pins to a topic without folding (spec 113)', async () => {

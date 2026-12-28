@@ -14,18 +14,22 @@ const group = (over: Partial<Group>): Group => ({
   name: 'Sport',
   topic: 'sport',
   busy: false,
+  part: null,
+  note: null,
+  all: false,
   lines: [],
   rows: [view('a'), view('b')],
   rest: 0,
   days: false,
   ...over,
 });
-const draw = (groups: Group[], onTopic = vi.fn()) => {
+const draw = (groups: Group[], onTopic = vi.fn(), onLetters = vi.fn()) => {
   const parts = feedParts({
     groups,
     row: (item) => <p>{item.id}</p>,
     line: (item) => <p>line {item.id}</p>,
     onTopic,
+    onLetters,
   });
   render(
     <>
@@ -38,7 +42,7 @@ const draw = (groups: Group[], onTopic = vi.fn()) => {
       ))}
     </>,
   );
-  return { parts, onTopic };
+  return { parts, onTopic, onLetters };
 };
 
 describe('feedParts', () => {
@@ -57,21 +61,53 @@ describe('feedParts', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('counts only the unread newsletters', () => {
-    const line = (id: string) => toView(letter(id, 1), new Date(AT));
-    const read = line('r');
-    read.model = { ...read.model, read: true };
-    draw([
-      group({
-        key: 'letters',
-        name: 'Newsletters',
-        topic: null,
-        rows: [],
-        lines: [line('n'), read, { ...line('h'), hidden: true }],
-      }),
+  const line = (id: string) => toView(letter(id, 1), new Date(AT));
+  const letters = group({
+    key: 'letters',
+    name: 'Newsletters',
+    part: 'letters',
+    note: '1 unread',
+    topic: null,
+    rows: [line('n')],
+    lines: [line('o'), line('p')],
+    all: true,
+  });
+
+  it('heads the newsletters, then Earlier, and opens them all', () => {
+    const { parts, onLetters } = draw([letters]);
+    const part = screen.getByRole('region', { name: 'Newsletters 1 unread' });
+    expect(part).toHaveTextContent(/^Newsletters 1 unreadnEarlierline oline pAll newsletters$/);
+    expect(screen.getByRole('heading', { name: 'Earlier', level: 3 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All newsletters' }));
+    expect(onLetters).toHaveBeenCalledOnce();
+    expect(parts[0]!.blocks.map((b) => b.key)).toEqual(rowKeys(letters));
+  });
+
+  it('puts sections and days one level under the two headings', () => {
+    const latest = group({ key: 'latest', name: 'Latest', topic: null, part: 'articles' });
+    const earlier = group({ key: 'earlier', name: 'Earlier', topic: null, days: true });
+    draw([{ ...letters, note: null, lines: [], all: false }, latest, earlier]);
+    const levels = screen.getAllByRole('heading').map((h) => [h.tagName, h.textContent]);
+    expect(levels).toEqual([
+      ['H2', 'Newsletters'],
+      ['H2', 'Articles'],
+      ['H3', 'Latest'],
+      ['H3', 'Earlier'],
+      ['H4', 'Today'],
     ]);
-    expect(screen.getByRole('heading')).toHaveTextContent('Unread newsletters1');
-    expect(screen.getByText('line n')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Latest' })).toBeInTheDocument();
+  });
+
+  it('heads a topic’s articles, with its days under them', () => {
+    const all = group({ key: 'all', name: null, topic: null, part: 'articles', days: true });
+    draw([letters, all]);
+    expect(screen.getByRole('region', { name: 'Articles' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Today', level: 3 })).toBeInTheDocument();
+  });
+
+  it('has no headings for newsletters on their own', () => {
+    draw([{ ...letters, part: null, note: null, lines: [], all: false }]);
+    expect(screen.queryByRole('heading')).toBeNull();
   });
 
   it('labels each day once, "Today" only under other parts', () => {

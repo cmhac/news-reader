@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import type { FeedEntry } from '@news-reader/contracts';
 import { expect, test, type Page } from '@playwright/test';
 import { demoEntries } from '../../src/data/demoData';
-import { cards, letterLines, partCards } from '../support-feed';
+import { cards, letterCards, letterLines, partCards } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
-/** Spec 137: the main feed in topic sections, with the topic bar moving between them. */
+/** Spec 137: the articles of the main feed in topic sections, with the topic bar moving between them. */
 const scroller = (page: Page) => page.locator('.nr-feed__scroll');
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Topics' });
 const tabs = (page: Page) => bar(page).locator('button:not(.nr-topicbar__edit)');
@@ -32,7 +32,7 @@ const open = async (page: Page, stub: Parameters<typeof stubSupabase>[1] = {}) =
 };
 
 for (const mode of ['light', 'dark'])
-  test(`newsletters, Latest, topics, More stories, then Earlier (${mode})`, async ({ page }) => {
+  test(`newsletters, Latest, topics, More articles, then Earlier (${mode})`, async ({ page }) => {
     await open(page, { theme: mode });
     const keys = await partKeys(page);
     expect(keys.slice(0, 2)).toEqual(['letters', 'latest']);
@@ -42,15 +42,15 @@ for (const mode of ['light', 'dark'])
     for (const key of topics) expect(key).toMatch(/^topic:/);
     await expect(partCards(page, 'latest')).toHaveCount(5);
     // One tab for each part, in the same order; Newsletters is the short name of the first.
-    const headings = await page.locator('[data-part] h2').allInnerTexts();
-    expect(headings[0]).toMatch(/^Unread newsletters/i);
-    await expect(tabs(page)).toHaveText(['Newsletters', ...headings.slice(1)]);
-    // Every story once: only unread newsletters are in two places, as a line and as a card.
+    const headings = await page
+      .locator('[data-part]:not([data-part="letters"]) h3')
+      .allInnerTexts();
+    await expect(tabs(page)).toHaveText(['Newsletters', ...headings]);
+    // Every item once, newsletters too (spec 139).
     const ids = await page
       .locator('[data-row]')
       .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-row') as string));
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids.filter((i) => i.startsWith('line:'))) expect(ids).toContain(id.slice(5));
+    expect(new Set(ids.map((id) => id.replace('line:', ''))).size).toBe(ids.length);
     await noViolations(page);
   });
 
@@ -68,7 +68,7 @@ test('each section opens with its first picture large, and has space above it', 
     const above = await part.evaluate((p) => {
       const last = [...p.previousElementSibling!.querySelectorAll('[data-row]')].pop()!;
       return (
-        p.querySelector('h2')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom
+        p.querySelector('h2, h3')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom
       );
     });
     expect(above).toBeGreaterThanOrEqual(24);
@@ -82,12 +82,12 @@ test('a tap moves to the section without filtering, and scrolling moves the mark
   await open(page);
   await expect(current(page)).toHaveText('Newsletters');
   const total = await cards(page).count();
-  await bar(page).getByRole('button', { name: 'More stories' }).click();
-  await expect(current(page)).toHaveText('More stories');
+  await bar(page).getByRole('button', { name: 'More articles' }).click();
+  await expect(current(page)).toHaveText('More articles');
   // Under the bar on computers, under the top edge on phones.
   const covered = info.project.name === 'phone' ? 0 : (await bar(page).boundingBox())!.height;
   await expect
-    .poll(async () => Math.abs((await offset(page, 'More stories')) - covered - 8))
+    .poll(async () => Math.abs((await offset(page, 'More articles')) - covered - 8))
     .toBeLessThan(2);
   await expect(page).toHaveURL(/\/feed$/);
   await expect(cards(page)).toHaveCount(total);
@@ -123,7 +123,7 @@ test('the header scrolls away and the bar stays', async ({ page }, info) => {
 
 test('a topic opens from its heading, and Back returns to the same place', async ({ page }) => {
   await open(page);
-  const heading = page.locator('h2').getByRole('button', { name: 'Local government' });
+  const heading = page.locator('h3').getByRole('button', { name: 'Local government' });
   await heading.scrollIntoViewIfNeeded();
   const before = (await heading.boundingBox())!.y;
   await heading.click();
@@ -148,7 +148,7 @@ test('the place holds when a story above names its newsletters', async ({ page }
   );
   await page.goto('/feed');
   await expect(page.getByText('Same story from 2 more outlets · 1 newsletter')).toBeAttached();
-  const heading = page.locator('h2').getByRole('button', { name: 'Local government' });
+  const heading = page.locator('h3').getByRole('button', { name: 'Local government' });
   await heading.scrollIntoViewIfNeeded();
   const before = (await heading.boundingBox())!.y;
   await heading.click();
@@ -189,13 +189,16 @@ test('a followed topic with only older stories shows its newest three', async ({
   ]);
 });
 
-test('reading a newsletter shows in its line and its card at once', async ({ page }) => {
+test('reading a newsletter shows on its card, and on its line', async ({ page }) => {
   await open(page);
-  const id = (await page.locator('[data-row^="line:"]').first().getAttribute('data-row'))!.slice(5);
-  await letterLines(page).first().click({ button: 'right' });
+  await letterCards(page).first().click({ button: 'right' });
   await page.getByRole('button', { name: 'Mark read' }).click();
-  await expect(letterLines(page).first()).toHaveAttribute('data-read', 'true');
-  await expect(page.locator(`[data-row="${id}"] article`)).toHaveAttribute('data-read', 'true');
+  await expect(letterCards(page).first()).toHaveAttribute('data-read', 'true');
+  const line = letterLines(page).and(page.locator('[data-read="false"]')).first();
+  const subject = await line.locator('.nr-letterline__subject').innerText();
+  await line.click({ button: 'right' });
+  await page.getByRole('button', { name: 'Mark read' }).click();
+  await expect(letterLines(page).filter({ hasText: subject })).toHaveAttribute('data-read', 'true');
 });
 
 test('news that arrives joins Latest and moves no section', async ({ page }) => {
@@ -221,9 +224,9 @@ test('E-reader: a tab turns to the page its section starts on', async ({ page })
   await open(page, { theme: 'eink' });
   const pages = page.getByRole('navigation', { name: 'Feed pages' });
   await expect(pages.getByText('Page 1')).toBeVisible();
-  await bar(page).getByRole('button', { name: 'More stories' }).click();
-  await expect(page.getByRole('heading', { name: 'More stories' })).toBeInViewport();
-  await expect(current(page)).toHaveText('More stories');
+  await bar(page).getByRole('button', { name: 'More articles' }).click();
+  await expect(page.getByRole('heading', { name: 'More articles' })).toBeInViewport();
+  await expect(current(page)).toHaveText('More articles');
   await expect(pages.getByText('Page 1', { exact: true })).toHaveCount(0);
   await noViolations(page);
   await bar(page).getByRole('button', { name: 'Newsletters' }).click();

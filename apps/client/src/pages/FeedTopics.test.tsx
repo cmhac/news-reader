@@ -43,14 +43,13 @@ describe('feed: topic bar (spec 113 US1)', () => {
     const bar = await screen.findByRole('navigation', { name: 'Topics' });
     expect(bar).toHaveClass('nr-topicbar--bottom');
     const tabs = within(bar).getAllByRole('button');
-    const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(tabs.map((t) => t.textContent)).toEqual([
-      'Newsletters',
-      ...parts.slice(1),
-      'Edit topics',
-    ]);
-    fireEvent.click(within(bar).getByRole('button', { name: 'Lifestyle' }));
-    expect(within(bar).getByRole('button', { name: 'Lifestyle' })).toHaveAttribute(
+    const sections = screen
+      .getAllByRole('heading', { level: 3 })
+      .filter((h) => !h.matches('.nr-earlier'))
+      .map((h) => h.textContent);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Newsletters', ...sections, 'Edit topics']);
+    fireEvent.click(within(bar).getByRole('button', { name: 'Family' }));
+    expect(within(bar).getByRole('button', { name: 'Family' })).toHaveAttribute(
       'aria-current',
       'true',
     );
@@ -59,11 +58,11 @@ describe('feed: topic bar (spec 113 US1)', () => {
 
   it('opens a topic’s own feed from its heading, without the bar, and comes back', async () => {
     start();
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Lifestyle' });
-    fireEvent.click(within(heading).getByRole('button', { name: 'Lifestyle' }));
-    expect(where()).toBe('/feed?topic=10000000');
+    const heading = await screen.findByRole('heading', { level: 3, name: 'Family' });
+    fireEvent.click(within(heading).getByRole('button', { name: 'Family' }));
+    expect(where()).toBe('/feed?topic=family');
     // Spec 120: the heading names the topic and the small line does not repeat it.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Lifestyle' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Family' })).toBeInTheDocument();
     expect(await screen.findByText(/^\d+ items? in your feed · newest first$/)).toBeInTheDocument();
     await screen.findAllByRole('article');
     expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
@@ -105,7 +104,8 @@ describe('feed: topic bar (spec 113 US1)', () => {
     await screen.findAllByRole('article');
     expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
     const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(parts).toEqual(['Unread newsletters3', 'Today']);
+    expect(parts).toEqual(['Newsletters 3 unread', 'Articles']);
+    expect(screen.getByRole('heading', { level: 3, name: 'Today' })).toBeInTheDocument();
   });
 
   it('is left out of a single-source feed', async () => {

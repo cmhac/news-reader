@@ -1,4 +1,4 @@
-import { ChevronRight } from '@news-reader/ui';
+import { ChevronRight, MailIcon, NewsIcon } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { FeedItemView } from '../feed/model';
 import type { Group } from './groups';
@@ -21,15 +21,19 @@ export interface FeedPartsOptions {
   row: (item: FeedItemView) => ReactNode;
   line: (item: FeedItemView) => ReactNode;
   onTopic: (topic: string) => void;
+  /** Opens all newsletters (spec 139 FR-009). */
+  onLetters: () => void;
 }
 
 export const lineKey = (id: string): string => `line:${id}`;
 const restKey = (topic: string): string => `rest:${topic}`;
+const ALL_KEY = 'all-letters';
 
 /** The keys of a part's rows, in order. */
-export const rowKeys = ({ lines, rows, rest, topic }: Group): string[] => [
-  ...lines.map((l) => lineKey(l.id)),
+export const rowKeys = ({ lines, rows, all, rest, topic }: Group): string[] => [
   ...rows.map((r) => r.id),
+  ...lines.map((l) => lineKey(l.id)),
+  ...(all ? [ALL_KEY] : []),
   ...(rest > 0 && topic ? [restKey(topic)] : []),
 ];
 
@@ -40,20 +44,32 @@ export const rowKeys = ({ lines, rows, rest, topic }: Group): string[] => [
 export const dayHeading = (prev: string | null | undefined, day: string | null): string | null =>
   day === prev || (day === null && prev !== undefined) ? null : (day ?? 'Today');
 
-function heading(group: Group, id: string, onTopic: (topic: string) => void): ReactNode {
-  const { key, name, topic, lines } = group;
-  if (key === 'letters')
-    return (
-      <h2 className="nr-feed__pinned" id={id}>
-        <span>Unread newsletters</span>
-        {/* Finished ones wait in the list a while (spec 128), but the number is the unread ones. */}
-        <span className="nr-feed__pinned-count">
-          {lines.filter((l) => !l.model.read && !l.hidden).length}
-        </span>
-      </h2>
-    );
+/** The large heading that starts the newsletters or the articles (spec 139 FR-002). */
+function partHeading({ part, note }: Group, id: string): ReactNode {
+  const letters = part === 'letters';
   return (
-    <h2 className="nr-section__head" id={id}>
+    <h2 className="nr-part" data-kind={part} id={id}>
+      {letters ? <MailIcon /> : <NewsIcon />}
+      <span className="nr-part__name">{letters ? 'Newsletters' : 'Articles'}</span>
+      {/* The space is for screen readers: the layout sets the two apart. */}
+      {note ? (
+        <>
+          {' '}
+          <span className="nr-part__note">{note}</span>
+        </>
+      ) : null}
+    </h2>
+  );
+}
+
+function sectionHeading(
+  { name, topic }: Group,
+  id: string,
+  Level: 'h2' | 'h3',
+  onTopic: (topic: string) => void,
+): ReactNode {
+  return (
+    <Level className="nr-section__head" id={id}>
       {topic ? (
         <button type="button" className="nr-section__open" onClick={() => onTopic(topic)}>
           {name}
@@ -62,26 +78,31 @@ function heading(group: Group, id: string, onTopic: (topic: string) => void): Re
       ) : (
         name
       )}
-    </h2>
+    </Level>
   );
 }
 
-/** The main feed's parts, as rows to scroll through or to put on pages (spec 137). */
-export function feedParts({ groups, row, line, onTopic }: FeedPartsOptions): FeedPart[] {
+/** The feed's parts, as rows to scroll through or to put on pages (spec 137). */
+export function feedParts({ groups, row, line, onTopic, onLetters }: FeedPartsOptions): FeedPart[] {
+  // Sections are one level down when the newsletters and the articles have headings (FR-003).
+  const headed = groups.some((g) => g.part !== null);
   return groups.map((group, index) => {
     const id = `nr-part-${group.key.replace(':', '-')}`;
-    const top = group.name === null ? null : heading(group, id, onTopic);
+    const named = group.name !== null && group.key !== 'letters';
+    const top =
+      group.part || named ? (
+        <>
+          {group.part ? partHeading(group, named ? `${id}-part` : id) : null}
+          {named ? sectionHeading(group, id, headed ? 'h3' : 'h2', onTopic) : null}
+        </>
+      ) : null;
+    const Day = headed ? (named ? 'h4' : 'h3') : named ? 'h3' : 'h2';
     // Under other parts the first day is always labelled, "Today" included.
     let day: string | null | undefined = index > 0 ? undefined : null;
     const blocks: FeedBlock[] = [
-      ...group.lines.map((item) => ({
-        key: lineKey(item.id),
-        node: <div data-row={lineKey(item.id)}>{line(item)}</div>,
-      })),
       ...group.rows.map((item) => {
         const label = group.days ? dayHeading(day, item.day) : null;
         day = item.day;
-        const Day = group.name === null ? 'h2' : 'h3';
         return {
           key: item.id,
           node: (
@@ -92,7 +113,30 @@ export function feedParts({ groups, row, line, onTopic }: FeedPartsOptions): Fee
           ),
         };
       }),
+      ...group.lines.map((item, i) => ({
+        key: lineKey(item.id),
+        node: (
+          <div data-row={lineKey(item.id)}>
+            {i === 0 ? <h3 className="nr-earlier">Earlier</h3> : null}
+            {line(item)}
+          </div>
+        ),
+      })),
     ];
+    if (group.all)
+      blocks.push({
+        key: ALL_KEY,
+        node: (
+          <button
+            type="button"
+            className="nr-section__rest nr-section__rest--letters"
+            onClick={onLetters}
+          >
+            All newsletters
+            <ChevronRight />
+          </button>
+        ),
+      });
     if (group.rest > 0 && group.topic) {
       const { topic } = group;
       blocks.push({

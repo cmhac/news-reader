@@ -13,9 +13,12 @@ vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn() } }));
 const routes = <Route path="/feed/*" element={<FeedScreen />} />;
 const start = (feed: FeedApi = demoFeedApi(NOW)) => renderAt({ path: '/feed', routes, feed });
 const pinnedGroup = () =>
-  screen.getByRole('heading', { name: /Unread newsletters/ }).closest('section') as HTMLElement;
-/** The pinned newsletters, one line each (spec 137). */
-const lines = () => within(pinnedGroup()).getAllByRole('button');
+  screen.getByRole('heading', { name: /^Newsletters/ }).closest('section') as HTMLElement;
+/** The unread newsletters, as full cards (spec 139). */
+const cards = () => within(pinnedGroup()).getAllByRole('article');
+/** The earlier ones under them, one line each. */
+const lineIds = () =>
+  [...pinnedGroup().querySelectorAll('[data-row^="line:"]')].map((r) => r.getAttribute('data-row'));
 
 beforeEach(() => {
   localStorage.clear();
@@ -36,23 +39,27 @@ function showHiddenItems(feed: FeedApi) {
 }
 
 describe('feed: pinned unread newsletters (spec 043)', () => {
-  it('pins unread newsletters under a heading with their count, one line each, then Latest', async () => {
+  it('pins unread newsletters under a heading with their count, as full cards, then the articles', async () => {
     start();
     await screen.findAllByRole('article');
-    const heading = screen.getByRole('heading', { level: 2, name: /Unread newsletters/ });
-    expect(heading).toHaveTextContent('Unread newsletters3');
-    const group = lines();
+    const heading = screen.getByRole('heading', { level: 2, name: /^Newsletters/ });
+    expect(heading).toHaveTextContent('Newsletters 3 unread');
+    const group = cards();
     expect(group).toHaveLength(3);
-    expect(group.every((line) => /^Newsletter Unread/.test(line.textContent!))).toBe(true);
+    expect(group.every((card) => /Unread/.test(card.textContent!))).toBe(true);
+    expect(lineIds()).toHaveLength(4);
     const parts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(parts[1]).toBe('Latest');
+    expect(parts).toEqual(['Newsletters 3 unread', 'Articles']);
   });
 
-  it('draws no pinned heading, and no "Today" heading, when nothing is pinned', async () => {
+  it('lists only earlier newsletters, and says so, when nothing is pinned', async () => {
     const feed = demoFeedApi(NOW);
-    start({ ...feed, pinned: async () => [] });
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await feed.setRead(`demo-letter-${n}`, true);
+    start(feed);
     await screen.findAllByRole('article');
-    expect(screen.queryByRole('heading', { name: /Unread newsletters/ })).toBeNull();
+    expect(pinnedGroup()).toHaveAccessibleName('Newsletters All read');
+    expect(within(pinnedGroup()).queryAllByRole('article')).toEqual([]);
+    expect(lineIds()).toHaveLength(4);
     expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
   });
 });
@@ -106,15 +113,15 @@ describe('feed: hiding items (spec 043)', () => {
     setCoarse(true);
     start();
     await screen.findAllByRole('article');
-    expect(lines()).toHaveLength(3);
+    expect(cards()).toHaveLength(3);
     const row = pinnedGroup().querySelector('.nr-swipe') as HTMLElement;
     Object.defineProperty(row, 'offsetWidth', { configurable: true, value: 300 });
     fireEvent.touchStart(row, { touches: [{ clientX: 250, clientY: 10 }] });
     fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
     fireEvent.touchEnd(row, { touches: [] });
-    expect(lines()).toHaveLength(2);
+    expect(cards()).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(lines()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(3));
   });
 
   it('shows hidden items, labelled, while the switch is on, and unhides them from the menu', async () => {
@@ -159,7 +166,7 @@ describe('feed: hiding items (spec 043)', () => {
 });
 
 describe('feed: a hidden newsletter in the list (spec 137)', () => {
-  it('is brought back with a swipe on its line while hidden items show', async () => {
+  it('is brought back with a swipe while hidden items show', async () => {
     setCoarse(true);
     const feed = demoFeedApi(NOW);
     start(feed);
@@ -172,11 +179,17 @@ describe('feed: a hidden newsletter in the list (spec 137)', () => {
       fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 10 }] });
       fireEvent.touchEnd(row, { touches: [] });
     };
-    swipe(lines()[0]!.closest('.nr-swipe') as HTMLElement);
-    await waitFor(() => expect(lines()[0]).toHaveTextContent('Hidden'));
-    swipe(lines()[0]!.closest('.nr-swipe') as HTMLElement);
-    await waitFor(() => expect(lines()[0]).not.toHaveTextContent('Hidden'));
+    swipe(cards()[0]!.closest('.nr-swipe') as HTMLElement);
+    await waitFor(() => expect(cards()[0]).toHaveTextContent('Hidden'));
+    swipe(cards()[0]!.closest('.nr-swipe') as HTMLElement);
+    await waitFor(() => expect(cards()[0]).not.toHaveTextContent('Hidden'));
     expect((await feed.entry('demo-letter-1'))?.item_hidden).toBe(false);
+    // An earlier one too, on its line (spec 139).
+    const line = () => pinnedGroup().querySelector('[data-row^="line:"] .nr-swipe') as HTMLElement;
+    swipe(line());
+    await waitFor(() => expect(line()).toHaveTextContent('Hidden'));
+    swipe(line());
+    await waitFor(() => expect(line()).not.toHaveTextContent('Hidden'));
   });
 });
 
@@ -209,7 +222,7 @@ describe('feed: pinned group grows while the reader is scrolled down (spec 076)'
       is_read: false,
     });
     act(() => void window.dispatchEvent(new Event('focus')));
-    await waitFor(() => expect(lines()).toHaveLength(4));
+    await waitFor(() => expect(cards()).toHaveLength(4));
     expect(list.scrollTop).toBe(600);
   });
 });

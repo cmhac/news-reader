@@ -690,6 +690,8 @@ async function feedRoute(
       const ids = inList(url, 'id');
       const id = ids ? null : eq(url, 'id');
       const kind = eq(url, 'source_kind');
+      // Spec 139: articles are asked for as `neq.newsletter`.
+      const notKind = url.searchParams.get('source_kind')?.match(/^neq\.(.+)$/)?.[1];
       const read = eq(url, 'is_read');
       const hidden = eq(url, 'item_hidden');
       // Spec 113: folded cards, one story's cards, and a topic's codes (topics=ov.{code,code}).
@@ -707,7 +709,7 @@ async function feedRoute(
         (!sender || r.sender_id === sender) &&
         (!id || r.id === id) &&
         (!ids || ids.includes(r.id)) &&
-        (!kind || r.source_kind === kind) &&
+        (notKind ? r.source_kind !== notKind : !kind || r.source_kind === kind) &&
         (!read || String(r.is_read) === read) &&
         (!hidden || String(r.item_hidden === true) === hidden)
       );

@@ -24,6 +24,7 @@ import {
   MailOpenIcon,
   MailUnreadIcon,
   MoreIcon,
+  NewsIcon,
   StopFollowingIcon,
   UnsaveIcon,
 } from './icons';
@@ -47,9 +48,9 @@ describe('image icons (spec 039)', () => {
   });
 });
 
-describe('spec 043 icons', () => {
+describe('spec 043 and 139 icons', () => {
   it('draw as decorative 24 px icons', () => {
-    for (const Icon of [EyeOffIcon, MoreIcon, CloseIcon]) {
+    for (const Icon of [EyeOffIcon, MoreIcon, CloseIcon, NewsIcon]) {
       const { container, unmount } = render(<Icon />);
       const svg = container.querySelector('svg')!;
       expect(svg).toHaveAttribute('viewBox', '0 0 24 24');

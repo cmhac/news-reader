@@ -39,7 +39,7 @@ test('the topic bar stays clear of the tabs, and a heading opens the topic', asy
   );
   await noViolations(page);
 
-  await page.locator('h2').getByRole('button', { name: 'Local government' }).click();
+  await page.locator('h3').getByRole('button', { name: 'Local government' }).click();
   await expect(page).toHaveURL(/\/feed\?topic=local-government$/);
   await expect(page.getByText(/^Busier than usual · \d+ items? in 2 days$/)).toBeVisible();
   // Spec 120: the heading names the topic, clear of the Follow button, and the line doesn't repeat it.

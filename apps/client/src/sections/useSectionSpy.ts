@@ -87,7 +87,7 @@ export function useSectionSpy({ list, keys, enabled }: SectionSpyOptions): Secti
     const part = el.querySelector(`[${PART_ATTR}="${key}"]`);
     if (!part) return;
     // To the heading, not the space that sets the part apart from the one before.
-    const start = (part.querySelector('h2') ?? part).getBoundingClientRect().top;
+    const start = (part.querySelector('h2, h3') ?? part).getBoundingClientRect().top;
     const down = start - el.getBoundingClientRect().top - covered(el) - GAP;
     // The first part is under the header, which comes back with it.
     const top = key === keys[0] ? 0 : el.scrollTop + down;

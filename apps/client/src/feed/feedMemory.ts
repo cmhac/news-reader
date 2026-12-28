@@ -1,5 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import type { FeedApi, SourceCount } from '../data/feedApi';
+import type { FeedApi, FeedPage, Filter, SourceCount } from '../data/feedApi';
 import type { Made } from '../sections/useFeedLayout';
 import type { Place } from '../pages/feedPlace';
 
@@ -12,6 +12,9 @@ export interface HeldRows {
   pinned: FeedEntry[];
   cursor: FeedEntry | undefined;
   hasMore: boolean;
+  /** What the pages are of, and where the newsletters beside them end (spec 139). */
+  pages: Filter;
+  letters: FeedPage;
   counts: SourceCount[];
   updatedAt: Date | null;
 }
@@ -25,6 +28,8 @@ export interface FeedMemory {
   made: Made | null;
   /** How far down the list was, and what was on screen. `page` is the first row of an E-reader page. */
   place: { made: number; top: number; rows: Place[]; page: string } | null;
+  /** The same for a topic left through its All newsletters row (spec 139). */
+  topicPlace: { key: string; top: number; rows: Place[]; page: string } | null;
 }
 
 const memories = new WeakMap<FeedApi, { who: string | null; memory: FeedMemory }>();
@@ -33,7 +38,7 @@ const memories = new WeakMap<FeedApi, { who: string | null; memory: FeedMemory }
 export function feedMemory(api: FeedApi, who: string | null): FeedMemory {
   const have = memories.get(api);
   if (have?.who === who) return have.memory;
-  const memory: FeedMemory = { rows: null, made: null, place: null };
+  const memory: FeedMemory = { rows: null, made: null, place: null, topicPlace: null };
   memories.set(api, { who, memory });
   return memory;
 }

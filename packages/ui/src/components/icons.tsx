@@ -36,6 +36,11 @@ export const MailIcon = () => (
     <path d="M3 7l9 6 9-6" />
   </Svg>
 );
+export const NewsIcon = () => (
+  <Svg>
+    <path d="M4 5h13v14H4zM17 9h3v10h-3M7 9h7M7 12.5h7M7 16h4" />
+  </Svg>
+);
 export const SourcesIcon = () => (
   <Svg>
     <rect x="4" y="4" width="7" height="7" />

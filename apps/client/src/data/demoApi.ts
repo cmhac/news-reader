@@ -15,6 +15,7 @@ import {
   PAGE_SIZE,
   PINNED_LIMIT,
   folds,
+  onlyLetters,
   type FeedApi,
   type Filter,
   type SourceCount,
@@ -90,6 +91,7 @@ export function demoFeedApi(
   const matches = (entry: FeedEntry, filter: Filter) =>
     filter.kind === 'all'
       ? !isHidden(entry) &&
+        (entry.source_kind === 'newsletter') === onlyLetters(filter) &&
         inTopic(entry, filter.topic) &&
         (!folds(filter) || entry.story_folded !== true)
       : filter.kind === 'source'
@@ -587,10 +589,6 @@ export function demoTopicsApi(feed: DemoFeedApi, following: readonly string[] = 
     async sectionAnchor(itemId, topic) {
       const row = feed.shownRows().find((r) => r.id === itemId);
       return row?.source_kind === 'newsletter' && inTopic(row, topic) ? DEMO_LETTER_ANCHOR : null;
-    },
-    async letterSections() {
-      // The sample's newsletters are each about one thing, so their own topics decide.
-      return [];
     },
   };
 }
