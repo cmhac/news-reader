@@ -1,23 +1,24 @@
-# Unread newsletters as full cards
+# Newsletters and articles apart
 
 ## In short
 
-Unread newsletters at the top of the feed go back to being full cards, with a picture and a first line, instead of one short line each.
+The feed gets two clearly headed parts, newsletters first and then articles, and the two are no longer mixed.
 
 ## What problem this solves
 
-When the feed was grouped by topic, the unread newsletters at the top became a compact list showing only a name and a subject. That saved space, but it gave readers too little to decide what to open.
+Newsletters turned up in several places: as short lines at the top of the feed, again as cards inside topics, and among the articles once they were read. It was hard to tell at a glance which kind of thing you were looking at, or to find a newsletter again.
 
 ## What changes
 
-- Each unread newsletter at the top of the feed is a full card: time, sender, headline, first line and picture. The first one with a picture has a large image.
-- Each newsletter appears once. Until now it was also a full card in its topic's section, which would have shown the same card twice.
-- A topic whose only new item is one of those newsletters no longer gets its own section.
-- Which newsletters are at the top, their order and when they leave don't change.
+- A large Newsletters heading with an orange line starts the feed. Unread newsletters are full cards under it.
+- Below them, a short list shows the 4 newsletters before those, one line each. A row under it opens all newsletters.
+- A large Articles heading with a blue line starts the second part. The latest articles and the topics follow, without newsletters.
+- A topic's own feed is split the same way.
+- Without any newsletters, the feed has neither heading.
 
 ## Where it fits
 
-This changes the main feed in the web, phone and desktop apps, which share one codebase. It adjusts the topic sections added in `137-feed-topic-sections` and brings back the look the newsletter group had before that. It also removes a few words from one of the project's written rules, which said that newsletters come first inside a topic.
+This changes the main feed in the web, phone and desktop apps, which share one codebase. It builds on the topic sections from `137-feed-topic-sections`. It also changes a sentence in one of the project's written rules, which said that newsletters come first inside a topic.
 
 ## Status
 

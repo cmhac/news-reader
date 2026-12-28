@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Unread newsletters as full cards
+# Specification Quality Checklist: Newsletters and articles apart
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-28
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Chris picks whether newsletters also stay in their topic sections when approving the spec.
+- Rechecked on 2026-12-28 after the clarifications. Every item still passes.
