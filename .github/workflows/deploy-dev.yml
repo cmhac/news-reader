@@ -45,7 +45,39 @@ jobs:
       auth: ${{ steps.changes.outputs.auth }}
       functions: ${{ steps.changes.outputs.functions }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -66,7 +98,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -85,7 +145,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
       - name: Import the seed (add and update only)
         env:
@@ -101,7 +189,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
       - name: Patch the declared auth settings
         env:
@@ -118,7 +234,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -138,7 +282,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out (try 1 of 3)
+        id: checkout1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 1)
+        if: steps.checkout1.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 2 of 3)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: Clear the unfinished copy (after try 2)
+        if: steps.checkout2.outcome == 'failure'
+        shell: bash
+        run: |
+          pkill -x git || true
+          pkill -f git-remote-http || true
+          rm -rf "$GITHUB_WORKSPACE/.git"
+      - name: Check out (try 3 of 3)
+        if: steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
       - uses: ./.github/actions/setup
       - name: Report what Render's Auto Sync did
         env:
