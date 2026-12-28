@@ -1,0 +1,18 @@
+{
+  "hash": "2dd293b416fccfa65767ce2b3654ff8385056191c5fef1cec46e46afd6524064",
+  "commit": "d9c240b21966918057a7cbf2eeb2ff2ee766d88f",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the main feed, All newsletters and a topic's feed at phone (390) and computer (1280) width in light, dark and E-reader against design/: the two headings with their lines, icons and notes, the full cards, Earlier, the All newsletters row, Articles with Latest under it, and the topic bar. They match the approved mockups. The one difference is in the sample data: two of the earlier newsletters are unread, so they are bold with a colored edge.",
+    "Fixed: a tab in the topic bar landed 32 px off, because sections are one heading level lower now (useSectionSpy.ts, regression test in tests/ui/feed-parts.spec.ts).",
+    "With every newsletter read, the Articles heading is on a phone's first screen (test in tests/ui/feed-parts.spec.ts).",
+    "E-reader: a page can end partly empty when the next heading and its large card don't fit. In a topic with the Gmail notice showing, the first page holds only that notice. Pages worked this way before, and nothing is cut off.",
+    "First screen in the sample app, 14 loads each: median 527 ms here, 563 ms on main.",
+    "Snug: no errors. Its one new warning is that Earlier heads both the older newsletters and the older articles, which is in the approved mockups; the rest are cropped pictures, spacing and the topic bar's tabs, which scroll inside the bar. Playwright with axe: every suite passes on computer and phone.",
+    "Not checked on a real phone or in the native apps."
+  ]
+}

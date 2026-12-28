@@ -42,7 +42,7 @@
 - [x] T013 Compare how long the first screen takes with main, in the quickstart's sample app (SC-004)
 - [x] T014 Run the `visual-qa` skill against the mockups and fix what it finds
 - [x] T015 Refresh specs/139-newsletter-full-cards/ui-copy/review.json
-- [ ] T016 Rename More stories in tooling/src/recording-scripts.ts, add this feature's flow, and record it once
+- [x] T016 Rename More stories in tooling/src/recording-scripts.ts, add this feature's flow, and record it once
 - [x] T017 Converge, then update the README status here and in specs/137-feed-topic-sections/README.md
 
 ## Dependencies
