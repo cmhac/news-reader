@@ -53,6 +53,7 @@ export {
   ImageOffIcon,
   LinkOffIcon,
   MailIcon,
+  NewsIcon,
   MailOpenIcon,
   MailUnreadIcon,
   MoreIcon,

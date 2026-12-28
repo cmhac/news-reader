@@ -15,22 +15,30 @@ import {} from '../feed/order';
 const NOW = new Date('2026-12-10T19:00:00Z');
 
 describe('demo feed', () => {
-  it('pages in ranked order, with mixed kinds labelled as samples', async () => {
+  it('pages articles in ranked order, labelled as samples', async () => {
     const api = demoFeedApi(NOW);
-    const first = await api.page({ kind: 'all' });
-    expect(first.entries).toHaveLength(PAGE_SIZE);
+    const first = await api.page({ kind: 'all' }, undefined, { limit: 20 });
+    expect(first.entries).toHaveLength(20);
     expect(first.hasMore).toBe(true);
     const times = first.entries.map((e) => e.rank_time!);
     expect([...times].sort().reverse()).toEqual(times);
-    expect(new Set(first.entries.map((e) => e.source_kind))).toEqual(
-      new Set(['outlet', 'newsletter']),
-    );
     expect(first.entries.every((e) => e.item.title.startsWith('Sample'))).toBe(true);
-    const last = first.entries[PAGE_SIZE - 1]!;
+    const last = first.entries[19]!;
     const second = await api.page({ kind: 'all' }, { rankTime: last.rank_time!, id: last.id });
-    // Two sample stories fold under their newest card in the whole feed (spec 113).
-    expect(second.entries).toHaveLength(8);
     expect(second.hasMore).toBe(false);
+    const kinds = [...first.entries, ...second.entries].map((e) => e.source_kind);
+    expect(new Set(kinds)).toEqual(new Set(['outlet']));
+  });
+
+  it('pages newsletters on their own, of one topic when asked (spec 139)', async () => {
+    const api = demoFeedApi(NOW);
+    const all = (await api.page({ kind: 'all', letters: true })).entries;
+    expect(all.length).toBeGreaterThan(5);
+    expect(all.every((e) => e.source_kind === 'newsletter')).toBe(true);
+    const lifestyle = { kind: 'all', topic: '10000000', letters: true } as const;
+    const some = (await api.page(lifestyle)).entries;
+    expect(some.length).toBeGreaterThan(0);
+    expect(some).toEqual(all.filter((e) => e.topics?.includes('10000000')));
   });
 
   it('takes a smaller page when asked (spec 084)', async () => {

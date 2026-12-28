@@ -3,7 +3,7 @@ import type { FeedEntry } from '@news-reader/contracts';
 import { expect, test } from '@playwright/test';
 import { demoEntries } from '../../src/data/demoData';
 import { timeLabel } from '../../src/feed/model';
-import { cards, letterLines, partCards } from '../support-feed';
+import { cards, letterCards, letterLines, stories } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 // Spec 093 (issue 124): items from sources that post rarely sort higher. Each item sorts by its
@@ -87,31 +87,37 @@ test.beforeEach(async ({ page }) => {
   now = Date.now();
   await stubSupabase(page, { session: true, feed: rankedFeed(now) });
   await page.goto('/feed');
-  await expect(letterLines(page).first()).toBeVisible();
+  await expect(letterCards(page).first()).toBeVisible();
 });
 
 test('a weekly newsletter is pinned above a daily one sent later', async ({ page }) => {
-  await expect(letterLines(page)).toHaveCount(3);
-  await expect(letterLines(page).nth(0)).toContainText('Weekly issue');
-  await expect(letterLines(page).nth(1)).toContainText('Daily issue 0');
-  await expect(letterLines(page).nth(2)).toContainText('Daily issue 1');
+  await expect(letterCards(page)).toHaveCount(3);
+  await expect(letterCards(page).nth(0)).toContainText('Weekly issue');
+  await expect(letterCards(page).nth(1)).toContainText('Daily issue 0');
+  await expect(letterCards(page).nth(2)).toContainText('Daily issue 1');
 });
 
-test('a read rare newsletter sorts above a busy outlet but shows its real time', async ({
+test('a read rare newsletter is the first under Earlier, before older ones sent later', async ({
   page,
 }) => {
-  const first = cards(page).first();
-  await expect(first).toContainText('Monthly issue');
-  await expect(cards(page).nth(1)).toContainText('Busy story 0');
-  // Its card keeps the time it arrived, three hours ago, not its ranking time. The label is
-  // the app's own (a clock time, or "Yesterday" in the first hours after midnight).
-  await expect(first).toContainText(timeLabel(new Date(now - 3 * HOUR), new Date(now)));
+  await expect(letterLines(page).first()).toContainText('Monthly issue');
+  await expect(stories(page).first()).toContainText('Busy story 0');
   const results = await new AxeBuilder({ page }).include('.nr-feed__scroll').analyze();
   expect(results.violations).toEqual([]);
 });
 
+test('its card shows its real time, not its ranking time', async ({ page }) => {
+  // The label is the app's own (a clock time, or "Yesterday" in the first hours after midnight).
+  await page.goto('/feed?show=newsletters');
+  await expect(cards(page).filter({ hasText: 'Monthly issue' })).toContainText(
+    timeLabel(new Date(now - 3 * HOUR), new Date(now)),
+  );
+});
+
 test('day headings follow the ranked order and never repeat', async ({ page }) => {
-  // Load every page so all the days are on screen.
+  // The newsletters are the ones that go back days. Load every page, so all of them are on screen.
+  await page.goto('/feed?show=newsletters');
+  await expect(cards(page).first()).toBeVisible();
   while ((await page.getByText('No more items').count()) === 0) {
     await page.locator('.nr-feed__scroll article').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(100);
@@ -119,7 +125,4 @@ test('day headings follow the ranked order and never repeat', async ({ page }) =
   const headings = await page.locator('.nr-feed__day').allTextContents();
   expect(headings.length).toBeGreaterThan(2);
   expect(new Set(headings).size).toBe(headings.length);
-  // Days are only named in Earlier. The monthly letter, ranked into the future, is in Latest.
-  expect(headings).not.toContain('Today');
-  await expect(partCards(page, 'latest').first()).toContainText('Monthly issue');
 });

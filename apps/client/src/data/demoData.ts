@@ -169,7 +169,11 @@ export function demoEntries(
           owner_id: 'demo-reader',
           sender_id: sender.id,
         },
-        topics: [...(LETTER_TOPICS[letters % LETTER_TOPICS.length] as readonly string[])],
+        topics: [
+          ...(LETTER_TOPICS[letters % LETTER_TOPICS.length] as readonly string[]),
+          // One topic with an unread newsletter, an earlier one and articles (spec 139).
+          ...(letters === 2 || letters === 3 ? ['20001298'] : []),
+        ],
         story_group_id: null,
         story_others: 0,
         story_folded: false,

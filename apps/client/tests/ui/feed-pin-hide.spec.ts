@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { cards, letterLines } from '../support-feed';
+import { cards, letterCards, letterLines, stories } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 043: pinned unread newsletters, hiding items, and the senders banner. */
@@ -29,22 +29,22 @@ test('unread newsletters sit on top under their heading and stay put for the vis
 }) => {
   await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
-  await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toContainText('3');
-  await expect(letterLines(page)).toHaveCount(3);
-  for (const item of await letterLines(page).all()) {
-    await expect(item).toContainText('Newsletter Unread');
+  await expect(page.getByRole('heading', { name: /^Newsletters/ })).toContainText('3 unread');
+  await expect(letterCards(page)).toHaveCount(3);
+  for (const item of await letterCards(page).all()) {
+    await expect(item).toContainText('Unread');
     await expect(item).toHaveAttribute('data-read', 'false');
   }
   await expect(page.getByRole('heading', { name: 'Latest' })).toBeAttached();
-  // Older unread newsletters of a sender are only cards below, unread (spec 061).
-  await expect(cards(page).filter({ hasText: 'Sample newsletter issue 5' })).toHaveAttribute(
+  // Older unread newsletters of a sender are lines under Earlier, unread (specs 061, 139).
+  await expect(letterLines(page).filter({ hasText: 'Sample newsletter issue 5' })).toHaveAttribute(
     'data-read',
     'false',
   );
   await noViolations(page);
   // Read the second pinned newsletter and come back: drawn read, same place.
-  const second = letterLines(page).nth(1);
-  const title = (await second.locator('.nr-letterline__subject').textContent()) as string;
+  const second = letterCards(page).nth(1);
+  const title = (await second.locator('.nr-feed-item__headline').textContent()) as string;
   const read = markedRead(page);
   await second.click();
   await expect(page).toHaveURL(/\/feed\/letter\//);
@@ -54,22 +54,23 @@ test('unread newsletters sit on top under their heading and stay put for the vis
   await page.goto('/sources');
   await page.goto('/feed');
   // It keeps its place on a fresh visit too, until the feed has been on screen for 2 minutes (spec 128).
-  await expect(letterLines(page)).toHaveCount(3);
-  await expect(letterLines(page).nth(1)).toContainText(title);
-  await expect(letterLines(page).nth(1)).toHaveAttribute('data-read', 'true');
+  await expect(letterCards(page)).toHaveCount(3);
+  await expect(letterCards(page).nth(1)).toContainText(title);
+  await expect(letterCards(page).nth(1)).toHaveAttribute('data-read', 'true');
 });
 
 test('a read pinned newsletter keeps its place while the reader stays', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'On phones the letter covers the list.');
   await stubSupabase(page, { session: true, bodies: SHORT });
   await page.goto('/feed');
-  await expect(letterLines(page)).toHaveCount(3);
-  const second = letterLines(page).nth(1);
+  await expect(letterCards(page)).toHaveCount(3);
+  const second = letterCards(page).nth(1);
+  await second.scrollIntoViewIfNeeded();
   const box = await second.boundingBox();
   await second.click();
   await expect(second).toHaveAttribute('data-read', 'true', { timeout: 15_000 });
   expect(await second.boundingBox()).toEqual(box);
-  await expect(letterLines(page)).toHaveCount(3);
+  await expect(letterCards(page)).toHaveCount(3);
 });
 
 test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after reload', async ({
@@ -78,7 +79,7 @@ test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after
   test.skip(info.project.name === 'phone', 'Phones use long press and swipe.');
   await stubSupabase(page, { session: true });
   await page.goto('/feed?mode=dark');
-  const first = cards(page).first();
+  const first = stories(page).first();
   const title = (await first.locator('.nr-feed-item__headline').textContent()) as string;
   // Sample headlines repeat, so count the items that carry this one.
   const same = () => cards(page).filter({ hasText: title });
@@ -97,13 +98,13 @@ test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after
   await expect(same()).toHaveCount(count - 1);
   await page.locator('.nr-undo').getByRole('button', { name: 'Undo' }).click();
   await expect(same()).toHaveCount(count);
-  await expect(cards(page).first()).toContainText(title);
+  await expect(stories(page).first()).toContainText(title);
   await first.getByRole('button', { name: `More actions for ${title}` }).click();
   await page.getByRole('button', { name: 'Hide' }).click();
   await expect(page.locator('.nr-undo')).toContainText('Hidden');
   await page.reload();
   await expect(cards(page).first()).toBeVisible();
-  await expect(cards(page).first()).not.toContainText(title);
+  await expect(stories(page).first()).not.toContainText(title);
 });
 
 test('hides with a left swipe on touch screens', async ({ page }, info) => {

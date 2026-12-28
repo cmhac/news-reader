@@ -47,8 +47,8 @@ test.describe('color scheme follows the display mode (#62)', () => {
   test('the feed list scrolls with its scroll bar intact', async ({ page }) => {
     await stubSupabase(page, { session: true, theme: 'dark' });
     await page.goto('/feed');
-    // The whole sample feed, two of its 40 items folded under another (specs 113, 137).
-    await expect(page.getByRole('article')).toHaveCount(38);
+    // The whole sample feed: 30 stories and 3 unread newsletters (specs 113, 139).
+    await expect(page.getByRole('article')).toHaveCount(33);
     const list = page.locator('.nr-feed__scroll');
     const style = await list.evaluate((el) => {
       const s = getComputedStyle(el);

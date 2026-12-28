@@ -20,7 +20,7 @@ const noSidewaysScroll = async (page: Page) => {
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'Get newsletter alerts' });
 const offer = (page: Page) => page.getByRole('complementary', { name: 'Alerts on this device' });
 const feedReady = (page: Page) =>
-  expect(page.getByRole('heading', { name: 'Unread newsletters' })).toBeVisible();
+  expect(page.getByRole('heading', { name: /^Newsletters/ })).toBeVisible();
 
 const ALERTS = {
   alerts_on: false,

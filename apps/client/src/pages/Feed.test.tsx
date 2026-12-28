@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, renderAt, where } from '../../tests/app';
 import { demoFeedApi, demoNewsletterApi } from '../data/demoApi';
 import { demoShareApi, type ShareApi } from '../data/shareApi';
-import { FeedError, type FeedApi } from '../data/feedApi';
+import { FeedError, onlyLetters, type FeedApi } from '../data/feedApi';
 import { setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
 
@@ -17,6 +17,9 @@ const start = (path = '/feed', feed: FeedApi = demoFeedApi(NOW)) =>
   renderAt({ path, routes, feed });
 const loaded = () => screen.findAllByRole('article');
 const headline = /Sample lead headline/;
+/** The first item in Latest, under the newsletters (specs 137, 139). */
+const firstDated = () =>
+  within(screen.getByRole('region', { name: 'Latest' })).getAllByRole('article')[0];
 
 beforeEach(() => {
   // The sample feed's day, so its items are from the last 24 hours (spec 137).
@@ -37,14 +40,14 @@ describe('feed', () => {
     start();
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     const items = await loaded();
-    // The last 24 hours at once, with the cards of the pinned newsletters that have a topic; the
-    // sections show 5 items each (spec 137).
+    // The last 24 hours at once; the sections show 5 items each (spec 137).
     expect(items.length).toBeGreaterThan(20);
     expect(screen.getByRole('heading', { level: 1, name: 'Feed' })).toBeInTheDocument();
     expect(screen.getByText(/\d+ unread newsletters · updated/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
     expect(items[0]).toHaveTextContent(/Unread/);
-    expect(items[0]!.closest('section')).toHaveAccessibleName('Latest');
+    expect(items[0]!.closest('section')).toHaveAccessibleName('Newsletters 3 unread');
+    expect(firstDated()!.closest('section')).toHaveAccessibleName('Latest');
   });
 
   it('opens news in a new tab and marks it read', async () => {
@@ -465,7 +468,7 @@ describe('feed', () => {
     vi.setSystemTime(new Date(NOW.getTime() + 48 * 3_600_000));
     const feed = demoFeedApi(NOW);
     const page: FeedApi['page'] = (filter, after, options) =>
-      feed.page(filter, after, { ...options, limit: 30 });
+      feed.page(filter, after, { ...options, limit: 20 });
     return { ...feed, page };
   };
 
@@ -477,9 +480,9 @@ describe('feed', () => {
     // can take several seconds in jsdom on a busy CI runner (spec 094), so the wait is long and the
     // test's own limit is longer.
     expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
-    // Two sample cards are folded under their story's lead (spec 113). The 3 pinned newsletters
-    // have a card in their topic's section as well as a line (spec 137).
-    expect(screen.getAllByRole('article')).toHaveLength(38);
+    // Two of the 32 sample stories are folded under their lead (spec 113), and the 3 unread
+    // newsletters are cards above them (spec 139).
+    expect(screen.getAllByRole('article')).toHaveLength(33);
   }, 30000);
 
   it('loads older items as the end comes into view', async () => {
@@ -507,14 +510,12 @@ describe('feed', () => {
     // PR 172 with 30 rows), so the wait is long and the test's own limit must outlast it, or
     // vitest's default 5 s cuts it off first (CI run 48982092236 on PR 94).
     expect(await screen.findByText('No more items', {}, { timeout: 15000 })).toBeInTheDocument();
-    // Two sample cards are folded under their story's lead (spec 113). The 3 pinned newsletters
-    // have a card in their topic's section as well as a line (spec 137).
-    expect(screen.getAllByRole('article')).toHaveLength(38);
+    // Two of the 32 sample stories are folded under their lead (spec 113), and the 3 unread
+    // newsletters are cards above them (spec 139).
+    expect(screen.getAllByRole('article')).toHaveLength(33);
     expect(disconnect).toHaveBeenCalled();
   }, 30000);
 
-  // The first item in Latest, under the unread newsletters (spec 137).
-  const firstDated = () => screen.getAllByRole('article')[0];
   const addFresh = async (feed: ReturnType<typeof demoFeedApi>) => {
     // A story from an outlet, a day after every sample so it outranks any credit (spec 093).
     const top = (await feed.page({ kind: 'all' })).entries.find((e) => e.source_kind === 'outlet')!;
@@ -577,17 +578,26 @@ describe('feed', () => {
     await waitFor(() => expect(list.scrollTop).toBe(300));
   });
 
-  /** Holds back the next read of the feed until released; counts the reads made while held. */
+  /**
+   * Holds back the next check of the feed until released. Counts the checks made while held: each
+   * reads the articles once, and the newsletters beside them (spec 139).
+   */
   const heldPages = (feed: ReturnType<typeof demoFeedApi>) => {
-    const held = { on: false, calls: 0, release: () => undefined as void };
+    let waiting: (() => void)[] = [];
+    const held = {
+      on: false,
+      calls: 0,
+      release: () => {
+        held.on = false;
+        waiting.forEach((go) => go());
+        waiting = [];
+      },
+    };
     const page: typeof feed.page = (f, after, o) => {
       if (!held.on) return feed.page(f, after, o);
-      held.calls += 1;
+      if (!onlyLetters(f)) held.calls += 1;
       return new Promise((resolve) => {
-        held.release = () => {
-          held.on = false;
-          void feed.page(f, after, o).then(resolve);
-        };
+        waiting.push(() => void feed.page(f, after, o).then(resolve));
       });
     };
     return { held, api: { ...feed, page } };
@@ -754,7 +764,7 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
       return { top: at, bottom: at + ROW, height: ROW } as DOMRect;
     });
   const markFirstPinnedRead = (name: RegExp) => {
-    const group = screen.getByRole('region', { name: /^Unread newsletters/ });
+    const group = screen.getByRole('region', { name: /^Newsletters/ });
     fireEvent.contextMenu(within(group).getAllByRole('button', { name })[0] as HTMLElement);
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark read' }));
   };
@@ -779,7 +789,7 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     act(() => void vi.advanceTimersByTime(121_000));
     const after = rowIds();
     expect(after).not.toEqual(before);
-    // The row first in view (index 1, a newsletter's line) is now at `moved`; the page scrolled by
+    // The row first in view (index 1, a newsletter's card) is now at `moved`; the page scrolled by
     // as much.
     const moved = after.indexOf(before[1] ?? null);
     expect(moved).not.toBe(1);
@@ -790,7 +800,11 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     start();
     await loaded();
     const list = document.querySelector('.nr-feed__scroll') as HTMLDivElement;
-    Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: 400 });
+    Object.defineProperty(list, 'scrollTop', {
+      configurable: true,
+      writable: true,
+      value: 8 * ROW,
+    });
     layout(list);
     const before = rowIds();
     vi.useFakeTimers({
@@ -798,10 +812,11 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
     });
     markFirstPinnedRead(/Sample newsletter subject line/);
     act(() => void vi.advanceTimersByTime(121_000));
-    // The read letter's line leaves the list above, and its card stays in its section (spec 137):
-    // row 4 moves up by one, and so does the page.
-    expect(rowIds().indexOf(before[4] ?? null)).toBe(3);
-    expect(list.scrollTop).toBe(300);
+    // The read letter's card leaves the group for a line in Earlier, so the rows are as many as
+    // before, less the line that no longer fits there (spec 139). The page follows the row in view.
+    const moved = rowIds().indexOf(before[8] ?? null);
+    expect(moved).toBeGreaterThan(-1);
+    expect(list.scrollTop).toBe(moved * ROW);
   });
 
   it('leaves the position alone at the very top of the feed', async () => {

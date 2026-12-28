@@ -99,7 +99,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { scroll: 900 },
     { key: 'PageDown' },
     { wait: 800 },
-    { click: 'More stories', in: 'Topics', inRole: 'navigation' },
+    { click: 'More articles', in: 'Topics', inRole: 'navigation' },
     { wait: 1500 },
     { click: 'Local government, busier than usual', in: 'Topics', inRole: 'navigation' },
     { wait: 1500 },
@@ -112,6 +112,30 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { hold: 'Sample newsletter subject line' },
     { wait: 800 },
     { click: 'Mark read', exact: true },
+    { wait: 1500 },
+  ],
+  // Spec 139: the newsletters, their earlier list and all of them, Back to the same place, then the
+  // articles, and a topic with both parts.
+  '/feed?rec=feed-parts': [
+    { wait: 1500 },
+    { scroll: 700 },
+    { key: 'PageDown' },
+    { wait: 800 },
+    { scroll: 700 },
+    { key: 'PageDown' },
+    { wait: 800 },
+    { click: 'All newsletters', exact: true },
+    { wait: 1500 },
+    { click: 'Back to Feed' },
+    { wait: 1200 },
+    { click: 'Latest', in: 'Topics', inRole: 'navigation' },
+    { wait: 1500 },
+    { click: 'AI', in: 'Topics', inRole: 'navigation' },
+    { wait: 1200 },
+    { click: 'AI', in: 'Feed', inRole: 'region', exact: true },
+    { wait: 1500 },
+    { scroll: 700 },
+    { key: 'PageDown' },
     { wait: 1500 },
   ],
   // Spec 121: a topic from its heading, Follow beside its name, then Edit topics: find a topic, follow
@@ -146,7 +170,7 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // Specs 119, 137: the bar's tabs stay the same as they move the feed to their sections.
   '/feed?rec=topic-bar': [
     { wait: 800 },
-    { click: 'More stories', in: 'Topics', inRole: 'navigation' },
+    { click: 'More articles', in: 'Topics', inRole: 'navigation' },
     { wait: 1200 },
     { click: 'Latest', in: 'Topics', inRole: 'navigation' },
     { wait: 1200 },

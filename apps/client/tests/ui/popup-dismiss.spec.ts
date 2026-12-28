@@ -10,7 +10,7 @@ async function save(page: Page, mode = 'light') {
   await stubSupabase(page, { session: true, collections: [] });
   await page.goto(`/feed?mode=${mode}`);
   await page
-    .getByRole('button', { name: /Sample newsletter issue 2/ })
+    .getByRole('button', { name: /Sample newsletter subject line/ })
     .first()
     .click({ button: 'right' });
   await page

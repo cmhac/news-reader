@@ -21,12 +21,10 @@ const start = (page: Page, body = LONG, theme?: string) =>
   });
 
 const pinned = (page: Page) =>
-  page.locator(
-    '[data-part="letters"] [data-row], [aria-labelledby="nr-pinned-heading"] [data-row]',
-  );
+  page.locator('[data-part="letters"] article, [aria-labelledby="nr-pinned-heading"] article');
 const pin = (page: Page, id: string) =>
   page.locator(
-    `[data-part="letters"] [data-row="line:${id}"], [aria-labelledby="nr-pinned-heading"] [data-row="${id}"]`,
+    `[data-part="letters"] [data-row="${id}"], [aria-labelledby="nr-pinned-heading"] [data-row="${id}"]`,
   );
 const readMark = (page: Page, id: string) =>
   page.locator(`[data-row="${id}"] article[data-read="true"]`);

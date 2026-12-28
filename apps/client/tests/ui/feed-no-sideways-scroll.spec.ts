@@ -51,7 +51,6 @@ function longFeed(): FeedEntry[] {
     source_name: LABEL,
     source_kind: 'newsletter',
     hidden: false,
-    // An unread newsletter has a full card only in its topic's section (spec 137).
     topics: ['10000000'],
     item: {
       id: 'long-letter',
@@ -90,7 +89,14 @@ function longFeed(): FeedEntry[] {
       embed: { kind: 'external', uri: `https://${HOST}/story`, title: LONG('card') },
     },
   };
-  return [news, letter, post, ...entries];
+  const earlier: FeedEntry = {
+    ...letter,
+    id: 'long-earlier',
+    is_read: true,
+    read_at: time,
+    item: { ...letter.item, id: 'long-earlier', title: 'z'.repeat(150) },
+  } as FeedEntry;
+  return [news, letter, earlier, post, ...entries];
 }
 
 for (const mode of ['light', 'dark', 'eink'] as const) {
@@ -103,7 +109,8 @@ for (const mode of ['light', 'dark', 'eink'] as const) {
     await page.goto('/feed');
     const card = page.locator('.nr-feed-item').filter({ hasText: 'x'.repeat(150) });
     await expect(card).toHaveCount(3);
-    // Its line in the list at the top cuts a long name and subject short instead.
+    await expect(card.and(page.locator('[data-kind="newsletter"]'))).toHaveCount(1);
+    // An earlier newsletter's line cuts a long name and subject short instead.
     await expect(letterLines(page).filter({ hasText: LABEL })).toHaveCount(1);
     const scroller = page.locator('.nr-feed__scroll');
     const size = await scroller.evaluate((el) => ({

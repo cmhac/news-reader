@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { FeedEntry } from '@news-reader/contracts';
-import { cards } from '../support-feed';
+import { cards, stories } from '../support-feed';
 import { stubSupabase } from '../support-supabase';
 
 /** Spec 116: new items join the open feed on their own, without moving what is being read. */
-const FIRST_LOAD = 38;
+/** The sample's cards: 30 stories and 3 unread newsletters (spec 139). */
+const FIRST_LOAD = 33;
 const scroller = (page: Page) => page.locator('.nr-feed__scroll');
 
 /** New outlet items, ranked above everything loaded (or just under the item at `under`). */
@@ -30,7 +31,7 @@ const arrive = (feed: FeedEntry[], count = 1, under?: FeedEntry) => {
 /** A window focus starts the same check as the two-minute timer. */
 const check = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('focus')));
 
-/** The first article wholly on screen, and where it is. */
+/** The first card whose top is on screen, and where it is. */
 const reading = async (page: Page) => {
   const found = await scroller(page).evaluate((list) => {
     const top = list.getBoundingClientRect().top;
@@ -45,6 +46,12 @@ const reading = async (page: Page) => {
   return { ...found, now };
 };
 
+/** Scrolls past the newsletters, into Latest. */
+const intoStories = (page: Page) =>
+  stories(page)
+    .nth(1)
+    .evaluate((el) => el.scrollIntoView());
+
 const open = async (page: Page) => {
   const { rows } = await stubSupabase(page, { session: true });
   await page.goto('/feed');
@@ -54,7 +61,7 @@ const open = async (page: Page) => {
 
 test('scrolled down, new items join with no popup and nothing moves', async ({ page }) => {
   const feed = await open(page);
-  await scroller(page).evaluate((el) => (el.scrollTop = 900));
+  await intoStories(page);
   const item = await reading(page);
   arrive(feed, 3);
   await check(page);
@@ -69,7 +76,7 @@ test('a new item that ranks among the items on screen leaves the top one still',
   page,
 }) => {
   const feed = await open(page);
-  await scroller(page).evaluate((el) => (el.scrollTop = 900));
+  await intoStories(page);
   const item = await reading(page);
   arrive(
     feed,
@@ -85,7 +92,7 @@ test('at the top, a new item simply appears', async ({ page }) => {
   const feed = await open(page);
   arrive(feed);
   await check(page);
-  await expect(cards(page).first()).toContainText('Sample fresh headline 1');
+  await expect(stories(page).first()).toContainText('Sample fresh headline 1');
   expect(await scroller(page).evaluate((el) => el.scrollTop)).toBe(0);
 });
 
@@ -105,16 +112,17 @@ test('back from a newsletter is the same place, items added meanwhile', async ({
   isMobile,
 }) => {
   const feed = await open(page);
-  const letter = page.locator('[data-kind="newsletter"][data-read="true"]').first();
+  const letter = page.locator('.nr-letterline').last();
   await letter.scrollIntoViewIfNeeded();
-  const item = await reading(page);
+  const line = page.locator('[data-row^="line:"]').last();
+  const y = (await line.boundingBox())!.y;
   await letter.click();
   arrive(feed, 2);
   await check(page);
   await expect(cards(page)).toHaveCount(FIRST_LOAD + 2);
   if (isMobile) await page.getByRole('button', { name: 'Back to feed' }).first().click();
   await expect(scroller(page)).toBeVisible();
-  await expect.poll(async () => Math.abs((await item.now()) - item.y)).toBeLessThanOrEqual(1);
+  await expect.poll(async () => Math.abs((await line.boundingBox())!.y - y)).toBeLessThanOrEqual(1);
 });
 
 test('E-reader: page 1 takes new items, a later page keeps its rows', async ({ page }) => {
@@ -152,10 +160,10 @@ test('E-reader: page 1 takes new items, a later page keeps its rows', async ({ p
     read_at: null,
   });
   await check(page);
-  await expect(page.locator('[data-page-block="line:fresh-letter"]')).toBeVisible();
-  // The news that arrived earlier is now in its place behind the newsletter list.
+  await expect(page.locator('[data-page-block="fresh-letter"]')).toBeVisible();
+  // The news that arrived earlier is now in its place after the newsletters.
   const headline = page.getByText('Sample fresh headline 2');
-  for (let turns = 0; turns < 3 && !(await headline.isVisible()); turns += 1)
+  for (let turns = 0; turns < 8 && !(await headline.isVisible()); turns += 1)
     await bar.getByRole('button', { name: 'Older' }).click();
   await expect(headline).toBeVisible();
 });

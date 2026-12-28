@@ -9,7 +9,7 @@ export interface NewsletterLineProps {
   onMenu: () => void;
 }
 
-/** A pinned newsletter in one line: its name and subject (spec 137 FR-011). */
+/** A newsletter under Earlier, in one line: its name and subject (spec 139 FR-008). */
 export function NewsletterLine({ item, onOpen, onMenu }: NewsletterLineProps) {
   const { source, headline } = item.model;
   const read = item.model.read || item.hidden;

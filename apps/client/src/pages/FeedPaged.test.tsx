@@ -68,16 +68,26 @@ describe('feed in E-reader (spec 087)', () => {
     start();
     await screen.findByRole('navigation', { name: 'Feed pages' });
     pageIs(1);
-    expect(rows()).toEqual(['line:demo-letter-1', 'line:demo-letter-2']);
-    expect(screen.getByRole('heading', { name: /Unread newsletters/ })).toBeInTheDocument();
+    expect(rows()).toEqual(['demo-letter-1', 'demo-letter-2']);
+    expect(screen.getByRole('heading', { name: 'Newsletters 3 unread' })).toBeInTheDocument();
     expect(within(bar()).getByRole('button', { name: 'Newer' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Show older items' })).toBeNull();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
     pageIs(2);
-    // A part's heading is on the page of its first item (spec 137).
-    expect(rows()).toEqual(['line:demo-letter-4', 'demo-news-1']);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Latest');
-    fireEvent.click(within(bar()).getByRole('button', { name: 'Newer' }));
+    expect(rows()).toEqual(['demo-letter-4', 'line:demo-letter-3']);
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Earlier');
+    const turn = (name: string, times: number) => {
+      for (let n = 0; n < times; n += 1)
+        fireEvent.click(within(bar()).getByRole('button', { name }));
+    };
+    turn('Older', 2);
+    expect(rows()).toEqual(['line:demo-letter-7', 'all-letters']);
+    turn('Older', 1);
+    // A part's heading is on the page of its first item (specs 137, 139).
+    expect(rows()[0]).toBe('demo-news-1');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Articles');
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Latest');
+    turn('Newer', 4);
     pageIs(1);
   });
 
@@ -140,7 +150,7 @@ describe('feed in E-reader (spec 087)', () => {
     pageIs(2);
     await waitFor(() =>
       expect(document.activeElement?.closest(`[${BLOCK_ATTR}]`)?.getAttribute(BLOCK_ATTR)).toBe(
-        'line:demo-letter-4',
+        'demo-letter-4',
       ),
     );
     fireEvent.keyDown(window, { key: 'PageDown', ctrlKey: true });
@@ -231,35 +241,38 @@ describe('feed in E-reader (spec 087)', () => {
     start();
     await screen.findByRole('navigation', { name: 'Feed pages' });
     expect(current()).toBe('Newsletters');
-    fireEvent.click(tab('Lifestyle'));
-    expect(rows()).toContain('demo-letter-1');
-    expect(current()).toBe('Lifestyle');
+    fireEvent.click(tab('Family'));
+    expect(rows()).toContain('demo-news-19');
+    expect(current()).toBe('Family');
     fireEvent.click(tab('Latest'));
-    // Its first item shares a page with the last newsletter; the tab picked is still the one marked.
-    expect(rows()).toEqual(['line:demo-letter-4', 'demo-news-1']);
-    pageIs(2);
+    expect(rows()[0]).toBe('demo-news-1');
+    pageIs(5);
     expect(current()).toBe('Latest');
     fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
     expect(current()).toBe('Latest');
     fireEvent.click(within(bar()).getByRole('button', { name: 'Newer' }));
-    expect(current()).toBe('Newsletters');
-    fireEvent.click(tab('Lifestyle'));
-    fireEvent.click(tab('Lifestyle'));
-    expect(current()).toBe('Lifestyle');
+    expect(current()).toBe('Latest');
+    // Its first item shares a page with the last of Latest; the tab picked is still the one marked.
+    const next = within(topicBar()).getAllByRole('button')[2]!;
+    fireEvent.click(next);
+    expect(rows()).toEqual(['demo-news-6', expect.stringMatching(/^demo-news-/)]);
+    expect(current()).toBe(next.textContent);
+    fireEvent.click(tab('Family'));
+    fireEvent.click(tab('Family'));
+    expect(current()).toBe('Family');
   });
 
   it('has a topic’s own feed on pages, and comes back to the page it was opened from', async () => {
     start();
     await screen.findByRole('navigation', { name: 'Feed pages' });
-    fireEvent.click(tab('Lifestyle'));
+    fireEvent.click(tab('Family'));
     const before = rows();
     const page = within(bar()).getByText(/^Page /).textContent;
-    fireEvent.click(within(list()).getByRole('button', { name: 'Lifestyle' }));
-    await waitFor(() => expect(where()).toBe('/feed?topic=10000000'));
-    await waitFor(() => expect(rows()[0]).toBe('pin:demo-letter-1'));
-    for (let n = 0; n < 2; n += 1)
-      fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
-    expect(rows().some((k) => k?.startsWith('demo-letter'))).toBe(true);
+    fireEvent.click(within(list()).getByRole('button', { name: 'Family' }));
+    await waitFor(() => expect(where()).toBe('/feed?topic=family'));
+    await waitFor(() => expect(rows()[0]).toBe('demo-news-19'));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Older' }));
+    pageIs(2);
     fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
     await waitFor(() => expect(rows()).toEqual(before));
     expect(within(bar()).getByText(/^Page /).textContent).toBe(page);

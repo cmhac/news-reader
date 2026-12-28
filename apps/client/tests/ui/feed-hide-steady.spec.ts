@@ -7,7 +7,7 @@ import { stubSupabase } from '../support-supabase';
  * Spec 098 (issue 183): hiding an item never moves the rows above it; the rows below fill its
  * place. Many pinned unread newsletters let the reader scroll inside their list.
  */
-const lines = (page: Page) => page.locator('[data-part="letters"] [data-row]');
+const pinnedRows = (page: Page) => page.locator('[data-part="letters"] [data-row]:has(article)');
 const cardRows = (page: Page) => page.locator('.nr-feed__scroll [data-row]:has(article)');
 const scroller = (page: Page) => page.locator('.nr-feed__scroll');
 
@@ -82,29 +82,25 @@ test('hiding a pinned newsletter while scrolled keeps the rows above it still, t
   const { entries, bodies } = manyLetters(15);
   await stubSupabase(page, { session: true, feed: entries, bodies });
   await page.goto('/feed');
-  await expect(lines(page)).toHaveCount(18);
-  const i = await scrollTo(page, lines(page), 300);
-  const above = lines(page).nth(i - 1);
-  const target = lines(page).nth(i);
-  const below = lines(page).nth(i + 1);
+  await expect(pinnedRows(page)).toHaveCount(18);
+  const i = await scrollTo(page, pinnedRows(page), 900);
+  const above = pinnedRows(page).nth(i - 1);
+  const target = pinnedRows(page).nth(i);
+  const below = pinnedRows(page).nth(i + 1);
   const hiddenId = await target.getAttribute('data-row');
   const [aboveTop, targetTop] = [await top(above), await top(target)];
   const belowId = await below.getAttribute('data-row');
 
-  if (phone) await swipeHide(target.locator('.nr-swipe'));
-  else {
-    await target.locator('.nr-letterline').click({ button: 'right' });
-    await page.getByRole('button', { name: 'Hide' }).click();
-  }
+  await hide(page, target, phone);
   await expect(page.locator('.nr-undo')).toContainText('Hidden');
-  await expect(lines(page)).toHaveCount(17);
+  await expect(pinnedRows(page)).toHaveCount(17);
   expect(Math.abs((await top(above)) - aboveTop)).toBeLessThan(2);
   // The row below moved up into the hidden row's place.
   const next = page.locator(`[data-row="${belowId}"]`);
   expect(Math.abs((await top(next)) - targetTop)).toBeLessThan(2);
 
   await page.locator('.nr-undo').getByRole('button', { name: 'Undo' }).click();
-  await expect(lines(page)).toHaveCount(18);
+  await expect(pinnedRows(page)).toHaveCount(18);
   const back = page.locator(`[data-row="${hiddenId}"]`);
   expect(Math.abs((await top(above)) - aboveTop)).toBeLessThan(2);
   expect(Math.abs((await top(back)) - targetTop)).toBeLessThan(2);

@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rankTime } from './order';
 import { demoFeedApi } from '../data/demoApi';
-import { FeedError, PAGE_SIZE, type FeedApi, type Filter } from '../data/feedApi';
+import { FeedError, type FeedApi, type Filter } from '../data/feedApi';
 import { LEAVE_AFTER_MS, LEAVING_KEY } from './leaving';
 import { loadHideQueue, loadQueue } from './readQueue';
 import { feedMemory } from './feedMemory';
@@ -12,7 +12,16 @@ import { DAY_ROWS, useFeed } from './useFeed';
 const NOW = new Date('2026-12-10T19:00:00Z');
 /** The demo pins 3 unread newsletters (each sender's 2 newest, spec 061); all sit on the first page. */
 const PINNED_ON_FIRST_PAGE = 3;
-const DATED_FIRST_PAGE = PAGE_SIZE - PINNED_ON_FIRST_PAGE;
+/** The sample has a page of articles; tests of paging ask for this many at a time. */
+const SHORT = 20;
+const short = <A extends FeedApi>(api: A): A => ({
+  ...api,
+  page: (f, after, o) => api.page(f, after, { ...o, limit: SHORT }),
+});
+/** The sample's items, less the 2 folded under the sample story's lead (spec 113) and the 3 pinned. */
+const WHOLE = 40 - 2 - PINNED_ON_FIRST_PAGE;
+const ofKind = (items: { model: { kind: string } }[], kind: string) =>
+  items.filter((i) => i.model.kind === kind);
 const ALL: Filter = { kind: 'all' };
 
 const setup = (api: FeedApi, filter: Filter = ALL, pollMs = 60_000, undoMs = 60_000) =>
@@ -33,19 +42,22 @@ beforeEach(() => {
 
 describe('useFeed', () => {
   it('loads the first page with unread counts, then older pages', async () => {
-    const api = demoFeedApi(NOW);
+    const api = short(demoFeedApi(NOW));
     const { result } = setup(api);
     expect(result.current.status).toBe('loading');
     await ready(result);
-    expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
+    expect(ofKind(result.current.items, 'article')).toHaveLength(SHORT);
+    // The newsletters that aren't pinned are here beside them (spec 139).
+    expect(result.current.split).toBe(true);
+    expect(ofKind(result.current.items, 'newsletter').length).toBeGreaterThan(4);
+    expect(result.current.lettersMore).toBe(false);
     // The pinned group sits above, so no dated card is the lead (spec 043 with spec 044).
     expect(result.current.items.every((i) => i.model.variant === 'compact')).toBe(true);
     expect(result.current.hasMore).toBe(true);
     expect(result.current.unread).toBeGreaterThan(0);
     expect(result.current.updatedAt).toEqual(NOW);
     await act(() => result.current.loadMore());
-    // 3 pinned letters sit above; 2 cards are folded under the sample story's lead (spec 113).
-    expect(result.current.items).toHaveLength(40 - 3 - 2);
+    expect(result.current.items).toHaveLength(WHOLE);
     expect(result.current.pinned).toHaveLength(3);
     expect(result.current.hasMore).toBe(false);
     expect(result.current.find('demo-news-1')?.id).toBe('demo-news-1');
@@ -129,7 +141,7 @@ describe('useFeed', () => {
   });
 
   it('leaves an item below the loaded ones for the next page', async () => {
-    const api = demoFeedApi(NOW);
+    const api = short(demoFeedApi(NOW));
     const { result } = setup(api);
     await ready(result);
     await arrive(api, 'ancient', '2020-01-01T00:00:00.000Z');
@@ -205,26 +217,31 @@ describe('useFeed', () => {
 
   it('says it is checking only when the reader asked', async () => {
     const api = demoFeedApi(NOW);
-    let release: () => void = () => undefined;
+    let held: (() => void)[] = [];
+    const release = () => {
+      held.forEach((go) => go());
+      held = [];
+    };
     let slow = false;
     const { result } = setup({
       ...api,
       page: (f, after, o) =>
         slow
           ? new Promise((resolve) => {
-              release = () => void api.page(f, after, o).then(resolve);
+              held.push(() => void api.page(f, after, o).then(resolve));
             })
           : api.page(f, after, o),
     });
     await ready(result);
     slow = true;
     focus();
+    await waitFor(() => expect(held).toHaveLength(2));
     expect(result.current.checking).toBe(false);
     await act(async () => release());
     let running: Promise<void> = Promise.resolve();
     act(() => void (running = result.current.refresh()));
     expect(result.current.checking).toBe(true);
-    await waitFor(() => expect(release).toBeDefined());
+    await waitFor(() => expect(held).toHaveLength(2));
     await act(async () => {
       release();
       await running;
@@ -259,7 +276,7 @@ describe('useFeed', () => {
     expect(result.current.items).toHaveLength(0);
     await act(() => result.current.loadMore());
     empty = false;
-    await waitFor(() => expect(result.current.items).toHaveLength(DATED_FIRST_PAGE));
+    await waitFor(() => expect(result.current.items).toHaveLength(WHOLE));
   });
 
   it('shows the error state and tries again', async () => {
@@ -291,7 +308,7 @@ describe('useFeed', () => {
     await waitFor(() => expect(result.current.offline).toBe(true));
     await act(() => result.current.loadMore());
     await act(() => result.current.refresh());
-    expect(result.current.items).toHaveLength(DATED_FIRST_PAGE);
+    expect(result.current.items).toHaveLength(WHOLE);
     expect(result.current.status).toBe('ready');
   });
 
@@ -859,28 +876,48 @@ describe('useFeed: read newsletters leave the pinned group after 2 minutes on sc
     expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
   });
 
-  it('leaves a row older than the loaded pages to the next page, once', async () => {
-    const api = demoFeedApi(NOW);
-    const { result } = setup(api);
+  /** A feed with pages of 4 and a pinned newsletter older than everything. */
+  const withOldLetter = async (filter: Filter) => {
+    const demo = demoFeedApi(NOW);
+    const { result } = setup(
+      { ...demo, page: (f, after, o) => demo.page(f, after, { ...o, limit: 4 }) },
+      filter,
+    );
     await ready(result);
-    const old = {
-      ...((await api.entry('demo-letter-1')) as FeedEntry),
+    demo.add({
+      ...((await demo.entry('demo-letter-1')) as FeedEntry),
       id: 'old-letter',
       sender_id: 'sender-of-old-letter',
       feed_time: '2026-11-01T08:00:00.000Z',
       is_read: false,
       read_at: null,
-    };
-    api.add(old);
+    });
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(idsOf(result.current.pinned)).toContain('old-letter'));
+    return result;
+  };
+
+  it('leaves an old newsletter out beside the articles, where there are newer ones to list', async () => {
+    const result = await withOldLetter(ALL);
+    // Two pages of 4: the first holds the 3 cards.
+    expect(ofKind(result.current.items, 'newsletter').length).toBeGreaterThan(4);
+    expect(result.current.lettersMore).toBe(true);
+    vi.useFakeTimers({ toFake: [...FAKED] });
+    act(() => result.current.setRead('old-letter', true));
+    tick(LINGER + 1);
+    expect(idsOf(result.current.pinned)).not.toContain('old-letter');
+    expect(idsOf(result.current.items)).not.toContain('old-letter');
+  });
+
+  it('leaves a row older than the loaded pages to the next page, once', async () => {
+    const result = await withOldLetter({ kind: 'all', letters: true });
     vi.useFakeTimers({ toFake: [...FAKED] });
     act(() => result.current.setRead('old-letter', true));
     tick(LINGER + 1);
     expect(idsOf(result.current.pinned)).not.toContain('old-letter');
     expect(idsOf(result.current.items)).not.toContain('old-letter');
     vi.useRealTimers();
-    await act(() => result.current.loadMore());
+    while (result.current.hasMore) await act(() => result.current.loadMore());
     expect(idsOf(result.current.items).filter((id) => id === 'old-letter')).toHaveLength(1);
   });
 
@@ -1186,7 +1223,7 @@ describe('useFeed: a whole day at a time (spec 137)', () => {
     const { page, api } = tens(demoFeedApi(NOW));
     const { result } = whole(api, new Date(NOW.getTime() + 48 * 3_600_000));
     await ready(result);
-    expect(page).toHaveBeenCalledTimes(1);
+    expect(page.mock.calls.filter(([f]) => f.kind === 'all' && !f.letters)).toHaveLength(1);
     expect(result.current.hasMore).toBe(true);
   });
 
@@ -1286,5 +1323,138 @@ describe('useFeed: the main feed is kept (spec 137)', () => {
     const mine = feedMemory(api, 'a');
     expect(feedMemory(api, 'a')).toBe(mine);
     expect(feedMemory(api, 'b')).not.toBe(mine);
+  });
+});
+
+describe('useFeed: newsletters beside articles (spec 139)', () => {
+  let oldLetter: FeedEntry;
+  beforeEach(async () => {
+    const letter = (await demoFeedApi(NOW).entry('demo-letter-8')) as FeedEntry;
+    oldLetter = { ...letter, is_read: true };
+  });
+  /** A feed with newsletters and no articles, until they are turned on. */
+  const only = () => {
+    const api = demoFeedApi(NOW);
+    for (let n = 0; n < 6; n += 1)
+      api.add({
+        ...oldLetter,
+        id: `old-${n}`,
+        feed_time: `2026-11-0${9 - n}T08:00:00.000Z`,
+        rank_time: `2026-11-0${9 - n}T08:00:00.000Z`,
+      });
+    const on = { articles: false };
+    const wrapped: FeedApi = {
+      ...api,
+      page: (f, after, o) =>
+        f.kind === 'all' && !f.letters && !on.articles
+          ? Promise.resolve({ entries: [], hasMore: false })
+          : api.page(f, after, o),
+    };
+    return { on, wrapped };
+  };
+  const refocus = () => act(async () => void window.dispatchEvent(new Event('focus')));
+
+  it('is one list of newsletters, a page at a time, when there are no articles', async () => {
+    const { wrapped } = only();
+    const { result } = setup({ ...wrapped, page: (f, a) => wrapped.page(f, a, { limit: 3 }) });
+    await ready(result);
+    expect(result.current.split).toBe(false);
+    expect(ofKind(result.current.items, 'article')).toEqual([]);
+    expect(result.current.hasMore).toBe(true);
+    const before = result.current.items.length;
+    await act(() => result.current.loadMore());
+    expect(result.current.items.length).toBeGreaterThan(before);
+    expect(ofKind(result.current.items, 'article')).toEqual([]);
+  });
+
+  it('starts over with both parts when the first article comes, kept feed or not', async () => {
+    const { on, wrapped } = only();
+    const memory = feedMemory(wrapped, 'reader');
+    const { result } = renderHook(() =>
+      useFeed(wrapped, ALL, { now: () => NOW, remember: { memory, usable: () => true } }),
+    );
+    await ready(result);
+    await refocus();
+    expect(result.current.split).toBe(false);
+    on.articles = true;
+    await refocus();
+    await waitFor(() => expect(result.current.split).toBe(true));
+    await ready(result);
+    expect(ofKind(result.current.items, 'article').length).toBeGreaterThan(0);
+  });
+
+  it('starts over without a kept feed too', async () => {
+    const { on, wrapped } = only();
+    const { result } = setup(wrapped);
+    await ready(result);
+    on.articles = true;
+    await refocus();
+    await waitFor(() => expect(result.current.split).toBe(true));
+  });
+
+  it('is only newsletters in All newsletters, unread ones pinned', async () => {
+    const { result } = setup(demoFeedApi(NOW), { kind: 'all', letters: true });
+    await ready(result);
+    expect(result.current.split).toBe(false);
+    expect(result.current.shown).toBe('letters:all');
+    expect(result.current.pinned).toHaveLength(PINNED_ON_FIRST_PAGE);
+    expect(ofKind(result.current.items, 'article')).toEqual([]);
+    await refocus();
+    expect(ofKind(result.current.items, 'article')).toEqual([]);
+  });
+
+  it('drops a newsletter the server no longer lists at the next check', async () => {
+    const api = demoFeedApi(NOW);
+    const { result } = setup(api);
+    await ready(result);
+    const gone = ofKind(result.current.items, 'newsletter').at(-1) as unknown as { id: string };
+    await api.setHidden(gone.id, true);
+    await refocus();
+    await waitFor(() => expect(result.current.find(gone.id)).toBeUndefined());
+  });
+
+  it('keeps the newsletters it has when there are older ones, also in a kept feed', async () => {
+    const demo = demoFeedApi(NOW);
+    const api: FeedApi = {
+      ...demo,
+      page: (f, after, o) => demo.page(f, after, { ...o, limit: 4 }),
+    };
+    const memory = feedMemory(api, 'reader');
+    const open = () =>
+      renderHook(() =>
+        useFeed(api, ALL, { now: () => NOW, remember: { memory, usable: () => true } }),
+      );
+    demo.add({ ...oldLetter, id: 'old', feed_time: '2026-11-01T08:00:00.000Z' });
+    demo.add({ ...oldLetter, id: 'older', feed_time: '2026-10-31T08:00:00.000Z' });
+    const first = open();
+    await ready(first.result);
+    const letters = () => ids(ofKind(first.result.current.items, 'newsletter') as never);
+    const before = letters();
+    expect(first.result.current.lettersMore).toBe(true);
+    await refocus();
+    expect(letters()).toEqual(before);
+    // One the server stopped listing leaves, also with older ones still to load.
+    await demo.setHidden(before[0]!, true);
+    await refocus();
+    expect(letters()).not.toContain(before[0]);
+    first.unmount();
+    const second = open();
+    expect(second.result.current.status).toBe('ready');
+    expect(second.result.current.lettersMore).toBe(true);
+    await act(async () => undefined);
+  });
+
+  it('stops asking when a page of newsletters comes back empty', async () => {
+    const api = demoFeedApi(NOW);
+    const page: FeedApi['page'] = async (f, after, o) =>
+      f.kind === 'all' && f.letters
+        ? {
+            entries: after ? [] : (await api.page(f, after, { ...o, limit: 1 })).entries,
+            hasMore: true,
+          }
+        : api.page(f, after, o);
+    const { result } = setup({ ...api, page });
+    await ready(result);
+    expect(ofKind(result.current.items, 'newsletter')).toEqual([]);
   });
 });

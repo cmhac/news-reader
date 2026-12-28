@@ -24,7 +24,7 @@ test('the feed header counts newsletters only, and a story read changes no numbe
   await expect(meta(page)).toHaveText(before as string);
   // The unread look of stories and the pinned newsletters stay (FR-009).
   await expect(page.locator('[data-kind="article"][data-read="false"]').first()).toBeAttached();
-  await expect(page.getByRole('heading', { name: /Unread newsletters/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Newsletters \d unread$/ })).toBeVisible();
   await noViolations(page);
 });
 

@@ -12,7 +12,6 @@ import { FeedScreen } from './Feed';
 vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn() } }));
 
 const HOUR = 3_600_000;
-const LIFESTYLE = '10000000';
 const routes = (
   <>
     <Route path="/feed/*" element={<FeedScreen />} />
@@ -37,7 +36,14 @@ const start = ({
   return { ...view, feed, topics };
 };
 const loaded = () => screen.findAllByRole('article');
-const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+/** The two parts of the feed (spec 139). */
+const parts = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+/** The sections of the articles; the newsletters' own Earlier is not one of them. */
+const headings = () =>
+  screen
+    .getAllByRole('heading', { level: 3 })
+    .filter((h) => !h.matches('.nr-earlier'))
+    .map((h) => h.textContent);
 const part = (name: string | RegExp) => screen.getByRole('region', { name });
 const rowsOf = (name: string | RegExp) =>
   [...part(name).querySelectorAll('[data-row]')].map((r) => r.getAttribute('data-row'));
@@ -81,20 +87,21 @@ afterEach(() => {
 });
 
 describe('feed sections (spec 137)', () => {
-  it('goes newsletters, Latest, topics, More stories, Earlier', async () => {
+  it('goes newsletters, then articles: Latest, topics, More articles, Earlier', async () => {
     start();
     await loaded();
+    expect(parts()).toEqual(['Newsletters 3 unread', 'Articles']);
     const all = headings();
-    expect(all.slice(0, 2)).toEqual(['Unread newsletters3', 'Latest']);
-    expect(all.slice(-2)).toEqual(['More stories', 'Earlier']);
-    expect(all.length).toBeGreaterThan(5);
+    expect(all[0]).toBe('Latest');
+    expect(all.slice(-2)).toEqual(['More articles', 'Earlier']);
+    expect(all.length).toBeGreaterThan(4);
     expect(rowsOf('Latest')).toHaveLength(5);
   });
 
   it('puts followed topics right after the freshest one', async () => {
     start({ follows: ['family'] });
     await loaded();
-    expect(headings()[3]).toBe('Family');
+    expect(headings()[2]).toBe('Family');
   });
 
   it('gives a followed topic with nothing new up to 3 stories from the past week', async () => {
@@ -119,24 +126,17 @@ describe('feed sections (spec 137)', () => {
     expect(screen.queryByRole('region', { name: 'Movies' })).toBeNull();
   });
 
-  it('puts a newsletter under the topic most of it is about, and its own topics without that', async () => {
+  it('has no newsletter among the articles, whatever its topics (spec 139)', async () => {
     const feed = demoFeedApi(NOW);
     feed.patch('demo-letter-1', (e) => {
-      e.topics = [LIFESTYLE, '01000000'];
+      e.topics = ['01000000'];
     });
-    const letterSections = vi.fn<TopicsApi['letterSections']>(async () => [
-      { itemId: 'demo-letter-1', codes: [LIFESTYLE], weight: 0.2 },
-      { itemId: 'demo-letter-1', codes: ['01000000'], weight: 0.8 },
-    ]);
-    const view = start({ feed, over: { letterSections } });
+    start({ feed });
     await loaded();
-    expect(letterSections).toHaveBeenCalledWith(expect.arrayContaining(['demo-letter-1']));
-    expect(rowsOf('Arts and culture')[0]).toBe('demo-letter-1');
-    expect(rowsOf('Lifestyle')).not.toContain('demo-letter-1');
-    view.unmount();
-    start({ over: { letterSections: () => Promise.reject(new Error('down')) } });
-    await loaded();
-    expect(rowsOf('Lifestyle')).toContain('demo-letter-1');
+    expect(rowsOf('Arts and culture').some((id) => id?.includes('letter'))).toBe(false);
+    const rows = [...document.querySelectorAll('[data-row="demo-letter-1"]')];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.closest('section')).toHaveAccessibleName(/^Newsletters/);
   });
 
   it('keeps its order while new stories come, and works it out again on Refresh', async () => {
@@ -180,9 +180,11 @@ describe('feed sections (spec 137)', () => {
     await act(async () => void (await vi.advanceTimersByTimeAsync(100)));
     expect(screen.getByRole('status', { name: 'Loading the feed' })).toBeInTheDocument();
     await act(async () => void (await vi.advanceTimersByTimeAsync(TOPICS_WAIT_MS)));
-    expect(headings()).toEqual(['Unread newsletters3', 'Today']);
+    expect(parts()).toEqual(['Newsletters 3 unread', 'Articles']);
+    expect(headings()).toEqual(['Today']);
     await act(async () => arrive());
-    expect(headings()).toEqual(['Unread newsletters3', 'Today']);
+    expect(parts()).toEqual(['Newsletters 3 unread', 'Articles']);
+    expect(headings()).toEqual(['Today']);
     expect(screen.queryByRole('navigation', { name: 'Topics' })).toBeNull();
   });
 
@@ -190,12 +192,15 @@ describe('feed sections (spec 137)', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     setWide(true);
     const { feed } = start({ over: { openBar: () => new Promise(() => undefined) } });
-    await act(async () => void (await vi.advanceTimersByTimeAsync(TOPICS_WAIT_MS + 100)));
-    expect(headings()).toEqual(['Unread newsletters3', 'Today']);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(100)));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(TOPICS_WAIT_MS)));
+    expect(parts()).toEqual(['Newsletters 3 unread', 'Articles']);
+    expect(headings()).toEqual(['Today']);
     await addStory(feed, 'fresh', 'family');
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await act(async () => void (await vi.advanceTimersByTimeAsync(100)));
-    expect(headings()).toEqual(['Unread newsletters3', 'Today']);
+    expect(parts()).toEqual(['Newsletters 3 unread', 'Articles']);
+    expect(headings()).toEqual(['Today']);
     expect(document.querySelector('[data-row="fresh"]')).not.toBeNull();
   });
 
@@ -211,11 +216,11 @@ describe('feed sections (spec 137)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await waitFor(() => expect(feed.page).toHaveBeenCalled());
-    fireEvent.click(within(part('Lifestyle')).getByRole('button', { name: 'Lifestyle' }));
+    fireEvent.click(within(part('Family')).getByRole('button', { name: 'Family' }));
     await act(async () => release());
-    await screen.findByRole('heading', { level: 1, name: 'Lifestyle' });
+    await screen.findByRole('heading', { level: 1, name: 'Family' });
     await loaded();
-    await addStory(feed, 'fresh', LIFESTYLE);
+    await addStory(feed, 'fresh', '20000780');
     fireEvent.click(await screen.findByRole('button', { name: 'Refresh' }));
     await waitFor(() => expect(document.querySelector('[data-row="fresh"]')).not.toBeNull());
   });
@@ -232,14 +237,14 @@ describe('feed sections (spec 137)', () => {
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(sections).toHaveBeenCalled());
     await loaded();
-    expect(headings()[1]).toBe('Latest');
+    expect(headings()[0]).toBe('Latest');
   });
 
-  it('hides a newsletter from its line with a swipe, and reads as hidden from its menu', async () => {
+  it('hides an earlier newsletter from its line with a swipe, after its menu', async () => {
     setCoarse(true);
     const { feed } = start();
     await loaded();
-    const line = within(part(/^Unread newsletters/)).getAllByRole('button')[0]!;
+    const line = part(/^Newsletters/).querySelector('[data-row="line:demo-letter-3"] button')!;
     fireEvent.contextMenu(line);
     fireEvent.click(screen.getByRole('button', { name: 'Close the menu' }));
     const swipe = line.closest('.nr-swipe') as HTMLElement;
@@ -247,9 +252,10 @@ describe('feed sections (spec 137)', () => {
     fireEvent.touchStart(swipe, { touches: [{ clientX: 250, clientY: 10 }] });
     fireEvent.touchMove(swipe, { touches: [{ clientX: 100, clientY: 10 }] });
     fireEvent.touchEnd(swipe, { touches: [] });
-    await waitFor(async () => expect((await feed.entry('demo-letter-1'))?.item_hidden).toBe(true));
-    // Its card goes too.
-    expect(rowsOf('Lifestyle')).not.toContain('demo-letter-1');
+    await waitFor(async () => expect((await feed.entry('demo-letter-3'))?.item_hidden).toBe(true));
+    // The next one takes its place.
+    expect(rowsOf(/^Newsletters/)).not.toContain('line:demo-letter-3');
+    expect(rowsOf(/^Newsletters/)).toContain('line:demo-letter-8');
   });
 });
 
@@ -258,16 +264,20 @@ describe('feed sections: a topic and back (spec 137)', () => {
     start();
     await loaded();
     list().scrollTop = 700;
-    fireEvent.click(within(part('Lifestyle')).getByRole('button', { name: 'Lifestyle' }));
-    expect(where()).toBe(`/feed?topic=${LIFESTYLE}`);
-    await screen.findByRole('heading', { level: 1, name: 'Lifestyle' });
+    fireEvent.click(
+      within(part('Arts and culture')).getByRole('button', { name: 'Arts and culture' }),
+    );
+    expect(where()).toBe('/feed?topic=01000000');
+    await screen.findByRole('heading', { level: 1, name: 'Arts and culture' });
     await loaded();
     list().scrollTop = 0;
-    // The first card there is the first newsletter of the section.
-    fireEvent.contextMenu(within(screen.getAllByRole('article')[0]!).getAllByRole('button')[0]!);
+    const unread = screen.getAllByRole('article').find((a) => /Unread/.test(a.textContent!))!;
+    const id = unread.closest('[data-row]')!.getAttribute('data-row');
+    fireEvent.contextMenu(within(unread).getAllByRole('button')[0]!);
     fireEvent.click(screen.getByRole('button', { name: 'Mark read' }));
     fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
-    expect(headings().slice(0, 2)).toEqual(['Unread newsletters2', 'Latest']);
+    const row = part('Arts and culture').querySelector(`[data-row="${id}"]`);
+    expect(row).not.toHaveTextContent('Unread');
     expect(list().scrollTop).toBe(700);
     await act(async () => undefined);
   });
@@ -280,7 +290,7 @@ describe('feed sections: a topic and back (spec 137)', () => {
     list().scrollTop = 700;
     first.unmount();
     const second = renderAt({ path: '/feed', routes, feed, topics });
-    expect(headings()[1]).toBe('Latest');
+    expect(headings()[0]).toBe('Latest');
     expect(list().scrollTop).toBe(700);
     await act(async () => undefined);
     list().scrollTop = 700;
@@ -298,7 +308,7 @@ describe('feed sections: a topic and back (spec 137)', () => {
     const first = renderAt({ path: '/feed', routes, feed, topics });
     await loaded();
     list().scrollTop = 300;
-    fireEvent.click(within(part(/^Unread newsletters/)).getAllByRole('button')[0]!);
+    fireEvent.click(within(part(/^Newsletters/)).getAllByRole('button')[0]!);
     await screen.findByTitle(/^Newsletter:/);
     list().scrollTop = 0;
     first.unmount();
@@ -355,7 +365,7 @@ describe('feed sections: Wrong topic (spec 137)', () => {
     const down = async () => Promise.reject(new Error('down'));
     start({ over: { openBar: down } });
     await loaded();
-    expect(headings()).toHaveLength(2);
+    expect(headings()).toEqual(['Today']);
     const more = screen.getAllByRole('button', { name: /^More actions for/ });
     fireEvent.click(more[more.length - 1]!);
     fireEvent.click(screen.getByRole('button', { name: 'Wrong topic…' }));
@@ -363,6 +373,6 @@ describe('feed sections: Wrong topic (spec 137)', () => {
     await screen.findByText('Topic removed for you');
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(screen.queryByText('Topic removed for you')).toBeNull());
-    expect(headings()).toHaveLength(2);
+    expect(headings()).toEqual(['Today']);
   });
 });
