@@ -442,6 +442,21 @@ async def test_a_row_the_database_refuses_does_not_lose_the_others() -> None:
     assert [e.error_type for e in world.store.errors] == [STORAGE]
 
 
+async def test_a_post_with_no_headline_changes_nothing_and_is_counted() -> None:
+    world = World(wapo())
+    good = recent("plain_card", 20)
+    world.post(good)
+    await run(world)
+    (key,) = world.store.items
+    before = dict(world.store.items[key])
+    bad = recent("plain_card", 10, key="plain_card_again")
+    bad["post"]["embed"]["external"].update(title="Client Challenge", description="Enable JS.")
+    world.post(bad)
+    report = await run(world)
+    assert world.store.items[key] == before
+    assert dict(report.accounts[0].skipped)["invalid_card"] == 1
+
+
 async def test_a_failed_run_record_does_not_stop_the_pass() -> None:
     world = World(miami(), wapo())
     wapo_feed(world)

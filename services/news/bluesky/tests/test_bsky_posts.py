@@ -139,6 +139,28 @@ def test_invalid_card(change: Any) -> None:
     assert parse("plain_card", change) == Skip.invalid_card
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "https://www.nytimes.com/2026/12/19/books/review/m-john-harrison-booker-prize-profile.html",
+        "Client Challenge",
+        "Just a moment...",
+    ],
+)
+def test_a_card_title_that_is_no_headline_is_skipped(title: str) -> None:
+    def set_title(post: dict[str, Any]) -> None:
+        post["embed"]["external"].update(title=title, description="Please enable JavaScript.")
+
+    assert parse("plain_card", set_title) == Skip.invalid_card
+
+
+def test_a_real_headline_with_bot_check_words_is_accepted() -> None:
+    def set_title(post: dict[str, Any]) -> None:
+        post["embed"]["external"].update(title="Access Denied: How a Town Lost Its Water")
+
+    assert accepted("plain_card", set_title).title == "Access Denied: How a Town Lost Its Water"
+
+
 def test_card_shapes_that_are_not_a_card() -> None:
     def no_external(post: dict[str, Any]) -> None:
         post["embed"] = {"$type": "app.bsky.embed.external#view", "external": "x"}
