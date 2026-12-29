@@ -23,6 +23,7 @@ from .rules import Rules
 from .services import OutletLink
 from .store import NewsStore, Outlet
 from .stream import StreamPost, StreamRead
+from .titles import unusable_title
 
 __all__ = ["Posts", "ShareReader", "SharesReport", "picture_address", "scrambled"]
 
@@ -253,6 +254,8 @@ class ShareReader:
         link, title = card.get("uri"), _text(card.get("title"), MAX_TITLE)
         if not isinstance(link, str) or not _accepted(link) or not title:
             return None
+        if unusable_title(title):
+            return None  # an address or a bot-check page's title is no headline (spec 140)
         if not _DID.fullmatch(post.did):
             return None
         if self.rules.owner(link) not in self.outlets and service_of(link) not in self.services:

@@ -92,6 +92,32 @@ async def test_a_broken_preview_is_left_out(card: dict[str, Any]) -> None:
     assert report.shares.ok
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "https://example-times.test/2026/12/27/us/storm-coast.html",
+        "Client Challenge",
+        "Access denied",
+    ],
+)
+async def test_a_preview_that_is_no_headline_counts_for_nothing(title: str) -> None:
+    one = world()
+    one.stream.posts = [share("link_card", title=title, description="Please enable JavaScript.")]
+    report = await run(one)
+    assert one.store.shares == []
+    assert report.shares is not None
+    assert (report.shares.ok, report.shares.links_matched) == (True, 0)
+
+
+async def test_a_real_headline_with_bot_check_words_still_counts() -> None:
+    one = world()
+    one.stream.posts = [share("link_card", title="Access Denied: How a Town Lost Its Water")]
+    await run(one)
+    assert [row["title"] for row in one.store.shares] == [
+        "Access Denied: How a Town Lost Its Water"
+    ]
+
+
 async def test_an_odd_account_or_embed_is_left_out() -> None:
     one = world()
     odd = share("link_card", "bad id")

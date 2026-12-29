@@ -18,7 +18,7 @@ This is part of the Bluesky news ingest, the job that reads outlets' official ac
 
 ## Status
 
-Approved, in progress
+Built, waiting for review
 
 ## Links
 
