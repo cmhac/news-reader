@@ -4,8 +4,8 @@
 
 1. `supabase start`, then `pnpm --filter @news-reader/contracts test:db`: test 48 covers storing, order, health and permissions.
 2. `uv run python -m news_reader_news_bluesky trends --dry-run` reads the live list and prints counts. It stores nothing.
-3. `pnpm dev:web`, open `/feed?demo=1`: a trend card ends Latest and another is in a topic section. Open one from its name and from "All articles", then go back.
-4. Admin in the sample app: Requests has "Found in trends". `?demo=trends-failing` shows the notice.
+3. `pnpm dev:web`, open `/feed?demo=trends`: a trend card ends Latest and another is in a topic section. Open one from its name and from "All articles", then go back.
+4. Admin in the sample app: with `?demo=trends`, Requests has "Found in trends", and Outlets and Runs show the notice of a failure.
 
 ## After the merge, on dev
 

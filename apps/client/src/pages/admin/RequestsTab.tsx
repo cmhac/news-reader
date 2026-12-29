@@ -4,6 +4,7 @@ import type { ReadyState } from '../../shell/AppContext';
 import { useRequests } from '../../shell/useRequestCount';
 import { FeedSkeleton } from '../FeedStates';
 import { Failed } from './Failed';
+import { FoundSites } from './FoundSites';
 import { RequestsList } from './RequestsList';
 
 /** Readers' outlet requests, moved here from Sources (spec 078 US4). */
@@ -62,6 +63,7 @@ export function RequestsTab({ app, say }: { app: ReadyState; say: (message: stri
           onAnswer={(group, status) => void answer(group, status)}
         />
       ) : null}
+      <FoundSites api={app.adminApi} say={say} />
     </>
   );
 }

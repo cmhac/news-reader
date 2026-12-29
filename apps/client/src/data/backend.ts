@@ -47,8 +47,10 @@ export type Backend =
  * set up yet: no outlets chosen, setup not started (spec 062). `discover` is a reader who follows
  * two outlets, so Discover has cards to show (spec 084). `gmail` is a reader whose Gmail
  * connection lets News reader make changes, so Settings shows the moving switch (spec 118).
+ * `trends` has trend cards in the feed, and in Admin sites found in trends and an outage (spec 141).
  */
-export type DemoVariant = 'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover' | 'gmail';
+export type DemoVariant =
+  'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover' | 'gmail' | 'trends';
 
 /**
  * Alert states for the sample app, chosen with `&alerts=` (spec 102): `ask` has never answered, so
@@ -66,7 +68,14 @@ export const alertsDemo = (search: string): AlertsDemo => {
 
 /** The outlets the `discover` sample reader follows. */
 const DISCOVER_FOLLOWS = ['demo-outlet-2', 'demo-outlet-5'];
-const VARIANTS: readonly DemoVariant[] = ['reader', 'unsaved', 'onboarding', 'discover', 'gmail'];
+const VARIANTS: readonly DemoVariant[] = [
+  'reader',
+  'unsaved',
+  'onboarding',
+  'discover',
+  'gmail',
+  'trends',
+];
 
 export const demoVariant = (search: string): DemoVariant => {
   const value = new URLSearchParams(search).get('demo');
@@ -87,7 +96,7 @@ export function demoServices(
         )
       : [],
   );
-  const feed = demoFeedApi(now, hidden);
+  const feed = demoFeedApi(now, hidden, variant === 'trends');
   return {
     feed,
     collections: demoCollectionsApi(feed),
@@ -95,7 +104,12 @@ export function demoServices(
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
     catalogue: demoCatalogueApi(now, hidden, variant !== 'reader' && variant !== 'discover'),
-    adminApi: demoAdminApi(now, variant !== 'reader' && variant !== 'discover'),
+    adminApi: demoAdminApi(
+      now,
+      variant !== 'reader' && variant !== 'discover',
+      true,
+      variant === 'trends',
+    ),
     settings: demoSettingsApi(
       variant === 'unsaved',
       fresh ? { state: 'not_started', step: null } : undefined,

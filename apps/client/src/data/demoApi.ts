@@ -7,7 +7,9 @@ import {
   DEMO_STORY,
   DEMO_STORY_LETTER,
   DEMO_TOPICS,
+  DEMO_TRENDS,
   demoEntries,
+  demoTrendEntries,
 } from './demoData';
 import { demoPicks, demoTopicItems } from './demoTopics';
 import { isFacet, TooManyTopics, type TopicNode, type TopicsApi } from './topicsApi';
@@ -49,16 +51,21 @@ export type DemoFeedApi = FeedApi & {
 export function demoFeedApi(
   now: Date = new Date(),
   hidden: ReadonlySet<string> = new Set(),
+  trending = false,
 ): DemoFeedApi {
   const { entries, bodies } = demoEntries(now);
   // Ranked once from the sample items, as the database's backfill does (spec 093).
   const rows: FeedEntry[] = withRankTimes(entries).sort(byRank);
-  const find = (id: string) => rows.find((r) => r.id === id);
+  /** Articles on trend cards from outlets the reader doesn't follow: never in the feed itself. */
+  const trends = demoTrendEntries(now);
+  const outside: FeedEntry[] = trending ? withRankTimes(trends.entries) : [];
+  const find = (id: string) => rows.find((r) => r.id === id) ?? outside.find((r) => r.id === id);
   const setRead = (entry: FeedEntry, read: boolean) => {
     entry.is_read = read;
     entry.read_at = read ? new Date().toISOString() : null;
   };
-  const isHidden = (entry: FeedEntry) => entry.source_id !== null && hidden.has(entry.source_id);
+  const isHidden = (entry: FeedEntry) =>
+    outside.includes(entry) || (entry.source_id !== null && hidden.has(entry.source_id));
   // Items the reader hid one by one (spec 043).
   const hiddenItems = new Set<string>();
   // Newsletters the reader got into (spec 128).
@@ -84,6 +91,17 @@ export function demoFeedApi(
         a.saved_at === b.saved_at
           ? b.id.localeCompare(a.id)
           : (b.saved_at as string).localeCompare(a.saved_at as string),
+      );
+  /** Outlets the reader follows first, then the others, each newest first (spec 141). */
+  const trendRows = (index: number) =>
+    (trends.items[index] as string[])
+      .map((id) => find(id) as FeedEntry)
+      .filter((r) => !hiddenItems.has(r.id))
+      .map((r) => copy(r))
+      .sort((a, b) =>
+        a.hidden === b.hidden
+          ? b.feed_time.localeCompare(a.feed_time)
+          : Number(a.hidden) - Number(b.hidden),
       );
   const visible = (entry: FeedEntry, options: ViewOptions = {}) =>
     options.showHidden === true || !hiddenItems.has(entry.id);
@@ -197,6 +215,26 @@ export function demoFeedApi(
     },
     async setStarted(id) {
       started.add(id);
+    },
+    async trends() {
+      if (!trending) return [];
+      return DEMO_TRENDS.map(({ id, name, topics }, index) => {
+        const entries = trendRows(index);
+        return {
+          id,
+          name,
+          topics: [...topics],
+          outlets: new Set(entries.map((e) => e.source_id)).size,
+          newest: entries.map(rankTime).sort().at(-1) as string,
+          items: entries.map((e) => e.id),
+          entries: entries.slice(0, 6),
+        };
+      });
+    },
+    async trend(id) {
+      const index = trending ? DEMO_TRENDS.findIndex((t) => t.id === id) : -1;
+      const found = DEMO_TRENDS[index];
+      return found ? { id, name: found.name, entries: trendRows(index) } : null;
     },
     async entry(id) {
       const entry = find(id);

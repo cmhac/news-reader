@@ -36,8 +36,8 @@ export interface Place {
   top: number;
 }
 
-/** The part of a row that is measured: the item, not the day heading that may move off it. */
-const itemOf = (row: Element) => row.querySelector('article') ?? row;
+/** The part of a row that is measured: the item or the trend card, not the day heading that may move off it. */
+const itemOf = (row: Element) => row.querySelector('.nr-trend, article') ?? row;
 
 const pinnedRow = (row: Element) => row.closest('[aria-labelledby="nr-pinned-heading"]') !== null;
 

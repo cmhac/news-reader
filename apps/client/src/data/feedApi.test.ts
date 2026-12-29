@@ -69,6 +69,31 @@ function fakeClient(results: Result[], session: unknown = { user: { id: 'me' } }
   return { client: client as unknown as SupabaseClient, calls };
 }
 
+describe('trending (spec 141)', () => {
+  it('reads what is trending, and one trend', async () => {
+    const row = { id: 't', name: 'Moon', outlets: 5, newest: '2026-12-29T15:00:00Z' };
+    const page = { id: 't', name: 'Moon', entries: [{ id: 'a' }] };
+    const { client, calls } = fakeClient([
+      {
+        data: [
+          { ...row, topics: ['13000000'], item_ids: ['a', 'b'], entries: [{ id: 'a' }] },
+          { ...row, topics: null, item_ids: [], entries: null },
+        ],
+      },
+      { data: [page] },
+      { data: [] },
+    ]);
+    const api = supabaseFeedApi(client);
+    expect(await api.trends()).toEqual([
+      { ...row, topics: ['13000000'], items: ['a', 'b'], entries: [{ id: 'a' }] },
+      { ...row, topics: [], items: [], entries: [] },
+    ]);
+    expect(await api.trend('t')).toEqual(page);
+    expect(await api.trend('gone')).toBeNull();
+    expect(calls).toContainEqual(['rpc', 'trend_entries', { p_trend: 't' }]);
+  });
+});
+
 const entry = (id: string) => ({ id, feed_time: '2026-12-10T14:00:00Z' });
 
 describe('filters', () => {

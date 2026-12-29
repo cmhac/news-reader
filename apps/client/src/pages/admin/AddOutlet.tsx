@@ -1,6 +1,6 @@
 import { Button } from '@news-reader/ui';
-import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { addressOf, type OutletDraft } from '../../data/adminApi';
 import {
   DirectoryError,
@@ -76,7 +76,9 @@ export function AddOutlet({
   const navigate = useNavigate();
   const outlets = Array.isArray(store.outlets) ? store.outlets : [];
   const outlet = sourceId ? outlets.find((o) => o.id === sourceId) : undefined;
-  const [query, setQuery] = useState('');
+  // Requests sends a site found in a trend here with what to search for (spec 141).
+  const asked = useSearchParams()[0].get('find') ?? '';
+  const [query, setQuery] = useState(asked);
   const [found, setFound] = useState<Found | null>(null);
   const [results, setResults] = useState<Results | null>(null);
   const [viewing, setViewing] = useState<Viewing | null>(null);
@@ -124,8 +126,7 @@ export function AddOutlet({
     setResults({ query: text.trim(), accounts: page.accounts, cursor: page.cursor });
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const submit = async () => {
     const turn = ++latest.current;
     const kind = looksLikeHandle(query);
     setBusy(true);
@@ -153,6 +154,11 @@ export function AddOutlet({
       if (turn === latest.current) setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (asked) void submit();
+    // Once, when the screen opens.
+  }, []);
 
   const choose = async (account: AccountResult) => {
     const turn = ++latest.current;
@@ -313,7 +319,12 @@ export function AddOutlet({
     <div className="nr-admin-form">
       {back}
       <h2 className="nr-page__title">{outlet ? 'Add account' : 'Add outlet'}</h2>
-      <form onSubmit={(e) => void submit(e)}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
         <label className="nr-field" htmlFor="nr-add-handle">
           Find the outlet on Bluesky
         </label>

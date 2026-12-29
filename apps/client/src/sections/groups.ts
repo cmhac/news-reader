@@ -1,12 +1,25 @@
 import type { FeedEntry } from '@news-reader/contracts';
 import { toView, type FeedItemView } from '../feed/model';
-import { byRank } from '../feed/order';
+import { byRank, rankTime } from '../feed/order';
+import { MIN_ARTICLES, type PlacedTrend } from '../trends/placeTrends';
 import { homeOf, isFresh, SECTION_ITEMS, type Layout } from './layout';
 
 /** How many newsletters Earlier lists under the unread cards (spec 139 FR-008). */
 export const EARLIER_LETTERS = 4;
 
 export const isLetter = (entry: FeedEntry): boolean => entry.source_kind === 'newsletter';
+
+/** How many articles a trend card shows (spec 141 FR-011). */
+export const TREND_ROWS = 3;
+
+/** A trend card, ready to draw. */
+export interface TrendView {
+  id: string;
+  name: string;
+  rows: FeedItemView[];
+  /** All its articles, the ones not shown too. */
+  count: number;
+}
 
 /** One part of the feed, ready to draw (spec 137). */
 export interface Group {
@@ -28,6 +41,8 @@ export interface Group {
   rest: number;
   /** Day headings between the rows. */
   days: boolean;
+  /** A trend card, and how many rows are above it. */
+  trend: (TrendView & { after: number }) | null;
 }
 
 export interface GroupInput {
@@ -37,6 +52,8 @@ export interface GroupInput {
   entries: readonly FeedEntry[];
   /** The newsletters shown as cards. */
   pinned: readonly FeedEntry[];
+  /** The articles on trend cards. */
+  held?: readonly FeedEntry[];
   /** There are older newsletters than the ones in `entries`. */
   lettersMore: boolean;
   now: Date;
@@ -65,6 +82,7 @@ const blank = (key: string, name: string | null, over: Partial<Group>): Group =>
   all: false,
   rest: 0,
   days: false,
+  trend: null,
   ...over,
 });
 
@@ -89,12 +107,51 @@ function lettersGroup({ entries, pinned, lettersMore, now }: GroupInput): Group 
   });
 }
 
+/** Rows of a trend card: one line of outlet and time, and a picture on the first that has one. */
+function trendRows(entries: readonly FeedEntry[], now: Date): FeedItemView[] {
+  let pictured = false;
+  return entries.map((entry) => {
+    const view = toView(entry, now);
+    const image = pictured ? undefined : view.model.image;
+    pictured ||= image !== undefined;
+    return { ...view, model: { ...view.model, variant: 'row', dek: undefined, image } };
+  });
+}
+
+/** The card as it is now, or null when the reader hid all but one of its articles. */
+function trendView(
+  { id, name, items }: PlacedTrend,
+  held: ReadonlyMap<string, FeedEntry>,
+  now: Date,
+): TrendView | null {
+  const left = items.filter((i) => held.get(i)?.item_hidden !== true);
+  const rows = left.flatMap((i) => {
+    const entry = held.get(i);
+    return entry ? [entry] : [];
+  });
+  return rows.length < MIN_ARTICLES
+    ? null
+    : { id, name, rows: trendRows(rows.slice(0, TREND_ROWS), now), count: left.length };
+}
+
 /** The articles by topic: the layout filled with the rows as they are, and what came since (R6). */
 function sectionGroups(
   layout: Layout,
   articles: readonly FeedEntry[],
-  { now, nameOf }: GroupInput,
+  { now, nameOf, held = [] }: GroupInput,
 ): Group[] {
+  const trending = new Map(held.map((e) => [e.id, e]));
+  const cards = layout.trends.flatMap((placed) => {
+    const view = trendView(placed, trending, now);
+    return view ? [{ placed, view }] : [];
+  });
+  const cardIn = (topic: string | null, rows: readonly FeedEntry[]): Group['trend'] => {
+    const card = cards.find((c) => c.placed.topic === topic);
+    if (!card) return null;
+    const newest = Date.parse(card.placed.newest);
+    const older = rows.findIndex((e) => Date.parse(rankTime(e)) < newest);
+    return { ...card.view, after: topic === null || older < 0 ? rows.length : older };
+  };
   const byId = new Map(articles.map((e) => [e.id, e]));
   const live = (ids: readonly string[]) =>
     ids
@@ -107,6 +164,8 @@ function sectionGroups(
     ...layout.latest,
     ...layout.more,
     ...layout.sections.flatMap((s) => s.items),
+    // While its card shows. Without one the articles are where they would have been.
+    ...cards.flatMap((c) => c.placed.items),
   ]);
   const since = articles.filter((e) => !placed.has(e.id));
   const fresh = since.filter((e) => isFresh(e, layout.at));
@@ -116,16 +175,17 @@ function sectionGroups(
     Math.max(Date.parse(e.feed_time), Date.parse(e.item.first_seen_at)) > layout.at;
   const back = fresh.filter((e) => !isNew(e));
   const backIn = (topic: string | null) => back.filter((e) => homeOf(e, layout.sections) === topic);
+  const latest = [...fresh.filter(isNew), ...live(layout.latest)];
   return [
-    blank('latest', 'Latest', {
-      rows: withLead([...fresh.filter(isNew), ...live(layout.latest)], now),
-    }),
+    blank('latest', 'Latest', { rows: withLead(latest, now), trend: cardIn(null, latest) }),
     ...layout.sections.map(({ topic, busy, items }) => {
       const all = [...live(items), ...backIn(topic)].sort(byRank);
+      const shown = all.slice(0, SECTION_ITEMS);
       return blank(`topic:${topic}`, nameOf(topic), {
         topic,
         busy,
-        rows: withLead(all.slice(0, SECTION_ITEMS), now),
+        rows: withLead(shown, now),
+        trend: cardIn(topic, shown),
         rest: Math.max(0, all.length - SECTION_ITEMS),
       });
     }),
@@ -160,7 +220,7 @@ export function groupFeed(input: GroupInput): Group[] {
             days: true,
           }),
         ]
-  ).filter((g) => g.rows.length > 0);
+  ).filter((g) => g.rows.length > 0 || g.trend);
   if (!hasLetters) return groups;
   if (groups.length === 0) return [letters];
   return [

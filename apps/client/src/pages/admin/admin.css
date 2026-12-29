@@ -240,6 +240,18 @@ p.nr-admin-callout {
   font: 400 var(--nr-text-small) / 1.45 var(--nr-font-sans);
 }
 
+/* The way to the error behind the trending notice: the app's ink, not the browser's blue. */
+.nr-admin-trends__link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nr-target);
+  /* The tap area reaches into the box's padding, so the words keep the notice's spacing. */
+  margin-block: calc(-1 * var(--nr-space-3));
+  color: inherit;
+  font: 600 var(--nr-text-small) / 1.45 var(--nr-font-sans);
+}
+
 /* Confirmations. */
 .nr-admin-sheet__head {
   display: flex;

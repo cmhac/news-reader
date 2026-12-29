@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AdminAccount, AdminOutlet, AdminUser } from '../../data/adminApi';
 import type { AdminInvitation } from '../../data/invitations';
 import {
+  runCounts,
   attention,
   dayLabel,
   invitationLine,
@@ -30,6 +31,7 @@ const outlet: AdminOutlet = {
   keepOtherSites: false,
   shareMinimum: 3,
   suggestions: 0,
+  addedAutomatically: false,
 };
 const account: AdminAccount = {
   id: 'a',
@@ -201,5 +203,23 @@ describe('the publication registry (spec 124)', () => {
     expect(sharedLate({ neededSince: at(61), lastOkAt: null }, NOW)).toMatch(
       /^Shared links haven’t been read since .* Next try within 10 minutes\.$/,
     );
+  });
+});
+
+describe('runs of trending stories (spec 141)', () => {
+  it('counts articles found and stories added', () => {
+    const run = {
+      id: 'r',
+      service: 'trends',
+      startedAt: NOW.toISOString(),
+      finishedAt: null,
+      status: 'success' as const,
+      itemsSeen: 1,
+      itemsWritten: 12,
+      errorSummary: null,
+      failingAccounts: 0,
+    };
+    expect(runCounts(run)).toBe('1 article found · 12 stories added');
+    expect(serviceName('trends')).toBe('Trending stories');
   });
 });

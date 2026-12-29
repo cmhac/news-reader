@@ -34,7 +34,7 @@ Measured on Dec 29, 2026 in three test threads (issues 254, 255 and 256). The sa
 
 - **Decision**: `getProfile` for the site's own domain as handle (`verification.verifiedStatus`), and one SPARQL query to Wikidata for up to 30 sites by official website (P856) with a news type. Both: added. One: Admin. Neither: skipped, checked again after 30 days.
 - **Rationale**: 62 of 62 names were right. A page's own site name can't be used, since it says whatever the page says.
-- **English**: at least 80% of the account's last 50 posts that give a language say English, and its link titles pass a common-word check. Without an account, only the word check on the titles seen.
+- **English**: more than half of the account's last 50 posts read as English in a common-word check, and so do they and the link titles together. The language a post names isn't used: on Dec 29, Le Monde's 50 French posts all named English, 40 of The Kyiv Independent's English posts named Ukrainian, and the Guardian's named none, while the text check found 0, 49 and 49 of 50. Without an account, only the word check on the titles seen.
 - **Clashes**: same name, or a Wikidata entry whose other websites belong to an outlet: waits in Admin (Politico and Politico Europe).
 - **Courtesy**: Wikidata asks for a User-Agent that says what the client is (browser-like ones got 403). The job uses the worker's own.
 

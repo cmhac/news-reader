@@ -72,6 +72,22 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
   /** Grows when the sections should be worked out from rows that are only now on their way in. */
   const [asked, setAsked] = useState(0);
 
+  /**
+   * Asks what is trending, beside the feed itself. The feed never waits for the answer (spec 141
+   * SC-006): one that comes after the sections are made is for the next time.
+   */
+  const askTrends = useCallback(() => {
+    const { api, memory: held } = now.current;
+    api.trends().then(
+      (trends) => {
+        held.trends = trends;
+      },
+      () => {
+        held.trends = [];
+      },
+    );
+  }, []);
+
   const make = useCallback(async (tooLate = false) => {
     run.current += 1;
     const mine = run.current;
@@ -110,7 +126,10 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
         ),
       );
       if (mine !== run.current) return;
-      layout = layOut({ ...from, older });
+      const { trends } = now.current.memory;
+      layout = layOut({ ...from, older, trends });
+      const cards = new Set(layout.trends.map((t) => t.id));
+      now.current.feed.hold(trends.filter((t) => cards.has(t.id)).flatMap((t) => t.entries));
       const shown = new Set(layout.sections.flatMap((s) => s.items));
       now.current.feed.add([...older.values()].flat().filter((e) => shown.has(e.id)));
     }
@@ -133,6 +152,11 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
   const settled = bar !== null && opened && !opening;
   const usable = made !== null && made.load === feed.load && made.outlets === outlets;
   const reopened = usable && made.openings !== openings;
+
+  const wanted = folds(filter) && !(usable && !reopened);
+  useEffect(() => {
+    if (wanted) askTrends();
+  }, [wanted, askTrends]);
 
   useEffect(() => {
     if (!main || !settled || (usable && !reopened)) return;
@@ -160,11 +184,12 @@ export function useFeedLayout(options: FeedLayoutOptions): FeedLayout {
   }, [waiting, make]);
 
   const refresh = useCallback(async () => {
+    askTrends();
     await now.current.feed.refresh();
     // Asks for the topics again only when there are none.
     await now.current.store.open();
     setAsked((n) => n + 1);
-  }, []);
+  }, [askTrends]);
 
   const moved = useCallback((entry: FeedEntry) => {
     const { memory: held } = now.current;

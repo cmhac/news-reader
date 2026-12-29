@@ -22,7 +22,7 @@ A new scheduled job reads the trends every 10 minutes. The job that sorts articl
 
 ## Status
 
-Being built (Dec 29, 2026)
+Built, in review (Dec 29, 2026)
 
 ## Links
 

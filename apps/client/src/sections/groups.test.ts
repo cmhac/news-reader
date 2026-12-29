@@ -124,3 +124,64 @@ describe('groupFeed: articles (spec 137)', () => {
     expect(groups.map((g) => g.key)).toEqual(['latest']);
   });
 });
+
+describe('groupFeed: trend cards (spec 141)', () => {
+  const others = ['x', 'y', 'z', 'w'].map((id, i) => ({
+    ...story(id, 2.5 + i, [HEALTH], i !== 0),
+    hidden: true,
+  }));
+  const trend = (over = {}) => ({
+    id: 't',
+    name: 'Trend',
+    topics: [HEALTH],
+    outlets: 4,
+    newest: others[0]!.feed_time,
+    items: others.map((e) => e.id),
+    entries: others,
+    ...over,
+  });
+  const cardOf = (key: string, trends = [trend()], held: FeedEntry[] = others) =>
+    draw({ layout: layOut({ at: AT, entries, topics, trends }), held }).find((g) => g.key === key)
+      ?.trend;
+
+  it('puts a section’s card at its newest article’s place, and Latest’s at the end', () => {
+    expect(cardOf(`topic:${HEALTH}`)?.after).toBe(1);
+    const old = trend({ newest: story('q', 30).feed_time });
+    expect(cardOf(`topic:${HEALTH}`, [old])?.after).toBe(5);
+    expect(cardOf('latest', [trend({ outlets: 5 })])?.after).toBe(5);
+    expect(cardOf('latest')).toBeNull();
+  });
+
+  it('shows 3 articles, with a picture on the first that has one, and counts them all', () => {
+    const card = cardOf(`topic:${HEALTH}`)!;
+    expect(card.count).toBe(4);
+    expect(card.rows.map((r) => [r.id, r.model.variant, r.model.image !== undefined])).toEqual([
+      ['x', 'row', false],
+      ['y', 'row', true],
+      ['z', 'row', false],
+    ]);
+  });
+
+  it('leaves out what the reader hides, then the card once one article is left', () => {
+    const hide = (n: number) => others.map((e, i) => ({ ...e, item_hidden: i < n }));
+    expect(cardOf(`topic:${HEALTH}`, [trend()], hide(1))).toMatchObject({ count: 3 });
+    expect(cardOf(`topic:${HEALTH}`, [trend()], hide(3))).toBeNull();
+  });
+
+  it('gives the articles normal cards again when their trend card is gone', () => {
+    const items = ['h0', 'h1'];
+    const held = health.slice(0, 2);
+    const layoutOf = layOut({
+      at: AT,
+      entries,
+      topics,
+      trends: [trend({ items, entries: held })],
+    });
+    const shown = (rows: FeedEntry[]) =>
+      ids(draw({ layout: layoutOf, held: rows }), `topic:${HEALTH}`);
+    expect(shown(held)).toEqual(['h2', 'h3', 'h4', 'h5', 'h6']);
+    const hidden = [{ ...held[0]!, item_hidden: true }, held[1]!];
+    expect(shown(hidden)).toContain('h1');
+    expect(ids(draw({ layout: layoutOf, held: undefined }), `topic:${HEALTH}`)).toContain('h0');
+  });
+});

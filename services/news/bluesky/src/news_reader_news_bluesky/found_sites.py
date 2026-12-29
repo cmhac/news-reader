@@ -327,15 +327,12 @@ def _record(post: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def english(posts: Sequence[Mapping[str, Any]], titles: Sequence[str]) -> bool:
-    """Four of five of the account's posts that name a language name English, and its posts and the
-    headlines people link to read as English."""
-    named: list[bool] = []
-    for post in posts:
-        langs = _record(post).get("langs")
-        if isinstance(langs, list) and langs:
-            named.append(any(isinstance(x, str) and x.lower().split("-")[0] == "en" for x in langs))
-    texts = [str(_record(post).get("text") or "") for post in posts]
-    return sum(named) * 5 >= len(named) * 4 and _reads_english([*titles, *texts])
+    """More than half of the account's posts read as English, and so do all of them together with the
+    headlines people link to. The language a post names is no use: Le Monde's French posts say
+    English, The Kyiv Independent's English ones say Ukrainian, and the Guardian's say nothing."""
+    texts = [t for post in posts if (t := str(_record(post).get("text") or "").strip())]
+    read = sum(_reads_english([text]) for text in texts)
+    return (not texts or read * 2 > len(texts)) and _reads_english([*titles, *texts])
 
 
 async def check_site(

@@ -217,3 +217,98 @@ export function demoEntries(
   }
   return { entries, bodies };
 }
+
+/** Outlets on the sample trend cards that no sample reader follows (spec 141). */
+const TREND_OUTLETS = [
+  { id: 'demo-outlet-6', name: 'Houston Chronicle', host: 'houstonchronicle.com' },
+  { id: 'demo-outlet-7', name: 'The Seattle Times', host: 'seattletimes.com' },
+  { id: 'demo-outlet-8', name: 'The Denver Post', host: 'denverpost.com' },
+] as const;
+
+const LAUNCH = ['13000000', '20001298'];
+const COUNCIL = ['11000000', '20000593', '20000612'];
+const MUSEUM = ['01000000', '20000038'];
+
+/**
+ * What is trending in the sample app, newest first: one for Latest that 7 outlets cover, one with 3
+ * articles and one with 2 for the topic sections. `items` that aren't in the sample feed are from
+ * outlets the reader doesn't follow: minutes ago, then the headline.
+ */
+export const DEMO_TRENDS: readonly {
+  id: string;
+  name: string;
+  topics: readonly string[];
+  feed: readonly string[];
+  others: readonly (readonly [number, string])[];
+}[] = [
+  {
+    id: 'demo-trend-1',
+    name: 'Sample Moon Launch',
+    topics: LAUNCH,
+    feed: ['demo-news-2', 'demo-news-10', 'demo-news-16', 'demo-news-9'],
+    others: [
+      [25, 'Sample rocket lifts off after two delays and a long wait'],
+      [48, 'What the sample launch means for the next crewed flight'],
+      [95, 'Crowds fill the beaches to watch a sample rocket launch'],
+      [130, 'Sample explainer: how a rocket gets to the Moon'],
+      [180, 'Weather clears for the sample launch window'],
+    ],
+  },
+  {
+    id: 'demo-trend-2',
+    name: 'Bus Lane Vote',
+    topics: COUNCIL,
+    feed: DEMO_STORY_ITEMS,
+    others: [[210, 'Sample analysis: what bus lanes did for travel times elsewhere']],
+  },
+  {
+    id: 'demo-trend-3',
+    name: 'Museum Reopening',
+    topics: MUSEUM,
+    feed: ['demo-news-24'],
+    others: [[600, 'Sample museum opens its doors after four years']],
+  },
+];
+
+/** The sample trends' articles from outlets the reader doesn't follow, and each trend's article ids. */
+export function demoTrendEntries(now: Date): { entries: FeedEntry[]; items: string[][] } {
+  const entries: FeedEntry[] = [];
+  const items = DEMO_TRENDS.map((trend) => [
+    ...trend.feed,
+    ...trend.others.map(([minutes, title], n) => {
+      const outlet = TREND_OUTLETS[n % TREND_OUTLETS.length] as (typeof TREND_OUTLETS)[number];
+      const id = `${trend.id}-${n + 1}`;
+      const time = new Date(now.getTime() - minutes * 60_000).toISOString();
+      entries.push({
+        id,
+        feed_time: time,
+        is_read: false,
+        read_at: null,
+        source_id: outlet.id,
+        sender_id: null,
+        source_name: outlet.name,
+        source_kind: 'outlet',
+        source_avatar_url: null,
+        hidden: true,
+        item: {
+          id,
+          platform: 'news',
+          external_id: id,
+          url: `https://www.${outlet.host}/sample/${id}`,
+          title,
+          description: null,
+          image_url: n === 1 ? null : DEMO_IMAGE,
+          first_seen_at: time,
+          feed_time: time,
+          source_id: outlet.id,
+        },
+        topics: [...trend.topics],
+        story_group_id: null,
+        story_others: 0,
+        story_folded: false,
+      });
+      return id;
+    }),
+  ]);
+  return { entries, items };
+}

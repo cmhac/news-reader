@@ -46,6 +46,11 @@ export interface Feed {
   /** The rows behind `items` and `pinned`, for the main feed's sections (spec 137). */
   entries: readonly FeedEntry[];
   pinnedEntries: readonly FeedEntry[];
+  /**
+   * The articles on trend cards (spec 141), from outlets the reader follows or not, so read marks,
+   * saving and hiding work on them. They are never part of `entries` by being here.
+   */
+  held: readonly FeedEntry[];
   /** Which load the rows came from: a new one each time the feed starts over. */
   load: number;
   /** The filter those rows are for, as its key: the last one until the new feed is here. */
@@ -79,6 +84,8 @@ export interface Feed {
   check: () => Promise<void>;
   /** Adds rows from further down than the pages loaded so far (spec 137 FR-006). */
   add: (rows: readonly FeedEntry[]) => void;
+  /** Keeps articles of a trend, or newer copies of them. */
+  hold: (rows: readonly FeedEntry[]) => void;
   retry: () => void;
   setRead: (id: string, read: boolean) => void;
   /** Hides an item from the feed, or shows it again (spec 043). */
@@ -137,6 +144,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const [load, setLoad] = useState({ id: 0, key, split: false });
   const [entries, setEntries] = useState<FeedEntry[]>([]);
   const [pinnedEntries, setPinnedEntries] = useState<FeedEntry[]>([]);
+  const [held, setHeld] = useState<FeedEntry[]>(() => remember?.memory.held ?? []);
   const [hasMore, setHasMore] = useState(false);
   const [lettersMore, setLettersMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -150,6 +158,8 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   entriesRef.current = entries;
   const pinnedRef = useRef(pinnedEntries);
   pinnedRef.current = pinnedEntries;
+  const heldRef = useRef(held);
+  heldRef.current = held;
   /** The last row of the last page fetched: where "Show older items" continues. */
   const cursorRef = useRef<FeedEntry | undefined>(undefined);
   /** The last newsletter fetched while there are more below it, in a split feed (spec 139). */
@@ -295,19 +305,19 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     let live = true;
     loadRef.current += 1;
     goneRef.current = { items: new Set(), senders: new Set() };
-    const held = kept();
-    if (held) {
-      cursorRef.current = held.cursor;
-      pagesRef.current = held.pages;
-      holdLetters(held.letters);
-      hasMoreRef.current = held.hasMore;
-      pinnedRef.current = held.pinned;
-      setPinnedEntries(held.pinned);
-      setEntries(held.entries);
-      setHasMore(held.hasMore);
-      setCounts(held.counts);
-      setUpdatedAt(held.updatedAt);
-      setLoad({ id: held.load, key, split: lettersOf(held.pages) !== null });
+    const before = kept();
+    if (before) {
+      cursorRef.current = before.cursor;
+      pagesRef.current = before.pages;
+      holdLetters(before.letters);
+      hasMoreRef.current = before.hasMore;
+      pinnedRef.current = before.pinned;
+      setPinnedEntries(before.pinned);
+      setEntries(before.entries);
+      setHasMore(before.hasMore);
+      setCounts(before.counts);
+      setUpdatedAt(before.updatedAt);
+      setLoad({ id: before.load, key, split: lettersOf(before.pages) !== null });
       setStatus('ready');
       void check();
       return;
@@ -393,6 +403,11 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     updatedAt,
   ]);
 
+  useEffect(() => {
+    const memory = rememberRef.current?.memory;
+    if (memory) memory.held = held;
+  }, [held]);
+
   /** Changes the kept main feed too, so an item read or hidden in a topic is so there as well. */
   const alsoKept = useCallback((change: (rows: FeedEntry[]) => FeedEntry[]) => {
     const rows = rememberRef.current?.memory.rows;
@@ -476,6 +491,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
             .map((e) => latest.get(e.id) as FeedEntry);
           return added.reduce(insertSorted, kept);
         });
+        setHeld((current) => current.map((e) => (wanted(e) ? (fresh.get(e.id) ?? e) : e)));
         if (!read.cursor) {
           cursorRef.current = read.rows[read.rows.length - 1];
           setHasMore(read.hasMore);
@@ -500,6 +516,14 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       setEntries((current) => dated([...rows]).reduce(insertSorted, current)),
     [dated],
   );
+
+  const hold = useCallback((rows: readonly FeedEntry[]) => {
+    // Hidden a moment ago: this copy is from before the server knew.
+    const fresh = rows.filter((e) => !goneRef.current.items.has(e.id));
+    if (fresh.length === 0) return;
+    const ids = new Set(fresh.map((e) => e.id));
+    setHeld((current) => [...current.filter((e) => !ids.has(e.id)), ...fresh]);
+  }, []);
 
   // New-item checks: every two minutes, when the window gets focus, when the network returns, and
   // when a quick fetch stored newsletters (spec 089).
@@ -558,6 +582,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
         current.map((entry) => (ids.has(entry.id) ? change(entry) : entry));
       setEntries(apply);
       setPinnedEntries(apply);
+      setHeld(apply);
       alsoKept(apply);
     },
     [alsoKept],
@@ -575,7 +600,9 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
 
   const find = useCallback(
     (id: string) =>
-      entriesRef.current.find((e) => e.id === id) ?? pinnedRef.current.find((e) => e.id === id),
+      entriesRef.current.find((e) => e.id === id) ??
+      pinnedRef.current.find((e) => e.id === id) ??
+      heldRef.current.find((e) => e.id === id),
     [],
   );
 
@@ -633,6 +660,13 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     [api, failed],
   );
 
+  /** An article on a trend card is marked, not dropped: the card leaves out the hidden ones. */
+  const markHeld = useCallback(
+    (id: string, hidden: boolean) =>
+      setHeld((current) => current.map((e) => (e.id === id ? { ...e, item_hidden: hidden } : e))),
+    [],
+  );
+
   const setHidden = useCallback(
     (id: string, hidden: boolean) => {
       const entry = find(id);
@@ -645,7 +679,9 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
         removedRef.current = null;
       } else if (hidden && entry) {
         const pinned = pinnedRef.current.some((e) => e.id === id);
-        removedRef.current = { entry: { ...entry, item_hidden: false }, pinned };
+        const listed = pinned || entriesRef.current.some((e) => e.id === id);
+        removedRef.current = listed ? { entry: { ...entry, item_hidden: false }, pinned } : null;
+        markHeld(id, true);
         const drop = (current: FeedEntry[]) => current.filter((e) => e.id !== id);
         setEntries(drop);
         setPinnedEntries(drop);
@@ -654,7 +690,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       setHiddenUndo(hidden ? { id } : null);
       sendHidden(id, hidden);
     },
-    [find, bump, update, sendHidden, alsoKept],
+    [find, bump, update, sendHidden, alsoKept, markHeld],
   );
 
   /** A read newsletter's wait is over (spec 080): it leaves the pinned group for its place in the dated list. */
@@ -720,13 +756,14 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       if (!removed.entry.is_read) bump(removed.entry, 1, removed.pinned);
       if (removed.pinned) setPinnedEntries((current) => insertSorted(current, removed.entry));
       else setEntries((current) => insertSorted(current, removed.entry));
+      markHeld(id, false);
     } else {
       const entry = find(id);
       if (entry?.item_hidden && !entry.is_read) bump(entry, 1);
       update(new Set([id]), (e) => ({ ...e, item_hidden: false }));
     }
     sendHidden(id, false);
-  }, [hiddenUndo, bump, find, update, sendHidden]);
+  }, [hiddenUndo, bump, find, update, sendHidden, markHeld]);
 
   const dismissHide = useCallback(() => setHiddenUndo(null), []);
 
@@ -736,9 +773,14 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       const topic = topicOf(current);
       const shows = (e: FeedEntry) =>
         inTopic(e, topic) &&
+        // An outlet the reader doesn't follow is only on trend cards (spec 141).
+        !(current.kind === 'all' && e.hidden) &&
         !(folds(current) && e.story_folded === true) &&
         (viewRef.current.showHidden || !e.item_hidden);
-      alsoKept((held) => held.map((e) => rows.find((r) => r.id === e.id) ?? e));
+      const refreshed = (list: FeedEntry[]) =>
+        list.map((e) => rows.find((r) => r.id === e.id) ?? e);
+      alsoKept(refreshed);
+      setHeld(refreshed);
       for (const row of rows) {
         const inPinned = pinnedRef.current.some((e) => e.id === row.id);
         const inList = entriesRef.current.some((e) => e.id === row.id);
@@ -809,6 +851,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     items,
     entries,
     pinnedEntries,
+    held,
     load: load.id,
     shown: load.key,
     split: load.split,
@@ -821,11 +864,15 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     unread,
     shownUnread,
     hiddenUndo,
-    find: (id) => entries.find((e) => e.id === id) ?? pinnedEntries.find((e) => e.id === id),
+    find: (id) =>
+      entries.find((e) => e.id === id) ??
+      pinnedEntries.find((e) => e.id === id) ??
+      held.find((e) => e.id === id),
     loadMore,
     refresh,
     check: quietCheck,
     add,
+    hold,
     checking,
     retry: () => setAttempt((n) => n + 1),
     setRead,

@@ -70,6 +70,19 @@ describe('services', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('has a variant with trends in the feed, and an outage and sites waiting in Admin (spec 141)', async () => {
+    expect(demoVariant('?demo=trends')).toBe('trends');
+    const trends = demoServices(new Date(), 'trends');
+    const usual = demoServices(new Date());
+    expect(await trends.feed.trends()).toHaveLength(3);
+    expect(await trends.adminApi.trendOutage()).not.toBeNull();
+    expect(await trends.adminApi.foundSites()).toHaveLength(3);
+    expect(await usual.feed.trends()).toEqual([]);
+    expect(await usual.feed.trend('demo-trend-1')).toBeNull();
+    expect(await usual.adminApi.trendOutage()).toBeNull();
+    expect(await usual.adminApi.foundSites()).toEqual([]);
+  });
+
   it('has a new-reader variant with no outlets and setup not started (spec 062)', async () => {
     expect(demoVariant('?demo=onboarding')).toBe('onboarding');
     const ok = () => ({}) as never;

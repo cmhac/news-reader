@@ -7,6 +7,7 @@ import type {
   AdminUser,
   Run,
   SharedReading,
+  TrendOutage,
   WorkerError,
 } from '../data/adminApi';
 import type { AdminInvitation } from '../data/invitations';
@@ -45,6 +46,8 @@ export interface AdminStore {
   accounts: AdminAccount[];
   /** Whether shared links are being read (spec 124); null when nobody could say. */
   sharedReading: SharedReading | null;
+  /** Trending stories have stopped working (spec 141); null while they work or nobody could say. */
+  trendOutage: TrendOutage | null;
   runs: Loaded<Run[]>;
   errors: Loaded<WorkerError[]>;
   users: Loaded<AdminUser[]>;
@@ -67,6 +70,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
   const [outlets, setOutlets] = useState<Loaded<AdminOutlet[]>>(null);
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
   const [sharedReading, setSharedReading] = useState<SharedReading | null>(null);
+  const [trendOutage, setTrendOutage] = useState<TrendOutage | null>(null);
   const [runs, setRuns] = useState<Loaded<Run[]>>(null);
   const [errors, setErrors] = useState<Loaded<WorkerError[]>>(null);
   const [users, setUsers] = useState<Loaded<AdminUser[]>>(null);
@@ -80,8 +84,10 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
         api.accounts(),
         // Only a notice depends on this, so the outlets show without it.
         api.sharedReading().catch(() => null),
+        api.trendOutage().catch(() => null),
       ]).then(
-        ([o, a, reading]) => {
+        ([o, a, reading, outage]) => {
+          setTrendOutage(outage);
           setSharedReading(reading);
           setOutlets(o);
           setAccounts(a);
@@ -95,6 +101,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
       Promise.all([
         api.runs().then(setRuns, () => setRuns('error')),
         api.errors().then(setErrors, () => setErrors('error')),
+        api.trendOutage().then(setTrendOutage, () => undefined),
       ]).then(() => undefined),
     [api],
   );
@@ -114,6 +121,7 @@ function useAdminStore(app: ReadyState, say: (m: string) => void): AdminStore {
     outlets,
     accounts,
     sharedReading,
+    trendOutage,
     runs,
     errors,
     users,

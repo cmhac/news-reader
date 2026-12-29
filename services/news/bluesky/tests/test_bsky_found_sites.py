@@ -120,10 +120,16 @@ def said(*langs: str, text: str = "") -> dict[str, Any]:
 
 
 def test_english() -> None:
+    en, es = "What the council said about it", "El puerto cierra por la tormenta"
     assert english([], TITLES)
-    assert english([said("en-US")] * 4 + [said("es"), {"record": {}}, {}], TITLES)
-    assert not english([said("en")] * 3 + [said("es")], TITLES)
-    assert english([said("en", text="What the council said about it")], ["Harbor closed"])
+    assert english([said(text=en)], ["Harbor closed"])
+    # The language a post names decides nothing: outlets leave it out or get it wrong.
+    assert english([said("uk", text=en)] * 4 + [said("en", text=en), {"record": {}}, {}], TITLES)
+    assert not english([said("en", text=es)] * 4, TITLES)
+    # Most of the posts have to read as English, whatever the headlines are.
+    assert english([said(text=en)] * 3 + [said(text=es)] * 2, TITLES)
+    assert not english([said(text=en)] * 2 + [said(text=es)] * 2, TITLES * 9)
+    assert not english([said(text="Порт закрыт")] * 2, TITLES)
     assert not english([], ["El puerto cierra por la tormenta"])
     assert not english([], ["Der Hafen ist geschlossen"])
     assert not english([], ["Порт закрыт"])

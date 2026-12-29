@@ -70,6 +70,13 @@ select is((select title from public.items where id = pg_temp.item(6)), 'Kept hea
 insert into public.shared_stories (source_id, url, story_date, first_shared_at, state) values (pg_temp.src(1), 'https://o1.test/gone', current_date, now(), 'removed');
 select pg_temp.read('t/9', 'Gone', pg_temp.art(1, 5, true, 'gone'));
 select is(pg_temp.item(1, 'gone'), null, 'a story an administrator removed does not come back');
+select pg_temp.read('t/9', 'Gone', pg_temp.art(1, 4400, true, 'aged'));
+select is(pg_temp.item(1, 'aged'), null, 'an article first shared more than 3 days ago is not stored');
+insert into public.items (platform, external_id, url, title, source_id, first_seen_at, feed_time)
+values ('news', 'https://o1.test/known', 'https://o1.test/known', 'Known', pg_temp.src(1), now(), now() - interval '4 days');
+select pg_temp.read('t/9', 'Gone', pg_temp.art(1, 5, true, 'known'));
+select is((select count(*)::int from public.trend_items where item_id = pg_temp.item(1, 'known')), 0, 'an article the app has had for more than 3 days is left out');
+delete from public.items where id = pg_temp.item(1, 'known');
 update public.sources set active = false where id = pg_temp.src(5);
 select pg_temp.read('t/9', 'Gone', pg_temp.art(5, 5, true, 'paused'));
 select is(pg_temp.item(5, 'paused'), null, 'a paused outlet''s article is not stored');

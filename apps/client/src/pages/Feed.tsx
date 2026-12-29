@@ -23,7 +23,7 @@ import {
 import { StoryFold } from '../topics/StoryFold';
 import { TopicBar } from '../topics/TopicBar';
 import { topicBarStore } from '../topics/topicBarStore';
-import { dayHeading, feedParts, lineKey, rowKeys } from '../sections/feedBlocks';
+import { dayHeading, feedParts, lineKey, rowKeys, trendKey } from '../sections/feedBlocks';
 import { groupFeed } from '../sections/groups';
 import { NewsletterLine } from '../sections/NewsletterLine';
 import { useFeedLayout } from '../sections/useFeedLayout';
@@ -86,6 +86,8 @@ import { useFiling } from './useFiling';
 import './feedHidden.css';
 import '../sections/sections.css';
 import { othersOf, topicsOf } from '../topics/entryTopics';
+import { TrendCard } from '../trends/TrendCard';
+import { TrendList } from '../trends/TrendList';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
@@ -108,6 +110,8 @@ function FeedView() {
   const wide = useWide();
   const filter = useMemo(() => filterFromSearch(location.search), [location.search]);
   const letterId = useMatch('/feed/letter/:id')?.params.id;
+  /** Spec 141: every article of one trend, in the newsletter's place. */
+  const trendId = useMatch('/feed/trend/:id')?.params.id;
   const articleId = useMatch('/feed/article/:id')?.params.id;
   // News opens in the phone's browser view or the default browser (spec 033), never in the app.
   const kind = useMemo(() => shellKind(), []);
@@ -128,8 +132,8 @@ function FeedView() {
         return opened && made?.openings === openings && made.load === rows?.load;
       },
     },
-    // On a phone an open newsletter covers the list (spec 128).
-    viewing: () => inFront() && (wide || !letterId),
+    // On a phone an open newsletter or trend covers the list (spec 128).
+    viewing: () => inFront() && (wide || !(letterId || trendId)),
     openId: letterId,
   });
   // Spec 110: Add to collection, and the bars after saving and filing.
@@ -218,7 +222,7 @@ function FeedView() {
   /** Spec 139: only newsletters, opened from the feed or a topic. */
   const letters = onlyLetters(filter);
   const title = naming ? null : (name ?? (letters ? 'Newsletters' : topic ? topicTitle : 'Feed'));
-  const listHidden = Boolean(letterId) && !wide;
+  const listHidden = Boolean(letterId || trendId) && !wide;
   const menuEntry = menu ? (feed.find(menu.id) ?? foldEntry) : null;
   const outlets = feed.counts.filter((c) => c.kind === 'outlet');
   const allHidden = outlets.length > 0 && outlets.every((c) => c.hidden);
@@ -235,6 +239,7 @@ function FeedView() {
             layout: main ? sections.layout : null,
             entries: feed.entries,
             pinned: feed.pinnedEntries,
+            held: feed.held,
             lettersMore: feed.lettersMore,
             now: new Date(),
             nameOf: (code) => bar?.name(code) ?? code,
@@ -248,6 +253,7 @@ function FeedView() {
       feed.split,
       feed.entries,
       feed.pinnedEntries,
+      feed.held,
       feed.lettersMore,
       bar?.names,
     ],
@@ -400,7 +406,9 @@ function FeedView() {
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        target?.closest?.('.nr-letter, input, textarea, select, [role="dialog"], [role="menu"]')
+        target?.closest?.(
+          '.nr-letter, .nr-trendlist, input, textarea, select, [role="dialog"], [role="menu"]',
+        )
       )
         return;
       event.preventDefault();
@@ -427,7 +435,11 @@ function FeedView() {
   }
   const pinnedNow = feed.pinned.map((p) => p.id);
   const rowsNow = groups
-    ? groups.flatMap((g) => [...g.rows.map((r) => r.id), ...g.lines.map((l) => lineKey(l.id))])
+    ? groups.flatMap((g) => [
+        ...g.rows.map((r) => r.id),
+        ...g.lines.map((l) => lineKey(l.id)),
+        ...(g.trend ? [trendKey(g.trend.id)] : []),
+      ])
     : [...pinnedNow, ...feed.items.map((i) => i.id)];
   const changes = pinnedChanges(pinnedIds.current, pinnedNow, hiddenIds.current);
   const joined = changes.arrived || rowsJoined(rowIds.current, rowsNow, hiddenIds.current);
@@ -533,12 +545,16 @@ function FeedView() {
       if (!opened) cannotOpen();
     });
 
+  /** Opens a newsletter or a trend over the list, which is in the same place afterwards. */
+  const openOver = (path: string) => {
+    const list = scroller.current as HTMLDivElement;
+    savedScroll.current = { top: list.scrollTop, rows: visibleRows(list) };
+    navigate(`${path}${search}`, { state: carry(origin) });
+  };
   const open = (item: FeedItemView) => {
     // A newsletter is read once it is finished, not when it opens (spec 128); the letter says when.
     if (item.model.kind === 'newsletter') {
-      const list = scroller.current as HTMLDivElement;
-      savedScroll.current = { top: list.scrollTop, rows: visibleRows(list) };
-      navigate(`/feed/letter/${encodeURIComponent(item.id)}${search}`, { state: carry(origin) });
+      openOver(`/feed/letter/${encodeURIComponent(item.id)}`);
       return;
     }
     if (openTarget(kind, item.url) === 'none') {
@@ -711,6 +727,51 @@ function FeedView() {
     );
   };
 
+  /** `folding` puts the other outlets of its story under a card. */
+  const row = (item: FeedItemView, folding = true) => {
+    const toggleHidden = () => feed.setHidden(item.id, !item.hidden);
+    const card = (
+      <FeedItem
+        {...item.model}
+        hidden={item.hidden}
+        onOpen={() => open(item)}
+        onMenu={() => setMenu(item)}
+        menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
+      />
+    );
+    const entry = feed.find(item.id);
+    const fold =
+      folding && folds(filter) && entry?.story_group_id && othersOf(entry) > 0 ? (
+        <StoryFold
+          api={app.topics}
+          groupId={entry.story_group_id}
+          leadId={entry.id}
+          others={othersOf(entry)}
+          onOpen={open}
+          onOpenLetter={(letter, anchor) =>
+            navigate(`/feed/letter/${encodeURIComponent(letter)}${search}`, {
+              state: { ...carry(origin), startAt: anchor },
+            })
+          }
+          onMenu={(view, row) => {
+            setFoldEntry(row);
+            setMenu(view);
+          }}
+        />
+      ) : null;
+    return (
+      <>
+        {coarse && !paged ? (
+          <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
+            {card}
+          </SwipeRow>
+        ) : (
+          card
+        )}
+        {fold}
+      </>
+    );
+  };
   let body;
   // The empty topic names the topic, so it waits for the name too.
   const unnamed = Boolean(topic) && !topicTitle && feed.items.length + feed.pinned.length === 0;
@@ -726,50 +787,6 @@ function FeedView() {
       <FeedEmpty since={feed.updatedAt as Date} topic={topicTitle} onCheck={feed.retry} />
     );
   else {
-    const row = (item: FeedItemView) => {
-      const toggleHidden = () => feed.setHidden(item.id, !item.hidden);
-      const card = (
-        <FeedItem
-          {...item.model}
-          hidden={item.hidden}
-          onOpen={() => open(item)}
-          onMenu={() => setMenu(item)}
-          menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
-        />
-      );
-      const entry = feed.find(item.id);
-      const fold =
-        folds(filter) && entry?.story_group_id && othersOf(entry) > 0 ? (
-          <StoryFold
-            api={app.topics}
-            groupId={entry.story_group_id}
-            leadId={entry.id}
-            others={othersOf(entry)}
-            onOpen={open}
-            onOpenLetter={(letter, anchor) =>
-              navigate(`/feed/letter/${encodeURIComponent(letter)}${search}`, {
-                state: { ...carry(origin), startAt: anchor },
-              })
-            }
-            onMenu={(view, row) => {
-              setFoldEntry(row);
-              setMenu(view);
-            }}
-          />
-        ) : null;
-      return (
-        <>
-          {coarse && !paged ? (
-            <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
-              {card}
-            </SwipeRow>
-          ) : (
-            card
-          )}
-          {fold}
-        </>
-      );
-    };
     const line = (item: FeedItemView) => {
       const one = (
         <NewsletterLine item={item} onOpen={() => open(item)} onMenu={() => setMenu(item)} />
@@ -786,7 +803,20 @@ function FeedView() {
       );
     };
     const parts = groups
-      ? feedParts({ groups, row, line, onTopic: pickTopic, onLetters: openLetters })
+      ? feedParts({
+          groups,
+          row: (item) => row(item),
+          line,
+          trend: (card) => (
+            <TrendCard
+              trend={card}
+              row={(item) => row(item, false)}
+              onOpen={() => openOver(`/feed/trend/${encodeURIComponent(card.id)}`)}
+            />
+          ),
+          onTopic: pickTopic,
+          onLetters: openLetters,
+        })
       : null;
     const pinned = feed.pinned.length > 0;
     // Finished ones wait in the group a while (spec 128), but its number stays the unread count.
@@ -934,66 +964,23 @@ function FeedView() {
       />
     ) : null;
 
-  const list = (
-    <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
-      {feed.offline ? <OfflineNotice /> : null}
-      {main ? null : header}
-      {hiddenHere ? (
-        <p className="nr-feed__note">
-          You don’t follow {name}. Follow it in Sources to add it to your feed.
+  const messages = (
+    <>
+      {notice ? (
+        <p role="status" className="nr-message">
+          {notice}
         </p>
       ) : null}
-      <div
-        className={`nr-feed__scroll${paged ? ' nr-feed__scroll--paged' : ''}`}
-        ref={scroller}
-        onClickCapture={onEdgeTap}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        {main && pager.page === 1 ? header : null}
-        {wide && !paged ? topicBar('top') : null}
-        {(feed.checking && !wide) || (pulling && (feed.checking || !hintExpired)) ? (
-          <p role="status" className="nr-feed__pull">
-            {feed.checking
-              ? 'Checking for new items…'
-              : pull >= PULL_PX
-                ? 'Release to check for new items'
-                : 'Pull to check for new items'}
-          </p>
-        ) : null}
-        {pager.page === 1 ? (
-          <>
-            <SendersBanner connected={app.reader.connection !== null} />
-            <DeviceOffer alerts={alerts} onNote={setNotice} />
-            <SyncNotice reader={app.reader} />
-          </>
-        ) : null}
-        {notice ? (
-          <p role="status" className="nr-message">
-            {notice}
-          </p>
-        ) : null}
-        {alert ? (
-          <p role="alert" className="nr-message">
-            {alert}
-          </p>
-        ) : null}
-        {body}
-      </div>
-      {paged || !wide ? topicBar(paged ? 'pages' : 'bottom') : null}
-      {paged && blockKeys.length > 0 ? (
-        <PageBar
-          label="Feed pages"
-          prev="Newer"
-          next={pager.loading ? 'Loading…' : 'Older'}
-          page={`Page ${pager.page}`}
-          prevDisabled={!pager.canPrev}
-          nextDisabled={!pager.canNext || pager.loading}
-          onPrev={() => turn('prev')}
-          onNext={() => turn('next')}
-        />
+      {alert ? (
+        <p role="alert" className="nr-message">
+          {alert}
+        </p>
       ) : null}
+    </>
+  );
+  /** An item's menu and the bar after hiding it, over the list or the trend that is on screen. */
+  const itemLayer = (
+    <>
       {menu ? (
         <ItemMenu
           item={menu}
@@ -1033,6 +1020,69 @@ function FeedView() {
           }}
         />
       ) : null}
+      {feed.hiddenUndo ? (
+        <PopupBar
+          text="Hidden"
+          action={{ label: 'Undo', onClick: () => void feed.undoHide() }}
+          onDismiss={feed.dismissHide}
+        />
+      ) : null}
+    </>
+  );
+  const trendOver = trendId !== undefined && !wide;
+
+  const list = (
+    <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
+      {feed.offline ? <OfflineNotice /> : null}
+      {main ? null : header}
+      {hiddenHere ? (
+        <p className="nr-feed__note">
+          You don’t follow {name}. Follow it in Sources to add it to your feed.
+        </p>
+      ) : null}
+      <div
+        className={`nr-feed__scroll${paged ? ' nr-feed__scroll--paged' : ''}`}
+        ref={scroller}
+        onClickCapture={onEdgeTap}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        {main && pager.page === 1 ? header : null}
+        {wide && !paged ? topicBar('top') : null}
+        {(feed.checking && !wide) || (pulling && (feed.checking || !hintExpired)) ? (
+          <p role="status" className="nr-feed__pull">
+            {feed.checking
+              ? 'Checking for new items…'
+              : pull >= PULL_PX
+                ? 'Release to check for new items'
+                : 'Pull to check for new items'}
+          </p>
+        ) : null}
+        {pager.page === 1 ? (
+          <>
+            <SendersBanner connected={app.reader.connection !== null} />
+            <DeviceOffer alerts={alerts} onNote={setNotice} />
+            <SyncNotice reader={app.reader} />
+          </>
+        ) : null}
+        {trendOver ? null : messages}
+        {body}
+      </div>
+      {paged || !wide ? topicBar(paged ? 'pages' : 'bottom') : null}
+      {paged && blockKeys.length > 0 ? (
+        <PageBar
+          label="Feed pages"
+          prev="Newer"
+          next={pager.loading ? 'Loading…' : 'Older'}
+          page={`Page ${pager.page}`}
+          prevDisabled={!pager.canPrev}
+          nextDisabled={!pager.canNext || pager.loading}
+          onPrev={() => turn('prev')}
+          onNext={() => turn('next')}
+        />
+      ) : null}
+      {trendOver ? null : itemLayer}
       {stopAsk ? (
         <StopFollowing
           name={stopAsk.name}
@@ -1051,13 +1101,6 @@ function FeedView() {
             pickTopic(picked);
           }}
           onClose={() => setEditTopics(false)}
-        />
-      ) : null}
-      {feed.hiddenUndo ? (
-        <PopupBar
-          text="Hidden"
-          action={{ label: 'Undo', onClick: () => void feed.undoHide() }}
-          onDismiss={feed.dismissHide}
         />
       ) : null}
       <AlertsAsk
@@ -1140,13 +1183,31 @@ function FeedView() {
     />
   ) : null;
 
+  const trend = trendId ? (
+    <TrendList
+      id={trendId}
+      api={app.feed}
+      feed={feed}
+      name={sections.layout?.trends.find((t) => t.id === trendId)?.name}
+      row={(item) => row(item, false)}
+      wide={wide}
+      paged={paged}
+      showHidden={showHidden}
+      onBack={() => navigate(`/feed${search}`, { state: carry(origin) })}
+      notices={trendOver ? messages : null}
+    >
+      {trendOver ? itemLayer : null}
+    </TrendList>
+  ) : null;
+  const beside = letter ?? trend;
+
   return (
     <main className="nr-feed">
       {list}
       {/* One wrapper in both layouts, so resizing keeps the open letter and its image choice (spec 039). */}
-      {wide || letter ? (
+      {wide || beside ? (
         <div className="nr-feed__aside">
-          {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
+          {beside ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : null}
       {topicLayer}

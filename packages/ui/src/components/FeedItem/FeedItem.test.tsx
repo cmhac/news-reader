@@ -34,6 +34,20 @@ const bluesky: FeedItemModel = {
 };
 
 describe('FeedItem', () => {
+  it('puts the time beside the outlet in a trend card’s row (spec 141)', () => {
+    const row: FeedItemModel = { ...article, variant: 'row', logo: { name: 'The Atlantic' } };
+    const { container, rerender } = render(<FeedItem {...row} onOpen={() => {}} />);
+    expect(container.querySelector('.nr-feed-item')).toHaveClass('nr-feed-item--row');
+    expect(container.querySelector('.nr-feed-item__from > .nr-feed-item__time')).toHaveTextContent(
+      '2:41p',
+    );
+    expect(screen.getAllByText('2:41p')).toHaveLength(1);
+    rerender(<FeedItem {...row} hidden onOpen={() => {}} />);
+    expect(screen.getAllByText('2:41p')).toHaveLength(1);
+    rerender(<FeedItem {...row} logo={undefined} onOpen={() => {}} />);
+    expect(screen.getAllByText('2:41p')).toHaveLength(1);
+  });
+
   it('renders an article as an image card with the time above the source label', () => {
     const { container } = render(<FeedItem {...article} onOpen={() => {}} />);
     expect(container.querySelector('.nr-feed-item')).toHaveAttribute('data-kind', 'article');

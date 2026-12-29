@@ -77,6 +77,30 @@ describe('layOut', () => {
     expect(layout.more).toEqual([]);
   });
 
+  it('keeps the sections and their order, and gives a trend’s articles no other card (spec 141)', () => {
+    const entries = [...latest, ...many('h', HEALTH, 2, 5), ...many('s', SPORT, 3, 4)];
+    const before = layOut(input({ entries }));
+    const trend = {
+      id: 't',
+      name: 'Trend',
+      topics: [HEALTH],
+      outlets: 5,
+      newest: story('l1', 0.2).feed_time,
+      items: ['l1', 'h0', 's0'],
+      entries: [entries[1]!, entries[5]!, entries[10]!],
+    };
+    const layout = layOut(input({ entries, trends: [trend] }));
+    expect(before.trends).toEqual([]);
+    expect(layout.trends).toMatchObject([{ id: 't', topic: null, items: ['l1', 'h0', 's0'] }]);
+    expect(layout.latest).toEqual(['l0', 'l2', 'l3', 'l4', 'h1']);
+    expect(layout.sections.map((s) => s.topic)).toEqual(before.sections.map((s) => s.topic));
+    expect(layout.sections.map((s) => s.items)).toEqual([
+      ['h2', 'h3', 'h4'],
+      ['s1', 's2', 's3'],
+    ]);
+    expect(layout.more).toEqual([]);
+  });
+
   it('places every item of a day once', () => {
     const codes = [POLITICS, HEALTH, SPORT, ARTS];
     const entries = Array.from({ length: 90 }, (_, i) =>

@@ -21,6 +21,7 @@ const group = (over: Partial<Group>): Group => ({
   rows: [view('a'), view('b')],
   rest: 0,
   days: false,
+  trend: null,
   ...over,
 });
 const draw = (groups: Group[], onTopic = vi.fn(), onLetters = vi.fn()) => {
@@ -28,6 +29,7 @@ const draw = (groups: Group[], onTopic = vi.fn(), onLetters = vi.fn()) => {
     groups,
     row: (item) => <p>{item.id}</p>,
     line: (item) => <p>line {item.id}</p>,
+    trend: (trend) => <p>card {trend.name}</p>,
     onTopic,
     onLetters,
   });
@@ -53,6 +55,14 @@ describe('feedParts', () => {
     fireEvent.click(screen.getByRole('button', { name: '3 more in Sport' }));
     expect(onTopic.mock.calls).toEqual([['sport'], ['sport']]);
     expect(parts[0]!.blocks.map((b) => b.key)).toEqual(rowKeys(group({ rest: 3 })));
+  });
+
+  it('puts a trend card among the rows (spec 141)', () => {
+    const trend = { id: 't', name: 'Moon', rows: [], count: 2, after: 1 };
+    const { parts } = draw([group({ trend })]);
+    expect(screen.getByText('card Moon')).toBeInTheDocument();
+    expect(parts[0]!.blocks.map((b) => b.key)).toEqual(['a', 'trend:t', 'b']);
+    expect(rowKeys(group({ trend }))).toEqual(['a', 'trend:t', 'b']);
   });
 
   it('has a plain heading for a part that isn’t a topic', () => {

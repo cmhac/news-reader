@@ -123,6 +123,11 @@ begin
         shared_at timestamptz, trusted boolean)
       join public.sources s on s.id = x.source_id and s.active
     loop
+      -- People share old articles too, and most addresses don't say how old one is.
+      continue when a.shared_at < p_at - interval '3 days' or exists (
+        select 1 from public.items i
+        where i.platform = 'news' and i.source_id = a.source_id and i.external_id = a.url
+          and i.feed_time < p_at - interval '3 days');
       select i.id into v_item from public.items i
       where i.platform = 'news' and i.source_id = a.source_id and i.external_id = a.url;
       if v_item is null and a.trusted and not exists (
@@ -521,21 +526,31 @@ stable
 security definer
 set search_path = ''
 as $$
-  select t.id, t.name, t.named_at, t.topics, t.outlets::integer, c.newest, c.item_ids,
-    (select jsonb_agg(to_jsonb(f) order by e.place)
-     from unnest(c.item_ids[1:6]) with ordinality as e(item_id, place)
-     join public.feed_items f on f.id = e.item_id)
-  from public.live_trends() t
-  cross join lateral (
-    select max(r.rank_time) as newest,
-      array_agg(r.item_id order by r.followed desc, r.feed_time desc, r.item_id) as item_ids
-    from public.reader_trend_items(t.id) r
-  ) c
-  where t.outlets >= 3 and cardinality(c.item_ids) > 0
-    and (t.same_as is null or not exists (
-      select 1 from public.live_trends() o where o.id = t.same_as and o.outlets >= 3))
-    and exists (select 1 from public.reader_sources rs where rs.owner_id = (select auth.uid()))
-  order by t.named_at desc, t.id;
+  with cards as materialized (
+    select t.id, t.name, t.named_at, t.topics, t.outlets::integer as outlets, c.newest, c.item_ids
+    from public.live_trends() t
+    cross join lateral (
+      select max(r.rank_time) as newest,
+        array_agg(r.item_id order by r.followed desc, r.feed_time desc, r.item_id) as item_ids
+      from public.reader_trend_items(t.id) r
+    ) c
+    where t.outlets >= 3 and cardinality(c.item_ids) > 0
+      and (t.same_as is null or not exists (
+        select 1 from public.live_trends() o where o.id = t.same_as and o.outlets >= 3))
+      and exists (select 1 from public.reader_sources rs where rs.owner_id = (select auth.uid()))
+  ),
+  -- Read together: one by one takes ten times as long, and the feed doesn't wait for this answer.
+  shown as materialized (
+    select f.id, to_jsonb(f) as entry
+    from public.feed_items f
+    where f.id = any (array(select unnest(k.item_ids[1:6]) from cards k))
+  )
+  select k.id, k.name, k.named_at, k.topics, k.outlets, k.newest, k.item_ids,
+    (select jsonb_agg(s.entry order by e.place)
+     from unnest(k.item_ids[1:6]) with ordinality as e(item_id, place)
+     join shown s on s.id = e.item_id)
+  from cards k
+  order by k.named_at desc, k.id;
 $$;
 
 -- One trend with every article in full, also after it ended: a list can stay open.

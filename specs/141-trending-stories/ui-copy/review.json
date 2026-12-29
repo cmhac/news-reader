@@ -1,4 +1,229 @@
 {
-  "notes": [],
-  "entries": []
+  "notes": [
+    "Checked against the code and on the screens. \"Trending on Bluesky\" is the label on every card and on the full list, because the list of trends is Bluesky's. \"All 9 articles\" counts what the full list opens with, and one article reads \"1 article\". The full list divides articles into \"Outlets you follow\" and \"Other outlets\", since a card may show outlets the reader doesn't follow. The three alerts and Admin's notice use the same words, \"Trending stories stopped working\", and the notice adds when it began. The proof lines on found sites say which of the two checks passed. The Privacy page names the trend cards: found_sites stores a site's name, address and Bluesky account, and trend_items stores links and their previews. No post, handle of a person or account ID is stored. The old sentence \"posts that do not link to an outlet in News reader\" was changed because links to sites found in trends are now kept. \"that site is no longer in the list\" follows the wording of the other Admin messages raised in migrations."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/alerts/useDesktopAlerts.ts",
+      "old": null,
+      "text": "Trending stories stopped working",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": "To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from posts that do not link to an outlet in News reader.",
+      "text": "To find stories an outlet has not posted itself, News reader reads public posts on Bluesky and counts how many different people link to each story. It keeps nothing from the posts it does not count.",
+      "decision": "shorten"
+    },
+    {
+      "file": "apps/client/src/pages/Privacy.tsx",
+      "old": null,
+      "text": "It also reads posts about what is trending on Bluesky, for the trend cards in the feed. From those it keeps the name of each trend and the links to articles, with the headline, summary and picture from each link’s preview. When a link goes to a news site that is not in News reader yet, it keeps the name and address of the site and of its Bluesky account.",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "May be the same as […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Verified by Bluesky, but not listed as news on Wikidata",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Listed as news on Wikidata, but not verified by Bluesky",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "[…] dismissed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "sites found in trends",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Found in trends · […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Found in trends: […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Add outlet",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Saving…",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/FoundSites.tsx",
+      "old": null,
+      "text": "Dismiss",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "Added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/OutletDetail.tsx",
+      "old": null,
+      "text": "Automatically, from a trend",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/TrendNotice.tsx",
+      "old": null,
+      "text": "Trending stories stopped working · […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/TrendNotice.tsx",
+      "old": null,
+      "text": "See the error",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "Trending stories",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/admin/format.ts",
+      "old": null,
+      "text": "[…] found · […] added",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pwa/swAlerts.ts",
+      "old": null,
+      "text": "Trending stories stopped working",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendCard.tsx",
+      "old": null,
+      "text": "Trending on Bluesky",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendCard.tsx",
+      "old": null,
+      "text": "All […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Other outlets",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Outlets you follow",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Couldn’t load the articles",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Try again",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "No articles",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "All articles on […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Trending on Bluesky",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Back to Feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Trend pages",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Previous",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Next",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/trends/TrendList.tsx",
+      "old": null,
+      "text": "Page […]",
+      "decision": "new"
+    },
+    {
+      "file": "services/alerts/src/news_reader_alerts/message.py",
+      "old": null,
+      "text": "Alert",
+      "decision": "not shown"
+    },
+    {
+      "file": "services/alerts/src/news_reader_alerts/message.py",
+      "old": null,
+      "text": "Trending stories stopped working",
+      "decision": "new"
+    },
+    {
+      "file": "supabase/migrations/20261229200000_trending_stories.sql",
+      "old": null,
+      "text": "that site is no longer in the list",
+      "decision": "new"
+    }
+  ]
 }

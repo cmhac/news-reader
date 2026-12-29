@@ -78,7 +78,14 @@ export function Privacy() {
           <p>
             To find stories an outlet has not posted itself, News reader reads public posts on
             Bluesky and counts how many different people link to each story. It keeps nothing from
-            posts that do not link to an outlet in News reader.
+            the posts it does not count.
+          </p>
+          <p>
+            It also reads posts about what is trending on Bluesky, for the trend cards in the feed.
+            From those it keeps the name of each trend and the links to articles, with the headline,
+            summary and picture from each link’s preview. When a link goes to a news site that is
+            not in News reader yet, it keeps the name and address of the site and of its Bluesky
+            account.
           </p>
           <p>
             To count each person once, it keeps a scrambled form of their Bluesky account ID for up

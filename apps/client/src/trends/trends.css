@@ -1,0 +1,86 @@
+/* Spec 141: what is trending on Bluesky, as a box in the feed and as a list of its own. */
+.nr-trend {
+  margin: var(--nr-space-4) 0;
+  padding: 0 var(--nr-space-3);
+  border: calc(var(--nr-border-width) * 2) solid var(--nr-color-ink);
+}
+
+.nr-trend__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-space-2);
+  width: 100%;
+  padding: var(--nr-space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-trend__badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--nr-space-1);
+  padding: 2px var(--nr-space-2) 2px 6px;
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font: 600 var(--nr-text-label) / 1.4 var(--nr-font-sans);
+}
+
+.nr-trend__badge .nr-icon {
+  flex: none;
+  width: var(--nr-space-4);
+  height: var(--nr-space-4);
+}
+
+.nr-trend__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nr-space-2);
+  font: 700 calc(1.375rem * var(--nr-text-scale, 1)) / 1.15 var(--nr-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.nr-trend__name > span {
+  min-width: 0;
+}
+
+.nr-trend__name .nr-icon {
+  flex: none;
+  width: var(--nr-space-5);
+  height: var(--nr-space-5);
+}
+
+.nr-trend .nr-feed-item {
+  border-bottom: 0;
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-trend .nr-section__rest {
+  border-top: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-trend__head:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(-1 * var(--nr-focus-width));
+}
+
+/* The list of every article: over the feed on phones, beside it on computers. */
+.nr-app--wide .nr-feed__aside .nr-trendlist {
+  flex: 1;
+  border: 0;
+}
+
+.nr-trendlist .nr-feed__scroll > * {
+  max-width: 42rem;
+}
+
+.nr-trendlist__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nr-space-2);
+}

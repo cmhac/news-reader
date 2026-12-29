@@ -17,6 +17,7 @@ import {
   shortDate,
   triageLabel,
 } from './format';
+import { TrendNotice } from './TrendNotice';
 
 function RunRow({ run, open, now }: { run: Run; open: boolean; now: Date }) {
   const problem = runProblem(run);
@@ -203,6 +204,7 @@ export function RunsTab({
   return (
     <>
       <p className="nr-page__intro">Last 7 days. News is read every 10 minutes.</p>
+      <TrendNotice outage={store.trendOutage} now={now} />
       {body}
     </>
   );

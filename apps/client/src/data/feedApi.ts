@@ -71,6 +71,27 @@ export interface SourceCount {
   avatar: string | null;
 }
 
+/** Something trending on Bluesky that several outlets cover (spec 141). */
+export interface LiveTrend {
+  id: string;
+  name: string;
+  topics: string[];
+  outlets: number;
+  /** Its newest article's ranking time: its place in a section. */
+  newest: string;
+  /** Its articles in the order a card lists them, without the ones the reader hid. */
+  items: string[];
+  /** The first few in full. `hidden` says the reader doesn't follow the outlet. */
+  entries: FeedEntry[];
+}
+
+/** One trend with every article in full. */
+export interface TrendPage {
+  id: string;
+  name: string;
+  entries: FeedEntry[];
+}
+
 /** Everything the feed screens read or change. The Supabase and demo backends both implement it. */
 export interface FeedApi {
   page(filter: Filter, after?: Cursor, options?: ViewOptions): Promise<FeedPage>;
@@ -82,6 +103,10 @@ export interface FeedApi {
   setRead(id: string, read: boolean): Promise<void>;
   /** The reader got into this newsletter (spec 128): while unread it stays pinned and counted. */
   setStarted(id: string): Promise<void>;
+  /** What is trending, newest first (spec 141). */
+  trends(): Promise<LiveTrend[]>;
+  /** One trend's articles, or null when there is no such trend. */
+  trend(id: string): Promise<TrendPage | null>;
   /** Marks every unread entry up to the time read and returns the ids it marked. */
   entry(id: string): Promise<FeedEntry | null>;
   /** The stored newsletter HTML (not yet sanitised), or null when it is gone. */
@@ -191,6 +216,16 @@ export const run = async <T>(work: () => Promise<T>): Promise<T> => {
     return toThrow(error);
   }
 };
+
+interface TrendRow {
+  id: string;
+  name: string;
+  topics: string[] | null;
+  outlets: number;
+  newest: string;
+  item_ids: string[];
+  entries: FeedEntry[] | null;
+}
 
 const PICTURES_BUCKET = 'newsletter-images';
 const SIGNED_SECONDS = 60 * 60;
@@ -370,6 +405,24 @@ export function supabaseFeedApi(client: SupabaseClient): FeedApi {
               { onConflict: 'owner_id,item_id', ignoreDuplicates: true },
             ),
         );
+      }),
+    trends: () =>
+      run(async () => {
+        const rows = check(await client.rpc('feed_trends')) as TrendRow[];
+        return rows.map(({ id, name, topics, outlets, newest, item_ids, entries }) => ({
+          id,
+          name,
+          topics: topics ?? [],
+          outlets,
+          newest,
+          items: item_ids,
+          entries: entries ?? [],
+        }));
+      }),
+    trend: (id) =>
+      run(async () => {
+        const rows = check(await client.rpc('trend_entries', { p_trend: id })) as TrendPage[];
+        return rows[0] ?? null;
       }),
     entry: (id) =>
       run(async () => {

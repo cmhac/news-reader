@@ -11,6 +11,7 @@ import {
 } from './adminApi';
 import { activityOf, blueskyDirectory, DirectoryError, normalize, type Identity } from './bluesky';
 import { demoRegistry } from './demoRegistry';
+import { demoTrendsAdmin } from './demoTrendsAdmin';
 import { demoInvitationsApi } from './invitations';
 
 const iso = (now: Date, minutesAgo: number) =>
@@ -325,7 +326,7 @@ export function demoBlueskyAnswer(
  * The sample admin section (spec 078): the mockups' outlets, passes, errors, users and owner
  * rules, all in memory. `owner` makes the signed-in sample reader the owner.
  */
-export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
+export function demoAdminApi(now: Date, admin = true, owner = true, trending = false): AdminApi {
   const outlets: AdminOutlet[] = [
     ['demo-outlet-1', 'chicago-tribune', 'Chicago Tribune', 'chicagotribune.com', false, true, 9],
     ['demo-outlet-2', 'los-angeles-times', 'Los Angeles Times', 'latimes.com', true, true, 6],
@@ -375,6 +376,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     keepOtherSites: false,
     shareMinimum: 3,
     suggestions: id === 'demo-outlet-10' ? 1 : 0,
+    addedAutomatically: trending && id === 'demo-outlet-8',
   }));
   const account = (
     id: string,
@@ -586,6 +588,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     owner,
   );
   const registry = demoRegistry(now, outlets, outlet, refuse);
+  const trends = demoTrendsAdmin(now, trending, refuse);
   const guarded =
     <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
     async (...args: A) => {
@@ -612,6 +615,9 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
     removeSharedStory: guarded(registry.removeSharedStory),
     sharedReading: guarded(registry.sharedReading),
     runShares: guarded(registry.runShares),
+    trendOutage: guarded(trends.trendOutage),
+    foundSites: guarded(trends.foundSites),
+    dismissFoundSite: guarded(trends.dismissFoundSite),
     me: async () => ({ admin, owner: admin && owner }),
     outlets: async () => (guard(), outlets.map((o) => ({ ...o }))),
     accounts: async () => (guard(), accounts.map((a) => ({ ...a }))),
@@ -639,6 +645,7 @@ export function demoAdminApi(now: Date, admin = true, owner = true): AdminApi {
           keepOtherSites: false,
           shareMinimum: 3,
           suggestions: 0,
+          addedAutomatically: false,
         };
         outlets.push(created);
         outlets.sort((a, b) => a.name.localeCompare(b.name));

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from typing import Any
 
 import httpx
@@ -69,7 +70,8 @@ async def test_nothing_about_people_is_kept_or_printed() -> None:
     report = await run(store, bluesky, wikidata)
     kept = json.dumps([store.trends, store.sites, report.render(), str(store.runs)])
     for word in ("ann", "bea", "words of a person", "did:plc:ann"):
-        assert word not in kept
+        # Whole words: a run's random ID can hold "bea".
+        assert not re.search(rf"\b{word}\b", kept)
 
 
 @pytest.mark.parametrize(

@@ -114,6 +114,36 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { click: 'Mark read', exact: true },
     { wait: 1500 },
   ],
+  // Spec 141: the trend card at the end of Latest, every article of the trend, Back to the same
+  // place, and a card in a topic section.
+  '/feed?demo=trends&rec=trending': [
+    { wait: 1200 },
+    { click: 'Latest', in: 'Topics', inRole: 'navigation' },
+    { wait: 1200 },
+    { key: 'PageDown' },
+    { wait: 1200 },
+    { key: 'PageDown' },
+    { wait: 1200 },
+    { click: 'All 9 articles' },
+    { wait: 1500 },
+    { key: 'PageDown' },
+    { wait: 1200 },
+    { click: 'Back to Feed' },
+    { wait: 1200 },
+    { click: 'Local government', in: 'Topics', inRole: 'navigation' },
+    { wait: 1500 },
+  ],
+  // Spec 141: Admin's notice while trending stories fail, then the sites found in trends, one of
+  // them dismissed and one looked up to add.
+  '/admin/outlets?demo=trends&rec=trending-admin': [
+    { wait: 1200 },
+    { click: 'Requests', role: 'link', exact: false },
+    { wait: 1000 },
+    { click: 'Dismiss', in: 'Found in trends: The Guam Daily Post' },
+    { wait: 1000 },
+    { click: 'Add outlet', in: 'Found in trends: The Baltimore Banner' },
+    { wait: 1500 },
+  ],
   // Spec 139: the newsletters, their earlier list and all of them, Back to the same place, then the
   // articles, and a topic with both parts.
   '/feed?rec=feed-parts': [

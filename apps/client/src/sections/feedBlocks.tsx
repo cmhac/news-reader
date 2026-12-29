@@ -1,7 +1,7 @@
 import { ChevronRight, MailIcon, NewsIcon } from '@news-reader/ui';
 import type { ReactNode } from 'react';
 import type { FeedItemView } from '../feed/model';
-import type { Group } from './groups';
+import type { Group, TrendView } from './groups';
 
 /** What the reader can move past as one: a row, with the heading above it when it is the first. */
 export interface FeedBlock {
@@ -20,18 +20,31 @@ export interface FeedPartsOptions {
   groups: readonly Group[];
   row: (item: FeedItemView) => ReactNode;
   line: (item: FeedItemView) => ReactNode;
+  /** A trend card (spec 141). */
+  trend: (card: TrendView) => ReactNode;
   onTopic: (topic: string) => void;
   /** Opens all newsletters (spec 139 FR-009). */
   onLetters: () => void;
 }
 
 export const lineKey = (id: string): string => `line:${id}`;
+export const trendKey = (id: string): string => `trend:${id}`;
 const restKey = (topic: string): string => `rest:${topic}`;
 const ALL_KEY = 'all-letters';
 
+/** Puts the group's trend card among its rows. */
+function withTrend<T>(rows: T[], trend: Group['trend'], card: (view: TrendView) => T): T[] {
+  if (!trend) return rows;
+  return [...rows.slice(0, trend.after), card(trend), ...rows.slice(trend.after)];
+}
+
 /** The keys of a part's rows, in order. */
-export const rowKeys = ({ lines, rows, all, rest, topic }: Group): string[] => [
-  ...rows.map((r) => r.id),
+export const rowKeys = ({ lines, rows, all, rest, topic, trend }: Group): string[] => [
+  ...withTrend(
+    rows.map((r) => r.id),
+    trend,
+    (t) => trendKey(t.id),
+  ),
   ...lines.map((l) => lineKey(l.id)),
   ...(all ? [ALL_KEY] : []),
   ...(rest > 0 && topic ? [restKey(topic)] : []),
@@ -83,7 +96,14 @@ function sectionHeading(
 }
 
 /** The feed's parts, as rows to scroll through or to put on pages (spec 137). */
-export function feedParts({ groups, row, line, onTopic, onLetters }: FeedPartsOptions): FeedPart[] {
+export function feedParts({
+  groups,
+  row,
+  line,
+  trend,
+  onTopic,
+  onLetters,
+}: FeedPartsOptions): FeedPart[] {
   // Sections are one level down when the newsletters and the articles have headings (FR-003).
   const headed = groups.some((g) => g.part !== null);
   return groups.map((group, index) => {
@@ -100,19 +120,26 @@ export function feedParts({ groups, row, line, onTopic, onLetters }: FeedPartsOp
     // Under other parts the first day is always labelled, "Today" included.
     let day: string | null | undefined = index > 0 ? undefined : null;
     const blocks: FeedBlock[] = [
-      ...group.rows.map((item) => {
-        const label = group.days ? dayHeading(day, item.day) : null;
-        day = item.day;
-        return {
-          key: item.id,
-          node: (
-            <div data-row={item.id}>
-              {label !== null ? <Day className="nr-feed__day">{label}</Day> : null}
-              {row(item)}
-            </div>
-          ),
-        };
-      }),
+      ...withTrend<FeedBlock>(
+        group.rows.map((item) => {
+          const label = group.days ? dayHeading(day, item.day) : null;
+          day = item.day;
+          return {
+            key: item.id,
+            node: (
+              <div data-row={item.id}>
+                {label !== null ? <Day className="nr-feed__day">{label}</Day> : null}
+                {row(item)}
+              </div>
+            ),
+          };
+        }),
+        group.trend,
+        (card) => ({
+          key: trendKey(card.id),
+          node: <div data-row={trendKey(card.id)}>{trend(card)}</div>,
+        }),
+      ),
       ...group.lines.map((item, i) => ({
         key: lineKey(item.id),
         node: (
