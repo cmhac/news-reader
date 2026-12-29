@@ -118,13 +118,15 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
   // place, and a card in a topic section.
   '/feed?demo=trends&rec=trending': [
     { wait: 1200 },
+    // Pages that scroll reach the card here. E-reader turns to it with the keys below.
+    { scroll: 1350 },
+    { wait: 1000 },
+    { scroll: 1250 },
+    { wait: 1800 },
     { click: 'Latest', in: 'Topics', inRole: 'navigation' },
-    { wait: 1200 },
     { key: 'PageDown' },
-    { wait: 1200 },
+    { wait: 1000 },
     { key: 'PageDown' },
-    { wait: 1200 },
-    { scroll: 900 },
     { wait: 1200 },
     { click: 'All 9 articles' },
     { wait: 1500 },
