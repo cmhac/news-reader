@@ -22,11 +22,12 @@ A new scheduled job reads the trends every 10 minutes. The job that sorts articl
 
 ## Status
 
-Draft, waiting for approval
+Being built (Dec 29, 2026)
 
 ## Links
 
 - [Specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Topic sections](../137-feed-topic-sections/)
 - [Outlets and their sites](../124-publication-registry/)
