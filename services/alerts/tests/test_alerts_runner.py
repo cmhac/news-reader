@@ -1,6 +1,7 @@
 """One pass of the alerts worker (research R3, R4, R8)."""
 
 from alerts_fakes import NOW, SECRET, VAPID, FakeAlertsStore, ScriptedSender, device, settings
+from news_reader_alerts.message import trends_alert, unread_alert
 from news_reader_alerts.runner import Report, run_pass
 from news_reader_alerts.senders import Outcome, Result
 from news_reader_alerts.store import Due
@@ -21,9 +22,9 @@ async def test_a_due_reader_gets_one_alert_per_device_and_is_recorded_once() -> 
     )
     web, android = ScriptedSender(), ScriptedSender()
     report = await run(store, {"web": web, "android": android})
-    assert web.calls == [("d1", 3, True)]
-    assert android.calls == [("d2", 3, True)]
-    assert store.target_calls == [["o1"]]
+    assert web.calls == [("d1", unread_alert(3, True))]
+    assert android.calls == [("d2", unread_alert(3, True))]
+    assert store.target_calls == [["o1"], []]
     assert store.recorded == [("o1", 3, NOW)]
     assert (report.due, report.sent, report.recorded) == (1, 2, 1)
     run_row = only_run(store)
@@ -66,7 +67,7 @@ async def test_no_one_due_is_a_quiet_success() -> None:
     store = FakeAlertsStore()
     report = await run(store, {})
     assert report.render().startswith("alerts: 0 due")
-    assert store.target_calls == [[]]
+    assert store.target_calls == [[], []]
 
 
 async def test_a_database_failure_aborts_with_one_error_and_a_failed_run() -> None:
@@ -110,3 +111,21 @@ async def test_a_finish_failure_keeps_the_first_abort_reason() -> None:
     store.fail_on.update({"targets", "finish_run"})
     report = await run(store, {})
     assert report.aborted == "StorageError"
+
+
+async def test_administrators_are_told_once_that_trending_stories_stopped() -> None:
+    store = FakeAlertsStore([], [device(1, owner="a1"), device(2, owner="a2")])
+    store.admins = ["a1", "a2", "desktop-only"]
+    web = ScriptedSender(Result(Outcome.SENT), Result(Outcome.RETRY, "web push 500"))
+    report = await run(store, {"web": web})
+    assert web.calls == [("d1", trends_alert()), ("d2", trends_alert())]
+    assert store.recorded == [], "a reader's own alert is not used up"
+    assert store.admins_told == [NOW]
+    assert ", 2 administrators told about trending stories" in report.render()
+
+
+async def test_an_outage_no_administrator_heard_of_is_sent_again() -> None:
+    store = FakeAlertsStore([], [device(1, owner="a1")])
+    store.admins = ["a1"]
+    await run(store, {"web": ScriptedSender(Result(Outcome.RETRY, "web push 500"))})
+    assert store.admins_told == []

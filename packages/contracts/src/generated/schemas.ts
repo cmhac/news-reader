@@ -897,6 +897,104 @@ export const schemas = {
       }
     }
   },
+  "found-site-state": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/found-site-state.schema.json",
+    "title": "FoundSiteState",
+    "x-version": "1.0.0",
+    "description": "What became of a news site found in a trend (spec 141).",
+    "type": "string",
+    "enum": [
+      "added",
+      "waiting",
+      "dismissed",
+      "skipped"
+    ]
+  },
+  "found-site": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/found-site.schema.json",
+    "title": "FoundSite",
+    "x-version": "1.0.0",
+    "description": "A news site seen in a trend that no outlet owns, what confirmed it and what became of it (spec 141).",
+    "x-db": {
+      "table": "found_sites"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "host",
+      "state"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "host": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^(?!www\\.)[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "handle": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 253
+      },
+      "bluesky_verified": {
+        "type": "boolean"
+      },
+      "wikidata_news": {
+        "type": "boolean"
+      },
+      "clash": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200
+      },
+      "state": {
+        "$ref": "found-site-state.schema.json"
+      },
+      "source_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "first_seen_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "checked_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "added_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
   "gmail-account": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/gmail-account.schema.json",
@@ -1874,12 +1972,13 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/item-route.schema.json",
     "title": "ItemRoute",
-    "x-version": "1.0.0",
-    "description": "What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky.",
+    "x-version": "1.1.0",
+    "description": "What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky; trends = people linked to it in a Bluesky trend (spec 141).",
     "type": "string",
     "enum": [
       "account",
-      "shares"
+      "shares",
+      "trends"
     ]
   },
   "item-section-topic": {
@@ -3440,7 +3539,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/service.schema.json",
     "title": "Service",
-    "x-version": "1.2.0",
+    "x-version": "1.3.0",
     "type": "string",
     "enum": [
       "news",
@@ -3448,7 +3547,8 @@ export const schemas = {
       "bluesky",
       "admin",
       "alerts",
-      "topics"
+      "topics",
+      "trends"
     ]
   },
   "shared-read": {
@@ -4757,6 +4857,254 @@ export const schemas = {
         "type": "string",
         "minLength": 1,
         "maxLength": 40
+      }
+    }
+  },
+  "trend-error-kind": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend-error-kind.schema.json",
+    "title": "TrendErrorKind",
+    "x-version": "1.0.0",
+    "description": "Why reading Bluesky's trends failed (spec 141): gone = the list was removed; changed = it has a shape the app does not know; other = anything else.",
+    "type": "string",
+    "enum": [
+      "gone",
+      "changed",
+      "other"
+    ]
+  },
+  "trend-health": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend-health.schema.json",
+    "title": "TrendHealth",
+    "x-version": "1.0.0",
+    "description": "How reading Bluesky's trends is going (spec 141). One row, once the job has run.",
+    "x-db": {
+      "table": "trend_health"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "last_pass_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "boolean"
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "last_pass_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "last_ok_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "failing_since": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "error_kind": {
+        "anyOf": [
+          {
+            "$ref": "trend-error-kind.schema.json"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "last_error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000
+      },
+      "alerted_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "list_hash": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 64
+      },
+      "list_changed_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "matched_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "trend-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend-item.schema.json",
+    "title": "TrendItem",
+    "x-version": "1.0.0",
+    "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).",
+    "x-db": {
+      "table": "trend_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "trend_id",
+      "item_id"
+    ],
+    "properties": {
+      "trend_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "matches": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    }
+  },
+  "trend": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend.schema.json",
+    "title": "Trend",
+    "x-version": "1.0.0",
+    "description": "A trend on Bluesky's own list (spec 141): its name and when it was read. Never a post or a person.",
+    "x-db": {
+      "table": "trends"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "key",
+      "name",
+      "named_at",
+      "read_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "named_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "read_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "missed": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "ended_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "outlets": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "same_as": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "matched_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "trends-alert-push": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trends-alert-push.schema.json",
+    "title": "TrendsAlertPush",
+    "x-version": "1.0.0",
+    "description": "What tells an administrator's device that trending stories stopped working (spec 141): the kind and the page to open, nothing else.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "url"
+    ],
+    "properties": {
+      "kind": {
+        "const": "trends_failing"
+      },
+      "url": {
+        "const": "/admin/outlets"
       }
     }
   },

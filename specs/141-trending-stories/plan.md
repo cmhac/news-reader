@@ -58,7 +58,7 @@ specs/141-trending-stories/
 
 ```text
 packages/contracts/schemas/            trend, trend-item, found-site, found-site-state, trend-health,
-                                       trend-error-kind; item-route, service, alert-push
+                                       trend-error-kind, trends-alert-push; item-route, service
 supabase/migrations/20261229200000_trending_stories.sql
 supabase/tests/database/48_trending_stories.test.sql
 packages/worker-core/                  Service.trends
@@ -71,7 +71,7 @@ services/news/bluesky/src/news_reader_news_bluesky/
 └── cli.py           `trends` subcommand
 services/topics/src/news_reader_topics/trends.py   matching and topic, called from run.py
 services/alerts/src/news_reader_alerts/            administrators' alert
-render.yaml                                        cron `trends-dev` (and `trends-prod`, suspended like the others)
+render.yaml                                        cron `trends-dev` (dev only, like `topics-dev`, which it needs)
 apps/client/src/
 ├── trends/          TrendCard, TrendList, placeTrends, trendsApi, trends.css
 ├── sections/        layout, groups, blocks place the cards

@@ -16,7 +16,7 @@
 
 **Purpose**: Everything else reads or writes these.
 
-- [ ] T002 Add schemas `trend`, `trend-item`, `found-site`, `found-site-state`, `trend-health`, `trend-error-kind`, and extend `item-route`, `service` and `alert-push`, with fixtures, in `packages/contracts/schemas/` and `packages/contracts/fixtures/`. Fields: `Trend.name`, `Trend.missed`, `Trend.outlets`, `TrendItem.matches`, `FoundSite.host`, `FoundSite.name`, `FoundSite.state`, `TrendHealth.error_kind`, all as in `data-model.md`. Contract 6.16.0, then `pnpm gate contracts --write`
+- [ ] T002 Add schemas `trend`, `trend-item`, `found-site`, `found-site-state`, `trend-health`, `trend-error-kind`, `trends-alert-push`, and extend `item-route` and `service`, with fixtures, in `packages/contracts/schemas/` and `packages/contracts/fixtures/`. Fields: `Trend.name`, `Trend.missed`, `Trend.outlets`, `TrendItem.matches`, `FoundSite.host`, `FoundSite.name`, `FoundSite.state`, `TrendHealth.error_kind`, all as in `data-model.md`. Contract 6.16.0, then `pnpm gate contracts --write`
 - [ ] T003 Write `supabase/tests/database/48_trending_stories.test.sql`: storing and reusing articles, renames, misses, matches, the reader's order and hidden articles, found sites and the daily limit, health and alerts, Admin functions, and that readers can't reach the tables
 - [ ] T004 Write `supabase/migrations/20261229200000_trending_stories.sql` until test 48 and all others pass
 - [ ] T005 [P] Add `trends` to `Service` in `packages/worker-core/` and its test

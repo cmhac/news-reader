@@ -92,6 +92,7 @@ def test_secrets_are_redacted_from_logs() -> None:
 
 def test_defaults_build_the_real_store_and_client(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(PostgrestAlertsStore, "due", lambda self, now: _empty())
+    monkeypatch.setattr(PostgrestAlertsStore, "admins_due", lambda self, now: _empty())
     monkeypatch.setattr(PostgrestAlertsStore, "targets", lambda self, owners: _empty())
     for name in ("create_run", "finish_run"):
         monkeypatch.setattr(PostgrestAlertsStore, name, _fake(name))

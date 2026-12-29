@@ -9,6 +9,7 @@ All four tables have row-level security on and no grants for `anon` or `authenti
 | id | uuid | primary key, used in the app's address |
 | key | text, unique | Bluesky's trending account and its feed id. Not a person |
 | name | text 1..200 | as Bluesky wrote it, from the latest read |
+| created_at | timestamptz | first seen |
 | named_at | timestamptz | first seen under this name |
 | read_at | timestamptz | last read that worked |
 | missed | smallint | reads in a row without it |
@@ -42,10 +43,10 @@ Changes of state: new → added, waiting or skipped. Skipped → checked again a
 
 ## trend_health
 
-One row. `last_pass_at`, `last_ok_at`, `failing_since`, `error_kind` (gone, changed, other), `last_error`, `alerted_at`, `list_hash`, `list_changed_at`, `updated_at`.
+One row. `last_pass_at`, `last_ok_at`, `failing_since`, `error_kind` (gone, changed, other), `last_error`, `alerted_at`, `list_hash`, `list_changed_at`, `matched_at` (the topics worker's last matching), `created_at`.
 
 ## Changed
 
 - `item_route` gains `trends`: a story added from a trend.
 - `service_name` gains `trends`.
-- `alert-push` payload: `{kind: "newsletters", count, badge, url: "/feed"}` stays as it was without `kind`; new `{kind: "trends_failing", url: "/admin/outlets"}`.
+- New push message `trends-alert-push`: `{kind: "trends_failing", url: "/admin/outlets"}`. The newsletter alert is unchanged.

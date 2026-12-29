@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 __all__ = [
     "GENERAL_HOSTS",
@@ -123,6 +123,10 @@ def looks_short(url: str) -> bool:
     )
 
 
+# ABC News keeps the story's number in the query: without it the address leads nowhere (spec 141).
+_NUMBERED_HOSTS = frozenset({"abcnews.com", "abcnews.go.com"})
+
+
 def canonical(url: str) -> str | None:
     """One form per story: https, lower-case host without `www.`, no query, fragment or
     trailing slash. None when the address is not a web address."""
@@ -130,8 +134,14 @@ def canonical(url: str) -> str | None:
     if host is None:
         return None
     host = host.removeprefix("www.")
-    path = urlsplit(url.strip()).path.rstrip("/")
-    return f"https://{host}{path or '/'}"
+    parts = urlsplit(url.strip())
+    path = parts.path.rstrip("/")
+    address = f"https://{host}{path or '/'}"
+    if host in _NUMBERED_HOSTS:
+        number = parse_qs(parts.query).get("id", [""])[0]
+        if re.fullmatch(r"\d{1,20}", number):
+            return f"{address}?id={number}"
+    return address
 
 
 def on_domain(url: str, domain: str) -> bool:

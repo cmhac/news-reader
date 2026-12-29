@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/trend-item.schema.json",
+  "title": "TrendItem",
+  "x-version": "1.0.0",
+  "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).",
+  "x-db": {
+    "table": "trend_items"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["trend_id", "item_id"],
+  "properties": {
+    "trend_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "matches": {
+      "type": ["boolean", "null"]
+    }
+  }
+}

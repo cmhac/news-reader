@@ -2,6 +2,8 @@
 # Each worker feature adds its own service block under the matching environment, named <worker>-dev or <worker>-prod.
 # Cron job (spec 018): news-ingest reads the outlets' Bluesky accounts every 10 minutes in each environment.
 # Cron job (spec 016): gmail-newsletters reads approved newsletters from each connected Gmail every 10 minutes.
+# Cron job (spec 141): trends reads Bluesky's list of trends and their article links every 10 minutes. Dev only, like
+# topics, which matches the articles to their trend.
 # Cron job (spec 102): alerts sends unread newsletter alerts (Web Push, Firebase) to readers who are due, every 10 minutes.
 # Workflow (spec 117): classifier-training makes the newsletter model from synthetic mail. It has no schedule and runs
 # only when someone presses Run Task. Never make it a cron job: Render requires a schedule for those. Dev only.
@@ -27,6 +29,17 @@ projects:
               - fromGroup: news-reader-dev-env
               - key: SHARER_KEY # spec 124: Render makes it once; it scrambles the accounts of people who share stories
                 generateValue: true
+          - type: cron
+            name: trends-dev
+            runtime: python
+            plan: starter
+            schedule: '*/10 * * * *'
+            buildCommand: pip install uv==0.11.32 && uv sync --frozen --no-dev --package news-reader-news-bluesky
+            startCommand: .venv/bin/python -m news_reader_news_bluesky trends
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.8
+              - fromGroup: news-reader-dev-env
           - type: cron
             name: gmail-newsletters-dev
             runtime: python

@@ -1,4 +1,5 @@
-"""`python -m news_reader_news_bluesky ingest` (contracts/cli.md)."""
+"""`python -m news_reader_news_bluesky ingest` (spec 018 contracts/cli.md) and `trends` (spec 141
+contracts/worker.md)."""
 
 from __future__ import annotations
 
@@ -13,11 +14,15 @@ from typing import Protocol
 from news_reader_worker_core import RedactingFilter, SettingsError, WorkerSettings
 
 from .api import BlueskyClient, user_agent
+from .found_sites import Wikidata
 from .ingest import Bluesky, LinkResolver, Options, SelectionError, run_ingest
 from .shares import Posts
 from .shortlinks import Resolver
 from .store import NewsStore, PostgrestNewsStore
 from .stream import PostStream
+from .trend_run import Bluesky as TrendsBluesky
+from .trend_run import Encyclopedia, run_trends
+from .trend_store import PostgrestTrendStore, TrendStore
 
 __all__ = ["main", "run_ingest"]
 
@@ -27,6 +32,14 @@ class _Closable(Bluesky, Protocol):
 
 
 class _ClosableResolver(LinkResolver, Protocol):
+    async def aclose(self) -> None: ...
+
+
+class _ClosableTrends(TrendsBluesky, Protocol):
+    async def aclose(self) -> None: ...
+
+
+class _ClosableEncyclopedia(Encyclopedia, Protocol):
     async def aclose(self) -> None: ...
 
 
@@ -55,6 +68,8 @@ def _parser() -> argparse.ArgumentParser:
     ingest.add_argument("--budget", type=_ranged(10, 3000), default=420, metavar="SECONDS")
     ingest.add_argument("--backfill-hours", type=_ranged(1, 168), default=24, metavar="N")
     ingest.add_argument("--refresh-hours", type=_ranged(0, 720), default=48, metavar="N")
+    trends = sub.add_parser("trends", help="one pass over Bluesky's list of trends")
+    trends.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -82,6 +97,9 @@ def main(
     bluesky_factory: Callable[[WorkerSettings], _Closable] = _bluesky,
     resolver_factory: Callable[[str], _ClosableResolver] = Resolver,
     stream_factory: Callable[[str], Posts] = PostStream,
+    trend_store_factory: Callable[[WorkerSettings], TrendStore] = PostgrestTrendStore,
+    trends_factory: Callable[[WorkerSettings], _ClosableTrends] = _bluesky,
+    wikidata_factory: Callable[[str], _ClosableEncyclopedia] = Wikidata,
 ) -> int:
     """Exit codes: 0 the pass completed, 1 it aborted, 2 invalid configuration, options or
     selection."""
@@ -90,7 +108,7 @@ def main(
         args = parser.parse_args(argv)
     except SystemExit as stop:
         return 0 if stop.code == 0 else 2
-    options = _options(args)
+    options = _options(args) if args.command == "ingest" else Options()
     if options.force and not options.sources:
         print("--force needs --sources", file=sys.stderr)
         return 2
@@ -104,6 +122,16 @@ def main(
     secrets = [*settings.secrets(), *([sharer_key] if sharer_key else [])]
     for handler in logging.getLogger().handlers:
         handler.addFilter(RedactingFilter(secrets))
+    if args.command == "trends":
+        return asyncio.run(
+            _run_trends(
+                settings,
+                args.dry_run,
+                trend_store_factory(settings),
+                trends_factory(settings),
+                wikidata_factory(user_agent(settings)),
+            )
+        )
     return asyncio.run(
         _run(
             settings,
@@ -143,6 +171,25 @@ async def _run(
         return 2
     finally:
         await resolver.aclose()
+        await bluesky.aclose()
+        await store.close()
+    print(report.render())
+    return 1 if report.aborted else 0
+
+
+async def _run_trends(
+    settings: WorkerSettings,
+    dry_run: bool,
+    store: TrendStore,
+    bluesky: _ClosableTrends,
+    wikidata: _ClosableEncyclopedia,
+) -> int:
+    try:
+        report = await run_trends(
+            settings, store=store, bluesky=bluesky, wikidata=wikidata, dry_run=dry_run
+        )
+    finally:
+        await wikidata.aclose()
         await bluesky.aclose()
         await store.close()
     print(report.render())

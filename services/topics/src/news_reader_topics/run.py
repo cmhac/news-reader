@@ -17,6 +17,7 @@ from .rollup import rollup
 from .sections import Section, split
 from .store import TopicStore, WorkItem
 from .stories import NewsVector, SectionVector, assign, match_sections
+from .trends import match_trends
 
 __all__ = ["Labeller", "ModelReport", "label_model"]
 
@@ -47,13 +48,14 @@ class ModelReport:
     sections: int = 0
     groups_items: int = 0
     section_matches: int = 0
+    trends: int = 0
     problems: list[str] = field(default_factory=list)
 
     def render(self) -> str:
         return (
             f"topics {self.model}: {self.labelled} labelled, {self.no_topic} no topic, "
             f"{self.failed} failed, {self.sections} sections, {self.groups_items} story items, "
-            f"{self.section_matches} newsletter matches"
+            f"{self.section_matches} newsletter matches, {self.trends} trends"
         )
 
 
@@ -91,6 +93,18 @@ def _failed(item: WorkItem, model: Labeller, now: datetime) -> dict[str, Any]:
         "failures": min(item.failures + 1, MAX_FAILURES),
         "labelled_at": now.isoformat(),
     }
+
+
+async def _match_trends(model: str, store: TopicStore, now: datetime) -> int:
+    """All of Bluesky's trends are matched again when one of them has something new (spec 141).
+    Saving nothing still tells the database that this worker looked."""
+    work = await store.trend_work(model)
+    rows: list[dict[str, Any]] = []
+    if any(w.open for w in work):
+        items = sorted({i.item_id for w in work for i in w.items})
+        rows = match_trends(work, await store.news_vectors(model, items))
+    await store.save_trends(rows, now)
+    return len(rows)
 
 
 async def label_model(
@@ -206,4 +220,5 @@ async def label_model(
             await store.save_section_matches(matches)
             report.section_matches = len(matches)
     await store.prune_vectors(started - timedelta(days=VECTOR_DAYS))
+    report.trends = await _match_trends(model.name, store, started)
     return report

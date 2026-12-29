@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
+from news_reader_alerts.message import Alert
 from news_reader_alerts.senders import Outcome, Result
 from news_reader_alerts.store import Device, Due
 from news_reader_worker_core import WorkerSettings
@@ -37,6 +38,8 @@ class FakeAlertsStore(FakeStorage):
         self.target_calls: list[list[str]] = []
         self.recorded: list[tuple[str, int, datetime]] = []
         self.failed: list[tuple[str, datetime]] = []
+        self.admins: list[str] = []
+        self.admins_told: list[datetime] = []
 
     async def due(self, now: datetime) -> list[Due]:
         self._maybe_fail("due")
@@ -56,14 +59,20 @@ class FakeAlertsStore(FakeStorage):
         self._maybe_fail("mark_failed")
         self.failed.append((device_id, at))
 
+    async def admins_due(self, now: datetime) -> list[str]:
+        return list(self.admins)
+
+    async def record_admins(self, at: datetime) -> None:
+        self.admins_told.append(at)
+
 
 class ScriptedSender:
     """Answers each send with the next result (default: sent) and remembers what it was asked."""
 
     def __init__(self, *results: Result) -> None:
         self.results = list(results)
-        self.calls: list[tuple[str, int, bool]] = []
+        self.calls: list[tuple[str, Alert]] = []
 
-    async def send(self, device: Device, count: int, badge: bool) -> Result:
-        self.calls.append((device.id, count, badge))
+    async def send(self, device: Device, alert: Alert) -> Result:
+        self.calls.append((device.id, alert))
         return self.results.pop(0) if self.results else Result(Outcome.SENT)

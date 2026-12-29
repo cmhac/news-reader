@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from news_reader_topics.run import BACKFILL_DAYS, MAX_FAILURES, VECTOR_DAYS, label_model
+from news_reader_topics.trends import TrendArticle, TrendWork
 from topics_fakes import (
     ECONOMY,
     ELECTION,
@@ -37,7 +38,7 @@ async def test_news_is_labelled_with_facets_and_vectors() -> None:
     assert [v["section_index"] for v in store.vectors] == [-1]
     assert store.pruned == [NOW - timedelta(days=VECTOR_DAYS)]
     assert report.render() == (
-        "topics distilled: 1 labelled, 0 no topic, 0 failed, 0 sections, 0 story items, 0 newsletter matches"
+        "topics distilled: 1 labelled, 0 no topic, 0 failed, 0 sections, 0 story items, 0 newsletter matches, 0 trends"
     )
 
 
@@ -112,3 +113,28 @@ async def test_items_already_stored_as_recent_are_not_compared_with_themselves()
     store.vectors.append({"item_id": "i10", "section_index": -1, "vector": [0.5, 0.5, 0.5, 0.5]})
     await run(store)
     assert store.groups == []
+
+
+def a_trend(is_open: bool) -> TrendWork:
+    items = tuple(TrendArticle(f"i{n}", f"s{n}", (POLITICS,), POLITICS) for n in (1, 2))
+    return TrendWork("t1", "Vote", NOW, is_open, items)
+
+
+async def test_trends_are_matched_with_this_runs_vectors() -> None:
+    store = FakeTopicStore(
+        [item(1, title="vec:same one", source="s1"), item(2, title="vec:same two", source="s2")]
+    )
+    store.trends = [a_trend(True)]
+    report = await run(store)
+    [(rows, at)] = store.saved_trends
+    assert rows[0]["matching"] == ["i1", "i2"]
+    assert (rows[0]["topics"], at) == ([POLITICS], NOW)
+    assert "1 trends" in report.render()
+
+
+async def test_trends_with_nothing_new_are_left_alone_but_the_look_is_noted() -> None:
+    store = FakeTopicStore()
+    store.trends = [a_trend(False)]
+    await run(store)
+    assert store.saved_trends == [([], NOW)]
+    assert store.recent_calls == 0

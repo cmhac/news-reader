@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/trend-error-kind.schema.json",
+  "title": "TrendErrorKind",
+  "x-version": "1.0.0",
+  "description": "Why reading Bluesky's trends failed (spec 141): gone = the list was removed; changed = it has a shape the app does not know; other = anything else.",
+  "type": "string",
+  "enum": ["gone", "changed", "other"]
+}

@@ -8,6 +8,7 @@ import httpx
 import numpy as np
 from news_reader_topics.store import PostgrestTopicStore, WorkItem
 from news_reader_topics.stories import GroupChange, SectionMatch
+from news_reader_topics.trends import TrendArticle, TrendWork
 from news_reader_worker_core import WorkerSettings
 from topics_fakes import ENV, NOW
 
@@ -205,3 +206,33 @@ async def test_corrections_are_read_without_readers_oldest_first_news_only() -> 
     # Newsletter fixes never feed shared training (Gmail user data policy).
     assert query["items.platform"] == "eq.news" and "items!inner(platform)" in query["select"]
     assert await store(Rest()).corrections(NOW) == []
+
+
+async def test_trends_are_read_and_saved() -> None:
+    item = {"item_id": "i1", "source_id": "s1", "codes": ["04000000"], "main": None}
+    row = {"trend_id": "t1", "name": "Storm", "named_at": NOW.isoformat(), "open": True}
+    rest = Rest([{**row, "items": [item]}])
+    assert await store(rest).trend_work("distilled") == [
+        TrendWork("t1", "Storm", NOW, True, (TrendArticle("i1", "s1", ("04000000",), None),))
+    ]
+    assert rest.seen() == ("POST", "/rest/v1/rpc/trend_match_work", {"p_model": "distilled"})
+    rest = Rest()
+    await store(rest).save_trends([{"trend_id": "t1"}], NOW)
+    assert rest.seen() == (
+        "POST",
+        "/rest/v1/rpc/save_trend_matches",
+        {"p_rows": [{"trend_id": "t1"}], "p_at": NOW.isoformat()},
+    )
+
+
+async def test_the_vectors_of_articles_are_read_in_parts() -> None:
+    rest = Rest([{"item_id": "i0", "vector": [1, 0]}], None)
+    found = await store(rest).news_vectors("distilled", [f"i{n}" for n in range(101)])
+    assert found["i0"].tolist() == [1, 0]
+    assert rest.query(0)["item_id"].startswith("in.(i0,i1,")
+    assert rest.query(1) == {
+        "select": "item_id,vector",
+        "model": "eq.distilled",
+        "section_index": "eq.-1",
+        "item_id": "in.(i100)",
+    }

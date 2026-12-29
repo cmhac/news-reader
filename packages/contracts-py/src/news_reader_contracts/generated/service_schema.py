@@ -13,3 +13,4 @@ class Service(Enum):
     admin = 'admin'
     alerts = 'alerts'
     topics = 'topics'
+    trends = 'trends'

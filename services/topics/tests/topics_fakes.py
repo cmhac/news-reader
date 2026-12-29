@@ -16,6 +16,7 @@ from news_reader_topics.models import Kind, Labelled
 from news_reader_topics.store import WorkItem
 from news_reader_topics.stories import GroupChange, NewsVector, SectionMatch
 from news_reader_topics.tree import TopicTree, TreeNode
+from news_reader_topics.trends import TrendWork
 from news_reader_worker_core.testing import FakeStorage
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
@@ -130,6 +131,8 @@ class FakeTopicStore(FakeStorage):
         self.recent_calls = 0
         self.fixes: list[dict[str, Any]] = []
         self.fixes_since: list[datetime] = []
+        self.trends: list[TrendWork] = []
+        self.saved_trends: list[tuple[list[dict[str, Any]], datetime]] = []
 
     async def queue(self, model: str, version: str, since: datetime, limit: int) -> list[WorkItem]:
         self._maybe_fail("queue")
@@ -182,6 +185,20 @@ class FakeTopicStore(FakeStorage):
 
     async def prune_vectors(self, before: datetime) -> None:
         self.pruned.append(before)
+
+    async def trend_work(self, model: str) -> list[TrendWork]:
+        return list(self.trends)
+
+    async def news_vectors(self, model: str, ids: Sequence[str]) -> dict[str, Any]:
+        return {
+            r["item_id"]: np.asarray(r["vector"], np.float32)
+            for r in self.vectors
+            if r["item_id"] in ids and r["section_index"] == -1
+        }
+
+    async def save_trends(self, rows: Sequence[dict[str, Any]], at: datetime) -> None:
+        self._maybe_fail("save_trends")
+        self.saved_trends.append((list(rows), at))
 
     async def corrections(self, since: datetime) -> list[dict[str, Any]]:
         self._maybe_fail("corrections")

@@ -10,8 +10,10 @@ from typing import Any, Protocol
 import numpy as np
 from news_reader_worker_core import PostgrestStorage
 from news_reader_worker_core.storage import RunStorage
+from numpy.typing import NDArray
 
 from .stories import GroupChange, NewsVector, SectionMatch
+from .trends import TrendArticle, TrendWork
 
 __all__ = ["PostgrestTopicStore", "TopicStore", "WorkItem"]
 
@@ -59,6 +61,11 @@ class TopicStore(RunStorage, Protocol):
     ) -> int: ...
     async def save_section_matches(self, rows: Sequence[SectionMatch]) -> None: ...
     async def prune_vectors(self, before: datetime) -> None: ...
+    async def trend_work(self, model: str) -> list[TrendWork]: ...
+    async def news_vectors(
+        self, model: str, ids: Sequence[str]
+    ) -> dict[str, NDArray[np.float32]]: ...
+    async def save_trends(self, rows: Sequence[dict[str, Any]], at: datetime) -> None: ...
     async def corrections(self, since: datetime) -> list[dict[str, Any]]: ...
     async def close(self) -> None: ...
 
@@ -224,6 +231,48 @@ class PostgrestTopicStore(PostgrestStorage):
     async def prune_vectors(self, before: datetime) -> None:
         await self._send(
             "DELETE", "/topic_vectors", params={"created_at": f"lt.{before.isoformat()}"}
+        )
+
+    async def trend_work(self, model: str) -> list[TrendWork]:
+        """The trends on Bluesky's list now, with their articles that have a vector (spec 141)."""
+        rows = await self._send("POST", "/rpc/trend_match_work", body={"p_model": model})
+        return [
+            TrendWork(
+                str(r["trend_id"]),
+                r["name"],
+                _time(str(r["named_at"])),
+                bool(r["open"]),
+                tuple(
+                    TrendArticle(str(i["item_id"]), i["source_id"], tuple(i["codes"]), i["main"])
+                    for i in r["items"]
+                ),
+            )
+            for r in rows or []
+        ]
+
+    async def news_vectors(self, model: str, ids: Sequence[str]) -> dict[str, NDArray[np.float32]]:
+        out: dict[str, NDArray[np.float32]] = {}
+        for start in range(0, len(ids), 100):
+            rows = await self._send(
+                "GET",
+                "/topic_vectors",
+                params={
+                    "select": "item_id,vector",
+                    "model": f"eq.{model}",
+                    "section_index": "eq.-1",
+                    "item_id": f"in.({','.join(ids[start : start + 100])})",
+                },
+            )
+            for r in rows or []:
+                out[str(r["item_id"])] = np.asarray(r["vector"], dtype=np.float32)
+        return out
+
+    async def save_trends(self, rows: Sequence[dict[str, Any]], at: datetime) -> None:
+        await self._send(
+            "POST",
+            "/rpc/save_trend_matches",
+            body={"p_rows": list(rows), "p_at": at.isoformat()},
+            prefer="return=minimal",
         )
 
     async def corrections(self, since: datetime) -> list[dict[str, Any]]:
