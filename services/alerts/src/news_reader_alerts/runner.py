@@ -19,6 +19,7 @@ from news_reader_worker_core import (
     redact,
 )
 
+from .message import Alert, trends_alert, unread_alert
 from .senders import Outcome, Sender
 from .store import AlertsStore, Device
 
@@ -35,6 +36,7 @@ class Report:
     gone: int = 0
     retry: int = 0
     skipped: int = 0
+    admins: int = 0
     problems: list[str] = field(default_factory=list)
     aborted: str | None = None
 
@@ -43,9 +45,47 @@ class Report:
             f"alerts: {self.due} due, {self.recorded} recorded, {self.sent} sent, "
             f"{self.gone} devices gone, {self.retry} to retry, {self.skipped} skipped"
         )
+        if self.admins:
+            text += f", {self.admins} administrators told about trending stories"
         if self.aborted:
             text += f"; aborted: {self.aborted}"
         return text
+
+
+async def _devices(store: AlertsStore, owners: list[str]) -> dict[str, list[Device]]:
+    devices: dict[str, list[Device]] = {}
+    for device in await store.targets(owners):
+        devices.setdefault(device.owner_id, []).append(device)
+    return devices
+
+
+async def _send(
+    store: AlertsStore,
+    senders: Mapping[str, Sender],
+    targets: list[Device],
+    alert: Alert,
+    report: Report,
+    now: Callable[[], datetime],
+) -> bool:
+    """Sends one person's alert to each of their devices. True when it counts as sent."""
+    delivered = 0
+    for device in targets:
+        sender = senders.get(device.platform)
+        if sender is None:
+            report.skipped += 1
+            continue
+        result = await sender.send(device, alert)
+        if result.outcome is Outcome.SENT:
+            delivered += 1
+            report.sent += 1
+        elif result.outcome is Outcome.GONE:
+            report.gone += 1
+            await store.mark_failed(device.id, now())
+        else:
+            report.retry += 1
+            report.problems.append(f"{device.platform}: {result.detail}")
+    # Someone with only the desktop app has no address: the record is the alert (R8).
+    return delivered > 0 or not targets
 
 
 async def run_pass(
@@ -67,31 +107,22 @@ async def run_pass(
         run_id = await logger.start_run(Service.alerts, settings.instance)
         due = await store.due(now())
         report.due = len(due)
-        devices: dict[str, list[Device]] = {}
-        for device in await store.targets([d.owner_id for d in due]):
-            devices.setdefault(device.owner_id, []).append(device)
+        devices = await _devices(store, [d.owner_id for d in due])
         for reader in due:
             targets = devices.get(reader.owner_id, [])
-            delivered = 0
-            for device in targets:
-                sender = senders.get(device.platform)
-                if sender is None:
-                    report.skipped += 1
-                    continue
-                result = await sender.send(device, reader.unread, reader.badge)
-                if result.outcome is Outcome.SENT:
-                    delivered += 1
-                    report.sent += 1
-                elif result.outcome is Outcome.GONE:
-                    report.gone += 1
-                    await store.mark_failed(device.id, now())
-                else:
-                    report.retry += 1
-                    report.problems.append(f"{device.platform}: {result.detail}")
-            # A reader with only the desktop app has no address: the record is the alert (R8).
-            if delivered or not targets:
+            alert = unread_alert(reader.unread, reader.badge)
+            if await _send(store, senders, targets, alert, report, now):
                 await store.record(reader.owner_id, reader.unread, now())
                 report.recorded += 1
+        admins = await store.admins_due(now())
+        devices = await _devices(store, admins)
+        told = [
+            await _send(store, senders, devices.get(owner, []), trends_alert(), report, now)
+            for owner in admins
+        ]
+        report.admins = sum(told)
+        if report.admins:
+            await store.record_admins(now())
     except Exception as error:  # noqa: BLE001 - one failed run, one error record
         status = RunStatus.error
         report.aborted = type(error).__name__

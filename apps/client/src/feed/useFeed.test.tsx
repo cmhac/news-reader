@@ -614,6 +614,44 @@ describe('useFeed: hiding items (spec 043, #54)', () => {
     expect((await api.entry('demo-letter-2'))?.is_read).toBe(false);
   });
 
+  it('keeps articles of a trend beside the feed, with every action working (spec 141)', async () => {
+    const api = demoFeedApi(NOW, new Set(), true);
+    const { result } = setup(api);
+    await ready(result);
+    const [trend] = await api.trends();
+    const outside = trend!.entries.find((e) => e.hidden)!;
+    act(() => result.current.hold(trend!.entries));
+    expect(result.current.held).toHaveLength(6);
+    const listed = () => ids(result.current.items).includes(outside.id);
+    const now = () => result.current.held.find((e) => e.id === outside.id);
+    expect(result.current.find(outside.id)?.id).toBe(outside.id);
+    const unread = result.current.shownUnread;
+    act(() => result.current.setRead(outside.id, true));
+    expect(now()?.is_read).toBe(true);
+    expect(result.current.shownUnread).toBe(unread);
+    act(() => result.current.setHidden(outside.id, true));
+    expect(now()?.item_hidden).toBe(true);
+    // An older copy, from before the server knew, doesn't bring it back.
+    act(() => result.current.hold([outside]));
+    expect(now()?.item_hidden).toBe(true);
+    await act(() => result.current.undoHide());
+    expect(now()?.item_hidden).toBe(false);
+    // An article that is in the feed too goes and comes back in both.
+    const inFeed = trend!.entries.find((e) => !e.hidden)!.id;
+    act(() => result.current.setHidden(inFeed, true));
+    expect(ids(result.current.items)).not.toContain(inFeed);
+    await act(() => result.current.undoHide());
+    expect(ids(result.current.items)).toContain(inFeed);
+    expect(result.current.held.find((e) => e.id === inFeed)?.item_hidden).toBe(false);
+    // A check brings what changed on the server, but not what was hidden here.
+    await api.setRead(inFeed, true);
+    act(() => result.current.setHidden(outside.id, true));
+    await act(() => result.current.check());
+    expect(result.current.held.find((e) => e.id === inFeed)?.is_read).toBe(true);
+    expect(now()?.item_hidden).toBe(true);
+    expect(listed()).toBe(false);
+  });
+
   it('lets the undo bar lapse', async () => {
     const api = demoFeedApi(NOW);
     const { result } = setup(api, ALL, 60_000, 30);

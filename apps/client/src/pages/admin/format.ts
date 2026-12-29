@@ -135,6 +135,7 @@ export const SERVICE: Record<string, string> = {
   admin: 'Admin',
   alerts: 'Alerts',
   topics: 'Topics',
+  trends: 'Trending stories',
 };
 
 export const serviceName = (service: string) => SERVICE[service] ?? service;
@@ -142,6 +143,9 @@ export const serviceName = (service: string) => SERVICE[service] ?? service;
 /** The pass row's counts line. */
 export function runCounts(run: Run): string {
   if (run.errorSummary && run.status === 'error') return run.errorSummary;
+  if (run.service === 'trends') {
+    return `${plural(run.itemsSeen, 'article')} found · ${plural(run.itemsWritten, 'story', 'stories')} added`;
+  }
   return run.service === 'gmail'
     ? `${plural(run.itemsSeen, 'email')} seen · ${plural(run.itemsWritten, 'newsletter')} stored`
     : `${plural(run.itemsSeen, 'post')} seen · ${plural(run.itemsWritten, 'story', 'stories')} written`;

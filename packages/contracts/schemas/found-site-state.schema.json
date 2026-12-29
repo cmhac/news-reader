@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/found-site-state.schema.json",
+  "title": "FoundSiteState",
+  "x-version": "1.0.0",
+  "description": "What became of a news site found in a trend (spec 141).",
+  "type": "string",
+  "enum": ["added", "waiting", "dismissed", "skipped"]
+}

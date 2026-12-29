@@ -253,6 +253,12 @@ export function OutletDetail({
             <dd>{outlet.shortLinks.join(', ')}</dd>
           </>
         ) : null}
+        {outlet.addedAutomatically ? (
+          <>
+            <dt>Added</dt>
+            <dd>Automatically, from a trend</dd>
+          </>
+        ) : null}
       </dl>
       {problem ? (
         <p role="alert" className="nr-message">

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/trends-alert-push.schema.json",
+  "title": "TrendsAlertPush",
+  "x-version": "1.0.0",
+  "description": "What tells an administrator's device that trending stories stopped working (spec 141): the kind and the page to open, nothing else.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "url"],
+  "properties": {
+    "kind": {
+      "const": "trends_failing"
+    },
+    "url": {
+      "const": "/admin/outlets"
+    }
+  }
+}

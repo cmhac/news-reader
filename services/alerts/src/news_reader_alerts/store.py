@@ -39,6 +39,8 @@ class AlertsStore(RunStorage, Protocol):
     async def targets(self, owners: Sequence[str]) -> list[Device]: ...
     async def record(self, owner_id: str, count: int, at: datetime) -> None: ...
     async def mark_failed(self, device_id: str, at: datetime) -> None: ...
+    async def admins_due(self, now: datetime) -> list[str]: ...
+    async def record_admins(self, at: datetime) -> None: ...
     async def close(self) -> None: ...
 
 
@@ -80,3 +82,13 @@ class PostgrestAlertsStore(PostgrestStorage):
             "/rpc/mark_alert_device_failed",
             body={"p_id": device_id, "p_at": at.isoformat()},
         )
+
+    async def admins_due(self, now: datetime) -> list[str]:
+        """The administrators to tell that trending stories stopped working (spec 141)."""
+        rows: list[dict[str, Any]] = (
+            await self._send("POST", "/rpc/admin_alerts_due", body={"p_now": now.isoformat()}) or []
+        )
+        return [str(r["owner_id"]) for r in rows]
+
+    async def record_admins(self, at: datetime) -> None:
+        await self._send("POST", "/rpc/admin_alert_sent", body={"p_now": at.isoformat()})

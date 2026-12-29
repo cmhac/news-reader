@@ -255,6 +255,21 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/found-site--with-an-account-id.json",
+    "schema": "found-site",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/found-site--www.json",
+    "schema": "found-site",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/found-site-state--unknown-value.json",
+    "schema": "found-site-state",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/gmail-account--bad-email.json",
     "schema": "gmail-account",
     "expect": "invalid"
@@ -1100,6 +1115,36 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/trend--no-name.json",
+    "schema": "trend",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trend--with-a-post.json",
+    "schema": "trend",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trend-error-kind--unknown-value.json",
+    "schema": "trend-error-kind",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trend-health--unknown-kind.json",
+    "schema": "trend-health",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trend-item--matches-text.json",
+    "schema": "trend-item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trends-alert-push--with-the-error.json",
+    "schema": "trends-alert-push",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/worker-run--bad-service.json",
     "schema": "worker-run",
     "expect": "invalid"
@@ -1307,6 +1352,16 @@
   {
     "file": "valid/followed-topic.json",
     "schema": "followed-topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/found-site-state.json",
+    "schema": "found-site-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/found-site.json",
+    "schema": "found-site",
     "expect": "valid"
   },
   {
@@ -1912,6 +1967,31 @@
   {
     "file": "valid/topic.json",
     "schema": "topic",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend-error-kind.json",
+    "schema": "trend-error-kind",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend-health.json",
+    "schema": "trend-health",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend-item.json",
+    "schema": "trend-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend.json",
+    "schema": "trend",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trends-alert-push.json",
+    "schema": "trends-alert-push",
     "expect": "valid"
   },
   {

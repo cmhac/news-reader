@@ -91,6 +91,18 @@ describe('push and notification click (spec 102)', () => {
     expect(none.scope.registration.showNotification).toHaveBeenCalled();
   });
 
+  it('tells an administrator that trending stories stopped, and leaves the badge (spec 141)', async () => {
+    const { scope, fire } = fakeScope();
+    await fire('push', { data: data({ kind: 'trends_failing', url: '/admin/outlets' }) });
+    expect(scope.registration.showNotification).toHaveBeenCalledWith('News reader', {
+      body: 'Trending stories stopped working',
+      tag: 'nr-trends',
+      icon: '/icons/icon-192.png',
+      data: { url: '/admin/outlets' },
+    });
+    expect(scope.navigator.setAppBadge).not.toHaveBeenCalled();
+  });
+
   it('a refused badge still shows the alert', async () => {
     const { scope, fire } = fakeScope();
     (scope.navigator as { setAppBadge: ReturnType<typeof vi.fn> }).setAppBadge.mockRejectedValue(
@@ -129,6 +141,19 @@ describe('push and notification click (spec 102)', () => {
     const { fire, focused } = fakeScope([{ url: `${ORIGIN}/feed`, navigate: false }]);
     await fire('notificationclick', { notification: { close: vi.fn() } });
     expect(focused).toEqual([`${ORIGIN}/feed`]);
+  });
+
+  it('a click on the trends alert opens Admin, and an address it doesn’t know opens the feed', async () => {
+    const { fire, opened } = fakeScope();
+    for (const url of ['/admin/outlets', 'https://other.example/']) {
+      await fire('notificationclick', { notification: { close: vi.fn(), data: { url } } });
+    }
+    expect(opened).toEqual(['/admin/outlets', '/feed']);
+    const open = fakeScope([{ url: `${ORIGIN}/feed` }]);
+    await open.fire('notificationclick', {
+      notification: { close: vi.fn(), data: { url: '/admin/outlets' } },
+    });
+    expect(open.navigated).toEqual(['/admin/outlets']);
   });
 
   it('a click opens the feed when no window is open', async () => {

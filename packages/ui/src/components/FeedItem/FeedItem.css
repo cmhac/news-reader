@@ -164,6 +164,21 @@
   margin-top: var(--nr-space-1);
 }
 
+/* An article on a trend card (spec 141): outlet and time on one line, headline at text size. */
+.nr-feed-item--row .nr-feed-item__body {
+  padding-block: var(--nr-space-3);
+}
+
+.nr-feed-item--row .nr-feed-item__from > .nr-feed-item__time {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.nr-feed-item--row .nr-feed-item__headline {
+  font-size: var(--nr-text-body);
+  line-height: 1.25;
+}
+
 /* Bluesky text is sans and reads like speech; newsletter and articles use the serif headline. */
 .nr-feed-item[data-kind='bluesky'] .nr-feed-item__headline {
   font: 500 var(--nr-text-body) / var(--nr-leading-body) var(--nr-font-sans);
@@ -221,6 +236,10 @@
   background: transparent;
   color: var(--nr-color-meta);
   cursor: pointer;
+}
+
+.nr-feed-item--row .nr-feed-item__more {
+  margin-top: 0;
 }
 
 .nr-feed-item__more:hover {

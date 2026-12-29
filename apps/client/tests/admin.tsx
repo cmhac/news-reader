@@ -29,12 +29,13 @@ export function openAdmin(
     owner?: boolean;
     admin?: boolean;
     api?: Partial<AdminApi>;
+    trending?: boolean;
     catalogue?: Partial<CatalogueApi>;
   } = {},
 ) {
   const owner = over.owner ?? true;
   const admin = over.admin ?? true;
-  const adminApi = { ...demoAdminApi(new Date(), admin, owner), ...over.api };
+  const adminApi = { ...demoAdminApi(new Date(), admin, owner, over.trending), ...over.api };
   return renderAt({
     path,
     routes: adminRoutes,

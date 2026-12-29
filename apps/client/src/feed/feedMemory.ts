@@ -1,5 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import type { FeedApi, FeedPage, Filter, SourceCount } from '../data/feedApi';
+import type { FeedApi, FeedPage, Filter, LiveTrend, SourceCount } from '../data/feedApi';
 import type { Made } from '../sections/useFeedLayout';
 import type { Place } from '../pages/feedPlace';
 
@@ -30,6 +30,9 @@ export interface FeedMemory {
   place: { made: number; top: number; rows: Place[]; page: string } | null;
   /** The same for a topic left through its All newsletters row (spec 139). */
   topicPlace: { key: string; top: number; rows: Place[]; page: string } | null;
+  /** What was trending when that was last asked, and the articles on trend cards (spec 141). */
+  trends: readonly LiveTrend[];
+  held: FeedEntry[];
 }
 
 const memories = new WeakMap<FeedApi, { who: string | null; memory: FeedMemory }>();
@@ -38,7 +41,14 @@ const memories = new WeakMap<FeedApi, { who: string | null; memory: FeedMemory }
 export function feedMemory(api: FeedApi, who: string | null): FeedMemory {
   const have = memories.get(api);
   if (have?.who === who) return have.memory;
-  const memory: FeedMemory = { rows: null, made: null, place: null, topicPlace: null };
+  const memory: FeedMemory = {
+    rows: null,
+    made: null,
+    place: null,
+    topicPlace: null,
+    trends: [],
+    held: [],
+  };
   memories.set(api, { who, memory });
   return memory;
 }

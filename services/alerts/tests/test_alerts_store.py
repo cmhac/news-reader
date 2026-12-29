@@ -83,3 +83,12 @@ async def test_record_and_mark_failed() -> None:
         {"p_id": "d1", "p_at": NOW.isoformat()},
     )
     await db.close()
+
+
+async def test_administrators_due_and_told() -> None:
+    rest = Rest([{"owner_id": "a1"}])
+    assert await store(rest).admins_due(NOW) == ["a1"]
+    assert rest.seen()[1:] == ("/rest/v1/rpc/admin_alerts_due", {"p_now": NOW.isoformat()})
+    rest = Rest(None)
+    await store(rest).record_admins(NOW)
+    assert rest.seen()[1:] == ("/rest/v1/rpc/admin_alert_sent", {"p_now": NOW.isoformat()})

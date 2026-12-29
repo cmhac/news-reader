@@ -1,0 +1,6 @@
+{
+  "id": "14100000-0000-4000-8000-000000000003",
+  "host": "harbor.test",
+  "state": "waiting",
+  "did": "did:plc:x"
+}

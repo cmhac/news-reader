@@ -23,8 +23,11 @@ export interface FeedItemModel {
   image?: { src?: string; alt: string };
   /** Newsletters only (spec 044): the featured picture, or a collage of up to 3 tied pictures. */
   images?: { src: string; alt: string }[];
-  /** Articles and newsletters with a picture: a large lead card or a compact row with a thumbnail. */
-  variant?: 'lead' | 'compact';
+  /**
+   * Articles and newsletters with a picture: a large lead card or a compact row with a thumbnail.
+   * `row` is an article on a trend card (spec 141): the time beside the outlet, a smaller headline.
+   */
+  variant?: 'lead' | 'compact' | 'row';
   /** Bluesky only: the link card under the post. */
   link?: { host: string; title: string };
   /** The source's logo (spec 038): an outlet's Bluesky picture, else the name's initials. */
@@ -120,10 +123,12 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
   const pictures = kind === 'newsletter' && images?.length ? images : undefined;
   const lead = item.variant === 'lead' && (kind === 'article' || pictures !== undefined);
   const thumb = kind === 'article' && !lead && image;
+  const row = item.variant === 'row';
   const label = labelFor(item);
+  const when = <span className="nr-feed-item__time">{time}</span>;
   return (
     <article
-      className={`nr-feed-item${lead ? ' nr-feed-item--lead' : ''}${menuButton ? ' nr-feed-item--menu' : ''}`}
+      className={`nr-feed-item${lead ? ' nr-feed-item--lead' : ''}${row ? ' nr-feed-item--row' : ''}${menuButton ? ' nr-feed-item--menu' : ''}`}
       data-kind={kind}
       data-read={read}
       data-hidden={hidden || undefined}
@@ -161,14 +166,14 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
           {read ? null : <span className="nr-sr-only">Unread</span>}
           {hidden ? (
             <span className="nr-feed-item__meta">
-              <span className="nr-feed-item__time">{time}</span>
+              {when}
               <span className="nr-feed-item__hidden-tag">
                 <EyeOffIcon />
                 Hidden
               </span>
             </span>
-          ) : (
-            <span className="nr-feed-item__time">{time}</span>
+          ) : row && logo ? null : (
+            when
           )}
           {logo ? (
             <span className="nr-feed-item__from">
@@ -180,6 +185,7 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
                 read={read}
               />
               <SourceLabel {...label} />
+              {row && !hidden ? when : null}
             </span>
           ) : (
             <SourceLabel {...label} />

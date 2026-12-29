@@ -12,7 +12,7 @@ from typing import Any, Final, Protocol
 
 import httpx
 
-from .message import TAG, TITLE, body, payload, payload_bytes
+from .message import TITLE, Alert
 from .store import Device
 
 __all__ = [
@@ -45,7 +45,7 @@ class Result:
 
 
 class Sender(Protocol):
-    async def send(self, device: Device, count: int, badge: bool) -> Result: ...
+    async def send(self, device: Device, alert: Alert) -> Result: ...
 
 
 # --- Web Push ---------------------------------------------------------------------------------
@@ -70,7 +70,7 @@ class WebPushSender:
         self._subject = subject
         self._call = call
 
-    async def send(self, device: Device, count: int, badge: bool) -> Result:
+    async def send(self, device: Device, alert: Alert) -> Result:
         try:
             status = await asyncio.to_thread(
                 self._call,
@@ -78,11 +78,11 @@ class WebPushSender:
                     "endpoint": device.endpoint,
                     "keys": {"p256dh": device.p256dh or "", "auth": device.auth or ""},
                 },
-                data=payload_bytes(count, badge),
+                data=alert.data_bytes(),
                 vapid_private_key=self._key,
                 vapid_claims={"sub": self._subject},
                 ttl=TTL_SECONDS,
-                headers={"Urgency": "normal", "Topic": TAG},
+                headers={"Urgency": "normal", "Topic": alert.tag},
                 timeout=20,
             )
         except Exception as error:  # noqa: BLE001 - network or encryption trouble: next run
@@ -110,18 +110,18 @@ def google_token(account: Mapping[str, Any]) -> tuple[str, float]:
     return str(credentials.token), expiry
 
 
-def fcm_message(token: str, count: int, badge: bool) -> dict[str, Any]:
+def fcm_message(token: str, alert: Alert) -> dict[str, Any]:
     data = {
         key: str(value).lower() if isinstance(value, bool) else str(value)
-        for key, value in payload(count, badge).items()
+        for key, value in alert.data.items()
     }
-    notification: dict[str, Any] = {"tag": TAG}
-    if badge:
-        notification["notification_count"] = count
+    notification: dict[str, Any] = {"tag": alert.tag}
+    if alert.badge is not None:
+        notification["notification_count"] = alert.badge
     return {
         "message": {
             "token": token,
-            "notification": {"title": TITLE, "body": body(count)},
+            "notification": {"title": TITLE, "body": alert.body},
             "data": data,
             "android": {
                 "priority": "NORMAL",
@@ -152,12 +152,12 @@ class FcmSender:
             self._token = await asyncio.to_thread(self._token_source, self._account)
         return self._token[0]
 
-    async def send(self, device: Device, count: int, badge: bool) -> Result:
+    async def send(self, device: Device, alert: Alert) -> Result:
         try:
             token = await self._access_token()
             response = await self._client.post(
                 self._url,
-                json=fcm_message(device.endpoint, count, badge),
+                json=fcm_message(device.endpoint, alert),
                 headers={"Authorization": f"Bearer {token}"},
             )
         except Exception as error:  # noqa: BLE001 - auth or network trouble: next run

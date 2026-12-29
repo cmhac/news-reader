@@ -8,7 +8,9 @@ import {
   DEMO_SAVED,
   DEMO_SENDERS,
   DEMO_TOPICS,
+  DEMO_TRENDS,
   demoEntries,
+  demoTrendEntries,
 } from '../src/data/demoData';
 import { demoPicks, demoTopicItems } from '../src/data/demoTopics';
 import type { Sender } from '../src/data/sendersApi';
@@ -71,6 +73,10 @@ export interface Stub {
   saved?: Record<string, string>;
   /** Saved newsletters kept after the reader stopped following their sender (spec 100). */
   kept?: FeedEntry[];
+  /** Spec 141: the sample trends, or how asking for them goes wrong; none by default. */
+  trends?: 'sample' | 'fail' | 'never';
+  /** The sample trends' articles from outlets the reader doesn't follow. */
+  outside?: FeedEntry[];
   /** Named collections and what is in each, newest added last (spec 110); none by default. */
   collections?: StubCollection[];
   /** The reader's saved theme (spec 024). */
@@ -477,6 +483,8 @@ const FEED_PATHS = [
   '/rest/v1/saved_items',
   '/rest/v1/topics',
   '/rest/v1/rpc/open_topic_bar',
+  '/rest/v1/rpc/feed_trends',
+  '/rest/v1/rpc/trend_entries',
   '/rest/v1/rpc/bar_topic_counts',
   '/rest/v1/rpc/order_followed_topics',
   '/rest/v1/followed_topics',
@@ -486,6 +494,21 @@ const FEED_PATHS = [
   '/rest/v1/story_group_sections',
   '/rest/v1/item_section_topics',
 ];
+
+/** Spec 141: a sample trend's articles, outlets the reader follows first, without hidden ones. */
+function trendRows(state: Stub, index: number, hidden: readonly string[]): FeedEntry[] {
+  const { entries, items } = demoTrendEntries(new Date());
+  const outside = (state.outside ??= entries);
+  const all = [...(state.feed ?? []), ...outside];
+  return (items[index] ?? [])
+    .flatMap((id) => all.find((r) => r.id === id) ?? [])
+    .filter((r) => !hidden.includes(r.id))
+    .sort(
+      (a, b) =>
+        Number(a.hidden) - Number(b.hidden) || Date.parse(b.feed_time) - Date.parse(a.feed_time),
+    );
+}
+
 const isFeed = (path: string) => FEED_PATHS.includes(path);
 
 const eq = (url: URL, name: string) => url.searchParams.get(name)?.replace(/^eq\./, '');
@@ -744,9 +767,41 @@ async function feedRoute(
       request.method() === 'DELETE'
         ? eq(url, 'item_id')
         : (request.postDataJSON() as { item_id: string }).item_id;
-    const row = rows.find((r) => r.id === id);
+    const row = [...rows, ...(state.outside ?? [])].find((r) => r.id === id);
     if (row) row.is_read = request.method() !== 'DELETE';
     return route.fulfill({ status: request.method() === 'DELETE' ? 204 : 201, headers: CORS });
+  }
+  if (url.pathname === '/rest/v1/rpc/feed_trends') {
+    if (state.trends === 'never') return;
+    if (state.trends === 'fail') return json(500, { message: 'stub failure' });
+    if (!state.trends) return json(200, []);
+    return json(
+      200,
+      DEMO_TRENDS.map(({ id, name, topics }, index) => {
+        const entries = trendRows(state, index, hiddenItems);
+        return {
+          id,
+          name,
+          topics,
+          outlets: new Set(entries.map((e) => e.source_id)).size,
+          newest: entries
+            .map((e) => e.feed_time)
+            .sort()
+            .at(-1),
+          item_ids: entries.map((e) => e.id),
+          entries: entries.slice(0, 6),
+        };
+      }),
+    );
+  }
+  if (url.pathname === '/rest/v1/rpc/trend_entries') {
+    const id = (request.postDataJSON() as { p_trend: string }).p_trend;
+    const index = DEMO_TRENDS.findIndex((t) => t.id === id);
+    const trend = DEMO_TRENDS[index];
+    return json(
+      200,
+      trend ? [{ id, name: trend.name, entries: trendRows(state, index, hiddenItems) }] : [],
+    );
   }
   const topics = topicsRoute(url, request.method(), () => request.postDataJSON(), rows, state);
   if (topics) return json(...topics);

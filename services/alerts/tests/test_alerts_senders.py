@@ -10,6 +10,7 @@ import httpx
 import pytest
 from alerts_fakes import device
 from news_reader_alerts import senders
+from news_reader_alerts.message import trends_alert, unread_alert
 from news_reader_alerts.senders import (
     FCM_SCOPE,
     TTL_SECONDS,
@@ -41,7 +42,9 @@ class Call:
 
 async def test_web_push_sends_the_count_with_vapid_and_a_replacing_topic() -> None:
     call = Call(201)
-    result = await WebPushSender("key", "mailto:ops@reader.test", call).send(device(1), 4, True)
+    result = await WebPushSender("key", "mailto:ops@reader.test", call).send(
+        device(1), unread_alert(4, True)
+    )
     assert result.outcome is Outcome.SENT
     assert call.kwargs["subscription_info"] == {
         "endpoint": "https://push.test/1",
@@ -57,7 +60,7 @@ async def test_web_push_sends_the_count_with_vapid_and_a_replacing_topic() -> No
 async def test_web_push_without_keys_sends_empty_keys() -> None:
     call = Call(201)
     bare = senders.Device("d", "o", "web", "https://push.test/x")
-    await WebPushSender("key", "mailto:x@y.test", call).send(bare, 1, False)
+    await WebPushSender("key", "mailto:x@y.test", call).send(bare, unread_alert(1, False))
     assert call.kwargs["subscription_info"]["keys"] == {"p256dh": "", "auth": ""}
 
 
@@ -72,7 +75,9 @@ async def test_web_push_without_keys_sends_empty_keys() -> None:
     ],
 )
 async def test_web_push_outcomes(answer: int | Exception, outcome: Outcome, detail: str) -> None:
-    result = await WebPushSender("k", "mailto:x@y.test", Call(answer)).send(device(1), 1, False)
+    result = await WebPushSender("k", "mailto:x@y.test", Call(answer)).send(
+        device(1), unread_alert(1, False)
+    )
     assert (result.outcome, result.detail) == (outcome, detail)
 
 
@@ -125,7 +130,7 @@ def test_pywebpush_is_really_importable() -> None:
 
 
 def test_fcm_message_carries_text_data_and_the_badge_count() -> None:
-    message = fcm_message("tok", 3, True)["message"]
+    message = fcm_message("tok", unread_alert(3, True))["message"]
     assert message["token"] == "tok"
     assert message["notification"] == {
         "title": "News reader",
@@ -137,9 +142,16 @@ def test_fcm_message_carries_text_data_and_the_badge_count() -> None:
 
 
 def test_fcm_message_without_badge_leaves_the_count_off() -> None:
-    message = fcm_message("tok", 1, False)["message"]
+    message = fcm_message("tok", unread_alert(1, False))["message"]
     assert message["data"]["badge"] == "false"
     assert message["android"]["notification"] == {"tag": "nr-unread"}
+
+
+def test_fcm_message_for_administrators_leaves_the_icon_alone() -> None:
+    message = fcm_message("tok", trends_alert())["message"]
+    assert message["notification"]["body"] == "Trending stories stopped working"
+    assert message["data"] == {"kind": "trends_failing", "url": "/admin/outlets"}
+    assert message["android"]["notification"] == {"tag": "nr-trends"}
 
 
 class Fcm:
@@ -173,11 +185,11 @@ async def test_fcm_posts_to_the_project_and_reuses_the_token_until_near_expiry()
     server, tokens, now = Fcm(), Tokens(), [0.0]
     sender = fcm(server, tokens, now)
     android = device(2, platform="android")
-    assert (await sender.send(android, 2, True)).outcome is Outcome.SENT
-    assert (await sender.send(android, 2, True)).outcome is Outcome.SENT
+    assert (await sender.send(android, unread_alert(2, True))).outcome is Outcome.SENT
+    assert (await sender.send(android, unread_alert(2, True))).outcome is Outcome.SENT
     assert tokens.calls == 1
     now[0] = 950.0
-    await sender.send(android, 2, True)
+    await sender.send(android, unread_alert(2, True))
     assert tokens.calls == 2
     request = server.requests[0]
     assert request.url == "https://fcm.googleapis.com/v1/projects/proj/messages:send"
@@ -224,7 +236,9 @@ async def test_fcm_posts_to_the_project_and_reuses_the_token_until_near_expiry()
 async def test_fcm_outcomes(
     response: httpx.Response | Exception, outcome: Outcome, detail: str
 ) -> None:
-    result = await fcm(Fcm(response), Tokens(), [0.0]).send(device(2, platform="android"), 1, False)
+    result = await fcm(Fcm(response), Tokens(), [0.0]).send(
+        device(2, platform="android"), unread_alert(1, False)
+    )
     assert (result.outcome, result.detail) == (outcome, detail)
 
 
@@ -233,7 +247,9 @@ async def test_fcm_token_failure_is_retried_next_run() -> None:
         raise RuntimeError("no token")
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(Fcm()))
-    result = await FcmSender(ACCOUNT, client, broken).send(device(2, platform="android"), 1, False)
+    result = await FcmSender(ACCOUNT, client, broken).send(
+        device(2, platform="android"), unread_alert(1, False)
+    )
     assert (result.outcome, result.detail) == (Outcome.RETRY, "RuntimeError")
 
 

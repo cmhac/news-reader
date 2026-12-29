@@ -154,6 +154,8 @@ def test_defaults_build_the_real_store(monkeypatch: pytest.MonkeyPatch) -> None:
         return None
 
     monkeypatch.setattr(PostgrestTopicStore, "queue", empty_queue)
+    monkeypatch.setattr(PostgrestTopicStore, "trend_work", empty_queue)
+    monkeypatch.setattr(PostgrestTopicStore, "save_trends", finish)
     monkeypatch.setattr(PostgrestTopicStore, "bodies", lambda self, ids: _dict())
     monkeypatch.setattr(PostgrestTopicStore, "save_labels", finish)
     monkeypatch.setattr(PostgrestTopicStore, "save_vectors", finish)

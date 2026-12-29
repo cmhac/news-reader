@@ -102,8 +102,12 @@ describe('android device (research R5)', () => {
     expect(
       t.push.addListener.mock.calls.filter((c) => c[0] === 'pushNotificationActionPerformed'),
     ).toHaveLength(1);
-    t.listeners.get('pushNotificationActionPerformed')?.[0]?.({});
-    expect(t.open).toHaveBeenCalledWith('/feed');
+    const tap = (data?: unknown) =>
+      t.listeners.get('pushNotificationActionPerformed')?.[0]?.({ notification: { data } });
+    tap();
+    tap({ count: 2 });
+    tap({ kind: 'trends_failing', url: '/admin/outlets' });
+    expect(t.open.mock.calls).toEqual([['/feed'], ['/feed'], ['/admin/outlets']]);
     t.push.checkPermissions.mockResolvedValue({ receive: 'denied' });
     expect(await device.support()).toEqual({ kind: 'blocked' });
   });

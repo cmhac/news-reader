@@ -25,9 +25,13 @@ export type ErrorTriageStatus = ("new" | "triaged" | "pr_open" | "fixed" | "igno
  */
 export type Item = (ItemNews | ItemNewsletter | ItemBluesky | ItemBlueskyRepost)
 /**
- * What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky.
+ * What became of a news site found in a trend (spec 141).
  */
-export type ItemRoute = ("account" | "shares")
+export type FoundSiteState = ("added" | "waiting" | "dismissed" | "skipped")
+/**
+ * What added a news story (spec 124): account = the outlet's own Bluesky account; shares = enough people shared it on Bluesky; trends = people linked to it in a Bluesky trend (spec 141).
+ */
+export type ItemRoute = ("account" | "shares" | "trends")
 /**
  * Which topic model made a label or story group (spec 113): heavy = four encoders; distilled = one small encoder. Both run during the comparison; one is chosen to ship.
  */
@@ -46,7 +50,7 @@ export type OnboardingState = ("not_started" | "in_progress" | "finished" | "ski
  * What is known about one address for one outlet (spec 123): checking = asked, not confirmed yet; confirmed = it led to the outlet's own site; set_aside = not asked again unless an administrator asks.
  */
 export type OutletShortLinkState = ("checking" | "confirmed" | "set_aside")
-export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts" | "topics")
+export type Service = ("news" | "gmail" | "bluesky" | "admin" | "alerts" | "topics" | "trends")
 export type Platform = ("news" | "newsletter" | "bluesky")
 export type PostKind = ("original" | "quote" | "repost")
 /**
@@ -70,6 +74,10 @@ export type ShortLinkServiceKind = ("own" | "general")
  * Why the topic bar picked a topic by itself (spec 121): busy = far more items than usual in 2 days; common = among the most common specific topics of the week.
  */
 export type TopicPickKind = ("busy" | "common")
+/**
+ * Why reading Bluesky's trends failed (spec 141): gone = the list was removed; changed = it has a shape the app does not know; other = anything else.
+ */
+export type TrendErrorKind = ("gone" | "changed" | "other")
 export type WorkerRunStatus = ("running" | "success" | "error")
 
 export interface ContractBundle {
@@ -91,6 +99,8 @@ admin?: Admin
 "error-triage-status"?: ErrorTriageStatus
 "feed-entry"?: FeedEntry
 "followed-topic"?: FollowedTopic
+"found-site-state"?: FoundSiteState
+"found-site"?: FoundSite
 "gmail-account"?: GmailAccount
 "gmail-sync-change"?: GmailSyncChange
 "google-token"?: GoogleToken
@@ -167,6 +177,11 @@ theme?: Theme
 "topic-settings"?: TopicSettings
 "topic-vector"?: TopicVector
 topic?: Topic
+"trend-error-kind"?: TrendErrorKind
+"trend-health"?: TrendHealth
+"trend-item"?: TrendItem
+trend?: Trend
+"trends-alert-push"?: TrendsAlertPush
 "worker-run-status"?: WorkerRunStatus
 "worker-run"?: WorkerRun
 }
@@ -511,6 +526,23 @@ topic_id: string
  */
 position?: number
 created_at?: string
+}
+/**
+ * A news site seen in a trend that no outlet owns, what confirmed it and what became of it (spec 141).
+ */
+export interface FoundSite {
+id: string
+host: string
+name?: (string | null)
+handle?: (string | null)
+bluesky_verified?: boolean
+wikidata_news?: boolean
+clash?: (string | null)
+state: FoundSiteState
+source_id?: (string | null)
+first_seen_at?: string
+checked_at?: string
+added_at?: (string | null)
 }
 export interface GmailAccount {
 owner_id: string
@@ -1352,6 +1384,54 @@ level: number
 iptc_name: string
 reader_name: string
 tree_version: string
+}
+/**
+ * How reading Bluesky's trends is going (spec 141). One row, once the job has run.
+ */
+export interface TrendHealth {
+id?: boolean
+created_at?: string
+last_pass_at: string
+last_ok_at?: (string | null)
+failing_since?: (string | null)
+error_kind?: (TrendErrorKind | null)
+last_error?: (string | null)
+alerted_at?: (string | null)
+list_hash?: (string | null)
+list_changed_at?: (string | null)
+matched_at?: (string | null)
+}
+/**
+ * An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).
+ */
+export interface TrendItem {
+trend_id: string
+item_id: string
+matches?: (boolean | null)
+}
+/**
+ * A trend on Bluesky's own list (spec 141): its name and when it was read. Never a post or a person.
+ */
+export interface Trend {
+id: string
+key: string
+name: string
+created_at?: string
+named_at: string
+read_at: string
+missed?: number
+ended_at?: (string | null)
+topics?: string[]
+outlets?: number
+same_as?: (string | null)
+matched_at?: (string | null)
+}
+/**
+ * What tells an administrator's device that trending stories stopped working (spec 141): the kind and the page to open, nothing else.
+ */
+export interface TrendsAlertPush {
+kind: "trends_failing"
+url: "/admin/outlets"
 }
 export interface WorkerRun {
 id?: string

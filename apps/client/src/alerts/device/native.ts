@@ -18,7 +18,7 @@ export interface NativeEnv {
   store: KeyStore;
   /** Whether this build carries Firebase settings (`/push-config.json`, written by the device build). */
   firebase: () => Promise<boolean>;
-  /** Opens a route in the app; a tapped alert opens the feed. */
+  /** Opens a route in the app; a tapped alert opens the feed, or Admin when trends fail. */
   open: (path: string) => void;
   /** How long to wait for Firebase to hand over a token. */
   timeoutMs?: number;
@@ -63,7 +63,10 @@ export function androidDevice(api: AlertsApi, env: NativeEnv): DeviceAdapter {
   const listen = () => {
     if (listening) return;
     listening = true;
-    void env.push.addListener('pushNotificationActionPerformed', () => env.open('/feed'));
+    void env.push.addListener('pushNotificationActionPerformed', (action) => {
+      const data = action.notification.data as { kind?: unknown } | undefined;
+      env.open(data?.kind === 'trends_failing' ? '/admin/outlets' : '/feed');
+    });
   };
   const register = () =>
     new Promise<void>((resolve, reject) => {

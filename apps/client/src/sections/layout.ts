@@ -1,6 +1,8 @@
 import type { FeedEntry } from '@news-reader/contracts';
+import type { LiveTrend } from '../data/feedApi';
 import { inTopic } from '../topics/entryTopics';
 import { shortTopic } from '../topics/shortTopics';
+import { placeTrends, type PlacedTrend } from '../trends/placeTrends';
 
 /** How many items Latest holds (spec 137 FR-003). */
 export const LATEST_ITEMS = 5;
@@ -37,6 +39,8 @@ export interface Layout {
   latest: readonly string[];
   sections: readonly Section[];
   more: readonly string[];
+  /** The trend cards (spec 141). Their articles are in none of the lists above. */
+  trends: readonly PlacedTrend[];
 }
 
 export interface LayoutInput {
@@ -46,6 +50,8 @@ export interface LayoutInput {
   topics: readonly LayoutTopic[];
   /** Older items of followed topics that have nothing new. */
   older?: ReadonlyMap<string, readonly FeedEntry[]>;
+  /** What is trending, newest first. */
+  trends?: readonly LiveTrend[];
 }
 
 const timeOf = (entry: FeedEntry) => Date.parse(entry.feed_time);
@@ -93,11 +99,14 @@ export const quietTopics = (input: LayoutInput): string[] =>
 /** When the newest thing a section shows was posted. */
 const freshness = (d: Draft) => Math.max(...d.items.slice(0, SECTION_ITEMS).map(timeOf));
 
-/** Works out the whole main feed (FR-002 to FR-008). */
+/**
+ * Works out the whole main feed (FR-002 to FR-008). Trend cards change neither which sections there
+ * are nor their order (spec 141 FR-009): those are worked out as if there were none.
+ */
 export function layOut(input: LayoutInput): Layout {
-  const { at, entries, topics, older } = input;
-  const { latest, drafts } = draft(input);
-  const used = new Set(latest.map((e) => e.id));
+  const { at, entries, topics, older, trends = [] } = input;
+  const { latest: newest, drafts } = draft(input);
+  const used = new Set(newest.map((e) => e.id));
   for (const d of drafts) {
     if (!d.topic.followed || d.items.length > 0) continue;
     d.items = (older?.get(d.topic.topic) ?? [])
@@ -111,14 +120,24 @@ export function layOut(input: LayoutInput): Layout {
   const ordered = first
     ? [first, ...others.filter((d) => d.topic.followed), ...others.filter((d) => !d.topic.followed)]
     : [];
-  for (const d of ordered) for (const e of d.items) used.add(e.id);
+  const cards = placeTrends(
+    trends,
+    ordered.map((d) => d.topic),
+  );
+  const onCards = new Set(cards.flatMap((c) => c.items));
+  // An article on a card has no card of its own, so Latest takes the next ones.
+  const latest = entries.filter((e) => !onCards.has(e.id)).slice(0, LATEST_ITEMS);
+  const placed = new Set([...onCards, ...latest.map((e) => e.id)]);
+  for (const d of ordered) d.items = d.items.filter((e) => !placed.has(e.id));
+  for (const d of ordered) for (const e of d.items) placed.add(e.id);
   const ids = (rows: readonly FeedEntry[]) => rows.map((e) => e.id);
   return {
     at,
     topics,
     latest: ids(latest),
     sections: ordered.map((d) => ({ ...d.topic, items: ids(d.items) })),
-    more: ids(entries.filter((e) => !used.has(e.id) && isFresh(e, at))),
+    more: ids(entries.filter((e) => !placed.has(e.id) && isFresh(e, at))),
+    trends: cards,
   };
 }
 

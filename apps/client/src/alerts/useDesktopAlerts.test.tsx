@@ -1,7 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { demoAlertsApi } from './alertsApi';
-import { alertText, desktopAlertsEnv, SHOWN_KEY, useDesktopAlerts } from './useDesktopAlerts';
+import {
+  alertText,
+  desktopAlertsEnv,
+  SHOWN_KEY,
+  TRENDS_KEY,
+  useDesktopAlerts,
+  type TrendOutageCheck,
+} from './useDesktopAlerts';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -94,6 +101,41 @@ describe('useDesktopAlerts (research R8)', () => {
     unmount();
     await act(async () => finish({ alertsOn: true, lastAlertAt: 'x', lastAlertCount: 1 }));
     expect(window.localStorage.getItem(SHOWN_KEY)).toBeNull();
+  });
+
+  it('tells an administrator once per outage of trending stories (spec 141)', async () => {
+    vi.useFakeTimers();
+    const outage = vi.fn<TrendOutageCheck>().mockResolvedValue(null);
+    const api = demoAlertsApi({ alertsOn: true });
+    const t = env();
+    const again = () => act(async () => vi.advanceTimersByTime(1000));
+    renderHook(() => useDesktopAlerts(api, true, t.e, outage));
+    await act(async () => undefined);
+    await again();
+    outage.mockRejectedValueOnce(new Error('down'));
+    await again();
+    outage.mockResolvedValue({ alertedAt: null });
+    await again();
+    expect(t.shown).toHaveLength(0);
+    outage.mockResolvedValue({ alertedAt: '2026-12-29T15:00:00Z' });
+    await again();
+    await again();
+    expect(t.shown).toHaveLength(1);
+    expect(t.shown[0]).toMatchObject({
+      options: { body: 'Trending stories stopped working', tag: 'nr-trends' },
+    });
+    t.shown[0]?.click();
+    expect(t.open).toHaveBeenCalledWith('/admin/outlets');
+  });
+
+  it('only remembers an outage that was there before its first check', async () => {
+    const outage = async () => ({ alertedAt: '2026-12-29T15:00:00Z' });
+    const api = demoAlertsApi({ alertsOn: true });
+    const t = env();
+    renderHook(() => useDesktopAlerts(api, true, t.e, outage));
+    await act(async () => undefined);
+    expect(t.shown).toHaveLength(0);
+    expect(window.localStorage.getItem(TRENDS_KEY)).toBe('2026-12-29T15:00:00Z');
   });
 
   it('says the count, and the real notifier focuses the app and opens the feed', () => {

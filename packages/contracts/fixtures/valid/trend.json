@@ -1,0 +1,14 @@
+{
+  "id": "14100000-0000-4000-8000-000000000001",
+  "key": "did:plc:trends/1001",
+  "name": "Harbor storm",
+  "named_at": "2026-12-29T15:00:00Z",
+  "read_at": "2026-12-29T15:00:00Z",
+  "created_at": "2026-12-29T15:00:00Z",
+  "missed": 0,
+  "ended_at": null,
+  "topics": ["17000000"],
+  "outlets": 5,
+  "same_as": null,
+  "matched_at": "2026-12-29T15:00:00Z"
+}

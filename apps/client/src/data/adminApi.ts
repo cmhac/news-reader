@@ -29,6 +29,38 @@ export interface AdminOutlet {
   shareMinimum: number;
   /** Domains suggested from its accounts' posts, waiting for an answer. */
   suggestions: number;
+  /** It joined from a trend, with nobody reviewing it (spec 141). */
+  addedAutomatically: boolean;
+}
+
+/** Trending stories have stopped working (spec 141): since when, and what went wrong. */
+export interface TrendOutage {
+  since: string;
+  error: string;
+  /** The newest recorded error of the trends job, when there is one. */
+  errorId: string | null;
+  alertedAt: string | null;
+}
+
+/** A site from a trend that only partly checks out, waiting for an administrator (spec 141). */
+export interface WaitingSite {
+  id: string;
+  host: string;
+  name: string;
+  handle: string | null;
+  blueskyVerified: boolean;
+  wikidataNews: boolean;
+  /** The outlet it may already be. */
+  clash: string | null;
+  firstSeenAt: string;
+}
+
+/** What administrators see of trending stories (spec 141). */
+export interface TrendsAdminApi {
+  /** The outage under way, or null while trending stories work. */
+  trendOutage(): Promise<TrendOutage | null>;
+  foundSites(): Promise<WaitingSite[]>;
+  dismissFoundSite(id: string): Promise<void>;
 }
 
 /** How many people it can take for a shared story to be added. */
@@ -200,7 +232,7 @@ export interface AdminUser {
 
 /** Everything the admin section reads and changes; the server checks the role every time.
  * Invitations and the invite-only switch come from spec 096. */
-export interface AdminApi extends InvitationsApi, RegistryApi {
+export interface AdminApi extends InvitationsApi, RegistryApi, TrendsAdminApi {
   me(): Promise<{ admin: boolean; owner: boolean }>;
   outlets(): Promise<AdminOutlet[]>;
   accounts(): Promise<AdminAccount[]>;
@@ -328,6 +360,7 @@ export function supabaseAdminApi(
         keepOtherSites: r.keep_other_sites === true,
         shareMinimum: num(r.share_minimum),
         suggestions: num(r.suggestion_count),
+        addedAutomatically: r.added_automatically === true,
       })),
     accounts: async () =>
       (await rows<Record<string, unknown>>('admin_accounts')).map((r) => ({
@@ -447,6 +480,28 @@ export function supabaseAdminApi(
         error: (r.error_message as string | null) ?? null,
       };
     },
+    trendOutage: async () => {
+      const [r] = await rows<Record<string, string | null>>('admin_trend_health');
+      if (!r) return null;
+      return {
+        since: r.since as string,
+        error: r.error as string,
+        errorId: r.error_id ?? null,
+        alertedAt: r.alerted_at ?? null,
+      };
+    },
+    foundSites: async () =>
+      (await rows<Record<string, unknown>>('admin_found_sites')).map((r) => ({
+        id: r.id as string,
+        host: r.host as string,
+        name: r.name as string,
+        handle: (r.handle as string | null) ?? null,
+        blueskyVerified: r.bluesky_verified === true,
+        wikidataNews: r.wikidata_news === true,
+        clash: (r.clash as string | null) ?? null,
+        firstSeenAt: r.first_seen_at as string,
+      })),
+    dismissFoundSite: (id) => call<void>('admin_dismiss_found_site', { p_id: id }),
     runs: async (before) =>
       (await rows<Record<string, unknown>>('admin_runs', { p_before: before ?? null })).map(
         (r) => ({

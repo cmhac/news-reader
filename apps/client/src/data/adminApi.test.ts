@@ -76,6 +76,48 @@ describe('supabaseAdminApi', () => {
     expect(calls[0]).toEqual(['admin_me', undefined]);
   });
 
+  it('reads an outage of trending stories, and the sites found in trends (spec 141)', async () => {
+    const outage = { since: '2026-12-29T14:00:00Z', error: 'Bluesky answered 502' };
+    const site = {
+      id: 'f1',
+      host: 'one.test',
+      name: 'One',
+      wikidata_news: true,
+      first_seen_at: '2026-12-29T14:00:00Z',
+    };
+    const { api, calls } = fakeClient([
+      { data: [] },
+      { data: [outage] },
+      { data: [{ ...outage, error_id: 'e1', alerted_at: '2026-12-29T14:30:00Z' }] },
+      {
+        data: [site, { ...site, handle: 'one.test', bluesky_verified: true, clash: 'Uno' }],
+      },
+      { data: null },
+    ]);
+    expect(await api.trendOutage()).toBeNull();
+    expect(await api.trendOutage()).toEqual({ ...outage, errorId: null, alertedAt: null });
+    expect(await api.trendOutage()).toMatchObject({
+      errorId: 'e1',
+      alertedAt: '2026-12-29T14:30:00Z',
+    });
+    const mapped = {
+      id: 'f1',
+      host: 'one.test',
+      name: 'One',
+      handle: null,
+      blueskyVerified: false,
+      wikidataNews: true,
+      clash: null,
+      firstSeenAt: '2026-12-29T14:00:00Z',
+    };
+    expect(await api.foundSites()).toEqual([
+      mapped,
+      { ...mapped, handle: 'one.test', blueskyVerified: true, clash: 'Uno' },
+    ]);
+    await api.dismissFoundSite('f1');
+    expect(calls.at(-1)).toEqual(['admin_dismiss_found_site', { p_id: 'f1' }]);
+  });
+
   it('maps outlets and accounts', async () => {
     const { api } = fakeClient([
       {
@@ -91,6 +133,7 @@ describe('supabaseAdminApi', () => {
             created_at: '2026-12-01T00:00:00Z',
             item_count: '12',
             short_links: ['bit.ly'],
+            added_automatically: true,
           },
         ],
       },
@@ -130,6 +173,7 @@ describe('supabaseAdminApi', () => {
         keepOtherSites: false,
         shareMinimum: 0,
         suggestions: 0,
+        addedAutomatically: true,
       },
     ]);
     expect(await api.accounts()).toEqual([

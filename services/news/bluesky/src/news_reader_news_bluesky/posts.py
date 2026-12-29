@@ -12,11 +12,13 @@ from .links import host_of
 from .titles import unusable_title
 
 __all__ = [
+    "IMAGE_HOST",
     "MAX_DESCRIPTION",
     "MAX_TEXT",
     "MAX_TITLE",
     "Candidate",
     "Skip",
+    "card_of",
     "cut",
     "did_of",
     "entry_time",
@@ -109,7 +111,7 @@ def _count(post: dict[str, Any], key: str) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
 
 
-def _card(embed: Any) -> dict[str, Any] | None:
+def card_of(embed: Any) -> dict[str, Any] | None:
     if not isinstance(embed, dict):
         return None
     if embed.get("$type") == _WITH_MEDIA:
@@ -148,7 +150,7 @@ def parse_post(post: dict[str, Any], account_did: str, now: datetime) -> Candida
         parent_uri = parent.get("uri") if isinstance(parent, dict) else None
         if not isinstance(parent_uri, str) or did_of(parent_uri) != account_did:
             return Skip.reply
-    card = _card(post.get("embed"))
+    card = card_of(post.get("embed"))
     if card is None:
         return Skip.no_link_card if _has_link(record) else Skip.no_link
     link = card.get("uri")

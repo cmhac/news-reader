@@ -22,7 +22,7 @@ This changes the main feed in the web, phone and desktop apps, which share one c
 
 ## Status
 
-Built, in review
+Live
 
 ## Links
 

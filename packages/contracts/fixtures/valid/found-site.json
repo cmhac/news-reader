@@ -1,0 +1,14 @@
+{
+  "id": "14100000-0000-4000-8000-000000000003",
+  "host": "harbor.test",
+  "state": "waiting",
+  "name": "Harbor Ledger",
+  "handle": "harbor.test",
+  "bluesky_verified": true,
+  "wikidata_news": false,
+  "clash": null,
+  "source_id": null,
+  "first_seen_at": "2026-12-29T15:00:00Z",
+  "checked_at": "2026-12-29T15:00:00Z",
+  "added_at": null
+}

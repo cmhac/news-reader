@@ -39,6 +39,7 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
           keep_other_sites: o.keepOtherSites,
           share_minimum: o.shareMinimum,
           suggestion_count: o.suggestions,
+          added_automatically: o.addedAutomatically,
         })),
       );
     case 'admin_accounts':
@@ -84,6 +85,30 @@ function answer(api: AdminApi, fn: string, a: Args): Promise<unknown> {
       return api.checkShortLink(s('p_source_id'), s('p_host'));
     case 'admin_short_link_services':
       return api.shortLinkServices().then((list) => list.map((host) => ({ host })));
+    // Spec 141: trending stories.
+    case 'admin_trend_health':
+      return api
+        .trendOutage()
+        .then((o) =>
+          o
+            ? [{ since: o.since, error: o.error, error_id: o.errorId, alerted_at: o.alertedAt }]
+            : [],
+        );
+    case 'admin_found_sites':
+      return api.foundSites().then((list) =>
+        list.map((f) => ({
+          id: f.id,
+          host: f.host,
+          name: f.name,
+          handle: f.handle,
+          bluesky_verified: f.blueskyVerified,
+          wikidata_news: f.wikidataNews,
+          clash: f.clash,
+          first_seen_at: f.firstSeenAt,
+        })),
+      );
+    case 'admin_dismiss_found_site':
+      return api.dismissFoundSite(s('p_id'));
     // Spec 124: domains and shared links.
     case 'admin_source_domains':
       return api.domains(s('p_source_id')).then((list) =>
@@ -323,8 +348,11 @@ async function bluesky(route: Route, api: AdminApi): Promise<void> {
   return json(400, { error: 'InvalidRequest' });
 }
 
-export async function stubAdmin(page: Page, { owner = true } = {}): Promise<AdminApi> {
-  const api = demoAdminApi(new Date(), true, owner);
+export async function stubAdmin(
+  page: Page,
+  { owner = true, trending = false } = {},
+): Promise<AdminApi> {
+  const api = demoAdminApi(new Date(), true, owner, trending);
   await page.route(`${SUPABASE}/rest/v1/rpc/admin_*`, async (route) => {
     const fn = new URL(route.request().url()).pathname.split('/').pop()!;
     if (

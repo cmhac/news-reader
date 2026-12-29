@@ -12,6 +12,7 @@ const TABLES = [
   'bluesky_accounts',
   'bluesky_follows',
   'followed_topics',
+  'found_sites',
   'gmail_accounts',
   'gmail_sync_changes',
   'google_tokens',
@@ -66,13 +67,16 @@ const TABLES = [
   'topic_settings',
   'topic_vectors',
   'topics',
+  'trend_health',
+  'trend_items',
+  'trends',
   'worker_runs',
 ];
 
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 62 tables of the contract', () => {
+  it('maps exactly the 66 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

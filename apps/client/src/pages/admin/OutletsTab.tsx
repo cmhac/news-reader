@@ -4,6 +4,7 @@ import type { AdminStore } from '../Admin';
 import { FeedSkeleton } from '../FeedStates';
 import { Failed } from './Failed';
 import { attention, outletLine, sharedLate } from './format';
+import { TrendNotice } from './TrendNotice';
 
 function OutletLink({
   outlet,
@@ -51,7 +52,7 @@ export function OutletsTab({
   openId: string | null;
   now?: Date;
 }) {
-  const { outlets, accounts, sharedReading } = store;
+  const { outlets, accounts, sharedReading, trendOutage } = store;
   const late = sharedLate(sharedReading, now);
   if (outlets === null) return <FeedSkeleton />;
   if (outlets === 'error') {
@@ -69,6 +70,7 @@ export function OutletsTab({
           {late} <Link to="/admin/runs">See runs</Link>
         </p>
       ) : null}
+      <TrendNotice outage={trendOutage} now={now} />
       {outlets.length === 0 ? <p className="nr-text">No outlets yet</p> : null}
       {needs.length > 0 ? (
         <section aria-labelledby="nr-admin-needs">

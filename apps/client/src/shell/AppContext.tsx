@@ -76,6 +76,7 @@ export function demoDevice(state: AlertsDemo = 'none'): FakeOptions {
 function useDeviceAlerts(
   services: Services,
   signedIn: boolean,
+  admin: boolean,
   demo: boolean,
   alertsDemo?: AlertsDemo,
 ) {
@@ -89,7 +90,12 @@ function useDeviceAlerts(
     () => (!demo && kind === 'desktop' ? desktopAlertsEnv(openPath) : null),
     [demo, kind],
   );
-  useDesktopAlerts(services.alerts, signedIn && alerts.registered, desktop);
+  useDesktopAlerts(
+    services.alerts,
+    signedIn && alerts.registered,
+    desktop,
+    admin ? services.adminApi.trendOutage : null,
+  );
   return alerts;
 }
 
@@ -108,7 +114,7 @@ function Ready({
 }) {
   const { admin, owner } = useAdmin(services, reader.signedInAs);
   const display = useDisplayMode(services.settings, Boolean(reader.signedInAs));
-  const alerts = useDeviceAlerts(services, Boolean(reader.signedInAs), demo, alertsDemo);
+  const alerts = useDeviceAlerts(services, Boolean(reader.signedInAs), admin, demo, alertsDemo);
   const { registered, disableDevice, setBadge } = alerts;
   // Signing out stops this device's alerts and clears its badge first (spec 102 FR-017).
   const signedOutReader = useMemo<ConnectionState>(

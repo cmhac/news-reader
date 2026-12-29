@@ -84,10 +84,12 @@
     "news.google.com",
     "news.yahoo.com",
     "newsbreak.com",
+    "share.google",
     "smartnews.com",
-    "wikipedia.org"
+    "wikipedia.org",
+    "yahoo.com"
   ],
-  "pictures": ["flickr.com", "giphy.com", "imgur.com", "tenor.com"],
+  "pictures": ["flickr.com", "giphy.com", "imgur.com", "klipy.com", "tenor.com"],
   "podcasts and music": [
     "art19.com",
     "audible.com",

@@ -1,4 +1,4 @@
-"""Bluesky's public, keyless AppView: the four calls the news pipeline makes (research R1)."""
+"""Bluesky's public, keyless AppView: the calls the news pipeline makes (spec 018 research R1, spec 141 research R1)."""
 
 from __future__ import annotations
 
@@ -153,6 +153,42 @@ class BlueskyClient:
 
     async def get_profile(self, actor: str) -> dict[str, Any]:
         return await self._get("app.bsky.actor.getProfile", [("actor", actor)])
+
+    async def recent_posts(self, did: str, limit: int) -> list[dict[str, Any]]:
+        """The account's own newest posts, without reposts and replies to others."""
+        body = await self._get(
+            "app.bsky.feed.getAuthorFeed",
+            [("actor", did), ("limit", str(limit)), ("filter", "posts_and_author_threads")],
+        )
+        feed = body.get("feed")
+        return [
+            e["post"]
+            for e in (feed if isinstance(feed, list) else [])
+            if isinstance(e, dict) and e.get("reason") is None and isinstance(e.get("post"), dict)
+        ]
+
+    async def trends(self) -> dict[str, Any]:
+        """Bluesky's own list of trends, as it came. 25 is the most it gives."""
+        return await self._get("app.bsky.unspecced.getTrends", [("limit", "25")])
+
+    async def feed(self, uri: str, pages: int) -> list[dict[str, Any]]:
+        """The posts of a feed, up to `pages` pages of 100."""
+        entries: list[dict[str, Any]] = []
+        cursor: str | None = None
+        for _ in range(pages):
+            params = [("feed", uri), ("limit", str(PAGE_SIZE))]
+            if cursor:
+                params.append(("cursor", cursor))
+            body = await self._get("app.bsky.feed.getFeed", params)
+            feed = body.get("feed")
+            if not isinstance(feed, list):
+                raise BlueskyError("getFeed answer has no posts")
+            entries.extend(e for e in feed if isinstance(e, dict))
+            following = body.get("cursor")
+            cursor = following if isinstance(following, str) and following else None
+            if cursor is None or not feed:
+                break
+        return entries
 
     async def aclose(self) -> None:
         await self._client.aclose()

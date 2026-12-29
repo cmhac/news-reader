@@ -9,3 +9,4 @@ from enum import Enum
 class ItemRoute(Enum):
     account = 'account'
     shares = 'shares'
+    trends = 'trends'
