@@ -18,10 +18,11 @@ This is part of the Bluesky news ingest, the job that reads outlets' official ac
 
 ## Status
 
-Draft, waiting for approval
+Approved, in progress
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Bluesky news ingest](../018-bluesky-news-ingest/)
 - [Publication registry](../124-publication-registry/)
