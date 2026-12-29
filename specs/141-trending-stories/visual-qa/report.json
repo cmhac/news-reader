@@ -1,0 +1,17 @@
+{
+  "hash": "1c10304c31e3a14d5a726c3d8b41ec984daf06d9a3e4c0c22ba25113457a605a",
+  "commit": "393ac05cba9e54c61043a1f1c9e09c6b563bd78d",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed's trend cards (end of Latest, and in a topic section), the full list of a trend, and Admin's Outlets, Runs, Requests and Add outlet, at phone (390) and computer (1280) width in light, dark and E-reader, against design/. The card is the approved boxed list.",
+    "Fixed: See the error in Admin's notice was the browser's blue, unreadable in dark mode. It has the notice's own color and a full tap area now (regression test in tests/ui/trending.spec.ts).",
+    "Fixed: the notice read 'stopped working 4:49 PM'. A dot now separates the time.",
+    "E-reader: a card isn't split across pages when it fits on one, so the page before it can end partly empty, as with other large cards.",
+    "Snug: no errors on its routes, and no warning names a trend card, the notice or a found site. Its routes don't open ?demo=trends, so tests/ui/trending.spec.ts checks those screens for overflow and runs axe on them in all three modes, at both widths.",
+    "Could not verify here: real trends matched by the private topic model, a real push alert, and the phone apps. The steps for dev are in quickstart.md."
+  ]
+}

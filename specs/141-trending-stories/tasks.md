@@ -85,8 +85,8 @@
 - [x] T028 [P] Check the Privacy page and update `CLAUDE.md`, `docs/` and the README status of specs 137, 139 and 141
 - [x] T029 Run the job against live Bluesky with `--dry-run` and against the local database, and compare its cards by hand
 - [x] T030 Copy review: `specs/141-trending-stories/ui-copy/`
-- [ ] T031 Visual QA: `specs/141-trending-stories/visual-qa/`, Snug, axe and Playwright in all three modes
-- [ ] T032 Record the feed and full-list flow with a new flow in `tooling/src/recording-scripts.ts`
+- [x] T031 Visual QA: `specs/141-trending-stories/visual-qa/`, Snug, axe and Playwright in all three modes
+- [x] T032 Record the feed and full-list flow with a new flow in `tooling/src/recording-scripts.ts`
 
 ## Dependencies
 
