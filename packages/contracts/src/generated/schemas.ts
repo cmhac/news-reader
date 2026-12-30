@@ -4971,8 +4971,8 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/trend-item.schema.json",
     "title": "TrendItem",
-    "x-version": "1.0.0",
-    "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).",
+    "x-version": "1.1.0",
+    "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141). No later check removes it (spec 142).",
     "x-db": {
       "table": "trend_items"
     },
@@ -5003,8 +5003,8 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/trend.schema.json",
     "title": "Trend",
-    "x-version": "1.0.0",
-    "description": "A trend on Bluesky's own list (spec 141): its name and when it was read. Never a post or a person.",
+    "x-version": "1.1.0",
+    "description": "A trend on Bluesky's own list (spec 141): one name of it, and when it was read. Bluesky gives a trend new names, and each is a trend of its own (spec 142). Never a post or a person.",
     "x-db": {
       "table": "trends"
     },

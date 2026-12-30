@@ -22,7 +22,7 @@ A new scheduled job reads the trends every 10 minutes. The job that sorts articl
 
 ## Status
 
-Built, in review (Dec 29, 2026)
+Done, merged Dec 29, 2026 (PR 258). How a trend keeps its articles was changed by [142-keep-trend-articles](../142-keep-trend-articles/).
 
 ## Links
 

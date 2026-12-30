@@ -1402,7 +1402,7 @@ list_changed_at?: (string | null)
 matched_at?: (string | null)
 }
 /**
- * An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).
+ * An article people linked to in a trend, and whether it matches the trend's other articles (spec 141). No later check removes it (spec 142).
  */
 export interface TrendItem {
 trend_id: string
@@ -1410,7 +1410,7 @@ item_id: string
 matches?: (boolean | null)
 }
 /**
- * A trend on Bluesky's own list (spec 141): its name and when it was read. Never a post or a person.
+ * A trend on Bluesky's own list (spec 141): one name of it, and when it was read. Bluesky gives a trend new names, and each is a trend of its own (spec 142). Never a post or a person.
  */
 export interface Trend {
 id: string
