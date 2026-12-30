@@ -20,11 +20,12 @@ This is part of the topics job, which runs every 10 minutes, gives each article 
 
 ## Status
 
-Draft, waiting for approval
+Built, waiting for review (Dec 30 2026)
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Topic labels and story groups](../113-topic-labels/)
 - [Trending stories](../141-trending-stories/)
 - [Issue 261](https://github.com/cmhac/news-reader/issues/261)

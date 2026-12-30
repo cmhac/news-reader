@@ -10,13 +10,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import httpx
 import numpy as np
 from news_reader_topics.decode import Decoded
 from news_reader_topics.models import Kind, Labelled
-from news_reader_topics.store import WorkItem
+from news_reader_topics.store import PostgrestTopicStore, WorkItem
 from news_reader_topics.stories import GroupChange, NewsVector, SectionMatch
 from news_reader_topics.tree import TopicTree, TreeNode
 from news_reader_topics.trends import TrendWork
+from news_reader_worker_core import WorkerSettings
 from news_reader_worker_core.testing import FakeStorage
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
@@ -128,7 +130,7 @@ class FakeTopicStore(FakeStorage):
         self.groups: list[GroupChange] = []
         self.matches: list[SectionMatch] = []
         self.pruned: list[datetime] = []
-        self.recent_calls = 0
+        self.recent_since: list[datetime] = []
         self.fixes: list[dict[str, Any]] = []
         self.fixes_since: list[datetime] = []
         self.trends: list[TrendWork] = []
@@ -156,7 +158,8 @@ class FakeTopicStore(FakeStorage):
     async def recent_news(
         self, model: str, since: datetime
     ) -> tuple[list[NewsVector], dict[str, datetime]]:
-        self.recent_calls += 1
+        self._maybe_fail("recent_news")
+        self.recent_since.append(since)
         fresh = [
             NewsVector(
                 r["item_id"],
@@ -168,7 +171,7 @@ class FakeTopicStore(FakeStorage):
             for r in self.vectors
             if r["section_index"] == -1
         ]
-        return [*self.recent, *fresh], dict(self.first)
+        return [n for n in [*self.recent, *fresh] if n.time >= since], dict(self.first)
 
     def _group_of(self, item_id: str) -> str | None:
         for n, change in enumerate(self.groups):
@@ -204,6 +207,62 @@ class FakeTopicStore(FakeStorage):
         self._maybe_fail("corrections")
         self.fixes_since.append(since)
         return list(self.fixes)
+
+
+def recent_row(
+    item_id: str, vector: Sequence[float] = (1, 0), group: str | None = None
+) -> dict[str, Any]:
+    return {
+        "item_id": item_id,
+        "source_id": f"s-{item_id}",
+        "feed_time": NOW.isoformat(),
+        "vector": list(vector),
+        "group_id": group,
+        "group_first_time": NOW.isoformat() if group else None,
+    }
+
+
+class LimitedRest:
+    """`topic_recent_news` behind PostgREST: applies the request's filter, order and limit, and
+    returns at most `max_rows` rows without saying that it cut the list (spec 143)."""
+
+    def __init__(self, rows: Sequence[dict[str, Any]], max_rows: int = 1000) -> None:
+        self.rows = list(rows)
+        self.max_rows = max_rows
+        self.requests: list[httpx.Request] = []
+        self.fail_on: int | None = None  # which request fails
+        self.arrives: dict[str, Any] | None = None  # stored after the first request
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if self.fail_on == len(self.requests):
+            return httpx.Response(400, json={"message": "refused"})
+        params = request.url.params
+        rows = self.rows
+        if params.get("order") == "item_id.asc":
+            rows = sorted(rows, key=lambda r: str(r["item_id"]))
+        if "item_id" in params:
+            last = params["item_id"].removeprefix("gt.")
+            rows = [r for r in rows if r["item_id"] > last]
+        answer = rows[: min(self.max_rows, int(params.get("limit", self.max_rows)))]
+        if self.arrives:
+            self.rows.append(self.arrives)
+            self.arrives = None
+        return httpx.Response(200, json=answer)
+
+
+class LimitedStore(FakeTopicStore):
+    """The in-memory store, reading recent articles through the real client and a row limit."""
+
+    def __init__(self, rest: LimitedRest, *args: Any) -> None:
+        super().__init__(*args)
+        self.real = PostgrestTopicStore(WorkerSettings.from_env(ENV), httpx.MockTransport(rest))
+
+    async def recent_news(
+        self, model: str, since: datetime
+    ) -> tuple[list[NewsVector], dict[str, datetime]]:
+        await super().recent_news(model, since)
+        return await self.real.recent_news(model, since)
 
 
 VOCAB = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", "the", "vote", "market", "game", "city"]

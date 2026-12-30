@@ -6,11 +6,12 @@ from typing import Any
 
 import httpx
 import numpy as np
+import pytest
 from news_reader_topics.store import PostgrestTopicStore, WorkItem
 from news_reader_topics.stories import GroupChange, SectionMatch
 from news_reader_topics.trends import TrendArticle, TrendWork
 from news_reader_worker_core import WorkerSettings
-from topics_fakes import ENV, NOW
+from topics_fakes import ENV, NOW, LimitedRest, recent_row
 
 
 class Rest:
@@ -36,7 +37,15 @@ class Rest:
         return value
 
 
-def store(rest: Rest) -> PostgrestTopicStore:
+def many(count: int) -> list[dict[str, Any]]:
+    return [recent_row(f"id-{n:05}") for n in reversed(range(count))]
+
+
+def ids(rows: list[dict[str, Any]]) -> list[str]:
+    return sorted(r["item_id"] for r in rows)
+
+
+def store(rest: Rest | LimitedRest) -> PostgrestTopicStore:
     return PostgrestTopicStore(WorkerSettings.from_env(ENV), httpx.MockTransport(rest))
 
 
@@ -132,12 +141,34 @@ async def test_recent_news_reads_vectors_groups_and_first_times() -> None:
     ]
     assert np.allclose(items[0].vector, [1, 0])
     assert first == {"g1": NOW - timedelta(hours=2)}
-    assert rest.seen() == (
+    assert rest.seen(0) == (
         "POST",
         "/rest/v1/rpc/topic_recent_news",
         {"p_model": "distilled", "p_since": NOW.isoformat()},
     )
     assert await store(Rest()).recent_news("distilled", NOW) == ([], {})
+
+
+@pytest.mark.parametrize(("count", "max_rows"), [(2500, 1000), (1000, 1000), (700, 300)])
+async def test_recent_news_reads_past_the_row_limit(count: int, max_rows: int) -> None:
+    rest = LimitedRest(many(count), max_rows)
+    items, _ = await store(rest).recent_news("distilled", NOW)
+    assert [i.item_id for i in items] == ids(many(count))
+
+
+async def test_an_article_added_during_the_read_moves_no_other() -> None:
+    rest = LimitedRest(many(1500))
+    rest.arrives = recent_row("id-00000-new")  # sorts into the page already read
+    items, _ = await store(rest).recent_news("distilled", NOW)
+    assert [i.item_id for i in items] == ids(many(1500))
+
+
+async def test_a_failed_page_returns_nothing() -> None:
+    rest = LimitedRest(many(1500))
+    rest.fail_on = 2
+    with pytest.raises(Exception, match="400"):
+        await store(rest).recent_news("distilled", NOW)
+    assert len(rest.requests) == 2
 
 
 async def test_groups_are_created_or_moved_and_items_added() -> None:

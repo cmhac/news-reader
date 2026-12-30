@@ -38,6 +38,8 @@ def _time(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
+PAGE = 1000
+
 CORRECTION_COLUMNS = (
     "item_id,section_index,model,model_version,old_main,old_second,picked_code,created_at"
 )
@@ -146,14 +148,18 @@ class PostgrestTopicStore(PostgrestStorage):
     async def recent_news(
         self, model: str, since: datetime
     ) -> tuple[list[NewsVector], dict[str, datetime]]:
-        rows: list[dict[str, Any]] = (
-            await self._send(
-                "POST",
-                "/rpc/topic_recent_news",
-                body={"p_model": model, "p_since": since.isoformat()},
-            )
-            or []
-        )
+        """Every stored article since `since`. The API cuts a longer answer to its row limit without
+        an error, so this asks for the rows after the last one until none come back (spec 143)."""
+        rows: list[dict[str, Any]] = []
+        after: dict[str, str] = {}
+        while page := await self._send(
+            "POST",
+            "/rpc/topic_recent_news",
+            params={"order": "item_id.asc", "limit": str(PAGE), **after},
+            body={"p_model": model, "p_since": since.isoformat()},
+        ):
+            rows.extend(page)
+            after = {"item_id": f"gt.{page[-1]['item_id']}"}
         items: list[NewsVector] = []
         first: dict[str, datetime] = {}
         for r in rows:
