@@ -127,6 +127,11 @@ def test_a_bot_check_title_is_no_headline() -> None:
     assert (one.title, one.trusted) == (None, False)
 
 
+def test_a_link_on_the_last_line_of_the_title_is_dropped() -> None:
+    [one] = read(post("src1", card(STORY, "Storm hits the harbor\n\npoliti.co/4Ab1cDe"))).articles
+    assert (one.title, one.trusted) == ("Storm hits the harbor", True)
+
+
 def test_an_old_story_is_left_out() -> None:
     old = read(post("ann", card("https://o1.test/2026/12/05/storm")))
     assert old.articles == []

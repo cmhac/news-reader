@@ -23,7 +23,7 @@ from .rules import Rules
 from .services import OutletLink
 from .store import NewsStore, Outlet
 from .stream import StreamPost, StreamRead
-from .titles import unusable_title
+from .titles import unusable_title, without_link_line
 
 __all__ = ["Posts", "ShareReader", "SharesReport", "picture_address", "scrambled"]
 
@@ -132,6 +132,10 @@ def _text(value: object, limit: int) -> str:
         return ""
     whole = value.replace("\x00", " ").encode("utf-8", "ignore").decode()
     return cut(" ".join(whole.split()), limit)
+
+
+def _title(value: object) -> str:
+    return _text(without_link_line(value) if isinstance(value, str) else None, MAX_TITLE)
 
 
 def _accepted(link: str) -> bool:
@@ -251,7 +255,7 @@ class ShareReader:
         written = when(record.get("createdAt"))
         if written is not None and written < post.at - OLD_POST:
             return None  # an old post brought over from elsewhere
-        link, title = card.get("uri"), _text(card.get("title"), MAX_TITLE)
+        link, title = card.get("uri"), _title(card.get("title"))
         if not isinstance(link, str) or not _accepted(link) or not title:
             return None
         if unusable_title(title):

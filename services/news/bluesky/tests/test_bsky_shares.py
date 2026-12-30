@@ -118,6 +118,13 @@ async def test_a_real_headline_with_bot_check_words_still_counts() -> None:
     ]
 
 
+async def test_a_link_on_the_last_line_of_the_title_is_dropped() -> None:
+    one = world()
+    one.stream.posts = [share("link_card", title="Storm hits the coast\n\npoliti.co/4Ab1cDe")]
+    await run(one)
+    assert [row["title"] for row in one.store.shares] == ["Storm hits the coast"]
+
+
 async def test_an_odd_account_or_embed_is_left_out() -> None:
     one = world()
     odd = share("link_card", "bad id")

@@ -9,7 +9,7 @@ from enum import StrEnum
 from typing import Any
 
 from .links import host_of
-from .titles import unusable_title
+from .titles import unusable_title, without_link_line
 
 __all__ = [
     "IMAGE_HOST",
@@ -159,6 +159,7 @@ def parse_post(post: dict[str, Any], account_did: str, now: datetime) -> Candida
         return Skip.invalid_card
     if not isinstance(title, str) or not title.strip():
         return Skip.invalid_card
+    title = without_link_line(title)
     if unusable_title(title):
         return Skip.invalid_card
     title = cut(" ".join(title.split()), MAX_TITLE)

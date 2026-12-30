@@ -15,7 +15,7 @@ from .links import canonical, host_of, is_shortener, looks_short, site_of, stora
 from .posts import IMAGE_HOST, MAX_DESCRIPTION, MAX_TITLE, card_of, cut, post_time
 from .rules import Rules
 from .store import Outlet
-from .titles import unusable_title
+from .titles import unusable_title, without_link_line
 
 __all__ = ["Article", "TrendLinks", "UnknownSite", "read_links", "short_addresses"]
 
@@ -134,12 +134,12 @@ def _share(person: str, at: datetime, card: dict[str, Any], shown: bool) -> Iter
     link = card.get("uri")
     if not isinstance(link, str) or not storable(link.strip()) or not link.strip().isprintable():
         return
-    thumb = card.get("thumb")
+    title, thumb = card.get("title"), card.get("thumb")
     yield _Share(
         person,
         at,
         link.strip(),
-        _text(card.get("title"), MAX_TITLE),
+        _text(without_link_line(title) if isinstance(title, str) else None, MAX_TITLE),
         _text(card.get("description"), MAX_DESCRIPTION),
         thumb if isinstance(thumb, str) and host_of(thumb) == IMAGE_HOST else None,
         shown,
