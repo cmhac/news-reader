@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://news-reader.invalid/schemas/trend-item.schema.json",
   "title": "TrendItem",
-  "x-version": "1.0.0",
-  "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141).",
+  "x-version": "1.1.0",
+  "description": "An article people linked to in a trend, and whether it matches the trend's other articles (spec 141). No later check removes it (spec 142).",
   "x-db": {
     "table": "trend_items"
   },
