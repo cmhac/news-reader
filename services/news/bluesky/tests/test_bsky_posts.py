@@ -161,6 +161,23 @@ def test_a_real_headline_with_bot_check_words_is_accepted() -> None:
     assert accepted("plain_card", set_title).title == "Access Denied: How a Town Lost Its Water"
 
 
+def test_a_link_on_the_last_line_of_the_title_is_dropped() -> None:
+    def set_title(post: dict[str, Any]) -> None:
+        post["embed"]["external"].update(
+            title="Storm hits the coast\n\npoliti.co/4Ab1cDe", description="Storm hits the coast"
+        )
+
+    found = accepted("plain_card", set_title)
+    assert (found.title, found.description) == ("Storm hits the coast", None)
+
+
+def test_a_bot_check_title_above_a_link_is_skipped() -> None:
+    def set_title(post: dict[str, Any]) -> None:
+        post["embed"]["external"].update(title="Client Challenge\n\npoliti.co/4Ab1cDe")
+
+    assert parse("plain_card", set_title) == Skip.invalid_card
+
+
 def test_card_shapes_that_are_not_a_card() -> None:
     def no_external(post: dict[str, Any]) -> None:
         post["embed"] = {"$type": "app.bsky.embed.external#view", "external": "x"}

@@ -137,16 +137,16 @@ select results_eq($$select name from public.feed_trends()$$, $$values ('Storm')$
 
 -- renames, misses and the end
 select public.record_trends(jsonb_build_array(jsonb_build_object('key', 't/1', 'name', 'Flood', 'articles', jsonb_build_array(pg_temp.art(1, 50)))), now() + interval '10 minutes');
-select results_eq($$select name, named_at, outlets::int, topics from public.trends where key = 't/1'$$,
+select results_eq($$select name, named_at, outlets::int, topics from public.trends where key = 't/1' and name = 'Flood'$$,
   $$values ('Flood', now() + interval '10 minutes', 0, '{}'::text[])$$, 'a renamed trend starts again');
-select is((select count(*)::int from public.trend_items where trend_id = pg_temp.trend('t/1') and matches is null), 1, 'with the new read''s articles, not matched yet');
+select is((select count(*)::int from public.trend_items where trend_id = (select id from public.trends where key = 't/1' and name = 'Flood') and matches is null), 1, 'with the new read''s articles, not matched yet');
 select public.miss_trends(array['t/1', 't/9'], now() + interval '10 minutes');
 select results_eq($$select missed::int, ended_at from public.trends where key = 't/2'$$, $$values (1, null::timestamptz)$$, 'missing once does not end a trend');
 select public.miss_trends(array['t/1', 't/9'], now() + interval '20 minutes');
 select isnt((select ended_at from public.trends where key = 't/2'), null, 'missing twice does');
 select public.miss_trends(array['t/1', 't/9'], now() + interval '65 minutes');
 select isnt((select ended_at from public.trends where key = 't/9'), null, 'so does an hour without a read');
-select is((select ended_at from public.trends where key = 't/1'), null, 'a trend read 55 minutes ago goes on');
+select is((select ended_at from public.trends where key = 't/1' and name = 'Flood'), null, 'a trend read 55 minutes ago goes on');
 select pg_temp.read('t/2', 'Rain', pg_temp.art(1, 50));
 select results_eq($$select missed::int, ended_at from public.trends where key = 't/2'$$, $$values (0, null::timestamptz)$$, 'a trend can come back');
 
