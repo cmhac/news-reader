@@ -82,7 +82,8 @@ select pg_temp.reader(1); select pg_temp.usual(1);
 select pg_temp.add(1, '{13000000,20000756,20000763,20001298}', 8, 1);
 select pg_temp.add(1, '{11000000,20000574}', 7, 1);
 select is(pg_temp.bar(1, 'busy'), 'ai', 'eight items from three outlets pass, seven do not');
-select is(pg_temp.bar(1, 'main'), '15000000,13000000,11000000', 'main topics follow, most items first');
+-- Spec 142: every Science and tech item is AI, so that main topic is left out.
+select is(pg_temp.bar(1, 'main'), '15000000,11000000', 'main topics follow, most items first');
 select is((select count(*)::int from public.topic_picks where owner_id = pg_temp.uid(1) and kind = 'busy'), 1, 'the pick is kept');
 
 -- 2: five pass; only the three furthest above usual show, in that order.
@@ -206,7 +207,8 @@ select results_eq($$select topic_id from public.followed_topics order by positio
   $$values ('15000000'), ('movies'), ('ai')$$, 'the reader''s order; unknown ids are ignored, the rest keep theirs');
 reset role;
 select is(pg_temp.bar(14, 'common'), 'schools', 'one place is left after three follows; the topic already shown keeps it');
-select is(pg_temp.bar(14, 'main'), '15000000,01000000,05000000', 'main topics are still listed, for unfollowing');
+-- Spec 142: Schools holds all of Education, so that one is left out.
+select is(pg_temp.bar(14, 'main'), '15000000,01000000', 'followed and uncovered main topics are listed');
 select is((select count(*)::int from public.topic_picks where owner_id = pg_temp.uid(14) and topic_id = 'movies'), 0,
   'a followed topic is no longer a pick');
 

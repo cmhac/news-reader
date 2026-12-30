@@ -1,5 +1,5 @@
 import type { FeedEntry } from '@news-reader/contracts';
-import { COMMON_PLACES } from '../topics/composeBar';
+import { BAR_TOPICS, COMMON_PLACES } from '../topics/composeBar';
 import { inTopic } from '../topics/entryTopics';
 import { SHORT_TOPICS } from '../topics/shortTopics';
 import { DEMO_TOPICS } from './demoData';
@@ -31,9 +31,28 @@ export function demoPicks(rows: readonly FeedEntry[], followed: readonly string[
     .sort((a, b) => counted.indexOf(a.id) - counted.indexOf(b.id))
     .filter((t, i, all) => all.findIndex((x) => x.main === t.main) === i)
     .slice(0, Math.max(0, COMMON_PLACES - followed.length));
+  const busy = free.filter((t) => t.id === DEMO_BUSY);
+  const inBar = [...followed, ...busy.map((t) => t.id), ...common.map((t) => t.id)];
+  const covered = coveredMains(rows, inBar.slice(0, BAR_TOPICS));
+  const mains = counted.filter(
+    (t) => MAINS.includes(t) && (followed.includes(t) || !covered.has(t)),
+  );
   return [
-    ...free.filter((t) => t.id === DEMO_BUSY).map((t) => ({ topic: t.id, kind: 'busy' as const })),
+    ...busy.map((t) => ({ topic: t.id, kind: 'busy' as const })),
     ...common.map((t) => ({ topic: t.id, kind: 'common' as const })),
-    ...counted.filter((t) => MAINS.includes(t)).map((topic) => ({ topic, kind: 'main' as const })),
+    ...mains.map((topic) => ({ topic, kind: 'main' as const })),
   ];
+}
+
+/** Main topics whose items are two thirds or more in the bar's specific topics (spec 142). */
+function coveredMains(rows: readonly FeedEntry[], inBar: readonly string[]): Set<string> {
+  const shown = rows.filter((r) => !r.story_folded && !r.item_hidden);
+  return new Set(
+    MAINS.filter((main) => {
+      const narrow = SHORT_TOPICS.filter((t) => t.main === main && inBar.includes(t.id));
+      const all = shown.filter((r) => inTopic(r, main));
+      const held = all.filter((r) => narrow.some((t) => inTopic(r, t.id)));
+      return held.length > 0 && 3 * held.length >= 2 * all.length;
+    }),
+  );
 }

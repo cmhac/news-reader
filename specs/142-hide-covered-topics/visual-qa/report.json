@@ -1,0 +1,15 @@
+{
+  "hash": "49fb08df9a1d3b394fe05b8bbb4aaab3917010cb6ee646895bbf43829a87966d",
+  "commit": "1a602e4ecb652e9cf9dd04d3c8df76ef204371c5",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "No screen's layout or text changes. The change is which topic tabs and sections are picked. In the sample app, main topics whose specific topics hold all their items give up their places, so Sport now has a tab and a section.",
+    "Reviewed /feed at 390 and 1280 wide in light, dark and E-reader: the Sport tab and section, the topic bar and its Edit topics tab. No clipping or overlap, no console errors.",
+    "Snug passed with no warning for the feed or the topic bar. The Playwright suites passed (1396 passed, 160 skipped).",
+    "Could not verify here: the War and Conflict and war case on a real feed. The sample app has no such topics; the database tests cover the rule."
+  ]
+}
