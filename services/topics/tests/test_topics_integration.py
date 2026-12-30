@@ -1,5 +1,6 @@
-"""One labelling pass against the local Supabase stack (T023): the worker's writes as the service
-role land in the spec 113 tables, and newsletter rows carry their reader.
+"""Labelling passes against the local Supabase stack: the worker's writes as the service role land
+in the spec 113 tables, newsletter rows carry their reader, and a new article is compared with
+more recent articles than one API answer holds (spec 143).
 
 Skips when the stack is not running (`supabase start`). The model is the fake labeller; the
 database is real, with this branch's migrations. All text is invented.
@@ -19,7 +20,7 @@ import pytest
 from news_reader_topics.run import label_model
 from news_reader_topics.store import PostgrestTopicStore
 from news_reader_worker_core import WorkerSettings
-from topics_fakes import FakeLabeller
+from topics_fakes import FakeLabeller, unit
 
 pytestmark = pytest.mark.integration
 
@@ -183,3 +184,112 @@ async def test_one_pass_writes_labels_sections_and_story_groups() -> None:
             await http.delete("/items", params={"external_id": f"like.{tag}-*"})
             await http.delete("/sources", params={"slug": f"like.{tag}-*"})
             await auth.delete(f"/admin/users/{reader}")
+
+
+@needs_stack
+async def test_an_article_joins_a_match_past_the_api_row_limit() -> None:
+    assert STATUS is not None
+    tag = f"it-limit-{uuid.uuid4().hex[:8]}"
+    settings = WorkerSettings.from_env(
+        {
+            "SUPABASE_URL": STATUS["API_URL"],
+            "SUPABASE_SECRET_KEY": STATUS["SECRET_KEY"],
+            "POLLER_CONTACT": "https://example.org",
+            "WORKER_INSTANCE": tag,
+        }
+    )
+    service = {"apikey": settings.service_key, "Authorization": f"Bearer {settings.service_key}"}
+    now = datetime.now(UTC)
+    store = PostgrestTopicStore(settings)
+    model = FakeLabeller(path=PATH, dim=8)
+    async with httpx.AsyncClient(
+        base_url=f"{settings.supabase_url}/rest/v1", headers=service
+    ) as http:
+
+        def article(n: int, source: dict[str, Any], title: str) -> dict[str, Any]:
+            return {
+                "platform": "news",
+                "external_id": f"{tag}-{n:05}",
+                "url": f"https://{tag}.test/{n}",
+                "title": title,
+                "source_id": source["id"],
+                "feed_time": (now - timedelta(hours=2)).isoformat(),
+            }
+
+        sources = [
+            await one(
+                http,
+                "sources",
+                {
+                    "slug": f"{tag}-{n}",
+                    "name": f"Outlet {n}",
+                    "homepage_url": f"https://{tag}-{n}.test/",
+                    "domain": f"{tag}-{n}.test",
+                    "paywalled": False,
+                },
+            )
+            for n in (1, 2)
+        ]
+        try:
+            for start in (0, 600):  # 1,200 articles, already labelled
+                made = await http.post(
+                    "/items",
+                    json=[
+                        article(n, sources[0], "A story of its own")
+                        for n in range(start, start + 600)
+                    ],
+                    headers={"Prefer": "return=minimal"},
+                )
+                assert made.status_code == 201, made.text
+            stored: list[str] = []
+            for offset in ("0", "600"):
+                page = await rows(
+                    http,
+                    "items",
+                    external_id=f"like.{tag}-*",
+                    select="id",
+                    order="id.asc",
+                    limit="600",
+                    offset=offset,
+                )
+                stored.extend(r["id"] for r in page)
+            assert len(stored) == 1200
+            match = stored[-1]  # last in the order the worker reads
+            other = [-x for x in unit("same", 8).tolist()]
+            await store.save_labels(
+                [
+                    {
+                        "item_id": i,
+                        "model": model.name,
+                        "model_version": model.full_version,
+                        "status": "labelled",
+                        "main_path": PATH,
+                        "labelled_at": now.isoformat(),
+                    }
+                    for i in stored
+                ]
+            )
+            await store.save_vectors(
+                [
+                    {
+                        "item_id": i,
+                        "model": model.name,
+                        "section_index": -1,
+                        "vector": unit("same", 8).tolist() if i == match else other,
+                        "created_at": now.isoformat(),
+                    }
+                    for i in stored
+                ]
+            )
+            new = await one(http, "items", article(99999, sources[1], "The runoff vec:same"))
+
+            report = await label_model(model, store, limit=500)
+
+            assert report.failed == 0
+            members = await rows(
+                http, "story_group_items", item_id=f"in.({new['id']},{match})", select="group_id"
+            )
+            assert len(members) == 2 and len({m["group_id"] for m in members}) == 1
+        finally:
+            await http.delete("/items", params={"external_id": f"like.{tag}-*"})
+            await http.delete("/sources", params={"slug": f"like.{tag}-*"})

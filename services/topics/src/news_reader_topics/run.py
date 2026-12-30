@@ -16,7 +16,7 @@ from .models import Kind, Labelled
 from .rollup import rollup
 from .sections import Section, split
 from .store import TopicStore, WorkItem
-from .stories import NewsVector, SectionVector, assign, match_sections
+from .stories import WINDOW, NewsVector, SectionVector, assign, match_sections
 from .trends import match_trends
 
 __all__ = ["Labeller", "ModelReport", "label_model"]
@@ -202,23 +202,30 @@ async def label_model(
                     SectionVector(item.id, item.owner_id, s.index, item.feed_time, r.vector)
                 )
 
+    # Read before the labels are saved: a labelled item leaves the queue, so if this read fails the
+    # next run tries the same items again (spec 143).
+    recent: list[NewsVector] = []
+    first: dict[str, datetime] = {}
+    if new_news:
+        recent, first = await store.recent_news(model.name, min(n.time for n in new_news) - WINDOW)
+
     await store.save_labels(labels)
     await store.save_vectors(vectors)
     report.labelled = sum(1 for r in labels if r["status"] == "labelled")
     report.no_topic = sum(1 for r in labels if r["status"] == "no_topic")
 
-    if new_news or section_vectors:
-        recent, first = await store.recent_news(model.name, started - timedelta(hours=96))
+    if new_news:
         fresh = {n.item_id for n in new_news}
         recent = [r for r in recent if r.item_id not in fresh]
         changes = assign(new_news, recent, first, model.story_cutoff)
         report.groups_items = await store.save_groups(model.name, model.full_version, changes)
-        if section_vectors:
-            # Real group ids for the matches: reread what is grouped now.
-            grouped, _ = await store.recent_news(model.name, started - timedelta(hours=96))
-            matches = match_sections(section_vectors, grouped, model.story_cutoff)
-            await store.save_section_matches(matches)
-            report.section_matches = len(matches)
+    if section_vectors:
+        # Real group ids for the matches: read what is grouped now.
+        since = min(s.time for s in section_vectors) - WINDOW
+        grouped, _ = await store.recent_news(model.name, since)
+        matches = match_sections(section_vectors, grouped, model.story_cutoff)
+        await store.save_section_matches(matches)
+        report.section_matches = len(matches)
     await store.prune_vectors(started - timedelta(days=VECTOR_DAYS))
     report.trends = await _match_trends(model.name, store, started)
     return report

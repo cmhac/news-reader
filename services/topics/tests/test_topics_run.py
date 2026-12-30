@@ -2,8 +2,10 @@
 
 from datetime import timedelta
 
+import pytest
 from news_reader_topics.run import BACKFILL_DAYS, MAX_FAILURES, VECTOR_DAYS, label_model
 from news_reader_topics.trends import TrendArticle, TrendWork
+from news_reader_worker_core import StorageError
 from topics_fakes import (
     ECONOMY,
     ELECTION,
@@ -13,7 +15,11 @@ from topics_fakes import (
     SPORT,
     FakeLabeller,
     FakeTopicStore,
+    LimitedRest,
+    LimitedStore,
     item,
+    recent_row,
+    unit,
 )
 
 LETTER = "".join(
@@ -48,7 +54,7 @@ async def test_an_empty_path_is_no_topic_and_nothing_new_skips_grouping() -> Non
     assert store.labels[0]["status"] == "no_topic" and report.no_topic == 1
     empty = FakeTopicStore()
     await run(empty)
-    assert empty.recent_calls == 0 and empty.labels == []
+    assert empty.recent_since == [] and empty.labels == []
 
 
 async def test_a_failing_news_batch_is_counted_and_retried_later() -> None:
@@ -105,7 +111,7 @@ async def test_news_groups_and_newsletter_sections_match_them() -> None:
     assert report.groups_items == 2
     assert [(m.item_id, m.section_index) for m in store.matches] == [("i8", 0)]
     assert report.section_matches == 1
-    assert store.recent_calls == 2
+    assert len(store.recent_since) == 2
 
 
 async def test_items_already_stored_as_recent_are_not_compared_with_themselves() -> None:
@@ -113,6 +119,46 @@ async def test_items_already_stored_as_recent_are_not_compared_with_themselves()
     store.vectors.append({"item_id": "i10", "section_index": -1, "vector": [0.5, 0.5, 0.5, 0.5]})
     await run(store)
     assert store.groups == []
+
+
+def beyond_the_limit(group: str | None = None) -> LimitedRest:
+    """1,200 unlike articles, then the one about story `a`, last in the list's order."""
+    other = [-x for x in unit("a").tolist()]
+    rows = [recent_row(f"id-{n:05}", other) for n in range(1200)]
+    return LimitedRest([*rows, recent_row("id-99999", unit("a").tolist(), group)])
+
+
+async def test_a_new_article_joins_a_match_past_the_row_limit() -> None:
+    store = LimitedStore(beyond_the_limit("g1"), [item(20, title="vec:a story")])
+    await run(store)
+    [change] = store.groups
+    assert change.group_id == "g1" and set(change.added) == {"i20"}
+
+
+async def test_only_articles_that_could_match_are_read() -> None:
+    letter = item(23, "newsletter", owner="o1", title="L", hours=70)
+    store = FakeTopicStore([item(21), item(22, hours=100), letter], {"i23": LETTER})
+    await run(store)
+    assert store.recent_since == [
+        NOW - timedelta(hours=100 + 48),  # articles
+        NOW - timedelta(hours=70 + 48),  # newsletter sections
+    ]
+
+
+async def test_a_failed_read_leaves_new_articles_for_the_next_run() -> None:
+    store = FakeTopicStore([item(24)])
+    store.fail_on = {"recent_news"}
+    with pytest.raises(StorageError):
+        await run(store)
+    assert store.labels == [] and store.vectors == [] and store.groups == []
+
+
+async def test_a_newsletter_section_matches_a_group_past_the_row_limit() -> None:
+    letter = item(25, "newsletter", owner="o1", title="L", hours=3)
+    store = LimitedStore(beyond_the_limit("g1"), [letter], {"i25": LETTER})
+    await run(store)
+    assert [(m.group_id, m.item_id, m.owner_id) for m in store.matches] == [("g1", "i25", "o1")]
+    assert store.recent_since == [NOW - timedelta(hours=3 + 48)]
 
 
 def a_trend(is_open: bool) -> TrendWork:
@@ -137,4 +183,4 @@ async def test_trends_with_nothing_new_are_left_alone_but_the_look_is_noted() ->
     store.trends = [a_trend(False)]
     await run(store)
     assert store.saved_trends == [([], NOW)]
-    assert store.recent_calls == 0
+    assert store.recent_since == []

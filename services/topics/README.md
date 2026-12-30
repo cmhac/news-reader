@@ -7,7 +7,7 @@ The topic labels and story groups worker. Every 10 minutes it files new news ite
 1. Asks the database for work (`topic_work_queue`): items with no label for the model's current version, newest first, then older items from the last 30 days, at most `TOPIC_BACKFILL_LIMIT` per run.
 2. News: labels title and subhead. Newsletters: splits the stored letter into sections, labels each section and rolls them up to the issue. Newsletter labels belong to their reader alone.
 3. Adds facets the tree lacks (sports level, region) from simple rules.
-4. Groups news items from different outlets on the same story within 48 hours of the story's first item, and records which of a reader's newsletter sections match a story.
+4. Groups news items from different outlets on the same story within 48 hours of the story's first item (it reads every stored article from that window, page by page, because the API cuts longer answers at 1,000 rows), and records which of a reader's newsletter sections match a story.
 5. Writes labels, sections and groups with idempotent upserts. An item that fails is retried on later runs and recorded through worker-core's error log; after 5 failures it stops until the model version changes.
 
 The run is recorded in `worker_runs`.

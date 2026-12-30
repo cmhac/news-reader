@@ -9,7 +9,15 @@ from datetime import datetime, timedelta
 import numpy as np
 from numpy.typing import NDArray
 
-__all__ = ["GroupChange", "NewsVector", "SectionMatch", "SectionVector", "assign", "match_sections"]
+__all__ = [
+    "WINDOW",
+    "GroupChange",
+    "NewsVector",
+    "SectionMatch",
+    "SectionVector",
+    "assign",
+    "match_sections",
+]
 
 WINDOW = timedelta(hours=48)
 
