@@ -22,7 +22,7 @@ This adjusts how the topic row from `121-follow-topics-bar` picks broad topics, 
 
 ## Status
 
-Approved, being built
+Built, in review
 
 ## Links
 

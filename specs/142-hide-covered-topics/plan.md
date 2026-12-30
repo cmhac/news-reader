@@ -29,8 +29,8 @@ No violations, before or after design.
 ## Project Structure
 
 ```text
-supabase/migrations/20261230170000_hide_covered_topics.sql
-supabase/tests/database/50_hide_covered_topics.test.sql
+supabase/migrations/20261230180000_hide_covered_topics.sql
+supabase/tests/database/51_hide_covered_topics.test.sql
 apps/client/src/data/demoTopics.ts
 apps/client/src/data/topicsApi.test.ts
 ```
