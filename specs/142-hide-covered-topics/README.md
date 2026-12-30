@@ -22,10 +22,11 @@ This adjusts how the topic row from `121-follow-topics-bar` picks broad topics, 
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [How it is built](plan.md)
 - [Topics a reader follows](../121-follow-topics-bar/)
 - [Topic sections in the feed](../137-feed-topic-sections/)

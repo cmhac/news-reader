@@ -203,6 +203,15 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1500 },
   ],
   // Specs 119, 137: the bar's tabs stay the same as they move the feed to their sections.
+  // Spec 142: main topics the specific ones cover give up their places, so Sport fits; they stay
+  // in Edit topics.
+  '/feed?rec=covered-topics': [
+    { wait: 800 },
+    { click: 'Sport', in: 'Topics', inRole: 'navigation' },
+    { wait: 1200 },
+    { click: 'Edit topics', in: 'Topics', inRole: 'navigation' },
+    { wait: 1800 },
+  ],
   '/feed?rec=topic-bar': [
     { wait: 800 },
     { click: 'More articles', in: 'Topics', inRole: 'navigation' },
