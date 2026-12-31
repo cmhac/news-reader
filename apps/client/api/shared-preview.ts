@@ -1,4 +1,4 @@
-import { handleSharedPreview } from '../src/sharedPreview/handler';
+import { handleSharedPreview } from '../src/sharedPreview/handler.js';
 
 /** Spec 145: /shared/:token is routed here (vercel.json) so link previews see the newsletter's card. */
 export async function GET(request: Request): Promise<Response> {

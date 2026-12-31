@@ -41,3 +41,7 @@ description: "Tasks for link previews for shared newsletter links"
 - [x] T013 Add a Playwright check in `apps/client/tests/ui/` that a document rewritten for a live link still renders the shared newsletter page (use the existing shared-link demo token)
 - [x] T014 Record the new function in `docs/` only if a doc already lists the public functions; add the spec number to the Notion card and issue 267
 - [x] T015 Run `/speckit-converge`, tick tasks, update README status and project memory; post a "No screen change" comment on the pull request
+
+## Phase 7: Convergence
+
+- [x] T016 Give the relative imports in `apps/client/api/shared-preview.ts` and `apps/client/src/sharedPreview/handler.ts` a `.js` ending, with a test, because Vercel loads them as plain Node modules and the first deploy failed with a missing module (plan: Technical Context, Constraints) (contradicts)
