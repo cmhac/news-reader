@@ -1,4 +1,4 @@
-import { buildCard, renderPreviewPage, type PreviewRow } from './preview';
+import { buildCard, renderPreviewPage, type PreviewRow } from './preview.js';
 
 /** Spec 145: the work behind /shared/:token, kept free of Vercel types so it can be tested. */
 export interface PreviewDeps {

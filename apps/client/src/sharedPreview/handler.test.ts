@@ -117,3 +117,17 @@ describe('handleSharedPreview', () => {
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('files Vercel runs as plain Node modules', () => {
+  // Vercel runs api/ files with Node's own module loader, which needs the .js ending on relative imports.
+  it.each(['../../api/shared-preview.ts', './handler.ts'])(
+    '%s imports its neighbours with .js',
+    async (file) => {
+      const { readFileSync } = await import('node:fs');
+      const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+      const relative = [...text.matchAll(/from '(\.[^']*)'/g)].map((m) => m[1]!);
+      expect(relative.length).toBeGreaterThan(0);
+      for (const spec of relative) expect(spec).toMatch(/\.js$/);
+    },
+  );
+});
