@@ -1,0 +1,49 @@
+{
+  "notes": [
+    "Checked the preview tags against the code: the title is the newsletter’s own subject and the line under it names its sender, both already shown on the public page. No other new wording; the page people see is unchanged."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/sharedPreview/handler.ts",
+      "old": null,
+      "text": "Bearer […]",
+      "decision": "not shown"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/handler.ts",
+      "old": null,
+      "text": "Bad request",
+      "decision": "not shown"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/handler.ts",
+      "old": null,
+      "text": "Couldn’t load the page",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/preview.ts",
+      "old": null,
+      "text": "News reader",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/preview.ts",
+      "old": null,
+      "text": "Newsletter",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/preview.ts",
+      "old": null,
+      "text": "From […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sharedPreview/preview.ts",
+      "old": null,
+      "text": "A shared newsletter",
+      "decision": "new"
+    }
+  ]
+}
