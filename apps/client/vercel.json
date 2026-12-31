@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/shared/:token",
+      "destination": "/api/shared-preview?token=:token"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

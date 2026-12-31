@@ -20,7 +20,7 @@ This builds on public newsletter links from [057-item-menu-public-sharing](../05
 
 ## Status
 
-Draft, waiting for approval
+Built, waiting for review
 
 ## Links
 
