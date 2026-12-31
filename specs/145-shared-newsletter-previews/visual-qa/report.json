@@ -1,0 +1,14 @@
+{
+  "hash": "51df53f709b01c2d6fc711bf9c3f8ccc51252d332e9292d969668c9e0c33e838",
+  "commit": "c72de18fe9e41aba6fac2587c5b9ccf3eb1a0501",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "No screen changed: the frontend edits are a page-head rewrite function, its tests and one Playwright check (shared-preview.spec.ts). The shared newsletter page, served from a rewritten document, shows its heading and sender at phone and desktop widths exactly as before.",
+    "Not run: Snug and axe by hand, since no screen or its styles changed (CI runs them).",
+    "Not verified: the card in a real messaging app; that is the hand check in the quickstart after the dev deploy."
+  ]
+}
