@@ -17,20 +17,20 @@ describe('how far through a newsletter the reader is (spec 128)', () => {
     expect(mostlyFits({ top: 0, view: 0, height: 0 })).toBe(false);
   });
 
-  it('finishes on the page that completes 80%', () => {
-    expect(turnedTo(6, 10)).toEqual({ started: true, finished: false });
-    expect(turnedTo(7, 10)).toEqual({ started: true, finished: true });
-    expect(turnedTo(3, 5).finished).toBe(true);
+  it('finishes on the page that completes half', () => {
+    expect(turnedTo(3, 10)).toEqual({ started: true, finished: false });
+    expect(turnedTo(4, 10)).toEqual({ started: true, finished: true });
+    expect(turnedTo(2, 5).finished).toBe(true);
   });
 });
 
 describe('the reader’s own scrolling', () => {
-  it('is finished at 80% and started after one screen', () => {
+  it('is finished at half way and started after one screen', () => {
     const track = trackScroll(at(0));
     expect(track.scrolled(at(999))).toEqual({ started: false, finished: false });
     expect(track.scrolled(at(1000))).toEqual({ started: true, finished: false });
-    expect(track.scrolled(at(2999)).finished).toBe(false);
-    expect(track.scrolled(at(3000))).toEqual({ started: true, finished: true });
+    expect(track.scrolled(at(1499)).finished).toBe(false);
+    expect(track.scrolled(at(1500))).toEqual({ started: true, finished: true });
   });
 
   it('never finishes one that mostly fits, which counts by time on screen', () => {

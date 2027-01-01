@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearLeaving, LEAVING_KEY, loadLeaving, MAX_WAIT_MS, saveLeaving } from './leaving';
+import {
+  clearLeaving,
+  LEAVE_AFTER_MS,
+  LEAVING_KEY,
+  loadLeaving,
+  MAX_WAIT_MS,
+  saveLeaving,
+} from './leaving';
 
 const NOW = 1_800_000_000_000;
 beforeEach(() => localStorage.clear());
@@ -10,9 +17,14 @@ describe('read newsletters waiting to leave the pinned group (spec 128)', () => 
     expect(loadLeaving(NOW)).toEqual({ a: [NOW - 1000, 60_000], b: [NOW, 0] });
   });
 
-  it('are forgotten after 24 hours', () => {
+  it('are forgotten after an hour', () => {
     saveLeaving({ old: [NOW - MAX_WAIT_MS - 1, 0], kept: [NOW - MAX_WAIT_MS, 0] });
     expect(Object.keys(loadLeaving(NOW))).toEqual(['kept']);
+  });
+
+  it('wait 10 seconds of feed, and are not brought back an hour after reading (spec 146)', () => {
+    expect(LEAVE_AFTER_MS).toBe(10_000);
+    expect(MAX_WAIT_MS).toBe(60 * 60 * 1000);
   });
 
   it('are cleared, leaving nothing in storage', () => {

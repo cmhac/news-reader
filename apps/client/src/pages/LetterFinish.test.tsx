@@ -120,13 +120,13 @@ const seconds = (n: number) => act(async () => void vi.advanceTimersByTime(n * 1
 const fakeClock = () => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
 
 describe('reading a scrolled newsletter (spec 128 US1)', () => {
-  it('stays unread when opened and left before 80%, and is read at 80%, once', async () => {
+  it('stays unread when opened and left before half way, and is read at half way, once', async () => {
     const { marked } = await open();
     const { scroll } = await loaded();
     expect(marked).toEqual([]);
-    await scroll(3499);
+    await scroll(1999);
     expect(marked).toEqual([]);
-    await scroll(3500);
+    await scroll(2000);
     await scroll(4000);
     expect(marked).toEqual([true]);
   });
@@ -333,14 +333,14 @@ describe('reading by pages in E-reader (FR-004)', () => {
         ),
     );
 
-  it('is read on turning to page 8 of 10, and started on the first turn', async () => {
+  it('is read on turning to page 5 of 10, and started on the first turn', async () => {
     const { marked, setStarted } = await open({ paged: true });
     await loaded();
     expect(setStarted).not.toHaveBeenCalled();
     await turn('Next');
     expect(setStarted).toHaveBeenCalledWith(ID);
-    for (let i = 0; i < 5; i += 1) await turn('Next');
-    expect(screen.getByText('Page 7 of 10')).toBeInTheDocument();
+    for (let i = 0; i < 2; i += 1) await turn('Next');
+    expect(screen.getByText('Page 4 of 10')).toBeInTheDocument();
     expect(marked).toEqual([]);
     await turn('Next');
     expect(marked).toEqual([true]);

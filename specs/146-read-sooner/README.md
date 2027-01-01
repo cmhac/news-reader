@@ -10,9 +10,9 @@ A newsletter is marked read once you've scrolled through 80% of the whole email.
 
 ## What changes
 
-- A newsletter counts as read once you've scrolled through 65% of it. In E-reader mode, 65% of its pages.
+- A newsletter counts as read once you've scrolled through 50% of it. In E-reader mode, 50% of its pages.
 - One that mostly fits on the screen still counts after 5 seconds, as before.
-- A finished newsletter leaves the unread cards after 30 seconds of the feed being on screen.
+- A finished newsletter leaves the unread cards after 10 seconds of the feed being on screen.
 - One read more than an hour ago is not brought back when the feed loads.
 
 Nothing new is stored, and no screen or wording is added.
@@ -23,7 +23,7 @@ This is part of the feed and the newsletter reading view. It changes the numbers
 
 ## Status
 
-Draft, waiting for approval
+Built, in review
 
 ## Links
 

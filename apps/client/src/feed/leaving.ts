@@ -3,9 +3,9 @@ import { deviceStorage } from '../settings/displayMode';
 /** Read newsletters still in the pinned group, on this device (spec 128). */
 export const LEAVING_KEY = 'nr.leaving.v1';
 /** A read newsletter leaves the group once the feed has been on screen this long. */
-export const LEAVE_AFTER_MS = 120_000;
+export const LEAVE_AFTER_MS = 10_000;
 /** One read longer ago than this is not brought back when the feed loads. */
-export const MAX_WAIT_MS = 24 * 60 * 60 * 1000;
+export const MAX_WAIT_MS = 60 * 60 * 1000;
 
 /** By newsletter id: when it was read, and how long the feed has been on screen since. */
 export type Leaving = Record<string, [readAt: number, viewed: number]>;

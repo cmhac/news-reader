@@ -111,7 +111,7 @@ export interface Feed {
 export interface FeedOptions {
   pollMs?: number;
   undoMs?: number;
-  /** Whether the feed is on screen; a read newsletter's 2 minutes count only then (spec 128). */
+  /** Whether the feed is on screen; a read newsletter's wait counts only then (specs 128, 146). */
   viewing?: () => boolean;
   /** The newsletter being read, which never leaves the pinned group while open (spec 128). */
   openId?: string;
@@ -705,7 +705,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     [beyond],
   );
 
-  // Each read pinned newsletter leaves after its own 2 minutes of the feed on screen (spec 128).
+  // Each read pinned newsletter leaves after its own 10 seconds of the feed on screen (specs 128, 146).
   // The record starts when it is read, and marking it unread drops it.
   useEffect(() => {
     const leaving = leavingRef.current as Leaving;

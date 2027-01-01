@@ -4,11 +4,13 @@ import { readFileSync } from 'node:fs';
 import { stubSupabase } from '../support-supabase';
 
 /**
- * Spec 128: a newsletter is read once the reader has got through 80% of it, not when it opens. One
- * they got into stays in the pinned group, and a finished one leaves after 2 minutes of the feed on
- * screen.
+ * Spec 128: a newsletter is read once the reader has got through half of it, not when it opens. One
+ * they got into stays in the pinned group, and a finished one leaves after 10 seconds of the feed on
+ * screen (spec 146).
  */
 const LONG = readFileSync(new URL('../fixtures/long-letter.html', import.meta.url), 'utf8');
+/** Long enough that a third of it is more than a screen of reading. */
+const LONGER = LONG.repeat(3);
 const SHORT = '<p>One short paragraph.</p>';
 const FRAME = 'iframe.nr-letter__frame';
 
@@ -72,14 +74,14 @@ const back = (page: Page) =>
     .getByRole('button', { name: /^(Back to feed|Feed)$/ })
     .click();
 
-test('a half-read newsletter stays unread and pinned, reopens in place, and is read at 80%', async ({
+test('a half-read newsletter stays unread and pinned, reopens in place, and is read at half way', async ({
   page,
 }) => {
-  await start(page);
+  await start(page, LONGER);
   await page.goto('/feed');
   await expect(pinned(page)).toHaveCount(3);
   await openLetter(page, 'demo-letter-1');
-  await readTo(page, 0.6);
+  await readTo(page, 0.4);
   await back(page);
   await expect(count(page)).toContainText('3 unread newsletters');
   await expect(readMark(page, 'demo-letter-1')).toHaveCount(0);
@@ -87,9 +89,9 @@ test('a half-read newsletter stays unread and pinned, reopens in place, and is r
   await page.goto('/feed');
   await openLetter(page, 'demo-letter-1');
   await expect.poll(async () => (await extent(page)).top).toBeGreaterThan(200);
-  await readTo(page, 0.79);
+  await readTo(page, 0.47);
   await expect(count(page)).not.toContainText('2 unread newsletters');
-  await readTo(page, 0.82);
+  await readTo(page, 0.53);
   await back(page);
   await expect(count(page)).toContainText('2 unread newsletters');
   await expect(readMark(page, 'demo-letter-1')).toHaveCount(1);
@@ -100,7 +102,7 @@ test('a half-read newsletter stays unread and pinned, reopens in place, and is r
 test('a started newsletter stays pinned beyond its sender’s two newest, and is counted', async ({
   page,
 }) => {
-  await start(page);
+  await start(page, LONGER);
   await page.goto('/feed?sender=demo-sender-1');
   await expect(pinned(page).first()).toBeVisible();
   const before = await pinned(page).count();
@@ -111,7 +113,7 @@ test('a started newsletter stays pinned beyond its sender’s two newest, and is
     .first()
     .getAttribute('data-row');
   await openLetter(page, older as string);
-  await readTo(page, 0.7);
+  await readTo(page, 0.4);
   await page.goto('/feed?sender=demo-sender-1');
   await expect(pin(page, older as string)).toHaveCount(1);
   await expect(pinned(page)).toHaveCount(before + 1);
@@ -146,7 +148,7 @@ test('Mark unread holds however far the reader scrolls', async ({ page }) => {
   await expect(page.getByRole('menuitem', { name: 'Mark read' })).toBeVisible();
 });
 
-test('a finished newsletter leaves after two minutes of the feed on screen, through a reload', async ({
+test('a finished newsletter leaves after ten seconds of the feed on screen, through a reload', async ({
   page,
   isMobile,
 }) => {
@@ -162,29 +164,29 @@ test('a finished newsletter leaves after two minutes of the feed on screen, thro
     // The letter covers the list on a phone, so none of that counted.
     await back(page);
     await expect(readMark(page, 'demo-letter-1')).toHaveCount(1);
-    await page.clock.runFor(60_000);
+    await page.clock.runFor(4_000);
     await page.reload();
     await expect(pinned(page)).toHaveCount(3);
-    await page.clock.runFor(50_000);
+    await page.clock.runFor(2_000);
     await expect(pinned(page)).toHaveCount(3);
-    await page.clock.runFor(15_000);
+    await page.clock.runFor(8_000);
   } else {
     // Beside the feed the time counts, but the open newsletter stays.
     await expect(pin(page, 'demo-letter-1')).toHaveCount(1);
     await back(page);
-    await page.clock.runFor(2_000);
+    await page.clock.runFor(12_000);
   }
   await expect(pinned(page)).toHaveCount(2);
 });
 
-test('E-reader: a newsletter is read on the page that completes 80%', async ({ page }) => {
+test('E-reader: a newsletter is read on the page that completes half', async ({ page }) => {
   await start(page, LONG.repeat(3), 'eink');
   await page.goto('/feed/letter/demo-letter-1');
   const label = page.locator('.nr-letter').getByText(/^Page \d+ of \d+$/);
   await expect(label).toBeVisible();
   await expect.poll(async () => Number((await label.innerText()).split(' ')[3])).toBeGreaterThan(4);
   const total = Number((await label.innerText()).split(' ')[3]);
-  const done = Math.ceil(total * 0.8);
+  const done = Math.ceil(total * 0.5);
   const next = page.locator('.nr-letter').getByRole('button', { name: 'Next' });
   const more = page.locator('.nr-letter').getByRole('button', { name: 'More actions' });
   for (let i = 1; i < done - 1; i += 1) await next.click();
