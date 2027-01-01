@@ -1,10 +1,15 @@
 {
-  "hash": "b4051cb21edaa992142f08739f58c327cc24e8159d0f47bd6a0084ec516d1504",
+  "hash": "aea1d7525fe9cc3ce71f52cd40ebf6b80c509b150b6c7585393b7f21fb35c75c",
   "commit": "65622dd392dcff3b1b1da74d5e783ccecf526d74",
   "modes": [
     "light",
     "dark",
     "eink"
   ],
-  "findings": []
+  "findings": [
+    "Reviewed the feed and an open newsletter at 390 and 1280 px in light and dark, and the feed in E-reader mode. No screen, style or wording changed; only when a newsletter counts as read and leaves the cards.",
+    "pnpm gate snug passes; its warnings are on sample and sign-in pages this change does not touch.",
+    "Playwright with axe passes for the letter, pinned-group, sections, unread-count and saved suites.",
+    "Could not check on a real phone. Not screenshotted: an open newsletter in E-reader mode."
+  ]
 }
