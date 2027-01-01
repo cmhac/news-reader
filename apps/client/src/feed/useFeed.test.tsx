@@ -804,7 +804,7 @@ describe('useFeed: newsletter-only unread count (spec 059, #111)', () => {
 /** What the wait runs on. */
 const FAKED = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] as const;
 
-describe('useFeed: read newsletters leave the pinned group after 2 minutes on screen (specs 080, 128)', () => {
+describe('useFeed: read newsletters leave the pinned group after 10 seconds on screen (specs 080, 128)', () => {
   const LINGER = LEAVE_AFTER_MS;
   const idsOf = (list: { id: string }[]) => list.map((i) => i.id);
   const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
@@ -818,7 +818,7 @@ describe('useFeed: read newsletters leave the pinned group after 2 minutes on sc
 
   afterEach(() => vi.useRealTimers());
 
-  it('keeps a read newsletter just under 2 minutes and moves it to the dated list just after', async () => {
+  it('keeps a read newsletter just under 10 seconds and moves it to the dated list just after', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-2', true));
     tick(LINGER - 1_000);
@@ -857,15 +857,15 @@ describe('useFeed: read newsletters leave the pinned group after 2 minutes on sc
     expect(result.current.pinned).toHaveLength(0);
   });
 
-  it('gives each newsletter its own 2 minutes', async () => {
+  it('gives each newsletter its own 10 seconds', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-1', true));
-    tick(10_000);
+    tick(4_000);
     act(() => result.current.setRead('demo-letter-2', true));
-    tick(LINGER - 10_000 + 1);
+    tick(LINGER - 4_000 + 1);
     expect(idsOf(result.current.pinned)).not.toContain('demo-letter-1');
     expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
-    tick(10_000);
+    tick(4_000);
     expect(idsOf(result.current.pinned)).not.toContain('demo-letter-2');
   });
 
@@ -879,20 +879,20 @@ describe('useFeed: read newsletters leave the pinned group after 2 minutes on sc
     expect(result.current.shownUnread).toBe(shown);
   });
 
-  it('keeps the newsletter when it is marked unread inside the 2 minutes', async () => {
+  it('keeps the newsletter when it is marked unread inside the 10 seconds', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-2', true));
-    tick(20_000);
+    tick(4_000);
     act(() => result.current.setRead('demo-letter-2', false));
     tick(LINGER);
     expect(idsOf(result.current.pinned)).toContain('demo-letter-2');
     expect(idsOf(result.current.items)).not.toContain('demo-letter-2');
   });
 
-  it('starts a fresh 2 minutes when it is read again', async () => {
+  it('starts a fresh 10 seconds when it is read again', async () => {
     const { result } = await loaded();
     act(() => result.current.setRead('demo-letter-2', true));
-    tick(20_000);
+    tick(4_000);
     act(() => result.current.setRead('demo-letter-2', false));
     act(() => result.current.setRead('demo-letter-2', true));
     tick(LINGER - 1_000);

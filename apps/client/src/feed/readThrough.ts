@@ -1,6 +1,9 @@
-/** How much of a newsletter the reader gets through before it counts as read (spec 128). */
-export const READ_AT = 0.8;
-/** One that mostly fits on the screen counts after this long on it instead. */
+/** How much of a newsletter the reader gets through before it counts as read (specs 128, 146). */
+export const READ_AT = 0.5;
+/** One with this much on the screen at once counts by time instead; more than READ_AT, so that time
+ * alone never marks one with half of it unseen. */
+export const FITS_AT = 0.8;
+/** How long it has to be on the screen. */
 export const DWELL_MS = 5000;
 
 /** Where a scrolled newsletter is: pixels scrolled past, the screen's height and the full height. */
@@ -15,13 +18,13 @@ export const seenShare = ({ top, view, height }: Extent): number =>
   height > 0 ? (top + view) / height : 0;
 
 /** Whether so much of it fits on the screen that there is nothing to scroll through. */
-export const mostlyFits = (at: Extent): boolean => seenShare({ ...at, top: 0 }) >= READ_AT;
+export const mostlyFits = (at: Extent): boolean => seenShare({ ...at, top: 0 }) >= FITS_AT;
 
 /** What the reader's own movement amounts to. */
 export interface Progress {
   /** They got into it: moved by at least a screen, or turned a page. */
   started: boolean;
-  /** They reached 80% of it. */
+  /** They reached half way through it. */
   finished: boolean;
 }
 
