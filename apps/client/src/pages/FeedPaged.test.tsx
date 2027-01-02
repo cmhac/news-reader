@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, display, renderAt, where } from '../../tests/app';
 import { demoFeedApi } from '../data/demoApi';
 import { BLOCK_ATTR } from '../ereader/useFeedPager';
-import { setCoarse, setWide } from '../test-setup';
+import { setCoarse, setScreen, setWide } from '../test-setup';
 import { FeedScreen } from './Feed';
 
 // Spec 087: in E-reader (stored eink) the feed turns pages of whole rows. jsdom has no layout, so
@@ -63,6 +63,19 @@ describe('feed in E-reader (spec 087)', () => {
   const topicBar = () => screen.getByRole('navigation', { name: 'Topics' });
   const tab = (name: string) => within(topicBar()).getByRole('button', { name });
   const current = () => topicBar().querySelector('[aria-current]')?.textContent;
+
+  it('has the topics between Newer and Older on a phone held sideways (spec 148)', async () => {
+    setScreen([832, 384], [832, 384]);
+    start();
+    await screen.findByRole('navigation', { name: 'Feed pages' });
+    expect(bar()).toContainElement(topicBar());
+    expect(within(bar()).getByText('Page 1')).toHaveClass('nr-sr-only');
+    act(() => setScreen([384, 832], [384, 832]));
+    expect(bar()).not.toContainElement(topicBar());
+    expect(topicBar()).toBeInTheDocument();
+    pageIs(1);
+    expect(within(bar()).getByText('Page 1')).toHaveClass('nr-pagebar__page');
+  });
 
   it('shows only the rows that fit, with a page bar that turns forward and back', async () => {
     start();

@@ -6,7 +6,7 @@ import { NOW, reader, renderAt, Where, where } from '../../tests/app';
 import { demoServices } from '../data/backend';
 import { demoNewsletterApi } from '../data/demoApi';
 import { demoCatalogueApi } from '../data/demoCatalogue';
-import { setWide } from '../test-setup';
+import { setScreen, setWide } from '../test-setup';
 import { AFTER_SIGN_IN, AppProvider, AppStateProvider, useApp } from './AppContext';
 import { Settings } from '../pages/Settings';
 import { AppShell } from './AppShell';
@@ -216,6 +216,16 @@ describe('AppShell', () => {
     expect(r.signOut).toHaveBeenCalled();
     setWide(false);
     expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('nr-tabs');
+  });
+
+  it('keeps the four places, not the sidebar, on a phone held sideways (spec 148)', () => {
+    setWide(true);
+    setScreen([832, 384], [832, 384]);
+    shell('/feed');
+    const places = screen.getByRole('navigation', { name: 'Main' });
+    expect(places).toHaveClass('nr-tabs');
+    expect(places.closest('.nr-app')).toHaveClass('nr-app--side');
+    expect(places.closest('.nr-app')).not.toHaveClass('nr-app--wide');
   });
 
   it('draws no sign-out without a reader', () => {

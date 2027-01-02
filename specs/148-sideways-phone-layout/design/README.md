@@ -14,7 +14,7 @@ Today: [the feed](now-feed-light.png) · [an open newsletter](now-letter-light.p
 | --- | --- | --- |
 | Top of the feed | The strip, the title on one line and notices with their button beside the text | [light](feed-light.png) · [dark](feed-dark.png) · [e-reader](feed-ereader.png) |
 | Articles | Pictures beside the text | [light](articles-light.png) · [dark](articles-dark.png) · [e-reader](articles-ereader.png) |
-| Trend card | In E-reader mode it lists as many articles as fit | [light](trends-light.png) · [dark](trends-dark.png) · [e-reader](trends-ereader.png) |
+| Trend card | In E-reader mode it lists as many articles as fit, with the trending label beside the name | [light](trends-light.png) · [dark](trends-dark.png) · [e-reader](trends-ereader.png) |
 | A trend’s page | Opens over the feed, with Back beside the title | [light](trend-page-light.png) · [dark](trend-page-dark.png) · [e-reader](trend-page-ereader.png) |
 | A newsletter | Back, Save and ⋯ in a side strip, and the sender in the heading | [light](letter-light.png) · [dark](letter-dark.png) · [e-reader](letter-ereader.png) |
 | Further down the newsletter | The full height for text | [light](letter-scrolled-light.png) · [dark](letter-scrolled-dark.png) · [e-reader](letter-page2-ereader.png) |
@@ -27,9 +27,9 @@ Today: [the feed](now-feed-light.png) · [an open newsletter](now-letter-light.p
 | Settings | Same contents, beside the strip | [light](settings-light.png) · [dark](settings-dark.png) · [e-reader](settings-ereader.png) |
 | Edit topics | Full width | [light](edit-topics-light.png) · [dark](edit-topics-dark.png) · [e-reader](edit-topics-ereader.png) |
 
-## Open question
+## Decided
 
-Where a newsletter's buttons go. The mockups put them in a side strip, which leaves the newsletter about 340 points of height. The other choice is the bar across the top that upright phones have, which leaves about 290: [light](letter-topbar-light.png) · [dark](letter-topbar-dark.png).
+Where a newsletter's buttons go: Chris picked the side strip on Jan 1. The mockups put them in a side strip, which leaves the newsletter about 340 points of height. The other choice is the bar across the top that upright phones have, which leaves about 290: [light](letter-topbar-light.png) · [dark](letter-topbar-dark.png).
 
 ## New text
 

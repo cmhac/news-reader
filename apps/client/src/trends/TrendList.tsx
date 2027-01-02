@@ -16,6 +16,7 @@ import { toView, type FeedItemView } from '../feed/model';
 import type { Feed } from '../feed/useFeed';
 import { BackButton } from '../nav/BackButton';
 import { FeedSkeleton } from '../pages/FeedStates';
+import { useKeepRow } from '../pages/useKeepRow';
 import { TitleSkeleton } from '../shell/TitleSkeleton';
 import { articleCount, TrendBadge } from './TrendCard';
 import './trends.css';
@@ -61,6 +62,7 @@ export function TrendList({
   const [attempt, setAttempt] = useState(0);
   const again = async () => setAttempt((n) => n + 1);
   const scroller = useRef<HTMLDivElement>(null);
+  useKeepRow(scroller, !paged);
   const { hold } = feed;
   useEffect(() => {
     let live = true;

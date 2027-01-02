@@ -24,6 +24,24 @@ describe('PageBar', () => {
     expect(onNext).toHaveBeenCalledOnce();
   });
 
+  it('shows what it is given between the buttons and keeps the page for screen readers', () => {
+    render(
+      <PageBar
+        label="Feed pages"
+        prev="Newer"
+        next="Older"
+        page="Page 2"
+        onPrev={() => undefined}
+        onNext={() => undefined}
+      >
+        <span>Topics</span>
+      </PageBar>,
+    );
+    expect(screen.getByText('Topics')).toBeTruthy();
+    expect(screen.getByText('Page 2').className).toBe('nr-sr-only');
+    expect(screen.getByText('Page 2').getAttribute('aria-live')).toBe('polite');
+  });
+
   it('disables a direction with nowhere to go', () => {
     render(
       <PageBar

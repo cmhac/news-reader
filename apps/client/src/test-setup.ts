@@ -29,11 +29,31 @@ export function setWide(next: boolean): void {
   act(() => listeners.forEach((fn) => fn()));
 }
 
+const SIZES = [
+  [window.screen, 'width'],
+  [window.screen, 'height'],
+  [window, 'innerWidth'],
+  [window, 'innerHeight'],
+] as const;
+
+/** The device's screen and the app's window (spec 148); null is a computer. */
+export function setScreen(
+  screen: readonly [number, number] | null,
+  view: readonly [number, number] = screen ?? [1024, 768],
+): void {
+  const values = [...(screen ?? [1280, 800]), ...view];
+  SIZES.forEach(([on, name], i) =>
+    Object.defineProperty(on, name, { configurable: true, value: values[i] }),
+  );
+  window.dispatchEvent(new Event('resize'));
+}
+
 export function setCoarse(next: boolean): void {
   coarse = next;
 }
 
 beforeEach(() => {
+  setScreen(null);
   wide = false;
   coarse = false;
 });

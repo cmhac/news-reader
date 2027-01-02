@@ -4,7 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useWaitingCount, WaitingContext } from '../senders/useWaitingCount';
 import { useApp } from './AppContext';
 import { RequestCountContext, useRequestCount } from './useRequestCount';
-import { useWide } from './useWide';
+import './sideways.css';
+import { useSideways, useWide } from './useWide';
 
 const placeOf = (path: string): Place =>
   path.startsWith('/sources')
@@ -20,9 +21,10 @@ const badgeLabel = (_place: Place, count: number) =>
   `${badgeText(count)} ${count === 1 ? 'newsletter' : 'newsletters'} to review`;
 
 /** Bottom tabs under 768 px, a sidebar from 768 px (Feed, Sources, Saved, Settings;
- * spec 100). Administrators open Admin from Settings (spec 133). */
+ * spec 100), and a strip at the left on a phone held sideways (spec 148). Administrators open Admin from Settings (spec 133). */
 export function AppShell({ children }: { children: ReactNode }) {
   const wide = useWide();
+  const side = useSideways();
   const navigate = useNavigate();
   const app = useApp();
   const { pathname } = useLocation();
@@ -45,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <WaitingContext.Provider value={waiting}>
       <RequestCountContext.Provider value={requestCount}>
-        <div className={`nr-app${wide ? ' nr-app--wide' : ''}`}>
+        <div className={`nr-app${wide ? ' nr-app--wide' : side ? ' nr-app--side' : ''}`}>
           {wide ? (
             <NavSidebar active={active} onChange={go} badges={badges} badgeLabel={badgeLabel}>
               {app.kind === 'ready' ? (

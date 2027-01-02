@@ -17,6 +17,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -43,6 +44,13 @@ import {
   type ScrollTracker,
 } from '../feed/readThrough';
 import { useFrameMode } from '../feed/useFrameMode';
+import {
+  pageOfText,
+  scrollToText,
+  setLetterSide,
+  textAtTop,
+  type TextAnchor,
+} from '../feed/letterAnchor';
 import { inFront } from '../native/inFront';
 import { TEXT_SIZES } from '../settings/textSize';
 import { useLetterTextSize } from '../settings/useLetterTextSize';
@@ -52,6 +60,7 @@ import { senderName } from '../senders/labels';
 import { shellKind, type ShellKind } from '../native/appLink';
 import { openLink } from '../native/openLink';
 import { FeedSkeleton } from './FeedStates';
+import { useSideways } from '../shell/useWide';
 import { TitleSkeleton } from '../shell/TitleSkeleton';
 import { NOT_SAVED, StopFollowing } from './StopFollowing';
 import { UnsaveKept } from './UnsaveKept';
@@ -171,6 +180,16 @@ export function Letter({
   const frame = useFrameMode();
   // The app's text size (spec 097), for the app's own words inside the frame.
   const appSize = useTextSize();
+  // Spec 148: the phone is held sideways. Turning it never builds the frame again.
+  const side = useSideways();
+  const sideRef = useRef(side);
+  sideRef.current = side;
+  /** The text at the top of the screen as the reader left it; null at the start of the letter. */
+  const atTop = useRef<TextAnchor | null>(null);
+  /** The frame's width when it was last laid out. */
+  const laidWidth = useRef(0);
+  /** Where turning the phone put the letter (px, or the page): not a place the reader chose. */
+  const turnedPlace = useRef<number | null>(null);
   /** Where the reader was (0 to 1) when the size changed; put back once the new frame loads. */
   const keepAt = useRef<number | null>(null);
   // Spec 112: the reader's place in this newsletter (0 to 1), kept on this device so a reloaded or
@@ -340,13 +359,24 @@ export function Letter({
             images: failed ? 'load' : 'hide',
             failed: failed ?? undefined,
             narrow: !wide,
-            head: wide ? undefined : { date, subject },
+            head: wide ? undefined : { sender: shown?.source_name, date, subject },
             paged,
             textScale: size.scale,
             uiScale: appSize.scale,
           })
         : null,
-    [html, frame, failed, wide, date, subject, paged, size.scale, appSize.scale],
+    [
+      html,
+      frame,
+      failed,
+      wide,
+      shown?.source_name,
+      date,
+      subject,
+      paged,
+      size.scale,
+      appSize.scale,
+    ],
   );
   const urls = prepared?.imageUrls.join('\n') ?? '';
 
@@ -440,7 +470,18 @@ export function Letter({
   /** The app moved the scrolled letter: movement is measured from there. */
   const appMoved = () => {
     const el = frameEl.current?.contentDocument?.scrollingElement;
-    if (el) tracker.current?.placed(extentOf(el));
+    if (!el) return;
+    tracker.current?.placed(extentOf(el));
+    noteText();
+  };
+  /** Spec 148: what is at the top now, unless turning the phone put it there. */
+  const noteText = () => {
+    const doc = frameEl.current?.contentDocument;
+    const el = doc?.scrollingElement;
+    if (!doc || !el || doc.documentElement.clientWidth !== laidWidth.current) return;
+    if (el.scrollTop === turnedPlace.current) return;
+    turnedPlace.current = null;
+    atTop.current = el.scrollTop > 0 ? textAtTop(doc) : null;
   };
   // E-reader pages (spec 087): page k of total, kept while the letter is open.
   const [page, setPage] = useState(0);
@@ -460,17 +501,31 @@ export function Letter({
   turnRef.current = turn;
   /** Pages: the stored place has been turned to, so page changes are the reader's own (spec 112). */
   const placed = useRef(false);
-  const relayout = useCallback(() => {
+  /** The page on screen, or about to be. */
+  const shownPage = useRef(0);
+  const relayout = useCallback((turned = false) => {
     const doc = frameEl.current?.contentDocument;
     if (!doc?.body) return;
     const laid = layOutPages(doc);
+    const moved = turned || laid.width !== laidWidth.current;
+    laidWidth.current = laid.width;
+    const text = moved ? pageOfText(doc, atTop.current) : null;
     placed.current = true;
     setTotal(laid.total);
     const at = keepAt.current;
+    const last = laid.total - 1;
+    let to = Math.min(shownPage.current, last);
     if (at !== null) {
       keepAt.current = null;
-      setPage(Math.round(at * Math.max(0, laid.total - 1)));
-    } else setPage((p) => Math.min(p, laid.total - 1));
+      to = Math.round(at * Math.max(0, last));
+    } else if (text !== null) {
+      to = Math.min(text, last);
+      turnedPlace.current = to;
+    }
+    shownPage.current = to;
+    setPage(to);
+    // Measuring moves the frame back to its first page.
+    showPage(doc, to);
   }, []);
   // Find in a newsletter (spec 109): the bar's state; the frame is searched from outside.
   const find = useFindInLetter({
@@ -610,14 +665,17 @@ export function Letter({
     const track = trackScroll(extentOf(el));
     tracker.current = track;
     const reader = () => {
-      if (settling.current) track.placed(extentOf(el));
+      if (!settling.current) return;
+      track.placed(extentOf(el));
       settling.current = false;
+      noteText();
     };
     const onScroll = () => {
       if (settling.current) return;
       const room = el.scrollHeight - el.clientHeight;
       if (room <= 0) return;
       place.current = el.scrollTop / room;
+      noteText();
       if (judging.current) progressRef.current(track.scrolled(extentOf(el)));
       else track.placed(extentOf(el));
       window.clearTimeout(writeTimer.current);
@@ -626,6 +684,9 @@ export function Letter({
     const moved = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     moved.forEach((name) => doc.addEventListener(name, reader, { passive: true }));
     doc.addEventListener('scroll', onScroll, { passive: true });
+    const onResize = () => keepTextRef.current();
+    const view = doc.defaultView;
+    view?.addEventListener('resize', onResize);
     const observer =
       typeof ResizeObserver === 'undefined'
         ? null
@@ -640,13 +701,42 @@ export function Letter({
     stopWatching.current = () => {
       moved.forEach((name) => doc.removeEventListener(name, reader));
       doc.removeEventListener('scroll', onScroll);
+      view?.removeEventListener('resize', onResize);
       observer?.disconnect();
     };
   };
 
+  /** Spec 148: the phone turned, so the letter has a new width. The same text stays at the top. */
+  const keepText = (turned = false) => {
+    const doc = frameEl.current?.contentDocument;
+    const el = doc?.scrollingElement;
+    if (!doc?.body || !el) return;
+    if (!turned && doc.documentElement.clientWidth === laidWidth.current) return;
+    setLetterSide(doc, sideRef.current, paged);
+    if (paged) return relayout(true);
+    laidWidth.current = doc.documentElement.clientWidth;
+    // A place still being put back follows the letter's size by itself.
+    if (settling.current || !scrollToText(doc, atTop.current)) return;
+    turnedPlace.current = el.scrollTop;
+    tracker.current?.relaid(extentOf(el));
+  };
+  const keepTextRef = useRef(keepText);
+  keepTextRef.current = keepText;
+  const wasSide = useRef(side);
+  useLayoutEffect(() => {
+    if (wasSide.current === side) return;
+    wasSide.current = side;
+    keepTextRef.current(true);
+  }, [side]);
+
   useEffect(() => {
     const doc = frameEl.current?.contentDocument;
-    if (paged && doc) showPage(doc, page);
+    if (!paged || !doc) return;
+    shownPage.current = page;
+    showPage(doc, page);
+    if (page === turnedPlace.current) return;
+    turnedPlace.current = null;
+    atTop.current = page > 0 ? textAtTop(doc) : null;
   }, [paged, page, total]);
   useEffect(() => {
     if (!paged || !placed.current) return;
@@ -696,7 +786,6 @@ export function Letter({
       doc.removeEventListener('load', onPicture, true);
     };
     relayout();
-    showPage(doc, page);
   };
   const onKeyDown = (event: ReactKeyboardEvent) => {
     const to = turnFromKey(event.key);
@@ -765,6 +854,10 @@ export function Letter({
           onLoad={(event) => {
             const doc = event.currentTarget.contentDocument;
             // Every frame here is same-origin (and still runs no scripts), so the document is there.
+            setLetterSide(doc as Document, side, paged);
+            laidWidth.current = (doc as Document).documentElement.clientWidth;
+            atTop.current = null;
+            turnedPlace.current = null;
             startFromPlace();
             if (paged) setUpPages(doc as Document);
             else {

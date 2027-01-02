@@ -50,6 +50,9 @@ const FIND_STYLE: Record<FrameMode, string> = {
   eink: 'mark.nr-find{background:none !important;color:inherit !important;text-decoration:underline !important;text-decoration-thickness:2px;text-underline-offset:3px}\nmark.nr-find.nr-find--current{background:#000 !important;color:#fff !important;text-decoration:none !important;outline:2px solid #000;outline-offset:1px}',
 };
 
+/** The widest a line of text gets on a phone held sideways (px at the normal size, spec 148). */
+const SIDE_COLUMN = 640;
+
 /** Our side margin inside the frame: 20 px, or 12 px on phones (spec 039). */
 const frameStyle = (mode: FrameMode, narrow = false, textScale = 1, uiScale = 1) => {
   const c = PALETTE[mode];
@@ -70,6 +73,15 @@ border:1px dashed ${c.box};color:${c.meta};font:${px(13)}/1.4 system-ui,sans-ser
 .nr-letter-head__subject{display:block !important;margin:0 !important;color:${c.ink} !important;font:700 ${px(22)}/1.2 'Schibsted Grotesk',system-ui,sans-serif !important}${narrow ? '\nbody{padding-left:12px;padding-right:12px}' : ''}
 ${FIND_STYLE[mode]}`;
 };
+
+/**
+ * A phone held sideways (spec 148): the app puts `data-side` on the frame's root, so turning the
+ * phone doesn't load the newsletter again. The sender joins the heading and text gets a column.
+ */
+const sideStyle = (textScale: number) => `
+.nr-letter-head__sender{display:none !important}
+html[data-side] .nr-letter-head__sender{display:inline !important}
+html[data-side='column'] body{max-width:${Math.round(SIDE_COLUMN * textScale)}px !important;margin-inline:auto !important}`;
 
 /**
  * E-reader pages (spec 087 R3): the letter is laid out in columns exactly one frame wide and the
@@ -138,8 +150,9 @@ export interface PrepareOptions {
   failed?: ReadonlySet<string>;
   /** Phones (spec 039): 12 px side margins instead of 20 px. */
   narrow?: boolean;
-  /** Phones (spec 039): date and subject written first in the letter, so they scroll with it. */
-  head?: { date?: string; subject: string };
+  /** Phones (spec 039): date and subject written first in the letter, so they scroll with it. The
+   * sender shows only while the phone is sideways, where the bar has no room for it (spec 148). */
+  head?: { sender?: string; date?: string; subject: string };
   /** E-reader (spec 087): laid out as pages the app turns. */
   paged?: boolean;
   /** This newsletter's text size (spec 114): 1 is as sent; the email's font sizes follow it. */
@@ -247,8 +260,17 @@ export function prepareNewsletter(
       p.className = cls;
       p.textContent = text;
       header.append(p);
+      return p;
     };
-    if (head.date) line('nr-letter-head__date', head.date);
+    if (head.date) {
+      const date = line('nr-letter-head__date', head.date);
+      if (head.sender) {
+        const sender = doc.createElement('span');
+        sender.className = 'nr-letter-head__sender';
+        sender.textContent = `${head.sender} · `;
+        date.prepend(sender);
+      }
+    }
     line('nr-letter-head__subject', head.subject);
     body.prepend(header);
   }
@@ -260,7 +282,7 @@ export function prepareNewsletter(
       `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
       '<meta name="referrer" content="no-referrer">',
       '<base target="_blank">',
-      `<style>${frameStyle(mode, narrow, textScale, uiScale)}${paged ? PAGED_STYLE : ''}</style>`,
+      `<style>${frameStyle(mode, narrow, textScale, uiScale)}${head ? sideStyle(textScale) : ''}${paged ? PAGED_STYLE : ''}</style>`,
       `</head><body>${body.innerHTML}</body></html>`,
     ].join(''),
     hiddenImages,

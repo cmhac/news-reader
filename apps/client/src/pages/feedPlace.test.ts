@@ -139,4 +139,19 @@ describe('keeping the place of the rows on screen (spec 116)', () => {
     restorePlace(moved.list, places.slice(0, 1));
     expect(moved.list.scrollTop).toBe(0);
   });
+
+  it('brings a row back near the top when the list is now too short for it (spec 148)', () => {
+    const list = document.createElement('div');
+    list.innerHTML = '<div data-row="a"></div>';
+    document.body.append(list);
+    list.getBoundingClientRect = () => ({ top: 20, bottom: 320, height: 300 }) as DOMRect;
+    const row = list.firstElementChild as Element;
+    row.getBoundingClientRect = () => ({ top: 500 }) as DOMRect;
+    const at = (top: number) => [{ id: 'a', pinned: false, el: row, top }];
+    restorePlace(list, at(600));
+    expect(list.scrollTop).toBe(500 - 95);
+    list.scrollTop = 0;
+    restorePlace(list, at(200));
+    expect(list.scrollTop).toBe(300);
+  });
 });

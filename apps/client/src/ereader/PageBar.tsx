@@ -1,4 +1,5 @@
 import { Button } from '@news-reader/ui';
+import type { ReactNode } from 'react';
 
 export interface PageBarProps {
   /** The bar's name: "Feed pages" or "Newsletter pages" (both can show at once on a wide screen). */
@@ -13,6 +14,8 @@ export interface PageBarProps {
   nextDisabled?: boolean;
   onPrev: () => void;
   onNext: () => void;
+  /** Shown between the buttons in place of the page, which screen readers still hear (spec 148). */
+  children?: ReactNode;
 }
 
 /** The E-reader page bar under the feed or a newsletter (spec 087, contracts/ui.md). */
@@ -25,13 +28,15 @@ export function PageBar({
   nextDisabled,
   onPrev,
   onNext,
+  children,
 }: PageBarProps) {
   return (
     <nav className="nr-pagebar" aria-label={label}>
       <Button onClick={onPrev} disabled={prevDisabled}>
         {prev}
       </Button>
-      <span className="nr-pagebar__page" aria-live="polite">
+      {children}
+      <span className={children ? 'nr-sr-only' : 'nr-pagebar__page'} aria-live="polite">
         {page}
       </span>
       <Button onClick={onNext} disabled={nextDisabled}>

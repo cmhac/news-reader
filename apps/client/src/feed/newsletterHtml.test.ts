@@ -117,6 +117,19 @@ describe('text size (spec 097)', () => {
     );
   });
 
+  it('carries the sender and a column for a phone held sideways, both off until then (spec 148)', () => {
+    const head = { sender: 'The <b>Daily</b>', date: 'Dec 10', subject: 'Hi' };
+    const out = prepareNewsletter(email, { head, textScale: 1.2 }).html;
+    expect(body(out).querySelector('.nr-letter-head__date')?.textContent).toBe(
+      'The <b>Daily</b> · Dec 10',
+    );
+    expect(css(out)).toContain('.nr-letter-head__sender{display:none !important}');
+    expect(css(out)).toContain("html[data-side='column'] body{max-width:768px");
+    const plain = prepareNewsletter(email, { head: { date: 'Dec 10', subject: 'Hi' } }).html;
+    expect(body(plain).querySelector('.nr-letter-head__sender')).toBeNull();
+    expect(css(prepareNewsletter(email).html)).not.toContain('data-side');
+  });
+
   it('never resizes pictures', () => {
     const doc = body(prepareNewsletter(email, { textScale: 1.45 }).html);
     const img = doc.querySelector('img');

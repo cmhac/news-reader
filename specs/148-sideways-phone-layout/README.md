@@ -23,7 +23,7 @@ This is in the shared app that runs on the web, on phones and on the desktop. It
 
 ## Status
 
-Approved, being built
+Built, January 2027
 
 ## Links
 
