@@ -4,11 +4,18 @@ from typing import Any
 
 import httpx
 import pytest
-from bsky_fakes import settings
+from bsky_fakes import NOW, settings
 from news_reader_news_bluesky.api import BlueskyClient, BlueskyError, user_agent
-from news_reader_news_bluesky.trends import TrendsError, error_kind, list_mark, parse_list
+from news_reader_news_bluesky.trends import (
+    TrendsError,
+    error_kind,
+    list_mark,
+    outlet_words,
+    parse_list,
+    totals,
+)
 from test_bsky_api import Server
-from trends_fakes import TRENDING, listed
+from trends_fakes import TRENDING, card, listed, post
 
 
 def client(server: Server) -> BlueskyClient:
@@ -102,3 +109,57 @@ async def test_an_accounts_newest_posts() -> None:
     assert await client(server).recent_posts("did:plc:o", 50) == [{"a": 1}]
     assert dict(server.requests[0].url.params)["limit"] == "50"
     assert await client(Server({})).recent_posts("did:plc:o", 50) == []
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"), [(90, 90), (0, 0), (None, None), ("9", None), (-1, None), (True, None)]
+)
+def test_the_post_count(given: Any, kept: int | None) -> None:
+    [trend] = parse_list({"trends": [listed(postCount=given)]})
+    assert trend.post_count == kept
+
+
+def counted(who: str, ago: float, **counts: Any) -> dict[str, Any]:
+    entry = post(who, ago=ago)
+    entry["post"].update(counts)
+    return entry
+
+
+def test_totals_add_up_each_post_once_and_count_the_recent_ones() -> None:
+    one = counted("ann", 5, likeCount=5, repostCount=4, replyCount=3, quoteCount=2)
+    entries = [
+        one,
+        one,
+        counted("bea", 20, likeCount=1),
+        counted("cat", 45, likeCount=True, repostCount=-3),
+        counted("dee", 90, likeCount=2**31 - 1),
+        counted("eve", 100, likeCount=2**40),
+        {"post": "gone"},
+        {},
+    ]
+    assert totals(entries, NOW) == {
+        "likes": 2**31 - 1,
+        "reposts": 4,
+        "replies": 3,
+        "quotes": 2,
+        "posts": 5,
+        "posts_15": 1,
+        "posts_30": 2,
+        "posts_60": 3,
+    }
+    assert set(totals([], NOW).values()) == {0}
+
+
+def test_only_outlets_words_are_passed_on() -> None:
+    entries = [
+        post("src1", card("https://o1.test/a", "BREAKING: blast"), ago=1),
+        post("src1", ago=2),
+        post("ann", card("https://o1.test/a"), ago=3),
+        {"post": {"author": {"did": "did:plc:src1"}}},
+        {"post": "gone"},
+        {},
+    ]
+    assert outlet_words(entries, {"did:plc:src1": "s1"}) == [
+        {"source_id": "s1", "words": "words of a person\nBREAKING: blast"},
+        {"source_id": "s1", "words": "words of a person"},
+    ]

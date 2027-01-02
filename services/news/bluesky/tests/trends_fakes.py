@@ -145,6 +145,7 @@ class FakeTrendStore(FakeStorage):
         self.known: set[str] = set()
         self.room = 20
         self.sites: list[dict[str, Any]] = []
+        self.snapshots: list[dict[str, Any]] = []
         self.states: list[str] = []
         self.passes: list[tuple[bool, str | None, str | None, str | None]] = []
         self.verdict: str | None = None
@@ -166,6 +167,10 @@ class FakeTrendStore(FakeStorage):
         self.trends.extend(rows)
         linked = sum(len(r["articles"]) for r in rows)
         return Stored(sum(a["trusted"] for r in rows for a in r["articles"]), linked)
+
+    async def record_snapshots(self, rows: Sequence[dict[str, Any]], at: datetime) -> None:
+        self._maybe_fail("record_snapshots")
+        self.snapshots.extend(rows)
 
     async def miss_trends(self, seen: Sequence[str], at: datetime) -> None:
         self.missed.append(list(seen))

@@ -28,7 +28,16 @@ from .store import Outlet
 from .suggest import general_sites
 from .trend_links import TrendLinks, UnknownSite, read_links, short_addresses
 from .trend_store import TrendStore
-from .trends import ErrorKind, ListedTrend, TrendsError, error_kind, list_mark, parse_list
+from .trends import (
+    ErrorKind,
+    ListedTrend,
+    TrendsError,
+    error_kind,
+    list_mark,
+    outlet_words,
+    parse_list,
+    totals,
+)
 
 __all__ = ["TrendsReport", "run_trends"]
 
@@ -85,6 +94,7 @@ class _Pass:
     dry_run: bool
     report: TrendsReport
     mark: str | None = None
+    unsaved: StorageError | None = None
 
     async def run(self) -> None:
         started = self.now()
@@ -124,20 +134,55 @@ class _Pass:
         ]
         self.report.articles = sum(len(links.articles) for _, links in found)
         if not self.dry_run:
-            stored = await self.store.record_trends(
-                [
-                    {"key": t.key, "name": t.name, "articles": [a.row() for a in links.articles]}
-                    for t, links in found
-                ],
-                started,
-            )
-            self.report.created, self.report.linked = stored.created, stored.linked
-            await self.store.miss_trends([t.key for t in trends], started)
+            try:
+                stored = await self.store.record_trends(
+                    [
+                        {
+                            "key": t.key,
+                            "name": t.name,
+                            "articles": [a.row() for a in links.articles],
+                        }
+                        for t, links in found
+                    ],
+                    started,
+                )
+                self.report.created, self.report.linked = stored.created, stored.linked
+                await self.store.miss_trends([t.key for t in trends], started)
+            finally:  # after the trends, so that their articles count
+                await self._snapshots(trends, reads, accounts, started)
         if self.report.unread * 2 > len(trends):
             raise TrendsError(
                 f"The posts of {self.report.unread} of {len(trends)} trends could not be read"
             )
         await self._sites([links for _, links in found], rules, outlets)
+        if self.unsaved is not None:
+            raise self.unsaved
+
+    async def _snapshots(
+        self,
+        trends: Sequence[ListedTrend],
+        reads: Sequence[list[dict[str, Any]] | None],
+        accounts: dict[str, str],
+        at: datetime,
+    ) -> None:
+        """Saves this check's numbers (spec 150). A failure is kept for the end of the pass, so
+        that it never stops the cards."""
+        rows = []
+        for trend, entries in zip(trends, reads, strict=True):
+            row: dict[str, Any] = {
+                "key": trend.key,
+                "name": trend.name,
+                "post_count": trend.post_count,
+            }
+            if entries is not None:
+                row |= totals(entries, at)
+                row["outlet_words"] = outlet_words(entries, accounts)
+            rows.append(row)
+        try:
+            await self.store.record_snapshots(rows, at)
+        except StorageError as error:
+            log.warning("the trends' numbers could not be saved: %s", type(error).__name__)
+            self.unsaved = error
 
     async def _feed(self, trend: ListedTrend) -> list[dict[str, Any]] | None:
         """A trend's posts, or None. One feed that is gone is normal: trends come and go."""
