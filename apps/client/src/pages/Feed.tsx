@@ -43,7 +43,7 @@ import { useAlertsContext } from '../alerts/useAlerts';
 import { useApp } from '../shell/AppContext';
 import { AlertsAsk } from './alerts/AlertsAsk';
 import { DeviceOffer } from './alerts/DeviceOffer';
-import { useWide } from '../shell/useWide';
+import { useSideways, useWide } from '../shell/useWide';
 import { TitleSkeleton } from '../shell/TitleSkeleton';
 import { topicHeading } from '../topics/topicHeading';
 import {
@@ -81,6 +81,7 @@ import { EreaderSwitch } from '../ereader/EreaderSwitch';
 import { BackButton } from '../nav/BackButton';
 import { carry, originFrom, originLabel } from '../nav/origin';
 import { useShowHidden } from '../feed/showHidden';
+import { useKeepRow } from './useKeepRow';
 import { useFiling } from './useFiling';
 import './feedHidden.css';
 import '../sections/sections.css';
@@ -107,6 +108,7 @@ function FeedView() {
   const location = useLocation();
   const navigate = useNavigate();
   const wide = useWide();
+  const side = useSideways();
   const filter = useMemo(() => filterFromSearch(location.search), [location.search]);
   const letterId = useMatch('/feed/letter/:id')?.params.id;
   /** Spec 141: every article of one trend, in the newsletter's place. */
@@ -292,6 +294,7 @@ function FeedView() {
     hasMore: feed.hasMore,
     loadMore: feed.loadMore,
   });
+  useKeepRow(scroller, !paged);
   const turnedByKey = useRef(false);
   /** Spec 137: the part jumped to, marked while its first row is on this E-reader page. */
   const [pickedPart, setPickedPart] = useState<string | null>(null);
@@ -1029,6 +1032,9 @@ function FeedView() {
   );
   const trendOver = trendId !== undefined && !wide;
 
+  /** Spec 148: on a phone held sideways the topic bar is between Newer and Older. */
+  const pagesRow = side && paged && blockKeys.length > 0;
+
   const list = (
     <section className="nr-feed__list" hidden={listHidden} aria-label="Feed">
       {feed.offline ? <OfflineNotice /> : null}
@@ -1067,7 +1073,7 @@ function FeedView() {
         {trendOver ? null : messages}
         {body}
       </div>
-      {paged || !wide ? topicBar(paged ? 'pages' : 'bottom') : null}
+      {pagesRow || (!paged && wide) ? null : topicBar(paged ? 'pages' : 'bottom')}
       {paged && blockKeys.length > 0 ? (
         <PageBar
           label="Feed pages"
@@ -1078,7 +1084,9 @@ function FeedView() {
           nextDisabled={!pager.canNext || pager.loading}
           onPrev={() => turn('prev')}
           onNext={() => turn('next')}
-        />
+        >
+          {pagesRow ? topicBar('pages') : null}
+        </PageBar>
       ) : null}
       {trendOver ? null : itemLayer}
       {stopAsk ? (

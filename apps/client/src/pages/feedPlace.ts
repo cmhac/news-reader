@@ -89,6 +89,13 @@ export function keepPlace(list: HTMLElement, places: readonly Place[]): void {
   if (moved !== 0) list.scrollTop += moved;
 }
 
+/** Where the row was, or near the top when the list no longer reaches that far (spec 148: the phone
+ * was turned). */
+function onScreen(list: HTMLElement, { top }: Place): number {
+  const box = list.getBoundingClientRect();
+  return top > box.bottom - box.height / 4 ? Math.min(top, box.top + box.height / 4) : top;
+}
+
 /** The same, for rows drawn again since (back from a newsletter): found by id in their group. */
 export function restorePlace(list: HTMLElement, places: readonly Place[]): void {
   const rows = [...list.querySelectorAll('[data-row]')];
@@ -96,6 +103,6 @@ export function restorePlace(list: HTMLElement, places: readonly Place[]): void 
     const row = rows.find(
       (r) => r.getAttribute('data-row') === place.id && pinnedRow(r) === place.pinned,
     );
-    if (row) return keepPlace(list, [{ ...place, el: itemOf(row) }]);
+    if (row) return keepPlace(list, [{ ...place, top: onScreen(list, place), el: itemOf(row) }]);
   }
 }

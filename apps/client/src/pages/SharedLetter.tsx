@@ -6,7 +6,7 @@ import { prepareNewsletter } from '../feed/newsletterHtml';
 import { useFrameMode } from '../feed/useFrameMode';
 import { useTextSize } from '../settings/useTextSize';
 import { useApp } from '../shell/AppContext';
-import { useWide } from '../shell/useWide';
+import { useWideWindow } from '../shell/useWide';
 import { FeedSkeleton } from './FeedStates';
 import { LETTER_SANDBOX } from './Letter';
 import './public.css';
@@ -56,7 +56,7 @@ function useNoIndex() {
 export function SharedLetter() {
   const { token = '' } = useParams();
   const app = useApp();
-  const wide = useWide();
+  const wide = useWideWindow();
   const frame = useFrameMode();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);

@@ -49,10 +49,15 @@ export interface ClipPlan {
   mode: RecordMode;
 }
 
+/** A flow named `rec=sideways…` is filmed on a phone held sideways (Galaxy S24 Ultra, spec 148). */
+export const SIDEWAYS = { width: 832, height: 384 } as const;
+
+const sizesFor = (route: string) => (/[?&]rec=sideways/.test(route) ? [SIDEWAYS] : WIDTHS);
+
 export function planClips(routes: readonly string[]): ClipPlan[] {
   return routes.flatMap((route) =>
     RECORD_MODES.flatMap((mode) =>
-      WIDTHS.map((w) => ({ route, width: w.width, height: w.height, mode })),
+      sizesFor(route).map(({ width, height }) => ({ route, width, height, mode })),
     ),
   );
 }
