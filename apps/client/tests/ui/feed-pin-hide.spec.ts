@@ -42,21 +42,16 @@ test('unread newsletters sit on top under their heading and stay put for the vis
     'false',
   );
   await noViolations(page);
-  // Read the second pinned newsletter and come back: drawn read, same place.
+  // Read the second pinned newsletter and come back: it is no longer a card (spec 147).
   const second = letterCards(page).nth(1);
   const title = (await second.locator('.nr-feed-item__headline').textContent()) as string;
   const read = markedRead(page);
   await second.click();
   await expect(page).toHaveURL(/\/feed\/letter\//);
   await read;
-  await page.goto('/feed', { waitUntil: 'commit' }).catch(() => undefined);
-  await page.goBack().catch(() => undefined);
-  await page.goto('/sources');
   await page.goto('/feed');
-  // It keeps its place on a fresh visit too, until the feed has been on screen for 2 minutes (spec 128).
-  await expect(letterCards(page)).toHaveCount(3);
-  await expect(letterCards(page).nth(1)).toContainText(title);
-  await expect(letterCards(page).nth(1)).toHaveAttribute('data-read', 'true');
+  await expect(letterCards(page)).toHaveCount(2);
+  await expect(letterCards(page).filter({ hasText: title })).toHaveCount(0);
 });
 
 test('a read pinned newsletter keeps its place while the reader stays', async ({ page }, info) => {

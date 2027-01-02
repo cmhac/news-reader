@@ -189,11 +189,12 @@ test('a followed topic with only older stories shows its newest three', async ({
   ]);
 });
 
-test('reading a newsletter shows on its card, and on its line', async ({ page }) => {
+test('a read newsletter leaves the cards, and reading a line shows on it', async ({ page }) => {
   await open(page);
+  const cards = await letterCards(page).count();
   await letterCards(page).first().click({ button: 'right' });
   await page.getByRole('button', { name: 'Mark read' }).click();
-  await expect(letterCards(page).first()).toHaveAttribute('data-read', 'true');
+  await expect(letterCards(page)).toHaveCount(cards - 1);
   const line = letterLines(page).and(page.locator('[data-read="false"]')).first();
   const subject = await line.locator('.nr-letterline__subject').innerText();
   await line.click({ button: 'right' });
