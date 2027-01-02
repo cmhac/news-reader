@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://news-reader.invalid/schemas/trend-snapshot-name.schema.json",
+  "title": "TrendSnapshotName",
+  "x-version": "1.0.0",
+  "description": "One name a Bluesky trend had while its numbers were saved (spec 150).",
+  "x-db": {
+    "table": "trend_snapshot_names"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "key", "name"],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "created_at": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    }
+  }
+}

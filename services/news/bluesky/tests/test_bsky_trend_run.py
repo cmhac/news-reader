@@ -65,6 +65,42 @@ async def test_a_pass_stores_trends_with_their_articles() -> None:
     assert report.render() == "trends: 2 listed, 0 not read, 2 articles, 1 new, 2 in trends"
 
 
+async def test_each_listed_trend_gets_a_snapshot() -> None:
+    store, bluesky, wikidata = world(listed("1"), listed("2", "Gone", postCount=None))
+    bluesky.gone = {"2"}
+    await run(store, bluesky, wikidata)
+    first, second = store.snapshots
+    assert (first["key"], first["name"], first["post_count"]) == (
+        f"{TRENDING}/1",
+        "Harbor storm",
+        90,
+    )
+    assert (first["posts"], first["posts_60"], first["likes"]) == (2, 2, 0)
+    assert second == {"key": f"{TRENDING}/2", "name": "Gone", "post_count": None}
+    assert "words of a person" not in json.dumps(store.snapshots)
+
+
+async def test_a_failed_snapshot_leaves_the_cards() -> None:
+    store, bluesky, wikidata = world()
+    store.fail_on = {"record_snapshots"}
+    report = await run(store, bluesky, wikidata)
+    assert report.error == "StorageError"
+    assert len(store.trends) == 1 and store.missed
+    [(ok, *_)] = store.passes
+    assert not ok
+
+
+async def test_snapshots_are_saved_also_when_storing_trends_fails() -> None:
+    store, bluesky, wikidata = world()
+
+    async def refuse(rows: Any, at: Any) -> Stored:
+        raise StorageError("no")
+
+    store.record_trends = refuse  # type: ignore[method-assign]
+    assert (await run(store, bluesky, wikidata)).aborted
+    assert len(store.snapshots) == 1
+
+
 async def test_nothing_about_people_is_kept_or_printed() -> None:
     store, bluesky, wikidata = world()
     report = await run(store, bluesky, wikidata)
@@ -304,5 +340,13 @@ async def test_every_database_call() -> None:
         "p_list_hash": None,
         "p_at": NOW.isoformat(),
     }
+    saving = Rest(1)
+    await PostgrestTrendStore(settings(), httpx.MockTransport(saving)).record_snapshots(
+        [{"key": "k"}], NOW
+    )
+    assert saving.seen()[1:4:2] == (
+        "/rest/v1/rpc/record_trend_snapshots",
+        {"p_rows": [{"key": "k"}], "p_at": NOW.isoformat()},
+    )
     ok = PostgrestTrendStore(settings(), httpx.MockTransport(Rest([row])))
     assert await ok.record_trends([{"key": "1"}], NOW) == Stored(2, 3)

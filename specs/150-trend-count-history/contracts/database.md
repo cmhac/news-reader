@@ -1,0 +1,3 @@
+# record_trend_snapshots(p_rows jsonb, p_at timestamptz) returns integer
+
+Service role only. `p_rows`: `[{key, name, post_count, likes, reposts, replies, quotes, posts, posts_15, posts_30, posts_60, outlet_words: [{source_id, words}]}]`. `outlet_words` holds the text of outlet accounts' posts in the feed, only to look for "breaking"; it is not saved. `breaking_outlets` is the number of different outlets with the word there, or in a headline or post of an article in the trend. Call after `record_trends`. Adds unknown names, adds one snapshot per row at `p_at`, never updates one. Returns how many it added.

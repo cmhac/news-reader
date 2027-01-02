@@ -4999,6 +4999,139 @@ export const schemas = {
       }
     }
   },
+  "trend-snapshot-name": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend-snapshot-name.schema.json",
+    "title": "TrendSnapshotName",
+    "x-version": "1.0.0",
+    "description": "One name a Bluesky trend had while its numbers were saved (spec 150).",
+    "x-db": {
+      "table": "trend_snapshot_names"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "key",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "created_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "trend-snapshot": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/trend-snapshot.schema.json",
+    "title": "TrendSnapshot",
+    "x-version": "1.0.0",
+    "description": "A trend's numbers at one check (spec 150). Numbers only, never a post or a person. The totals are empty when the trend's posts could not be read.",
+    "x-db": {
+      "table": "trend_snapshots"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name_id",
+      "taken_at"
+    ],
+    "properties": {
+      "name_id": {
+        "type": "integer"
+      },
+      "taken_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      },
+      "post_count": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "likes": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "reposts": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "replies": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "quotes": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "posts": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "posts_15": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "posts_30": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "posts_60": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "breaking_outlets": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  },
   "trend": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/trend.schema.json",
