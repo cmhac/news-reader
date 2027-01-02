@@ -1415,7 +1415,7 @@ matches?: (boolean | null)
  * One name a Bluesky trend had while its numbers were saved (spec 150).
  */
 export interface TrendSnapshotName {
-id?: number
+id: number
 key: string
 name: string
 created_at?: string

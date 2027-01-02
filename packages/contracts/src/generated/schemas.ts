@@ -5011,6 +5011,7 @@ export const schemas = {
     "type": "object",
     "additionalProperties": false,
     "required": [
+      "id",
       "key",
       "name"
     ],

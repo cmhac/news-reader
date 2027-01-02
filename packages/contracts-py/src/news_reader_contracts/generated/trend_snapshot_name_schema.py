@@ -12,7 +12,7 @@ class TrendSnapshotName(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    id: int | None = None
+    id: int
     key: Annotated[str, Field(max_length=300, min_length=1)]
     name: Annotated[str, Field(max_length=200, min_length=1)]
     created_at: Annotated[

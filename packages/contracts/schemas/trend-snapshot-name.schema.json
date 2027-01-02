@@ -9,7 +9,7 @@
   },
   "type": "object",
   "additionalProperties": false,
-  "required": ["key", "name"],
+  "required": ["id", "key", "name"],
   "properties": {
     "id": {
       "type": "integer"
