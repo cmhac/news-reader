@@ -1,0 +1,15 @@
+{
+  "hash": "6f34368f294bd2704b3f938174cb4d3609fe29b40a9a4e470639cabb518d3090",
+  "commit": "bb72d41d18f8620bf1a872a4252776b3ebd097cb",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed /privacy at 390 and 1280 px in light, dark and E-reader: the new paragraph matches its neighbors, nothing clipped or overlapping, no console errors.",
+    "pnpm gate snug passes (only warnings that were there before, on sample pages this change doesn't touch). public-pages Playwright suite: 52 passed.",
+    "No layout bug found, so no new regression test.",
+    "Could not check on a real device."
+  ]
+}
