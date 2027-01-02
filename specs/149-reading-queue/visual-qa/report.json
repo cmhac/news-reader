@@ -1,0 +1,18 @@
+{
+  "hash": "5d4c578499a29133550bb09a125e01b876dd7735d589a70e07e59ff2980432bb",
+  "commit": "8d54c53cdc4b7fddf43fefa19a3aebd0ae7d0f32",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed with the Pile, the Queue page with five items and with none, Edit mode and Collections on a phone (390 x 844), a phone held sideways (832 x 384) and a computer (1280 x 800), in light, dark and E-reader, against design/. Snug ran on all of them (188 pages and widths) with no errors, and axe found nothing on the Pile, the Queue page or Edit mode.",
+    "Fixed: a touch browser could take a swipe right on a card as its own Back and leave the page. Rows now keep sideways drags to themselves (tests/ui/reading-queue.spec.ts, the swipe test).",
+    "Fixed: on a phone held sideways, Edit and Done sat beside the title. They are in the corner now (tests/ui/reading-queue.spec.ts).",
+    "Fixed: in E-reader on a phone held sideways, the bottom of the Pile was cut off when both messages were above it. It is flatter there now (tests/ui/reading-queue.spec.ts).",
+    "Open: at 667 x 375 in E-reader, with both messages showing, the Pile still doesn't fit on the first page. Its label shows and it opens, and it is whole once either message is closed.",
+    "Explained Snug warnings: pictures in the Pile and the queue rows are cropped by object-fit cover, as in cards. The queue button's tooltip is outside its button on purpose, and only shows on hover or focus.",
+    "Not verified here: the swipe on a real iPhone and a real Android phone. It was tested with real touch events in Chromium."
+  ]
+}

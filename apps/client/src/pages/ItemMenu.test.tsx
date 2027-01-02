@@ -14,11 +14,28 @@ const item = (hidden = false): FeedItemView => ({
 });
 
 const props = () => ({
+  queued: false,
+  onToggleQueue: vi.fn(),
   onToggleRead: vi.fn(),
   onOpen: vi.fn(),
   onShare: vi.fn(),
   onToggleHidden: vi.fn(),
   onClose: vi.fn(),
+});
+
+describe('ItemMenu queue row (spec 149)', () => {
+  it('comes first, takes the focus and closes the menu', () => {
+    const p = props();
+    const { rerender } = render(<ItemMenu item={item()} {...p} />);
+    expect(rowsOf()[0]).toBe('Add to queue');
+    const add = screen.getByRole('button', { name: 'Add to queue' });
+    expect(add).toHaveFocus();
+    fireEvent.click(add);
+    expect(p.onToggleQueue).toHaveBeenCalledTimes(1);
+    expect(p.onClose).toHaveBeenCalledTimes(1);
+    rerender(<ItemMenu item={item()} {...p} queued />);
+    expect(rowsOf()[0]).toBe('Remove from queue');
+  });
 });
 
 describe('ItemMenu hide row (spec 043)', () => {
@@ -27,6 +44,7 @@ describe('ItemMenu hide row (spec 043)', () => {
     render(<ItemMenu item={item()} {...p} />);
     const rows = screen.getAllByRole('button').filter((b) => b.classList.contains('nr-row'));
     expect(rows.map((r) => r.textContent)).toEqual([
+      'Add to queue',
       'Mark read',
       'Open in new tab',
       'Share',
@@ -60,7 +78,7 @@ const rowsOf = () =>
 describe('ItemMenu newsletter rows (spec 057)', () => {
   it('news keeps its four rows, each with an ink icon', () => {
     render(<ItemMenu item={item()} {...props()} onStopFollowing={vi.fn()} shared />);
-    expect(rowsOf()).toEqual(['Mark read', 'Open in new tab', 'Share', 'Hide']);
+    expect(rowsOf()).toEqual(['Add to queue', 'Mark read', 'Open in new tab', 'Share', 'Hide']);
     for (const row of screen.getAllByRole('button').filter((b) => b.classList.contains('nr-row'))) {
       expect(row.querySelector('svg')).not.toBeNull();
     }
@@ -69,7 +87,14 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
   it('a newsletter adds Stop following last', () => {
     const p = { ...props(), onStopFollowing: vi.fn() };
     render(<ItemMenu item={letter()} {...p} />);
-    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Share', 'Hide', 'Stop following']);
+    expect(rowsOf()).toEqual([
+      'Add to queue',
+      'Mark unread',
+      'Open',
+      'Share',
+      'Hide',
+      'Stop following',
+    ]);
     fireEvent.click(screen.getByRole('button', { name: 'Stop following' }));
     expect(p.onStopFollowing).toHaveBeenCalledOnce();
     expect(p.onClose).toHaveBeenCalledOnce();
@@ -79,6 +104,7 @@ describe('ItemMenu newsletter rows (spec 057)', () => {
     const p = { ...props(), onStopFollowing: vi.fn(), onStopSharing: vi.fn() };
     render(<ItemMenu item={letter()} {...p} shared />);
     expect(rowsOf()).toEqual([
+      'Add to queue',
       'Mark unread',
       'Open',
       'Share public link',
@@ -100,7 +126,7 @@ describe('ItemMenu Save row (spec 100)', () => {
   it('a newsletter offers Save after Open, with the bookmark', () => {
     const p = { ...props(), onToggleSaved: vi.fn() };
     render(<ItemMenu item={letter()} {...p} />);
-    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Save', 'Share', 'Hide']);
+    expect(rowsOf()).toEqual(['Add to queue', 'Mark unread', 'Open', 'Save', 'Share', 'Hide']);
     const save = screen.getByRole('button', { name: 'Save' });
     expect(save.querySelector('[data-icon="bookmark"]')).not.toBeNull();
     fireEvent.click(save);
@@ -134,7 +160,7 @@ describe('ItemMenu Save row (spec 100)', () => {
   it('leaves Hide out when the screen has no hiding (the Saved page)', () => {
     const rest = { ...props(), onToggleHidden: undefined };
     render(<ItemMenu item={letter()} {...rest} onToggleSaved={vi.fn()} saved />);
-    expect(rowsOf()).toEqual(['Mark unread', 'Open', 'Unsave', 'Share']);
+    expect(rowsOf()).toEqual(['Add to queue', 'Mark unread', 'Open', 'Unsave', 'Share']);
   });
 });
 

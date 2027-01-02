@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, display, renderAt, where } from '../../tests/app';
 import { demoCollectionsApi, type CollectionsApi } from '../data/collectionsApi';
 import { demoFeedApi } from '../data/demoApi';
+import { demoQueueApi } from '../data/queueApi';
 import { FeedError, type FeedApi } from '../data/feedApi';
 import { setWide } from '../test-setup';
 import { CollectionCover, coverImage } from './CollectionCover';
@@ -97,20 +98,21 @@ describe('collection covers', () => {
 });
 
 describe('Saved list of collections (spec 110 US3)', () => {
-  it('lists All first, then named collections, then New collection', async () => {
+  it('lists Queue first, then All, named collections and New collection', async () => {
     start('/saved');
     const nav = await screen.findByRole('navigation', { name: 'Collections' });
     const rows = within(nav).getAllByRole('button');
     const text = (r: HTMLElement) =>
       [...r.querySelectorAll('.nr-collection-row__text > span')].map((t) => t.textContent);
     expect(rows.map(text)).toEqual([
+      ['Queue', 'Nothing queued'],
       ['All', '3 items'],
       ['Long reads', '2 items'],
       ['Weekend', '1 item'],
       ['New collection'],
     ]);
-    expect(screen.getByText('3 items · 3 collections')).toBeInTheDocument();
-    fireEvent.click(rows[1]!);
+    expect(screen.getByText('3 items · 4 collections')).toBeInTheDocument();
+    fireEvent.click(rows[2]!);
     expect(where()).toBe('/saved/c/demo-collection-1');
   });
 
@@ -132,7 +134,32 @@ describe('Saved list of collections (spec 110 US3)', () => {
     );
     expect(await screen.findByText('Nothing saved yet')).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Collections' });
-    expect(within(nav).getAllByRole('button')).toHaveLength(1);
+    expect(
+      within(nav)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['QueueNothing queued', 'New collection']);
+  });
+
+  it('shows how many are queued, and opens the queue (spec 149)', async () => {
+    const feed = demoFeedApi(NOW);
+    const queue = demoQueueApi(feed, () => NOW, ['demo-news-2']);
+    renderAt({ path: '/saved', routes, feed, queue });
+    const row = await screen.findByRole('button', { name: /^Queue/ });
+    expect(row).toHaveTextContent('Queue1 item');
+    expect(row.querySelector('.nr-cover--queue')).not.toHaveAttribute('data-empty');
+    fireEvent.click(row);
+    expect(where()).toBe('/saved/queue');
+  });
+
+  it('lists everything else when the queue cannot be loaded (spec 149)', async () => {
+    const feed = demoFeedApi(NOW);
+    const queue = demoQueueApi(feed, () => NOW);
+    vi.spyOn(queue, 'list').mockRejectedValue(failing());
+    renderAt({ path: '/saved', routes, feed, queue });
+    const row = await screen.findByRole('button', { name: /^Queue/ });
+    expect(row).toHaveTextContent(/^Queue$/);
+    expect(screen.getByRole('button', { name: /^All/ })).toBeInTheDocument();
   });
 
   it('offers a retry when it fails to load, and says when offline', async () => {

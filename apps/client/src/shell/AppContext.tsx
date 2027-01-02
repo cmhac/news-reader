@@ -268,6 +268,7 @@ const servicesOf = (backend: Services): Services => ({
   adminApi: backend.adminApi,
   alerts: backend.alerts,
   collections: backend.collections,
+  queue: backend.queue,
   topics: backend.topics,
 });
 

@@ -265,3 +265,11 @@ export const MoveIcon = () => (
     <path d="M5 9h14M5 15h14" />
   </Svg>
 );
+
+/** Spec 149: the reading queue, and nothing else. Filled when it has items or the item is in it. */
+export const StackIcon = ({ filled = false }: { filled?: boolean }) => (
+  <Svg name={filled ? 'stack-filled' : 'stack'}>
+    <rect x="4" y="11" width="16" height="9" fill={filled ? 'currentColor' : 'none'} />
+    <path d="M6.5 7h11M9 3h6" />
+  </Svg>
+);

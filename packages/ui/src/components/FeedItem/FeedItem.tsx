@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
-import { EyeOffIcon, MoreIcon } from '../icons';
+import { EyeOffIcon, MoreIcon, StackIcon } from '../icons';
 import { SourceLabel } from '../SourceLabel/SourceLabel';
 import { SourceLogo, type SourceLogoKind } from '../SourceLogo/SourceLogo';
 import '../shared.css';
@@ -50,6 +50,12 @@ export interface FeedItemProps extends FeedItemModel {
   dir?: 'ltr' | 'rtl';
   /** With `onMenu`, adds a separate ⋯ button with this name, such as "More actions for …" (spec 043, wide layouts). */
   menuLabel?: string;
+  /** The item is in the reader's queue (spec 149): a mark beside the time. */
+  queued?: boolean;
+  /** Leaves that mark out, on the page that holds only queued items. */
+  unmarked?: boolean;
+  /** With the ⋯ button, adds a button under it that puts the item in the queue or takes it out. */
+  onToggleQueue?: () => void;
 }
 
 function Picture({
@@ -115,7 +121,16 @@ function labelFor({ kind, source, handle, readMinutes }: FeedItemModel) {
   return { source, suffix: readMinutes ? `· ${readMinutes} min` : undefined };
 }
 
-export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemProps) {
+export function FeedItem({
+  onOpen,
+  onMenu,
+  dir,
+  menuLabel,
+  queued = false,
+  unmarked = false,
+  onToggleQueue,
+  ...item
+}: FeedItemProps) {
   const { kind, time, headline, dek, image, images, link, logo, hidden = false } = item;
   // A hidden item never counts as unread, so it is drawn read: no type colour, gray pictures.
   const read = item.read || hidden;
@@ -125,7 +140,29 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
   const thumb = kind === 'article' && !lead && image;
   const row = item.variant === 'row';
   const label = labelFor(item);
-  const when = <span className="nr-feed-item__time">{time}</span>;
+  const when = (
+    <span className="nr-feed-item__time">
+      {time}
+      {queued && !unmarked ? (
+        <span className="nr-feed-item__queued">
+          <StackIcon filled />
+          <span className="nr-sr-only">In queue</span>
+        </span>
+      ) : null}
+    </span>
+  );
+  const queueLabel = queued ? 'Remove from queue' : 'Add to queue';
+  const more = menuButton ? (
+    <button
+      type="button"
+      className="nr-feed-item__more"
+      aria-label={menuLabel}
+      aria-haspopup="dialog"
+      onClick={onMenu}
+    >
+      <MoreIcon />
+    </button>
+  ) : null;
   return (
     <article
       className={`nr-feed-item${lead ? ' nr-feed-item--lead' : ''}${row ? ' nr-feed-item--row' : ''}${menuButton ? ' nr-feed-item--menu' : ''}`}
@@ -208,17 +245,25 @@ export function FeedItem({ onOpen, onMenu, dir, menuLabel, ...item }: FeedItemPr
           ) : null}
         </span>
       </button>
-      {menuButton ? (
-        <button
-          type="button"
-          className="nr-feed-item__more"
-          aria-label={menuLabel}
-          aria-haspopup="dialog"
-          onClick={onMenu}
-        >
-          <MoreIcon />
-        </button>
-      ) : null}
+      {more && onToggleQueue ? (
+        <span className="nr-feed-item__actions">
+          {more}
+          <button
+            type="button"
+            className="nr-feed-item__more nr-feed-item__queue"
+            data-queued={queued || undefined}
+            aria-label={`${queueLabel}: ${headline}`}
+            onClick={onToggleQueue}
+          >
+            <StackIcon filled={queued} />
+            <span className="nr-feed-item__tip" aria-hidden="true">
+              {queueLabel}
+            </span>
+          </button>
+        </span>
+      ) : (
+        more
+      )}
     </article>
   );
 }

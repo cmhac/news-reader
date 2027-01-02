@@ -37,14 +37,16 @@ const cardMenu = async (page: Page, headline: RegExp) => {
 };
 
 for (const mode of ['light', 'dark', 'eink'] as const) {
-  test(`Saved lists All, then collections, then New collection in ${mode}`, async ({ page }) => {
+  test(`Saved lists Queue and All, then collections, then New collection in ${mode}`, async ({
+    page,
+  }) => {
     await stubSupabase(page, { session: true, collections: seed() });
     await page.goto(`/saved?mode=${mode}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Collections' })).toBeVisible();
-    await expect(page.getByText('3 items · 3 collections')).toBeVisible();
+    await expect(page.getByText('3 items · 4 collections')).toBeVisible();
     await expect
       .poll(() => rowNames(page))
-      .toEqual(['All', 'Long reads', 'Weekend', 'New collection']);
+      .toEqual(['Queue', 'All', 'Long reads', 'Weekend', 'New collection']);
     for (const row of await collectionsNav(page).getByRole('button').all())
       expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await noViolations(page);
@@ -185,7 +187,7 @@ test('remove from a collection keeps the item saved; rename; delete keeps items 
   await ask.getByRole('button', { name: 'Delete collection' }).click();
   await expect(page).toHaveURL(/\/saved(\?|$)/);
   await expect(page.getByText('Deleted Longer reads. Its items are still in All.')).toBeVisible();
-  await expect.poll(() => rowNames(page)).toEqual(['All', 'Weekend', 'New collection']);
+  await expect.poll(() => rowNames(page)).toEqual(['Queue', 'All', 'Weekend', 'New collection']);
   expect(rows.saved?.['demo-letter-4']).toBeTruthy();
 });
 

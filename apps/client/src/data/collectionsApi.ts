@@ -6,6 +6,8 @@ import { FeedError, PAGE_SIZE, check, run, type FeedApi, type FeedPage } from '.
 export const NAME_MAX = 40;
 /** The default collection: every saved item. Not stored; no named collection can use it. */
 export const ALL_NAME = 'All';
+/** The reading queue's name (spec 149). No new collection can use it. */
+export const QUEUE_NAME = 'Queue';
 
 /** One named collection, as the Saved list shows it. */
 export interface CollectionSummary {
@@ -29,7 +31,7 @@ export interface CollectionCursor {
   id: string;
 }
 
-/** The reader already has a collection with this name (or chose "All"). */
+/** The reader already has a collection with this name (or chose "All" or "Queue"). */
 export class CollectionNameTaken extends FeedError {
   constructor(readonly name: string) {
     super(`You already have a collection called ${name}`, false);
@@ -69,8 +71,11 @@ export function checkName(
   if (!name) return { name, error: 'Enter a name' };
   if (name.length > NAME_MAX) return { name, error: `Use ${NAME_MAX} characters or fewer` };
   const lower = name.toLowerCase();
+  const queue = QUEUE_NAME.toLowerCase();
   if (
     lower === ALL_NAME.toLowerCase() ||
+    // A collection that had the name before the queue did may keep it.
+    (lower === queue && others.find((o) => o.id === self)?.name.toLowerCase() !== queue) ||
     others.some((o) => o.id !== self && o.name.toLowerCase() === lower)
   )
     return { name, error: new CollectionNameTaken(name).message };

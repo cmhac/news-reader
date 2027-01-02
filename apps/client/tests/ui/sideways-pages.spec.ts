@@ -20,6 +20,7 @@ const PAGES: [string, string, string | RegExp][] = [
   ['/sources/senders', 'Sources', 'Review newsletters'],
   ['/saved', 'Collections', 'Collections'],
   ['/saved/all', 'Collections', 'All'],
+  ['/saved/queue', 'Collections', 'Queue'],
   ['/settings', 'Settings', 'Settings'],
   ['/admin/outlets', 'Settings', 'Admin'],
   ['/admin/runs', 'Settings', 'Admin'],
@@ -27,7 +28,12 @@ const PAGES: [string, string, string | RegExp][] = [
   ['/admin/requests', 'Settings', 'Admin'],
 ];
 const visit = async (page: Page, path: string) => {
-  await stubSupabase(page, { session: true, admin: true, trends: 'sample' });
+  await stubSupabase(page, {
+    session: true,
+    admin: true,
+    trends: 'sample',
+    queue: ['demo-news-2', 'demo-letter-1', 'demo-news-6'],
+  });
   await stubAdmin(page);
   await page.goto(path);
 };
@@ -78,6 +84,7 @@ test.describe('on an S24 Ultra', () => {
         '/sources',
         '/sources/senders',
         '/saved',
+        '/saved/queue',
         '/settings',
         '/admin/outlets',
       ]) {

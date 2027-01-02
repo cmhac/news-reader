@@ -10,6 +10,7 @@ import {
   SearchIcon,
   TagIcon,
   ShareIcon,
+  StackIcon,
   StopFollowingIcon,
   type ActionMenuItem,
   TextSizeSlider,
@@ -106,6 +107,12 @@ interface LetterProps {
   onDeleted?: (id: string) => void;
   /** Spec 110: the ⋯ menu's Add to collection…, which the host opens the picker for. */
   onAddToCollection?: () => void;
+  /** It is in the reading queue (spec 149). */
+  queued?: boolean;
+  /** The ⋯ menu's Add to queue or Remove from queue. */
+  onToggleQueue?: (entry: FeedEntry) => void;
+  /** A newsletter that was read before, and queued when it was opened, was read again. */
+  onReread?: () => void;
   /** Spec 113 FR-019, FR-028: the opening words of the section the letter starts at. */
   startAt?: string | null;
   /** Spec 113 FR-018: the ⋯ menu's Wrong topic…, which the host opens the sheet for. */
@@ -150,6 +157,9 @@ export function Letter({
   onSavedChange,
   onAddToCollection,
   onDeleted,
+  queued = false,
+  onToggleQueue,
+  onReread,
   startAt = null,
   onWrongTopic,
 }: LetterProps) {
@@ -253,6 +263,17 @@ export function Letter({
     setRead(next);
     markRef.current(next);
   }, []);
+  // Spec 149: opened from the queue after it was read before, no new read mark is made, so getting
+  // through it again is what takes it out. Queuing it in here, at its end, does not count.
+  const again = useRef(queued && read);
+  if (!queued || !read) again.current = false;
+  const rereadRef = useRef(onReread);
+  rereadRef.current = onReread;
+  const finishAgain = useCallback(() => {
+    if (!again.current) return;
+    again.current = false;
+    rereadRef.current?.();
+  }, []);
   /** The reader got into it: kept on the server, so it stays pinned while unread. */
   const gotInto = useRef(false);
   const startedSent = useRef(false);
@@ -266,6 +287,7 @@ export function Letter({
     if (made.started || made.finished) gotInto.current = true;
     sendStarted();
     if (made.finished && auto.current && !readRef.current) setReadState(true);
+    else if (made.finished) finishAgain();
   };
   const progressRef = useRef(progress);
   progressRef.current = progress;
@@ -571,6 +593,15 @@ export function Letter({
 
   // Spec 057: the ⋯ menu, in the order of contracts/ui.md.
   const moreItems: ActionMenuItem[] = [
+    ...(shown && onToggleQueue
+      ? [
+          {
+            label: queued ? 'Remove from queue' : 'Add to queue',
+            icon: <StackIcon filled={queued} />,
+            onSelect: () => onToggleQueue(shown),
+          },
+        ]
+      : []),
     ...(clean ? [{ label: 'Find', icon: <SearchIcon />, onSelect: find.show }] : []),
     read
       ? { label: 'Mark unread', icon: <MailUnreadIcon />, onSelect: () => setReadState(false) }
@@ -762,7 +793,7 @@ export function Letter({
   fitsRef.current = fits;
   const hasBody = clean !== null;
   useEffect(() => {
-    if (read || !hasBody) return;
+    if ((read && !again.current) || !hasBody) return;
     let shownFor = 0;
     let last = Date.now();
     const timer = window.setInterval(() => {
@@ -771,10 +802,13 @@ export function Letter({
       last = at;
       if (!auto.current || !inFront() || !judging.current) return;
       shownFor = fitsRef.current() ? shownFor + elapsed : 0;
-      if (shownFor >= DWELL_MS) setReadState(true);
+      if (shownFor < DWELL_MS) return;
+      window.clearInterval(timer);
+      if (readRef.current) finishAgain();
+      else setReadState(true);
     }, TICK_MS);
     return () => window.clearInterval(timer);
-  }, [read, hasBody, setReadState]);
+  }, [read, hasBody, setReadState, finishAgain]);
   const setUpPages = (doc: Document) => {
     stopListening.current?.();
     const off = listenForTurns(doc, (to) => turnRef.current(to));

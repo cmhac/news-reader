@@ -1,0 +1,308 @@
+{
+  "notes": [
+    "Checked each line against the code and on screen, on a phone and a computer, in light, dark and E-reader.",
+    "‘Queue’ is the only name for the feature, and ‘queue’ is also the verb in Add to and Remove from queue, so the swipe, the menus, the card’s button and the messages match.",
+    "The message after reading says both things that happened, because the item leaves without the reader asking.",
+    "The empty page names the one way to add something on that device: swiping on touch screens, the button on a computer, press and hold in E-reader on a phone.",
+    "‘Next of 5’ is the true number, and one item reads ‘In your queue’.",
+    "Move and Remove buttons carry the headline for screen readers.",
+    "Kept lines are the same words Saved and Edit topics already use.",
+    "‘Not signed in’ and the database’s refusal of a collection called Queue never reach the screen: the reader sees the standard error and the existing message about a name in use."
+  ],
+  "entries": [
+    {
+      "file": "apps/client/src/data/collectionsApi.ts",
+      "old": null,
+      "text": "Queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/data/queueApi.ts",
+      "old": null,
+      "text": "Not signed in",
+      "decision": "not shown"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": null,
+      "text": "Remove from queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/ItemMenu.tsx",
+      "old": null,
+      "text": "Add to queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": null,
+      "text": "Remove from queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/Letter.tsx",
+      "old": null,
+      "text": "Add to queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": null,
+      "text": "Queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/SavedHome.tsx",
+      "old": null,
+      "text": "Nothing queued",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/SwipeRow.tsx",
+      "old": null,
+      "text": "Remove from queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/pages/SwipeRow.tsx",
+      "old": null,
+      "text": "Add to queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/EditQueue.tsx",
+      "old": null,
+      "text": "Queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/EditQueue.tsx",
+      "old": null,
+      "text": "Move […] up",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/EditQueue.tsx",
+      "old": null,
+      "text": "Move […] down",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/EditQueue.tsx",
+      "old": null,
+      "text": "Remove […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/Pile.tsx",
+      "old": null,
+      "text": "In your queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/Pile.tsx",
+      "old": null,
+      "text": "Next of […]",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueueBar.tsx",
+      "old": null,
+      "text": "Undo",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Couldn’t open this link",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Newsletter deleted",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Nothing in your queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Couldn’t share the link. Try again.",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Link copied",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "More actions for […]",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Couldn’t load your queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Swipe right on anything in your feed to add it",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Choose the queue button on anything in your feed",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Press and hold anything in your feed to add it",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Back to Feed",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Back to Collections",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Done",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Edit",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Queue pages",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Previous",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Next",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Page […]",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Open in new tab",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Open",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueuePage.tsx",
+      "old": null,
+      "text": "Nothing selected",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/QueueRow.tsx",
+      "old": null,
+      "text": "More actions for […]",
+      "decision": "keep"
+    },
+    {
+      "file": "apps/client/src/queue/queueStore.ts",
+      "old": null,
+      "text": "Added to queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/queueStore.ts",
+      "old": null,
+      "text": "Removed from queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/queue/queueStore.ts",
+      "old": null,
+      "text": "Read and removed from queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/sections/NewsletterLine.tsx",
+      "old": null,
+      "text": "In queue",
+      "decision": "new"
+    },
+    {
+      "file": "apps/client/src/topics/EditTopicsSheet.tsx",
+      "old": null,
+      "text": "Move […] up or down",
+      "decision": "keep"
+    },
+    {
+      "file": "packages/ui/src/components/FeedItem/FeedItem.tsx",
+      "old": null,
+      "text": "In queue",
+      "decision": "new"
+    },
+    {
+      "file": "packages/ui/src/components/FeedItem/FeedItem.tsx",
+      "old": null,
+      "text": "Remove from queue",
+      "decision": "new"
+    },
+    {
+      "file": "packages/ui/src/components/FeedItem/FeedItem.tsx",
+      "old": null,
+      "text": "Add to queue",
+      "decision": "new"
+    },
+    {
+      "file": "supabase/migrations/20270102030000_reading_queue.sql",
+      "old": null,
+      "text": "Queue is a built-in collection",
+      "decision": "not shown"
+    }
+  ]
+}

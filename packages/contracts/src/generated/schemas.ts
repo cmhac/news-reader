@@ -664,7 +664,7 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://news-reader.invalid/schemas/feed-entry.schema.json",
     "title": "FeedEntry",
-    "x-version": "3.8.0",
+    "x-version": "3.9.0",
     "description": "One row of the per-reader feed view: the sort key, the item, the reader's read state and the source the item belongs to (for labels and the source filter).",
     "type": "object",
     "required": [
@@ -854,6 +854,16 @@ export const schemas = {
       "story_folded": {
         "type": "boolean",
         "description": "True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged."
+      },
+      "queue_place": {
+        "type": "number",
+        "description": "The item's place in the reader's queue, lowest first (spec 149). Only on the queue's own list."
+      },
+      "queued_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When the item was added to the reader's queue (spec 149). Only on the queue's own list."
       }
     }
   },
@@ -3307,6 +3317,42 @@ export const schemas = {
         "type": "string",
         "maxLength": 40,
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+      }
+    }
+  },
+  "reader-queue-item": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://news-reader.invalid/schemas/reader-queue-item.schema.json",
+    "title": "ReaderQueueItem",
+    "x-version": "1.0.0",
+    "description": "One item in the reader's queue of things to read next (spec 149): news or the reader's own newsletters. Reading or hiding the item removes it. Queuing is not saving.",
+    "x-db": {
+      "table": "reader_queue_items"
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner_id",
+      "item_id"
+    ],
+    "properties": {
+      "owner_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "item_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "place": {
+        "type": "number",
+        "description": "The order, lowest first. Left out when adding: the item goes to the end. A place between two others is allowed, which is how Undo puts one back."
+      },
+      "added_at": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$",
+        "description": "When it was added. Breaks a tie between equal places."
       }
     }
   },

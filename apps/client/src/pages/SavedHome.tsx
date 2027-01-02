@@ -1,4 +1,4 @@
-import { BookmarkIcon, ChevronRight } from '@news-reader/ui';
+import { BookmarkIcon, ChevronRight, StackIcon } from '@news-reader/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FeedError } from '../data/feedApi';
@@ -8,12 +8,14 @@ import { CollectionCover } from './CollectionCover';
 import { CollectionName } from './CollectionName';
 import { itemCount } from './CollectionPicker';
 import { FeedFailed, FeedSkeleton, OfflineNotice } from './FeedStates';
+import { QUEUE_PATH } from '../queue/QueuePage';
+import { useQueue } from '../queue/useQueue';
 import { collectionPath } from './useFiling';
 import './collections.css';
 
 export const ALL_PATH = '/saved/all';
 
-/** The Saved list's meta line: saved items and collections, All counted (spec 110 contracts/ui.md). */
+/** The Saved list's meta line: saved items and collections, Queue and All counted (specs 110, 149). */
 export const homeMeta = (saved: number, collections: number) =>
   `${saved} ${saved === 1 ? 'item' : 'items'} · ${collections} ${collections === 1 ? 'collection' : 'collections'}`;
 
@@ -57,13 +59,15 @@ function Row({
   );
 }
 
-/** Spec 110: Saved is a list of collections, All first, then named ones, then New collection. */
+/** Spec 110: Saved is a list of collections, Queue first (spec 149), then All, then named ones, then New collection. */
 export function SavedHome({ collections }: { collections: CollectionsApi }) {
   const navigate = useNavigate();
   const location = useLocation();
   const wide = useWide();
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [offline, setOffline] = useState(false);
+  const { data: queue } = useQueue();
+  const queued = queue.entries.length;
   const [all, setAll] = useState<SavedSummary>({ count: 0, covers: [] });
   const [named, setNamed] = useState<CollectionSummary[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -99,13 +103,33 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
   };
 
   let body: ReactNode;
-  if (status === 'loading') body = <FeedSkeleton />;
+  if (status === 'loading' || (status === 'ready' && queue.status === 'loading'))
+    body = <FeedSkeleton />;
   else if (status === 'error') body = <FeedFailed onRetry={() => setAttempt((n) => n + 1)} />;
   else
     body = (
       <>
-        {all.count === 0 && named.length === 0 ? <SavedEmpty /> : null}
         <nav className="nr-collections" aria-label="Collections">
+          <Row
+            cover={
+              <span
+                className="nr-cover nr-cover--queue"
+                data-empty={queued === 0 || undefined}
+                aria-hidden="true"
+              >
+                <StackIcon filled={queued > 0} />
+              </span>
+            }
+            name="Queue"
+            sub={
+              queued > 0
+                ? itemCount(queued)
+                : queue.status === 'ready'
+                  ? 'Nothing queued'
+                  : undefined
+            }
+            onOpen={() => navigate(QUEUE_PATH)}
+          />
           {all.count > 0 || named.length > 0 ? (
             <Row
               cover={<CollectionCover entries={all.covers} variant="grid" />}
@@ -113,7 +137,9 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
               sub={itemCount(all.count)}
               onOpen={() => navigate(ALL_PATH)}
             />
-          ) : null}
+          ) : (
+            <SavedEmpty />
+          )}
           {named.map((c) => (
             <Row
               key={c.id}
@@ -143,7 +169,7 @@ export function SavedHome({ collections }: { collections: CollectionsApi }) {
           </div>
           {status === 'ready' ? (
             <div className="nr-feed__row nr-feed__meta">
-              <span>{homeMeta(all.count, named.length + 1)}</span>
+              <span>{homeMeta(all.count, named.length + 2)}</span>
             </div>
           ) : null}
         </header>

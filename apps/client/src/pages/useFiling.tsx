@@ -22,6 +22,8 @@ export interface Filing {
   saved: (itemId: string) => void;
   /** Takes the bar away (for example when the item is unsaved again). */
   clear: () => void;
+  /** One of its bars is on screen. */
+  showing: boolean;
   /** Learns which collections a saved item is in, when its menu opens, for the unsave message. */
   prefetch: (itemId: string) => void;
   /** The message after unsaving an item (counts the collections prefetch found). */
@@ -127,5 +129,13 @@ export function useFiling(api: CollectionsApi, options: FilingOptions = {}): Fil
     </>
   );
 
-  return { pick, saved, clear, prefetch, unsavedText: unsaved, layer };
+  return {
+    pick,
+    saved,
+    clear,
+    showing: bar !== null && picker === null,
+    prefetch,
+    unsavedText: unsaved,
+    layer,
+  };
 }

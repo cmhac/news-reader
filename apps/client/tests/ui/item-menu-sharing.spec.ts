@@ -40,6 +40,7 @@ for (const width of [390, 1280]) {
       await more(page).click();
       await expect(more(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(entries(page)).toHaveText([
+        'Add to queue',
         'Find',
         'Mark read',
         'Wrong topic…',
@@ -74,7 +75,7 @@ test('Mark unread and Mark read swap in the menu', async ({ page }) => {
   await more(page).click();
   await page.getByRole('menuitem', { name: 'Mark unread' }).click();
   await more(page).click();
-  await expect(entries(page).nth(1)).toHaveText('Mark read');
+  await expect(entries(page).nth(2)).toHaveText('Mark read');
 });
 
 test('Share makes a public link, copies it, then offers Stop sharing', async ({ page }) => {
@@ -91,6 +92,7 @@ test('Share makes a public link, copies it, then offers Stop sharing', async ({ 
   );
   await more(page).click();
   await expect(entries(page)).toHaveText([
+    'Add to queue',
     'Find',
     'Mark read',
     'Wrong topic…',
@@ -145,6 +147,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   const panel = page.getByRole('dialog', { name: /Actions for Sample newsletter issue 2/ });
   await expect(panel.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
   await expect(panel.locator('.nr-row')).toHaveText([
+    'Add to queue',
     'Mark read',
     'Open',
     'Save',
@@ -160,7 +163,7 @@ test('the feed menu on a newsletter has the same actions', async ({ page }) => {
   await expect(page.getByText(COPIED)).toBeVisible();
 });
 
-test('the feed menu on a news item has its four rows, Save, Add to collection and Wrong topic (specs 108, 110, 113)', async ({
+test('the feed menu on a news item has its five rows, Save, Add to collection and Wrong topic (specs 108, 110, 113)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -170,6 +173,7 @@ test('the feed menu on a news item has its four rows, Save, Add to collection an
     button: 'right',
   });
   await expect(page.getByRole('dialog').locator('.nr-row')).toHaveText([
+    'Add to queue',
     /^Mark (un)?read$/,
     'Open in new tab',
     'Save',

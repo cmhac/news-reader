@@ -296,3 +296,51 @@
 :root[data-mode='eink'] .nr-feed-item[data-hidden='true'] .nr-logo {
   opacity: 1;
 }
+
+/* Spec 149: the reading queue. A mark beside the time, and a button under ⋯ on wide layouts. */
+.nr-feed-item__queued {
+  display: inline-block;
+  margin-inline-start: var(--nr-space-2);
+  color: var(--nr-color-ink);
+  line-height: 1;
+  vertical-align: text-bottom;
+}
+
+.nr-feed-item__queued .nr-icon {
+  display: block;
+  width: calc(var(--nr-text-meta) * 1.25);
+  height: calc(var(--nr-text-meta) * 1.25);
+}
+
+.nr-feed-item__actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.nr-feed-item__queue {
+  position: relative;
+  margin-top: 0;
+}
+
+.nr-feed-item__queue[data-queued] {
+  color: var(--nr-color-ink);
+}
+
+/* The tooltip, in the page's own colours and without a delay. */
+.nr-feed-item__tip {
+  position: absolute;
+  inset-inline-end: 100%;
+  z-index: 3;
+  padding: var(--nr-space-2) var(--nr-space-3);
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+  font: 600 var(--nr-text-meta) / 1.2 var(--nr-font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nr-feed-item__queue:hover .nr-feed-item__tip,
+.nr-feed-item__queue:focus-visible .nr-feed-item__tip {
+  visibility: visible;
+}

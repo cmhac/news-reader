@@ -8,8 +8,10 @@
 }
 
 /* Swipe left to hide on touch screens (spec 043). The row clips its sliding layer only while a swipe is under way. */
+/* Sideways drags are the row's own: without this a browser may take a right swipe as Back. */
 .nr-swipe {
   position: relative;
+  touch-action: pan-y pinch-zoom;
 }
 
 .nr-swipe[data-swiping] {

@@ -69,6 +69,10 @@ export interface Stub {
   /** Spec 121: the topics the reader follows, in order. */
   followedTopics?: string[];
   topicFixes?: Map<string, { item: string; before: string[] }>;
+  /** The reading queue (spec 149), next one first: reading or hiding an item takes it out. */
+  queue?: string[];
+  /** Answers every change to the queue with this status. */
+  queueStatus?: number;
   /** Saved newsletters and when they were saved (spec 100); defaults to the sample reader's. */
   saved?: Record<string, string>;
   /** Saved newsletters kept after the reader stopped following their sender (spec 100). */
@@ -467,6 +471,9 @@ async function pictureRoute(
 }
 
 const FEED_PATHS = [
+  '/rest/v1/queue_entries',
+  '/rest/v1/reader_queue_items',
+  '/rest/v1/rpc/reorder_queue',
   '/rest/v1/collection_summaries',
   '/rest/v1/collection_entries',
   '/rest/v1/reader_collections',
@@ -513,6 +520,39 @@ const isFeed = (path: string) => FEED_PATHS.includes(path);
 
 const eq = (url: URL, name: string) => url.searchParams.get(name)?.replace(/^eq\./, '');
 
+/** The reading queue (spec 149): its rows in order, adding at the end or a place, a new order. */
+function queueRoute(
+  route: Route,
+  url: URL,
+  state: Stub,
+  cards: readonly FeedEntry[],
+  json: (status: number, body: unknown) => Promise<void>,
+) {
+  const request = route.request();
+  const queue = (state.queue ??= []);
+  if (url.pathname === '/rest/v1/queue_entries')
+    return json(
+      200,
+      queue.flatMap((id, i) => {
+        const card = cards.find((r) => r.id === id);
+        if (!card) return [];
+        const queued_at = new Date(Date.now() - (queue.length - i) * 60_000).toISOString();
+        return [{ ...card, featured_images: null, queue_place: i + 1, queued_at }];
+      }),
+    );
+  if (state.queueStatus) return json(state.queueStatus, { message: 'stub failure' });
+  if (url.pathname === '/rest/v1/rpc/reorder_queue') {
+    const { p_items } = request.postDataJSON() as { p_items: string[] };
+    state.queue = [...p_items, ...queue.filter((id) => !p_items.includes(id))];
+  } else if (request.method() === 'DELETE') {
+    state.queue = queue.filter((id) => id !== eq(url, 'item_id'));
+  } else {
+    const { item_id, place } = request.postDataJSON() as { item_id: string; place?: number };
+    if (!queue.includes(item_id)) queue.splice(place ? place - 1 : queue.length, 0, item_id);
+  }
+  return route.fulfill({ status: 204, headers: CORS });
+}
+
 /** A small PostgREST stand-in for the feed view and its functions (spec 023). */
 async function feedRoute(
   route: Route,
@@ -542,13 +582,18 @@ async function feedRoute(
         ? eq(url, 'item_id')
         : (request.postDataJSON() as { item_id: string }).item_id;
     state.hiddenItems = hiddenItems.filter((h) => h !== id);
-    if (request.method() !== 'DELETE') state.hiddenItems.push(id as string);
+    if (request.method() !== 'DELETE') {
+      state.hiddenItems.push(id as string);
+      state.queue = (state.queue ?? []).filter((q) => q !== id);
+    }
     return json(201, []);
   }
   const saved = (state.saved ??= {});
   const kept = (state.kept ??= []);
   for (const r of rows) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: true });
   for (const r of kept) Object.assign(r, { saved_at: saved[r.id] ?? null, sender_followed: false });
+  if (url.pathname.includes('queue'))
+    return queueRoute(route, url, state, [...rows, ...kept], json);
   const collections = (state.collections ??= []);
   // Only saved items stay in a collection, as the database's cascade keeps them.
   for (const c of collections) c.items = c.items.filter((i) => saved[i.id]);
@@ -768,6 +813,8 @@ async function feedRoute(
         ? eq(url, 'item_id')
         : (request.postDataJSON() as { item_id: string }).item_id;
     const row = [...rows, ...(state.outside ?? [])].find((r) => r.id === id);
+    if (request.method() !== 'DELETE' && row?.is_read !== true)
+      state.queue = (state.queue ?? []).filter((q) => q !== id);
     if (row) row.is_read = request.method() !== 'DELETE';
     return route.fulfill({ status: request.method() === 'DELETE' ? 204 : 201, headers: CORS });
   }

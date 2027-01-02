@@ -88,10 +88,15 @@ import '../sections/sections.css';
 import { othersOf, topicsOf } from '../topics/entryTopics';
 import { TrendCard } from '../trends/TrendCard';
 import { TrendList } from '../trends/TrendList';
+import { Pile } from '../queue/Pile';
+import { QueueBar } from '../queue/QueueBar';
+import { useQueue } from '../queue/useQueue';
 
 /** How far (px) a reader pulls down at the top of the list before letting go checks for new items. */
 export const PULL_PX = 64;
 const HINT_MS = 3000;
+/** The longest (ms) the feed waits for the queue, so the Pile is there when the feed is (spec 149). */
+export const QUEUE_WAIT_MS = 1000;
 
 const updated = (date: Date) =>
   date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -140,6 +145,25 @@ function FeedView() {
   const filing = useFiling(app.collections, {
     onSaved: (id) => feed.noteSaved(id, new Date().toISOString()),
   });
+  // Spec 149: what the reader wants to read next.
+  const { store: queue, data: queued } = useQueue(feed.updatedAt?.getTime());
+  const queuedIds = useMemo(() => new Set(queued.entries.map((e) => e.id)), [queued.entries]);
+  const [queueLate, setQueueLate] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQueueLate(true), QUEUE_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const queueReady = queued.status !== 'loading' || queueLate;
+  /** Puts an item that left the queue by being hidden back in it, with the Undo of that hide. */
+  const requeue = useRef<(() => void) | null>(null);
+  const setRead = (id: string, read: boolean) => {
+    feed.setRead(id, read);
+    if (read) queue.read(id);
+  };
+  const setHidden = (id: string, hidden: boolean) => {
+    feed.setHidden(id, hidden);
+    if (hidden) requeue.current = queue.hide(id);
+  };
   const alerts = useAlertsContext();
   // The app icon shows the unread newsletter count while the badge is on (spec 102 US4).
   useAppBadge(alerts, feed.status === 'ready' ? newsletterUnread(feed.counts) : null);
@@ -230,7 +254,7 @@ function FeedView() {
   // Spec 087: E-reader turns pages of whole rows instead of scrolling.
   const paged = useReaderPaging(app.display.theme);
   const filled = feed.items.length > 0 || feed.pinned.length > 0;
-  const listed = feed.status === 'ready' && filled && (!main || sections.ready);
+  const listed = feed.status === 'ready' && filled && (!main || (sections.ready && queueReady));
   /** The parts of the main feed or a topic (specs 137, 139). Null when the feed is one list. */
   const groups = useMemo(
     () =>
@@ -285,12 +309,14 @@ function FeedView() {
         : [],
     [paged, listed, groups, partKeys, feed.pinned, feed.items, feed.hasMore],
   );
+  /** What the Pile shows; empty when there is none (spec 149). */
+  const pileKey = main && queueReady ? queued.entries.map((e) => e.id).join() : '';
   const pager = useFeedPager({
     keys: blockKeys,
     enabled: paged,
     container: scroller,
     resetKey: main ? `${key}|${sections.id}` : key,
-    layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking && !wide}|${pull > 0}`,
+    layoutKey: `${notice ?? ''}|${alert ?? ''}|${feed.checking && !wide}|${pull > 0}|${pileKey}`,
     hasMore: feed.hasMore,
     loadMore: feed.loadMore,
   });
@@ -426,6 +452,22 @@ function FeedView() {
   // one while this renders) and put back where they were after it. At the very top, new rows just
   // appear. A row the reader hides, or brings back with Undo, needs neither: left alone, the rows
   // above it stay still and the rows below close or open the gap (spec 098).
+  // The Pile is above every row, so its change of height is taken out of the scroll position
+  // first (spec 149 FR-013). At the very top that is only so when the reader queued or removed
+  // something here: a Pile that arrives by itself just appears.
+  const pile = useRef<HTMLDivElement>(null);
+  const pileShown = useRef(pileKey);
+  const pileHeight = useRef<number | null>(null);
+  if (pileShown.current !== pileKey && pileHeight.current === null)
+    pileHeight.current = pile.current?.offsetHeight ?? 0;
+  useLayoutEffect(() => {
+    const before = pileHeight.current;
+    pileHeight.current = null;
+    pileShown.current = pileKey;
+    const el = scroller.current as HTMLDivElement;
+    if (before === null || paged || listHidden || !(el.scrollTop > 0 || queued.notice)) return;
+    el.scrollTop += (pile.current?.offsetHeight ?? 0) - before;
+  }, [pileKey]);
   const pinnedIds = useRef<string[]>([]);
   const rowIds = useRef<string[]>([]);
   const hiddenIds = useRef(new Set<string>());
@@ -562,12 +604,11 @@ function FeedView() {
       cannotOpen();
       return;
     }
-    feed.setRead(item.id, true);
+    setRead(item.id, true);
     openOutside(item.url);
   };
 
   // The spec 029 article address: open the item once where news opens now, then show the feed.
-  const { setRead } = feed;
   useEffect(() => {
     if (!articleId) return;
     navigate(`/feed${search}`, { replace: true, state: location.state });
@@ -626,6 +667,7 @@ function FeedView() {
   /** After the server deleted a stopped sender's newsletters: out of the lists, and say so. */
   const stopped = (senderId: string, sender: string) => {
     feed.dropSender(senderId);
+    void queue.refresh();
     setAlert(null);
     setNotice(stoppedText(sender));
   };
@@ -651,6 +693,11 @@ function FeedView() {
       setNotice(null);
       setAlert(SAVE_FAILED);
     });
+  };
+  const undoHide = () => {
+    void feed.undoHide();
+    requeue.current?.();
+    requeue.current = null;
   };
   const stopFollowing = (ask: { senderId: string; name: string }) => {
     setStopping(true);
@@ -730,13 +777,16 @@ function FeedView() {
 
   /** `folding` puts the other outlets of its story under a card. */
   const row = (item: FeedItemView, folding = true) => {
-    const toggleHidden = () => feed.setHidden(item.id, !item.hidden);
+    const toggleHidden = () => setHidden(item.id, !item.hidden);
+    const toggleQueue = () => queue.toggle(feed.find(item.id) as FeedEntry);
     const card = (
       <FeedItem
         {...item.model}
         hidden={item.hidden}
         onOpen={() => open(item)}
         onMenu={() => setMenu(item)}
+        queued={queuedIds.has(item.id)}
+        onToggleQueue={toggleQueue}
         menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
       />
     );
@@ -763,7 +813,10 @@ function FeedView() {
     return (
       <>
         {coarse && !paged ? (
-          <SwipeRow label={item.hidden ? 'Unhide' : 'Hide'} onSwipe={toggleHidden}>
+          <SwipeRow
+            hide={{ label: item.hidden ? 'Unhide' : 'Hide', onSwipe: toggleHidden }}
+            queue={{ queued: queuedIds.has(item.id), onSwipe: toggleQueue }}
+          >
             {card}
           </SwipeRow>
         ) : (
@@ -776,8 +829,9 @@ function FeedView() {
   let body;
   // The empty topic names the topic, so it waits for the name too.
   const unnamed = Boolean(topic) && !topicTitle && feed.items.length + feed.pinned.length === 0;
-  if (feed.status === 'loading' || (feed.status === 'ready' && (unnamed || (filled && !listed))))
-    body = <FeedSkeleton />;
+  const waiting =
+    feed.status === 'loading' || (feed.status === 'ready' && (unnamed || (filled && !listed)));
+  if (waiting) body = <FeedSkeleton />;
   else if (feed.status === 'error') body = <FeedFailed onRetry={feed.retry} />;
   else if (feed.items.length === 0 && feed.pinned.length === 0)
     body = name ? (
@@ -790,12 +844,23 @@ function FeedView() {
   else {
     const line = (item: FeedItemView) => {
       const one = (
-        <NewsletterLine item={item} onOpen={() => open(item)} onMenu={() => setMenu(item)} />
+        <NewsletterLine
+          item={item}
+          queued={queuedIds.has(item.id)}
+          onOpen={() => open(item)}
+          onMenu={() => setMenu(item)}
+        />
       );
       return coarse && !paged ? (
         <SwipeRow
-          label={item.hidden ? 'Unhide' : 'Hide'}
-          onSwipe={() => feed.setHidden(item.id, !item.hidden)}
+          hide={{
+            label: item.hidden ? 'Unhide' : 'Hide',
+            onSwipe: () => setHidden(item.id, !item.hidden),
+          }}
+          queue={{
+            queued: queuedIds.has(item.id),
+            onSwipe: () => queue.toggle(feed.find(item.id) as FeedEntry),
+          }}
         >
           {one}
         </SwipeRow>
@@ -985,7 +1050,9 @@ function FeedView() {
       {menu ? (
         <ItemMenu
           item={menu}
-          onToggleRead={() => feed.setRead(menu.id, !menu.model.read)}
+          queued={queuedIds.has(menu.id)}
+          onToggleQueue={() => queue.toggle(menuEntry as FeedEntry)}
+          onToggleRead={() => setRead(menu.id, !menu.model.read)}
           onOpen={() => open(menu)}
           openLabel={kind === 'browser' ? 'Open in new tab' : 'Open'}
           onShare={() =>
@@ -1003,7 +1070,7 @@ function FeedView() {
           saved={Boolean(feed.find(menu.id)?.saved_at)}
           onToggleSaved={() => toggleSaved(menu.id)}
           onAddToCollection={() => filing.pick(menu.id, Boolean(feed.find(menu.id)?.saved_at))}
-          onToggleHidden={() => feed.setHidden(menu.id, !menu.hidden)}
+          onToggleHidden={() => setHidden(menu.id, !menu.hidden)}
           onWrongTopic={
             menuEntry && topicsOf(menuEntry).length > 0 && bar
               ? () => setWrongFor(menuEntry)
@@ -1024,7 +1091,7 @@ function FeedView() {
       {feed.hiddenUndo ? (
         <PopupBar
           text="Hidden"
-          action={{ label: 'Undo', onClick: () => void feed.undoHide() }}
+          action={{ label: 'Undo', onClick: undoHide }}
           onDismiss={feed.dismissHide}
         />
       ) : null}
@@ -1071,6 +1138,14 @@ function FeedView() {
           </>
         ) : null}
         {trendOver ? null : messages}
+        {pileKey && pager.page === 1 && !waiting ? (
+          <div ref={pile} className="nr-pilebox">
+            <Pile
+              entries={queued.entries}
+              onOpen={() => navigate('/saved/queue', { state: { from: 'feed' } })}
+            />
+          </div>
+        ) : null}
         {body}
       </div>
       {pagesRow || (!paged && wide) ? null : topicBar(paged ? 'pages' : 'bottom')}
@@ -1167,7 +1242,10 @@ function FeedView() {
       entry={feed.find(letterId)}
       wide={wide}
       onBack={() => navigate(`/feed${search}`, { state: carry(origin) })}
-      onMarkRead={(read) => feed.setRead(letterId, read)}
+      onMarkRead={(read) => setRead(letterId, read)}
+      queued={queuedIds.has(letterId)}
+      onToggleQueue={(entry) => queue.toggle(entry)}
+      onReread={() => queue.read(letterId)}
       onSavedChange={(savedId, at) => {
         feed.noteSaved(savedId, at);
         if (at) filing.saved(savedId);
@@ -1217,6 +1295,15 @@ function FeedView() {
         </div>
       ) : null}
       {topicLayer}
+      <QueueBar
+        store={queue}
+        covered={Boolean(letterId) && !wide}
+        others={[
+          { on: filing.showing, clear: filing.clear },
+          { on: topicUndo !== null, clear: () => setTopicUndo(null) },
+          { on: feed.hiddenUndo !== null, clear: feed.dismissHide },
+        ]}
+      />
       {filing.layer}
     </main>
   );

@@ -28,6 +28,9 @@ import { collectionPath, unsavedText, useFiling } from './useFiling';
 import { Letter, SAVE_FAILED } from './Letter';
 import { NOT_SAVED, stoppedText } from './StopFollowing';
 import { UnsaveKept } from './UnsaveKept';
+import { QUEUE_PATH, QueuePage } from '../queue/QueuePage';
+import { QueueBar } from '../queue/QueueBar';
+import { useQueue } from '../queue/useQueue';
 import './saved.css';
 import './collections.css';
 
@@ -64,7 +67,7 @@ function CollectionEmpty({ name, onAdd }: { name: string; onAdd: () => void }) {
 
 /**
  * Spec 110 routes: /saved is the list of collections, /saved/all is All (every saved item),
- * /saved/c/:id one named collection; each opens newsletters at …/letter/:id. Links to the old
+ * /saved/c/:id one named collection, /saved/queue the reading queue (spec 149); each opens newsletters at …/letter/:id. Links to the old
  * /saved/letter/:id open the same letter in All.
  */
 export function SavedScreen() {
@@ -73,6 +76,7 @@ export function SavedScreen() {
   if (app.kind !== 'ready') return null;
   const old = matchPath(`${SAVED_PATH}/letter/:id`, pathname);
   if (old) return <Navigate replace to={`${ALL_PATH}/letter/${old.params.id as string}`} />;
+  if (matchPath({ path: QUEUE_PATH, end: false }, pathname)) return <QueuePage />;
   const named = matchPath({ path: `${SAVED_PATH}/c/:cid`, end: false }, pathname);
   if (named) return <SavedView key={named.params.cid} collectionId={named.params.cid} />;
   if (matchPath({ path: ALL_PATH, end: false }, pathname)) return <SavedView key="all" />;
@@ -101,6 +105,12 @@ function SavedView({ collectionId }: { collectionId?: string }) {
     [collections, collectionId],
   );
   const saved = useSaved(app.feed, undefined, source);
+  const { store: queue, data: queued } = useQueue();
+  const inQueue = (id: string) => queued.entries.some((e) => e.id === id);
+  const setRead = (id: string, read: boolean) => {
+    saved.setRead(id, read);
+    if (read) queue.read(id);
+  };
   const base = collectionId ? collectionPath(collectionId) : ALL_PATH;
   const letterId = useMatch(`${base}/letter/:id`)?.params.id;
   // The named collection's name and count, and the reader's other collections (for renaming).
@@ -222,7 +232,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
         setAlert(CANNOT_OPEN);
         return;
       }
-      saved.setRead(item.id, true);
+      setRead(item.id, true);
       void openLink(item.url, kind).then((opened) => {
         if (!opened) setAlert(CANNOT_OPEN);
       });
@@ -330,6 +340,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
   };
   const deleted = (id: string) => {
     saved.drop(id);
+    void queue.refresh();
     setAlert(null);
     setNotice(DELETED);
   };
@@ -368,6 +379,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       read={false}
       onOpen={() => open(item)}
       onMenu={() => setMenu(item)}
+      queued={inQueue(item.id)}
       menuLabel={wide ? `More actions for ${item.model.headline}` : undefined}
     />
   );
@@ -483,7 +495,9 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       {menu ? (
         <ItemMenu
           item={menu}
-          onToggleRead={() => saved.setRead(menu.id, !menu.model.read)}
+          queued={inQueue(menu.id)}
+          onToggleQueue={() => queue.toggle(menuEntry as FeedEntry)}
+          onToggleRead={() => setRead(menu.id, !menu.model.read)}
           onOpen={() => open(menu)}
           onShare={() => (menu.model.kind === 'newsletter' ? shareLetter(menu) : shareNews(menu))}
           openLabel={kind === 'browser' ? 'Open in new tab' : 'Open'}
@@ -546,7 +560,10 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       wide={wide}
       backLabel={title || 'Collections'}
       onBack={back}
-      onMarkRead={(read) => saved.setRead(letterId, read)}
+      onMarkRead={(read) => setRead(letterId, read)}
+      queued={inQueue(letterId)}
+      onToggleQueue={(entry) => queue.toggle(entry)}
+      onReread={() => queue.read(letterId)}
       onSavedChange={(id, at) => {
         saved.noteSaved(id, at);
         if (at) filing.saved(id);
@@ -560,6 +577,7 @@ function SavedView({ collectionId }: { collectionId?: string }) {
       onStopped={(_senderId, sender) => {
         back();
         setNotice(stoppedText(sender));
+        void queue.refresh();
         // Its saved newsletters stay, now from a sender no longer followed: read them again.
         saved.retry();
       }}
@@ -592,6 +610,11 @@ function SavedView({ collectionId }: { collectionId?: string }) {
           {letter ?? <p className="nr-feed__aside-empty">Nothing selected</p>}
         </div>
       ) : null}
+      <QueueBar
+        store={queue}
+        covered={listHidden}
+        others={[{ on: filing.showing, clear: filing.clear }]}
+      />
       {filing.layer}
     </main>
   );

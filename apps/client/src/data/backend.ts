@@ -9,6 +9,7 @@ import { demoFeedApi, demoNewsletterApi, demoTopicsApi } from './demoApi';
 import { demoCatalogueApi, demoSettingsApi } from './demoCatalogue';
 import { DEMO_OUTLETS } from './demoData';
 import { supabaseFeedApi, type FeedApi } from './feedApi';
+import { DEMO_QUEUE, demoQueueApi, supabaseQueueApi, type QueueApi } from './queueApi';
 import { supabaseSettingsApi, type SettingsApi } from './settingsApi';
 import { supabaseNewsletterApi, type NewsletterApi } from './sendersApi';
 import { demoShareApi, supabaseShareApi, type ShareApi } from './shareApi';
@@ -31,6 +32,8 @@ export interface Services {
   alerts: AlertsApi;
   /** Named collections of saved items (spec 110). */
   collections: CollectionsApi;
+  /** What the reader wants to read next (spec 149). */
+  queue: QueueApi;
   /** Topic labels, the topic bar and story groups (spec 113). */
   topics: TopicsApi;
 }
@@ -48,9 +51,10 @@ export type Backend =
  * two outlets, so Discover has cards to show (spec 084). `gmail` is a reader whose Gmail
  * connection lets News reader make changes, so Settings shows the moving switch (spec 118).
  * `trends` has trend cards in the feed, and in Admin sites found in trends and an outage (spec 141).
+ * `queue` has five items in the queue (spec 149).
  */
 export type DemoVariant =
-  'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover' | 'gmail' | 'trends';
+  'admin' | 'reader' | 'unsaved' | 'onboarding' | 'discover' | 'gmail' | 'trends' | 'queue';
 
 /**
  * Alert states for the sample app, chosen with `&alerts=` (spec 102): `ask` has never answered, so
@@ -75,6 +79,7 @@ const VARIANTS: readonly DemoVariant[] = [
   'discover',
   'gmail',
   'trends',
+  'queue',
 ];
 
 export const demoVariant = (search: string): DemoVariant => {
@@ -100,6 +105,7 @@ export function demoServices(
   return {
     feed,
     collections: demoCollectionsApi(feed),
+    queue: demoQueueApi(feed, () => new Date(), variant === 'queue' ? DEMO_QUEUE : []),
     topics: demoTopicsApi(feed),
     senders: demoNewsletterApi(now, feed),
     shares: demoShareApi(feed),
@@ -128,6 +134,7 @@ export function supabaseServices(client: SupabaseClient): Services {
   return {
     feed: supabaseFeedApi(client),
     collections: supabaseCollectionsApi(client),
+    queue: supabaseQueueApi(client),
     topics: supabaseTopicsApi(client),
     senders: supabaseNewsletterApi(client),
     shares: supabaseShareApi(client),

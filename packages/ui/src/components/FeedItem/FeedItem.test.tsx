@@ -357,3 +357,37 @@ describe('FeedItem newsletter pictures (spec 044)', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 });
+
+describe('the reading queue (spec 149)', () => {
+  it('marks a queued item beside its time, and says so', () => {
+    const { container, rerender } = render(<FeedItem {...article} queued onOpen={() => {}} />);
+    const time = container.querySelector('.nr-feed-item__time');
+    expect(time?.querySelector('[data-icon="stack-filled"]')).toBeInTheDocument();
+    expect(time).toHaveTextContent('In queue');
+    rerender(<FeedItem {...article} onOpen={() => {}} />);
+    expect(screen.queryByText('In queue')).toBeNull();
+  });
+
+  it('has a button under ⋯ that says what it does', () => {
+    const onToggleQueue = vi.fn();
+    const onOpen = vi.fn();
+    const props = { ...newsletter, onOpen, onMenu: () => {}, menuLabel: 'More', onToggleQueue };
+    const { rerender } = render(<FeedItem {...props} />);
+    const add = screen.getByRole('button', { name: `Add to queue: ${newsletter.headline}` });
+    expect(add.querySelector('.nr-feed-item__tip')).toHaveTextContent('Add to queue');
+    expect(screen.getByRole('button', { name: 'More' }).nextElementSibling).toBe(add);
+    fireEvent.click(add);
+    expect(onToggleQueue).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    rerender(<FeedItem {...props} queued />);
+    const remove = screen.getByRole('button', {
+      name: `Remove from queue: ${newsletter.headline}`,
+    });
+    expect(remove).toHaveAttribute('data-queued', 'true');
+  });
+
+  it('leaves the button out where there is no ⋯ button', () => {
+    render(<FeedItem {...article} onOpen={() => {}} onMenu={() => {}} onToggleQueue={() => {}} />);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+});

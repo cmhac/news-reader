@@ -59,6 +59,54 @@ export const PAUSE_MS = 1400;
 export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 149: queue two newsletters, open the queue from the Pile, read the first and undo that.
+  '/feed?rec=reading-queue': [
+    { wait: 1200 },
+    { hold: 'Sample newsletter subject line' },
+    { click: 'Add to queue', in: 'Actions for', inRole: 'dialog' },
+    // E-reader: the Pile took its place on this page.
+    { key: 'PageDown' },
+    { hold: 'Sample newsletter issue 2' },
+    { click: 'Add to queue', in: 'Actions for', inRole: 'dialog' },
+    { key: 'PageUp' },
+    { scroll: -900 },
+    { wait: 800 },
+    { click: 'Next of 2', exact: false },
+    { wait: 1000 },
+    { hold: 'Sample newsletter subject line' },
+    { click: 'Mark read' },
+    { wait: 1000 },
+    { click: 'Undo' },
+    { wait: 1000 },
+  ],
+  // Spec 149: Queue is first in Collections. In Edit mode an item moves up (the handle with the up
+  // arrow key, or E-reader's button) and another is removed, with Undo.
+  '/saved?demo=queue&rec=edit-queue': [
+    { wait: 1200 },
+    { click: 'Queue', in: 'Collections', inRole: 'navigation', exact: false },
+    { wait: 1000 },
+    { click: 'Edit' },
+    { wait: 1000 },
+    { click: 'Move Sample newsletter subject line up', exact: false },
+    { key: 'ArrowUp' },
+    { wait: 1000 },
+    { click: 'Remove Sample newsletter subject line' },
+    { wait: 1000 },
+    { click: 'Undo' },
+    { wait: 800 },
+    { click: 'Done' },
+    { wait: 1000 },
+  ],
+  // Spec 149: the Pile, the Queue page and Edit mode on a phone held sideways.
+  '/feed?demo=queue&rec=sideways-queue': [
+    { wait: 1500 },
+    { click: 'Next of 5', exact: false },
+    { wait: 1200 },
+    { click: 'Edit' },
+    { wait: 1200 },
+    { click: 'Done' },
+    { wait: 800 },
+  ],
   // Spec 148: a phone held sideways (`rec=sideways…` picks its size): the feed, a card's menu, a
   // newsletter with its menu and Find, and the other pages.
   '/feed?rec=sideways-phone': [

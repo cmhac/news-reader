@@ -9,6 +9,7 @@ import {
   RemoveIcon,
   ShareIcon,
   SplitIcon,
+  StackIcon,
   StopFollowingIcon,
   TagIcon,
   UnsaveIcon,
@@ -18,6 +19,9 @@ import type { FeedItemView } from '../feed/model';
 
 export interface ItemMenuProps {
   item: FeedItemView;
+  /** It is in the reading queue: the first row takes it out (spec 149). */
+  queued: boolean;
+  onToggleQueue: () => void;
   onToggleRead: () => void;
   onOpen: () => void;
   onShare: () => void;
@@ -49,6 +53,8 @@ export interface ItemMenuProps {
 /** Item actions without opening it: read state, open, save, share, hide, and for newsletters stop following. */
 export function ItemMenu({
   item,
+  queued,
+  onToggleQueue,
   onToggleRead,
   onOpen,
   onShare,
@@ -89,8 +95,12 @@ export function ItemMenu({
           ref={first}
           type="button"
           className="nr-row nr-row--icon"
-          onClick={act(onToggleRead)}
+          onClick={act(onToggleQueue)}
         >
+          <StackIcon filled={queued} />
+          {queued ? 'Remove from queue' : 'Add to queue'}
+        </button>
+        <button type="button" className="nr-row nr-row--icon" onClick={act(onToggleRead)}>
           {read ? <MailUnreadIcon /> : <MailOpenIcon />}
           {read ? 'Mark unread' : 'Mark read'}
         </button>

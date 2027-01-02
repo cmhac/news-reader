@@ -8,6 +8,10 @@ export const KEY_ROUTES = [
   '/saved/all',
   '/saved/all/letter/demo-letter-4',
   '/saved/c/demo-collection-1',
+  // Spec 149: the Pile over the feed, and the Queue page with five items and with none.
+  '/feed?demo=queue',
+  '/saved/queue?demo=queue',
+  '/saved/queue',
   '/sources',
   '/sources/request',
   // Spec 084: Discover and an outlet's preview.
@@ -58,6 +62,8 @@ export const SNAPSHOT_ROUTES = [
 export const SNAPSHOT_MODES = ['?mode=light', '?mode=dark', '?mode=eink'] as const;
 
 export const routeVariants = (): string[] => [
-  ...KEY_ROUTES.flatMap((r) => MODES.map((m) => `${r}${m}`)),
+  ...KEY_ROUTES.flatMap((r) =>
+    MODES.map((m) => `${r}${r.includes('?') ? m.replace('?', '&') : m}`),
+  ),
   ...SNAPSHOT_ROUTES.flatMap((r) => SNAPSHOT_MODES.map((m) => `${r}${m}`)),
 ];
