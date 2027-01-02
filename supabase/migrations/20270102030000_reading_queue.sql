@@ -9,9 +9,10 @@
 create table public.reader_queue_items (
   owner_id uuid not null references auth.users (id) on delete cascade,
   item_id uuid not null references public.items (id) on delete cascade,
-  -- The order, lowest first. Left out, the item goes to the end. Undo gives back the old place,
-  -- and a place between two others fits without renumbering them.
-  place double precision not null,
+  -- The order, lowest first. Left out, the item goes to the end: the default says "last", and the
+  -- trigger below turns it into the next number. Undo gives back the old place, and a place
+  -- between two others fits without renumbering them.
+  place double precision not null default 'infinity',
   added_at timestamptz not null default clock_timestamp(),
   primary key (owner_id, item_id)
 );
@@ -53,7 +54,7 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if new.place is null then
+  if new.place is null or new.place = 'infinity' then
     select coalesce(max(q.place), 0) + 1 into new.place
     from public.reader_queue_items q
     where q.owner_id = new.owner_id;
