@@ -101,7 +101,7 @@ If Snug or axe looks wrong, stop and ask Chris. Do not edit the baseline, relax 
 
 ## Recordings
 
-Every pull request that changes a screen needs **one** recording of the changed flows, so Chris can see it without running the code. A flow is one scripted walk through a feature, filmed as six clips (phone and computer; light, dark and E-reader). One flow takes about 15 seconds.
+Every pull request that changes a screen needs **one** recording of the changed flows, so Chris can see it without running the code. A flow is one scripted walk through a feature, filmed as six clips (phone and computer; light, dark and E-reader), or three on a phone held sideways when its name starts `rec=sideways`. One flow takes about 15 seconds.
 
 - **When:** once, after the last change to what a screen shows. Record again only if a screen changes afterwards, and then only the affected flow. Never record again because you merged main or changed tests, documents or tooling. `pnpm gate recording-check` tells you whether a recording is still current.
 - **What:** only the flows you changed. A new feature adds its flow to `tooling/src/recording-scripts.ts`. Never film the whole app (`--all`) unless Chris asks.

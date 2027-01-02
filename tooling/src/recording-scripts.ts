@@ -59,6 +59,34 @@ export const PAUSE_MS = 1400;
 export const STEP_LIMIT_MS = 8000;
 
 export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
+  // Spec 148: a phone held sideways (`rec=sideways…` picks its size): the feed, a card's menu, a
+  // newsletter with its menu and Find, and the other pages.
+  '/feed?rec=sideways-phone': [
+    { wait: 1200 },
+    { click: 'Latest', in: 'Topics', inRole: 'navigation' },
+    { wait: 1200 },
+    { scroll: 400 },
+    { click: 'Newsletters', in: 'Topics', inRole: 'navigation' },
+    { wait: 800 },
+    { hold: 'Sample newsletter subject line' },
+    { wait: 1200 },
+    { key: 'Escape' },
+    { click: 'Sample newsletter subject line', exact: false },
+    { wait: 1500 },
+    { click: 'More actions' },
+    { wait: 1200 },
+    { click: 'Find', role: 'menuitem' },
+    { type: 'sample', into: 'Find', role: 'searchbox' },
+    { wait: 1200 },
+    { key: 'Escape' },
+    { click: 'Back to feed' },
+    { click: 'Sources', in: 'Main', inRole: 'navigation', exact: false },
+    { wait: 1200 },
+    { click: 'Collections', in: 'Main', inRole: 'navigation', exact: false },
+    { wait: 1200 },
+    { click: 'Settings', in: 'Main', inRole: 'navigation', exact: false },
+    { wait: 1200 },
+  ],
   // Spec 134: each filter on Sources shows its own things; Outlets ends with the outlet request.
   '/sources?demo=reader&rec=request-outlet': [
     { wait: 1200 },

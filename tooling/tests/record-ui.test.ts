@@ -26,6 +26,17 @@ describe('planClips', () => {
       for (const width of [1280, 390])
         expect(clips.filter((c) => c.mode === mode && c.width === width)).toHaveLength(2);
   });
+
+  it('films a sideways flow on a phone held sideways only (spec 148)', () => {
+    expect(planClips(['/feed?rec=sideways-phone'])).toEqual(
+      ['light', 'dark', 'eink'].map((mode) => ({
+        route: '/feed?rec=sideways-phone',
+        width: 832,
+        height: 384,
+        mode,
+      })),
+    );
+  });
 });
 
 describe('clipStorage', () => {

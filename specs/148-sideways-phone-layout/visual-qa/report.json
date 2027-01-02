@@ -1,6 +1,6 @@
 {
-  "hash": "836a5e52c235e411a55b34e5e0204df72ee1cb95c508c733d552168ea77ab1ac",
-  "commit": "6c0033aa10f883943c68706ec1099d30f9d31eb7",
+  "hash": "00541465a90fe83cb656986263cc3e813cd54d965694f91bea446182efbefa6e",
+  "commit": "fb4ce9c80e174994f88e9a040722076debad3861",
   "modes": [
     "light",
     "dark",
@@ -12,7 +12,7 @@
     "Fixed: in E-reader, turning the phone in a newsletter could show its first page (tests/ui/sideways-letter.spec.ts).",
     "Fixed: Back on Discover was 8 px further in than on other pages.",
     "Snug: no errors, and the warnings are the ones its routes already had. Its routes don't include a sideways phone, so tests/ui/sideways*.spec.ts check every main page at three sizes for anything cut off, off the side or under the cutout, run axe in all three modes, and check the largest text size.",
-    "Upright phones, tablets and computers: the existing Playwright tests pass on the phone project and on the part of the desktop project run here. One of them (feed-parts, a topic's first day is Today) failed from midnight to 5:06 AM UTC because its newest story is 5 hours old; it runs at midday now, with the same checks. No screen changed after this review.",
+    "Upright phones, tablets and computers: the existing Playwright tests pass on the phone project and on the part of the desktop project run here, except one (feed-parts, a topic's first day is Today) that failed for some hours after midnight UTC. Spec 147 fixed that test. After merging spec 147, the sideways tests and the feed's newsletter tests pass again. No screen changed after this review.",
     "Could not verify here: a real phone. Turning one, the cutout on either side, and the Android and iPhone apps are in quickstart.md."
   ]
 }
