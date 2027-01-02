@@ -33,8 +33,8 @@ test('the header and the group agree, and stay in step', async ({ page }) => {
   await expect(meta(page)).toHaveText(
     group === 1 ? /^Updated / : new RegExp(`^${group - 1} unread newsletters? · updated `),
   );
-  // The finished one waits in the group for 2 minutes, but isn't counted (spec 128).
-  await expect(letterCards(page)).toHaveCount(group);
+  // The read one leaves the group at once (spec 147).
+  await expect(letterCards(page)).toHaveCount(group - 1);
   await expect(note(page)).toHaveText(`${group - 1} unread`);
 
   // An older unread letter below the group is not counted, so reading it changes no number.

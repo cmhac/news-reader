@@ -670,14 +670,12 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1000 },
     { click: 'Sample newsletter subject line', exact: false },
     { wait: 1000 },
-    { back: true },
-    { wait: 1500 },
-    { click: 'Sample newsletter subject line', exact: false },
-    { wait: 1000 },
     { scroll: 3000 },
     { wait: 5000 },
     { back: true },
-    { wait: 123000 },
+    { wait: 2000 },
+    { scroll: 500 },
+    { wait: 1500 },
   ],
   // Spec 087: in E-reader the feed turns pages (Page Down, Page Up) instead of scrolling; in
   // Light and Dark the same keys scroll as before. The newsletter's page bar shows in letter-frame.

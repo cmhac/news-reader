@@ -1,0 +1,12 @@
+{
+  "hash": "f6794eacddcd36f0d44bcb8a7350cc71b957f0dc3cf98d485719851697257832",
+  "commit": "6c0033aa10f883943c68706ec1099d30f9d31eb7",
+  "modes": [
+    "light",
+    "dark",
+    "eink"
+  ],
+  "findings": [
+    "Reviewed the feed after marking the first card read, phone and wide, Light, Dark and E-reader: the card leaves, the count drops, the read one is listed under Earlier, no console errors. On the E-reader the next card is too tall for page 1 and starts page 2 (normal paging). Snug passed (only existing aspect-ratio notes on cropped images); axe runs in the Playwright tests. Not checked on a real device."
+  ]
+}

@@ -785,8 +785,6 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
       toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
     });
     markFirstPinnedRead(/Sample newsletter subject line/);
-    expect(list.scrollTop).toBe(ROW);
-    act(() => void vi.advanceTimersByTime(121_000));
     const after = rowIds();
     expect(after).not.toEqual(before);
     // The row first in view (index 1, a newsletter's card) is now at `moved`; the page scrolled by
@@ -811,7 +809,6 @@ describe('Feed: a read newsletter leaves the pinned group without moving the pag
       toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
     });
     markFirstPinnedRead(/Sample newsletter subject line/);
-    act(() => void vi.advanceTimersByTime(121_000));
     // The read letter's card leaves the group for a line in Earlier, so the rows are as many as
     // before, less the line that no longer fits there (spec 139). The page follows the row in view.
     const moved = rowIds().indexOf(before[8] ?? null);

@@ -23,7 +23,7 @@ This is part of the feed and the newsletter reading view. It changes the rules f
 
 ## Status
 
-Built and merged. [Spec 146](../146-read-sooner/) later lowered the share to 50% and the wait to 10 seconds.
+Built and merged. [Spec 146](../146-read-sooner/) later lowered the share to 50% and the wait to 10 seconds; [spec 147](../147-read-to-earlier/) ended the wait.
 
 ## Links
 
