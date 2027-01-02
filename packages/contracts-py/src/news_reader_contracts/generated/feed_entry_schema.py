@@ -176,3 +176,17 @@ class FeedEntry(BaseModel):
             description='True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged.'
         ),
     ] = None
+    queue_place: Annotated[
+        float | None,
+        Field(
+            description="The item's place in the reader's queue, lowest first (spec 149). Only on the queue's own list."
+        ),
+    ] = None
+    queued_at: Annotated[
+        str | None,
+        Field(
+            description="When the item was added to the reader's queue (spec 149). Only on the queue's own list.",
+            max_length=40,
+            pattern='^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$',
+        ),
+    ] = None

@@ -139,6 +139,7 @@ platform?: Platform
 "reader-collection"?: ReaderCollection
 "reader-hidden-item"?: ReaderHiddenItem
 "reader-item-state"?: ReaderItemState
+"reader-queue-item"?: ReaderQueueItem
 "reader-saved-item"?: ReaderSavedItem
 "reader-settings"?: ReaderSettings
 "reader-source"?: ReaderSource
@@ -433,6 +434,14 @@ story_others?: number
  * True when a newer item on the same story leads the fold; the card shows only inside the fold (spec 113). Sort position is unchanged.
  */
 story_folded?: boolean
+/**
+ * The item's place in the reader's queue, lowest first (spec 149). Only on the queue's own list.
+ */
+queue_place?: number
+/**
+ * When the item was added to the reader's queue (spec 149). Only on the queue's own list.
+ */
+queued_at?: string
 }
 /**
  * A news item. Shared by all readers; owner, sender and Bluesky fields do not exist.
@@ -1046,6 +1055,21 @@ export interface ReaderItemState {
 owner_id: string
 item_id: string
 read_at?: string
+}
+/**
+ * One item in the reader's queue of things to read next (spec 149): news or the reader's own newsletters. Reading or hiding the item removes it. Queuing is not saving.
+ */
+export interface ReaderQueueItem {
+owner_id: string
+item_id: string
+/**
+ * The order, lowest first. Left out when adding: the item goes to the end. A place between two others is allowed, which is how Undo puts one back.
+ */
+place?: number
+/**
+ * When it was added. Breaks a tie between equal places.
+ */
+added_at?: string
 }
 /**
  * One news article or newsletter a reader saved for later (specs 100, 108). No row means not saved. Separate from read and hidden state; created_at is when it was saved.

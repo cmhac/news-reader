@@ -39,6 +39,7 @@ const TABLES = [
   'reader_collections',
   'reader_hidden_items',
   'reader_item_state',
+  'reader_queue_items',
   'reader_saved_items',
   'reader_settings',
   'reader_sources',

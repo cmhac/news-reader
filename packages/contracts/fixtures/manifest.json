@@ -785,6 +785,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/reader-queue-item--missing-item.json",
+    "schema": "reader-queue-item",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/reader-queue-item--place-not-a-number.json",
+    "schema": "reader-queue-item",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/reader-saved-item--missing-item.json",
     "schema": "reader-saved-item",
     "expect": "invalid"
@@ -1305,6 +1315,11 @@
     "expect": "valid"
   },
   {
+    "file": "valid/feed-entry--in-queue.json",
+    "schema": "feed-entry",
+    "expect": "valid"
+  },
+  {
     "file": "valid/feed-entry--item-hidden.json",
     "schema": "feed-entry",
     "expect": "valid"
@@ -1692,6 +1707,16 @@
   {
     "file": "valid/reader-item-state.json",
     "schema": "reader-item-state",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-queue-item--minimal.json",
+    "schema": "reader-queue-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/reader-queue-item.json",
+    "schema": "reader-queue-item",
     "expect": "valid"
   },
   {
