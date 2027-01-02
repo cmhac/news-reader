@@ -14,8 +14,8 @@ const noViolations = async (page: Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 /** The sample feed, with every newsletter about the arts too. */
-const artsFeed = () =>
-  demoEntries(new Date(), 'http://localhost:5173').entries.map((e): FeedEntry =>
+const artsFeed = (now = new Date()) =>
+  demoEntries(now, 'http://localhost:5173').entries.map((e): FeedEntry =>
     e.source_kind === 'newsletter' ? { ...e, topics: [ARTS] } : e,
   );
 
@@ -75,7 +75,11 @@ test('All newsletters opens a list of its own, and Back returns to the same plac
 
 for (const theme of ['light', 'dark'])
   test(`a topic has the same two parts, and its own newsletters (${theme})`, async ({ page }) => {
-    await stubSupabase(page, { session: true, theme, feed: artsFeed() });
+    // Midday, so the newest arts story, hours old, is from today whatever time the test runs.
+    const midday = new Date();
+    midday.setHours(12, 0, 0, 0);
+    await page.clock.setFixedTime(midday);
+    await stubSupabase(page, { session: true, theme, feed: artsFeed(midday) });
     await page.goto(`/feed?topic=${ARTS}`);
     await expect(page.locator('h2.nr-part')).toHaveText([/^Newsletters/, 'Articles']);
     await expect(page.locator('h3.nr-feed__day').first()).toHaveText('Today');

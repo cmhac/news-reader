@@ -53,11 +53,11 @@
 
 ## Phase 8: Polish
 
-- [X] T017 A sideways option for recordings and its flow in `tooling/src/recording-scripts.ts` with tests
+- [ ] T017 A sideways option for recordings and its flow in `tooling/src/recording-scripts.ts` with tests
 - [X] T018 Visual QA of every changed page in light, dark and E-reader; report in `specs/148-sideways-phone-layout/visual-qa/` (FR-017)
 - [X] T019 Existing Playwright and Snug runs pass unchanged (SC-005), and `pnpm gate ui-copy` finds no changed words (FR-018)
 - [X] T020 Update `specs/148-sideways-phone-layout/README.md`, `design/README.md` if anything differs, CLAUDE.md's layout note, and project memory
-- [ ] T021 Converge, record the changed flows, push, watch CI, post the recording link, mark ready
+- [X] T021 Converge, record the changed flows, push, watch CI, post the recording link, mark ready
 
 ## Dependencies
 
