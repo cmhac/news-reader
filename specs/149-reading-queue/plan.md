@@ -15,7 +15,7 @@ In the app, one store per reader (`apps/client/src/queue/queueStore.ts`) holds t
 **Language/Version**: TypeScript 5, React 19 (apps/client, packages/ui); SQL (Supabase Postgres 17)
 **Primary Dependencies**: existing `SwipeRow`, `ItemMenu`, `PopupBar`, `FeedItem`, `Letter`, `useFeedPager`, the reorder behavior in `EditTopicsSheet`. No new packages
 **Storage**: 1 table, 1 view, 1 function, 4 triggers
-**Testing**: pgTAP (`supabase/tests/database/53_reading_queue.test.sql`); Vitest; Playwright `apps/client/tests/ui/reading-queue.spec.ts` with stub support in `tests/support-supabase.ts`
+**Testing**: pgTAP (`supabase/tests/database/54_reading_queue.test.sql`); Vitest; Playwright `apps/client/tests/ui/reading-queue.spec.ts` with stub support in `tests/support-supabase.ts`
 **Target Platform**: web, iOS, Android, desktop (one app)
 **Project Type**: web app in the monorepo
 **Performance Goals**: every change shows at once; one small extra request when the feed opens, in parallel with it
@@ -26,7 +26,7 @@ In the app, one store per reader (`apps/client/src/queue/queueStore.ts`) holds t
 
 - **I Spec-driven**: spec and mockups approved by Chris, Jan 1 ("Other than that, approved please implement"). Pass.
 - **II Chris decides what merges**: the approval card for PR 275 and his standing permission of Jan 1 cover this merge. Pass.
-- **V Contract**: new schema `reader-queue-item` 1.0.0, `feed-entry` gains two optional fields (minor), `VERSION` 6.17.0 to 6.18.0, fixtures, migration with database tests. Pass.
+- **V Contract**: new schema `reader-queue-item` 1.0.0, `feed-entry` gains two optional fields (minor), `VERSION` 6.18.0 to 6.19.0, fixtures, migration with database tests. Pass.
 - **VI Tests first**: tasks put tests before code. Pass.
 - **VII Visual QA, recordings, ui-copy**: approved mockups; the skills run during the work; one recording at the end. Pass.
 - **VIII Content**: a queue entry points at an item; no text is stored, nothing is kept longer, and feed order is untouched. Pass.
@@ -50,7 +50,7 @@ specs/149-reading-queue/
 
 ```text
 supabase/migrations/20270102030000_reading_queue.sql
-supabase/tests/database/53_reading_queue.test.sql
+supabase/tests/database/54_reading_queue.test.sql
 packages/contracts/schemas/{reader-queue-item,feed-entry}.schema.json (+ generated, fixtures, VERSION)
 packages/ui/src/components/icons.tsx                  StackIcon
 packages/ui/src/components/FeedItem/                  the mark and the queue button

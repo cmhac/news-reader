@@ -181,6 +181,8 @@ topic?: Topic
 "trend-error-kind"?: TrendErrorKind
 "trend-health"?: TrendHealth
 "trend-item"?: TrendItem
+"trend-snapshot-name"?: TrendSnapshotName
+"trend-snapshot"?: TrendSnapshot
 trend?: Trend
 "trends-alert-push"?: TrendsAlertPush
 "worker-run-status"?: WorkerRunStatus
@@ -1432,6 +1434,32 @@ export interface TrendItem {
 trend_id: string
 item_id: string
 matches?: (boolean | null)
+}
+/**
+ * One name a Bluesky trend had while its numbers were saved (spec 150).
+ */
+export interface TrendSnapshotName {
+id: number
+key: string
+name: string
+created_at?: string
+}
+/**
+ * A trend's numbers at one check (spec 150). Numbers only, never a post or a person. The totals are empty when the trend's posts could not be read.
+ */
+export interface TrendSnapshot {
+name_id: number
+taken_at: string
+post_count?: (number | null)
+likes?: (number | null)
+reposts?: (number | null)
+replies?: (number | null)
+quotes?: (number | null)
+posts?: (number | null)
+posts_15?: (number | null)
+posts_30?: (number | null)
+posts_60?: (number | null)
+breaking_outlets?: (number | null)
 }
 /**
  * A trend on Bluesky's own list (spec 141): one name of it, and when it was read. Bluesky gives a trend new names, and each is a trend of its own (spec 142). Never a post or a person.

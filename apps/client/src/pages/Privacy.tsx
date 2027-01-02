@@ -88,6 +88,12 @@ export function Privacy() {
             account.
           </p>
           <p>
+            For each trend it also keeps these numbers: how many posts Bluesky says it has; how many
+            posts News reader read, and how many of those are from the last 15, 30 and 60 minutes;
+            their total likes, reposts, replies and quotes; and how many news outlets in it say
+            “breaking”.
+          </p>
+          <p>
             To count each person once, it keeps a scrambled form of their Bluesky account ID for up
             to 7 days, with the time and the headline and summary from the link’s preview. Nobody
             can match it to an account without a secret key that only our server has. After that,

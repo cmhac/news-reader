@@ -70,6 +70,8 @@ const TABLES = [
   'topics',
   'trend_health',
   'trend_items',
+  'trend_snapshot_names',
+  'trend_snapshots',
   'trends',
   'worker_runs',
 ];
@@ -77,7 +79,7 @@ const TABLES = [
 describe('schema set', () => {
   const all = Object.entries(schemas) as [string, Loose][];
 
-  it('maps exactly the 66 tables of the contract', () => {
+  it('maps exactly the 69 tables of the contract', () => {
     const tables = new Set(all.map(([, s]) => s['x-db']?.table).filter(Boolean));
     expect([...tables].sort()).toEqual(TABLES);
   });

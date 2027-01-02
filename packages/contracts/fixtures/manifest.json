@@ -1150,6 +1150,16 @@
     "expect": "invalid"
   },
   {
+    "file": "invalid/trend-snapshot--with-a-post.json",
+    "schema": "trend-snapshot",
+    "expect": "invalid"
+  },
+  {
+    "file": "invalid/trend-snapshot-name--no-name.json",
+    "schema": "trend-snapshot-name",
+    "expect": "invalid"
+  },
+  {
     "file": "invalid/trends-alert-push--with-the-error.json",
     "schema": "trends-alert-push",
     "expect": "invalid"
@@ -2007,6 +2017,16 @@
   {
     "file": "valid/trend-item.json",
     "schema": "trend-item",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend-snapshot-name.json",
+    "schema": "trend-snapshot-name",
+    "expect": "valid"
+  },
+  {
+    "file": "valid/trend-snapshot.json",
+    "schema": "trend-snapshot",
     "expect": "valid"
   },
   {

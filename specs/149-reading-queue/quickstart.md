@@ -2,7 +2,7 @@
 
 ## Automated
 
-- Database: `supabase db reset --local && supabase test db supabase/tests/database/53_reading_queue.test.sql`
+- Database: `supabase db reset --local && supabase test db supabase/tests/database/54_reading_queue.test.sql`
 - App: `pnpm --filter @news-reader/client test`, then `pnpm --filter @news-reader/client exec playwright test tests/ui/reading-queue.spec.ts`
 
 ## By hand, in the sample app (`pnpm dev:web`)
