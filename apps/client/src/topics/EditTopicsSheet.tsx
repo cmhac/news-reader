@@ -1,13 +1,6 @@
 import { MoveIcon } from '@news-reader/ui';
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useReorder } from '../reorder/useReorder';
 import { FollowButton } from './FollowButton';
 import { SHORT_TOPICS, shortTopic } from './shortTopics';
 import type { FollowResult } from './topicBarStore';
@@ -28,11 +21,6 @@ export interface EditTopicsSheetProps {
   notSaved: string;
 }
 
-const move = (list: readonly string[], topic: string, to: number): string[] => {
-  const rest = list.filter((t) => t !== topic);
-  return [...rest.slice(0, to), topic, ...rest.slice(to)];
-};
-
 /**
  * Edit topics (spec 121 FR-015): search, the followed topics (reorder and unfollow), the ones busier
  * than usual, the other specific topics in the feed this week, and the main topics.
@@ -40,29 +28,24 @@ const move = (list: readonly string[], topic: string, to: number): string[] => {
 export function EditTopicsSheet({ bar, onOpen, onClose, notSaved }: EditTopicsSheetProps) {
   const [query, setQuery] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
-  const [said, setSaid] = useState('');
-  /** The order on screen while a row is dragged; saved when it is let go. */
-  const [dragged, setDragged] = useState<{ topic: string; order: readonly string[] } | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const refocus = useRef<{ topic: string; part: string } | null>(null);
   useEffect(() => {
     const opener = document.activeElement;
     sheet.current?.focus();
     return () => (opener as HTMLElement | null)?.focus();
   }, []);
-  // A row that moves, or changes section, takes the focus with it, so the keys keep working.
-  useLayoutEffect(() => {
-    if (!refocus.current) return;
-    const { topic, part } = refocus.current;
-    refocus.current = null;
-    const dialog = sheet.current as HTMLDivElement;
-    const row = dialog.querySelector<HTMLElement>(`[data-topic="${topic}"] ${part}`);
-    (row ?? dialog).focus({ preventScroll: true });
-  });
 
   const { store, followed, name } = bar;
-  const order = dragged?.order ?? followed;
+  const tell = (result: FollowResult) =>
+    setProblem(result === 'ok' ? null : result === 'full' ? FOLLOW_FULL : notSaved);
+  const { list, order, moving, said, focusNext, handleProps } = useReorder({
+    ids: followed,
+    attr: 'data-topic',
+    handle: '.nr-topicrow__move',
+    nameOf: name,
+    onReorder: (topics) => void store.reorder(topics).then(tell),
+    root: sheet,
+  });
   const items = (topic: string) => bar.counts.get(topic)?.items ?? 0;
   const byItems = (a: string, b: string) => items(b) - items(a) || name(a).localeCompare(name(b));
   const mains = [...bar.names.values()].filter((n) => n.level === 1).map((n) => n.code);
@@ -77,45 +60,17 @@ export function EditTopicsSheet({ bar, onOpen, onClose, notSaved }: EditTopicsSh
     .filter((t) => name(t).toLowerCase().includes(needle))
     .sort((a, b) => name(a).localeCompare(name(b)));
 
-  const tell = (result: FollowResult) =>
-    setProblem(result === 'ok' ? null : result === 'full' ? FOLLOW_FULL : notSaved);
   const toggle = (topic: string) => {
-    refocus.current = { topic, part: '.nr-topicfollow' };
+    // A row that changes section takes the focus with it.
+    focusNext(topic, '.nr-topicfollow');
     void (isFollowed(topic) ? store.unfollow(topic) : store.follow(topic)).then(tell);
-  };
-
-  const onKey = (event: KeyboardEvent, topic: string) => {
-    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const to = followed.indexOf(topic) + step;
-    if (to < 0 || to >= followed.length) return;
-    refocus.current = { topic, part: '.nr-topicrow__move' };
-    setSaid(`${name(topic)}, ${to + 1} of ${followed.length}`);
-    void store.reorder(move(followed, topic, to)).then(tell);
-  };
-  const onDrag = (event: PointerEvent) => {
-    if (!dragged) return;
-    const rows = [...(list.current as HTMLUListElement).children];
-    const past = rows.filter((row) => {
-      const box = row.getBoundingClientRect();
-      return event.clientY > box.top + box.height / 2;
-    }).length;
-    const from = dragged.order.indexOf(dragged.topic);
-    const to = past > from ? past - 1 : past;
-    if (to !== from) setDragged({ ...dragged, order: move(dragged.order, dragged.topic, to) });
-  };
-  const onDrop = () => {
-    if (!dragged) return;
-    setDragged(null);
-    if (dragged.order.join() !== followed.join()) void store.reorder(dragged.order).then(tell);
   };
 
   const row = (topic: string, note?: ReactNode, handle?: ReactNode) => (
     <li
       key={topic}
       data-topic={topic}
-      className={`nr-topicrow${dragged?.topic === topic ? ' nr-topicrow--moving' : ''}`}
+      className={`nr-topicrow${moving === topic ? ' nr-topicrow--moving' : ''}`}
     >
       {handle}
       <button type="button" className="nr-topicrow__name" onClick={() => onOpen(topic)}>
@@ -196,14 +151,7 @@ export function EditTopicsSheet({ bar, onOpen, onClose, notSaved }: EditTopicsSh
                         type="button"
                         className="nr-topicrow__move"
                         aria-label={`Move ${name(topic)} up or down`}
-                        onKeyDown={(e) => onKey(e, topic)}
-                        onPointerDown={(e) => {
-                          e.currentTarget.setPointerCapture?.(e.pointerId);
-                          setDragged({ topic, order: followed });
-                        }}
-                        onPointerMove={onDrag}
-                        onPointerUp={onDrop}
-                        onPointerCancel={() => setDragged(null)}
+                        {...handleProps(topic)}
                       >
                         <MoveIcon />
                       </button>,

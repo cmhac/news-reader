@@ -70,6 +70,7 @@ export {
   NoneIcon,
   RisingIcon,
   MoveIcon,
+  StackIcon,
 } from './components/icons';
 export {
   ActionMenu,

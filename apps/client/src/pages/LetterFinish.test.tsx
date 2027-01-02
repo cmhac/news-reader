@@ -61,6 +61,8 @@ interface Setup {
   read?: boolean;
   paged?: boolean;
   startAt?: string;
+  queued?: boolean;
+  onReread?: () => void;
 }
 
 /** Opens the sample newsletter as its host does: the list's copy follows what is marked. */
@@ -434,5 +436,39 @@ describe('the reader’s own choice wins (US4, FR-006)', () => {
     await act(async () => found({ ...entry, is_read: false }));
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(screen.getByRole('menuitem', { name: 'Mark unread' })).toBeInTheDocument();
+  });
+});
+
+describe('reading a queued newsletter again (spec 149)', () => {
+  it('says so once when the reader gets half way through it again', async () => {
+    const onReread = vi.fn();
+    const { marked } = await open({ read: true, queued: true, onReread });
+    const { scroll } = await loaded();
+    await scroll(1500);
+    expect(onReread).not.toHaveBeenCalled();
+    await scroll(2500);
+    await scroll(3000);
+    expect(onReread).toHaveBeenCalledTimes(1);
+    expect(marked).toEqual([]);
+  });
+
+  it('says so after 5 seconds when it fits on the screen', async () => {
+    fakeClock();
+    const onReread = vi.fn();
+    await open({ read: true, queued: true, onReread });
+    const { scroll } = await loaded(600);
+    await scroll(100);
+    await seconds(4);
+    expect(onReread).not.toHaveBeenCalled();
+    await seconds(8);
+    expect(onReread).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not asked when the newsletter was not queued when it opened', async () => {
+    const onReread = vi.fn();
+    await open({ read: true, onReread });
+    const { scroll } = await loaded();
+    await scroll(3000);
+    expect(onReread).not.toHaveBeenCalled();
   });
 });

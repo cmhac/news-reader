@@ -67,10 +67,16 @@ export function FilteredEmpty({ name, onAll }: { name: string; onAll: () => void
   );
 }
 
-export function FeedFailed({ onRetry }: { onRetry: () => void }) {
+export function FeedFailed({
+  title = 'Couldn’t load your feed',
+  onRetry,
+}: {
+  title?: string;
+  onRetry: () => void;
+}) {
   return (
     <ErrorState
-      title="Couldn’t load your feed"
+      title={title}
       actions={
         <Button variant="primary" onClick={onRetry}>
           Try again

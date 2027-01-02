@@ -8,6 +8,7 @@ import {
   NoneIcon,
   RisingIcon,
   MoveIcon,
+  StackIcon,
   SplitIcon,
   TagIcon,
   ChevronRight,
@@ -138,5 +139,19 @@ describe('spec 110 collection icons', () => {
       expect(svg).toHaveAttribute('stroke', 'currentColor');
       unmount();
     }
+  });
+
+  it('draws the queue outlined, or filled when something is in it (spec 149)', () => {
+    const { container } = render(
+      <>
+        <StackIcon />
+        <StackIcon filled />
+      </>,
+    );
+    expect(container.querySelector('[data-icon="stack"] rect')).toHaveAttribute('fill', 'none');
+    expect(container.querySelector('[data-icon="stack-filled"] rect')).toHaveAttribute(
+      'fill',
+      'currentColor',
+    );
   });
 });

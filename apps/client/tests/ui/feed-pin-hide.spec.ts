@@ -79,11 +79,16 @@ test('hides with ⋯ › Hide on wide screens, with Undo, and stays hidden after
   // Sample headlines repeat, so count the items that carry this one.
   const same = () => cards(page).filter({ hasText: title });
   const count = await same().count();
-  // Regression (Snug sibling-overlap): the ⋯ button sits in its own column, clear of the open button.
+  // Regression (Snug sibling-overlap): the ⋯ and queue buttons sit in their own column, clear of the
+  // open button.
   for (const item of await page.locator('.nr-feed-item--menu').all()) {
     const open = (await item.locator('.nr-feed-item__open').boundingBox())!;
-    const more = (await item.locator('.nr-feed-item__more').boundingBox())!;
-    expect(more.x).toBeGreaterThanOrEqual(open.x + open.width - 0.5);
+    const buttons = await item.locator('.nr-feed-item__more').all();
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      const more = (await button.boundingBox())!;
+      expect(more.x).toBeGreaterThanOrEqual(open.x + open.width - 0.5);
+    }
   }
   await first.getByRole('button', { name: `More actions for ${title}` }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

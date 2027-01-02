@@ -1,0 +1,334 @@
+/* Spec 149: the reading queue. The Pile, the Queue page and its Edit mode. */
+
+/* The strip under a card swiped right: outlined, then solid once letting go will do it. */
+.nr-swipe__strip--queue {
+  justify-content: flex-start;
+  padding-inline: var(--nr-space-4);
+  border-block: 2px dashed var(--nr-color-ink);
+  background: var(--nr-color-ground);
+  color: var(--nr-color-ink);
+}
+
+.nr-swipe__strip--queue[data-past] {
+  border-block-style: solid;
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+}
+
+.nr-swipe__strip--queue .nr-icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* Holds the Pile's whole height, margins included, for the feed to measure. */
+.nr-pilebox {
+  display: flow-root;
+}
+
+/* The Pile: the next item in full, on the edges of the ones after it. */
+.nr-pile {
+  display: block;
+  width: 100%;
+  padding: 14px 0 18px;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-pile__edge {
+  display: block;
+  box-sizing: border-box;
+  height: 8px;
+  margin-inline: auto;
+  border: 1.5px solid var(--nr-color-ink);
+  border-bottom: 0;
+  background: var(--nr-color-news);
+}
+
+.nr-pile__edge[data-kind='newsletter'] {
+  background: var(--nr-color-newsletter);
+}
+
+:root[data-mode='eink'] .nr-pile__edge:nth-child(odd) {
+  background: var(--nr-color-ink);
+}
+
+:root[data-mode='eink'] .nr-pile__edge:nth-child(even) {
+  background: var(--nr-color-ground);
+}
+
+.nr-pile__card {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-3);
+  padding: var(--nr-space-3);
+  border: 1.5px solid var(--nr-color-ink);
+  background: var(--nr-color-ground);
+}
+
+.nr-pile__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.nr-pile__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--nr-space-1);
+  font: 600 var(--nr-text-meta) / 1.3 var(--nr-font-sans);
+}
+
+.nr-pile__label .nr-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.nr-pile__headline {
+  display: block;
+  font: 700 var(--nr-text-headline) / var(--nr-leading-headline) var(--nr-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.nr-pile__picture {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
+:root[data-mode='eink'] .nr-pile__picture {
+  filter: grayscale(1);
+}
+
+.nr-pile:focus-visible {
+  outline: none;
+}
+
+.nr-pile:focus-visible .nr-pile__card {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: 2px;
+}
+
+.nr-app--side .nr-pile {
+  padding: 6px 0 10px;
+}
+
+.nr-app--side .nr-pile__edge {
+  height: 5px;
+}
+
+.nr-app--side .nr-pile__card {
+  padding: var(--nr-space-2) var(--nr-space-3);
+}
+
+.nr-app--side .nr-pile__picture {
+  width: 48px;
+  height: 48px;
+}
+
+/* E-reader pages don't scroll, so the Pile is flatter when a message above it takes some of one. */
+.nr-app--side .nr-feed__scroll--paged > * + .nr-pilebox .nr-pile {
+  padding: 2px 0 4px;
+}
+
+.nr-app--side .nr-feed__scroll--paged > * + .nr-pilebox .nr-pile__edge {
+  height: 2px;
+}
+
+/* Collections: the Queue row's cover. */
+.nr-cover--queue {
+  background: var(--nr-color-ink);
+  color: var(--nr-color-ground);
+}
+
+.nr-cover--queue[data-empty] {
+  background: none;
+  color: var(--nr-color-ink);
+}
+
+.nr-cover--queue .nr-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* The Queue page: the next item as a card, then numbered rows. */
+.nr-queue__row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+}
+
+.nr-queue__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.nr-queue__open:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-focus-width) * -1);
+}
+
+.nr-queue__number {
+  flex: none;
+  min-width: 1.1em;
+  color: var(--nr-color-meta);
+  font: 700 calc(1.5rem * var(--nr-text-scale, 1)) / 1 var(--nr-font-serif);
+}
+
+.nr-queue__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.nr-queue__source {
+  display: block;
+  color: var(--nr-color-meta);
+  font: 500 var(--nr-text-meta) / 1.35 var(--nr-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.nr-queue__title {
+  display: block;
+  font: 700 var(--nr-text-body) / 1.28 var(--nr-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.nr-queue__picture {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  background: var(--nr-image-fill);
+  object-fit: cover;
+}
+
+:root[data-mode='eink'] .nr-queue__picture {
+  filter: grayscale(1);
+}
+
+.nr-queue__more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-meta);
+  cursor: pointer;
+}
+
+.nr-queue__more:hover {
+  color: var(--nr-color-ink);
+}
+
+.nr-queue__more:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-focus-width) * -1);
+}
+
+.nr-queue__edit {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* Held sideways, the count is beside the title, so Edit keeps the corner. */
+.nr-app--side .nr-feed__header:has(.nr-queue__edit) {
+  position: relative;
+}
+
+.nr-app--side .nr-queue__edit {
+  position: absolute;
+  inset-block-start: var(--nr-space-1);
+  inset-inline-end: var(--nr-space-4);
+}
+
+/* Edit mode: short rows that move and go. */
+.nr-queueedit:focus {
+  outline: none;
+}
+
+.nr-queueedit__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-queueedit__row {
+  display: flex;
+  align-items: center;
+  gap: var(--nr-space-2);
+  min-height: 64px;
+  border-bottom: var(--nr-border-width) solid var(--nr-color-line);
+  background: var(--nr-color-ground);
+}
+
+.nr-queueedit__row--moving {
+  border-bottom-color: var(--nr-color-ink);
+  background: var(--nr-color-line);
+}
+
+.nr-queueedit__button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--nr-target);
+  height: var(--nr-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-color-ink);
+  cursor: pointer;
+}
+
+.nr-queueedit__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.nr-queueedit__button:focus-visible {
+  outline: var(--nr-focus-width) solid var(--nr-color-ink);
+  outline-offset: calc(var(--nr-focus-width) * -1);
+}
+
+.nr-queueedit__move {
+  cursor: grab;
+  touch-action: none;
+}
+
+.nr-queueedit__remove {
+  color: var(--nr-color-ink2);
+}
+
+.nr-queueedit__text {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.nr-queueedit__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 700 var(--nr-text-body) / 1.28 var(--nr-font-serif);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

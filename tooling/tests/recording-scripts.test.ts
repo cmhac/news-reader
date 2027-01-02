@@ -202,6 +202,10 @@ describe('recording scripts (spec 024)', () => {
     expect(routes).toContain('/feed?rec=add-to-collection');
     expect(routes).toContain('/saved/c/demo-collection-1?rec=tidy-collection');
     expect(routes).toContain('/feed/letter/demo-letter-4?rec=stop-keeps-saved');
+    // Spec 149: queuing from the feed, the Pile, Edit mode, and both on a phone held sideways.
+    expect(routes).toContain('/feed?rec=reading-queue');
+    expect(routes).toContain('/saved?demo=queue&rec=edit-queue');
+    expect(routes).toContain('/feed?demo=queue&rec=sideways-queue');
     expect(scriptFor('/sources?demo=reader&rec=followed')).toBe(
       RECORDING_SCRIPTS['/sources?demo=reader&rec=followed'],
     );

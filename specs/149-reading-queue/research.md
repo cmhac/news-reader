@@ -2,7 +2,7 @@
 
 ## R1. Where the order lives
 
-- **Decision**: a `place` number on each entry (double precision). Adding takes the highest place plus 1. Undo puts an item halfway between its old neighbors. Reordering renumbers the whole queue from 1.
+- **Decision**: a `place` number on each entry (double precision). Adding takes the highest place plus 1. Undo gives an item its old number back. Reordering renumbers the whole queue from 1.
 - **Rationale**: adding and Undo each touch one row, and the exact place survives.
 - **Alternatives**: ordering by time added (can't be rearranged), or an array on one row (two devices adding at once would lose one).
 

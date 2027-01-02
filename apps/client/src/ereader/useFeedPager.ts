@@ -99,8 +99,9 @@ export function useFeedPager({
     lastStart.current = 0;
   }, [resetKey, enabled]);
 
+  // Before the measuring below, so a page measured in the same pass is not thrown away.
   const firstLayout = useRef(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (firstLayout.current) {
       firstLayout.current = false;
       return;

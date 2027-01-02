@@ -22,7 +22,7 @@ The queue is part of the shared app for the web, phones and desktop, and is stor
 
 ## Status
 
-Approved, being built
+Built, in review ([pull request 275](https://github.com/cmhac/news-reader/pull/275))
 
 ## Links
 

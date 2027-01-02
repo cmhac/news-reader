@@ -120,6 +120,7 @@ A reader has six things queued and wants the long investigation last. They open 
 - **The last item is removed in Edit mode**: Edit mode ends and the empty page shows.
 - **One item in the queue**: Edit still works. There is nothing to move, so only the remove button shows.
 - **The Pile goes while it is on screen** (the last item is removed from the feed's first screen): the space it used closes, because there is nothing to keep in its place. Further down, nothing moves.
+- **A Pile arrives by itself while the reader is at the very top** (something was queued on another device): it just appears there, like new items do. When the reader queues or removes something on this screen, the items stay where they are.
 - **The queue can't be loaded**: the feed shows as usual without the Pile, and the Queue page offers Try again.
 - **Many items**: the Pile shows up to six edges, and the count is always the true number.
 - **A reader who already has a collection named Queue**: it keeps its name and stays where it is. Nobody can make or rename one to Queue from now on.

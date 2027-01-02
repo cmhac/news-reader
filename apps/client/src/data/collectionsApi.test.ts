@@ -75,6 +75,14 @@ describe('collection names (spec 110 FR-002)', () => {
     expect(checkName('recipes', others).error).toBe('You already have a collection called recipes');
     expect(checkName('ALL', others).error).toBe('You already have a collection called ALL');
   });
+  it('keeps Queue for the reading queue, except for a collection that had it before (spec 149)', () => {
+    expect(checkName('queue', others).error).toBe('You already have a collection called queue');
+    expect(checkName('Queue', others, 'c1').error).toBe(
+      'You already have a collection called Queue',
+    );
+    expect(checkName('QUEUE', [{ id: 'c1', name: 'Queue' }], 'c1').error).toBeNull();
+    expect(checkName('Queue two', others).error).toBeNull();
+  });
   it('lets a collection keep its own name on rename', () => {
     expect(checkName('recipes', others, 'c1').error).toBeNull();
   });

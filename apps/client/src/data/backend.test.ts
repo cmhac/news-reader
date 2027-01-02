@@ -114,6 +114,12 @@ describe('services', () => {
     expect(await services.settings.onboarding()).toEqual({ state: 'finished', step: null });
   });
 
+  it('has a reader with five items in the queue (spec 149)', async () => {
+    expect(demoVariant('?demo=queue')).toBe('queue');
+    expect(await demoServices(new Date(), 'queue').queue.list()).toHaveLength(5);
+    expect(await demoServices().queue.list()).toEqual([]);
+  });
+
   it('builds every Supabase service from one client', () => {
     const services = supabaseServices(ok());
     expect(Object.keys(services).sort()).toEqual([
@@ -122,6 +128,7 @@ describe('services', () => {
       'catalogue',
       'collections',
       'feed',
+      'queue',
       'senders',
       'settings',
       'shares',

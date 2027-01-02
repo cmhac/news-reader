@@ -9,6 +9,7 @@ import type { ConnectionState } from '../src/auth/useConnection';
 import type { AdminApi } from '../src/data/adminApi';
 import type { CatalogueApi } from '../src/data/catalogueApi';
 import { demoCollectionsApi, type CollectionsApi } from '../src/data/collectionsApi';
+import { demoQueueApi, type QueueApi } from '../src/data/queueApi';
 import { demoAdminApi } from '../src/data/demoAdmin';
 import {
   demoFeedApi,
@@ -68,6 +69,8 @@ export interface Setup {
   alertsApi?: AlertsApi;
   /** Named collections (spec 110); by default the sample ones over `feed`. */
   collections?: CollectionsApi;
+  /** The reading queue (spec 149); by default an empty one over `feed`. */
+  queue?: QueueApi;
   topics?: TopicsApi;
   /** The alerts hook's value, for screens that show alerts (spec 102). */
   alerts?: Alerts | null;
@@ -85,6 +88,14 @@ export function display(over: Partial<DisplayState> = {}): DisplayState {
   };
 }
 
+/** One queue for each feed, as in the app, so a screen drawn again finds it loaded. */
+const queues = new WeakMap<FeedApi, QueueApi>();
+const queueOf = (feed: FeedApi): QueueApi => {
+  const queue = queues.get(feed) ?? demoQueueApi(feed, () => NOW);
+  queues.set(feed, queue);
+  return queue;
+};
+
 export function renderAt({
   path,
   routes,
@@ -101,6 +112,7 @@ export function renderAt({
   shares = demoShareApi(feed),
   alertsApi = demoAlertsApi({ answered: true }),
   collections = demoCollectionsApi(feed, () => NOW),
+  queue = queueOf(feed),
   topics = demoTopicsApi('shownRows' in feed ? (feed as DemoFeedApi) : demoFeedApi(NOW)),
   alerts = null,
 }: Setup) {
@@ -119,6 +131,7 @@ export function renderAt({
     display: d,
     alerts: alertsApi,
     collections,
+    queue,
     topics,
   };
   const utils = render(
@@ -135,6 +148,7 @@ export function renderAt({
     ...utils,
     feed,
     collections,
+    queue,
     senders,
     catalogue,
     settings,
