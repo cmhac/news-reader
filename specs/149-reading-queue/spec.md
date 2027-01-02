@@ -4,11 +4,11 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Approved (Chris, January 1, 2027, with the Edit mode added)
 
 **UI impact**: significant
 
-**Input**: User description: "I also want to add a small feature that adds another default collection called "queue" which is just a queue of things the user wants to prioritize reading. I want, if you swipe right on an item in the feed, for it to add it to the queue. We should also use a unique icon for this to add consistency and clarity for this feature. Then I want to consider adding a banner or something to the top of the feed if the user has anything in their queue. [...] I want to visually communicate to the user whenever there are items in the queue" (Chris, Jan 1). From the mockups he took the suggested set: "I'll take your suggestions on this one, the pile looks great". Issue 274.
+**Input**: User description: "I also want to add a small feature that adds another default collection called "queue" which is just a queue of things the user wants to prioritize reading. I want, if you swipe right on an item in the feed, for it to add it to the queue. We should also use a unique icon for this to add consistency and clarity for this feature. Then I want to consider adding a banner or something to the top of the feed if the user has anything in their queue. [...] I want to visually communicate to the user whenever there are items in the queue" (Chris, Jan 1). From the mockups he took the suggested set: "I'll take your suggestions on this one, the pile looks great". Approving the spec, he added: "Let's add an ability to edit the queue to reorder or remove items." Issue 274.
 
 ## Background
 
@@ -23,6 +23,7 @@ On touch screens a swipe to the left hides an item. A swipe to the right does no
 - Q: Which of the 12 ways should show that something is queued? → A: The Pile.
 - Q: Which icon, swipe and layout? → A: The suggested ones: the Stack icon, the swipe that turns solid, a row in Collections and a numbered page.
 - Q: How should the queue behave? → A: As suggested: first added is first, an item leaves once read with an Undo, and queuing doesn't save.
+- Q: Can the order be changed by hand? → A: Yes. Chris asked for a way to edit the queue, to reorder or remove items. The Queue page has an Edit mode, built like the one for topics.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -82,6 +83,25 @@ A reader opens Queue from the Pile or from Collections. The next item is large a
 
 ---
 
+### User Story 4 - Edit the queue (Priority: P2)
+
+A reader has six things queued and wants the long investigation last. They open Queue, choose Edit, and every item becomes a short row with a handle and a remove button. They drag the investigation to the bottom, remove a story they've lost interest in, and choose Done.
+
+**Why this priority**: Chris asked for it. The queue works without it, in the order things were added.
+
+**Independent Test**: Queue four items, move the last to the top and remove another, leave and come back, and check the order in the Queue page and the Pile.
+
+**Acceptance Scenarios**:
+
+1. **Given** a Queue page with items, **When** the reader chooses Edit, **Then** every item, the next one included, is a short row with a handle and a remove button, and Done replaces Edit.
+2. **Given** Edit mode, **When** the reader drags an item by its handle and lets go, **Then** it stays where they dropped it, and the Pile shows whichever item is now first.
+3. **Given** Edit mode and a keyboard, **When** the reader presses the up or down arrow on a handle, **Then** the item moves one place, keeps the focus, and its new place is spoken.
+4. **Given** Edit mode in E-reader mode, **When** the reader taps an item's move up or move down button, **Then** it moves one place without any dragging.
+5. **Given** Edit mode, **When** the reader removes an item, **Then** it goes at once and "Removed from queue" shows with Undo, which puts it back in its place.
+6. **Given** an edited queue, **When** the reader opens it on another device, **Then** the order is the same.
+
+---
+
 ### Edge Cases
 
 - **Already read when queued**: it stays in the queue until the reader opens it again (an article), gets halfway through it again (a newsletter), or removes it.
@@ -95,6 +115,12 @@ A reader opens Queue from the Pile or from Collections. The next item is large a
 - **A swipe that starts at the screen's left edge**: it belongs to the phone's Back gesture and doesn't queue anything.
 - **A mostly vertical drag**: it scrolls, as today.
 - **No connection or a failed change**: the item goes back to how it was and the standard error shows.
+- **Something is added on another device while the queue is being edited**: it joins at the end, and the reader's order is kept.
+- **The order is changed on two devices**: the last change wins.
+- **The last item is removed in Edit mode**: Edit mode ends and the empty page shows.
+- **One item in the queue**: Edit still works. There is nothing to move, so only the remove button shows.
+- **The Pile goes while it is on screen** (the last item is removed from the feed's first screen): the space it used closes, because there is nothing to keep in its place. Further down, nothing moves.
+- **The queue can't be loaded**: the feed shows as usual without the Pile, and the Queue page offers Try again.
 - **Many items**: the Pile shows up to six edges, and the count is always the true number.
 - **A reader who already has a collection named Queue**: it keeps its name and stays where it is. Nobody can make or rename one to Queue from now on.
 
@@ -127,7 +153,7 @@ A reader opens Queue from the Pile or from Collections. The next item is large a
 **Queue in Collections**
 
 - **FR-017**: Collections MUST list Queue first, above All, with its number of items or "Nothing queued". It can't be renamed, deleted or shared.
-- **FR-018**: The Queue page MUST list items in the order they were added, oldest first: the next one as a large card, then the others numbered from 2. Each item MUST have the usual item menu, with a ⋯ button on wide layouts.
+- **FR-018**: The Queue page MUST list items in the order they were added, oldest first, unless the reader has moved them: the next one as a large card, then the others numbered from 2. Each item MUST have the usual item menu, with a ⋯ button on wide layouts.
 - **FR-019**: An empty Queue page MUST say "Nothing in your queue" and how to add something on the device in use.
 - **FR-020**: Queuing MUST NOT save an item. All and its count hold only what the reader saved, and Queue isn't offered in Add to collection.
 - **FR-021**: New and renamed collections MUST NOT be called Queue, in any capitalization.
@@ -140,9 +166,17 @@ A reader opens Queue from the Pile or from Collections. The next item is large a
 - **FR-025**: An item that no longer exists, or that the reader may no longer see, MUST leave the queue.
 - **FR-026**: The queue MUST NOT change read state, Gmail, saving, or the order of any feed.
 
+**Editing the queue**
+
+- **FR-027**: The Queue page MUST have an Edit button when it has items. In Edit mode every item is a short row with its outlet or newsletter, its headline, a way to move it and a remove button. Tapping a row doesn't open it, and Done ends Edit mode.
+- **FR-028**: Items MUST be movable by dragging a handle and with the up and down arrow keys on that handle. The new place MUST be spoken to screen readers, and the moved row MUST keep the focus.
+- **FR-029**: In E-reader mode, each row MUST have move up and move down buttons in place of the handle.
+- **FR-030**: Each move and removal MUST be saved at once, and a failed one MUST go back with the standard error. Removing MUST show the usual message with Undo.
+- **FR-031**: The order the reader sets MUST decide what the Pile shows first, and MUST be the same on all their devices. Items added later join at the end.
+
 ### Key Entities
 
-- **Queue entry**: one item in one reader's queue, with when it was added, which sets its place. Private to the reader.
+- **Queue entry**: one item in one reader's queue, with when it was added and its place. The place starts at the end and changes when the reader moves it. Private to the reader.
 
 ## Success Criteria *(mandatory)*
 
@@ -153,12 +187,13 @@ A reader opens Queue from the Pile or from Collections. The next item is large a
 - **SC-003**: Every item read from the queue is gone from it without any further step, and can be put back within 6 seconds.
 - **SC-004**: Adding, removing or reading a queued item moves the feed by 0 points under the reader.
 - **SC-005**: The queue looks right and passes the layout and accessibility checks in light, dark and E-reader mode, on a phone upright and sideways, and on a computer.
-- **SC-006**: An item queued on one device is in the queue on another at its next refresh.
+- **SC-006**: An item queued on one device is in the queue on another at its next refresh, in the same order.
+- **SC-007**: A reader can move the last of five items to the top with one drag, or with the keyboard alone.
 
 ## Assumptions
 
 - Chris's pick covers the whole suggested set in the mockups: the Pile, the Stack icon, the swipe that turns solid, the row in Collections, the numbered page, and the behavior listed with them.
-- Reordering the queue by hand, a "read next" jump to the front, alerts about the queue, and a limit on its size are out of scope.
+- A "read next" jump to the front, alerts about the queue, and a limit on its size are out of scope.
 - The queue has no effect on the app icon's unread number.
 - A possible breaking news banner is being tried separately. If it is built, it sits above the Pile.
 - The feed's order isn't touched, so the constitution's ordering rules don't change.

@@ -26,12 +26,17 @@ Each has `-light`, `-dark` and `-ereader` images unless the note says otherwise.
 | Queue page | [dark](queue-dark.png), [ereader](queue-ereader.png), [light](queue-light.png) | Next item large, others numbered |
 | Queue page, empty | [dark](queue-empty-dark.png), [ereader](queue-empty-ereader.png), [light](queue-empty-light.png) | How to add, worded for the device |
 | Queue page after reading one | [dark](queue-read-dark.png), [ereader](queue-read-ereader.png), [light](queue-read-light.png) | Message with Undo |
+| Queue page, editing | [dark](edit-dark.png), [ereader](edit-ereader.png), [light](edit-light.png) | Short rows with a handle and a remove button. Up and down buttons in E-reader |
+| Queue page, moving an item | [dark](edit-moving-dark.png), [light](edit-moving-light.png) | The row being dragged |
+| Queue page, one removed | [dark](edit-removed-dark.png), [ereader](edit-removed-ereader.png), [light](edit-removed-light.png) | Message with Undo |
 | Computer, main feed | [dark](computer-feed-dark.png), [ereader](computer-feed-ereader.png), [light](computer-feed-light.png) | Queue button under ⋯ |
 | Computer, pointing at the button | [light](computer-button-light.png) | Tooltip. Light only |
 | Computer, Queue page | [dark](computer-queue-dark.png), [ereader](computer-queue-ereader.png), [light](computer-queue-light.png) | ⋯ on every row |
+| Computer, editing | [dark](computer-edit-dark.png), [ereader](computer-edit-ereader.png), [light](computer-edit-light.png) | Same rows |
 | Computer, Collections | [dark](computer-collections-dark.png), [ereader](computer-collections-ereader.png), [light](computer-collections-light.png) |  |
 | Phone held sideways, main feed | [dark](sideways-feed-dark.png), [ereader](sideways-feed-ereader.png), [light](sideways-feed-light.png) | Smaller Pile |
 | Phone held sideways, Queue page | [dark](sideways-queue-dark.png), [ereader](sideways-queue-ereader.png), [light](sideways-queue-light.png) |  |
+| Phone held sideways, editing | [dark](sideways-edit-dark.png), [ereader](sideways-edit-ereader.png), [light](sideways-edit-light.png) | Same rows |
 
 ## Open questions
 

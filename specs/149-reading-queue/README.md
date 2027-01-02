@@ -12,7 +12,7 @@ Saving is for keeping things. There was no quick way, while skimming the feed, t
 
 - Swiping right on an item adds it to your queue. On a computer there's a button on each card, and in E-reader mode you press and hold.
 - When something is queued, the top of the feed shows the next story with the edges of the others behind it, like a stack of paper. When nothing is queued, nothing shows.
-- Collections gets a Queue row at the top. Its page lists everything in the order you added it.
+- Collections gets a Queue row at the top. Its page lists everything in the order you added it, and an Edit button lets you change the order or remove things.
 - Once you've read something it leaves the queue, and you can undo that.
 - Queuing doesn't save anything, and it never changes the order of the feed.
 
@@ -22,11 +22,12 @@ The queue is part of the shared app for the web, phones and desktop, and is stor
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Full specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [Named collections](../110-saved-collections/)
 - [Compact layout for a phone held sideways](../148-sideways-phone-layout/)
