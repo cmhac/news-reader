@@ -64,9 +64,12 @@ export const RECORDING_SCRIPTS: Record<string, readonly Step[]> = {
     { wait: 1200 },
     { hold: 'Sample newsletter subject line' },
     { click: 'Add to queue', in: 'Actions for', inRole: 'dialog' },
+    // E-reader: the Pile took its place on this page.
+    { key: 'PageDown' },
     { hold: 'Sample newsletter issue 2' },
     { click: 'Add to queue', in: 'Actions for', inRole: 'dialog' },
-    { scroll: -600 },
+    { key: 'PageUp' },
+    { scroll: -900 },
     { wait: 800 },
     { click: 'Next of 2', exact: false },
     { wait: 1000 },
