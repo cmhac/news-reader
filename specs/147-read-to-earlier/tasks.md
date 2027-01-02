@@ -13,6 +13,6 @@ Independent test: finish a card, go back, it is not among the cards.
 
 - [X] T005 Shorten the pinned-leave flow in tooling/src/recording-scripts.ts
 - [X] T006 Note in specs/128-finish-before-read/README.md and specs/146-read-sooner/README.md that the wait has ended
-- [ ] T007 Visual QA, report and one recording (specs/147-read-to-earlier/visual-qa/)
+- [X] T007 Visual QA, report and one recording (specs/147-read-to-earlier/visual-qa/)
 
 T001 to T003 are done in order; T004 and T005 can run in parallel.
