@@ -56,9 +56,12 @@ test('a newsletter opens in the frame, still unread; Mark read and Mark unread f
 test('item menu marks read without opening', async ({ page }) => {
   await stubSupabase(page, { session: true });
   await page.goto('/feed');
-  const first = page.getByRole('article').first();
-  await first.locator('.nr-feed-item__open').focus();
+  const cards = page.locator('[data-part="letters"] article');
+  await expect(cards).toHaveCount(3);
+  await cards.first().locator('.nr-feed-item__open').focus();
   await page.keyboard.press('Shift+F10');
   await page.getByRole('button', { name: 'Mark read' }).click();
-  await expect(first).toHaveAttribute('data-read', 'true');
+  // A read newsletter is no longer a card (spec 147), and the page did not open it.
+  await expect(cards).toHaveCount(2);
+  await expect(page).toHaveURL(/\/feed$/);
 });
