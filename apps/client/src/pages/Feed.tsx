@@ -58,7 +58,6 @@ import { ItemMenu } from './ItemMenu';
 import { NOT_SAVED, StopFollowing, stoppedText } from './StopFollowing';
 import { LINK_OFF, sharePublicLink } from '../feed/publicLink';
 import { shellKind } from '../native/appLink';
-import { inFront } from '../native/inFront';
 import { openLink, openTarget } from '../native/openLink';
 import { Letter, SAVE_FAILED } from './Letter';
 import { PopupBar } from './PopupBar';
@@ -133,7 +132,6 @@ function FeedView() {
       },
     },
     // On a phone an open newsletter or trend covers the list (spec 128).
-    viewing: () => inFront() && (wide || !(letterId || trendId)),
     openId: letterId,
   });
   // Spec 110: Add to collection, and the bars after saving and filing.

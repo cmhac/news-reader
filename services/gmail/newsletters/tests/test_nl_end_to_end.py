@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -23,6 +23,7 @@ from gmail_fakes import (
     ms,
     refused,
 )
+from news_reader_gmail_newsletters import runner, sync
 from news_reader_gmail_newsletters.cli import main
 from news_reader_gmail_newsletters.gmail import GmailClient
 from news_reader_gmail_newsletters.store import GmailStore
@@ -122,6 +123,19 @@ def test_pending_approve_store_rerun_reject(
         "token-for",
     ):
         assert forbidden not in out
+
+
+@pytest.fixture(autouse=True)
+def _pinned_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The mail is dated from NOW, so the sync's 30-day window must count from NOW too."""
+
+    class Pinned(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[no-untyped-def, override]
+            return NOW
+
+    for module in (runner, sync):
+        monkeypatch.setattr(module, "datetime", Pinned)
 
 
 def _cli(store: FakeStore, mail: FakeMail) -> Callable[..., int]:

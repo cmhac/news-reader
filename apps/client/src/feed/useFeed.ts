@@ -14,8 +14,6 @@ import {
 } from '../data/feedApi';
 import { viewUnread } from './counts';
 import { sourceKey, toView, type FeedItemView } from './model';
-import { inFront } from '../native/inFront';
-import { LEAVE_AFTER_MS, loadLeaving, saveLeaving, type Leaving } from './leaving';
 import type { FeedMemory, HeldRows } from './feedMemory';
 import { before, byRank, insertSorted, mergePinned, rankTime } from './order';
 import { enqueue, enqueueHide, flushQueue } from './readQueue';
@@ -25,8 +23,6 @@ import { inTopic } from '../topics/entryTopics';
 
 export const POLL_MS = 120_000;
 export const UNDO_MS = 6_000;
-/** How often the time the feed has been on screen is added up (spec 128). */
-const TICK_MS = 1000;
 /** The main feed is read a whole day at a time (spec 137), so it asks for bigger pages. */
 export const DAY_ROWS = 150;
 /** A feed with this many newsletters below the cards can show Earlier and the row after it (spec 139). */
@@ -111,9 +107,7 @@ export interface Feed {
 export interface FeedOptions {
   pollMs?: number;
   undoMs?: number;
-  /** Whether the feed is on screen; a read newsletter's wait counts only then (specs 128, 146). */
-  viewing?: () => boolean;
-  /** The newsletter being read, which never leaves the pinned group while open (spec 128). */
+  /** The newsletter being read, which stays in the pinned group until it is closed (spec 128). */
   openId?: string;
   now?: () => Date;
   /** Show hidden items, marked as hidden, in their places ("Show hidden items"). */
@@ -131,7 +125,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const {
     pollMs = POLL_MS,
     undoMs = UNDO_MS,
-    viewing = inFront,
     openId,
     now = () => new Date(),
     showHidden = false,
@@ -182,13 +175,13 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   viewRef.current = { showHidden };
   const rememberRef = useRef(remember);
   rememberRef.current = remember;
-  const viewingRef = useRef(viewing);
-  viewingRef.current = viewing;
-  const openRef = useRef(openId);
-  openRef.current = openId;
-  /** Read newsletters waiting to leave the pinned group, as kept on this device (spec 128). */
-  const leavingRef = useRef<Leaving | null>(null);
-  leavingRef.current ??= loadLeaving(Date.now());
+  /** Newsletters whose read mark is being saved, and the count of read marks when each was made:
+   * a check that started earlier may still list them as unread. */
+  const savingRef = useRef(new Set<string>());
+  const markedRef = useRef(new Map<string, number>());
+  const marksRef = useRef(0);
+  /** Read newsletters that left the group on this visit; marked unread, they go straight back. */
+  const leftRef = useRef(new Set<string>());
 
   const failed = useCallback((error: unknown) => {
     setOffline(error instanceof FeedError && error.offline);
@@ -203,33 +196,6 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     const ids = new Set(pinned.map((e) => e.id));
     return rows.filter((e) => !ids.has(e.id));
   }, []);
-
-  /**
-   * Read newsletters that were still in the group when the feed was last on screen (spec 128),
-   * minus the ones that no longer belong there. One that could not be fetched waits for next time.
-   */
-  const stillWaiting = useCallback(async (): Promise<FeedEntry[]> => {
-    const current = filterRef.current;
-    if (current.kind === 'source') return [];
-    const leaving = leavingRef.current as Leaving;
-    const found = await Promise.all(
-      Object.keys(leaving).map(async (id) => {
-        const entry = await api.entry(id).catch(() => undefined);
-        if (entry === undefined) return [];
-        if (!entry?.is_read || entry.item_hidden) {
-          delete leaving[id];
-          saveLeaving(leaving);
-          return [];
-        }
-        const here =
-          current.kind === 'sender'
-            ? entry.sender_id === current.id
-            : inTopic(entry, topicOf(current));
-        return here ? [entry] : [];
-      }),
-    );
-    return found.flat();
-  }, [api]);
 
   /** One page. The main feed's are bigger when it is read a day at a time. */
   const fetchPage = useCallback(
@@ -325,9 +291,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     setStatus('loading');
     setEntries([]);
     setPinnedEntries([]);
-    const cards = Promise.all([api.pinned(filterRef.current), stillWaiting()]).then(
-      ([unreadPins, waiting]) => mergePinned(unreadPins, waiting),
-    );
+    const cards = api.pinned(filterRef.current);
     Promise.all([fetchFirst(), api.unreadCounts(), cards, fetchLetters(cards)])
       .then(([articles, nextCounts, pinned, letters]) => {
         if (!live) return;
@@ -358,18 +322,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     return () => {
       live = false;
     };
-  }, [
-    api,
-    key,
-    showHidden,
-    attempt,
-    failed,
-    dated,
-    stillWaiting,
-    fetchFirst,
-    fetchLetters,
-    holdLetters,
-  ]);
+  }, [api, key, showHidden, attempt, failed, dated, fetchFirst, fetchLetters, holdLetters]);
 
   // What the main feed holds now, for the next time it is opened (spec 137).
   useEffect(() => {
@@ -440,6 +393,7 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
     async (asked = false) => {
       const load = loadRef.current;
       if (asked) setChecking(true);
+      const marks = marksRef.current;
       try {
         await flushQueue(api);
         const split = lettersOf(pagesRef.current) !== null;
@@ -466,7 +420,9 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
         const current = pinnedRef.current.every(wanted)
           ? pinnedRef.current
           : pinnedRef.current.filter(wanted);
-        const merged = mergePinned(current, pins.filter(wanted));
+        const unread = (e: FeedEntry) =>
+          !savingRef.current.has(e.id) && (markedRef.current.get(e.id) ?? 0) <= marks;
+        const merged = mergePinned(current, pins.filter(wanted).filter(unread));
         pinnedRef.current = merged;
         setPinnedEntries(merged);
         const pinnedSet = new Set(merged.map((e) => e.id));
@@ -640,12 +596,28 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
   const setRead = useCallback(
     (id: string, read: boolean) => {
       const entry = find(id);
-      if (entry && entry.is_read !== read && !entry.item_hidden) bump(entry, read ? -1 : 1);
+      const left = !read && leftRef.current.delete(id) && entry !== undefined && !entry.item_hidden;
+      if (entry && entry.is_read !== read && !entry.item_hidden)
+        bump(entry, read ? -1 : 1, left || undefined);
       applyRead(new Set([id]), read);
-      api.setRead(id, read).catch((error: unknown) => {
-        enqueue(id, read);
-        failed(error);
-      });
+      if (read) {
+        marksRef.current += 1;
+        markedRef.current.set(id, marksRef.current);
+        savingRef.current.add(id);
+      } else markedRef.current.delete(id);
+      if (left) {
+        const unread = { ...entry, is_read: false, read_at: null };
+        setEntries((current) => current.filter((e) => e.id !== id));
+        pinnedRef.current = insertSorted(pinnedRef.current, unread);
+        setPinnedEntries(pinnedRef.current);
+      }
+      api
+        .setRead(id, read)
+        .catch((error: unknown) => {
+          enqueue(id, read);
+          failed(error);
+        })
+        .finally(() => savingRef.current.delete(id));
     },
     [api, applyRead, find, bump, failed],
   );
@@ -699,51 +671,19 @@ export function useFeed(api: FeedApi, filter: Filter, options: FeedOptions = {})
       const going = pinnedRef.current.filter((e) => e.id === id && e.is_read);
       pinnedRef.current = pinnedRef.current.filter((e) => !going.includes(e));
       setPinnedEntries(pinnedRef.current);
+      for (const entry of going) leftRef.current.add(entry.id);
       for (const entry of going)
         if (!beyond(entry)) setEntries((current) => insertSorted(current, entry));
     },
     [beyond],
   );
 
-  // Each read pinned newsletter leaves after its own 10 seconds of the feed on screen (specs 128, 146).
-  // The record starts when it is read, and marking it unread drops it.
-  useEffect(() => {
-    const leaving = leavingRef.current as Leaving;
-    let changed = false;
-    for (const entry of pinnedEntries) {
-      if (entry.is_read === entry.id in leaving) continue;
-      if (entry.is_read) leaving[entry.id] = [Date.now(), 0];
-      else delete leaving[entry.id];
-      changed = true;
-    }
-    if (changed) saveLeaving(leaving);
-  }, [pinnedEntries]);
-  const anyWaiting = pinnedEntries.some((e) => e.is_read);
-  useEffect(() => {
-    if (!anyWaiting) return;
-    let last = Date.now();
-    const tick = () => {
-      const at = Date.now();
-      // A device that slept, or a clock that was changed, adds no more than two ticks.
-      const elapsed = Math.min(Math.max(0, at - last), 2 * TICK_MS);
-      last = at;
-      if (!viewingRef.current()) return;
-      const leaving = leavingRef.current as Leaving;
-      const done: string[] = [];
-      for (const { id, is_read } of pinnedRef.current) {
-        const wait = leaving[id];
-        if (!is_read || !wait) continue;
-        wait[1] += elapsed;
-        if (wait[1] < LEAVE_AFTER_MS || id === openRef.current) continue;
-        delete leaving[id];
-        done.push(id);
-      }
-      saveLeaving(leaving);
-      done.forEach(leavePinned);
-    };
-    const timer = window.setInterval(tick, TICK_MS);
-    return () => window.clearInterval(timer);
-  }, [anyWaiting, leavePinned]);
+  // A read newsletter leaves the group at once, but never while it is open (spec 147). Before the
+  // screen is drawn, so it is not seen greyed among the cards on the way back.
+  useLayoutEffect(() => {
+    for (const entry of pinnedEntries)
+      if (entry.is_read && entry.id !== openId) leavePinned(entry.id);
+  }, [pinnedEntries, openId, leavePinned]);
 
   const undoHide = useCallback(async () => {
     if (!hiddenUndo) return;

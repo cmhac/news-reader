@@ -5,8 +5,7 @@ import { stubSupabase } from '../support-supabase';
 
 /**
  * Spec 128: a newsletter is read once the reader has got through half of it, not when it opens. One
- * they got into stays in the pinned group, and a finished one leaves after 10 seconds of the feed on
- * screen (spec 146).
+ * they got into stays in the pinned group, and a finished one leaves at once (spec 147).
  */
 const LONG = readFileSync(new URL('../fixtures/long-letter.html', import.meta.url), 'utf8');
 /** Long enough that a third of it is more than a screen of reading. */
@@ -94,8 +93,8 @@ test('a half-read newsletter stays unread and pinned, reopens in place, and is r
   await readTo(page, 0.53);
   await back(page);
   await expect(count(page)).toContainText('2 unread newsletters');
-  await expect(readMark(page, 'demo-letter-1')).toHaveCount(1);
-  await expect(pin(page, 'demo-letter-1')).toHaveCount(1);
+  await expect(pin(page, 'demo-letter-1')).toHaveCount(0);
+  await expect(pinned(page)).toHaveCount(2);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -148,34 +147,21 @@ test('Mark unread holds however far the reader scrolls', async ({ page }) => {
   await expect(page.getByRole('menuitem', { name: 'Mark read' })).toBeVisible();
 });
 
-test('a finished newsletter leaves after ten seconds of the feed on screen, through a reload', async ({
+test('a finished newsletter leaves the group as soon as it is closed, not before', async ({
   page,
   isMobile,
 }) => {
-  await page.clock.install();
   await start(page);
   await page.goto('/feed');
   await expect(pinned(page)).toHaveCount(3);
   await openLetter(page, 'demo-letter-1');
-  await page.clock.runFor(2_500);
   await readTo(page, 0.9);
-  await page.clock.runFor(300_000);
-  if (isMobile) {
-    // The letter covers the list on a phone, so none of that counted.
-    await back(page);
-    await expect(readMark(page, 'demo-letter-1')).toHaveCount(1);
-    await page.clock.runFor(4_000);
-    await page.reload();
-    await expect(pinned(page)).toHaveCount(3);
-    await page.clock.runFor(2_000);
-    await expect(pinned(page)).toHaveCount(3);
-    await page.clock.runFor(8_000);
-  } else {
-    // Beside the feed the time counts, but the open newsletter stays.
-    await expect(pin(page, 'demo-letter-1')).toHaveCount(1);
-    await back(page);
-    await page.clock.runFor(12_000);
-  }
+  // Beside the feed, the open newsletter stays a card, drawn read.
+  if (!isMobile) await expect(readMark(page, 'demo-letter-1')).toHaveCount(1);
+  await back(page);
+  await expect(pin(page, 'demo-letter-1')).toHaveCount(0);
+  await expect(pinned(page)).toHaveCount(2);
+  await page.reload();
   await expect(pinned(page)).toHaveCount(2);
 });
 

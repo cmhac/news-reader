@@ -23,7 +23,7 @@ This is part of the feed and the newsletter reading view. It changes the numbers
 
 ## Status
 
-Built, in review
+Built and merged. [Spec 147](../147-read-to-earlier/) later ended the 10-second wait: a read newsletter now leaves the cards at once.
 
 ## Links
 
