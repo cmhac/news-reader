@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Approved (Chris, Jan 1)
 
 **UI impact**: significant
 
@@ -15,6 +15,12 @@
 The app picks its layout from the width alone. A phone on its side is wide enough to count as a computer, so it gets the sidebar, a feed column and a reading pane side by side. On the Galaxy S24 Ultra that space is 832 points wide and 384 high, and the status and gesture bars leave about 340 of the height. The sidebar and an empty "Nothing selected" pane take half the width, the feed shows about one card, and an open newsletter gets a strip about 170 points wide.
 
 On its side a phone has width to spare and very little height. This layout moves controls to the side and gives the height to what the reader is reading.
+
+## Clarifications
+
+### Session 2027-01-01
+
+- Q: Approve the sideways phone layout, and where should newsletter buttons go? → A: Approved, with the buttons at the side (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 

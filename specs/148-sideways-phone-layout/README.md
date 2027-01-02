@@ -23,11 +23,12 @@ This is in the shared app that runs on the web, on phones and on the desktop. It
 
 ## Status
 
-Draft, waiting for approval
+Approved, being built
 
 ## Links
 
 - [Specification](spec.md)
+- [Plan](plan.md)
 - [Mockups](design/README.md)
 - [The installable web app](../053-pwa-install/)
 - [The first version of the feed](../023-client-feed/)
